@@ -36,8 +36,8 @@ INNER = (0.42, 0.84, 1 / 3, 2 / 3)     # cabbage inner leaf, tint row b (deeper 
 GIRDER = (0.0, 0.5, 0.0, 1.0)
 BAND = (0.5, 1.0, 0.875, 1.0)
 LENS = (0.5, 0.75, 0.0, 0.25)
-REACTOR = (0.75, 1.0, 0.0, 0.25)
 PLAIN = (0.5, 1.0, 0.25, 0.5)
+EDGE = (0.5, 1.0, 0.5, 0.75)           # soft cold glow under the wrapper tips (shows on the crack)
 
 
 def rect_uv(rect, a, b):
@@ -156,8 +156,10 @@ class Leaf:
         s.phic, s.hw, s.th0, s.th1, s.r, s.flare, s.crk = phic, hw, th0, th1, r, flare, crinkle
 
     def P(s, u, v, off=0.0):
-        wid = math.sin(math.pi * (0.10 + 0.80 * v)) ** 0.55
-        t1 = s.th1 - (s.th1 - s.th0) * 0.22 * u * u
+        # savoy blade: narrow foot, broad all the way out, a round tip (the edge rows end early on a
+        # quarter circle, so the outline meets the sides smoothly; a pointed tip read as a claw)
+        wid = 0.3 + 0.7 * math.sin(0.5 * math.pi * min(1.0, v / 0.45)) ** 0.8
+        t1 = s.th1 - (s.th1 - s.th0) * 0.2 * (1 - math.sqrt(max(0.0, 1 - u * u)))
         th = s.th0 + (t1 - s.th0) * v
         ph = s.phic + s.hw * u * wid
         c = s.crk * (math.sin(11 * u + 3) * math.sin(13 * v) + 0.5 * math.sin(19 * u + 1) * math.sin(23 * v + 2)) * (0.3 + v)
@@ -182,39 +184,45 @@ def heart():
     pt = Part()
     core = bmesh.new(); bmesh.ops.create_uvsphere(core, u_segments=16, v_segments=10, radius=0.84)
     me = bpy.data.meshes.new("c"); core.to_mesh(me); core.free(); pt.bm.from_mesh(me); bpy.data.meshes.remove(me)
+    # the core is leaf green too (a dark core between the leaves read as a mouth): inner-leaf cell,
+    # mapped by angle round the stalk and along it
     for f in pt.bm.faces:
-        f.material_index = CORE
-    # reactor slots: a lit meridian strip in each gap between the inner leaves
+        f.material_index = LEAF
+        for loop in f.loops:
+            c = loop.vert.co
+            loop[pt.uv].uv = rect_uv(INNER, 0.5 + 0.45 * math.sin(math.atan2(c.z, c.y)), 0.5 - 0.45 * c.x / 0.84)
+    # inner leaves overlap (6 x 2 x 34 deg > 360): no gap shows between them
     for k in range(6):
-        ph = D(60 * k + 45)
-        P = lambda u, v, o, ph=ph: sdir(D(48 + 128 * v), ph + D(3.5) * u) * (0.875 + o)
-        for j, v0 in enumerate((0.08, 0.30, 0.47, 0.71)):   # short slots, staggered per gap (an even row read as teeth)
-            v0 = (v0 + 0.11 * k) % 0.86
-            slab(pt, P, -1, 1, v0, v0 + 0.07 + 0.03 * ((j + k) % 2), 1, 1, 0.03, LIGHT, lambda u, v: rect_uv(REACTOR, (u + 1) / 2, 0.5))
-    for k in range(6):
-        lf = Leaf(D(60 * k + 15), D(27), D(52 + 8 * (k % 2)), D(184), 0.93 + 0.016 * k, flare=0.03, crinkle=0.012)
+        lf = Leaf(D(60 * k + 15), D(34), D(52 + 8 * (k % 2)), D(184), 0.93 + 0.016 * k, flare=0.03, crinkle=0.012)
         slab(pt, lf.P, -1, 1, 0, 1, 7, 8, 0.03, LEAF, lambda u, v: rect_uv(INNER, (u + 1) / 2, v))
     return to_mesh("Heart", pt)
 
 
 # ---------------------------------------------------------------- wrapper leaves (5 bones)
-WRAP = [Leaf(D(72 * k + 125), D(42), D(14), D(150), 1.05, flare=0.14, crinkle=0.024) for k in range(5)]
+# wrappers stop at 128 deg (past ~150 the open tips curled back over the heart like claws)
+WRAP = [Leaf(D(72 * k + 125), D(42), D(14), D(128), 1.05, flare=0.14, crinkle=0.024) for k in range(5)]
 VREF = 2.6   # midrib arc length: one window row every VREF / 24
 
 
 def wrapper(k, lf):
     pt = Part()
     slab(pt, lf.P, -1, 1, 0, 1, 12, 14, 0.045, LEAF, lambda u, v: rect_uv(OUTER, (u + 1) / 2, v))
+    # soft cold light on the blade's underside near the tip: hidden closed, a lit edge on the crack
+    slab(pt, lambda u, v, o: lf.P(u, v, -0.05 + o), -0.85, 0.85, 0.80, 0.96, 8, 1, 0.01, LIGHT,
+         lambda u, v: rect_uv(EDGE, (u + 0.85) / 1.7, (v - 0.80) / 0.16))
     # midrib + side veins on the atlas veins (v = n / 4.5 + 0.5 |u|^0.7): riveted girders with windows
     rib = [lf.P(0, 0.02 + 0.92 * i / 12, 0.014) for i in range(13)]
     tube_uv(pt, rib, 0.046, 6, LIGHT, GIRDER, VREF)
     for n in (1, 2, 3):
         for sgn in (-1, 1):
-            pts = [lf.P(sgn * 0.88 * t, n / 4.5 + 0.5 * (0.88 * t) ** 0.7, 0.010) for t in [i / 5 for i in range(6)]]
-            tube_uv(pt, pts, 0.027, 4, LIGHT, GIRDER, VREF)
+            uvs = [(sgn * 0.88 * t, n / 4.5 + 0.5 * (0.88 * t) ** 0.7) for t in [i / 5 for i in range(6)]]
+            pts = [lf.P(u, v, 0.010) for u, v in uvs if v < 0.9]   # stay on the blade (round tip)
+            if len(pts) > 1:
+                tube_uv(pt, pts, 0.027, 4, LIGHT, GIRDER, VREF)
     if k == 0:   # hazard band + HO-1 plate, painted in the atlas, so turning reads
-        slab(pt, lambda u, v, o: lf.P(u, v, 0.05 + o), -0.86, 0.86, 0.60, 0.70, 12, 1, 0.02, LIGHT,
-             lambda u, v: rect_uv(BAND, 1 - (u + 0.86) / 1.72, 1 - (v - 0.60) / 0.10))
+        # offset 0.065 just clears the midrib (no girder crosses the plate) without standing off like a ribbon
+        slab(pt, lambda u, v, o: lf.P(u, v, 0.065 + o), -0.86, 0.86, 0.60, 0.70, 12, 1, 0.02, LIGHT,
+             lambda u, v: rect_uv(BAND, (u + 0.86) / 1.72, (v - 0.60) / 0.10))   # reads "HO-1" down the band (spine-wise) at the board heading
     return pt
 
 
@@ -341,7 +349,7 @@ if SHOTS:
         bpy.ops.render.render(write_still=True)
     scaf.hide_render = True
     pose(0); shot("closed", D(45), 4.6)
-    pose(D(38)); shot("open", D(45), 4.6)
+    pose(D(22)); shot("open", D(45), 4.6)
     pose(D(7)); shot("crack", D(45), 4.6)
     pose(0); leaves_ob.hide_render = True; bpy.data.objects["Stalk"].hide_render = True; scaf.hide_render = False
     shot("heart", D(45), 6.0)

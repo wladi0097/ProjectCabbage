@@ -12,9 +12,9 @@ const STAGE_COMPLETE := 3
 ## The scaffold has fallen away (UNIVERSE).
 const STAGE_COMMISSIONED := 4
 ## Fully open leaves (commissioning, charging).
-const OPEN_ANGLE := deg_to_rad(38.0)
+const OPEN_ANGLE := deg_to_rad(22.0)
 ## OPEN DOOR POLICY: the leaves rest a crack open, about 7 degrees.
-const DOOR_AMOUNT := 7.0 / 38.0
+const DOOR_AMOUNT := 7.0 / 22.0
 const OPEN_SECONDS := 3.0
 ## Leaf1..Leaf5 hinge axes in skeleton space (printed by head_office_geo.py); a positive turn
 ## peels the leaf outward. The bone rests are identity at the hinge, on the stalk.
