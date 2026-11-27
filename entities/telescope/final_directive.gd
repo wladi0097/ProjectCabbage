@@ -21,6 +21,8 @@ const START_AFTER := 1.2
 const BEAM_FALL := 0.45
 const BEAM_HOLD := 0.8
 const BEAM_FADE := 1.2
+## The buzz thins away with the beam by this many dB, then stops.
+const BUZZ_FADE_DB := 30.0
 ## Low and short-ranged (the scene's Flash: street and crates, not the office wall or the blinds).
 const FLASH_ENERGY := 2.5
 ## The sky's cabbage green (top, horizon), reached over SKY_TIME s.
@@ -46,6 +48,7 @@ var running := false
 var _own_sky := false
 
 @onready var beam: MeshInstance3D = $Beam
+@onready var buzz: AudioStreamPlayer = $Buzz
 @onready var flash: OmniLight3D = $Flash
 @onready var _beam_rest := beam.transform
 
@@ -115,6 +118,7 @@ static func close_file(save: SaveGame) -> void:
 func _fall() -> void:
 	beam.visible = true
 	$Hum.play()
+	buzz.play()  # THE HEAD OFFICE's fluorescent buzz, as long as the beam is in the street.
 	var fall := create_tween()
 	fall.tween_method(_beam_foot, 1.0, 0.0, BEAM_FALL).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await fall.finished
@@ -125,7 +129,11 @@ func _fall() -> void:
 	var fade := create_tween().set_parallel()
 	fade.tween_property(flash, "light_energy", 0.0, BEAM_HOLD + BEAM_FADE)
 	fade.tween_method(_beam_width, 1.0, 0.0, BEAM_FADE).set_delay(BEAM_HOLD)
+	fade.tween_property(buzz, "volume_db", buzz.volume_db - BUZZ_FADE_DB, BEAM_FADE).set_delay(BEAM_HOLD)
+	var loud := buzz.volume_db
 	await fade.finished
+	buzz.stop()
+	buzz.volume_db = loud
 	beam.visible = false
 	beam.transform = _beam_rest
 

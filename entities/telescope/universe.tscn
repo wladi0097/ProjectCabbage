@@ -21,6 +21,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/map_token_swap_1.wav" id="19_swap1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/map_token_swap_2.wav" id="20_swap2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/map_token_swap_3.wav" id="21_swap3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/head_office_servo.wav" id="22_servo"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/head_office_beam.wav" id="23_beam"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -1076,6 +1078,16 @@ bus = &"SFX"
 stream = SubResource("Swaps")
 volume_db = -8.0
 max_polyphony = 3
+bus = &"SFX"
+
+[node name="Servo" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = ExtResource("22_servo")
+volume_db = -4.0
+bus = &"SFX"
+
+[node name="BeamBuzz" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = ExtResource("23_beam")
+volume_db = -2.0
 bus = &"SFX"
 
 [node name="Fleets" type="MultiMeshInstance3D" parent="."]

@@ -15,6 +15,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	SaveManager.save = _real_save
+	Engine.time_scale = 1.0
 	TranslationServer.set_locale(_locale)
 
 
@@ -100,6 +101,24 @@ func test_the_beam_turns_the_street_and_the_sky_to_cabbage() -> void:
 	assert_object(sky.sky_horizon_color).is_equal(FinalDirective.SKY_HORIZON)
 	# Its own copy: the scene's sky (shared with the next load of the world) stays grey.
 	assert_object((shared.sky.sky_material as ProceduralSkyMaterial).sky_top_color).is_not_equal(FinalDirective.SKY_TOP)
+
+
+func test_the_head_office_buzz_sounds_only_while_its_beam_is_in_the_street() -> void:
+	var parts := _scene()
+	var directive: FinalDirective = parts[0]
+	var loud := directive.buzz.volume_db
+	assert_bool(directive.buzz.playing).is_false()
+	directive._fall()
+	assert_bool(directive.buzz.playing).is_true()
+	Engine.time_scale = 20.0
+	var waited := 0
+	while directive.beam.visible and waited < 600:
+		await await_idle_frame()
+		waited += 1
+	Engine.time_scale = 1.0
+	assert_bool(directive.beam.visible).is_false()
+	assert_bool(directive.buzz.playing).is_false()
+	assert_float(directive.buzz.volume_db).is_equal(loud)  # Faded out with the beam, set back for next time.
 
 
 func test_the_street_is_never_a_target_for_the_cabbage_gun() -> void:

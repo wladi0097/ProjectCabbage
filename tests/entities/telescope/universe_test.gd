@@ -779,6 +779,65 @@ func test_the_directive_beam_runs_from_the_lens_to_its_target_only_while_firing(
 	assert_bool(beam.visible).is_false()
 
 
+func test_the_servo_whines_only_while_the_head_office_turns() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	var servo := universe.get_node("Tiers/Universe/Sounds/Servo") as AudioStreamPlayer
+	universe.show_station(0.0, 0.0, false, -1, false, 0.0)
+	universe._process(0.016)
+	assert_bool(servo.playing).is_false()  # Standing still: silent.
+	universe.show_station(0.1, 0.0, false, -1, false, 0.0)
+	universe._process(0.016)
+	assert_bool(servo.playing).is_true()
+	universe.show_station(0.1, 0.0, false, -1, false, 0.0)
+	universe._process(0.1)
+	assert_bool(servo.playing).is_true()  # One frame with no step does not cut it.
+	universe._process(Universe.LOOP_HOLD)
+	assert_bool(servo.playing).is_false()  # Stopped turning: it stops.
+
+
+func test_the_beam_buzzes_only_while_the_head_office_fires() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	var buzz := universe.get_node("Tiers/Universe/Sounds/BeamBuzz") as AudioStreamPlayer
+	universe.show_station(0.0, 0.5, false, -1, false, 0.0)
+	universe._process(0.016)
+	assert_bool(buzz.playing).is_false()  # Charging is not firing.
+	universe.show_station(0.0, 0.0, true, 10, false, 0.0)
+	universe._process(0.016)
+	assert_bool(buzz.playing).is_true()
+	universe.show_station(0.0, 0.0, false, 10, false, 0.0)
+	universe._process(Universe.LOOP_HOLD)
+	assert_bool(buzz.playing).is_false()
+
+
+func test_the_servo_and_beam_sounds_loop_for_as_long_as_the_station_moves_or_fires() -> void:
+	var universe := _universe()
+	for path: String in ["Tiers/Universe/Sounds/Servo", "Tiers/Universe/Sounds/BeamBuzz"]:
+		var stream := (universe.get_node(path) as AudioStreamPlayer).stream as AudioStreamWAV
+		assert_int(stream.loop_mode).override_failure_message(path).is_equal(AudioStreamWAV.LOOP_FORWARD)
+
+
+func test_the_finale_beam_buzzes_while_it_fires_and_the_cut_to_the_desk_silences_it() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, Survey.new())
+	survey.save.station_commissioned = true
+	universe.sync(survey)
+	var buzz := universe.get_node("Tiers/Universe/Sounds/BeamBuzz") as AudioStreamPlayer
+	var servo := universe.get_node("Tiers/Universe/Sounds/Servo") as AudioStreamPlayer
+	universe.start_finale(0.3)
+	universe._sync_finale(0.1)
+	universe._process(0.016)
+	assert_bool(servo.playing).is_true()  # The finale's turn whines too.
+	assert_bool(buzz.playing).is_false()
+	universe.finale_firing = true
+	universe._sync_finale(0.1)
+	universe._process(0.016)
+	assert_bool(buzz.playing).is_true()
+	universe.end_finale()
+	assert_bool(buzz.playing or servo.playing).is_false()
+
+
 func test_the_head_office_charges_with_motes_and_peeling_leaves_and_rests_a_crack_open() -> void:
 	var universe := _universe()
 	universe.sync(_universe_survey(universe, Survey.new()))
