@@ -80,7 +80,7 @@ const EVENTS := {
 	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET",
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
 	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)",
-		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold has gone up at the centre. Its purpose will be explained on a need-to-know basis."}},
+		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis."}},
 	## Once per save: a form in the tray has been affordable for PROGRESS_AFTER play seconds with none
 	## approved (progress_due; UpgradeDesk ticks save.progress_wait). Changes nothing but the paperwork.
 	## Last, so it never jumps ahead of a story note due at the same moment.

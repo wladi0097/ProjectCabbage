@@ -28,10 +28,15 @@ const TURN_TIME := 2.5
 ## seen (save.tooltips_seen) once a drag sends after SELF-REPLICATION CLAUSE.
 const HINT_DRAG := "DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST."
 const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
+## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
+## slip for this long.
+const TAPE_TIME := 4.0
 
 var survey := Survey.new()
 ## The tier whose board the survey has loaded (a turn loads the next one).
 var _board_tier := 0
+## Seconds the newest tape line has left under the slip.
+var _tape_left := 0.0
 
 var _fade: Tween
 var _refocus: Tween
@@ -45,6 +50,7 @@ var _slide: Tween
 @onready var _owned_label: Label = %OwnedLabel
 @onready var _stage: Label = %Stage
 @onready var _owned_bar: ProgressBar = %OwnedBar
+@onready var _tape_line: Label = %TapeLine
 @onready var _tick: AudioStreamPlayer = $Tick
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
 @onready var _tab: Button = %SurveyTab
@@ -61,6 +67,7 @@ func _ready() -> void:
 	survey.load_board(_universe.board(survey.tier))
 	_board_tier = survey.tier
 	_mouse.survey = survey
+	survey.taped.connect(show_tape)
 	_show_universe(SaveManager.save.rocket_launched)
 
 
@@ -74,6 +81,8 @@ func _process(delta: float) -> void:
 		_universe.sync(survey)
 	_owned_label.text = owned_text(SaveManager.save.universe_owned)
 	_stage.text = stage_text()
+	_tape_left -= delta
+	_tape_line.visible = _tape_left > 0.0
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION)
@@ -158,10 +167,23 @@ func owned_text(percent: float) -> String:
 
 
 ## The slip's second line: the stage (the tier, which files itself once sealed: no dial), its bodies
-## ours, and the speck scale ("SYSTEM · 9/13 BODIES · 1 SPECK = 1 DRONE").
+## ours, and the speck scale ("SYSTEM · 9/13 BODIES · 1 SPECK = 1 DRONE"); then the works council
+## forming and its countdown while a walkout is announced, and the grievances the seal waits for.
 func stage_text() -> String:
 	var bodies := tr("%d/%d BODIES") % [survey.owner.count(Survey.OURS), survey.size()]
-	return " · ".join([tr(Survey.TIERS[survey.tier]), bodies, speck_text(survey.tier)])
+	var parts: Array[String] = [tr(Survey.TIERS[survey.tier]), bodies, speck_text(survey.tier)]
+	if survey.walk_at >= 0.0 and survey.walk_from >= 0:
+		var at := tr(survey.title_of(survey.walk_from))
+		parts.append(tr("WORKS COUNCIL FORMING AT %s") % at + " · " + tr("%d S") % ceili(survey.walk_at - survey.time))
+	if survey.started() and survey.old_grievances() > 0:
+		parts.append(tr("OUTSTANDING GRIEVANCES: %d") % survey.old_grievances())
+	return " · ".join(parts)
+
+
+## Puts the newest survey tape line under the slip for TAPE_TIME s.
+func show_tape(line: String) -> void:
+	_tape_line.text = line
+	_tape_left = TAPE_TIME
 
 
 ## How many drones one speck on board `tier` stands for (Survey.SPECK).

@@ -20,9 +20,10 @@ const CAP_STEP := 4
 const PRICE := 200000
 const PRICE_STEP := 250000
 ## The BODIES PER MINUTE estimate: one capture takes sqrt(2·STEP_RATIO / (conversion·build)) (each
-## target ×3–10 the last, section 3's self-pacing) plus a flight over a typical GALAXY hop
-## (Survey.HOP). The stat multipliers and the clash strength are the sim's (Survey.spec_mult, strength).
-const STEP_RATIO := 6.0
+## target about STEP_RATIO[tier] times the last: ×6 on SYSTEM, ×10 on GALAXY, section 3's self-pacing)
+## plus a flight over a typical GALAXY hop (Survey.HOP). The stat multipliers and the clash strength are
+## the sim's (Survey.spec_mult, strength).
+const STEP_RATIO: Array[float] = [6.0, 10.0]
 const UNIVERSE_TIER := 2
 const PIP_INK := Color(0.62, 0.68, 0.72, 0.45)
 ## Research cyan: the spec pips are the one place on the survey sheet it is allowed.
@@ -101,7 +102,7 @@ func _draw_pips(pips: Control, stat: String) -> void:
 	var save: SaveGame = SaveManager.save
 	var most := cap(save)
 	var n := points_in(save, stat)
-	var cell := pips.size.x / float(CAP + CAP_STEP * 2)
+	var cell := pip_cell(pips.size.x, save)
 	var box := Vector2(cell * 0.7, pips.size.y * 0.7)
 	for i in most:
 		var rect := Rect2(Vector2(i * cell + cell * 0.15, pips.size.y * 0.15), box)
@@ -109,6 +110,11 @@ func _draw_pips(pips: Control, stat: String) -> void:
 			pips.draw_rect(rect, PIP_CYAN)
 		else:
 			pips.draw_rect(rect, PIP_INK, false, 1.5)
+
+
+## One pip's cell in a row `width` wide: the row holds exactly the cap's pips.
+static func pip_cell(width: float, save: SaveGame) -> float:
+	return width / float(cap(save))
 
 
 ## Whether the panel shows: its card is stamped.
@@ -186,4 +192,5 @@ static func _set_points(save: SaveGame, stat: String, n: int) -> void:
 static func bodies_per_minute(save: SaveGame) -> float:
 	var build := Survey.BUILD * Survey.build_mult(save) * Survey.spec_mult(save, "replication")
 	var flight := Survey.HOP[1] / Survey.flight_speed(save)
-	return 60.0 / (sqrt(2.0 * STEP_RATIO / (Survey.conversion_rate(save) * build)) + flight)
+	var ratio: float = STEP_RATIO[mini(save.survey_tier, STEP_RATIO.size() - 1)]
+	return 60.0 / (sqrt(2.0 * ratio / (Survey.conversion_rate(save) * build)) + flight)

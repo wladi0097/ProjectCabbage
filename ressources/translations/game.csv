@@ -5089,9 +5089,9 @@ Standing orders send drones to the weakest body they can reach that is not cabba
 Daueraufträge schicken Drohnen zum schwächsten erreichbaren Himmelskörper, der noch kein Kohl ist."
 "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART","THE HEAD OFFICE, SECTION 1 OF 3: THE HEART","DIE ZENTRALE, TEIL 1 VON 3: DAS HERZ"
 "The core runs on a reactor and a reporting line. The reactor is the quieter one.
-The core goes into the scaffold at the centre of the galaxy. It is shaped like a cabbage heart, for reasons of morale.","The core runs on a reactor and a reporting line. The reactor is the quieter one.
-The core goes into the scaffold at the centre of the galaxy. It is shaped like a cabbage heart, for reasons of morale.","Der Kern läuft mit einem Reaktor und einer Berichtslinie. Der Reaktor ist der leisere von beiden.
-Der Kern kommt in das Gerüst im Zentrum der Galaxie. Aus Gründen der Moral hat er die Form eines Kohlherzens."
+The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale.","The core runs on a reactor and a reporting line. The reactor is the quieter one.
+The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale.","Der Kern läuft mit einem Reaktor und einer Berichtslinie. Der Reaktor ist der leisere von beiden.
+Der Kern kommt in das Gerüst, das im Vordergrund der Galaxie hängt. Aus Gründen der Moral hat er die Form eines Kohlherzens."
 "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES","THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES","DIE ZENTRALE, TEIL 2 VON 3: DIE BLÄTTER"
 "Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
 The leaves close around the core, like the leaves of a cabbage around its heart.","Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
@@ -5112,7 +5112,7 @@ THE MOON IS AN ASSET,THE MOON IS AN ASSET,DER MOND IST EIN VERMÖGENSWERT
 THE SUN IS NOW A FIXED ASSET,THE SUN IS NOW A FIXED ASSET,DIE SONNE IST JETZT ANLAGEVERMÖGEN
 "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly.","The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly.","Die Sonne ist Kohl und der größte Posten in unserem Anlagevermögen. Abschreibung: 4,6 Milliarden Jahre. Tageslicht gilt ab sofort als interne Dienstleistung und wird den Abteilungen entsprechend in Rechnung gestellt."
 THE MILKY WAY (HOLDINGS),THE MILKY WAY (HOLDINGS),DIE MILCHSTRASSE (BETEILIGUNGEN)
-"The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold has gone up at the centre. Its purpose will be explained on a need-to-know basis.","The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold has gone up at the centre. Its purpose will be explained on a need-to-know basis.","Das Sonnensystem hat sich selbst abgelegt. Die Vermessung umfasst jetzt die Galaxie, in gröberem Maßstab: 1 Knoten = etwa 40 Milliarden Sternsysteme. Bitte entsprechend ablegen. Im Zentrum steht jetzt ein Gerüst. Sein Zweck wird nur bei Bedarf erläutert."
+"The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis.","The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis.","Das Sonnensystem hat sich selbst abgelegt. Die Vermessung umfasst jetzt die Galaxie, in gröberem Maßstab: 1 Knoten = etwa 40 Milliarden Sternsysteme. Bitte entsprechend ablegen. Im Vordergrund hängt jetzt ein Gerüst. Sein Zweck wird nur bei Bedarf erläutert."
 CHAPTER 4A: THE SYSTEM,CHAPTER 4A: THE SYSTEM,KAPITEL 4A: DAS SYSTEM
 CHAPTER 4B: THE GALAXY,CHAPTER 4B: THE GALAXY,KAPITEL 4B: DIE GALAXIE
 CABBAGES,CABBAGES,KOHL
@@ -5121,3 +5121,15 @@ The following items duplicate the function of other items.,The following items d
 removal this shift. Please do not wave.,removal this shift. Please do not wave.,Abbau in dieser Schicht. Bitte nicht winken.
 UNAFFILIATED · ON STRIKE,UNAFFILIATED · ON STRIKE,NICHT ANGESCHLOSSEN · IM STREIK
 PICKETS ON SITE %s,PICKETS ON SITE %s,STREIKPOSTEN VOR ORT %s
+%d S,%d S,%d S
+OUTSTANDING GRIEVANCES: %d,OUTSTANDING GRIEVANCES: %d,OFFENE BESCHWERDEN: %d
+SUGGESTION %04d: %s. FILED.,SUGGESTION %04d: %s. FILED.,VORSCHLAG %04d: %s. ABGELEGT.
+INSTALL A SECOND MOON FOR MORALE,INSTALL A SECOND MOON FOR MORALE,EINEN ZWEITEN MOND FÜR DIE MORAL AUFSTELLEN
+REPLACE THE VACUUM WITH OPEN-PLAN SEATING,REPLACE THE VACUUM WITH OPEN-PLAN SEATING,DAS VAKUUM DURCH GROSSRAUMBÜROS ERSETZEN
+RENAME GRAVITY TO DOWNWARD ALIGNMENT,RENAME GRAVITY TO DOWNWARD ALIGNMENT,SCHWERKRAFT IN ABWÄRTSAUSRICHTUNG UMBENENNEN
+ONE FREE CABBAGE PER THOUSAND LIGHT YEARS,ONE FREE CABBAGE PER THOUSAND LIGHT YEARS,EIN KOHLKOPF GRATIS PRO TAUSEND LICHTJAHRE
+SHORTER LIGHT YEARS,SHORTER LIGHT YEARS,KÜRZERE LICHTJAHRE
+A CABBAGE FOR EVERY STAR. THEN A SECOND ONE,A CABBAGE FOR EVERY STAR. THEN A SECOND ONE,EIN KOHLKOPF FÜR JEDEN STERN. DANN EIN ZWEITER
+CASUAL FRIDAYS FOR THE OUTER ARM,CASUAL FRIDAYS FOR THE OUTER ARM,LEGERER FREITAG FÜR DEN ÄUSSEREN ARM
+FEWER SUGGESTIONS,FEWER SUGGESTIONS,WENIGER VORSCHLÄGE
+SHARE,SHARE,ANTEIL

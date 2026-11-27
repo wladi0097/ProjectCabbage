@@ -484,7 +484,8 @@ counter = NodePath("../FindingsCounter")
 
 [node name="Associate" parent="." unique_id=1970673942 instance=ExtResource("32_associate")]
 
-[node name="MilestoneMemo" parent="." unique_id=129412619 instance=ExtResource("34_milestone")]
+[node name="MilestoneMemo" parent="." unique_id=129412619 node_paths=PackedStringArray("telescope") instance=ExtResource("34_milestone")]
+telescope = NodePath("../Telescope")
 
 [node name="Projector" parent="." unique_id=1393187320 instance=ExtResource("33_projector")]
 

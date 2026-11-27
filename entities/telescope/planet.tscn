@@ -21,6 +21,20 @@ albedo_color = Color(0.55, 0.6, 0.6, 0.16)
 radial_segments = 28
 rings = 14
 
+[sub_resource type="StandardMaterial3D" id="WarnInk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.64, 0.52, 0.47, 0.95)
+
+[sub_resource type="TorusMesh" id="WarnRing"]
+material = SubResource("WarnInk")
+inner_radius = 1.38
+outer_radius = 1.52
+rings = 48
+ring_segments = 4
+
 [sub_resource type="SphereShape3D" id="Reach"]
 radius = 1.15
 
@@ -63,6 +77,12 @@ gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("Sphere")
 material_override = SubResource("SurveyState")
+
+[node name="Warn" type="MeshInstance3D" parent="Body/Globe"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("WarnRing")
 
 [node name="Shape" type="CollisionShape3D" parent="Body/Globe"]
 shape = SubResource("Reach")

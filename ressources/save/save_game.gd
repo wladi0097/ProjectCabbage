@@ -469,6 +469,8 @@ extends Resource
 ## last whole tape place it has printed a line for.
 @export var survey_tape := PackedStringArray()
 @export var survey_tape_place := 0
+## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
+@export var suggestions_filed := 0
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

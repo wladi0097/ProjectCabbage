@@ -438,3 +438,105 @@ func test_galaxy_nodes_show_their_state_on_the_shell() -> void:
 	var home := universe.board(1)[0]
 	assert_bool((home.get_node("Body/Globe/State") as Node3D).visible).is_true()
 	assert_bool((universe.board(1)[1].get_node("Body/Globe/State") as Node3D).visible).is_false()
+
+
+func test_each_head_office_section_card_adds_its_layer_to_the_scaffold() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	var office := universe.get_node("Tiers/Galaxy/HeadOffice") as HeadOffice
+	universe.sync(survey)
+	assert_int(office.stage).is_equal(HeadOffice.STAGE_SCAFFOLD)
+	assert_bool(office.scaffold.visible and not office.heart.visible).is_true()
+	var expected := [HeadOffice.STAGE_HEART, HeadOffice.STAGE_LEAVES, HeadOffice.STAGE_COMPLETE]
+	for k in Universe.STATION_CARDS.size():
+		survey.save.stamped.append(Universe.STATION_CARDS[k])
+		universe.sync(survey)
+		assert_int(office.stage).is_equal(expected[k])
+	assert_bool(office.scaffold.visible and office.heart.visible and office.leaves.visible and office.stalk.visible).is_true()
+
+
+## The GALAXY home in a 1600 × 900 frame: the universe, its camera there, and the screen half size.
+func _galaxy_frame() -> Array:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1600, 900)
+	add_child(screen)
+	var universe: Universe = SCENE.instantiate()
+	screen.add_child(universe)
+	universe.camera.transform = universe.home_for(1)
+	return [universe, Vector2(screen.size) / 2.0]
+
+
+func test_every_galaxy_node_sits_inside_ninety_five_percent_of_the_home_frame() -> void:
+	var frame := _galaxy_frame()
+	var universe: Universe = frame[0]
+	var half: Vector2 = frame[1]
+	for planet in universe.board(1):
+		var at := universe.to_local(planet.centre())
+		for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var off := (universe.camera.unproject_position(at + edge * planet.size) - half).abs() / half
+			assert_bool(off.x < 0.95 and off.y < 0.95).override_failure_message("%s leaves the frame %s" % [planet.title, off]).is_true()
+
+
+func test_the_head_office_hangs_in_the_lower_left_foreground_clear_of_every_node() -> void:
+	var frame := _galaxy_frame()
+	var universe: Universe = frame[0]
+	var half: Vector2 = frame[1]
+	var office := universe.get_node("Tiers/Galaxy/HeadOffice") as Node3D
+	var spot := universe.camera.unproject_position(universe.to_local(office.global_position))
+	assert_float(spot.x).is_less(half.x)  # Left half.
+	assert_float(spot.y).is_greater(half.y)  # Lower half.
+	var camera_at := universe.camera.global_position
+	for planet in universe.board(1):
+		assert_float(camera_at.distance_to(office.global_position)).is_less(camera_at.distance_to(planet.centre()))
+		var node := universe.camera.unproject_position(universe.to_local(planet.centre()))
+		assert_float(node.distance_to(spot)).override_failure_message(planet.title).is_greater(120.0)
+
+
+func test_the_universe_has_a_home_of_its_own() -> void:
+	var universe := _universe()
+	assert_bool(universe.home_for(2).is_equal_approx(Universe.UNIVERSE_HOME)).is_true()
+	assert_bool(universe.home_for(2).is_equal_approx(universe.home_for(1))).is_false()
+
+
+func test_pickets_are_drawn_as_rust_specks_on_the_body_they_picket() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.owner[2] = Survey.UNAFFILIATED
+	survey.drones[2] = 50.0
+	universe.sync(survey)
+	var pickets := universe.get_node("Pickets") as SurveyFleets
+	assert_int(pickets.multimesh.visible_instance_count).is_equal(10)  # 50 pickets at 5 drones a speck.
+	var clusters := Universe.picket_specks(survey)
+	assert_int(clusters.size()).is_equal(1)
+	assert_vector(clusters[0].from).is_equal_approx(survey.position(2), Vector2.ONE * 1e-3)
+	assert_vector(clusters[0].to).is_equal_approx(survey.position(2), Vector2.ONE * 1e-3)
+	assert_float(clusters[0].count).is_equal(50.0)
+	assert_object(pickets.multimesh.mesh).is_not_same(universe.fleets.multimesh.mesh)  # Their own ink.
+
+
+func test_the_body_where_a_works_council_forms_wears_the_warning_ring() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.owner[1] = Survey.OURS
+	survey.walk_from = 1
+	survey.walk_at = survey.time + 5.0
+	universe.sync(survey)
+	assert_bool(universe.board(1)[1].is_warned()).is_true()
+	assert_bool(universe.board(1)[2].is_warned()).is_false()
+	survey.walk_at = -1.0
+	universe.sync(survey)
+	assert_bool(universe.board(1)[1].is_warned()).is_false()
+
+
+func test_while_the_turn_dollies_out_the_old_board_stands_still() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	universe.sync(survey)
+	assert_bool(survey.send(0, 11)).is_true()
+	universe.dolly_out()
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
+	var angle := mars.rotation.y
+	survey.step(30.0)
+	universe.sync(survey)
+	assert_float(mars.rotation.y).is_equal(angle)
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)

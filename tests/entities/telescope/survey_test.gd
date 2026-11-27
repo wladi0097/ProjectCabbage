@@ -629,7 +629,7 @@ func test_raids_never_hit_home() -> void:
 	s.step(20.0)
 	assert_float(s.drones[0]).is_equal(10.0)
 	assert_float(s.drones[1]).is_equal(100.0)
-	own(s, [4])
+	own(s, [4], 5.0)
 	s.step(20.0)
 	assert_float(s.drones[0]).is_equal(10.0)
 	assert_int(s.save.battles_lost).is_equal(1)
@@ -882,3 +882,48 @@ func test_survey_lines_go_on_the_saved_tape_and_the_places_are_left_to_the_reado
 	s._tape("INCIDENT")
 	assert_array(lines).is_equal(["INCIDENT"])
 	assert_str(s.save.survey_tape[-1]).is_equal("INCIDENT")
+
+
+func test_a_raid_on_an_empty_garrison_is_no_battle_and_prints_nothing() -> void:
+	var s := raided(0.5)
+	var lines := s.save.survey_tape.size()
+	s.step(20.0)
+	assert_int(s.save.battles_lost + s.save.battles_won).is_equal(0)
+	assert_int(s.save.survey_tape.size()).is_equal(lines)
+	assert_float(s.drones[2]).is_equal(100.0)  # The raiders never left.
+
+
+func test_no_works_council_forms_where_nobody_is_left_to_walk() -> void:
+	var s := walking(5000.0)
+	s.drones[1] = 0.5  # PERSEUS A: the only candidate (home and the top producer never walk).
+	s.step(1.0)
+	assert_float(s.walk_at).is_equal(-1.0)
+	assert_bool(on_tape(s, "WORKS COUNCIL")).is_false()
+
+
+func test_a_holding_won_back_keeps_its_resistance() -> void:
+	var s := galaxy()
+	s.board_r0[2] = 1e300  # A UNIVERSE holding: resistance only.
+	s.owner[2] = Survey.UNAFFILIATED
+	s.resist[2] = 7.0e299
+	s.drones[2] = 1.0
+	s._clash(2, 10.0, true)
+	assert_int(s.owner[2]).is_equal(Survey.GREY)
+	assert_float(s.resist[2]).is_equal(7.0e299)
+
+
+func test_the_suggestion_box_files_a_numbered_suggestion_on_the_tape_every_minute() -> void:
+	var s := galaxy()
+	s.step(61.0)
+	assert_bool(on_tape(s, "SUGGESTION")).is_false()  # Not before the box is bought.
+	s.save.survey_tree["suggestion_box"] = 1
+	s.step(30.0)
+	assert_bool(on_tape(s, "SUGGESTION")).is_false()
+	s.step(30.5)
+	assert_str(s.save.survey_tape[-1]).is_equal("SUGGESTION 0001: %s. FILED." % Survey.SUGGESTIONS[0])
+	s.step(60.0)
+	assert_str(s.save.survey_tape[-1]).is_equal("SUGGESTION 0002: %s. FILED." % Survey.SUGGESTIONS[1])
+	assert_int(s.save.suggestions_filed).is_equal(2)
+	assert_int(Survey.SUGGESTIONS.size()).is_between(6, 10)
+	for text in Survey.SUGGESTIONS:
+		assert_bool(text.contains("UNIT")).is_false()  # The product is always cabbage(s).

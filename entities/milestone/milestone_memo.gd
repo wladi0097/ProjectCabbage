@@ -224,6 +224,9 @@ const GLOW := Color(0.85, 0.86, 0.78)
 const GLOW_TIME := 45.0
 const GLOW_PULSE := 1.8
 
+## While its view is open the paper waits: hidden, its clock stopped (MEMO 4-R never lands on the board).
+@export var telescope: Telescope
+
 var _queue: Array[Dictionary] = []
 var _memo := {}
 var _t := 0.0
@@ -295,14 +298,17 @@ func _process(delta: float) -> void:
 		_file_due(true)
 		_folder.visible = not Profile.filed().is_empty()
 		$Folder/Hit/Interactable.enabled = _folder.visible and not _files.visible
+	if telescope != null and telescope.is_looking():
+		_paper.visible = false
+		return
 	if _memo.is_empty():
 		if _queue.is_empty():
 			_paper.visible = false
 			return
 		_memo = _queue.pop_front()
 		_t = 0.0
-		_paper.visible = true
 		$Land.play()
+	_paper.visible = true
 	_t += delta
 	var view := get_viewport().get_visible_rect().size
 	_rest = Vector2(view.x * 0.5, view.y - SIZE.y * 0.5 - 40.0)

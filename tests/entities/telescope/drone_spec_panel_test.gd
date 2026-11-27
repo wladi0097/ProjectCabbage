@@ -121,3 +121,20 @@ func test_the_spec_panel_sits_in_the_sheets_free_right_third() -> void:
 	var panel := sheet.get_node("Spec") as Control
 	var tree := sheet.get_node("Tree") as Control
 	assert_float(panel.anchor_left).is_greater_equal(tree.anchor_right)
+
+
+func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:
+	var save := _save()
+	var build := Survey.BUILD * Survey.build_mult(save) * Survey.spec_mult(save, "replication")
+	var flight := Survey.HOP[1] / Survey.flight_speed(save)
+	for at: Array in [[0, 6.0], [1, 10.0]]:
+		save.survey_tier = at[0]
+		var capture := sqrt(2.0 * at[1] / (Survey.conversion_rate(save) * build))
+		assert_float(DroneSpec.bodies_per_minute(save)).is_equal_approx(60.0 / (capture + flight), 1e-9)
+
+
+func test_the_pips_fill_the_row_for_the_cap_in_force() -> void:
+	var save := _save()
+	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / DroneSpec.CAP)
+	save.survey_tree = {raise_cap = 2}
+	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / (DroneSpec.CAP + 2 * DroneSpec.CAP_STEP))

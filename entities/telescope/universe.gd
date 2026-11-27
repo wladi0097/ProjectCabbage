@@ -73,9 +73,15 @@ func hover(planet: Planet) -> void:
 const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 43.35, 64.35))
 ## GALAXY's home: the same pitch, aimed at the middle of the board (CENTRAL FILING at the origin, the
-## arms fanning out toward the camera to the BRANCH OFFICE).
+## arms fanning out toward the camera to the BRANCH OFFICE), the HEAD OFFICE's scaffold hanging in the
+## lower-left foreground.
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(2, 38, 64))
+		Vector3(-3, 29, 60))
+## UNIVERSE's home: a placeholder until its board is authored (slice 3), the same pitch.
+const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
+		Vector3(0, 60, 60))
+## The HEAD OFFICE section cards, in build order: each one stamped adds its layer to the scaffold.
+const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "station_stalk"]
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.
 const EXTENDED_MIN_RADIUS := 0.8
 ## Drone 1's trail: how long its streak is behind the speck (scene units).
@@ -89,6 +95,8 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 @onready var fleets: SurveyFleets = $Fleets
 @onready var _drone_tag: Label3D = $DroneTag
 @onready var _drone_trail: MeshInstance3D = $DroneTrail
+@onready var pickets: SurveyFleets = $Pickets
+@onready var head_office: HeadOffice = $Tiers/Galaxy/HeadOffice
 @onready var _base_home := camera.transform
 @onready var _stars: ShaderMaterial = camera.environment.sky.sky_material
 var _boards := {}
@@ -104,7 +112,9 @@ func set_home(t: Transform3D) -> void:
 
 
 ## The camera's home for board `tier`, with EXTENDED SURVEY stamped or not (SYSTEM only).
-func home_for(tier: int, extended: bool) -> Transform3D:
+func home_for(tier: int, extended := false) -> Transform3D:
+	if tier > 1:
+		return UNIVERSE_HOME
 	if tier > 0:
 		return GALAXY_HOME
 	return EXTENDED_HOME if extended else _base_home
@@ -168,9 +178,11 @@ func board(tier: int) -> Array[Planet]:
 	return out
 
 
-## Draws `survey` on the board: the current tier's Planets take their angles and states, the fleets in
-## flight their specks, Drone 1 its tag and trail. The home moves only when the tier or EXTENDED SURVEY
-## changes (snapped there on the first sync: a load), and the wide home names and enlarges the bodies.
+## Draws `survey` on the board: the current tier's Planets take their angles and states (the body where a
+## works council forms wears the rust warning ring), the fleets in flight their specks, the pickets theirs
+## (rust), Drone 1 its tag and trail, the HEAD OFFICE scaffold one layer per section card stamped. The
+## home moves only when the tier or EXTENDED SURVEY changes (snapped there on the first sync: a load), and
+## the wide home names and enlarges the bodies. While a tier turn dollies out, the old board stands still.
 func sync(survey: Survey) -> void:
 	var save := survey.save
 	var key := Vector2i(survey.tier, int(Survey.stamped(save, "extended_survey")))
@@ -185,15 +197,24 @@ func sync(survey: Survey) -> void:
 		for planet in board(key.x):
 			planet.show_min_radius(EXTENDED_MIN_RADIUS if wide else 0.0)
 			planet.show_name(wide or key.x > 0)  # GALAXY's nodes always wear their tags.
+	var built := 0
+	for card in STATION_CARDS:
+		built += int(Survey.stamped(save, card))
+	if head_office.stage != built:
+		head_office.show_stage(built)
 	var tagged := SurveyTree.level(save, "employee_month") > 0
 	_drone_trail.visible = false
-	if not survey.started():
+	if not survey.started() or _turning:  # Turning: the survey is on the next board, the old one is shown.
 		fleets.show_fleets([])
+		pickets.show_fleets([])
 		_drone_tag.visible = false
 		return
 	for planet in board(survey.tier):
-		planet.set_angle(survey.angle(planet.index))
-		planet.show_state(survey.owner[planet.index], survey.progress(planet.index))
+		var i := planet.index
+		planet.set_angle(survey.angle(i))
+		planet.show_state(survey.owner[i], survey.progress(i))
+		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
+	pickets.show_fleets(picket_specks(survey), survey.tier)
 	var shown: Array[SurveyFleets.Speck] = []
 	var drone_1 := Vector3.INF
 	for f in survey.fleets:
@@ -203,13 +224,22 @@ func sync(survey: Survey) -> void:
 			drone_1 = SurveyFleets.spot(speck.from, speck.to, speck.t)
 			if tagged:
 				_trail(speck)
-	fleets.show_fleets(shown)
+	fleets.show_fleets(shown, survey.tier)
 	# EMPLOYEE OF THE MONTH: Drone 1 wears its name tag, in flight or where it waits.
 	if drone_1 == Vector3.INF and survey.drone_1 >= 0:
 		drone_1 = to_local(board(survey.tier)[survey.drone_1].centre())
 	_drone_tag.visible = tagged and drone_1 != Vector3.INF
 	if _drone_tag.visible:
 		_drone_tag.position = drone_1
+
+
+## The walkers picketing each UNAFFILIATED body, as clusters hanging over it (the top of a speck arc).
+static func picket_specks(survey: Survey) -> Array[SurveyFleets.Speck]:
+	var out: Array[SurveyFleets.Speck] = []
+	for i in survey.owner.size():
+		if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0:
+			out.append(SurveyFleets.Speck.new(survey.position(i), survey.position(i), 0.5, survey.drones[i]))
+	return out
 
 
 ## Fleet `f` as drawn now. SYSTEM: one arc from where it left toward the target's live position. Lane

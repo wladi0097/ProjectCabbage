@@ -94,6 +94,13 @@ const INCIDENT_NAMES: Array[String] = ["Q3 ALIGNMENT", "RESTRUCTURING", "TOWN HA
 		"RIGHTSIZING", "TRUST FALL", "LISTENING SESSION", "HOSTILE TAKEOVER", "EXIT INTERVIEW", "GARDEN LEAVE",
 		"MANDATORY FUN DAY", "BRING YOUR DRONE TO WORK DAY"]
 
+## SUGGESTION BOX (HUMAN RESOURCES): every SUGGESTION_EVERY s the tape files the next of SUGGESTIONS,
+## numbered from 1 (save.suggestions_filed), in turn.
+const SUGGESTION_EVERY := 60.0
+const SUGGESTIONS: Array[String] = ["INSTALL A SECOND MOON FOR MORALE", "REPLACE THE VACUUM WITH OPEN-PLAN SEATING",
+		"RENAME GRAVITY TO DOWNWARD ALIGNMENT", "ONE FREE CABBAGE PER THOUSAND LIGHT YEARS", "SHORTER LIGHT YEARS",
+		"A CABBAGE FOR EVERY STAR. THEN A SECOND ONE", "CASUAL FRIDAYS FOR THE OUTER ARM", "FEWER SUGGESTIONS"]
+
 ## Desk cards the sim reads (UpgradeDesk.CARDS, stamped).
 const CARD_DRONE := "survey_drone"
 const CARD_REPLICATION := "replication_clause"
@@ -162,6 +169,8 @@ var walk_at := -1.0
 var walk_from := -1
 var last_walk := -WALK_GAP
 var raid_next := RAID_EVERY
+## Seconds to the next suggestion (not saved: a load waits a full SUGGESTION_EVERY).
+var suggest_in := SUGGESTION_EVERY
 
 
 # ---------------------------------------------------------------- the save
@@ -327,6 +336,12 @@ func size() -> int:
 ## speeds conversion on it.
 func boss() -> int:
 	return size() - 1
+
+
+## UNIVERSE's holdings are resistance only, above every normal cluster's r0 (tools/survey_sim.py: drones
+## never wear one down, the station signs it off).
+func is_holding(i: int) -> bool:
+	return r0(i) > TOP_R0
 
 
 ## Takes the tier's bodies from its Planets (`planets[i]` has index i): mass, r0, lanes and name, and
@@ -608,6 +623,7 @@ func step(dt: float) -> void:
 		_drift(dt)
 		_raid()
 	_free_drone(dt)
+	_suggest(dt)
 	if not sealed and can_seal():  # The tiers go up by themselves, one way: ABSORBED IN THE MERGER.
 		sealed = true
 		save.universe_owned = maxf(save.universe_owned, owned_percent())
@@ -626,6 +642,19 @@ func step(dt: float) -> void:
 func _tape(line: String) -> void:
 	ConsolidatedReadout.tape(save, line)
 	taped.emit(line)
+
+
+## SUGGESTION BOX: the next suggestion goes on the tape every SUGGESTION_EVERY s.
+func _suggest(dt: float) -> void:
+	if SurveyTree.level(save, "suggestion_box") == 0:
+		return
+	suggest_in -= dt
+	if suggest_in > 0.0:
+		return
+	suggest_in = SUGGESTION_EVERY
+	save.suggestions_filed += 1
+	var text := tr(SUGGESTIONS[(save.suggestions_filed - 1) % SUGGESTIONS.size()])
+	_tape(tr("SUGGESTION %04d: %s. FILED.") % [save.suggestions_filed, text])
 
 
 func _land() -> void:
@@ -724,13 +753,13 @@ func _drift(dt: float) -> void:
 		elif save.drift_bank > DRIFT_AT * fleet and time - last_walk >= WALK_GAP \
 				and owner.count(UNAFFILIATED) < GRIEVANCES:
 			var top := _top_producer()
-			for i in range(1, owner.size()):
-				if owner[i] == OURS and i != top and (from < 0 or drones[i] > drones[from]):
+			for i in range(1, owner.size()):  # Nobody to walk (under one drone): no council, no warning.
+				if owner[i] == OURS and i != top and drones[i] >= 1.0 and (from < 0 or drones[i] > drones[from]):
 					from = i
 		if from >= 0:
 			walk_from = from
 			walk_at = time + WALK_WARN
-			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(_title(from)))
+			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(title_of(from)))
 	if walk_at >= 0.0 and time >= walk_at:
 		_walkout(fleet)
 
@@ -769,7 +798,7 @@ func _walkout(fleet: float) -> void:
 	owner[g] = UNAFFILIATED
 	drones[g] = k
 	since[g] = time
-	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(_title(src)), tr(_title(g))])
+	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(title_of(src)), tr(title_of(g))])
 	if ours >= 1.0:
 		_clash(g, ours, false)
 
@@ -791,7 +820,7 @@ func _picket(from: int) -> int:
 
 ## Every RAID_EVERY s each grievance raids the nearest body we own (never home) with half its garrison.
 ## A raid only costs drones: won, it wipes the garrison but the body stays ours and the survivors go
-## home; lost, the raiders are gone.
+## home; lost, the raiders are gone. An empty garrison (under one drone) is not raided at all.
 func _raid() -> void:
 	if time < raid_next:
 		return
@@ -810,7 +839,7 @@ func _raid() -> void:
 			if j < 0 or hops < j_hops:
 				j = k
 				j_hops = hops
-		if j < 0:
+		if j < 0 or drones[j] < 1.0:  # Nobody home: no battle, nothing lost, nothing minuted.
 			continue
 		var half := drones[i] / 2.0
 		drones[i] -= half
@@ -831,7 +860,8 @@ func _clash(i: int, n: float, hand: bool) -> void:
 	if n * s > u * THEIRS:
 		drones[i] = (n * s - u * THEIRS) / s
 		owner[i] = GREY
-		resist[i] = RETAKE * r0(i)
+		if not is_holding(i):  # A holding won back keeps its resistance and sign-offs, as the sim does.
+			resist[i] = RETAKE * r0(i)
 		since[i] = -1.0
 		_battle(i, true, u, hand)
 	else:
@@ -850,7 +880,7 @@ func _battle(i: int, won: bool, destroyed: float, hand: bool) -> void:
 	save.commendations += paid
 	save.commendations_earned += paid
 	if not stamped(save, CARD_INCIDENTS):
-		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(_title(i)))
+		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(title_of(i)))
 		return
 	var number := grouped(save.incident_number)
 	save.incident_number += 1
@@ -861,7 +891,7 @@ func _battle(i: int, won: bool, destroyed: float, hand: bool) -> void:
 		_tape(tr("INCIDENT %s: %s. LOST.") % [number, called])
 
 
-func _title(i: int) -> String:
+func title_of(i: int) -> String:
 	return board_title[i] if i < board_title.size() else str(i)
 
 

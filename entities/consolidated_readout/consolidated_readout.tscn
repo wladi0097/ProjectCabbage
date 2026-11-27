@@ -23,7 +23,7 @@ size = Vector3(0.5, 0.112, 0.01)
 
 [sub_resource type="BoxMesh" id="Mesh_printer"]
 material = ExtResource("3_metal")
-size = Vector3(0.15, 0.07, 0.1)
+size = Vector3(0.3, 0.14, 0.1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_slot"]
 albedo_color = Color(0.03, 0.03, 0.03, 1)
@@ -31,15 +31,15 @@ roughness = 0.9
 
 [sub_resource type="BoxMesh" id="Mesh_slot"]
 material = SubResource("Mat_slot")
-size = Vector3(0.13, 0.008, 0.004)
+size = Vector3(0.28, 0.008, 0.004)
 
 [sub_resource type="StandardMaterial3D" id="Mat_paper"]
-albedo_color = Color(0.72, 0.73, 0.69, 1)
-roughness = 0.95
+shading_mode = 0
+albedo_color = Color(0.8, 0.8, 0.75, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_paper"]
 material = SubResource("Mat_paper")
-size = Vector3(0.12, 0.002, 0.3)
+size = Vector3(0.26, 0.002, 0.437)
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_tick"]
 random_pitch = 1.06
@@ -117,34 +117,36 @@ outline_size = 10
 horizontal_alignment = 0
 
 [node name="Tape" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0, -0.03)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 0.09)
 
 [node name="Printer" type="MeshInstance3D" parent="Tape"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.05)
 mesh = SubResource("Mesh_printer")
 gi_mode = 0
 
 [node name="Slot" type="MeshInstance3D" parent="Tape"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0.0005)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.0005)
 mesh = SubResource("Mesh_slot")
 gi_mode = 0
 
 [node name="Paper" type="MeshInstance3D" parent="Tape"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.001, 0.15)
+transform = Transform3D(1, 0, 0, 0, 0.9615, -0.2747, 0, 0.2747, 0.9615, 0, 0.059, 0.21)
 mesh = SubResource("Mesh_paper")
 gi_mode = 0
 
 [node name="Print" type="Label3D" parent="Tape"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0025, 0.008)
+transform = Transform3D(1, 0, 0, 0, 0.2747, 0.9615, 0, -0.9615, 0.2747, 0, 0.1187, 0.01)
 pixel_size = 0.0002
-modulate = Color(0.12, 0.13, 0.12, 1)
+modulate = Color(0.09, 0.1, 0.09, 1)
 shaded = false
 auto_translate_mode = 2
 font = ExtResource("5_font")
-font_size = 32
+font_size = 96
 outline_size = 0
 vertical_alignment = 0
-line_spacing = -4.0
+line_spacing = -14.0
+autowrap_mode = 3
+width = 1200.0
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="Tape"]
 stream = SubResource("Rand_tick")

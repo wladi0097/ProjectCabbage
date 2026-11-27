@@ -506,7 +506,7 @@ Every battle between drones is numbered and named, and each one won pays commend
 Standing orders send drones to the weakest body they can reach that is not cabbage yet."},
 	{id = "station_heart", price = 10000000, pct = 1e-20, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
 		body = "The core runs on a reactor and a reporting line. The reactor is the quieter one.
-The core goes into the scaffold at the centre of the galaxy. It is shaped like a cabbage heart, for reasons of morale."},
+The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale."},
 	{id = "station_leaves", price = 15000000, pct = 1e-18, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],
 		body = "Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
 The leaves close around the core, like the leaves of a cabbage around its heart."},

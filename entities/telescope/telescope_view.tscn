@@ -151,6 +151,7 @@ theme_override_fonts/font = ExtResource("9_mono")
 theme_override_font_sizes/font_size = 14
 text = "SYSTEM · 1/13 BODIES · 1 SPECK = 1 DRONE"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="OwnedBar" type="ProgressBar" parent="View/Owned/Lines"]
 unique_name_in_owner = true
@@ -161,6 +162,18 @@ theme_override_styles/background = SubResource("BarTrack")
 theme_override_styles/fill = SubResource("BarInk")
 step = 0.0
 show_percentage = false
+
+[node name="TapeLine" type="Label" parent="View/Owned/Lines"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.9)
+theme_override_fonts/font = ExtResource("9_mono")
+theme_override_font_sizes/font_size = 14
+text = "INCIDENT 4,117: Q3 ALIGNMENT. WON. +12 COMMENDATIONS."
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="SurveySheet" parent="View" instance=ExtResource("10_sheet")]
 unique_name_in_owner = true

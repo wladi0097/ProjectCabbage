@@ -30,7 +30,7 @@ func test_the_readout_shows_dollars_findings_cabbages_and_the_universe_share() -
 	for line in ["Coins", "Findings", "Stock", "Universe"]:
 		shown.append((readout.get_node("Lines/" + line) as Label3D).text)
 	TranslationServer.set_locale(locale)
-	assert_array(shown).is_equal(["$1.6M", "¶900K", "49.7K CABBAGES", "UNIVERSE " + Num.percent(3.2e-20) + "%"])
+	assert_array(shown).is_equal(["$1.6M", "¶900K", "49.7K CABBAGES", "SHARE " + Num.percent(3.2e-20) + "%"])
 
 
 func test_the_tape_prints_a_line_per_new_decimal_place() -> void:
@@ -58,13 +58,24 @@ func test_the_tape_keeps_only_its_last_forty_lines() -> void:
 	assert_str(save.survey_tape[0]).is_equal("LINE 5")
 
 
-func test_the_paper_shows_the_newest_lines_with_the_newest_at_the_slot() -> void:
+func test_the_seven_segment_glass_is_never_asked_for_a_v_it_cannot_draw() -> void:
+	var locale := TranslationServer.get_locale()
+	var save := SaveGame.new()
+	save.universe_owned = 3.2e-20
+	for lang: String in ["en", "de"]:
+		TranslationServer.set_locale(lang)
+		for line in ConsolidatedReadout.lines(save):
+			assert_str(line.to_upper()).override_failure_message(lang + ": " + line).not_contains("V")
+	TranslationServer.set_locale(locale)
+
+
+func test_the_paper_shows_the_five_newest_lines_with_the_newest_at_the_slot() -> void:
 	var lines := PackedStringArray()
 	for k in 10:
 		lines.append("LINE %d" % k)
 	var text := ConsolidatedReadout.paper_text(lines)
 	assert_str(text.get_slice("\n", 0)).is_equal("LINE 9")
-	assert_int(text.get_slice_count("\n")).is_equal(ConsolidatedReadout.TAPE_SHOWN)
+	assert_int(text.get_slice_count("\n")).is_equal(5)
 
 
 func test_the_tape_prints_with_the_view_closed_once_the_rocket_has_launched() -> void:

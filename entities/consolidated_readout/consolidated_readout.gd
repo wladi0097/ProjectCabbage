@@ -4,7 +4,7 @@ extends Node3D
 ## rocket launch it drops in where the Findings counter stood, behind the coin tally machine (its
 ## Retirement child conducts; the tally machine stays, Coins deposit into it). Four green lines on
 ## smoked glass, in the digital readout's ink: $ (coins), ¶ (Findings), cabbages (stock) and the
-## UNIVERSE share in the 30-decimal tape form (Num.percent). From its left side runs the survey tape
+## universe SHARE in the 30-decimal tape form (Num.percent; the seven-segment ink has no V). From its left side runs the survey tape
 ## (§8): save.survey_tape, the last TAPE_KEEP lines; the newest TAPE_SHOWN are printed on the paper,
 ## the newest at the slot. It prints a line for every whole decimal place the share gains
 ## (save.survey_tape_place), with the view closed too; the survey adds its incident lines through
@@ -12,7 +12,7 @@ extends Node3D
 
 ## Lines kept in the save, and printed on the paper.
 const TAPE_KEEP := 40
-const TAPE_SHOWN := 8
+const TAPE_SHOWN := 5
 ## The paper feeds out one line (m along the tape) over FEED_TIME s.
 const FEED := 0.016
 const FEED_TIME := 0.18
@@ -45,11 +45,11 @@ static func print_places(save: SaveGame) -> void:
 		tape(save, place_line(save.survey_tape_place))
 
 
-## The four green lines for `save`: $, ¶, cabbages, the universe share.
+## The four green lines for `save`: $, ¶, cabbages, the universe SHARE.
 static func lines(save: SaveGame) -> PackedStringArray:
 	return PackedStringArray(["$" + Num.text(save.coins), "¶" + Num.text(save.findings),
 			Num.text(save.stock) + " " + TranslationServer.translate("CABBAGES"),
-			TranslationServer.translate("UNIVERSE") + " " + Num.percent(save.universe_owned) + "%"])
+			TranslationServer.translate("SHARE") + " " + Num.percent(save.universe_owned) + "%"])
 
 
 ## What the paper shows: the newest TAPE_SHOWN lines, newest first (at the slot).

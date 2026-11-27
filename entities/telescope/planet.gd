@@ -90,6 +90,7 @@ func is_highlighted() -> bool:
 var driven := false
 
 @onready var _state: MeshInstance3D = $Body/Globe/State
+@onready var _warn: MeshInstance3D = $Body/Globe/Warn
 
 
 ## The local orbit angle about the parent (Survey.angle).
@@ -104,3 +105,12 @@ func show_state(side: int, progress: float) -> void:
 	_state.set_instance_shader_parameter(&"owner", side)
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
+
+
+## The rust warning ring round the body while a works council forms on it (Survey.walk_from).
+func warn(on: bool) -> void:
+	_warn.visible = on
+
+
+func is_warned() -> bool:
+	return _warn.visible

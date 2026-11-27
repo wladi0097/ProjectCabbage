@@ -441,3 +441,30 @@ func test_every_memo_can_be_checked_on_a_fresh_save_whatever_its_condition() -> 
 	assert_dict(Memo.due(save)).is_empty()
 	for m: Dictionary in Memo.MEMOS:
 		assert_bool(Memo.hidden(m, PackedStringArray(), 1)).override_failure_message(m.id).is_equal(m.get("chapter", 1) > 1)
+
+
+func test_a_memo_waits_hidden_with_its_clock_stopped_while_the_telescope_is_open() -> void:
+	var kept := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.stamped = PackedStringArray(["telescope"])
+	var scope: Telescope = auto_free(load("res://entities/telescope/telescope.tscn").instantiate())
+	add_child(scope)
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	memo.telescope = scope
+	add_child(memo)
+	memo.post({re = "MEMO 4-R", note = "Retired.", bonus = "The desk has been rationalised."})
+	memo._process(0.1)
+	var paper := memo.get_node("Paper") as Control
+	assert_bool(paper.visible).is_true()
+	var clock: float = memo._t
+	var view := scope.get_node("View/View") as TelescopeView
+	view.open()
+	memo._process(5.0)
+	assert_bool(paper.visible).is_false()
+	assert_float(memo._t).is_equal(clock)
+	view.close()
+	view.visible = false
+	memo._process(0.1)
+	assert_bool(paper.visible).is_true()
+	assert_float(memo._t).is_equal_approx(clock + 0.1, 1e-6)
+	SaveManager.save = kept

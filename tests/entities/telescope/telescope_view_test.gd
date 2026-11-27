@@ -286,3 +286,49 @@ func test_a_tier_filed_with_the_view_closed_or_loaded_opens_on_the_new_board() -
 	loaded.open()
 	assert_int(loaded.survey.size()).is_equal(16)
 	assert_bool((_universe(loaded).get_node("Tiers/Galaxy") as Node3D).visible).is_true()
+
+
+## A launched view on the GALAXY board, opened and stepped once.
+func _galaxy_view() -> TelescopeView:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 1
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(SCENE.instantiate())
+	add_child(layer)
+	var view := layer.get_node("View") as TelescopeView
+	view.open()
+	view._process(0.0)
+	return view
+
+
+func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void:
+	var view := _galaxy_view()
+	view.survey.owner[1] = Survey.OURS
+	view.survey.walk_from = 1
+	view.survey.walk_at = view.survey.time + 6.5
+	assert_str(view.stage_text()).ends_with("WORKS COUNCIL FORMING AT PERSEUS A · 7 S")
+	view.survey.walk_at = -1.0
+	assert_str(view.stage_text()).not_contains("WORKS COUNCIL")
+
+
+func test_grievances_older_than_a_minute_show_on_the_slip() -> void:
+	var view := _galaxy_view()
+	view.survey.owner[2] = Survey.UNAFFILIATED
+	view.survey.since[2] = view.survey.time
+	assert_str(view.stage_text()).not_contains("GRIEVANCES")
+	view.survey.time += Survey.GRIEVANCE_OLD + 1.0
+	assert_str(view.stage_text()).ends_with("OUTSTANDING GRIEVANCES: 1")
+
+
+func test_the_newest_tape_line_shows_under_the_slip_for_four_seconds() -> void:
+	var view := _galaxy_view()
+	var line := view.get_node("%TapeLine") as Label
+	assert_bool(line.visible).is_false()
+	view.survey._tape("INCIDENT 4,117: TOWN HALL. LOST.")
+	view._process(0.1)
+	assert_bool(line.visible).is_true()
+	assert_str(line.text).is_equal("INCIDENT 4,117: TOWN HALL. LOST.")
+	view._process(TelescopeView.TAPE_TIME)
+	assert_bool(line.visible).is_false()
+	assert_float(TelescopeView.TAPE_TIME).is_equal(4.0)

@@ -124,6 +124,15 @@ func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office
 	assert_int(survey.hand_at.size()).is_equal(survey.size())
 
 
+func test_the_galaxy_start_holds_the_sims_share_tape_place_and_tree_at_the_galaxy_opening() -> void:
+	var save := _start(5)
+	assert_float(save.universe_owned).is_equal(3.3345e-23)  # SYSTEM filed whole: 333,450 Earths.
+	assert_int(save.survey_tape_place).is_equal(floori(Survey.tape_places(save.universe_owned)))
+	assert_int(save.survey_tape_place).is_equal(5)
+	assert_int(SurveyTree.level(save, "delegate")).is_equal(1)
+	assert_int(SurveyTree.level(save, "onboard")).is_equal(2)
+
+
 func test_no_chapter_start_carries_a_playtest_log() -> void:
 	for i in range(1, ChapterSelect.STARTS.size()):
 		assert_array(_start(i).playtest_log).override_failure_message(ChapterSelect.STARTS[i]).is_empty()
