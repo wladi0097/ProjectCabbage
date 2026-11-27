@@ -142,6 +142,19 @@ func test_the_ending_starts_once_the_gun_card_is_stamped() -> void:
 	assert_bool(Ending.due(_gun_save())).is_true()
 
 
+func test_every_ending_card_and_notice_has_a_german_line() -> void:
+	var german := {}
+	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		if row.size() >= 3 and not row[2].is_empty():
+			german[row[0]] = row[2]
+	for step: Dictionary in Ending.STEPS:
+		for key: String in ["card", "notice"]:
+			if step.has(key):
+				assert_bool(german.has(step[key])).override_failure_message(step[key]).is_true()
+
+
 func test_every_other_interactable_is_locked_while_the_ending_runs() -> void:
 	var ending := _ending(_gun_save())
 	await _frames()

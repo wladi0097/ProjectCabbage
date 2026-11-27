@@ -94,7 +94,7 @@ const EVENTS := {
 	## approved (progress_due; UpgradeDesk ticks save.progress_wait). Changes nothing but the paperwork.
 	## Last, so it never jumps ahead of a story note due at the same moment.
 	progress_required = {flag = "progress_warned", report = {re = "PROGRESS IS REQUIRED",
-		body = "Head office notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not."}},
+		body = "Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not."}},
 }
 ## Chapter 3: every farm in the game (8 sites at home, 16 abroad: one per field square on the TV's
 ## channel 1, one lamp each on the FieldLine), and how many of the home ones their owners sell.

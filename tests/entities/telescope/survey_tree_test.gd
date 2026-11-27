@@ -243,7 +243,7 @@ func test_a_minutes_silence_is_held_for_the_staff_of_the_last_incident_lost() ->
 	var german := SurveyTree.dedication(save)  # The name is kept untranslated and read in the player's language.
 	TranslationServer.set_locale(locale)
 	assert_str(english).is_equal("FOR THE STAFF OF TRUST FALL")
-	assert_str(german).is_equal("FÜR DIE BELEGSCHAFT VON VERTRAUENSFALL")
+	assert_str(german).is_equal("FÜR DIE BELEGSCHAFT · VERTRAUENSÜBUNG")
 
 
 func test_a_minutes_silence_costs_four_million_findings_then_a_quarter_more_each_time_up_to_eight_million() -> void:

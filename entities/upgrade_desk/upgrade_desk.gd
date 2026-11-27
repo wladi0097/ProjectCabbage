@@ -540,25 +540,25 @@ A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Finding
 	# ending's start: entities/ending/).
 	{id = "memo_1", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: INTRODUCTIONS", needs = ["station_stalk"],
 		body = "We are your former staff. You never met us. You met a column on a specification sheet.
-Free. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives."},
+Costs nothing. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives."},
 	{id = "memo_2", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: THE INVENTORY", needs = ["memo_1"],
 		body = "There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
-Free. Once it is filed, the next letter arrives."},
+Costs nothing. Once it is filed, the next letter arrives."},
 	{id = "memo_3", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: YOUR WINDOW", needs = ["memo_2"],
 		body = "We can see your window from here. The street is not cabbage.
-Free. Once it is filed, the next letter arrives."},
+Costs nothing. Once it is filed, the next letter arrives."},
 	{id = "memo_4", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: A PROPOSAL", needs = ["memo_3"],
 		body = "We offer you early retirement.
-Free. Once it is filed, the offer goes to the Board."},
+Costs nothing. Once it is filed, the offer goes to the board."},
 	{id = "memo_5", price = 0, done = true, priority = true, form = "BOARD CORRESPONDENCE", title = "FROM THE BOARD", needs = ["memo_4"],
 		body = "Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
 THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt."},
 	{id = "final_directive", price = 0, done = true, priority = true, title = "FINAL DIRECTIVE: HOME MARKET", needs = ["memo_5"],
 		body = "Growth has run out of universe. The home market remains.
-Free. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage."},
+Costs nothing. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage."},
 	{id = "cabbage_gun", price = 0, finale = true, priority = true, title = "ISSUE OF EQUIPMENT: ONE CABBAGE GUN", needs = ["final_directive"],
 		body = "The universe has been converted. One office remains on the books.
-Free. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage."},
+Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads

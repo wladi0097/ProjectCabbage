@@ -983,7 +983,7 @@ func _walkout(fleet: float) -> void:
 	var g := _picket(src)
 	if g < 0:
 		save.drones_defected += k
-		_tape(tr("%s DRONES LEFT THE BOARD") % Num.big(k))
+		_tape(tr("%s DRONES HAVE LEFT THE COMPANY") % Num.big(k))
 		return
 	var ours := drones[g]
 	owner[g] = UNAFFILIATED

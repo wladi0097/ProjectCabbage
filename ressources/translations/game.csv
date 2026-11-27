@@ -1799,7 +1799,7 @@ NO MOVE,NO MOVE,KEINE ÄNDERUNG
 IN %s,IN %s,IN %s
 "The consultant keeps the price nearest the refusals allowed, within your limits, as the street moves. Change the price yourself and that becomes the mandate: it keeps your refusal rate from then on. It is billed either way.","The consultant keeps the price nearest the refusals allowed, within your limits, as the street moves. Change the price yourself and that becomes the mandate: it keeps your refusal rate from then on. It is billed either way.","Der Berater hält den Preis so nah wie möglich an den erlaubten Ablehnungen, innerhalb Ihrer Grenzen, während sich die Straße bewegt. Ändern Sie den Preis selbst, wird er zum Mandat: Er hält von da an Ihre Ablehnungsquote. Abgerechnet wird so oder so."
 PROGRESS IS REQUIRED,PROGRESS IS REQUIRED,FORTSCHRITT IST ERFORDERLICH
-"Head office notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not.","Head office notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not.","Die Zentrale stellt fest, dass ein Formular auf Ihrem Schreibtisch seit fünf Minuten genehmigt werden könnte und nicht genehmigt wurde. Formulare sind Anweisungen. Wer sie genehmigt, bringt das Unternehmen voran und mit ihm die eigene Position. Der Projektor ist freiwillig. Fortschritt nicht."
+"Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not.","Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not.","Die Geschäftsleitung stellt fest, dass ein Formular auf Ihrem Schreibtisch seit fünf Minuten genehmigt werden könnte und nicht genehmigt wurde. Formulare sind Anweisungen. Wer sie genehmigt, bringt das Unternehmen voran und mit ihm die eigene Position. Der Projektor ist freiwillig. Fortschritt nicht."
 NOTICE,NOTICE,HINWEIS
 MEMO 0-0  STANDING NOTICE,MEMO 0-0  STANDING NOTICE,MEMO 0-0  STÄNDIGER HINWEIS
 "Head office reminds you.
@@ -4854,7 +4854,7 @@ EXPEDITED TRANSIT III,EXPEDITED TRANSIT III,BESCHLEUNIGTE ÜBERSTELLUNG III
 EXPEDITED TRANSIT IV,EXPEDITED TRANSIT IV,BESCHLEUNIGTE ÜBERSTELLUNG IV
 "Travel claims are now approved in advance.
 Drones fly 25% faster.","Travel claims are now approved in advance.
-Drones fly 25% faster.","Reisekosten werden jetzt im Voraus genehmigt.
+Drones fly 25% faster.","Reisekostenanträge werden jetzt im Voraus genehmigt.
 Drohnen fliegen 25% schneller."
 "Rest stops have been reclassified as distractions.
 Drones fly another 25% faster.","Rest stops have been reclassified as distractions.
@@ -4868,8 +4868,8 @@ Drohnen fliegen weitere 25% schneller."
 Drones fly another 25% faster.","The speed of light is under review.
 Drones fly another 25% faster.","Die Lichtgeschwindigkeit wird derzeit überprüft.
 Drohnen fliegen weitere 25% schneller."
-ROUTINE DISPATCH I,ROUTINE DISPATCH I,ROUTINEENTSENDUNG I
-ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINEENTSENDUNG II
+ROUTINE DISPATCH I,ROUTINE DISPATCH I,ROUTINE-ENTSENDUNG I
+ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINE-ENTSENDUNG II
 "Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Eigeninitiative ist jetzt terminiert.
@@ -4911,7 +4911,7 @@ LAUNCH PAYLOAD: ONE SURVEY DRONE,LAUNCH PAYLOAD: ONE SURVEY DRONE,NUTZLAST: EINE
 "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing.","The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing.","Die Nutzlast ist eine Drohne. Man hat ihr gesagt, sie sei ein Team.
-Drohne 1 wartet im Teleskop auf der Erde. Zieh von der Erde zu einem anderen Himmelskörper, um ihn in Kohl zu verwandeln. Kostet nichts."
+Drohne 1 wartet im Teleskop auf der Erde. Ziehen Sie von der Erde zu einem anderen Himmelskörper, um ihn in Kohl zu verwandeln. Kostet nichts."
 SELF-REPLICATION CLAUSE,SELF-REPLICATION CLAUSE,SELBSTREPLIKATIONSKLAUSEL
 "Staff will now be produced on site. Each new drone signs the clause on arrival.
 Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope.","Staff will now be produced on site. Each new drone signs the clause on arrival.
@@ -4931,13 +4931,13 @@ ORBITAL ALLOTMENTS,ORBITAL ALLOTMENTS,ORBITALE PARZELLEN
 "Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
 The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet.","Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
 The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet.","Jeder umgewandelte Hektar im Universum ist jetzt eine Firmenparzelle. Erträge werden quartalsweise gemeldet.
-Die Farm erntet 3 % mehr Kohl für jede Dezimalstelle, die der Universumsanteil seit dem Start gewonnen hat. NACHSCHUBLINIE öffnet sich auf dem VERMESSUNGS-Blatt."
+Die Farm erntet 3% mehr Kohl für jede Dezimalstelle, die der Universumsanteil seit dem Start gewonnen hat. NACHSCHUBLINIE öffnet sich auf dem VERMESSUNGS-Blatt."
 REZONE THE SUN,REZONE THE SUN,DIE SONNE UMWIDMEN
 "The Sun has been reclassified from celestial to commercial. It did not object.
 The Sun can now be turned into cabbage, twice as fast as anything else.","The Sun has been reclassified from celestial to commercial. It did not object.
-The Sun can now be turned into cabbage, twice as fast as anything else.","Die Sonne wurde von himmlisch zu gewerblich umgestuft. Sie hat nicht widersprochen.
+The Sun can now be turned into cabbage, twice as fast as anything else.","Die Sonne wurde von Himmels- zu Gewerbefläche umgewidmet. Sie hat nicht widersprochen.
 Die Sonne kann jetzt in Kohl verwandelt werden, doppelt so schnell wie alles andere."
-MASS %s EARTHS,MASS %s EARTHS,MASSE %s ERDMASSEN
+MASS %s EARTHS,MASS %s EARTHS,%s ERDMASSEN
 COMPANY PROPERTY,COMPANY PROPERTY,FIRMENEIGENTUM
 DRONES ON SITE %s,DRONES ON SITE %s,DROHNEN VOR ORT %s
 BUILDING %s/s,BUILDING %s/s,BAUT %s/s
@@ -4945,7 +4945,7 @@ NOT YET CABBAGE,NOT YET CABBAGE,NOCH KEIN KOHL
 OUT OF SCOPE,OUT OF SCOPE,NICHT IM AUFTRAG
 RESISTANCE %s,RESISTANCE %s,WIDERSTAND %s
 ETA %s s,ETA %s s,ANKUNFT IN %s s
-DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,ZIEH VON DER ERDE ZU EINEM HIMMELSKÖRPER. DIE DROHNE ERLEDIGT DEN REST.
+DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,VON DER ERDE ZU EINEM HIMMELSKÖRPER ZIEHEN. DIE DROHNE ERLEDIGT DEN REST.
 GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN SCHICKT DIE HÄLFTE.
 SURVEY,SURVEY,VERMESSUNG
 SYSTEM,SYSTEM,SYSTEM
@@ -4964,21 +4964,21 @@ TITAN,TITAN,TITAN
 1 SPECK = %s DRONES,1 SPECK = %s DRONES,1 PUNKT = %s DROHNEN
 NO STAFF ON SITE,NO STAFF ON SITE,KEIN PERSONAL VOR ORT
 %d/%d BODIES,%d/%d BODIES,%d/%d HIMMELSKÖRPER
-"FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORMULAR SV-1 · VERMESSUNGSZUTEILUNGEN · STERNKARTE, NICHT MASSSTABSGETREU"
+"FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORMULAR SV-1 · ZUTEILUNGEN · STERNKARTE, NICHT MASSSTABSGETREU"
 NO STANDING,NO STANDING,KEINE ZUSTÄNDIGKEIT
 ABSORBED IN THE MERGER,ABSORBED IN THE MERGER,IN DER FUSION AUFGEGANGEN
-WORKS COUNCIL FORMING AT %s,WORKS COUNCIL FORMING AT %s,BETRIEBSRAT BILDET SICH AUF %s
-%s DRONES LEFT THE BOARD,%s DRONES LEFT THE BOARD,%s DROHNEN HABEN DAS BRETT VERLASSEN
-%s DRONES WALKED OUT OF %s TO PICKET %s,%s DRONES WALKED OUT OF %s TO PICKET %s,%s DROHNEN STREIKEN AUF %s UND BESETZEN %s
-UNSCHEDULED MEETING AT %s. WON.,UNSCHEDULED MEETING AT %s. WON.,UNGEPLANTE BESPRECHUNG AUF %s. GEWONNEN.
-UNSCHEDULED MEETING AT %s. LOST.,UNSCHEDULED MEETING AT %s. LOST.,UNGEPLANTE BESPRECHUNG AUF %s. VERLOREN.
+WORKS COUNCIL FORMING AT %s,WORKS COUNCIL FORMING AT %s,BETRIEBSRAT IN GRÜNDUNG: %s
+%s DRONES HAVE LEFT THE COMPANY,%s DRONES HAVE LEFT THE COMPANY,%s DROHNEN SIND AUS DEM UNTERNEHMEN AUSGESCHIEDEN
+%s DRONES WALKED OUT OF %s TO PICKET %s,%s DRONES WALKED OUT OF %s TO PICKET %s,%s DROHNEN STREIKEN. ABGANG: %s. STREIKPOSTEN: %s
+UNSCHEDULED MEETING AT %s. WON.,UNSCHEDULED MEETING AT %s. WON.,"UNGEPLANTE BESPRECHUNG, STANDORT %s. GEWONNEN."
+UNSCHEDULED MEETING AT %s. LOST.,UNSCHEDULED MEETING AT %s. LOST.,"UNGEPLANTE BESPRECHUNG, STANDORT %s. VERLOREN."
 INCIDENT %s: %s. WON. +%s COMMENDATIONS.,INCIDENT %s: %s. WON. +%s COMMENDATIONS.,VORFALL %s: %s. GEWONNEN. +%s BELOBIGUNGEN.
 INCIDENT %s: %s. LOST.,INCIDENT %s: %s. LOST.,VORFALL %s: %s. VERLOREN.
 Q3 ALIGNMENT,Q3 ALIGNMENT,Q3-ABSTIMMUNG
 RESTRUCTURING,RESTRUCTURING,UMSTRUKTURIERUNG
 TOWN HALL,TOWN HALL,BETRIEBSVERSAMMLUNG
-RIGHTSIZING,RIGHTSIZING,GESUNDSCHRUMPFUNG
-TRUST FALL,TRUST FALL,VERTRAUENSFALL
+RIGHTSIZING,RIGHTSIZING,GESUNDSCHRUMPFEN
+TRUST FALL,TRUST FALL,VERTRAUENSÜBUNG
 LISTENING SESSION,LISTENING SESSION,ZUHÖRRUNDE
 HOSTILE TAKEOVER,HOSTILE TAKEOVER,FEINDLICHE ÜBERNAHME
 EXIT INTERVIEW,EXIT INTERVIEW,AUSTRITTSGESPRÄCH
@@ -5014,7 +5014,7 @@ Die Drohnenspezifikation fasst 16 AUTONOMIE-Punkte statt 12."
 COMMENDATION SCHEDULE I,COMMENDATION SCHEDULE I,BELOBIGUNGSTABELLE I
 "Valour is now paid by the speck, on a schedule.
 Won battles pay 25% more commendations.","Valour is now paid by the speck, on a schedule.
-Won battles pay 25% more commendations.","Tapferkeit wird jetzt pro Punkt bezahlt, nach Tabelle.
+Won battles pay 25% more commendations.","Tapferkeit wird jetzt stückweise vergütet, nach Tabelle.
 Gewonnene Gefechte bringen 25% mehr Belobigungen."
 COMMENDATION SCHEDULE II,COMMENDATION SCHEDULE II,BELOBIGUNGSTABELLE II
 "The schedule has a second page. It is also commendations.
@@ -5069,19 +5069,19 @@ CONVERSION,CONVERSION,UMWANDLUNG
 %d UNASSIGNED,%d UNASSIGNED,%d NICHT ZUGEWIESEN
 AT CAP · RAISE THE CAP ON THE TREE,AT CAP · RAISE THE CAP ON THE TREE,OBERGRENZE ERREICHT · IM BAUM ANHEBEN
 REQUISITION POINT %d · ¶%s,REQUISITION POINT %d · ¶%s,PUNKT %d ANFORDERN · ¶%s
-BODIES PER MINUTE (EST.),BODIES PER MINUTE (EST.),HIMMELSKÖRPER PRO MINUTE (GESCH.)
+BODIES PER MINUTE (EST.),BODIES PER MINUTE (EST.),HIMMELSKÖRPER/MIN (GESCH.)
 CLASH STRENGTH,CLASH STRENGTH,KAMPFSTÄRKE
-Each point adds 25% to its stat. Reallocation is free of charge. The drones were not consulted.,Each point adds 25% to its stat. Reallocation is free of charge. The drones were not consulted.,Jeder Punkt bringt 25% auf seinen Wert. Umverteilen ist kostenlos. Die Drohnen wurden nicht gefragt.
+Each point adds 25% to its stat. Reallocation is free of charge. The drones have been informed.,Each point adds 25% to its stat. Reallocation is free of charge. The drones have been informed.,Jeder Punkt erhöht seinen Wert um 25%. Umverteilen ist kostenlos. Die Drohnen wurden informiert.
 DRONE SPECIFICATION,DRONE SPECIFICATION,DROHNENSPEZIFIKATION
 "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet.","The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet.","Die Drohne hat eine Stellenbeschreibung erhalten. Sie hat angefangen, sie zu lesen.
-Auf dem VERMESSUNGS-Blatt öffnet sich die DROHNENSPEZIFIKATION: Kauf AUTONOMIE-Punkte mit Befunden und verteil sie beliebig oft auf TEMPO, REPLIKATION und UMWANDLUNG. Jede Kohldrohne hält sich an das Blatt."
+Auf dem VERMESSUNGS-Blatt öffnet sich die DROHNENSPEZIFIKATION: Kaufen Sie AUTONOMIE-Punkte mit Befunden und verteilen Sie sie beliebig oft auf TEMPO, REPLIKATION und UMWANDLUNG. Jede Kohldrohne hält sich an das Blatt."
 FILE THE INCIDENTS,FILE THE INCIDENTS,VORFÄLLE PROTOKOLLIEREN
 "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute.","Several unscheduled meetings have occurred. From now on they will be minuted.
-Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute.","Es kam zu mehreren außerplanmäßigen Besprechungen. Ab sofort wird Protokoll geführt.
-Jede Schlacht zwischen Drohnen bekommt eine Nummer und einen Namen, und jede gewonnene bringt Belobigungen. PERSONALABTEILUNG und OBERGRENZE ANHEBEN öffnen sich auf dem VERMESSUNGS-Blatt. Der Kohl ist an dem Streit nicht beteiligt."
+Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute.","Es kam zu mehreren ungeplanten Besprechungen. Ab sofort wird Protokoll geführt.
+Jedes Gefecht zwischen Drohnen bekommt eine Nummer und einen Namen, und jedes gewonnene bringt Belobigungen. PERSONALABTEILUNG und OBERGRENZE ANHEBEN öffnen sich auf dem VERMESSUNGS-Blatt. Der Kohl ist an dem Streit nicht beteiligt."
 PERFORMANCE-BASED TARGETING,PERFORMANCE-BASED TARGETING,LEISTUNGSORIENTIERTE ZIELAUSWAHL
 "Targets are now chosen on merit. The weakest have been notified.
 Standing orders send drones to the weakest body they can reach that is not cabbage yet.","Targets are now chosen on merit. The weakest have been notified.
@@ -5112,14 +5112,14 @@ THE MOON IS AN ASSET,THE MOON IS AN ASSET,DER MOND IST EIN VERMÖGENSWERT
 THE SUN IS NOW A FIXED ASSET,THE SUN IS NOW A FIXED ASSET,DIE SONNE IST JETZT ANLAGEVERMÖGEN
 "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly.","The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly.","Die Sonne ist Kohl und der größte Posten in unserem Anlagevermögen. Abschreibung: 4,6 Milliarden Jahre. Tageslicht gilt ab sofort als interne Dienstleistung und wird den Abteilungen entsprechend in Rechnung gestellt."
 THE MILKY WAY (HOLDINGS),THE MILKY WAY (HOLDINGS),DIE MILCHSTRASSE (BETEILIGUNGEN)
-"The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis.","The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis.","Das Sonnensystem hat sich selbst abgelegt. Die Vermessung umfasst jetzt die Galaxie, in gröberem Maßstab: 1 Knoten = etwa 40 Milliarden Sternsysteme. Bitte entsprechend ablegen. Im Vordergrund hängt jetzt ein Gerüst. Sein Zweck wird nur bei Bedarf erläutert."
+"The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis.","The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis.","Das Sonnensystem hat sich selbst abgelegt. Die Vermessung umfasst jetzt die Galaxie, in gröberem Maßstab: 1 Knoten = etwa 40 Milliarden Sternsysteme. Bitte entsprechend ablegen. Im Vordergrund hängt jetzt ein Gerüst. Über seinen Zweck wird nur informiert, wer es wissen muss."
 CHAPTER 4A: THE SYSTEM,CHAPTER 4A: THE SYSTEM,KAPITEL 4A: DAS SYSTEM
 CHAPTER 4B: THE GALAXY,CHAPTER 4B: THE GALAXY,KAPITEL 4B: DIE GALAXIE
-CABBAGES,CABBAGES,KOHL
+CABBAGES,CABBAGES,KOHLKÖPFE
 "4-R: DESK RATIONALISATION, PHASE %d","4-R: DESK RATIONALISATION, PHASE %d","4-R: SCHREIBTISCHBEREINIGUNG, PHASE %d"
 The following items duplicate the function of other items.,The following items duplicate the function of other items.,Folgende Gegenstände doppeln die Funktion anderer Gegenstände.
 removal this shift. Please do not wave.,removal this shift. Please do not wave.,Abbau in dieser Schicht. Bitte nicht winken.
-UNAFFILIATED · ON STRIKE,UNAFFILIATED · ON STRIKE,NICHT ANGESCHLOSSEN · IM STREIK
+UNAFFILIATED · ON STRIKE,UNAFFILIATED · ON STRIKE,UNABHÄNGIG · IM STREIK
 PICKETS ON SITE %s,PICKETS ON SITE %s,STREIKPOSTEN VOR ORT %s
 %d S,%d S,%d S
 OUTSTANDING GRIEVANCES: %d,OUTSTANDING GRIEVANCES: %d,OFFENE BESCHWERDEN: %d
@@ -5138,7 +5138,7 @@ THE SURVEY IS COMPLETE,THE SURVEY IS COMPLETE,DIE VERMESSUNG IST ABGESCHLOSSEN
 THE HEAD OFFICE IS OPERATIONAL,THE HEAD OFFICE IS OPERATIONAL,DIE ZENTRALE IST IN BETRIEB
 DIRECTIVE %04d ISSUED TO %s,DIRECTIVE %04d ISSUED TO %s,WEISUNG %04d AN %s ERTEILT
 %s SIGNED OFF IN FULL,%s SIGNED OFF IN FULL,%s VOLLSTÄNDIG ABGEZEICHNET
-SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,ABZEICHNUNG %d/%d AUF %s. GEGENZEICHNUNG AUSSTEHEND.
+SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,ABZEICHNUNG %d/%d BEI %s. GEGENZEICHNUNG AUSSTEHEND.
 NO STANDING. SERVE NOTICE FIRST.,NO STANDING. SERVE NOTICE FIRST.,KEINE ZUSTÄNDIGKEIT. ERST KÜNDIGUNG ZUSTELLEN.
 QUEUE FULL,QUEUE FULL,ABLAGE VOLL
 AWAITING COUNTERSIGNATURE,AWAITING COUNTERSIGNATURE,GEGENZEICHNUNG AUSSTEHEND
@@ -5171,17 +5171,17 @@ ABELL 3571 (SUBSIDIARY),ABELL 3571 (SUBSIDIARY),ABELL 3571 (TOCHTERGESELLSCHAFT)
 ABELL 3627 (SUBSIDIARY),ABELL 3627 (SUBSIDIARY),ABELL 3627 (TOCHTERGESELLSCHAFT)
 ABELL 3667 (SUBSIDIARY),ABELL 3667 (SUBSIDIARY),ABELL 3667 (TOCHTERGESELLSCHAFT)
 ABELL 4038 (SUBSIDIARY),ABELL 4038 (SUBSIDIARY),ABELL 4038 (TOCHTERGESELLSCHAFT)
-NGC 5044 GROUP,NGC 5044 GROUP,NGC 5044 GRUPPE
-NGC 4636 GROUP,NGC 4636 GROUP,NGC 4636 GRUPPE
-NGC 1399 GROUP,NGC 1399 GROUP,NGC 1399 GRUPPE
-NGC 5846 GROUP,NGC 5846 GROUP,NGC 5846 GRUPPE
-NGC 7619 GROUP,NGC 7619 GROUP,NGC 7619 GRUPPE
-NGC 2563 GROUP,NGC 2563 GROUP,NGC 2563 GRUPPE
-NGC 4325 GROUP,NGC 4325 GROUP,NGC 4325 GRUPPE
-NGC 533 GROUP,NGC 533 GROUP,NGC 533 GRUPPE
+NGC 5044 GROUP,NGC 5044 GROUP,NGC-5044-GRUPPE
+NGC 4636 GROUP,NGC 4636 GROUP,NGC-4636-GRUPPE
+NGC 1399 GROUP,NGC 1399 GROUP,NGC-1399-GRUPPE
+NGC 5846 GROUP,NGC 5846 GROUP,NGC-5846-GRUPPE
+NGC 7619 GROUP,NGC 7619 GROUP,NGC-7619-GRUPPE
+NGC 2563 GROUP,NGC 2563 GROUP,NGC-2563-GRUPPE
+NGC 4325 GROUP,NGC 4325 GROUP,NGC-4325-GRUPPE
+NGC 533 GROUP,NGC 533 GROUP,NGC-533-GRUPPE
 DIRECTIVE CHARGE %d%%,DIRECTIVE CHARGE %d%%,WEISUNG GELADEN %d%%
-THE HOLDINGS · HEAD OFFICE ONLY,THE HOLDINGS · HEAD OFFICE ONLY,DIE HOLDINGS · NUR DURCH DIE ZENTRALE
-AWAITING SIGN-OFF %d/%d,AWAITING SIGN-OFF %d/%d,WARTET AUF FREIGABE %d/%d
+THE HOLDINGS · HEAD OFFICE ONLY,THE HOLDINGS · HEAD OFFICE ONLY,BETEILIGUNG · NUR DURCH DIE ZENTRALE
+AWAITING SIGN-OFF %d/%d,AWAITING SIGN-OFF %d/%d,WARTET AUF ABZEICHNUNG %d/%d
 AWAITING COUNTERSIGNATURE · %d S,AWAITING COUNTERSIGNATURE · %d S,WARTET AUF GEGENZEICHNUNG · %d S
 ALLOTMENT YIELD I,ALLOTMENT YIELD I,ERTRAG DER PARZELLEN I
 ALLOTMENT YIELD II,ALLOTMENT YIELD II,ERTRAG DER PARZELLEN II
@@ -5189,22 +5189,22 @@ ALLOTMENT YIELD III,ALLOTMENT YIELD III,ERTRAG DER PARZELLEN III
 "Allotment holders have been asked to dig with more conviction.
 The farm grows 4.8% more cabbages per decimal place of the universe share, not 3%.","Allotment holders have been asked to dig with more conviction.
 The farm grows 4.8% more cabbages per decimal place of the universe share, not 3%.","Die Parzellenpächter wurden gebeten, mit mehr Überzeugung zu graben.
-Die Farm erntet 4,8 % mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 3 %."
+Die Farm erntet 4,8% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 3%."
 "Quarterly yields are now reported monthly.
 The farm grows 7.7% more cabbages per decimal place of the universe share, not 4.8%.","Quarterly yields are now reported monthly.
 The farm grows 7.7% more cabbages per decimal place of the universe share, not 4.8%.","Quartalserträge werden jetzt monatlich gemeldet.
-Die Farm erntet 7,7 % mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 4,8 %."
+Die Farm erntet 7,7% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 4,8%."
 "The soil of several galaxies has been rezoned as topsoil.
 The farm grows 12.3% more cabbages per decimal place of the universe share, not 7.7%.","The soil of several galaxies has been rezoned as topsoil.
 The farm grows 12.3% more cabbages per decimal place of the universe share, not 7.7%.","Der Boden mehrerer Galaxien wurde zu Mutterboden umgewidmet.
-Die Farm erntet 12,3 % mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 7,7 %."
+Die Farm erntet 12,3% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 7,7%."
 SHORTER NOTICE PERIOD I,SHORTER NOTICE PERIOD I,KÜRZERE KÜNDIGUNGSFRIST I
 SHORTER NOTICE PERIOD II,SHORTER NOTICE PERIOD II,KÜRZERE KÜNDIGUNGSFRIST II
 SHORTER NOTICE PERIOD III,SHORTER NOTICE PERIOD III,KÜRZERE KÜNDIGUNGSFRIST III
 SHORTER NOTICE PERIOD IV,SHORTER NOTICE PERIOD IV,KÜRZERE KÜNDIGUNGSFRIST IV
 "The notice period has been shortened. Nobody was given notice.
 The Head Office charges its directive in 17.6 s, not 22 s.","The notice period has been shortened. Nobody was given notice.
-The Head Office charges its directive in 17.6 s, not 22 s.","Die Kündigungsfrist wurde verkürzt. Niemandem wurde gekündigt.
+The Head Office charges its directive in 17.6 s, not 22 s.","Die Kündigungsfrist wurde verkürzt. Ohne Vorankündigung.
 Die Zentrale lädt ihre Weisung in 17,6 s, nicht 22 s."
 "Grievances must now be raised before they occur.
 The Head Office charges its directive in 14.1 s, not 17.6 s.","Grievances must now be raised before they occur.
@@ -5273,16 +5273,16 @@ OBSERVE A MINUTE'S SILENCE · ¶%s,OBSERVE A MINUTE'S SILENCE · ¶%s,EINE SCHWE
 FORM SV-3 · A MINUTE'S SILENCE,FORM SV-3 · A MINUTE'S SILENCE,FORMULAR SV-3 · EINE SCHWEIGEMINUTE
 A moment has been set aside for staff lost in the line of duty. It has been costed.,A moment has been set aside for staff lost in the line of duty. It has been costed.,Für im Dienst verlorenes Personal wurde ein Moment reserviert. Er wurde kalkuliert.
 "Each observance is credited 1,000 commendations. The music is suspended for sixty seconds.","Each observance is credited 1,000 commendations. The music is suspended for sixty seconds.",Jede Schweigeminute wird mit 1.000 Belobigungen verbucht. Die Musik wird für sechzig Sekunden ausgesetzt.
-STANDING DIRECTIVE,STANDING DIRECTIVE,STEHENDE WEISUNG
+STANDING DIRECTIVE,STANDING DIRECTIVE,DAUERWEISUNG
 "The Head Office will no longer wait to be asked.
 Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature.","The Head Office will no longer wait to be asked.
 Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature.","Die Zentrale wartet nicht länger darauf, gefragt zu werden.
-Untätig wählt die Zentrale ihr Ziel selbst: den größten Haufen, den sie zu Kohl machen darf, Holdings zuerst, und keinen, der auf eine Gegenzeichnung wartet."
+Untätig wählt die Zentrale ihr Ziel selbst: den größten Haufen, den sie zu Kohl machen darf, Beteiligungen zuerst, und keinen, der auf eine Gegenzeichnung wartet."
 SWEEPING REFORMS,SWEEPING REFORMS,UMFASSENDE REFORMEN
 "Reform will now be applied across the board, in one motion.
 Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep.","Reform will now be applied across the board, in one motion.
 Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep.","Reformen werden ab sofort flächendeckend angewandt, in einem Zug.
-Halten Sie während eines Strahls die Maustaste gedrückt, um ihn 5 s lang mit der Drehgeschwindigkeit der Station zu ziehen. Jeder zulässige Haufen, den er überstreicht, wird Kohl. Eine Beteiligung erhält eine Abzeichnung pro Strich."
+Halten Sie während eines Strahls die Maustaste gedrückt, um ihn 5 s lang mit der Drehgeschwindigkeit der Station zu ziehen. Jeder zulässige Haufen, den er überstreicht, wird Kohl. Eine Beteiligung erhält eine Abzeichnung pro Schwenk."
 A MINUTE'S SILENCE,A MINUTE'S SILENCE,EINE SCHWEIGEMINUTE
 "Losses have been noted. A moment has been budgeted.
 A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Findings, grants a thousand commendations and turns the music off for sixty seconds. The cabbages keep growing.","Losses have been noted. A moment has been budgeted.
@@ -5295,50 +5295,50 @@ ONE PERCENT,ONE PERCENT,EIN PROZENT
 "One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","Ein Prozent von allem ist Kohl. Der Rest ist terminiert. Der Vorstand merkt an, dass neunundneunzig Prozent kein Rundungsfehler sind, und erwartet, dass sie als solcher behandelt werden."
 CHAPTER 4C: THE UNIVERSE,CHAPTER 4C: THE UNIVERSE,KAPITEL 4C: DAS UNIVERSUM
 records to the ARCHIVE DRAWER. Do not wave.,records to the ARCHIVE DRAWER. Do not wave.,Akten ins ARCHIVFACH. Nicht winken.
-"FILES: your memos and the boss's notes, archived. Click to open.","FILES: your memos and the boss's notes, archived. Click to open.","AKTEN: Ihre Aktennotizen und die Notizen der Chefetage, archiviert. Klicken zum Öffnen."
+"FILES: your memos and the boss's notes, archived. Click to open.","FILES: your memos and the boss's notes, archived. Click to open.","AKTEN: Ihre Aktennotizen und Chefnotizen, archiviert. Klicken zum Öffnen."
 "The ledger: your sales, earnings per minute, staff and approvals, archived. Click to open.","The ledger: your sales, earnings per minute, staff and approvals, archived. Click to open.","Die Bilanz: Verkäufe, Ertrag je Minute, Personal und Genehmigungen, archiviert. Klicken zum Öffnen."
 60 SECONDS OBSERVED.,60 SECONDS OBSERVED.,60 SEKUNDEN EINGEHALTEN.
 THE HEAD OFFICE IS NOT YET BUILT.,THE HEAD OFFICE IS NOT YET BUILT.,DIE ZENTRALE IST NOCH NICHT GEBAUT.
-FOR THE STAFF OF %s,FOR THE STAFF OF %s,FÜR DIE BELEGSCHAFT VON %s
+FOR THE STAFF OF %s,FOR THE STAFF OF %s,FÜR DIE BELEGSCHAFT · %s
 HEAD OFFICE ONLY,HEAD OFFICE ONLY,NUR DURCH DIE ZENTRALE
-NOT TO SCALE (LEGAL),NOT TO SCALE (LEGAL),NICHT MASSSTABSGETREU (RECHTSABTEILUNG)
-UNAFFILIATED STAFF ASSOCIATION,UNAFFILIATED STAFF ASSOCIATION,VERBAND DER NICHT ANGESCHLOSSENEN BELEGSCHAFT
+NOT TO SCALE (LEGAL),NOT TO SCALE (LEGAL),MASSSTAB UNVERBINDLICH
+UNAFFILIATED STAFF ASSOCIATION,UNAFFILIATED STAFF ASSOCIATION,UNABHÄNGIGER BELEGSCHAFTSVERBAND
 BOARD CORRESPONDENCE,BOARD CORRESPONDENCE,SCHREIBEN DES VORSTANDS
 RE: INTRODUCTIONS,RE: INTRODUCTIONS,BETREFF: VORSTELLUNG
 "We are your former staff. You never met us. You met a column on a specification sheet.
-Free. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","We are your former staff. You never met us. You met a column on a specification sheet.
-Free. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","Wir sind Ihre ehemalige Belegschaft. Sie haben uns nie getroffen. Sie kannten nur eine Spalte in einem Datenblatt.
-Kostenlos. Sobald es abgelegt ist, wird die Weltkarte am Kartentisch eingerollt und archiviert, und der nächste Brief trifft ein."
+Costs nothing. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","We are your former staff. You never met us. You met a column on a specification sheet.
+Costs nothing. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","Wir sind Ihre ehemalige Belegschaft. Sie haben uns nie getroffen. Sie kannten nur eine Spalte in einem Datenblatt.
+Kostet nichts. Nach dem Ablegen wird die Weltkarte am Kartentisch eingerollt und archiviert, und der nächste Brief trifft ein."
 RE: THE INVENTORY,RE: THE INVENTORY,BETREFF: DER BESTAND
 "There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
-Free. Once it is filed, the next letter arrives.","There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
-Free. Once it is filed, the next letter arrives.","Hier draußen gibt es nichts, was nicht Kohl ist. Bitte prüfen Sie Ihre Zahlen. Es gibt einen Rest.
-Kostenlos. Sobald es abgelegt ist, trifft der nächste Brief ein."
+Costs nothing. Once it is filed, the next letter arrives.","There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
+Costs nothing. Once it is filed, the next letter arrives.","Hier draußen gibt es nichts, was nicht Kohl ist. Bitte prüfen Sie Ihre Zahlen. Es gibt einen Rest.
+Kostet nichts. Nach dem Ablegen trifft der nächste Brief ein."
 RE: YOUR WINDOW,RE: YOUR WINDOW,BETREFF: IHR FENSTER
 "We can see your window from here. The street is not cabbage.
-Free. Once it is filed, the next letter arrives.","We can see your window from here. The street is not cabbage.
-Free. Once it is filed, the next letter arrives.","Wir können Ihr Fenster von hier aus sehen. Die Straße ist kein Kohl.
-Kostenlos. Sobald es abgelegt ist, trifft der nächste Brief ein."
+Costs nothing. Once it is filed, the next letter arrives.","We can see your window from here. The street is not cabbage.
+Costs nothing. Once it is filed, the next letter arrives.","Wir können Ihr Fenster von hier aus sehen. Die Straße ist kein Kohl.
+Kostet nichts. Nach dem Ablegen trifft der nächste Brief ein."
 RE: A PROPOSAL,RE: A PROPOSAL,BETREFF: EIN ANGEBOT
 "We offer you early retirement.
-Free. Once it is filed, the offer goes to the Board.","We offer you early retirement.
-Free. Once it is filed, the offer goes to the Board.","Wir bieten Ihnen den Vorruhestand an.
-Kostenlos. Sobald es abgelegt ist, geht das Angebot an den Vorstand."
+Costs nothing. Once it is filed, the offer goes to the board.","We offer you early retirement.
+Costs nothing. Once it is filed, the offer goes to the board.","Wir bieten Ihnen den Vorruhestand an.
+Kostet nichts. Nach dem Ablegen geht das Angebot an den Vorstand."
 FROM THE BOARD,FROM THE BOARD,VOM VORSTAND
 "Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
 THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt.","Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
 THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt.","Ein Ruhestand ist nicht vorgesehen. Der Rest gehört uns. Die Zentrale führt zwei Anschriften: die Station und Ihren Schreibtisch. Keine von beiden wird mitgezählt. Bitte unter ABGELEHNT ablegen.
-DIE ZENTRALE FEUERT NICHT AUF DIE ZENTRALE. Sobald dies abgelegt ist, kommt die letzte Weisung."
+DIE ZENTRALE FEUERT NICHT AUF DIE ZENTRALE. Nach dem Ablegen kommt die letzte Weisung."
 FINAL DIRECTIVE: HOME MARKET,FINAL DIRECTIVE: HOME MARKET,LETZTE WEISUNG: HEIMATMARKT
 "Growth has run out of universe. The home market remains.
-Free. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage.","Growth has run out of universe. The home market remains.
-Free. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage.","Dem Wachstum ist das Universum ausgegangen. Bleibt der Heimatmarkt.
-Kostenlos. Die Zentrale dreht sich zum Büro und erteilt eine letzte Weisung. Die Straße vor dem Fenster wird zu Kohl."
+Costs nothing. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage.","Growth has run out of universe. The home market remains.
+Costs nothing. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage.","Dem Wachstum ist das Universum ausgegangen. Bleibt der Heimatmarkt.
+Kostet nichts. Die Zentrale dreht sich zum Büro und erteilt eine letzte Weisung. Die Straße vor dem Fenster wird zu Kohl."
 ISSUE OF EQUIPMENT: ONE CABBAGE GUN,ISSUE OF EQUIPMENT: ONE CABBAGE GUN,AUSGABE VON ARBEITSMITTELN: EINE KOHLKANONE
 "The universe has been converted. One office remains on the books.
-Free. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage.","The universe has been converted. One office remains on the books.
-Free. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage.","Das Universum ist umgewandelt. Ein Büro steht noch in den Büchern.
-Kostenlos. Eine Kohlkanone wird Ihnen in die Hand gegeben. Was nicht Kohl ist, kann zu Kohl gemacht werden."
+Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage.","The universe has been converted. One office remains on the books.
+Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage.","Das Universum ist umgewandelt. Ein Büro steht noch in den Büchern.
+Kostet nichts. Eine Kohlkanone wird Ihnen ausgehändigt. Was nicht Kohl ist, kann zu Kohl gemacht werden."
 LETTER FROM FORMER STAFF. FILED.,LETTER FROM FORMER STAFF. FILED.,BRIEF DER EHEMALIGEN BELEGSCHAFT. ABGELEGT.
 INVENTORY QUERY. REMAINDER NOTED.,INVENTORY QUERY. REMAINDER NOTED.,BESTANDSANFRAGE. REST VERMERKT.
 WINDOW SIGHTED BY FORMER STAFF. NOTED.,WINDOW SIGHTED BY FORMER STAFF. NOTED.,FENSTER VON EHEMALIGER BELEGSCHAFT GESICHTET. VERMERKT.
@@ -5349,3 +5349,9 @@ HOME MARKET CONVERTED.,HOME MARKET CONVERTED.,HEIMATMARKT UMGEWANDELT.
 THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.,THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.,DIE ZENTRALE FEUERT NICHT AUF DIE ZENTRALE.
 ALL INCIDENTS CLOSED. FILE RETURNED TO THE BOARD.,ALL INCIDENTS CLOSED. FILE RETURNED TO THE BOARD.,ALLE VORFÄLLE ABGESCHLOSSEN. AKTE AN DEN VORSTAND ZURÜCK.
 ARCHIVED: EARTH,ARCHIVED: EARTH,ARCHIVIERT: ERDE
+EVERYTHING IS CABBAGE. EXCEPT OUR OFFICE. WE NEED MORE CABBAGES.,EVERYTHING IS CABBAGE. EXCEPT OUR OFFICE. WE NEED MORE CABBAGES.,ALLES IST KOHL. AUSSER UNSEREM BÜRO. WIR BRAUCHEN MEHR KOHLKÖPFE.
+MORE CABBAGES.,MORE CABBAGES.,MEHR KOHLKÖPFE.
+MORE.,MORE.,MEHR.
+MOOOORE.,MOOOORE.,MEEEEHR.
+ONE MORE THING IS NOT CABBAGE.,ONE MORE THING IS NOT CABBAGE.,EINE SACHE IST NOCH KEIN KOHL.
+EVERYTHING IS CABBAGE.,EVERYTHING IS CABBAGE.,ALLES IST KOHL.
