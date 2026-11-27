@@ -1,0 +1,67 @@
+# THE HEAD OFFICE lights atlas: <out>/head_office_albedo.png + head_office_emission.png
+#   python head_office_tex.py <out dir> <Oswald.ttf>
+# Layout (UV, v up), 512 px:
+#   girders  u 0..0.5,  v 0..1      6 facets across u (one per tube side), a window per facet
+#                                   every 1/24 of v, rivets between; ~1 in 5 desks dark
+#   band     u 0.5..1,  v 0.875..1  grey/black hazard stripes, grey plate with "HO-1" (no glow)
+#   lens     u 0.5..0.75, v 0..0.25 pale cold glass, lit
+#   reactor  u 0.75..1, v 0..0.25   cold blue-white, lit, brighter in the middle
+#   steel    u 0.5..1,  v 0.25..0.5 plain dark sage girder paint (girder caps, no windows)
+import sys, random
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+N = 512
+OUT, FONT = sys.argv[1], sys.argv[2]
+random.seed(11)
+alb = np.zeros((N, N, 3)); emi = np.zeros((N, N, 3))
+SAGE = np.array((0.40, 0.45, 0.41)); RIVET = np.array((0.16, 0.18, 0.17))
+WIN = np.array((0.86, 0.91, 0.93)); DARK_WIN = np.array((0.10, 0.12, 0.12))
+
+
+def px(u0, u1, v0, v1):
+    return slice(int((1 - v1) * N), int((1 - v0) * N)), slice(int(u0 * N), int(u1 * N))
+
+
+# girders
+alb[px(0, 0.5, 0, 1)] = SAGE
+fw = 0.5 / 6
+for f in range(6):
+    for r in range(24):
+        v0 = r / 24
+        lit = random.random() > 0.2
+        s = px(f * fw + fw * 0.33, f * fw + fw * 0.67, v0 + 0.014, v0 + 0.028)
+        alb[s] = WIN if lit else DARK_WIN
+        if lit:
+            emi[s] = WIN
+        rv = px(f * fw - 0.004 + (fw if f == 5 else 0) * 0, f * fw + 0.004, v0 + 0.036, v0 + 0.040)
+        alb[rv] = RIVET
+    alb[px(f * fw, f * fw + 0.003, 0, 1)] = RIVET * 1.2   # facet seam
+alb[px(0.5, 1, 0.25, 0.5)] = SAGE
+
+# lens + reactor
+alb[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88); emi[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88)
+rs = px(0.75, 1, 0, 0.25)
+yy, xx = np.mgrid[rs[0], rs[1]]
+t = 1 - np.abs((xx - (0.875 * N)) / (0.125 * N))
+core = np.array((0.72, 0.84, 0.92))
+glow = core[None, None, :] * (0.55 + 0.45 * t[..., None])
+alb[rs] = glow; emi[rs] = glow
+
+# hazard band with the HO-1 plate
+bs = px(0.5, 1, 0.875, 1)
+yy, xx = np.mgrid[bs[0], bs[1]]
+stripe = ((xx + yy) // 16) % 2 == 0
+band = np.where(stripe[..., None], np.array((0.64, 0.65, 0.64)), np.array((0.03, 0.03, 0.035)))
+alb[bs] = band
+img = Image.fromarray((np.clip(alb, 0, 1) * 255).astype(np.uint8))
+d = ImageDraw.Draw(img)
+x0, y0 = int(0.66 * N), int(0.004 * N) + 2
+x1, y1 = int(0.84 * N), int(0.125 * N) - 3
+d.rectangle((x0, y0, x1, y1), fill=(118, 120, 118))
+d.rectangle((x0 + 2, y0 + 2, x1 - 2, y1 - 2), outline=(20, 20, 22), width=2)
+font = ImageFont.truetype(FONT, 44)
+d.text(((x0 + x1) / 2, (y0 + y1) / 2 + 1), "HO-1", fill=(14, 14, 16), font=font, anchor="mm")
+img.save(OUT + "/head_office_albedo.png")
+Image.fromarray((np.clip(emi, 0, 1) * 255).astype(np.uint8)).save(OUT + "/head_office_emission.png")
+print("ok")
