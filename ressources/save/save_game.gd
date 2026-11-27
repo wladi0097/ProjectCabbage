@@ -471,6 +471,11 @@ extends Resource
 @export var survey_tape_place := 0
 ## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
 @export var suggestions_filed := 0
+## A MINUTE'S SILENCE on the SURVEY sheet (SurveyTree.observe_silence): silences observed (each costs
+## more), and the play second (play_seconds) the running one ends at: the music stays silent while
+## play_seconds is under it.
+@export var silences := 0
+@export var silence_until := 0
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

@@ -14,21 +14,36 @@ extends Control
 ## DELEGATED AUTHORITY at 6 and 3), HUMAN RESOURCES is tally marks on the left (a gate of four:
 ## COMMENDATION ×2, HAZARD ×2; a second gate: RETENTION ×2, CROSS-FUNCTIONAL, FULL CREDIT; SUGGESTION
 ## BOX a square at the end), and RAISE THE CAP I–II hang above the root plate as two rivets, paid in
-## commendations. Slice 2 adds HR and RAISE THE CAP to slice 1's root, FLEET, ACQUISITIONS and DISPATCH. The sheet opens
-## at the largest zoom at which every node fits its two thirds (UpgradeTree.fit_zoom, refit when it
-## resizes), the hub left of centre (the Tree's hub_at); zooming, not packing the positions closer,
-## keeps the titles clear of each other.
+## commendations. SUPPLY LINE is a taproot down toward the farm (ALLOTMENT YIELD, paid in cabbages), and
+## THE HEAD OFFICE, bottom right and biggest, a cabbage-leaf spiral round its heading (NOTICE on the
+## inner arm, PIVOT on the outer, COUNTERSIGNATURE and OPEN DOOR POLICY at the cut stalk). The sheet
+## opens at the largest zoom at which every node on show fits its two thirds, centred on them
+## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes or a card shows
+## more. Zooming, not packing the positions closer, keeps the titles clear of each other.
+## Beside the tree, under the DRONE SPECIFICATION panel: A MINUTE'S SILENCE (opened by its card), a
+## repeatable button paid in Findings that grants commendations and silences the music for a minute.
 
 const REPLICATION_CARD := "replication_clause"
 const ORDERS_CARD := "standing_orders"
 const INCIDENTS_CARD := "file_incidents"
 const AGILE_CARD := "agile"
+const ALLOTMENTS_CARD := "allotments"
+const STALK_CARD := "station_stalk"
+const SILENCE_CARD := "minute_silence"
+## A MINUTE'S SILENCE (tools/survey_sim.py SILENCE): the first costs ¶4M, each one after ×1.25, never
+## over ¶8M; each grants 1,000 commendations and silences the music for 60 s of play.
+const SILENCE_PRICE := 4000000
+const SILENCE_GROWTH := 1.25
+const SILENCE_MOST := 8000000
+const SILENCE_COMMENDATIONS := 1000
+const SILENCE_SECONDS := 60
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, DISPATCH: the standing orders' period, DELEGATE: their share, ALLOT: ORBITAL
 ## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
-## the walkout drift k).
+## the walkout drift k, NOTICE: the Head Office's charge, PIVOT: its turn rate, COUNTERSIGN: a
+## holding's wait after a sign-off).
 const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.25, dispatch = 0.8, delegate = 1.25, allot = 1.6,
-		commend = 1.25, hazard = 1.25, retention = 0.8}
+		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8, pivot = 1.25, countersign = 0.75}
 
 const NODES := [
 	{id = "employee_month", parent = "", at = Vector2(0.0, -0.42), icon = "chair", price = 1, currency = "findings",
@@ -124,6 +139,58 @@ const NODES := [
 	{id = "suggestion_box", parent = "", at = Vector2(-0.67, 1.42), icon = "crate", price = 1, currency = "findings",
 		card = INCIDENTS_CARD, place = 8.62, title = "SUGGESTION BOX",
 		body = "Every suggestion will be read, logged and filed.\nThe survey tape prints the drones' suggestions."},
+	# SUPPLY LINE (a taproot down toward the farm): ALLOTMENT YIELD as three root hairs, paid in cabbages,
+	# ORBITAL ALLOTMENTS' rate per place ×1.6 a step (3 → 4.8 → 7.7 → 12.3%).
+	{id = "allot_1", parent = "", at = Vector2(0.25, 1.12), icon = "sprout", price = 400000, currency = "stock",
+		card = ALLOTMENTS_CARD, place = 29.44, title = "ALLOTMENT YIELD I",
+		body = "Allotment holders have been asked to dig with more conviction.\nThe farm grows 4.8% more cabbages per decimal place of the universe share, not 3%."},
+	{id = "allot_2", parent = "allot_1", at = Vector2(0.0, 1.42), icon = "sprout", price = 800000, currency = "stock",
+		card = ALLOTMENTS_CARD, place = 29.65, title = "ALLOTMENT YIELD II",
+		body = "Quarterly yields are now reported monthly.\nThe farm grows 7.7% more cabbages per decimal place of the universe share, not 4.8%."},
+	{id = "allot_3", parent = "allot_2", at = Vector2(0.22, 1.75), icon = "sprout", price = 1200000, currency = "stock",
+		card = ALLOTMENTS_CARD, place = 29.75, title = "ALLOTMENT YIELD III",
+		body = "The soil of several galaxies has been rezoned as topsoil.\nThe farm grows 12.3% more cabbages per decimal place of the universe share, not 7.7%."},
+	# THE HEAD OFFICE (a cabbage-leaf spiral round its heading, bottom right): SHORTER NOTICE PERIOD on
+	# the inner arm, charge ×0.8 a step (22 → 9.0 s).
+	{id = "notice_1", parent = "", at = Vector2(1.75, 1.55), icon = "clock", price = 20000000,
+		card = STALK_CARD, place = 14.90, title = "SHORTER NOTICE PERIOD I",
+		body = "The notice period has been shortened. Nobody was given notice.\nThe Head Office charges its directive in 17.6 s, not 22 s."},
+	{id = "notice_2", parent = "notice_1", at = Vector2(2.05, 1.85), icon = "clock", price = 50000000,
+		card = STALK_CARD, place = 25.17, title = "SHORTER NOTICE PERIOD II",
+		body = "Grievances must now be raised before they occur.\nThe Head Office charges its directive in 14.1 s, not 17.6 s."},
+	{id = "notice_3", parent = "notice_2", at = Vector2(1.95, 2.15), icon = "clock", price = 650000000,
+		card = STALK_CARD, place = 29.16, title = "SHORTER NOTICE PERIOD III",
+		body = "Consultation has been replaced by an announcement.\nThe Head Office charges its directive in 11.3 s, not 14.1 s."},
+	{id = "notice_4", parent = "notice_3", at = Vector2(1.75, 2.45), icon = "clock", price = 1300000000,
+		card = STALK_CARD, place = 29.34, title = "SHORTER NOTICE PERIOD IV",
+		body = "Notice is now served retroactively.\nThe Head Office charges its directive in 9.0 s, not 11.3 s."},
+	# STRATEGIC PIVOT on the outer arm: turn ×1.25 a step (4 → 12.2°/s).
+	{id = "pivot_1", parent = "", at = Vector2(1.15, 1.25), icon = "megaphone", price = 10000000,
+		card = STALK_CARD, place = 17.83, title = "STRATEGIC PIVOT I",
+		body = "The company now faces a new direction. It is the old direction, sooner.\nThe Head Office turns at 5°/s, not 4°/s."},
+	{id = "pivot_2", parent = "pivot_1", at = Vector2(1.85, 1.25), icon = "megaphone", price = 25000000,
+		card = STALK_CARD, place = 28.58, title = "STRATEGIC PIVOT II",
+		body = "Strategy is now reviewed every quarter, and every quarter turn.\nThe Head Office turns at 6.25°/s, not 5°/s."},
+	{id = "pivot_3", parent = "pivot_2", at = Vector2(2.30, 1.55), icon = "megaphone", price = 550000000,
+		card = STALK_CARD, place = 29.22, title = "STRATEGIC PIVOT III",
+		body = "The roadmap has been rotated to landscape.\nThe Head Office turns at 7.8°/s, not 6.25°/s."},
+	{id = "pivot_4", parent = "pivot_3", at = Vector2(2.30, 2.45), icon = "megaphone", price = 800000000,
+		card = STALK_CARD, place = 29.40, title = "STRATEGIC PIVOT IV",
+		body = "Every pivot is now a pivot toward growth.\nThe Head Office turns at 9.8°/s, not 7.8°/s."},
+	{id = "pivot_5", parent = "pivot_4", at = Vector2(1.40, 2.75), icon = "megaphone", price = 1100000000,
+		card = STALK_CARD, place = 29.48, title = "STRATEGIC PIVOT V",
+		body = "The board has asked to be faced at all times.\nThe Head Office turns at 12.2°/s, not 9.8°/s."},
+	# At the cut stalk: COUNTERSIGNATURE, a holding's wait after a sign-off ×0.75 a step (20 → 15 → 11 s),
+	# and OPEN DOOR POLICY (fun).
+	{id = "countersign_1", parent = "", at = Vector2(1.05, 2.15), icon = "hand", price = 1200000000,
+		card = STALK_CARD, place = 29.52, title = "COUNTERSIGNATURE I",
+		body = "A second signature is now accepted from the first signatory.\nA holding waits 15 s after a sign-off, not 20 s."},
+	{id = "countersign_2", parent = "countersign_1", at = Vector2(1.05, 2.45), icon = "hand", price = 2100000000,
+		card = STALK_CARD, place = 29.91, title = "COUNTERSIGNATURE II",
+		body = "Signatures now arrive pre-signed.\nA holding waits 11 s after a sign-off, not 15 s."},
+	{id = "open_door", parent = "", at = Vector2(0.85, 1.85), icon = "desk", price = 1,
+		card = STALK_CARD, place = 15.18, title = "OPEN DOOR POLICY",
+		body = "The door is open. Nobody comes in.\nThe idle Head Office rests with its outer leaves a crack open on lit desks."},
 ]
 ## Each branch's heading: [title, spot, its first nodes, its category's description]
 ## (UpgradeTree.THEMES). DISPATCH's heading is the clock's hub.
@@ -136,6 +203,10 @@ const THEMES := [
 		"Movement is a line item.\nDrones fly faster, and standing orders go out sooner and send more."],
 	["HUMAN RESOURCES", Vector2(-0.30, 0.42), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
 		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out."],
+	["SUPPLY LINE", Vector2(0.15, 0.80), ["allot_1"],
+		"Every converted acre is a company allotment.\nThe farm grows more cabbages per decimal place of the universe share."],
+	["THE HEAD OFFICE", Vector2(1.40, 1.85), ["notice_1", "pivot_1", "countersign_1", "open_door"],
+		"All departments report to the Head Office.\nIt charges sooner, turns faster, and holdings wait less for a countersignature."],
 ]
 const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 
@@ -145,17 +216,49 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 @onready var _tree: UpgradeTree = $Tree
 @onready var _sfx: AudioStreamPlayer = $Sfx
 @onready var _spec: DroneSpec = $Spec
+@onready var _silence: Control = $Silence
+@onready var _observe: Button = %Observe
+
+## Nodes on show when the view was last fitted (a card that shows more refits it).
+var _fitted := -1
 
 
 func _ready() -> void:
 	_tree.rules = SurveyTree
-	# Slice 3 adds the HEAD OFFICE nodes: fit_zoom will shrink further to fit them, so check the
-	# titles stay readable at the opening zoom then (spread the branches or open on a part instead).
-	_tree.resized.connect(func() -> void: _tree.home(_tree.fit_zoom(), 0.0))
-	_tree.home(_tree.fit_zoom(), 0.0)
+	_tree.resized.connect(_refit.bind(0.0))
+	_refit(0.0)
 	_tree.bought.connect(_approved)
 	_tree.denied.connect(_play.bind(denied_sound))
 	_spec.point_bought.connect(_play.bind(approve_sound).unbind(1))
+	_observe.pressed.connect(_on_observe)
+
+
+func _process(_delta: float) -> void:
+	var save: SaveGame = SaveManager.save
+	if shown_ids(save).size() != _fitted:
+		_refit(0.4)
+	_silence.visible = save.stamped.has(SILENCE_CARD)
+	if _silence.visible:
+		var left := save.silence_until - save.play_seconds
+		_observe.text = tr("SILENCE IN PROGRESS · %d S") % left if left > 0 \
+				else tr("OBSERVE A MINUTE'S SILENCE · ¶%s") % Num.text(silence_price(save))
+		_observe.disabled = not can_observe(save)
+
+
+## The view's start: every node on show fits, centred (zoomed out as cards land), eased over `time` s.
+func _refit(time: float) -> void:
+	var ids := shown_ids(SaveManager.save)
+	_fitted = ids.size()
+	var view := _tree.fit(ids)
+	_tree.home(view[0], time, view[1])
+
+
+func _on_observe() -> void:
+	var save: SaveGame = SaveManager.save
+	var price := silence_price(save)
+	if observe_silence(save):
+		SaveManager.log_event("survey", "silence_%d" % save.silences, price, "findings")
+		_play(approve_sound)
 
 
 func _approved(id: String, paid: int) -> void:
@@ -206,6 +309,38 @@ static func node_data(id: String) -> Dictionary:
 		if node.id == id:
 			return node
 	return {}
+
+
+## The ids of the nodes on show in `save` (is_shown), in NODES order.
+static func shown_ids(save: SaveGame) -> Array:
+	return NODES.map(func(node: Dictionary) -> String: return node.id).filter(func(id: String) -> bool: return is_shown(id, save))
+
+
+## Findings the next A MINUTE'S SILENCE costs: ¶4M, ×1.25 for each one observed, at most ¶8M.
+static func silence_price(save: SaveGame) -> int:
+	return mini(SILENCE_MOST, roundi(SILENCE_PRICE * pow(SILENCE_GROWTH, save.silences)))
+
+
+## Whether the music is silenced now (a silence observed under SILENCE_SECONDS of play ago).
+static func is_silent(save: SaveGame) -> bool:
+	return save.silence_until > save.play_seconds
+
+
+## The silence button takes a press: its card is stamped, no silence is running, the Findings cover it.
+static func can_observe(save: SaveGame) -> bool:
+	return save.stamped.has(SILENCE_CARD) and not is_silent(save) and save.findings >= silence_price(save)
+
+
+## Observes A MINUTE'S SILENCE: pays its Findings, grants SILENCE_COMMENDATIONS and silences the music
+## until SILENCE_SECONDS of play from now; false (nothing changes) if it can't.
+static func observe_silence(save: SaveGame) -> bool:
+	if not can_observe(save):
+		return false
+	UpgradeDesk.pay(save, "findings", silence_price(save))
+	save.commendations += SILENCE_COMMENDATIONS
+	save.silences += 1
+	save.silence_until = save.play_seconds + SILENCE_SECONDS
+	return true
 
 
 ## Shown once its branch's paper card is stamped (a whole branch shows with its card).
