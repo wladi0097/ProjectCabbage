@@ -8,8 +8,8 @@ extends Control
 ## themes_shown and drawn_key (whatever else changes the drawing).
 ## Round the hub sit the departments (`dept`, if any): info only, never bought, so drawn as rounded
 ## label plates in the hub's green rather than circles. Each node: a circle with a glyph and its name
-## above; hovered, a block with name, description and cost (coins, or Findings for `currency`
-## "findings"); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
+## above; hovered, a block with name, description and cost (coins, or `currency` "findings", "stock"
+## for cabbages, "commendations"); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
 ## held press dragged across the tree pans it (kept in view) and the wheel zooms it; a double-click
 ## recentres. Nodes and edges are drawn once on Layer, around its own origin, and only redrawn when
 ## they change; panning just moves it, and while the view zooms or its rect resizes the picture it
@@ -192,9 +192,24 @@ static func pulse(time: float) -> float:
 	return 1.0 - 0.03 * (0.5 + 0.5 * sin(time * 1.3)) - 0.02 * (0.5 + 0.5 * sin(time * 3.1 + 1.0))
 
 
-## The save number node `node` is paid in: "coins" unless it says "findings".
+## The save number node `node` is paid in: "coins" unless it says "findings", "stock" (cabbages) or
+## "commendations".
 static func currency_of(node: Dictionary) -> String:
 	return node.get("currency", "coins")
+
+
+const COST_LINE := {coins = "COST $%s", findings = "COST ¶%s", stock = "COST %s CABBAGES", commendations = "COST %s COMMENDATIONS"}
+
+
+## A popup's cost line for node `node` at `price`, in its currency.
+static func cost_text(node: Dictionary, price: int) -> String:
+	return TranslationServer.translate(COST_LINE.get(currency_of(node), COST_LINE.coins)) % Num.text(price)
+
+
+## Takes node `node`'s `price` from the save in its currency (cabbages come off the stock, plain ones
+## first, as on the desk: UpgradeDesk.pay).
+static func pay(node: Dictionary, price: int, save: SaveGame) -> void:
+	UpgradeDesk.pay(save, currency_of(node), price)
 
 
 ## What node `node` does to the save: multiplies each save number in `mul`, raises each in `add`.
@@ -819,8 +834,7 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 		return
 	var is_bought: bool = rules.is_bought(node.id, save)
 	var price: int = rules.price_of(node.id, save)
-	var findings := currency_of(node) == "findings"
-	var cost := tr("APPROVED") if is_bought else (tr("COST ¶%s") if findings else tr("COST $%s")) % Num.text(price)
+	var cost := tr("APPROVED") if is_bought else cost_text(node, price)
 	var short: bool = not is_bought and save.get(currency_of(node)) < price
 	_draw_cost(pos + Vector2(16, height - 16), cost, Color(warn, lit) if short else text)
 
@@ -849,8 +863,7 @@ func _pick_rows(pick: Dictionary, save: SaveGame) -> Array:
 	var node: Dictionary = rules.node_data(pick.id)
 	var rows := [[tr(PICK_HEADING[pick.state]), 21, false, false], [tr(node.title), 24, false, false]]
 	if pick.state != "locked":
-		var cost := (tr("COST ¶%s") if currency_of(node) == "findings" else tr("COST $%s")) % Num.text(rules.price_of(pick.id, save))
-		rows.append([cost, 24, pick.state == "short", true])
+		rows.append([cost_text(node, rules.price_of(pick.id, save)), 24, pick.state == "short", true])
 		return rows
 	var needs: Array = rules.requirement(pick.id, save)
 	if needs.is_empty():

@@ -456,3 +456,104 @@ func test_holding_a_pan_key_never_loses_the_tree_off_the_view() -> void:
 	_keys(tree, "pan_left", 30.0, 300)
 	assert_bool(tree._keeps_tree(tree._pan)).is_true()
 	assert_float(tree._pan.x).is_greater(0.0)
+
+
+## A two-node tree paid in the newer currencies: one node in cabbages, one in commendations.
+class OtherCurrencies:
+	const THEMES := []
+	const NODES := [
+		{id = "crate_node", parent = "", at = Vector2(-0.5, 0.0), icon = "crate", price = 400, currency = "stock",
+			title = "CRATE", body = "In cabbages."},
+		{id = "medal_node", parent = "", at = Vector2(0.5, 0.0), icon = "chair", price = 1000, currency = "commendations",
+			title = "MEDAL", body = "In commendations."},
+	]
+
+	static func node_data(id: String) -> Dictionary:
+		for node: Dictionary in NODES:
+			if node.id == id:
+				return node
+		return {}
+
+	static func is_shown(id: String, _save: SaveGame) -> bool:
+		return not node_data(id).is_empty()
+
+	static func is_reachable(id: String, save: SaveGame) -> bool:
+		return is_shown(id, save)
+
+	static func is_open(id: String, save: SaveGame) -> bool:
+		return is_bought(id, save)
+
+	static func is_dept(_id: String) -> bool:
+		return false
+
+	static func locked_by(_id: String, _save: SaveGame) -> String:
+		return ""
+
+	static func is_bought(id: String, save: SaveGame) -> bool:
+		return save.survey_tree.has(id)
+
+	static func price_of(id: String, _save: SaveGame) -> int:
+		return node_data(id).price
+
+	static func can_hold(id: String, save: SaveGame) -> bool:
+		return is_shown(id, save) and not is_bought(id, save)
+
+	static func can_buy(id: String, save: SaveGame) -> bool:
+		return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+
+	static func buy(id: String, save: SaveGame) -> bool:
+		if not can_buy(id, save):
+			return false
+		UpgradeTree.pay(node_data(id), price_of(id, save), save)
+		save.survey_tree[id] = 1
+		return true
+
+	static func requirement(_id: String, _save: SaveGame) -> Array:
+		return []
+
+	static func fresh(_save: SaveGame) -> Array[String]:
+		return []
+
+	static func themes_shown(_save: SaveGame) -> Array[bool]:
+		return []
+
+	static func drawn_key(save: SaveGame) -> Array:
+		return [save.survey_tree.size()]
+
+
+func test_a_node_priced_in_cabbages_is_paid_from_the_stock() -> void:
+	var save := SaveGame.new()
+	save.stock = 1000
+	save.golden_stock = 900
+	save.coins = 5000
+	var tree := _tree(OtherCurrencies, save)
+	_hold(tree, "crate_node", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.survey_tree.has("crate_node")).is_true()
+	assert_int(save.stock).is_equal(600)
+	assert_int(save.golden_stock).is_equal(600)  # Plain ones go first: what is left is golden.
+	assert_int(save.coins).is_equal(5000)
+	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("crate_node"), 400))).is_equal("COST 400 CABBAGES")
+
+
+func test_a_node_priced_in_commendations_is_paid_from_commendations() -> void:
+	var save := SaveGame.new()
+	save.commendations = 999
+	save.coins = 5000
+	var tree := _tree(OtherCurrencies, save)
+	_hold(tree, "medal_node", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.survey_tree.has("medal_node")).is_false()  # One short.
+	save.commendations = 1500
+	_hold(tree, "medal_node", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.survey_tree.has("medal_node")).is_true()
+	assert_int(save.commendations).is_equal(500)
+	assert_int(save.coins).is_equal(5000)
+	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("medal_node"), 1000))).is_equal("COST 1K COMMENDATIONS")
+
+
+## What `text` returns with the game in English (the locale put back after).
+func _in_english(text: Callable) -> String:
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var out: String = text.call()
+	TranslationServer.set_locale(was)
+	return out

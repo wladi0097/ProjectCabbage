@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/telescope/survey_tree.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://entities/components/upgrade_tree/upgrade_tree.tscn" id="2_tree"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/coin_deposit_1.wav" id="3_buy"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="4_denied"]
+
+[node name="SurveySheet" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+approve_sound = ExtResource("3_buy")
+denied_sound = ExtResource("4_denied")
+
+[node name="Paper" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.36, 0.39, 0.36, 1)
+
+[node name="Tree" parent="." instance=ExtResource("2_tree")]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.667
+anchor_bottom = 1.0
+grow_vertical = 2
+
+[node name="Sfx" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"

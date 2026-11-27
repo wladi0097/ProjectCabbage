@@ -433,6 +433,11 @@ extends Resource
 @export var drones_built := 0.0
 @export var bodies_converted := 0
 @export var replacements := 0
+## THE SURVEY's upgrade tree in the telescope (entities/telescope/survey_tree.gd, SurveyTree): each
+## chain's level, by chain id ("fleet": 2 = FLEET EXPANSION I and II bought).
+@export var survey_tree := {}
+## Commendations held: paid for won survey battles, spent on the SURVEY tree (RAISE THE CAP).
+@export var commendations := 0
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

@@ -103,6 +103,10 @@ const SHAKE_HZ := 9.0
 const DENIED_RED := Color(1, 0.25, 0.2)
 ## The desk card that adds the status row.
 const STATUS_CARD := "farm_readout"
+## ORBITAL ALLOTMENTS (chapter 4's desk card): every whole place the survey tape has gained since the
+## launch raises the farm yield by ALLOT_RATE (×SurveyTree.STEP.allot per ALLOTMENT YIELD step).
+const ALLOT_CARD := "allotments"
+const ALLOT_RATE := 0.03
 ## Cursors over the screen: a pointer on what is clicked (the next locked square, the pack buttons
 ## in the scene), an open hand on what can be picked up or pulled (the seed box, a ripe cabbage), a
 ## closed one while holding a seed or pulling. FarmTv skins the three shapes with glove images.
@@ -647,7 +651,20 @@ static func harvest_yield(save: SaveGame, by_hand := false, i := -1) -> int:
 		units *= hand_factor(save, i)
 	if is_farm(save, i):
 		units *= save.farm_square_mult
-	return roundi(units)
+	return roundi(units * (1.0 + allotment_bonus(save)))
+
+
+## ORBITAL ALLOTMENTS' share on top of every harvest (0.3 = +30%): ALLOT_RATE per whole tape place
+## since the launch (the tape starts at place 0), the rate ×1.6 per ALLOTMENT YIELD step; 0 before the card.
+static func allotment_bonus(save: SaveGame) -> float:
+	if not save.stamped.has(ALLOT_CARD):
+		return 0.0
+	return ALLOT_RATE * SurveyTree.mult(save, "allot") * floorf(SurveyTree.tape_places(save.universe_owned) + 1e-9)
+
+
+## The status row's ORBITAL ALLOTMENTS line: "UNIVERSE YIELD +30%".
+static func universe_yield_text(save: SaveGame) -> String:
+	return TranslationServer.translate("UNIVERSE YIELD +%d%%") % roundi(allotment_bonus(save) * 100.0)
 
 
 ## GREEN THUMB's multiplier on square `i`: save.hand_yield on a plain square; on a farm square only
@@ -1302,7 +1319,11 @@ func _draw() -> void:
 		draw_string(_font, Vector2(36, 52), seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, DENIED_RED if blink else PHOSPHOR)
 		var after := 36.0 + _font.get_string_size(seeds + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 		draw_string(_font, Vector2(after, 52), tr("CABBAGES %s/%s") % [Num.text(save.stock), Num.text(save.storage_cap)], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PHOSPHOR)
-		draw_string(_font, Vector2(0, 52), "$ %s" % Num.text(save.coins), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 36, 32, PHOSPHOR)
+		var money := "$ %s" % Num.text(save.coins)
+		draw_string(_font, Vector2(0, 52), money, HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 36, 32, PHOSPHOR)
+		if save.stamped.has(ALLOT_CARD):  # ORBITAL ALLOTMENTS, left of the money.
+			var room := SIZE.x - 36 - _font.get_string_size(money + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+			draw_string(_font, Vector2(0, 52), universe_yield_text(save), HORIZONTAL_ALIGNMENT_RIGHT, room, 32, PHOSPHOR)
 		draw_line(Vector2(36, 66), Vector2(SIZE.x - 36, 66), LINE, 2.0)
 	for i in MAX_PLOTS:
 		_draw_square(save, i)
