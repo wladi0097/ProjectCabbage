@@ -27,6 +27,107 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="Tag"]
+content_margin_left = 22.0
+content_margin_top = 16.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.1, 0.118, 0.13, 0.94)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.015, 0.018, 0.02, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="Key"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.095, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.5)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="KeyHover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.13, 0.15, 0.165, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 0.8, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="KeyDown"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.06, 0.07, 0.08, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 0.8, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="KeyOff"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.095, 0.105, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.15)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxEmpty" id="NoFocus"]
+
+[sub_resource type="Theme" id="TagForm"]
+default_font = ExtResource("6_font")
+default_font_size = 20
+Button/colors/font_color = Color(0.7, 0.76, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.62, 0.68, 0.72, 0.3)
+Button/colors/font_hover_color = Color(0.82, 0.87, 0.9, 1)
+Button/colors/font_pressed_color = Color(0.82, 0.87, 0.9, 1)
+Button/styles/disabled = SubResource("KeyOff")
+Button/styles/focus = SubResource("NoFocus")
+Button/styles/hover = SubResource("KeyHover")
+Button/styles/normal = SubResource("Key")
+Button/styles/pressed = SubResource("KeyDown")
+Label/colors/font_color = Color(0.7, 0.76, 0.8, 1)
+PanelContainer/styles/panel = SubResource("Tag")
+
 [node name="SurveySheet" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -82,6 +183,52 @@ anchor_right = 0.985
 offset_top = 64.0
 offset_bottom = 64.0
 grow_horizontal = 0
+
+[node name="Silence" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.69
+anchor_top = 1.0
+anchor_right = 0.985
+anchor_bottom = 1.0
+offset_top = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("TagForm")
+
+[node name="Rows" type="VBoxContainer" parent="Silence"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Form" type="Label" parent="Silence/Rows"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.55)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("FormStamp")
+text = "FORM SV-3 · A MINUTE'S SILENCE"
+
+[node name="Flavour" type="Label" parent="Silence/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 17
+text = "A moment has been set aside for staff lost in the line of duty. It has been costed."
+autowrap_mode = 3
+
+[node name="Observe" type="Button" parent="Silence/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "OBSERVE A MINUTE'S SILENCE · ¶4M"
+
+[node name="Note" type="Label" parent="Silence/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Each observance is credited 1,000 commendations. The music is suspended for sixty seconds."
+autowrap_mode = 3
 
 [node name="Sfx" type="AudioStreamPlayer" parent="."]
 bus = &"SFX"

@@ -78,6 +78,8 @@ var rules: Variant
 var zoom_min := ZOOM_MIN
 ## The zoom the view starts at and a double-click returns to (the host changes it with home()).
 var zoom_home := 1.0
+## The pan the view starts at (with zoom_home).
+var pan_home := Vector2.ZERO
 ## How lit the tree is, 0..1: it fades with it, and only takes hovers and holds above 0.9.
 var light := 1.0
 
@@ -322,38 +324,42 @@ func _keeps_tree(pan: Vector2) -> bool:
 	return false
 
 
-## The largest zoom up to `most` (in 0.01 steps, not under zoom_min) at which every node and its title
-## (about six radii wide, one over it) sit inside the view, unpanned.
-func fit_zoom(most := 1.0) -> float:
+## The view that fits nodes `ids` and the hub: [the largest zoom up to `most` (not under zoom_min) at
+## which each of them and its title (about six radii wide, two and a half over it, one and a half under)
+## sit inside the view, the pan
+## that centres them].
+func fit(ids: Array, most := 1.0) -> Array:
 	var wheel := _wheel()
-	var centre: Vector2 = wheel[0] - _pan
 	var unit: Vector2 = wheel[1] / _zoom
 	var r: float = wheel[2] / _zoom
-	var zoom := most
-	while zoom > zoom_min:
-		var m := r * zoom
-		var inside := Rect2(Vector2.ZERO, size).grow_individual(-3.0 * m, -2.0 * m, -3.0 * m, -m)
-		if rules.NODES.all(func(node: Dictionary) -> bool: return inside.has_point(centre + node.at * unit * zoom)):
-			return zoom
-		zoom -= 0.01
-	return zoom_min
+	var box := Rect2()
+	for id: String in ids:
+		box = box.expand(rules.node_data(id).at)
+	var span := box.size * unit + Vector2(6.0, 4.0) * r
+	var zoom := clampf(minf(minf(size.x / span.x, size.y / span.y), most), zoom_min, most)
+	# The titles stand over their nodes (two and a half radii) and the rims under them (one, and half
+	# for air): the middle sits half a radius above the box's.
+	var middle: Vector2 = wheel[0] - _pan + (box.get_center() * unit - Vector2(0.0, 0.5 * r)) * zoom
+	return [zoom, size / 2.0 - middle]
 
 
-## Eases the view back to the start: no pan, zoom zoom_home.
+## Eases the view back to the start: pan pan_home, zoom zoom_home.
 func _recentre() -> void:
-	home(zoom_home, 0.25)
+	home(zoom_home, 0.25, pan_home)
 
 
-## The view's start becomes zoom `zoom` (zoom_home), and the view goes there over `time` s (0: at once).
-func home(zoom: float, time: float) -> void:
+## The view's start becomes zoom `zoom` (zoom_home) and pan `pan` (pan_home), and the view goes there
+## over `time` s (0: at once).
+func home(zoom: float, time: float, pan := Vector2.ZERO) -> void:
 	zoom_home = zoom
+	pan_home = pan
 	if time <= 0.0:
-		_pan = Vector2.ZERO
+		_pan = pan
 		_zoom = zoom
 		_drawn_unit = Vector2.ZERO  # A jump, not a motion: drawn sharp at once.
 		return
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "_pan", Vector2.ZERO, time)
+	tween.tween_property(self, "_pan", pan, time)
 	tween.tween_property(self, "_zoom", zoom, time)
 
 
@@ -498,7 +504,7 @@ func _draw_top() -> void:
 	var wheel := _wheel()
 	var r: float = wheel[2]
 	var area := Rect2(Vector2.ZERO, size)
-	var hint := tr("DRAG TO MOVE   |   WHEEL TO ZOOM") if _pan == Vector2.ZERO and is_equal_approx(_zoom, zoom_home) else tr("DOUBLE-CLICK TO RECENTRE")
+	var hint := tr("DRAG TO MOVE   |   WHEEL TO ZOOM") if _pan.is_equal_approx(pan_home) and is_equal_approx(_zoom, zoom_home) else tr("DOUBLE-CLICK TO RECENTRE")
 	_top.draw_string(font, area.end - Vector2(area.size.x, 12.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, area.size.x - 14.0, 15, Color(ink, light * 0.55))
 	if _holding != "":
 		var at: Vector2 = wheel[0] + rules.node_data(_holding).at * wheel[1]
