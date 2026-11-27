@@ -85,7 +85,7 @@ const FILES := {
 	senior_asset = ["Thirty years with the company. Nobody remembers what for.",
 		"Very tough, slow, hits lightly and takes two places on the staff. Put it in front: towers lock on to it while the rest do the work. Good against towers, the CCTV mast and the mailing unit. Keep it away from shredders and silos; a silo burst takes most of its health."],
 	pult_crew = ["Communicates exclusively by cabbage, at range.",
-		"Lobs cabbages 3.5 squares, hurting everything where they land. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it."],
+		"Lobs cabbages 3 squares, hurting everything where they land, and takes two places on the staff. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it."],
 	courier = ["Next-day delivery. Fencing is not considered an obstacle.",
 		"Nearly twice as fast as anyone else, and hops over fences without breaking them. Goes straight for the nearest defence: the answer to a tower or a mailing unit behind masonry. Fragile, so keep it away from sprinklers and silos."],
 }

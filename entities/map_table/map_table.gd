@@ -636,6 +636,7 @@ func _off() -> Transform3D:
 ## a roll in the holder that is neither leaves first.
 func _swap(old: MapSheet, new: MapSheet) -> void:
 	_hover(&"")
+	old.finish_moves()  # The hover's let-down lands now: the tuck below is the last to move the things.
 	shown = new.id
 	SaveManager.save.map_sheet = String(parent_id(new.id) if new.id in [WAR, DEPOT] else new.id)
 	swapping = true

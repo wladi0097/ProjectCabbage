@@ -13,9 +13,9 @@ script = ExtResource("1_t4xr1")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 9,
-&"cabbages": 7000,
+&"cabbages": 7500,
 &"k": 2.0300000000000002,
-&"style": "mixed"
+&"style": "seniors"
 }
 site_name = "THE SCENIC APPROACH"
 briefing = "A hedged drive, watched from both sides. Guests are asked to use it."

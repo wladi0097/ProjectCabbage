@@ -85,6 +85,18 @@ func test_only_a_win_raises_the_level_never_a_loss_or_a_camp_gone() -> void:
 	assert_int(BanditCamp.level(save)).is_equal(2)
 
 
+func test_the_operations_assessed_resistance_reads_the_camps_level_as_a_number_out_of_the_top() -> void:
+	var save := _save()
+	BanditCamp.tick(save, 0.016)
+	save.camps_recovered = 2
+	var rating := BanditCamp.difficulty(save)
+	assert_str(rating.number).is_equal("3 / 12")
+	var deed: FarmDeed = auto_free(load("res://entities/map_table/farm_deed.tscn").instantiate())
+	add_child(deed)
+	deed.print_resistance(rating)
+	assert_str((deed.get_node("Page/Form/Resistance/Rating") as Label).text).is_equal("3 / 12")  # In place of the band's name.
+
+
 func test_the_level_stops_at_the_maximum() -> void:
 	var save := _save()
 	save.camps_recovered = BanditCamp.MAX_LEVEL + 5
@@ -247,14 +259,14 @@ func _wins(source: String, army: Dictionary, k: float, level: String) -> bool:
 
 func test_the_first_level_is_won_by_a_chapter_3_army_under_its_cap() -> void:
 	# tools/_camp_ladder.gd's cheapest winner on morrow-2 with chapter 3's research and cap 11.
-	var army := {pult_crew = 4, senior_asset = 2}
+	var army := {pult_crew = 3, senior_asset = 2}
 	assert_int(BattleSim.army_cost(army).places).is_less_equal(BattleSim.cap_for("full"))
 	assert_bool(_wins("morrow-2", army, BanditCamp.buff_at("morrow-2", 1), "full")).is_true()
 
 
 func test_the_top_level_is_won_only_with_every_war_upgrade_and_lost_without_them() -> void:
 	# The calculator's winner on morrow-2 at the strongest buff it still takes with everything (cap 15).
-	var army := {senior_asset = 2, field_associate = 5, pult_crew = 4}
+	var army := {senior_asset = 3, field_associate = 1, pult_crew = 3, courier = 1, restructuring_charge = 1}
 	var top := BanditCamp.buff_at("morrow-2", BanditCamp.MAX_LEVEL)
 	assert_int(BattleSim.army_cost(army).places).is_less_equal(BattleSim.cap_for("nuclear"))
 	assert_bool(_wins("morrow-2", army, top, "nuclear")).is_true()

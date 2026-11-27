@@ -13,9 +13,9 @@ script = ExtResource("1_wnr07")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 5,
-&"cabbages": 4000,
+&"cabbages": 4500,
 &"k": 1.3900000000000001,
-&"style": "mixed"
+&"style": "tank"
 }
 site_name = "CENTRAL MAIL ROOM"
 briefing = "Three mailing units, one distribution list. You are on it."

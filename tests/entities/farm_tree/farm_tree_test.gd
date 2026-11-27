@@ -529,6 +529,15 @@ func test_the_estate_permit_and_licence_show_only_once_a_farm_is_owned_and_let_t
 	assert_bool(save.farm_bought.has(FarmScreen.HARVEST_LICENCE)).is_true()
 
 
+func test_the_seed_tray_waits_for_employee_of_the_month_and_a_farm_and_gives_a_handful_of_seeds() -> void:
+	var save := _save(["farm_terminal", "green_thumb"], 0, 1000000)
+	save.farm_bought = PackedStringArray(["thumb_yield"])
+	assert_bool(FarmTree.is_shown("seed_tray", save)).is_false()
+	save.farms_owned.append("site_0")
+	assert_bool(FarmTree.buy("seed_tray", save)).is_true()
+	assert_int(FarmScreen.carry(save)).is_equal(FarmScreen.TRAY_SEEDS)
+
+
 func test_compost_detail_waits_for_the_cold_frames_and_puts_the_farm_hands_on_rotten_squares() -> void:
 	var save := _save(["farm_terminal", "seasonal_workforce", "golden_cabbage"], 0, 100000)
 	assert_bool(FarmTree.can_buy("compost_detail", save)).is_false()

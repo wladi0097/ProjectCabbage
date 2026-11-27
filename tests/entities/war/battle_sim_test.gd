@@ -181,7 +181,7 @@ func test_senior_assets_take_the_cctv_mast_cheaper_than_associates() -> void:
 
 
 func test_a_senior_asset_in_front_takes_a_tower_cheaper_than_associates() -> void:
-	_counters("cannon@9,5; farmhouse@17,0; zone@0,3,3x5", "tank", 0.75, {k = 2.0, goal = "defences"})
+	_counters("cannon@9,5; farmhouse@17,0; zone@0,3,3x5", "tank", 0.9, {k = 2.0, goal = "defences"})  # 960 hp since the 2026-11-27 nerf: 1 sa + 2 fa.
 
 
 func test_a_courier_rush_takes_the_mailing_unit_cheaper_than_associates() -> void:

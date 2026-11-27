@@ -1051,6 +1051,8 @@ GREENHOUSE,GREENHOUSE,GEWÄCHSHAUS
 Squares ripen in 15 s.,Squares ripen in 15 s.,Felder reifen in 15 s.
 Not enough money for seeds.,Not enough money for seeds.,Nicht genug Geld für Samen.
 %d seeds delivered.,%d seeds delivered.,%d Samen geliefert.
+%d planted. Ripe in %d s.,%d planted. Ripe in %d s.,%d gesät. Reif in %d s.
+"%d seeds in hand. Let go over an empty square: they fill it and its neighbours.","%d seeds in hand. Let go over an empty square: they fill it and its neighbours.","%d Samen in der Hand. Über einem leeren Feld loslassen: Sie füllen es und seine Nachbarn."
 %s approved.,%s approved.,%s genehmigt.
 Not enough money.,Not enough money.,Nicht genug Geld.
 Locked. Clear a plot on the right.,Locked. Clear a plot on the right.,Gesperrt. Rechts ein Feld roden.
@@ -1819,14 +1821,14 @@ SHEET,SHEET,BLATT
 SCALE,SCALE,MASSSTAB
 The Board,The Board,Vorstand
 FILED,FILED,ABLAGE
-Nordhal Protectorate,Nordhal Protectorate,Protektorat Nordhal
-Federated Morrow,Federated Morrow,Föderiertes Morrow
-The Lower Provinces,The Lower Provinces,Die Unteren Provinzen
+Nordhal Protectorate,Kaalheim Protectorate,Protektorat Kaalheim
+Federated Morrow,Federated Kohlrabia,Kohlrabund
+The Lower Provinces,The Lower Savoys,Niederwirsing
 Kohlmark,Kohlmark,Kohlmark
-Ostrevia,Ostrevia,Ostrevia
-Veldmark,Veldmark,Veldmark
-Sulvania,Sulvania,Sulvania
-Grauland,Grauland,Grauland
+Ostrevia,Kapustria,Kapustria
+Veldmark,Koolveld,Koolveld
+Sulvania,Cavolania,Cavolania
+Grauland,Sproutland,Sprossland
 Grey Sea,Grey Sea,Graues Meer
 Sea of Quarterly Returns,Sea of Quarterly Returns,Meer der Quartalserträge
 Survey Pole 0,Survey Pole 0,Vermessungspol 0
@@ -2030,7 +2032,7 @@ NO MORE TAXES ON CABBAGES,NO MORE TAXES ON CABBAGES,KEINE STEUERN MEHR AUF KOHLK
 The 19% tax on cabbages is abolished and the company keeps it: every cabbage sells for 19% more.","Taxing cabbages was found to be an oversight. It has been corrected.
 The 19% tax on cabbages is abolished and the company keeps it: every cabbage sells for 19% more.","Die Besteuerung von Kohlköpfen hat sich als Versehen erwiesen. Es wurde korrigiert.
 Die 19 % Steuer auf Kohlköpfe wird abgeschafft, und das Unternehmen behält sie: Jeder Kohlkopf verkauft sich für 19 % mehr."
-Endmark Isle,Endmark Isle,Insel Endmark
+Endmark Isle,Isle of Slaw,Krautinsel
 FORM 3-D  DEED OF TRANSFER,FORM 3-D  DEED OF TRANSFER,FORMULAR 3-D  ÜBERTRAGUNGSURKUNDE
 FARM SITE %s,FARM SITE %s,HOFSTELLE %s
 PURCHASE PRICE,PURCHASE PRICE,KAUFPREIS
@@ -2262,45 +2264,45 @@ State Railway 2,State Railway 2,Staatsbahn 2
 River Ostra,River Ostra,Fluss Ostra
 Trunk Road B-3,Trunk Road B-3,Fernstraße B-3
 Port Choysumsk,Port Choysumsk,Hafen Choysumsk
-OSTREVIA - NATIONAL FARM REGISTER,OSTREVIA - NATIONAL FARM REGISTER,OSTREVIA - NATIONALES HOFREGISTER
+OSTREVIA - NATIONAL FARM REGISTER,KAPUSTRIA - NATIONAL FARM REGISTER,KAPUSTRIA - NATIONALES HOFREGISTER
 Foreign farm sites scheduled for acquisition. Owners not consulted.,Foreign farm sites scheduled for acquisition. Owners not consulted.,"Ausländische Hofstandorte, zur Übernahme vorgesehen. Eigentümer nicht befragt."
 2 of 9,2 of 9,2 von 9
 Foreign,Foreign,Ausland
 River Veld,River Veld,Fluss Veld
 Trunk Road B-7,Trunk Road B-7,Fernstraße B-7
 Port Drumhaven,Port Drumhaven,Hafen Drumhaven
-VELDMARK - NATIONAL FARM REGISTER,VELDMARK - NATIONAL FARM REGISTER,VELDMARK - NATIONALES HOFREGISTER
+VELDMARK - NATIONAL FARM REGISTER,KOOLVELD - NATIONAL FARM REGISTER,KOOLVELD - NATIONALES HOFREGISTER
 3 of 9,3 of 9,3 von 9
 River Sul,River Sul,Fluss Sul
 Trunk Road B-9,Trunk Road B-9,Fernstraße B-9
 Port Calabresa,Port Calabresa,Hafen Calabresa
-SULVANIA - NATIONAL FARM REGISTER,SULVANIA - NATIONAL FARM REGISTER,SULVANIA - NATIONALES HOFREGISTER
+SULVANIA - NATIONAL FARM REGISTER,CAVOLANIA - NATIONAL FARM REGISTER,CAVOLANIA - NATIONALES HOFREGISTER
 4 of 9,4 of 9,4 von 9
 River Asch,River Asch,Fluss Asch
 Trunk Road C-1,Trunk Road C-1,Fernstraße C-1
 Port Brusselbruck,Port Brusselbruck,Hafen Brusselbruck
-NORDHAL PROTECTORATE,NORDHAL PROTECTORATE,PROTEKTORAT NORDHAL
-FEDERATED MORROW,FEDERATED MORROW,FÖDERIERTES MORROW
-GRAULAND - NATIONAL FARM REGISTER,GRAULAND - NATIONAL FARM REGISTER,GRAULAND - NATIONALES HOFREGISTER
+NORDHAL PROTECTORATE,KAALHEIM PROTECTORATE,PROTEKTORAT KAALHEIM
+FEDERATED MORROW,FEDERATED KOHLRABIA,KOHLRABUND
+GRAULAND - NATIONAL FARM REGISTER,SPROUTLAND - NATIONAL FARM REGISTER,SPROSSLAND - NATIONALES HOFREGISTER
 5 of 9,5 of 9,5 von 9
 River Hal,River Hal,Fluss Hal
 Trunk Road C-4,Trunk Road C-4,Fernstraße C-4
 Port Ormsvik,Port Ormsvik,Hafen Ormsvik
-NORDHAL PROTECTORATE - NATIONAL FARM REGISTER,NORDHAL PROTECTORATE - NATIONAL FARM REGISTER,PROTEKTORAT NORDHAL - NATIONALES HOFREGISTER
+NORDHAL PROTECTORATE - NATIONAL FARM REGISTER,KAALHEIM PROTECTORATE - NATIONAL FARM REGISTER,PROTEKTORAT KAALHEIM - NATIONALES HOFREGISTER
 6 of 9,6 of 9,6 von 9
 River Mor,River Mor,Fluss Mor
 Trunk Road C-2,Trunk Road C-2,Fernstraße C-2
 Port Kalibau,Port Kalibau,Hafen Kalibau
-FEDERATED MORROW - NATIONAL FARM REGISTER,FEDERATED MORROW - NATIONAL FARM REGISTER,FÖDERIERTES MORROW - NATIONALES HOFREGISTER
+FEDERATED MORROW - NATIONAL FARM REGISTER,FEDERATED KOHLRABIA - NATIONAL FARM REGISTER,KOHLRABUND - NATIONALES HOFREGISTER
 7 of 9,7 of 9,7 von 9
 Lower River,Lower River,Unterer Fluss
 The Drain,The Drain,Der Abfluss
 Port Rutaburg,Port Rutaburg,Hafen Rutaburg
-THE LOWER PROVINCES - NATIONAL FARM REGISTER,THE LOWER PROVINCES - NATIONAL FARM REGISTER,DIE UNTEREN PROVINZEN - NATIONALES HOFREGISTER
+THE LOWER PROVINCES - NATIONAL FARM REGISTER,THE LOWER SAVOYS - NATIONAL FARM REGISTER,NIEDERWIRSING - NATIONALES HOFREGISTER
 8 of 9,8 of 9,8 von 9
 Last Water,Last Water,Letztes Wasser
 Port Dauerhaven,Port Dauerhaven,Hafen Dauerhaven
-ENDMARK ISLE - NATIONAL FARM REGISTER,ENDMARK ISLE - NATIONAL FARM REGISTER,INSEL ENDMARK - NATIONALES HOFREGISTER
+ENDMARK ISLE - NATIONAL FARM REGISTER,ISLE OF SLAW - NATIONAL FARM REGISTER,KRAUTINSEL - NATIONALES HOFREGISTER
 9 of 9,9 of 9,9 von 9
 HOME PORTFOLIO REVIEW,HOME PORTFOLIO REVIEW,PRÜFUNG DES INLANDSPORTFOLIOS
 "Five farms is a portfolio. Portfolios are reviewed.
@@ -2809,12 +2811,12 @@ Over three times as tough as picket. Staff walk round it if the way round is sho
 FORM 9-F  FINAL ACQUISITION,FORM 9-F  FINAL ACQUISITION,FORMULAR 9-F  LETZTE ÜBERNAHME
 The last farm that is not ours. After this there is nothing left to acquire. The Board will be watching the clock.,The last farm that is not ours. After this there is nothing left to acquire. The Board will be watching the clock.,"Der letzte Hof, der nicht uns gehört. Danach gibt es nichts mehr zu übernehmen. Der Vorstand behält die Uhr im Blick."
 Click to proceed.,Click to proceed.,Zum Fortfahren klicken.
-ENDMARK ISLE,ENDMARK ISLE,INSEL ENDMARK
+ENDMARK ISLE,ISLE OF SLAW,KRAUTINSEL
 "A straight wall, a row of guns. The budget ran out at one end.","A straight wall, a row of guns. The budget ran out at one end.","Eine gerade Mauer, eine Reihe Geschütze. Ein Ende blieb unbudgetiert."
 "A hedged drive, watched from both sides. Guests are asked to use it.","A hedged drive, watched from both sides. Guests are asked to use it.","Eine Heckenallee, beidseitig überwacht. Gäste bitte nur hier entlang."
 NOT YET REACHABLE. No border with a country wholly ours.,NOT YET REACHABLE. No border with a country wholly ours.,"NOCH NICHT ERREICHBAR. Keine Grenze zu einem Land, das ganz uns gehört."
 NOT YET REACHABLE. Requires sea lanes.,NOT YET REACHABLE. Requires sea lanes.,NOCH NICHT ERREICHBAR. Setzt Seewege voraus.
-NOT YET REACHABLE. Pending the full acquisition of Nordhal.,NOT YET REACHABLE. Pending the full acquisition of Nordhal.,NOCH NICHT ERREICHBAR. Vorbehaltlich der vollständigen Übernahme von Nordhal.
+NOT YET REACHABLE. Pending the full acquisition of Kaalheim.,NOT YET REACHABLE. Pending the full acquisition of Kaalheim.,NOCH NICHT ERREICHBAR. Vorbehaltlich der vollständigen Übernahme von Kaalheim.
 "The last address here that is not ours. A yard, a mailing list.","The last address here that is not ours. A yard, a mailing list.","Die letzte Adresse hier, die nicht uns gehört. Hof und Verteiler."
 "Visitors are logged once visible. They are visible on arrival.","Visitors are logged once visible. They are visible on arrival.","Besucher werden erfasst, sobald sichtbar. Sichtbar ab Ankunft."
 Development available: the Findings on hand cover at least one item of this programme below.,Development available: the Findings on hand cover at least one item of this programme below.,Weiterbildung verfügbar: Die vorhandenen Befunde decken mindestens einen Punkt dieses Programms unten.
@@ -2836,7 +2838,7 @@ PERSONNEL FILE,PERSONNEL FILE,PERSONALAKTE
 Thirty years with the company. Nobody remembers what for.,Thirty years with the company. Nobody remembers what for.,"Dreißig Jahre im Unternehmen. Niemand weiß mehr, wofür."
 "Very tough, slow, hits lightly and takes two places on the staff. Put it in front: towers lock on to it while the rest do the work. Good against towers, the CCTV mast and the mailing unit. Keep it away from shredders and silos; a silo burst takes most of its health.","Very tough, slow, hits lightly and takes two places on the staff. Put it in front: towers lock on to it while the rest do the work. Good against towers, the CCTV mast and the mailing unit. Keep it away from shredders and silos; a silo burst takes most of its health.","Sehr zäh, langsam, schlägt schwach zu und belegt zwei Plätze im Personal. Nach vorn stellen: Türme schießen sich auf ihn ein, während die anderen arbeiten. Gut gegen Türme, den Überwachungsmast und die Massenversandstelle. Von Aktenvernichtern und Silos fernhalten; ein platzendes Silo kostet ihn den Großteil seiner Gesundheit."
 "Communicates exclusively by cabbage, at range.","Communicates exclusively by cabbage, at range.","Kommuniziert ausschließlich per Kohl, auf Distanz."
-"Lobs cabbages 3.5 squares, hurting everything where they land. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it.","Lobs cabbages 3.5 squares, hurting everything where they land. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it.","Wirft Kohl 3,5 Felder weit und trifft alles am Einschlagort. Reicht weiter als Sprinkler und Aktenvernichter und steht weit genug weg, wenn ein Silo platzt: Alle drei nimmt er günstig. Türme und der Überwachungsmast reichen weiter, die Massenversandstelle kommt nicht in Frage. Etwas davorstellen."
+"Lobs cabbages 3 squares, hurting everything where they land, and takes two places on the staff. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it.","Lobs cabbages 3 squares, hurting everything where they land, and takes two places on the staff. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it.","Wirft Kohl 3 Felder weit, trifft alles am Einschlagort und belegt zwei Plätze im Personal. Reicht weiter als Sprinkler und Aktenvernichter und steht weit genug weg, wenn ein Silo platzt: Alle drei nimmt er günstig. Türme und der Überwachungsmast reichen weiter, die Massenversandstelle kommt nicht in Frage. Etwas davorstellen."
 Next-day delivery. Fencing is not considered an obstacle.,Next-day delivery. Fencing is not considered an obstacle.,Lieferung am nächsten Tag. Zäune gelten nicht als Hindernis.
 "Nearly twice as fast as anyone else, and hops over fences without breaking them. Goes straight for the nearest defence: the answer to a tower or a mailing unit behind masonry. Fragile, so keep it away from sprinklers and silos.","Nearly twice as fast as anyone else, and hops over fences without breaking them. Goes straight for the nearest defence: the answer to a tower or a mailing unit behind masonry. Fragile, so keep it away from sprinklers and silos.","Fast doppelt so schnell wie alle anderen und springt über Zäune, ohne sie zu beschädigen. Geht direkt zur nächsten Verteidigungsanlage: die Antwort auf einen Turm oder eine Massenversandstelle hinter Mauerwerk. Zerbrechlich, also von Sprinklern und Silos fernhalten."
 NO STAFF ON THE BOOKS.,NO STAFF ON THE BOOKS.,KEIN PERSONAL IM BESTAND.
@@ -2986,6 +2988,11 @@ ESTATE ROTATION POLICY,ESTATE ROTATION POLICY,HOF-FRUCHTFOLGEERLASS
 "The policy has been extended to every batch. The batches were not consulted.
 Every farm batch you pull by hand puts one seed back from the crate, not just the last.","The policy has been extended to every batch. The batches were not consulted.
 Every farm batch you pull by hand puts one seed back from the crate, not just the last.","Die Vorschrift gilt jetzt für jede Ernte. Die Ernten wurden nicht gefragt.
+SEED TRAY,SEED TRAY,SAATGUTTABLETT
+"Seeds are now issued by the tray. The tray is signed for.
+You pick up 3 seeds at a time, or as many as a farm square has beds. One drop fills that square and its nearest neighbours.","Seeds are now issued by the tray. The tray is signed for.
+You pick up 3 seeds at a time, or as many as a farm square has beds. One drop fills that square and its nearest neighbours.","Saatgut wird nun tablettweise ausgegeben. Das Tablett wird quittiert.
+Sie nehmen 3 Samen auf einmal, oder so viele, wie ein Hoffeld Beete hat. Ein Loslassen füllt dieses Feld und seine nächsten Nachbarn."
 Jede Hofernte, die Sie von Hand ziehen, legt einen Samen aus der Kiste zurück, nicht nur die letzte."
 COMPOST DETAIL,COMPOST DETAIL,KOMPOSTKOMMANDO
 "Spoilage is now someone's job. It is not yours.

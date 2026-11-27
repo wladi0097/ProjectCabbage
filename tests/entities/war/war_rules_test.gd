@@ -48,6 +48,27 @@ func test_a_senior_asset_takes_two_places_of_the_army_cap() -> void:
 	assert_int(WarRules.army_size(save)).is_equal(3)  # Ready, it still takes two.
 
 
+func test_a_pult_crew_takes_two_spots_in_the_army() -> void:
+	var save := _save(["war_mode", "unit_pult"], [], 100000)
+	assert_bool(WarRules.buy(save, "pult_crew")).is_true()
+	assert_int(WarRules.army_size(save)).is_equal(2)
+	assert_bool(WarRules.can_buy(save, "pult_crew")).is_false()  # 2 + 2 > 3.
+	WarRules.tick_training(save, 1000.0)
+	assert_int(WarRules.army_size(save)).is_equal(2)  # Ready, it still takes two.
+
+
+func test_a_pult_crew_throws_3_squares_and_outranges_sprinklers_and_shredders() -> void:
+	var reach: float = WarRules.unit_stats(_save(), "pult_crew").range
+	assert_float(reach).is_equal_approx(3.0, 0.0001)
+	# The pult's reach runs to the building's edge, a tower's from its centre: half a cell more.
+	for kind: String in ["sprinkler", "shredder"]:
+		assert_float(reach + 0.5).override_failure_message(kind).is_greater(WarFight.BUILDINGS[kind].range)
+
+
+func test_a_senior_asset_starts_with_960_hp() -> void:
+	assert_float(float(WarRules.unit_stats(_save(), "senior_asset").hp)).is_equal_approx(960.0, 0.0001)
+
+
 func test_research_raises_only_its_own_units_stats() -> void:
 	var all := _save(["war_mode", "unit_charge", "unit_senior", "unit_pult", "unit_courier"])
 	for unit: String in WarRules.UNITS:

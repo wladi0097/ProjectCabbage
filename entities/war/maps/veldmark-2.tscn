@@ -14,7 +14,7 @@ script = ExtResource("1_v4grq")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 5,
-&"cabbages": 3000,
+&"cabbages": 4000,
 &"k": 1.3900000000000001,
 &"style": "mixed"
 }

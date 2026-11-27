@@ -126,7 +126,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.39999998)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1999999, 0, 0.88)
 
 [node name="Cctv1" type="Node3D" parent="." unique_id=1382515352 instance=ExtResource("12_q3255")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0.88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8399999, 0, 0.71999997)
 
 [node name="Field1" type="Node3D" parent="." unique_id=773302766 instance=ExtResource("13_84vmv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.72, 0, 0.48)

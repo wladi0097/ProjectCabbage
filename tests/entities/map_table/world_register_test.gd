@@ -231,6 +231,18 @@ func test_hovering_a_country_only_shows_its_outline_and_lifts_its_token_whether_
 	assert_int(SaveManager.save.farms_owned.size()).is_equal(5)
 
 
+func test_a_country_clicked_while_its_token_is_lifted_leaves_no_token_on_the_rolled_world_sheet() -> void:
+	var sheet := _sheet()
+	var i := sheet._index(&"ostrevia")
+	sheet.hover(&"ostrevia")
+	sheet.hover(&"")  # The swap lets go of the hover: the token is on its way back down to 1...
+	sheet.finish_moves()  # ...and lands at once, before the table tucks the things away.
+	assert_float(sheet._raised(&"ostrevia")).is_equal_approx(1.0, 0.001)
+	sheet.raise_thing(0.0, i)  # The tuck.
+	await await_millis(int(FarmRegister.HOVER_TIME * 1000.0) + 100)
+	assert_bool(sheet.thing_up(i)).is_false()  # Nothing stands it up again over the next sheet.
+
+
 func _wanted(sheet: WorldRegister) -> Array:
 	var wanted := []
 	sheet.sheet_wanted.connect(func(id: StringName, farm: StringName) -> void: wanted.append([id, farm]))
@@ -276,7 +288,7 @@ func test_hovering_an_unreachable_country_names_why_and_fades_its_outline() -> v
 	assert_str(WorldRegister.closed(save, &"morrow")).is_equal(WorldRegister.CLOSED_LAND)  # The lanes are open, nothing of ours touches it.
 	assert_str(WorldRegister.hint_text(_rich(), &"grauland", "Grauland")).is_equal("Grauland. NOT YET REACHABLE. Requires sea lanes.")
 	var sheet := _sheet()
-	assert_str(sheet.hint(&"endmark")).is_equal("Endmark Isle. NOT YET REACHABLE. Pending the full acquisition of Nordhal.")
+	assert_str(sheet.hint(&"endmark")).is_equal("Isle of Slaw. NOT YET REACHABLE. Pending the full acquisition of Kaalheim.")
 	sheet.hover(&"grauland")
 	assert_bool(sheet._outline(&"grauland").visible).is_true()
 	var faded := sheet._outline(&"grauland").default_color
@@ -294,7 +306,7 @@ func test_after_sea_lanes_with_the_near_end_owned_the_far_continent_opens() -> v
 	sheet.press(&"grauland")
 	sheet.press(&"lower_provinces")
 	assert_array(wanted).is_equal([[&"grauland", &""], [&"lower_provinces", &""]])
-	assert_str(sheet.hint(&"grauland")).is_equal(WorldRegister.hint_text(SaveManager.save, &"grauland", "Grauland"))
+	assert_str(sheet.hint(&"grauland")).is_equal(WorldRegister.hint_text(SaveManager.save, &"grauland", "Sproutland"))
 	assert_bool(sheet.hint(&"grauland").contains("NOT YET")).is_false()
 
 
@@ -431,13 +443,13 @@ func _camp_save() -> SaveGame:
 	return save
 
 
-func test_a_camp_shows_its_marker_with_its_level_inside_its_country() -> void:
+func test_a_camp_shows_its_marker_inside_its_country_with_no_lettering_on_the_map() -> void:
 	SaveManager.save = _camp_save()
 	var sheet := _sheet()
 	sheet._process(0.0)
 	var marker: Node3D = sheet.get_node("Camp")
 	assert_bool(marker.visible).is_true()
-	assert_str((sheet.get_node("Camp/Level") as Label3D).text).is_equal("UNREST LEVEL 1")
+	assert_array(marker.find_children("*", "Label3D", true, false)).is_empty()  # Its level is on the paper.
 	var at := sheet.camp_pixel(SaveManager.save.bandit_camp)
 	var country := BanditCamp.country_of(SaveManager.save.bandit_camp)
 	assert_bool(Geometry2D.is_point_in_polygon(at, (sheet.get_node("Page/Sheet/Outlines/" + country) as Line2D).points)).is_true()

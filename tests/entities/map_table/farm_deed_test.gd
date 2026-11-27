@@ -447,6 +447,12 @@ func test_five_unit_rows_fit_the_declaration_legibly_in_english_and_german() -> 
 					var label: Label = deed.get_node("Page/Form/Resistance/" + part)
 					assert_float(_high(label, tr(label.text))).override_failure_message("%s %s too long in %s" % [part, tr(label.text), locale]).is_less_equal(label.size.y + 4.0)
 					assert_int(label.get_theme_font_size(&"font_size")).is_greater_equal(28)
+					# Nor too wide: a wrapped line breaks only between words, the rating is one line.
+					var font := label.get_theme_font(&"font")
+					var pieces := PackedStringArray([tr(label.text)]) if label.autowrap_mode == TextServer.AUTOWRAP_OFF else tr(label.text).split(" ")
+					for piece in pieces:
+						var wide := font.get_string_size(piece, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+						assert_float(wide).override_failure_message("%s %s too wide in %s" % [part, piece, locale]).is_less_equal(label.size.x)
 		var block := _rect(deed, "Resistance")
 		assert_bool(block.end.y <= FarmDeed.STAMP_BOX.position.y and block.position.x >= _rect(deed, "Staff").end.x).is_true()
 	TranslationServer.set_locale("en")

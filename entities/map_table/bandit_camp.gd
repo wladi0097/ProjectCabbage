@@ -2,7 +2,7 @@ class_name BanditCamp
 extends RefCounted
 ## Chapter 4's bandit camps (research/gameplan.md "Chapter 4: bandit camps"): once the optional card
 ## CARD is stamped, camps of former staff squat on company land, one at a time, each a red marker on
-## a country of the world sheet (WorldRegister) with its UNREST LEVEL. The first comes at once; the
+## a country of the world sheet (WorldRegister), its UNREST LEVEL printed on its paper. The first comes at once; the
 ## clock (UnrestClock, on the world sheet) then runs EVERY s, and when it runs out the camp standing,
 ## taken or not, is gone and the next one comes: never a backlog. Clicking a camp lays a RECOVERY
 ## OPERATION on the world sheet (the war's declaration, no country named); its stamp sends the staff
@@ -46,13 +46,13 @@ const SOURCES: Array[String] = ["lower_provinces-1", "lower_provinces-2", "morro
 		"nordhal-1", "nordhal-2", "endmark-1", "grauland-1", "grauland-2"]
 ## LOW is 0.85 times the strongest buff an army under chapter 3's cap (11) wins with chapter 3's research
 ## (BattleSim level "full"), TOP 0.95 times the strongest one under the top cap (15) wins with every
-## unit and war upgrade (level "nuclear"); tools/_camp_ladder.gd, 2026-11-19. lower_provinces-1 and
-## grauland-1 still fell at the probe's ceiling (9), so their TOP is a little easier than the rest.
-## MAX_LEVEL: TOP is 2.3 to 4 times LOW (2.8 on average), about 10% a level over 12 levels.
-const LOW: Dictionary[String, float] = {"lower_provinces-1": 3.35, "lower_provinces-2": 3.51, "morrow-1": 2.6, "morrow-2": 2.31,
-		"nordhal-1": 2.5, "nordhal-2": 2.66, "endmark-1": 2.05, "grauland-1": 2.15, "grauland-2": 2.9}
-const TOP: Dictionary[String, float] = {"lower_provinces-1": 8.52, "lower_provinces-2": 8.13, "morrow-1": 6.5, "morrow-2": 6.53,
-		"nordhal-1": 6.77, "nordhal-2": 8.13, "endmark-1": 5.67, "grauland-1": 8.52, "grauland-2": 6.62}
+## unit and war upgrade (level "nuclear"); tools/_camp_ladder.gd, rerun 2026-11-27 after the pult
+## crew took two places and the senior asset lost 20% of its hp.
+## MAX_LEVEL: TOP is 2.0 to 3.0 times LOW (2.5 on average), about 9% a level over 12 levels.
+const LOW: Dictionary[String, float] = {"lower_provinces-1": 2.1, "lower_provinces-2": 2.44, "morrow-1": 1.51, "morrow-2": 1.89,
+		"nordhal-1": 1.49, "nordhal-2": 1.62, "endmark-1": 1.49, "grauland-1": 1.89, "grauland-2": 1.67}
+const TOP: Dictionary[String, float] = {"lower_provinces-1": 6.23, "lower_provinces-2": 6.23, "morrow-1": 4.42, "morrow-2": 4.22,
+		"nordhal-1": 3.27, "nordhal-2": 4.16, "endmark-1": 3.06, "grauland-1": 4.54, "grauland-2": 4.28}
 const MAX_LEVEL := 12
 ## What the declaration and the war sheet print (keys).
 const NAME := "BANDIT CAMP"
@@ -203,8 +203,8 @@ static func buff(save: SaveGame) -> float:
 
 
 ## What the declaration prints as ASSESSED RESISTANCE (FarmDeed.print_resistance): the band of its
-## k, and the field associates the strength model says it takes with `save`'s associate research
-## (-1: more than `cap`).
+## k, its level as a number ("3 / 12": in place of the band's name), and the field associates the
+## strength model says it takes with `save`'s associate research (-1: more than `cap`).
 static func difficulty(save: SaveGame, cap := 0) -> Dictionary:
 	var k: float = current(save).k
 	var stats := WarRules.unit_stats(save, "field_associate")
@@ -212,7 +212,7 @@ static func difficulty(save: SaveGame, cap := 0) -> Dictionary:
 	var r := float(stats.hp) / float(base.hp) * float(stats.damage) / float(base.damage)
 	var associates := ceili(3.0 * pow(k / pow(r, 0.7), 1.55))
 	var band := WarMap.band_of(k)
-	return {band = band, band_name = WarMap.BAND_NAMES[band - 1], k = k, associates = associates if cap <= 0 or associates <= cap else -1}
+	return {band = band, band_name = WarMap.BAND_NAMES[band - 1], number = "%d / %d" % [level(save), MAX_LEVEL], k = k, associates = associates if cap <= 0 or associates <= cap else -1}
 
 
 ## What the operation costs (coins): the camp's fee; nothing with none standing.

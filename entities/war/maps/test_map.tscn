@@ -12,9 +12,9 @@ script = ExtResource("1_map")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 3,
-&"cabbages": 2500,
+&"cabbages": 3000,
 &"k": 1.0,
-&"style": "seniors"
+&"style": "mixed"
 }
 site_name = ""
 briefing = ""

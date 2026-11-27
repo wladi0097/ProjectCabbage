@@ -409,3 +409,50 @@ func test_a_new_ring_is_a_closed_circle_of_its_radius_round_its_node() -> void:
 	for i in range(1, ring.size() - 1, 2):  # Each segment starts where the last ended ...
 		assert_vector(ring[i]).is_equal_approx(ring[i + 1], Vector2.ONE * 0.001)
 	assert_vector(ring[ring.size() - 1]).is_equal_approx(ring[0], Vector2.ONE * 0.001)  # ... and the last closes it.
+
+
+## Tree `tree` with the mouse on it (or off it), action `action` held for `seconds`, in `steps` frames.
+func _keys(tree: UpgradeTree, action: String, seconds: float, steps: int = 1, mouse_in: bool = true) -> void:
+	tree.notification(Control.NOTIFICATION_MOUSE_ENTER if mouse_in else Control.NOTIFICATION_MOUSE_EXIT)
+	Input.action_press(action)
+	for i in steps:
+		tree._process(seconds / steps)
+	Input.action_release(action)
+
+
+func test_holding_d_with_the_mouse_on_the_tree_pans_it_right() -> void:
+	var tree := _tree(Projector, SaveGame.new())
+	_keys(tree, "pan_right", 0.2)
+	assert_float(tree._pan.x).is_less(0.0)
+	assert_float(tree._pan.y).is_equal(0.0)
+
+
+func test_w_a_s_d_and_the_arrows_are_the_pan_keys() -> void:
+	for pair: Array in [["pan_up", KEY_W, KEY_UP], ["pan_left", KEY_A, KEY_LEFT], ["pan_down", KEY_S, KEY_DOWN],
+			["pan_right", KEY_D, KEY_RIGHT]]:
+		var keys: Array[Key] = []
+		for event: InputEvent in InputMap.action_get_events(pair[0]):
+			keys.append((event as InputEventKey).physical_keycode)
+		assert_array(keys).contains_exactly_in_any_order([pair[1], pair[2]])
+
+
+func test_wasd_does_nothing_when_the_mouse_is_off_the_tree() -> void:
+	var tree := _tree(Projector, SaveGame.new())
+	_keys(tree, "pan_right", 0.2, 1, false)
+	assert_vector(tree._pan).is_equal(Vector2.ZERO)
+
+
+func test_key_panning_goes_as_far_whatever_the_frame_rate() -> void:
+	var slow := _tree(Projector, SaveGame.new())
+	_keys(slow, "pan_down", 0.2, 2)
+	var fast := _tree(Projector, SaveGame.new())
+	_keys(fast, "pan_down", 0.2, 12)
+	assert_float(slow._pan.y).is_less(0.0)
+	assert_float(fast._pan.y).is_equal_approx(slow._pan.y, 0.01)
+
+
+func test_holding_a_pan_key_never_loses_the_tree_off_the_view() -> void:
+	var tree := _tree(Projector, SaveGame.new())
+	_keys(tree, "pan_left", 30.0, 300)
+	assert_bool(tree._keeps_tree(tree._pan)).is_true()
+	assert_float(tree._pan.x).is_greater(0.0)

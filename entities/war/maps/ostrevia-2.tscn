@@ -14,9 +14,9 @@ script = ExtResource("1_hd1nb")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 7,
-&"cabbages": 5000,
+&"cabbages": 6500,
 &"k": 1.73,
-&"style": "seniors"
+&"style": "tank"
 }
 site_name = "THE RETENTION PONDS"
 briefing = "The sprinkler system was inspected last spring. It works."

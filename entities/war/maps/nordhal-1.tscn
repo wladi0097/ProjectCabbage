@@ -16,7 +16,7 @@ script = ExtResource("1_yn3oj")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 16,
-&"cabbages": 11500,
+&"cabbages": 12000,
 &"k": 2.94,
 &"style": "mixed"
 }
@@ -207,7 +207,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1.04)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4399999, 0, 0.79999995)
 
 [node name="Shredder1" type="Node3D" parent="." unique_id=1805950846 instance=ExtResource("6_ryddq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8399999, 0, 1.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.68, 0, 1.04)
 
 [node name="Cctv1" type="Node3D" parent="." unique_id=1199077260 instance=ExtResource("7_ax130")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8399999, 0, 0.71999997)

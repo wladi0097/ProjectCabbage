@@ -31,6 +31,9 @@ const ZOOM_STEP := 1.15
 const WIDEN := 1.6
 ## A press that moves less than this (px) is a click (a hold), not a pan.
 const CLICK_PX := 8.0
+## WASD / arrows (pan_* actions), held with the mouse on the tree, move the view this many view
+## heights per second.
+const KEY_PAN := 1.1
 ## Seconds per beat of a NEW node's pulsing ring.
 const NEW_PULSE := 1.4
 ## A node's popup: its width, the body's font size and line step (px), and the room for a line.
@@ -91,6 +94,8 @@ var _panning := false
 var _panned := false
 var _pan_press := Vector2.ZERO
 var _pan_start := Vector2.ZERO
+## The mouse is on the tree: only then do the pan keys move it.
+var _mouse_in := false
 var _layer_key := []
 ## The wheel scale (px per unit, zoomed) the layer's picture was drawn at (zero: not drawn yet), the
 ## scale last frame, and the seconds it has held still.
@@ -134,6 +139,10 @@ func _process(delta: float) -> void:
 			denied.emit()
 	if not is_visible_in_tree():
 		return
+	var keys := Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
+	if _mouse_in and light > 0.9 and keys != Vector2.ZERO:
+		# D looks further right: the tree slides left, kept in view like a drag.
+		_pan = _clamp_pan(_pan - keys * size.y * KEY_PAN * delta)
 	var wheel := _wheel()
 	var unit: Vector2 = wheel[1]
 	_layer.position = wheel[0]
@@ -239,7 +248,10 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT:
+	if what == NOTIFICATION_MOUSE_ENTER:
+		_mouse_in = true
+	elif what == NOTIFICATION_MOUSE_EXIT:
+		_mouse_in = false
 		_hover(OFF)
 		_holding = ""
 

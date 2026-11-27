@@ -21,7 +21,7 @@ func test_the_reception_line_falls_from_the_unbuilt_end_and_holds_against_the_to
 
 
 func test_a_senior_asset_in_front_takes_the_north_toll_bridge_cheaper_than_associates_alone() -> void:
-	assert_bool(_sg_won("sulvania-2", {senior_asset = 1, field_associate = 4}, [0])).is_true()
+	assert_bool(_sg_won("sulvania-2", {senior_asset = 1, field_associate = 5}, [0])).is_true()
 	assert_bool(_sg_won("sulvania-2", {field_associate = 7}, [1])).is_false()
 	assert_bool(_sg_won("sulvania-2", {field_associate = 8}, [1])).is_true()
 
@@ -31,8 +31,8 @@ func test_the_scenic_drive_is_a_trap_and_a_side_lane_takes_the_heights() -> void
 	assert_bool(_sg_won("sulvania-3", {field_associate = 9}, [0])).is_false()
 
 
-func test_a_senior_asset_leading_one_associate_takes_the_heights_for_less_than_five_associates() -> void:
-	assert_bool(_sg_won("sulvania-3", {senior_asset = 1, field_associate = 1}, [1], true)).is_true()
+func test_a_senior_asset_leading_two_associates_takes_the_heights_for_less_than_five_associates() -> void:
+	assert_bool(_sg_won("sulvania-3", {senior_asset = 1, field_associate = 2}, [1], true)).is_true()
 	assert_bool(_sg_won("sulvania-3", {field_associate = 4}, [1], true)).is_false()
 	assert_bool(_sg_won("sulvania-3", {field_associate = 4}, [2], true)).is_false()
 
@@ -40,12 +40,12 @@ func test_a_senior_asset_leading_one_associate_takes_the_heights_for_less_than_f
 func test_a_crowd_gets_past_the_front_desk_where_a_lone_senior_asset_is_shredded() -> void:
 	assert_bool(_sg_won("grauland-1", {field_associate = 10}, [0])).is_true()
 	assert_bool(_sg_won("grauland-1", {senior_asset = 1}, [0])).is_false()
-	assert_bool(_sg_won("grauland-1", {senior_asset = 1, pult_crew = 1}, [0], true)).is_true()
+	assert_bool(_sg_won("grauland-1", {senior_asset = 1, pult_crew = 1, field_associate = 1}, [0], true)).is_true()
 	assert_bool(_sg_won("grauland-1", {field_associate = 5}, [0], true)).is_false()
 
 
 func test_pults_take_the_corner_office_from_the_bottom_left_with_every_research() -> void:
-	assert_bool(_sg_won("grauland-2", {pult_crew = 3}, [0], true)).is_true()
+	assert_bool(_sg_won("grauland-2", {pult_crew = 4}, [0], true)).is_true()
 	assert_bool(_sg_won("grauland-2", {field_associate = 10}, [1])).is_true()
 	assert_bool(_sg_won("grauland-2", {field_associate = 9}, [1])).is_false()
 
@@ -110,7 +110,7 @@ func _late_won(id: String, army: Dictionary, use: Array, full := false, seconds 
 
 
 func test_the_strongroom_is_breached_right_of_centre_and_associates_hack_in_at_the_centre() -> void:
-	var breach := {senior_asset = 1, field_associate = 1, restructuring_charge = 1}
+	var breach := {senior_asset = 1, field_associate = 2, restructuring_charge = 1}
 	assert_bool(_late_won("lower_provinces-1", breach, [2], true)).is_true()
 	assert_bool(_late_won("lower_provinces-1", breach, [1], true)).is_false()
 	assert_bool(_late_won("lower_provinces-1", {field_associate = 11}, [1])).is_true()
@@ -123,8 +123,8 @@ func test_pults_empty_the_redundant_vaults_from_the_top_right_but_not_from_the_b
 
 
 func test_at_the_single_point_of_failure_slow_seniors_need_most_of_the_clock() -> void:
-	assert_bool(_late_won("morrow-1", {senior_asset = 4}, [0])).is_true()
-	assert_bool(_late_won("morrow-1", {senior_asset = 4}, [0], false, 75.0)).is_false()
+	assert_bool(_late_won("morrow-1", {senior_asset = 4, field_associate = 2}, [0])).is_true()
+	assert_bool(_late_won("morrow-1", {senior_asset = 4, field_associate = 2}, [0], false, 75.0)).is_false()
 	assert_bool(_late_won("morrow-1", {field_associate = 14}, [0], false, 60.0)).is_true()
 
 
@@ -140,8 +140,8 @@ func test_double_indemnity_is_taken_by_splitting_over_both_roads() -> void:
 func test_layered_security_is_opened_from_the_north_by_associates_and_the_south_by_a_mixed_army() -> void:
 	assert_bool(_late_won("nordhal-1", {field_associate = 16}, [2])).is_true()
 	assert_bool(_late_won("nordhal-1", {field_associate = 16}, [0])).is_false()
-	assert_bool(_late_won("nordhal-1", {senior_asset = 1, pult_crew = 2}, [3], true)).is_true()
-	assert_bool(_late_won("nordhal-1", {senior_asset = 1, pult_crew = 2}, [0], true)).is_false()
+	assert_bool(_late_won("nordhal-1", {senior_asset = 2, pult_crew = 1, field_associate = 1}, [3], true)).is_true()
+	assert_bool(_late_won("nordhal-1", {senior_asset = 2, pult_crew = 1, field_associate = 1}, [0], true)).is_false()
 
 
 func test_pults_along_the_south_wall_clear_the_open_plan_office_without_entering() -> void:
@@ -153,7 +153,7 @@ func test_the_heart_takes_associates_from_both_quays_or_a_smaller_army_of_every_
 	assert_bool(_late_won("endmark-1", {field_associate = 10}, [0, 1], true)).is_true()
 	assert_bool(_late_won("endmark-1", {field_associate = 9}, [0, 1], true)).is_false()
 	assert_bool(_late_won("endmark-1", {field_associate = 11}, [0], true)).is_false()
-	var every := {senior_asset = 1, field_associate = 3, pult_crew = 2, restructuring_charge = 2, courier = 1}
+	var every := {senior_asset = 1, field_associate = 1, pult_crew = 2, restructuring_charge = 2, courier = 1}
 	assert_bool(_late_won("endmark-1", every, [0], true)).is_true()
 	assert_int(BattleSim.army_cost(every).places).is_less(BattleSim.cap_for("full"))
 

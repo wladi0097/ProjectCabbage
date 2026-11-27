@@ -342,14 +342,14 @@ func print_staff(rows: Array) -> void:
 
 
 ## Prints ASSESSED RESISTANCE from `rating` (WarMap.difficulty_for: its band 1 .. 5 lights as many
-## pips, band_name in words, and the field associates estimated to take it; -1: more than the army
-## cap allows); {} hides it.
+## pips, band_name in words, or `number` in its place (BanditCamp.difficulty), and the field
+## associates estimated to take it; -1: more than the army cap allows); {} hides it.
 func print_resistance(rating: Dictionary) -> void:
 	_resistance.visible = not rating.is_empty()
 	if rating.is_empty():
 		reprint()
 		return
-	($Page/Form/Resistance/Rating as Label).text = tr(rating.band_name)
+	($Page/Form/Resistance/Rating as Label).text = rating.get("number", tr(rating.band_name))
 	for k in WarMap.BAND_NAMES.size():
 		($Page/Form/Resistance/Pips.get_node("Pip%d/Fill" % k) as Control).visible = k < int(rating.band)
 	var associates := int(rating.associates)

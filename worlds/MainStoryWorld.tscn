@@ -145,6 +145,9 @@ size = Vector3(0.6, 1.2, 0.25)
 [sub_resource type="BoxShape3D" id="WallAboveGap"]
 size = Vector3(3.2, 1.2, 0.25)
 
+[sub_resource type="BoxShape3D" id="PhoneCorner"]
+size = Vector3(0.78, 1.44, 0.44)
+
 [sub_resource type="BoxShape3D" id="RampShape"]
 size = Vector3(1, 0.03, 0.42)
 
@@ -325,6 +328,10 @@ shape = SubResource("WallBesideGapRight")
 [node name="WallAboveGap" type="CollisionShape3D" parent="PlayArea" unique_id=1183691272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.67, -0.925)
 shape = SubResource("WallAboveGap")
+
+[node name="PhoneCorner" type="CollisionShape3D" parent="PlayArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.51, 1.48, 1.08)
+shape = SubResource("PhoneCorner")
 
 [node name="CabbageFeeder" type="Node3D" parent="." unique_id=1541387618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1, 0.4)

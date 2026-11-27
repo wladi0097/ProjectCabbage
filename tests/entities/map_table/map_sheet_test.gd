@@ -94,7 +94,7 @@ func test_a_countrys_sheet_is_its_farm_register_and_wears_its_name() -> void:
 		var sheet := _sheet(id)
 		assert_object(sheet as FarmRegister).override_failure_message(id).is_not_null()
 		assert_str(sheet.title).is_equal(_country(id).country)
-		assert_str(sheet.tag_name()).is_equal(_country(id).country.to_upper())
+		assert_str(sheet.tag_name()).is_equal(tr(_country(id).country).to_upper())
 		assert_bool((sheet as FarmRegister).head_office != Vector3.ZERO).override_failure_message(id).is_equal(id == "kohlmark")  # Only home has the head office.
 	assert_str(_sheet("world").tag_name()).is_equal("WORLD")
 	assert_str(_sheet("war").tag_name()).is_equal("WAR")
@@ -216,6 +216,25 @@ func test_a_farm_sites_name_fits_its_name_tag_without_being_set_smaller_than_it_
 			assert_int(size).override_failure_message("%s is set too small" % site.name).is_greater_equal(24)
 
 
+func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_and_stamp_in_english_and_german() -> void:
+	# The block's top two rows (tools/make_maps.py title_block: y 1360 .. 1565) run from the frame's
+	# inner line to the stamp's column at x 2938; each line is centred in its row.
+	const STAMP_COLUMN := 2938.0
+	const MARGIN := 14.0
+	for id: String in ["world"] + SHEETS.slice(2):
+		var sheet := _sheet(id)
+		for locale: String in ["en", "de"]:
+			TranslationServer.set_locale(locale)
+			for label in _labels(sheet):
+				var middle := label.position + label.size / 2.0
+				if middle.x < 2200.0 or middle.x > STAMP_COLUMN or middle.y < 1360.0 or middle.y > 1565.0:
+					continue
+				var text := tr(label.text) if label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else label.text
+				var wide := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+				assert_float(wide / 2.0).override_failure_message("%s: %s (%d px)" % [id, text, wide]).is_less_equal(STAMP_COLUMN - middle.x - MARGIN)
+	TranslationServer.set_locale("en")
+
+
 func test_more_art_can_be_laid_over_a_sheets_base_under_its_lettering() -> void:
 	for id: String in SHEETS:
 		var sheet := _sheet(id)
@@ -244,7 +263,7 @@ func test_a_rolled_sheet_wears_its_name_tag_and_an_open_one_does_not() -> void:
 	var sheet := _sheet("sulvania")
 	sheet.open = 0.0
 	assert_bool(sheet.get_node("Core/Tag").visible).is_true()
-	assert_str((sheet.get_node("Core/Tag/Name") as Label3D).text).is_equal("SULVANIA")
+	assert_str((sheet.get_node("Core/Tag/Name") as Label3D).text).is_equal("CAVOLANIA")
 	sheet.open = 1.0
 	assert_bool(sheet.get_node("Core/Tag").visible).is_false()
 

@@ -28,7 +28,7 @@ mesh = ExtResource("3_cap")
 
 [node name="Stencil" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.054, 0.0185, 0)
-pixel_size = 0.0005
+pixel_size = 0.00036
 modulate = Color(0.66, 0.7, 0.68, 1)
 text = "TO DESK"
 font = ExtResource("4_font")

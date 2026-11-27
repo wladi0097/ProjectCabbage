@@ -4,7 +4,8 @@ extends Control
 ## in its SubViewport): an old green-screen game. The left 3/4 is the field, a grid of squares:
 ## START_PLOTS open, the rest locked (each shows its price; click the next one to clear it). Press on
 ## the seed box (bottom of the yard, the right 1/4) to pick up a seed, let go over an empty square to
-## plant it (anywhere else it flies back into the box). Squares are drawn with pixel sprites like an
+## plant it (anywhere else it flies back into the box; CH2's SEED_TRAY: a handful, filling that
+## square and its nearest neighbours). Squares are drawn with pixel sprites like an
 ## old home-computer game: bare soil (SOILS), a plant growing through the STAGES over grow_time, then
 ## the ripe cabbage (CABBAGE_SPRITE) is grabbed and pulled
 ## PULL_DISTANCE out of its square to harvest yield_of units into the desk's stock (save.stock).
@@ -65,6 +66,10 @@ const COMPOST := "compost_detail"
 ## The CH2 node under ONE IN, ONE OUT: every hand pull of a farm square puts one seed back, not
 ## only the last one that empties it (harvest).
 const FARM_REPLANT := "farm_replant"
+## The CH2 node (shown once a farm is owned) that lets the box give out a handful: carry() seeds at
+## once, TRAY_SEEDS or a farm square's beds if more; one drop plants them all (plant_handful).
+const SEED_TRAY := "seed_tray"
+const TRAY_SEEDS := 3
 ## A hand harvest's readout: "+N" rising POP_RISE px over POP_TIME s from the square.
 const POP_TIME := 1.1
 const POP_RISE := 60.0
@@ -248,8 +253,9 @@ class Worker:
 var _font := screen_font()
 var _hot := -1
 var _mouse := Vector2.ZERO
-## A seed taken from the box follows the cursor until let go; one flying back is at _fly.
+## A seed taken from the box follows the cursor until let go (_carry of them, SEED_TRAY); one flying back is at _fly.
 var _held := false
+var _carry := 1
 var _flying := false
 var _fly := Vector2.ZERO
 ## The ripe square being pulled (-1 none) and where it was grabbed; the one springing back after
@@ -491,6 +497,28 @@ static func plant(save: SaveGame, i: int, roll := randf()) -> bool:
 		return false
 	save.farm_seeds -= 1
 	return true
+
+
+## Seeds one press on the box picks up: 1, with CH2's SEED_TRAY TRAY_SEEDS (a farm square's beds if
+## more, so one drop fills it).
+static func carry(save: SaveGame) -> int:
+	return maxi(TRAY_SEEDS, save.farm_slots) if save.farm_bought.has(SEED_TRAY) else 1
+
+
+## Plants up to `count` seeds from the crate dropped on square `i`: it first (a farm square until its
+## beds are full), then the nearest open squares that take one. Nothing if `i` takes none. Returns
+## how many were planted.
+static func plant_handful(save: SaveGame, i: int, count: int) -> int:
+	if i < 0 or i >= save.farm_plots or not can_sow(save, i):
+		return 0
+	var at := square(i).get_center()
+	var near := range(save.farm_plots)
+	near.sort_custom(func(a: int, b: int) -> bool: return square(a).get_center().distance_to(at) < square(b).get_center().distance_to(at))
+	var planted := 0
+	for k: int in near:
+		while planted < count and plant(save, k):
+			planted += 1
+	return planted
 
 
 ## Puts a seed already in hand (a farm hand's) into square `i`; false if it can't take one (can_sow).
@@ -1082,7 +1110,11 @@ func _press(point: Vector2) -> void:
 	if SEED_BOX.has_point(point):
 		if save.farm_seeds > 0:
 			_held = true
-			_say(tr("Seed in hand. Let go over an empty square to plant it."))
+			_carry = mini(carry(save), save.farm_seeds)
+			if _carry > 1:
+				_say(tr("%d seeds in hand. Let go over an empty square: they fill it and its neighbours.") % _carry)
+			else:
+				_say(tr("Seed in hand. Let go over an empty square to plant it."))
 		else:
 			_no_seeds()
 		return
@@ -1172,17 +1204,23 @@ func _release(point: Vector2) -> void:
 	var save := SaveManager.save
 	var i := square_at(point)
 	var stacked := i >= 0 and stacks(save, i)
-	if i >= 0 and i < save.farm_plots and plant(save, i):
-		save.hand_planted += 1
+	var planted := plant_handful(save, i, _carry)
+	if planted > 0:
+		save.hand_planted += planted
 		($SeedTick if stacked else $Plant).play()  # Onto a farm square that already holds a seed: a tick.
-		_say(tr("Planted. Ripe in %d s.") % grow_time(save))
-		return
+		if planted > 1:
+			_say(tr("%d planted. Ripe in %d s.") % [planted, grow_time(save)])
+		else:
+			_say(tr("Planted. Ripe in %d s.") % grow_time(save))
+		if planted == _carry:
+			return
 	_flying = true
 	_fly = point
 	var back := create_tween()
 	back.tween_property(self, "_fly", SEED_BOX.get_center(), SEED_BACK).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	back.tween_callback(func() -> void: _flying = false)
-	_say(tr("Seed back in the box."))
+	if planted == 0:
+		_say(tr("Seed back in the box."))
 
 
 ## Square `i` just became a farm square: it flashes and stamps in; the last farm waiting sends the
@@ -1285,8 +1323,9 @@ func _draw() -> void:
 		var k := 1.0 - _pop_left / POP_TIME
 		var at := _pop_at + Vector2(-120, -POP_RISE * k)
 		draw_string(_font, at, _pop, HORIZONTAL_ALIGNMENT_CENTER, 240, 40, Color(GOLD if _pop_gold else CABBAGE, 1.0 - k * k))
-	if _held:
-		draw_texture(SEED_SPRITE, _mouse - SEED_SPRITE.get_size() * 0.5)
+	if _held:  # A handful fans out under the cursor.
+		for k in _carry:
+			draw_texture(SEED_SPRITE, _mouse - SEED_SPRITE.get_size() * 0.5 + Vector2(k * 14, k * -10))
 	elif _flying:
 		draw_texture(SEED_SPRITE, _fly - SEED_SPRITE.get_size() * 0.5)
 	var msg := hover_hint(save, _hover_key) if _hovering and not _held and _pull < 0 else ""
@@ -1474,7 +1513,7 @@ func _draw_yard(save: SaveGame, blink: bool) -> void:
 	var hot := SEED_BOX.has_point(_mouse)
 	var tint := Color(1.6, 0.55, 0.5) if blink else (Color(1.3, 1.3, 1.25) if hot or _held else Color.WHITE)
 	var crate := crate_rect()
-	var stage := pile_stage(save.farm_seeds - (1 if _held or _flying else 0))
+	var stage := pile_stage(save.farm_seeds - (_carry if _held else 1 if _flying else 0))
 	if stage > 0:
 		draw_texture_rect(SEED_PILES[stage - 1], pile_rect(), false, tint)
 	draw_texture_rect(SEED_CRATE, crate, false, tint)

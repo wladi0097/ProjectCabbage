@@ -67,6 +67,8 @@ var lift := 0.0:
 ## one's size when standing.
 var _standing: Array[Node3D] = []
 var _stand_scale: Array[Vector3] = []
+## What the sheet's own tweens move on it right now (a hover's lift, a refusal's shake), by spot.
+var _moving: Dictionary[StringName, Tween] = {}
 
 @onready var _page: SubViewport = $Page
 @onready var _paper: ShaderMaterial = $Paper.material_override
@@ -199,6 +201,15 @@ func thing_count() -> int:
 func raise_thing(k: float, i: int) -> void:
 	_standing[i].visible = k > 0.001
 	_standing[i].scale = _stand_scale[i] * maxf(k, 0.001)
+
+
+## The sheet is about to roll up (MapTable._swap): whatever its own tweens move lands at once, so
+## no hover's lift outlasts the things tucking away and stands one up again on the roll.
+func finish_moves() -> void:
+	for tween: Tween in _moving.values():
+		if tween.is_valid():
+			tween.custom_step(60.0)
+	_moving.clear()
 
 
 ## Whether thing `i` stands on the sheet (not tucked away).

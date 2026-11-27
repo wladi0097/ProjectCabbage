@@ -206,6 +206,7 @@ func test_every_hint_line_fits_the_screen_in_german_and_a_short_one_keeps_the_fu
 			tr_.call("Planted. Ripe in %d s.") % 30, tr_.call("Square cleared."), tr_.call("Seed back in the box."),
 			tr_.call("Seed in hand. Let go over an empty square to plant it."), tr_.call("Drag a seed from the box onto an empty square."),
 			tr_.call("Grab the cabbage and yank it off its square."),
+			tr_.call("%d seeds in hand. Let go over an empty square: they fill it and its neighbours.") % 6, tr_.call("%d planted. Ripe in %d s.") % [6, 30],
 			tr_.call("Storage full (%d cabbages). Sell some first.") % 99999, tr_.call("Rotten square cleared."),
 			tr_.call("Golden harvest: +%d golden cabbages to stock.") % 99,
 			tr_.call("Harvested by hand: +%d cabbages (GREEN THUMB ×%s).") % [99, "1.25"],
@@ -393,6 +394,64 @@ func test_without_seeds_no_seed_can_be_taken_from_the_box_and_it_blinks() -> voi
 	screen._press(BOX.get_center())
 	assert_bool(screen._held).is_false()
 	assert_bool(FarmScreen.blink_on(screen._seed_blink)).is_true()
+
+
+func test_without_the_seed_tray_a_hand_carries_one_seed() -> void:
+	var save := _farm()
+	assert_int(FarmScreen.carry(save)).is_equal(1)
+	var screen := _screen(save)
+	screen._press(BOX.get_center())
+	screen._release(_at(0))
+	assert_int(save.farm_seeds).is_equal(9)
+	assert_int(Array(save.farm_growth).count(0.0)).is_equal(1)
+
+
+func test_with_the_seed_tray_one_drop_plants_three_seeds_on_the_square_and_its_nearest_neighbours() -> void:
+	var save := _farm()
+	save.farm_bought.append(FarmScreen.SEED_TRAY)
+	var screen := _screen(save)
+	screen._press(BOX.get_center())
+	screen._release(_at(0))
+	assert_int(save.farm_seeds).is_equal(7)
+	assert_int(save.hand_planted).is_equal(3)
+	assert_float(save.farm_growth[0]).is_equal(0.0)  # The square it fell on, then the two next to it.
+	assert_float(save.farm_growth[1]).is_equal(0.0)
+	assert_float(save.farm_growth[3]).is_equal(FarmScreen.EMPTY)
+	assert_bool(screen._flying).is_false()
+
+
+func test_the_seed_tray_fills_a_farm_squares_beds_first_and_carries_as_many_as_it_has_beds() -> void:
+	var save := _farm()
+	save.farm_plots = 8
+	FarmScreen.ensure(save)
+	save.farms_owned.append("site_0")
+	assert_bool(FarmScreen.place_farm(save, 2)).is_true()
+	save.farm_slots = 4
+	save.farm_bought.append(FarmScreen.SEED_TRAY)
+	assert_int(FarmScreen.carry(save)).is_equal(4)
+	assert_int(FarmScreen.plant_handful(save, 2, FarmScreen.carry(save))).is_equal(4)
+	assert_int(FarmScreen.seeds_in(save, 2)).is_equal(4)
+	assert_int(Array(save.farm_growth).count(0.0)).is_equal(1)  # Only the farm square, its neighbours untouched.
+
+
+func test_a_handful_with_too_few_free_squares_plants_what_fits_and_the_rest_flies_back() -> void:
+	var save := _farm()
+	save.farm_bought.append(FarmScreen.SEED_TRAY)
+	FarmScreen.plant(save, 1)
+	FarmScreen.plant(save, 2)
+	var screen := _screen(save)
+	screen._press(BOX.get_center())
+	screen._release(_at(0))
+	assert_int(save.farm_seeds).is_equal(6)  # 10 - 2 before - squares 0 and 3.
+	assert_bool(screen._flying).is_true()
+
+
+func test_a_handful_dropped_on_a_planted_square_plants_nothing() -> void:
+	var save := _farm()
+	save.farm_bought.append(FarmScreen.SEED_TRAY)
+	FarmScreen.plant(save, 0)
+	assert_int(FarmScreen.plant_handful(save, 0, 3)).is_equal(0)
+	assert_int(save.farm_seeds).is_equal(9)
 
 
 func test_clicking_the_next_locked_square_clears_it_and_a_further_one_does_nothing() -> void:

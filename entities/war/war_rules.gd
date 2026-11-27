@@ -20,7 +20,7 @@ const UNIT_PRICE := {field_associate = 1000, restructuring_charge = 500, senior_
 ## Seconds one figure trains before it joins save.army (WAR_TRAINING cuts it).
 const UNIT_TRAINING := {field_associate = 15.0, restructuring_charge = 10.0, senior_asset = 45.0, pult_crew = 30.0, courier = 25.0}
 ## Army places one figure takes under the cap (default 1).
-const UNIT_SPACE := {senior_asset = 2}
+const UNIT_SPACE := {senior_asset = 2, pult_crew = 2}
 ## Base stats, in WarFight's cell units: hp, damage per hit, seconds between hits (interval),
 ## speed (cells/s), range (cells from the unit to the target's edge), splash (radius in cells, 0:
 ## single target), wall_mult (damage times this against walls), hops (crosses fences without
@@ -30,8 +30,8 @@ const UNIT_SPACE := {senior_asset = 2}
 const BASE_STATS := {
 	field_associate = {hp = 150.0, damage = 25.0, interval = 1.0, speed = 1.2, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
 	restructuring_charge = {hp = 60.0, damage = 30.0, interval = 1.0, speed = 1.2, range = 0.6, splash = 1.2, wall_mult = 20.0, hops = false, target = "wall"},
-	senior_asset = {hp = 1200.0, damage = 18.0, interval = 1.0, speed = 0.9, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
-	pult_crew = {hp = 110.0, damage = 30.0, interval = 1.5, speed = 1.0, range = 3.5, splash = 1.0, wall_mult = 1.0, hops = false, target = "defence"},
+	senior_asset = {hp = 960.0, damage = 18.0, interval = 1.0, speed = 0.9, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
+	pult_crew = {hp = 110.0, damage = 30.0, interval = 1.5, speed = 1.0, range = 3.0, splash = 1.0, wall_mult = 1.0, hops = false, target = "defence"},
 	courier = {hp = 110.0, damage = 40.0, interval = 1.2, speed = 2.0, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = true, target = "defence"},
 }
 ## Depot research, one chain of five per unit, bought top down: each node multiplies one stat by

@@ -16,9 +16,9 @@ script = ExtResource("1_ww1me")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 4,
-&"cabbages": 3000,
+&"cabbages": 3500,
 &"k": 1.2,
-&"style": "mixed"
+&"style": "tank"
 }
 site_name = "THE GATED COMMUNITY"
 briefing = "Masonry on three and a half sides. The remaining half is a garden gate."

@@ -86,3 +86,28 @@ func test_only_the_three_room_lights_feed_the_bake() -> void:
 		var path := str(world.get_path_to(light))
 		var expected := Light3D.BAKE_DYNAMIC if WORLD_LIGHTS.has(path) else Light3D.BAKE_DISABLED
 		assert_int(light.light_bake_mode).override_failure_message(path + " has the wrong bake mode").is_equal(expected)
+
+
+func test_a_cabbage_cannot_reach_the_telephone_corner() -> void:
+	var world := _world()
+	var area := world.get_node("PlayArea") as StaticBody3D
+	var corner := world.get_node("PlayArea/PhoneCorner") as CollisionShape3D
+	var cabbage := (load("res://entities/cabbage/cabbage.tscn") as PackedScene).instantiate() as RigidBody3D
+	auto_free(cabbage)
+	# Cabbages collide with it; the hand's pick ray skips the PlayArea layer, so the phone stays clickable.
+	assert_int(area.collision_layer & cabbage.collision_mask).is_not_zero()
+	assert_int(area.collision_layer & Hand.PLAY_AREA_LAYER).is_not_zero()
+	var size := (corner.shape as BoxShape3D).size
+	var box := AABB(corner.position - size / 2.0, size)
+	for path: String in ["FieldLine", "SupplyConsole"]:
+		var at := (world.get_node(path) as Node3D).position + Vector3.UP * 0.05
+		assert_bool(box.has_point(at)).override_failure_message(path + " is not covered").is_true()
+	# It reaches the desk top, the ceiling and past the bottom screen bar, so nothing rests on or beside it.
+	assert_float(box.position.y).is_less_equal(0.76)
+	assert_float(box.end.y).is_greater_equal(2.2)
+	assert_float(box.end.z).is_greater(1.22)
+	# The mat in front of it, the chute lever and the ramp stay free.
+	for path: String in ["ChuteLever", "CabbageFeeder"]:
+		var at := (world.get_node(path) as Node3D).position
+		assert_bool(box.has_point(Vector3(at.x, 0.9, at.z))).override_failure_message(path + " is blocked").is_false()
+	assert_bool(box.has_point(Vector3(1.0, 0.9, 0.6))).is_false()

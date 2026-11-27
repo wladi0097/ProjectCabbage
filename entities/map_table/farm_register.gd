@@ -256,8 +256,6 @@ const SHAKE_TIME := 0.28
 ## The buildings by site id, and where each stands at rest (on the sheet).
 var _sites: Dictionary[StringName, MapBuilding] = {}
 var _rest: Dictionary[StringName, Vector3] = {}
-## What moves each site right now.
-var _moving: Dictionary[StringName, Tween] = {}
 var _flash_tween: Tween
 var _hot := &""
 ## What the sheet shows: how many farms are owned, the cards stamped, the haggled price. When the

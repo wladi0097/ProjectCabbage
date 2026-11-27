@@ -121,6 +121,11 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	{id = "farm_replant", parent = "thumb_replant", at = Vector2(0.0, -1.9), icon = "sprout", price = 3000, currency = "findings",
 		needs_farm = true, title = "ESTATE ROTATION POLICY",
 		body = "The policy has been extended to every batch. The batches were not consulted.\nEvery farm batch you pull by hand puts one seed back from the crate, not just the last."},
+	# SEED TRAY (FarmScreen.SEED_TRAY, carry / plant_handful): the box gives a handful, 3 seeds or a farm
+	# square's beds if more, one drop fills that square and its neighbours. Shown once a farm is owned.
+	{id = "seed_tray", parent = "thumb_yield", at = Vector2(-0.45, -1.42), icon = "hand", price = 2000, currency = "findings",
+		needs_farm = true, title = "SEED TRAY",
+		body = "Seeds are now issued by the tray. The tray is signed for.\nYou pick up 3 seeds at a time, or as many as a farm square has beds. One drop fills that square and its nearest neighbours."},
 	# GREEN THUMB on farm squares (save.farm_hand_share, FarmScreen.hand_factor): a farm square pulled by
 	# hand gets none of GREEN THUMB's bonus until this chain, then 25%, 50%, all of it. Shown once a
 	# farm is owned; the last two wait for EXTEND THE ARCHIVE (they pass ¶8,000). ¶4,000 / ¶12,000 / ¶30,000 (tools/pace.py ch3: about 2-4k ¶ a minute at farms 1-2).

@@ -65,7 +65,7 @@ const REASONS := {
 ## (translation keys): no neighbour wholly ours, the sea not ours to cross, the final island.
 const CLOSED_LAND := "NOT YET REACHABLE. No border with a country wholly ours."
 const CLOSED_SEA := "NOT YET REACHABLE. Requires sea lanes."
-const CLOSED_FINAL := "NOT YET REACHABLE. Pending the full acquisition of Nordhal."
+const CLOSED_FINAL := "NOT YET REACHABLE. Pending the full acquisition of Kaalheim."
 ## The final island: reached only past all of Nordhal.
 const FINAL := &"endmark"
 ## A country's outline while hovered and closed: the plain ink, faded.
@@ -83,7 +83,6 @@ enum Share { NONE, SOME, ALL }
 ## The holding points by country id, and where each stands at rest (on the sheet).
 var _sites: Dictionary[StringName, MapBuilding] = {}
 var _rest: Dictionary[StringName, Vector3] = {}
-var _moving: Dictionary[StringName, Tween] = {}
 var _hot := &""
 ## What the sheet shows: the farms owned. When the save has it otherwise, it is printed again.
 var _shown := -1
@@ -93,8 +92,8 @@ var _open_ink: Color
 
 @onready var _refuse_sound: SoundCue = $Flash/Refuse
 
-## CHAPTER 4'S BANDIT CAMPS (BanditCamp): the camp standing is a red marker (`Camp`, its UNREST LEVEL
-## printed beside it) at a point inside its country's outline drawn from its seed (camp_pixel). The
+## CHAPTER 4'S BANDIT CAMPS (BanditCamp): the camp standing is a red marker (`Camp`: a pin, no
+## lettering; its UNREST LEVEL is on the paper, in the hint and on the fight) at a point inside its country's outline drawn from its seed (camp_pixel). The
 ## country is only where it stands: the hint, the paper and the fight never name it. A click on the
 ## marker lays the RECOVERY OPERATION (`Deed`, FarmDeed lettered as &"camp") beside it, as a country's
 ## sheet lays a declaration of war: its fee, its level, ASSESSED RESISTANCE, the staff rows ([-] n [+])
@@ -118,7 +117,6 @@ var _hot_box := &""
 var _dealing: Tween
 
 @onready var _camp: Node3D = $Camp
-@onready var _camp_level: Label3D = $Camp/Level
 @onready var _deed: FarmDeed = $Deed
 
 
@@ -449,14 +447,13 @@ static func _near_border(p: Vector2, ring: PackedVector2Array) -> float:
 	return best
 
 
-## The marker as the save has it: shown on its camp's point with its level, or hidden.
+## The marker as the save has it: on its camp's point.
 func _show_camp() -> void:
 	var save := SaveManager.save
 	_shown_camp = save.bandit_camp
 	if BanditCamp.is_open(save):
 		var at := camp_pixel(save.bandit_camp)
 		_camp.position = Vector3(at.x / PIXELS_PER_METRE - SIZE.x / 2.0, 0.0, at.y / PIXELS_PER_METRE)
-		_camp_level.text = tr(BanditCamp.LEVEL_TEXT) % BanditCamp.level(save)
 	reprint()
 
 

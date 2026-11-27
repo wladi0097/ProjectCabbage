@@ -16,9 +16,9 @@ script = ExtResource("1_tnw6v")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 10,
-&"cabbages": 8000,
+&"cabbages": 9500,
 &"k": 2.17,
-&"style": "pults"
+&"style": "mixed"
 }
 site_name = "THE CORNER OFFICE"
 briefing = "Top floor, corner, two walls of masonry. The view is of you."
