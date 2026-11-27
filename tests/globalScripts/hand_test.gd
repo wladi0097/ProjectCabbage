@@ -62,3 +62,12 @@ func test_a_locked_hand_lets_go_and_grabs_nothing_on_a_click() -> void:
 	assert_int(grabs[0]).is_equal(0)
 	assert_object(Hand.held).is_null()
 	Hand.locked = false
+
+
+func test_a_view_that_blocks_the_hand_lends_it_tooltip_text_only_while_it_keeps_lending() -> void:
+	Hand.show_tip("THE MOON")
+	assert_bool(Hand.lent_tip_live()).is_true()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(Hand.lent_tip_live()).is_false()  # Stopped lending: the hand's own tooltip again.

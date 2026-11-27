@@ -1,7 +1,8 @@
 extends Node
-## Test shortcuts, debug builds only: 1 sells 10 cabbages, 2 sells 100, instantly and whether or
-## not there are any. Each pays the chalked price straight onto the tally, and as many findings (research).
-## 3 puts STOCK_GIFT cabbages into stock, past the storage cap if need be (loading clamps it back).
+## Test shortcuts, debug builds only, each worth GIFT cabbages as the save stands now (so they keep up
+## with the game): 1 pays what GIFT condensed cabbages sell for at the chalked price (coins), 2 what
+## GIFT condensed research cabbages yield (findings), 3 puts GIFT condensed cabbages into stock, past
+## the storage cap if need be (loading clamps it back). Coins and findings stay under their limits.
 ## 4 takes the camera to chapter 3's map table and back (MapTable.toggle_view; nothing before
 ## chapter 3): the shortcut for the FieldLine's handset.
 ## 5 gives the company one more farm for free (save.farms_owned, up to GameEvents.FARMS), the home
@@ -9,9 +10,10 @@ extends Node
 ## HOME PORTFOLIO REVIEW be stamped (its stamp brings "no_more_sellers"), the eighth (every home site) "home_country"; then the farms abroad, nearest
 ## country first (WorldRegister.next_farm: a country turns green on the world sheet with its last).
 
-const SALES := {KEY_1: 10, KEY_2: 100}
+const MONEY_KEY := KEY_1
+const RESEARCH_KEY := KEY_2
 const STOCK_KEY := KEY_3
-const STOCK_GIFT := 100
+const GIFT := 100
 const MAP_KEY := KEY_4
 const FARM_KEY := KEY_5
 const Events := preload("res://globalScripts/game_events.gd")
@@ -34,18 +36,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## What debug key `keycode` does to `save` (nothing for any other key).
 static func press(keycode: Key, save: SaveGame) -> void:
+	if keycode == MONEY_KEY:
+		save.earn(&"coins", GIFT * save.condense * save.sale_price)
+		print("debug: coins now %d" % save.coins)
+	if keycode == RESEARCH_KEY:
+		save.earn(&"findings", GIFT * save.research_condense * save.findings_per_cabbage)
+		print("debug: findings now %d" % save.findings)
 	if keycode == STOCK_KEY:
-		save.stock += STOCK_GIFT
+		save.stock += GIFT * save.condense
 		print("debug: stock now %d" % save.stock)
 	if keycode == FARM_KEY and save.farms_owned.size() < Events.FARMS and WorldRegister.next_farm(save) != "":
 		# The home sites' real ids first (K-1..K-8, the ones not bought on the map yet), then the
 		# farms abroad, nearest country first ("veldmark-1").
 		save.farms_owned.append(WorldRegister.next_farm(save))
 		print("debug: farms owned %d" % save.farms_owned.size())
-	if not SALES.has(keycode):
-		return
-	var count: int = SALES[keycode]
-	save.sold += count
-	save.earn(&"coins", count * save.sale_price)  # Under the limits, like any income.
-	save.earn(&"findings", count * save.sale_price)
-	print("debug: sold %d, coins now %d, findings %d" % [count, save.coins, save.findings])

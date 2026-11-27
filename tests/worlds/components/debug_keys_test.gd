@@ -3,28 +3,54 @@ extends GdUnitTestSuite
 const DebugKeys := preload("res://worlds/components/debug_keys.gd")
 
 
-func test_debug_key_3_puts_100_cabbages_into_stock_even_past_the_storage_cap() -> void:
+func test_debug_key_3_puts_100_condensed_cabbages_into_stock_even_past_the_storage_cap() -> void:
 	var save := SaveGame.new()
 	save.stock = save.storage_cap
+	save.condense = 4
 	var coins := save.coins
 
 	DebugKeys.press(KEY_3, save)
 
-	assert_int(save.stock).is_equal(save.storage_cap + 100)
+	assert_int(save.stock).is_equal(save.storage_cap + 400)
 	assert_int(save.coins).is_equal(coins)
 	assert_int(save.sold).is_equal(0)
 
 
-func test_debug_keys_1_and_2_sell_10_and_100_at_the_chalked_price() -> void:
+func test_debug_key_1_pays_what_100_condensed_cabbages_sell_for_at_the_chalked_price() -> void:
 	var save := SaveGame.new()
+	save.sale_price = 7
+	save.condense = 2
 	var stock := save.stock
+	var findings := save.findings
 
 	DebugKeys.press(KEY_1, save)
+
+	assert_int(save.coins).is_equal(SaveGame.new().coins + 100 * 2 * 7)
+	assert_int(save.findings).is_equal(findings)
+	assert_int(save.stock).is_equal(stock)
+	assert_int(save.sold).is_equal(0)
+
+
+func test_debug_key_2_yields_the_findings_of_100_condensed_research_cabbages() -> void:
+	var save := SaveGame.new()
+	save.findings_per_cabbage = 3
+	save.research_condense = 4
+	var coins := save.coins
+
 	DebugKeys.press(KEY_2, save)
 
-	assert_int(save.sold).is_equal(110)
-	assert_int(save.coins).is_equal(SaveGame.new().coins + 110 * save.sale_price)
-	assert_int(save.stock).is_equal(stock)
+	assert_int(save.findings).is_equal(SaveGame.new().findings + 100 * 3 * 4)
+	assert_int(save.coins).is_equal(coins)
+
+
+func test_debug_money_and_research_stay_under_their_limits() -> void:
+	var save := SaveGame.new()
+	save.sale_price = 1000000
+	save.findings_per_cabbage = 1000000
+	DebugKeys.press(KEY_1, save)
+	DebugKeys.press(KEY_2, save)
+	assert_int(save.coins).is_equal(save.coin_limit)
+	assert_int(save.findings).is_equal(save.findings_limit)
 
 
 func test_debug_key_5_gives_the_company_one_more_farm_and_never_more_than_the_game_has() -> void:

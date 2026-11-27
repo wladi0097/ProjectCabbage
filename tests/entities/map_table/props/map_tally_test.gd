@@ -42,8 +42,8 @@ func _shown(tally: MapTally) -> Array:
 func test_the_tally_shows_coins_cabbages_research_and_farms() -> void:
 	var save := SaveManager.save
 	save.farms_owned = PackedStringArray(["K-1", "K-2"])
-	assert_array(Array(MapTally.readout(save))).is_equal(["84.250", "1.250", "3.120", "2/24"])
-	assert_array(_shown(_tally())).is_equal(["84.250", "1.250", "3.120", "2/24"])
+	assert_array(Array(MapTally.readout(save))).is_equal(["84.2K", "1.2K", "3.1K", "2/24"])
+	assert_array(_shown(_tally())).is_equal(["84.2K", "1.2K", "3.1K", "2/24"])
 
 
 func test_the_tally_prints_its_numbers_as_the_price_tags_and_the_field_line_do() -> void:
@@ -61,7 +61,7 @@ func test_the_tally_changes_when_a_farm_is_bought() -> void:
 	tally.live = true
 	assert_bool(FarmRegister.buy(SaveManager.save, &"K-2")).is_true()
 	tally.show_save(SaveManager.save)
-	assert_array(_shown(tally)).is_equal(["24.250", "1.250", "3.120", "1/24"])
+	assert_array(_shown(tally)).is_equal(["24.2K", "1.2K", "3.1K", "1/24"])
 	# What the farm cost (coins only) and the farm itself flick over; what it did not touch stays still.
 	assert_array([0, 1, 2, 3].map(tally.flicking)).is_equal([true, false, false, true])
 
@@ -85,12 +85,12 @@ func test_a_window_that_flicks_over_comes_up_dim_and_ends_at_its_full_height_in_
 func test_a_number_that_ticks_all_the_time_flicks_once_and_then_changes_quietly() -> void:
 	var tally := _tally()
 	tally.live = true
-	SaveManager.save.stock = 1249
+	SaveManager.save.stock = 249
 	tally.show_save(SaveManager.save)
 	tally._flicks[1].custom_step(1.0)
-	SaveManager.save.stock = 1248
+	SaveManager.save.stock = 248
 	tally.show_save(SaveManager.save)
-	assert_array(_shown(tally)).contains(["1.248"])
+	assert_array(_shown(tally)).contains(["248"])
 	assert_bool(tally.flicking(1)).is_false()
 	assert_bool(MapTally.rested(MapTally.REST)).is_true()
 	assert_bool(MapTally.rested(0.5)).is_false()
@@ -100,7 +100,7 @@ func test_away_from_the_map_the_tally_follows_the_save_without_flicking() -> voi
 	var tally := _tally()
 	SaveManager.save.coins = 500
 	tally._process(0.0)
-	assert_array(_shown(tally)).is_equal(["500", "1.250", "3.120", "0/24"])
+	assert_array(_shown(tally)).is_equal(["500", "1.2K", "3.1K", "0/24"])
 	assert_bool(tally.flicking(0)).is_false()
 
 

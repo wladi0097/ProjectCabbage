@@ -21,7 +21,7 @@ func test_card_prices_print_their_numbers_like_every_other_number() -> void:
 	assert_str(UpgradeCard.price_text(13000, "stock")).is_equal("13K")
 	assert_str(UpgradeCard.price_text(4000, "findings")).is_equal("¶4K")
 	assert_str(UpgradeCard.price_text(999, "coins")).is_equal("$999")
-	assert_str(UpgradeCard.price_text(13500, "stock")).is_equal("13.500")
+	assert_str(UpgradeCard.price_text(13500, "stock")).is_equal("13.5K")
 
 
 func test_no_card_body_writes_a_thousand_with_a_comma_since_the_price_uses_dots() -> void:
@@ -143,7 +143,7 @@ func test_a_card_in_several_currencies_prints_its_units_in_the_box_and_the_other
 	var price := card.get_node("Look/Price") as Label3D
 	var also := card.get_node("Look/Also") as Label3D
 
-	assert_str(price.text).is_equal("1.900")
+	assert_str(price.text).is_equal("1.9K")
 	assert_bool((card.get_node("Look/PriceIcon") as Sprite3D).visible).is_true()
 	assert_bool(also.visible).is_true()
 	assert_str(also.text).is_equal("$20K + ¶4K +")

@@ -177,7 +177,7 @@ func test_chart_scales_round_up_to_one_two_or_five_steps() -> void:
 
 
 func test_chart_ticks_carry_their_sign_and_thousands_separators() -> void:
-	assert_str(Ledger.tick_text(1200.0, 200.0, "$")).is_equal("$1.200")
+	assert_str(Ledger.tick_text(1200.0, 200.0, "$")).is_equal("$1.2K")
 	assert_str(Ledger.tick_text(0.0, 200.0, "$")).is_equal("$0")
 	assert_str(Ledger.tick_text(1.5, 0.5, "¶")).is_equal("¶1.5")
 	assert_str(Ledger.tick_text(0.6000001, 0.2, "¶")).is_equal("¶0.6")
@@ -333,7 +333,7 @@ func test_the_scale_tops_out_over_the_best_reading_as_recorded() -> void:
 
 func test_ticks_print_like_every_other_number() -> void:
 	assert_str(Ledger.tick_text(15000.0, 5000.0, "$")).is_equal("$15K")
-	assert_str(Ledger.tick_text(2500.0, 2500.0, "$")).is_equal("$2.500")
+	assert_str(Ledger.tick_text(2500.0, 2500.0, "$")).is_equal("$2.5K")
 	assert_str(Ledger.tick_text(0.0, 5000.0, "$")).is_equal("$0")
 	assert_str(Ledger.tick_text(800.0, 200.0, "")).is_equal("800")
 
@@ -371,6 +371,6 @@ func test_the_summary_reports_coins_and_findings_earned_to_date_not_what_is_left
 	save.findings = 3
 	save.findings_earned = 980
 	var rows := _summary(save, 0)
-	assert_str(rows["COINS EARNED TO DATE"]).is_equal("$12.500")
+	assert_str(rows["COINS EARNED TO DATE"]).is_equal("$12.5K")
 	assert_str(rows["FINDINGS EARNED TO DATE"]).is_equal("¶980")
 	assert_str(rows["COINS ON HAND"]).is_equal("$40")

@@ -54,6 +54,9 @@ var _tip_slip := PanelContainer.new()
 var _tip_label := Label.new()
 var _tip := ""
 var _tip_wait := 0.0
+## Tooltip text a view that blocks the hand lends it (show_tip), and the frame it was last lent on.
+var _lent_tip := ""
+var _lent_frame := -2
 
 
 func _ready() -> void:
@@ -108,7 +111,8 @@ func _process(delta: float) -> void:
 			and get_viewport().gui_get_hovered_control() == null and not get_tree().get_nodes_in_group(&"blocks_hand").any(func(n: Node) -> bool:
 				return n is CanvasItem and (n as CanvasItem).is_visible_in_tree())
 	_model.visible = in_game
-	_show_tooltip(hovered.tooltip if in_game and held == null and is_instance_valid(hovered) else "", delta)
+	var own := hovered.tooltip if in_game and held == null and is_instance_valid(hovered) else ""
+	_show_tooltip(_lent_tip if lent_tip_live() else own, delta)
 	var mode := Input.MOUSE_MODE_HIDDEN if in_game or (stand_in and get_window().has_focus()) else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode
@@ -155,6 +159,18 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The seconds of hovering before tooltip text is shown: none if it has never been `seen`.
 static func tooltip_delay(seen: bool) -> float:
 	return TOOLTIP_DELAY if seen else 0.0
+
+
+## A view that blocks the hand (the telescope's own 3D world) shows `text` in the tooltip slip, with
+## the usual delay; called every frame it hovers something ("" or no call: the hand's own tooltip again).
+func show_tip(text: String) -> void:
+	_lent_tip = text
+	_lent_frame = Engine.get_process_frames()
+
+
+## Whether a view lent tooltip text this frame or the last (process order between them varies).
+func lent_tip_live() -> bool:
+	return Engine.get_process_frames() - _lent_frame <= 1
 
 
 ## Shows tooltip `text` beside the mouse once it has waited its tooltip_delay ("" hides it).

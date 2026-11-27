@@ -302,7 +302,7 @@ static func nice_step(value: float) -> float:
 	return 10.0 * power
 
 
-## A scale's tick: "$1.200", "¶0.5", "$15K" (Num.text; steps under one keep their decimals).
+## A scale's tick: "$1.2K", "¶0.5", "$15K" (Num.text; steps under one keep their decimals).
 static func tick_text(value: float, step: float, mark: String) -> String:
 	return mark + (Num.text(roundi(value)) if step >= 1.0 else String.num(value, 2))
 

@@ -168,7 +168,7 @@ auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 36
-text = "$152K + 1.520 cabbages"
+text = "$152K + 1.5K cabbages"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -245,7 +245,7 @@ offset_bottom = 52.0
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 28
 text = "OFFER 1 OF 5"
 vertical_alignment = 1
 
@@ -258,7 +258,7 @@ offset_bottom = 52.0
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 36
 text = "0 cabbages"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -319,7 +319,7 @@ auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 28
-text = "IN STOCK 14.748"
+text = "IN STOCK 14.7K"
 horizontal_alignment = 1
 vertical_alignment = 1
 

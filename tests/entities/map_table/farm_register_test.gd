@@ -446,7 +446,7 @@ func test_the_stamp_stays_up_when_the_price_cannot_be_paid() -> void:
 	var sheet := _register()
 	var deed := sheet.get_node("Deed") as FarmDeed
 	sheet.press(&"K-2")
-	assert_str((deed.get_node("Page/Form/CoinsShort") as Label).text).is_equal("SHORT $59.990")
+	assert_str((deed.get_node("Page/Form/CoinsShort") as Label).text).is_equal("SHORT $59.9K")
 	assert_str((deed.get_node("Page/Form/CabbagesShort") as Label).text).is_equal("")
 	sheet.press(FarmRegister.STAMP)
 	assert_array(Array(SaveManager.save.farms_owned)).is_empty()

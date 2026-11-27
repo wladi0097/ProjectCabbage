@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/rocket/rocket_site.tscn" id="1_site"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.32, 0.36, 0.38, 1)
+sky_horizon_color = Color(0.55, 0.57, 0.56, 1)
+ground_bottom_color = Color(0.2, 0.21, 0.2, 1)
+ground_horizon_color = Color(0.5, 0.52, 0.5, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+tonemap_mode = 2
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.52, 0.55, 0.55, 1)
+fog_density = 0.004
+
+[sub_resource type="StandardMaterial3D" id="Grass"]
+albedo_color = Color(0.22, 0.26, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("Grass")
+size = Vector2(80, 80)
+
+[node name="RocketSitePreview" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, -0.4924, 0.4132, 0, 0.6428, 0.766, -0.6428, -0.5868, 0.4924, 0, 10, 0)
+light_color = Color(0.92, 0.94, 0.96, 1)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+gi_mode = 0
+mesh = SubResource("Ground")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9945, 0.1045, 0, -0.1045, 0.9945, 1.0, 3.8, 14)
+fov = 42.0
+
+[node name="RocketSite" parent="." instance=ExtResource("1_site")]

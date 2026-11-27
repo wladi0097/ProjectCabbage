@@ -1466,7 +1466,7 @@ func _home_farms(count: int) -> PackedStringArray:
 
 func test_chapter_threes_cards_come_one_after_the_other_but_for_two_groups_that_arrive_together_from_the_fifth_farm_on() -> void:
 	var at := _all_ids().find("consolidation")
-	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
+	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal)
@@ -1571,7 +1571,7 @@ func test_the_stars_card_reaches_the_tray_only_once_the_first_law_and_the_sea_la
 	save.stamped.append("sea_lanes")
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])
 	# Chapter 3's last card; only an optional card (which nothing waits for) and chapter 4's may come after it.
-	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR)
+	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR + ROCKET)
 	assert_dict(chain[-1]).is_equal(UpgradeDesk.card_data("stars"))
 
 
@@ -2266,6 +2266,58 @@ func test_no_nuclear_card_is_a_priority_form_while_chapter_4_has_no_end_card() -
 	for id: String in NUCLEAR:
 		assert_bool(UpgradeDesk.card_data(id).get("priority", false)).override_failure_message(id).is_false()
 	assert_dict(UpgradeDesk.card_data("star_programme")).is_empty()
+
+
+# ---- Chapter 4, part 1: the ROCKET ----
+
+## The part cards, bottom to top (entities/rocket/ uses the same ids).
+const ROCKET := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
+
+
+func test_the_six_rocket_part_cards_exist_bottom_to_top_in_the_queue() -> void:
+	assert_array(UpgradeDesk.ROCKET_PARTS).is_equal(ROCKET)
+	var ids := _all_ids()
+	for i in ROCKET.size():
+		assert_dict(UpgradeDesk.card_data(ROCKET[i])).override_failure_message(ROCKET[i]).is_not_empty()
+		if i > 0:
+			assert_int(ids.find(ROCKET[i])).is_greater(ids.find(ROCKET[i - 1]))
+	# After the nuclear chain in the queue, so a part never takes a nuclear card's tray slot.
+	assert_int(ids.find(ROCKET[0])).is_greater(ids.find("degenerate_matter"))
+
+
+func test_the_first_rocket_part_needs_the_telescope_and_each_next_part_the_one_before_it() -> void:
+	assert_array(UpgradeDesk.card_data(ROCKET[0]).needs).contains(["telescope"])
+	for i in range(1, ROCKET.size()):
+		assert_array(UpgradeDesk.card_data(ROCKET[i]).needs).override_failure_message(ROCKET[i]).contains([ROCKET[i - 1]])
+
+
+func test_the_rocket_is_complete_before_the_nuclear_hours_second_half() -> void:
+	# The space stage runs beside the nuclear hour: no part waits for a card after CRITICAL MASS.
+	var late := ["isotope_seed", "lead_storage", "reactor_machinery", "enrichment_cascade", "pressure_vessel", "nuclear_family", "degenerate_matter"]
+	for id: String in ROCKET:
+		for need: String in _ancestors(id):
+			assert_bool(need in late).override_failure_message("%s waits for %s" % [id, need]).is_false()
+
+
+func test_each_rocket_part_costs_more_coins_than_the_one_before_it() -> void:
+	for i in range(1, ROCKET.size()):
+		assert_int(UpgradeDesk.card_data(ROCKET[i]).price).override_failure_message(ROCKET[i]) 				.is_greater(UpgradeDesk.card_data(ROCKET[i - 1]).price)
+
+
+func test_a_rocket_part_is_dealt_beside_two_open_nuclear_cards() -> void:
+	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET)
+	stamped.append_array(["print_numbers", "nuclear_research", "telescope", "half_life", "rocket_engine", "rocket_fins"])
+	assert_array(_next(stamped)).is_equal(["critical_mass", "isotope_seed", "rocket_tank_lower"])
+
+
+func test_every_rocket_part_card_has_english_and_german_text() -> void:
+	var german := _german()
+	for id: String in ROCKET:
+		var card := UpgradeDesk.card_data(id)
+		assert_str(card.body).contains("cabbage")
+		for text: String in [card.title, card.body]:
+			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
+		assert_str(german.get(card.body, "")).contains("Kohl")
 
 
 ## Whether projector node `id` (or one above it) waits for a chapter 4 card.

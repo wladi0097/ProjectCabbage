@@ -640,4 +640,9 @@ output_samples
 remark
 site
 source
+_shake
+launched
+rocket_assembled
 number
+rocket_launched
+universe_owned

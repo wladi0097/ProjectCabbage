@@ -8,7 +8,7 @@ extends Node3D
 ## by the slate for the next tap. On target it withdraws off screen.
 ## Its mandate (save.consultant_bounce, consultant_floor, consultant_ceiling) is the player's word:
 ## it holds the whole-dollar price whose refusals at the street's current mood come nearest the share
-## allowed, within the floor and ceiling (and squeeze_cap, which the mandate sheet names when it bites).
+## allowed, within the floor and ceiling.
 ## The player outranks it: a price chalked by hand becomes the mandate (adopt), so it never fights a
 ## press or a held arrow and keeps the player's refusal share as the mood moves.
 ## A light switch on the slate's frame (there once the card is stamped) opens the mandate sheet
@@ -17,7 +17,6 @@ extends Node3D
 enum Phase { AWAY, REACH, TAP, HOVER, WITHDRAW }
 
 const Slate := preload("res://entities/price_slate/price_slate.gd")
-const Console := preload("res://entities/supply_console/supply_console.gd")
 const SLEEVE := preload("res://assets/materials/associate_hand.tres")
 const CARD := "pricing_consultant"
 const Events := preload("res://globalScripts/game_events.gd")
@@ -139,8 +138,7 @@ static func works(save: SaveGame) -> bool:
 
 
 ## The price the consultant holds: the whole-dollar price whose refusals at the street's current
-## mood come nearest save.consultant_bounce (the dearer on a tie), within the floor and ceiling, and
-## never over squeeze_cap.
+## mood come nearest save.consultant_bounce (the dearer on a tie), within the floor and ceiling.
 static func target_price(save: SaveGame) -> int:
 	var ref := Slate.ref_price(save.marketing, Slate.street_mood(save))
 	var want := save.consultant_bounce / 100.0
@@ -148,7 +146,7 @@ static func target_price(save: SaveGame) -> int:
 	for price in range(Slate.MIN_PRICE, Slate.max_price(save.marketing) + 1):
 		if absf(bounce(price, ref) - want) <= absf(bounce(near, ref) - want) + 0.0001:
 			near = price
-	return mini(clampi(near, save.consultant_floor, ceiling_of(save)), squeeze_cap(save))
+	return clampi(near, save.consultant_floor, ceiling_of(save))
 
 
 ## The share of cabbages the street refuses at `price` when `ref` is the full-sale price.
@@ -193,15 +191,6 @@ static func step_ceiling(save: SaveGame, dir: int) -> int:
 		return 0
 	var at := ceiling_of(save) + dir
 	return 0 if at > Slate.max_price(save.marketing) else maxi(at, save.consultant_floor)
-
-
-## The dearest price the consultant ever sets: once the wholesalers' squeeze is on, the crate's unit
-## cost (so crates never turn profitable and the standing order keeps out of the squeeze); else the slate's top.
-static func squeeze_cap(save: SaveGame) -> int:
-	var top := Slate.max_price(save.marketing)
-	if not Console.squeezing(save):
-		return top
-	return clampi(floori(Console.crate_floor(save)), Slate.MIN_PRICE, top)
 
 
 func _decide(save: SaveGame) -> void:

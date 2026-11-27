@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 
 
 ## What the four windows print for `save`: coins, cabbages in stock and Findings by Num.text
-## ("9.500", "900K", "1.5M"), the farms as
+## ("9.5K", "900K", "1.5M"), the farms as
 ## the Field Line's count window ("7/24").
 static func readout(save: SaveGame) -> PackedStringArray:
 	return PackedStringArray([

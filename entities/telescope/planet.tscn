@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/telescope/planet.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/telescope_rim.gdshader" id="2_rim"]
+
+[sub_resource type="ShaderMaterial" id="Rim"]
+shader = ExtResource("2_rim")
+
+[sub_resource type="TorusMesh" id="RingMesh"]
+inner_radius = 0.997
+outer_radius = 1.003
+rings = 96
+ring_segments = 3
+
+[sub_resource type="StandardMaterial3D" id="RingInk"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.55, 0.6, 0.6, 0.22)
+
+[sub_resource type="SphereMesh" id="Sphere"]
+radial_segments = 28
+rings = 14
+
+[sub_resource type="SphereShape3D" id="Reach"]
+radius = 1.15
+
+[node name="Planet" type="Node3D"]
+script = ExtResource("1_script")
+rim = SubResource("Rim")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("RingMesh")
+surface_material_override/0 = SubResource("RingInk")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Globe" type="StaticBody3D" parent="Body"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Globe"]
+gi_mode = 0
+mesh = SubResource("Sphere")
+
+[node name="Shape" type="CollisionShape3D" parent="Body/Globe"]
+shape = SubResource("Reach")

@@ -2,38 +2,41 @@
 
 [ext_resource type="Script" path="res://entities/telescope/telescope_view.gd" id="1_script"]
 [ext_resource type="Theme" path="res://entities/consultant/mandate_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://assets/shaders/telescope_focus.gdshader" id="3_focus"]
+[ext_resource type="PackedScene" path="res://entities/telescope/launch_site.tscn" id="4_site"]
+[ext_resource type="PackedScene" path="res://entities/telescope/universe.tscn" id="5_universe"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_1.wav" id="6_tick1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_2.wav" id="7_tick2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_3.wav" id="8_tick3"]
 
-[sub_resource type="Shader" id="Eyepiece"]
-code = "shader_type canvas_item;
-// The eyepiece: a round field of cold night sky with faint stars and a survey reticle, black around it.
-uniform float radius = 0.42;      // of the view's height
-uniform vec3 sky = vec3(0.035, 0.045, 0.045);
-uniform vec3 ink = vec3(0.42, 0.47, 0.45);
+[sub_resource type="ShaderMaterial" id="FocusMat"]
+shader = ExtResource("3_focus")
+shader_parameter/defocus = 0.0
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+[sub_resource type="AudioStreamRandomizer" id="Ticks"]
+random_pitch = 1.15
+streams_count = 3
+stream_0/stream = ExtResource("6_tick1")
+stream_1/stream = ExtResource("7_tick2")
+stream_2/stream = ExtResource("8_tick3")
 
-void fragment() {
-	vec2 view_size = 1.0 / SCREEN_PIXEL_SIZE;
-	vec2 px = FRAGCOORD.xy;
-	vec2 c = (px - view_size * 0.5) / view_size.y;
-	float r = length(c);
-	float edge = radius;
-	vec3 col = sky * (1.0 - 0.6 * smoothstep(0.0, edge, r));
-	vec2 cell = floor(c * 160.0);
-	float star = step(0.9965, hash(cell)) * hash(cell + 3.1);
-	col += vec3(0.55, 0.6, 0.6) * star * 0.5;
-	float line = 0.0012;
-	float cross = (1.0 - smoothstep(line, line * 2.0, abs(c.x))) + (1.0 - smoothstep(line, line * 2.0, abs(c.y)));
-	cross *= step(0.02, r) * step(r, edge * 0.92);
-	float ring = 1.0 - smoothstep(line, line * 2.0, abs(r - edge * 0.5));
-	col = mix(col, ink, clamp(cross + ring * 0.6, 0.0, 1.0) * 0.5);
-	float inside = 1.0 - smoothstep(edge - 0.006, edge, r);
-	COLOR = vec4(col * inside, 1.0);
-}
-"
+[sub_resource type="StyleBoxFlat" id="Paper"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 0.6)
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
 
-[sub_resource type="ShaderMaterial" id="EyepieceMat"]
-shader = SubResource("Eyepiece")
+[sub_resource type="StyleBoxFlat" id="BarTrack"]
+bg_color = Color(0.13, 0.15, 0.14, 0.15)
+
+[sub_resource type="StyleBoxFlat" id="BarInk"]
+bg_color = Color(0.13, 0.15, 0.14, 1)
 
 [node name="TelescopeView" type="CanvasLayer"]
 layer = 2
@@ -48,15 +51,74 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Eyepiece" type="ColorRect" parent="View"]
-material = SubResource("EyepieceMat")
+[node name="Lens" type="SubViewportContainer" parent="View"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+stretch = true
+
+[node name="World" type="SubViewport" parent="View/Lens"]
+unique_name_in_owner = true
+own_world_3d = true
+msaa_3d = 2
+physics_object_picking = true
+audio_listener_enable_3d = true
+size = Vector2i(1152, 648)
+
+[node name="LaunchSite" parent="View/Lens/World" instance=ExtResource("4_site")]
+
+[node name="Universe" parent="View/Lens/World" instance=ExtResource("5_universe")]
+visible = false
+
+[node name="Focus" type="ColorRect" parent="View"]
+material = SubResource("FocusMat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Owned" type="PanelContainer" parent="View"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_right = 280.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Lines" type="VBoxContainer" parent="View/Owned"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="OwnedLabel" type="Label" parent="View/Owned/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 22
+text = "UNIVERSE OWNED 0.000000000%"
+horizontal_alignment = 1
+
+[node name="OwnedBar" type="ProgressBar" parent="View/Owned/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarTrack")
+theme_override_styles/fill = SubResource("BarInk")
+step = 0.0
+show_percentage = false
 
 [node name="Back" type="Button" parent="View"]
 unique_name_in_owner = true
@@ -76,3 +138,8 @@ theme_override_colors/font_color = Color(0.78, 0.8, 0.76, 1)
 theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.14, 1)
 theme_override_font_sizes/font_size = 22
 text = "TO DESK"
+
+[node name="Tick" type="AudioStreamPlayer" parent="View"]
+stream = SubResource("Ticks")
+volume_db = -4.0
+bus = &"SFX"

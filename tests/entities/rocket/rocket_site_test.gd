@@ -1,0 +1,128 @@
+extends GdUnitTestSuite
+
+const SCENE := preload("res://entities/rocket/rocket_site.tscn")
+
+
+func _save(stamped: Array, assembled: Array = []) -> SaveGame:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(stamped)
+	save.rocket_assembled = PackedStringArray(assembled)
+	return save
+
+
+func _site(save: SaveGame) -> RocketSite:
+	var site: RocketSite = auto_free(SCENE.instantiate())
+	site.save = save
+	add_child(site)
+	return site
+
+
+func test_a_stamped_part_not_yet_assembled_lies_loose_on_the_grass() -> void:
+	var save := _save(["rocket_engine", "rocket_fins", "rocket_nose"], ["rocket_engine"])
+	assert_array(Array(RocketSite.loose_parts(save))).contains_exactly(["rocket_fins", "rocket_nose"])
+	var site := _site(save)
+	assert_bool((site.get_node("Parts/Fins") as Node3D).visible).is_true()
+	assert_bool((site.get_node("Parts/TankLower") as Node3D).visible).is_false()
+
+
+func test_a_part_whose_card_is_not_stamped_is_not_on_the_site() -> void:
+	assert_array(Array(RocketSite.loose_parts(_save([])))).is_empty()
+	var site := _site(_save([]))
+	for node: String in RocketSite.NODES:
+		assert_bool((site.get_node("Parts/" + node) as Node3D).visible).is_false()
+
+
+func test_only_the_next_part_from_the_bottom_snaps_on() -> void:
+	var save := _save(RocketSite.PARTS)
+	assert_str(RocketSite.next_part(save)).is_equal("rocket_engine")
+	assert_bool(RocketSite.try_assemble(save, "rocket_fins")).is_false()
+	assert_bool(RocketSite.try_assemble(save, "rocket_engine")).is_true()
+	assert_bool(RocketSite.try_assemble(save, "rocket_engine")).is_false()
+	assert_str(RocketSite.next_part(save)).is_equal("rocket_fins")
+
+
+func test_a_part_whose_card_is_not_stamped_cannot_be_snapped_on() -> void:
+	assert_bool(RocketSite.try_assemble(_save([]), "rocket_engine")).is_false()
+
+
+func test_each_snap_records_its_part_in_stacking_order() -> void:
+	var save := _save(RocketSite.PARTS)
+	for id: String in RocketSite.PARTS:
+		RocketSite.try_assemble(save, id)
+	assert_array(Array(save.rocket_assembled)).contains_exactly(RocketSite.PARTS)
+
+
+func test_a_part_dropped_on_the_pad_snaps_on_and_one_dropped_on_the_grass_goes_back() -> void:
+	var save := _save(["rocket_engine", "rocket_fins"])
+	var site := _site(save)
+	var fins := site.get_node("Parts/Fins") as Node3D
+	fins.position = Vector3(0.3, 0.8, 0.2)
+	site.drop(1)
+	assert_array(Array(save.rocket_assembled)).is_empty()
+	var engine := site.get_node("Parts/Engine") as Node3D
+	engine.position = Vector3(6, 0.8, 6)
+	site.drop(0)
+	assert_array(Array(save.rocket_assembled)).is_empty()
+	engine.position = Vector3(0.3, 0.8, 0.2)
+	site.drop(0)
+	assert_array(Array(save.rocket_assembled)).contains_exactly(["rocket_engine"])
+	assert_object(engine.get_parent()).is_same(site.get_node("Stack"))
+
+
+func test_the_stack_rebuilds_from_the_save_in_order() -> void:
+	var site := _site(_save(RocketSite.PARTS, ["rocket_engine", "rocket_fins", "rocket_tank_lower"]))
+	var stack := site.get_node("Stack")
+	var fins := stack.get_node("Fins") as Node3D
+	var tank := stack.get_node("TankLower") as Node3D
+	assert_object(stack.get_node("Engine")).is_not_null()
+	assert_float(fins.position.y).is_equal_approx(RocketSite.HEIGHTS[0], 0.001)
+	assert_float(tank.position.y).is_equal_approx(RocketSite.HEIGHTS[0] + RocketSite.HEIGHTS[1], 0.001)
+	assert_bool(site.has_node("Parts/TankUpper")).is_true()
+
+
+func test_loose_parts_lie_apart_and_off_the_pad() -> void:
+	for i in RocketSite.SPOTS.size():
+		var a: Vector3 = RocketSite.SPOTS[i]
+		assert_float(Vector2(a.x, a.z).length()).is_greater(RocketSite.PAD_RADIUS + RocketSite.REACH[i])
+		assert_bool(RocketSite.over_pad(a)).is_false()
+		for j in range(i + 1, RocketSite.SPOTS.size()):
+			var b: Vector3 = RocketSite.SPOTS[j]
+			assert_float(a.distance_to(b)).is_greater(RocketSite.REACH[i] + RocketSite.REACH[j])
+
+
+func test_the_launch_button_is_there_only_with_all_six_parts_on() -> void:
+	var five := RocketSite.PARTS.slice(0, 5)
+	assert_bool(RocketSite.can_launch(_save(RocketSite.PARTS, five))).is_false()
+	assert_bool((_site(_save(RocketSite.PARTS, five)).get_node("Console") as Node3D).visible).is_false()
+	assert_bool(RocketSite.can_launch(_save(RocketSite.PARTS, RocketSite.PARTS))).is_true()
+	assert_bool((_site(_save(RocketSite.PARTS, RocketSite.PARTS)).get_node("Console") as Node3D).visible).is_true()
+
+
+func test_pressing_the_button_before_all_six_are_on_does_nothing() -> void:
+	var site := _site(_save(RocketSite.PARTS, RocketSite.PARTS.slice(0, 5)))
+	var count := [0]
+	site.launched.connect(func() -> void: count[0] += 1)
+	site.press()
+	await await_millis(300)
+	assert_int(count[0]).is_equal(0)
+
+
+func test_pressing_the_launch_button_emits_launched_once() -> void:
+	var site := _site(_save(RocketSite.PARTS, RocketSite.PARTS))
+	site.countdown_step = 0.01
+	site.flight_time = 0.05
+	var count := [0]
+	site.launched.connect(func() -> void: count[0] += 1)
+	site.press()
+	site.press()
+	await await_millis(600)
+	site.press()
+	await await_millis(300)
+	assert_int(count[0]).is_equal(1)
+	assert_bool((site.get_node("Stack") as Node3D).visible).is_false()
+
+
+func test_over_nothing_the_rocket_site_has_no_tooltip_to_lend() -> void:
+	var site: RocketSite = auto_free(load("res://entities/rocket/rocket_site.tscn").instantiate())
+	add_child(site)
+	assert_str(site.hovered_tip()).is_equal("")

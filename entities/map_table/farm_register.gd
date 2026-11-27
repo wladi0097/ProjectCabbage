@@ -485,7 +485,7 @@ static func steps(save: SaveGame, site: StringName) -> Array[int]:
 	return out
 
 
-## A step (steps) as a reply slip prints it: "+$24K", "-$24.500", or "price unchanged".
+## A step (steps) as a reply slip prints it: "+$24K", "-$24.5K", or "price unchanged".
 static func step_text(step: int) -> String:
 	if step == 0:
 		return TranslationServer.translate("price unchanged")
@@ -677,7 +677,7 @@ static func buy(save: SaveGame, site: StringName, out := Vector2i.ZERO) -> bool:
 	return true
 
 
-## What `site`'s price tag prints: its price as the next farm (Num.text: "$60K", "$62.400", "$1.5M"),
+## What `site`'s price tag prints: its price as the next farm (Num.text: "$60K", "$62.4K", "$1.5M"),
 ## ACQUIRED once ours; for a farm taken by war what the war is expected to cost, or why it cannot be
 ## attacked (WorldRegister.reach); NOT FOR SALE while nobody sells and there is no war card.
 static func tag_text(save: SaveGame, site: StringName) -> String:

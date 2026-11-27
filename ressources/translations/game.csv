@@ -290,14 +290,14 @@ Storage holds 1K cabbages instead of 500.","Die Bildung wurde rationalisiert.
 Das Lager fasst 1K Kohlköpfe statt 500."
 REGIONAL DEPOT,REGIONAL DEPOT,REGIONALLAGER
 "A warehouse on the ring road. Nobody visits.
-Storage holds 1.500 cabbages instead of 1K.","A warehouse on the ring road. Nobody visits.
-Storage holds 1.500 cabbages instead of 1K.","Eine Halle an der Umgehungsstraße. Niemand kommt vorbei.
-Das Lager fasst 1.500 Kohlköpfe statt 1K."
+Storage holds 1.5K cabbages instead of 1K.","A warehouse on the ring road. Nobody visits.
+Storage holds 1.5K cabbages instead of 1K.","Eine Halle an der Umgehungsstraße. Niemand kommt vorbei.
+Das Lager fasst 1.5K Kohlköpfe statt 1K."
 AIRCRAFT HANGAR,AIRCRAFT HANGAR,FLUGZEUGHANGAR
 "The aircraft were surplus to requirements.
-Storage holds 2K cabbages instead of 1.500.","The aircraft were surplus to requirements.
-Storage holds 2K cabbages instead of 1.500.","Die Flugzeuge waren überzählig.
-Das Lager fasst 2K Kohlköpfe statt 1.500."
+Storage holds 2K cabbages instead of 1.5K.","The aircraft were surplus to requirements.
+Storage holds 2K cabbages instead of 1.5K.","Die Flugzeuge waren überzählig.
+Das Lager fasst 2K Kohlköpfe statt 1.5K."
 SALT MINE,SALT MINE,SALZBERGWERK
 "Underground, stable, and nobody asks.
 Storage holds 3K cabbages instead of 2K.","Underground, stable, and nobody asks.
@@ -315,14 +315,14 @@ Storage holds 6K cabbages instead of 4K.","Das Ministerium wurde in einer Aktenn
 Das Lager fasst 6K Kohlköpfe statt 4K."
 NATIONAL CABBAGE RESERVE,NATIONAL CABBAGE RESERVE,NATIONALE KOHLRESERVE
 "The nation's cabbages are now your problem.
-Storage holds 9.999 cabbages instead of 6K.","The nation's cabbages are now your problem.
-Storage holds 9.999 cabbages instead of 6K.","Der Kohl der Nation ist jetzt Ihr Problem.
-Das Lager fasst 9.999 Kohlköpfe statt 6K."
+Storage holds 9.9K cabbages instead of 6K.","The nation's cabbages are now your problem.
+Storage holds 9.9K cabbages instead of 6K.","Der Kohl der Nation ist jetzt Ihr Problem.
+Das Lager fasst 9.9K Kohlköpfe statt 6K."
 ANNEXED PROVINCE,ANNEXED PROVINCE,ANNEKTIERTE PROVINZ
 "A province is reclassified as a warehouse. Residents were informed by leaflet.
-Storage holds 15K cabbages instead of 9.999.","A province is reclassified as a warehouse. Residents were informed by leaflet.
-Storage holds 15K cabbages instead of 9.999.","Eine Provinz wird als Lager eingestuft. Die Bewohner wurden per Flugblatt informiert.
-Das Lager fasst 15K Kohlköpfe statt 9.999."
+Storage holds 15K cabbages instead of 9.9K.","A province is reclassified as a warehouse. Residents were informed by leaflet.
+Storage holds 15K cabbages instead of 9.9K.","Eine Provinz wird als Lager eingestuft. Die Bewohner wurden per Flugblatt informiert.
+Das Lager fasst 15K Kohlköpfe statt 9.9K."
 FULL,FULL,VOLL
 Storage full (%s cabbages). Sell some first.,Storage full (%s cabbages). Sell some first.,Lager voll (%s Kohlköpfe). Erst verkaufen.
 CONVEYOR RETROFIT,CONVEYOR RETROFIT,FÖRDERBAND-NACHRÜSTUNG
@@ -919,11 +919,11 @@ Hired hands move 50% faster.,Hired hands move 50% faster.,Hilfskräfte bewegen s
 "Sell 1K cabbages.","Sell 1K cabbages.",1K Kohlköpfe verkaufen.
 The board has been informed. It did not respond.,The board has been informed. It did not respond.,Der Vorstand wurde informiert. Er hat nicht reagiert.
 Hired hands make 50% more trips.,Hired hands make 50% more trips.,Hilfskräfte machen 50% mehr Gänge.
-"2.500 CABBAGES MOVED","2.500 CABBAGES MOVED",2.500 KOHLKÖPFE VERKAUFT
-"Sell 2.500 cabbages.","Sell 2.500 cabbages.",2.500 Kohlköpfe verkaufen.
+"2.5K CABBAGES MOVED","2.5K CABBAGES MOVED",2.5K KOHLKÖPFE VERKAUFT
+"Sell 2.5K cabbages.","Sell 2.5K cabbages.",2.5K Kohlköpfe verkaufen.
 Your figures have been laminated.,Your figures have been laminated.,Ihre Zahlen wurden laminiert.
-"8.500 CABBAGES MOVED","8.500 CABBAGES MOVED",8.500 KOHLKÖPFE VERKAUFT
-"Sell 8.500 cabbages.","Sell 8.500 cabbages.",8.500 Kohlköpfe verkaufen.
+"8.5K CABBAGES MOVED","8.5K CABBAGES MOVED",8.5K KOHLKÖPFE VERKAUFT
+"Sell 8.5K cabbages.","Sell 8.5K cabbages.",8.5K Kohlköpfe verkaufen.
 A plaque is under consideration.,A plaque is under consideration.,Eine Gedenktafel wird erwogen.
 The street accepts prices twice as high.,The street accepts prices twice as high.,Die Straße akzeptiert doppelt so hohe Preise.
 "50K CABBAGES MOVED","50K CABBAGES MOVED",50K KOHLKÖPFE VERKAUFT
@@ -1787,7 +1787,6 @@ Cabbages the street may refuse,Cabbages the street may refuse,"Kohlköpfe, die d
 Lowest price it may chalk,Lowest price it may chalk,"Niedrigster Preis, den er anschreiben darf"
 Highest price it may chalk,Highest price it may chalk,"Höchster Preis, den er anschreiben darf"
 NONE,NONE,KEINER
-"Held at %s or under by the wholesalers' squeeze: the crate's unit cost.","Held at %s or under by the wholesalers' squeeze: the crate's unit cost.","Wegen der Großhändler bei %s oder darunter gedeckelt: dem Stückpreis einer Kiste."
 Price on the slate now,Price on the slate now,Preis auf der Tafel jetzt
 Refused by the street now,Refused by the street now,Jetzt von der Straße abgelehnt
 The street's next move,The street's next move,Nächste Bewegung der Straße
@@ -2941,9 +2940,9 @@ Storage holds 500K cabbages instead of 250K.","Ein Kontinent ist ein Regal mit W
 Das Lager fasst 500K Kohlköpfe statt 250K."
 PLANETARY RESERVE,PLANETARY RESERVE,PLANETARE RESERVE
 "The planet's cabbages are filed in one place.
-Storage holds 999.999 cabbages instead of 500K.","The planet's cabbages are filed in one place.
-Storage holds 999.999 cabbages instead of 500K.","Die Kohlköpfe des Planeten werden an einem Ort abgelegt.
-Das Lager fasst 999.999 Kohlköpfe statt 500K."
+Storage holds 999.9K cabbages instead of 500K.","The planet's cabbages are filed in one place.
+Storage holds 999.9K cabbages instead of 500K.","Die Kohlköpfe des Planeten werden an einem Ort abgelegt.
+Das Lager fasst 999.9K Kohlköpfe statt 500K."
 Tractor bay %d: a tractor parks here between harvests.,Tractor bay %d: a tractor parks here between harvests.,Traktorstellplatz %d: Hier parkt ein Traktor zwischen den Ernten.
 "Tractor bay %d: empty, no tractor leased for it yet.","Tractor bay %d: empty, no tractor leased for it yet.","Traktorstellplatz %d: leer, noch kein Traktor dafür geleast."
 Clearing this square costs $%s. Each one after it costs about a third more.,Clearing this square costs $%s. Each one after it costs about a third more.,Dieses Feld zu roden kostet $%s. Jedes weitere kostet etwa ein Drittel mehr.
@@ -2988,12 +2987,12 @@ ESTATE ROTATION POLICY,ESTATE ROTATION POLICY,HOF-FRUCHTFOLGEERLASS
 "The policy has been extended to every batch. The batches were not consulted.
 Every farm batch you pull by hand puts one seed back from the crate, not just the last.","The policy has been extended to every batch. The batches were not consulted.
 Every farm batch you pull by hand puts one seed back from the crate, not just the last.","Die Vorschrift gilt jetzt für jede Ernte. Die Ernten wurden nicht gefragt.
+Jede Hofernte, die Sie von Hand ziehen, legt einen Samen aus der Kiste zurück, nicht nur die letzte."
 SEED TRAY,SEED TRAY,SAATGUTTABLETT
 "Seeds are now issued by the tray. The tray is signed for.
 You pick up 3 seeds at a time, or as many as a farm square has beds. One drop fills that square and its nearest neighbours.","Seeds are now issued by the tray. The tray is signed for.
 You pick up 3 seeds at a time, or as many as a farm square has beds. One drop fills that square and its nearest neighbours.","Saatgut wird nun tablettweise ausgegeben. Das Tablett wird quittiert.
 Sie nehmen 3 Samen auf einmal, oder so viele, wie ein Hoffeld Beete hat. Ein Loslassen füllt dieses Feld und seine nächsten Nachbarn."
-Jede Hofernte, die Sie von Hand ziehen, legt einen Samen aus der Kiste zurück, nicht nur die letzte."
 COMPOST DETAIL,COMPOST DETAIL,KOMPOSTKOMMANDO
 "Spoilage is now someone's job. It is not yours.
 Farm hands clear rotten squares and plant them again. Until then only your click clears one.","Spoilage is now someone's job. It is not yours.
@@ -3388,9 +3387,9 @@ You can hold up to ¶10M instead of ¶6.5M.","Die Akten werden die Firma überda
 Sie können bis zu ¶10M halten statt ¶6.5M."
 LEAD-LINED HANGAR,LEAD-LINED HANGAR,BLEIVERKLEIDETER HANGAR
 "The hangar hums at night. The cabbages are fine.
-Storage holds 2M cabbages instead of 999.999.","The hangar hums at night. The cabbages are fine.
-Storage holds 2M cabbages instead of 999.999.","Der Hangar summt nachts. Den Kohlköpfen geht es gut.
-Das Lager fasst 2M Kohlköpfe statt 999.999."
+Storage holds 2M cabbages instead of 999.9K.","The hangar hums at night. The cabbages are fine.
+Storage holds 2M cabbages instead of 999.9K.","Der Hangar summt nachts. Den Kohlköpfen geht es gut.
+Das Lager fasst 2M Kohlköpfe statt 999.9K."
 DECOMMISSIONED REACTOR HALL,DECOMMISSIONED REACTOR HALL,STILLGELEGTE REAKTORHALLE
 "The reactor was removed. The hall was kept for its walls.
 Storage holds 4M cabbages instead of 2M.","The reactor was removed. The hall was kept for its walls.
@@ -3871,9 +3870,9 @@ NUCLEAR opens on the projector: the street's price and the Findings per cabbage.
 Am Projektor öffnet NUKLEAR: der Preis der Straße und die Befunde pro Kohlkopf. Auf dem Hofbaum öffnet BODENKUR."
 TELESCOPE,TELESCOPE,TELESKOP
 "The board would like to know what else is out there, and who owns it.
-A survey telescope is clamped to the window. It is pointed at everything we do not own yet.","The board would like to know what else is out there, and who owns it.
-A survey telescope is clamped to the window. It is pointed at everything we do not own yet.","Der Vorstand möchte wissen, was es da draußen noch gibt und wem es gehört.
-Am Fenster wird ein Vermessungsteleskop festgeklemmt. Es zeigt auf alles, was uns noch nicht gehört."
+A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up.","The board would like to know what else is out there, and who owns it.
+A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up.","Der Vorstand möchte wissen, was es da draußen noch gibt und wem es gehört.
+Am Fenster wird ein Vermessungsteleskop festgeklemmt. Klicken Sie darauf, um den Startplatz zu sehen: Dort treffen die Raketenteile ein. Der Kohl geht nach oben."
 Survey telescope. Click to look at everything the company does not own yet.,Survey telescope. Click to look at everything the company does not own yet.,"Vermessungsteleskop. Klicken, um sich alles anzusehen, was der Firma noch nicht gehört."
 HALF-LIFE ACCOUNTING,HALF-LIFE ACCOUNTING,HALBWERTSZEIT-BUCHHALTUNG
 "Assets that decay slowly are booked as permanent.
@@ -3892,9 +3891,9 @@ FORCED RIPENING (squares ripen sooner) and MUTATION (more golden squares) open o
 Auf dem Hofbaum öffnen SCHNELLREIFE (Felder reifen früher) und MUTATION (mehr goldene Felder)."
 LEAD-LINED STORAGE,LEAD-LINED STORAGE,BLEIVERKLEIDETE LAGER
 "The warehouses glow faintly. Stock levels are unaffected.
-LEAD LINING takes storage past 999.999 cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector.","The warehouses glow faintly. Stock levels are unaffected.
-LEAD LINING takes storage past 999.999 cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector.","Die Lagerhallen leuchten schwach. Der Bestand ist davon nicht betroffen.
-BLEIVERKLEIDUNG bringt das Lager über 999.999 Kohlköpfe, und ZERFALLSPRÄMIE: VERKAUF erhöht, was goldene Kohlköpfe einbringen. Beides am Projektor."
+LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector.","The warehouses glow faintly. Stock levels are unaffected.
+LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector.","Die Lagerhallen leuchten schwach. Der Bestand ist davon nicht betroffen.
+BLEIVERKLEIDUNG bringt das Lager über 999.9K Kohlköpfe, und ZERFALLSPRÄMIE: VERKAUF erhöht, was goldene Kohlköpfe einbringen. Beides am Projektor."
 REACTOR-POWERED MACHINERY,REACTOR-POWERED MACHINERY,REAKTORBETRIEBENE MASCHINEN
 "Every tractor now has a reactor. Every reactor has a logbook.
 REACTOR DRIVES (faster farm hands and tractors) open on the farm tree, HANDLED WITH TONGS (your own sales and research) on the projector.","Every tractor now has a reactor. Every reactor has a logbook.
@@ -4122,9 +4121,9 @@ You can hold up to ¶10M instead of ¶8M.","Die Akten werden die Firma überdaue
 Sie können bis zu ¶10M halten statt ¶8M."
 LEAD-LINED SHED,LEAD-LINED SHED,BLEISCHUPPEN
 "A shed, lined in lead. The rake was moved.
-Storage holds 1.5M cabbages instead of 999.999.","A shed, lined in lead. The rake was moved.
-Storage holds 1.5M cabbages instead of 999.999.","Ein Schuppen, mit Blei ausgekleidet. Der Rechen wurde umgelagert.
-Das Lager fasst 1.5M Kohlköpfe statt 999.999."
+Storage holds 1.5M cabbages instead of 999.9K.","A shed, lined in lead. The rake was moved.
+Storage holds 1.5M cabbages instead of 999.9K.","Ein Schuppen, mit Blei ausgekleidet. Der Rechen wurde umgelagert.
+Das Lager fasst 1.5M Kohlköpfe statt 999.9K."
 "The hangar hums at night. The cabbages are fine.
 Storage holds 2M cabbages instead of 1.5M.","The hangar hums at night. The cabbages are fine.
 Storage holds 2M cabbages instead of 1.5M.","Der Hangar summt nachts. Den Kohlköpfen geht es gut.
@@ -4752,3 +4751,56 @@ REVISED SITE SURVEY,REVISED SITE SURVEY,NEUVERMESSUNG
 The camp clock on the map gets a RESURVEY button: a new camp at the same level, for a minute of coins.","The camp was surveyed again. It had moved.
 The camp clock on the map gets a RESURVEY button: a new camp at the same level, for a minute of coins.","Das Lager wurde neu vermessen. Es war umgezogen.
 Die Lageruhr auf der Karte bekommt einen Knopf NEU VERMESSEN: ein neues Lager derselben Stufe, für eine Minute Münzen."
+UNIVERSE OWNED %s,UNIVERSE OWNED %s,UNIVERSUM IM FIRMENBESITZ %s
+THE SUN,THE SUN,DIE SONNE
+MERCURY,MERCURY,MERKUR
+VENUS,VENUS,VENUS
+EARTH,EARTH,ERDE
+THE MOON,THE MOON,DER MOND
+MARS,MARS,MARS
+JUPITER,JUPITER,JUPITER
+SATURN,SATURN,SATURN
+"LAUNCH SITE 1
+AUTHORISED PERSONNEL ONLY","LAUNCH SITE 1
+AUTHORISED PERSONNEL ONLY","STARTPLATZ 1
+ZUTRITT NUR FÜR BEFUGTE"
+ROCKET ENGINE. Drag it onto the pad.,ROCKET ENGINE. Drag it onto the pad.,RAKETENTRIEBWERK. Auf die Startrampe ziehen.
+STABILISER FINS. Drag them onto the pad.,STABILISER FINS. Drag them onto the pad.,STABILISIERUNGSFLOSSEN. Auf die Startrampe ziehen.
+LOWER TANK. Drag it onto the pad.,LOWER TANK. Drag it onto the pad.,UNTERER TANK. Auf die Startrampe ziehen.
+UPPER TANK. Drag it onto the pad.,UPPER TANK. Drag it onto the pad.,OBERER TANK. Auf die Startrampe ziehen.
+GUIDANCE BAY. Drag it onto the pad.,GUIDANCE BAY. Drag it onto the pad.,STEUERUNGSSEKTION. Auf die Startrampe ziehen.
+NOSE CONE. Drag it onto the pad.,NOSE CONE. Drag it onto the pad.,NASENKEGEL. Auf die Startrampe ziehen.
+LAUNCH. This cannot be undone. Nobody has asked.,LAUNCH. This cannot be undone. Nobody has asked.,START. Nicht rückgängig zu machen. Niemand hat gefragt.
+Out of sequence. Parts are fitted from the bottom up.,Out of sequence. Parts are fitted from the bottom up.,Nicht in der Reihenfolge. Teile werden von unten nach oben montiert.
+Parts are fitted on the pad. Not on the grass.,Parts are fitted on the pad. Not on the grass.,Teile werden auf der Startrampe montiert. Nicht im Gras.
+LAUNCH,LAUNCH,START
+"LAUNCH VEHICLE, PART 1 OF 6: ENGINE","LAUNCH VEHICLE, PART 1 OF 6: ENGINE","RAKETE 1/6: TRIEBWERK"
+"Propulsion has been outsourced to the cabbage. The cabbage was not consulted.
+The engine arrives at the launch site. Click the telescope and drag it onto the pad. The other five parts stack on top of it.","Propulsion has been outsourced to the cabbage. The cabbage was not consulted.
+The engine arrives at the launch site. Click the telescope and drag it onto the pad. The other five parts stack on top of it.","Der Antrieb wurde an den Kohl ausgelagert. Der Kohl wurde nicht gefragt.
+Das Triebwerk trifft am Startplatz ein. Klicken Sie auf das Teleskop und ziehen Sie es auf die Rampe. Die anderen fünf Teile kommen obendrauf."
+"LAUNCH VEHICLE, PART 2 OF 6: FINS","LAUNCH VEHICLE, PART 2 OF 6: FINS","RAKETE 2/6: LEITWERK"
+"Pressed from surplus cabbage leaves. There are four, in case the rocket forms opinions about direction.
+The fins arrive at the launch site. They go on the engine.","Pressed from surplus cabbage leaves. There are four, in case the rocket forms opinions about direction.
+The fins arrive at the launch site. They go on the engine.","Gepresst aus überschüssigen Kohlblättern. Es sind vier, falls die Rakete eine eigene Meinung zur Richtung entwickelt.
+Das Leitwerk trifft am Startplatz ein. Es gehört auf das Triebwerk."
+"LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK","LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK","RAKETE 3/6: UNTERER TANK"
+"Fuel: condensed cabbage. Accounts confirms it is the one thing we have enough of.
+The lower tank arrives at the launch site. It goes on the fins.","Fuel: condensed cabbage. Accounts confirms it is the one thing we have enough of.
+The lower tank arrives at the launch site. It goes on the fins.","Treibstoff: verdichteter Kohl. Laut Buchhaltung das Einzige, wovon wir genug haben.
+Der untere Tank trifft am Startplatz ein. Er gehört auf das Leitwerk."
+"LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK","LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK","RAKETE 4/6: OBERER TANK"
+"One tank was found insufficient. A second tank has been found sufficient, pending review.
+The upper tank arrives at the launch site, full of cabbages. It goes on the lower tank.","One tank was found insufficient. A second tank has been found sufficient, pending review.
+The upper tank arrives at the launch site, full of cabbages. It goes on the lower tank.","Ein Tank wurde als unzureichend befunden. Ein zweiter Tank wurde als ausreichend befunden, vorbehaltlich Prüfung.
+Der obere Tank trifft voller Kohlköpfe am Startplatz ein. Er gehört auf den unteren Tank."
+"LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE","LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE","RAKETE 5/6: STEUERUNG"
+"A clerk with a slide rule will steer. He volunteered, and he is paid in cabbages.
+The guidance section arrives at the launch site. It goes on the upper tank.","A clerk with a slide rule will steer. He volunteered, and he is paid in cabbages.
+The guidance section arrives at the launch site. It goes on the upper tank.","Gesteuert wird von einem Sachbearbeiter mit Rechenschieber. Er hat sich freiwillig gemeldet und wird in Kohlköpfen bezahlt.
+Die Steuereinheit trifft am Startplatz ein. Sie gehört auf den oberen Tank."
+"LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE","LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE","RAKETE 6/6: NASENKONUS"
+"A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
+The nose cone arrives at the launch site. It goes on top, and the rocket is complete.","A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
+The nose cone arrives at the launch site. It goes on top, and the rocket is complete.","Ein Nasenkonus in Kohlform wurde beantragt und abgelehnt. Ein spitzer wurde genehmigt.
+Der Nasenkonus trifft am Startplatz ein. Er gehört ganz nach oben, und die Rakete ist fertig."

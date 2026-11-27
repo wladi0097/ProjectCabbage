@@ -346,6 +346,13 @@ extends Resource
 @export var camps_recovered := 0
 @export var camps_lost := 0
 @export var camps_spawned := 0
+## Chapter 4's rocket (entities/rocket/, seen through the telescope): the parts put together on the
+## launch site so far, as their card ids ("rocket_engine"...; a stamped part card not in here still lies
+## loose on the grass), whether it has launched, and how much of the universe the company owns (0..100 %,
+## the bar at the top of the telescope's universe view).
+@export var rocket_assembled := PackedStringArray()
+@export var rocket_launched := false
+@export var universe_owned := 0.0
 ## The company's output, sampled every BanditCamp.SAMPLE_EVERY s of play (the last WINDOW): each
 ## [coins_earned, findings_earned, cabbages harvested]; and the seconds since the last sample.
 @export var output_samples := []

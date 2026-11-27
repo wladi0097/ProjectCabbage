@@ -123,21 +123,15 @@ func test_a_new_mandate_lets_ten_percent_be_refused_with_no_price_limits() -> vo
 	assert_bool(save.consultant_on).is_true()
 
 
-func test_in_the_squeeze_the_consultant_never_aims_above_the_crate_unit_cost() -> void:
+func test_the_consultant_may_price_over_the_crate_cost_during_the_squeeze() -> void:
 	var save := SaveGame.new()
 	save.supply_shock = true
 	save.marketing = 10
 	save.stamped.append("family_farm")
-	# A crate unit costs 125% of the $30 full-sale price: $37.50, so $37 at most.
-	for asked in [0, 10, 50]:
-		save.consultant_bounce = asked
-		assert_int(Consultant.target_price(save)).is_less_equal(37)
+	assert_bool(SupplyConsole.squeezing(save)).is_true()
+	# A crate unit costs $37.50 here; only the player's floor and ceiling bind the consultant.
 	save.consultant_floor = 99
-	assert_int(Consultant.target_price(save)).is_less_equal(37)
-	assert_int(Consultant.squeeze_cap(save)).is_equal(37)
-	# Outside the squeeze (the shock without the farm) nothing is capped: the slate's $120 top.
-	save.stamped.clear()
-	assert_int(Consultant.squeeze_cap(save)).is_equal(120)
+	assert_int(Consultant.target_price(save)).is_equal(99)
 
 
 func test_the_target_never_drops_under_the_slates_minimum() -> void:

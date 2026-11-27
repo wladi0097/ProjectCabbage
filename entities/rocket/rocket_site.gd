@@ -1,0 +1,347 @@
+class_name RocketSite
+extends Node3D
+## Chapter 4's launch site, seen through the telescope: a pad, six rocket parts and the launch post.
+## A part whose card is stamped (save.stamped) lies loose on the grass beside the pad (dropped in with
+## a thump the first time it shows up while the site is on screen). The player drags it onto the pad:
+## the next part in PARTS order snaps onto the stack and its id goes into save.rocket_assembled; any
+## other part, or a drop away from the pad, goes back to its spot with a notice. With all six on, the
+## red launch button rises out of the ground; pressing it counts down, the rocket lifts off and flies
+## out of sight, then `launched` is emitted (the telescope sets save.rocket_launched).
+## Front is +z: stencils and the launch post face that way.
+
+signal launched
+
+## The part cards, bottom to top: the order they must be stacked in (agent contract with the cards).
+const PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper",
+		"rocket_guidance", "rocket_nose"]
+## Each part's node under Parts, in PARTS order.
+const NODES := ["Engine", "Fins", "TankLower", "TankUpper", "Guidance", "Nose"]
+## How far each part raises the stack (rocket_geo.py: bottom to the top face the next part sits on).
+const HEIGHTS := [0.9, 0.8, 1.5, 1.2, 0.7, 1.85]
+## Where the engine stands: the steel launch ring's top.
+const PAD_TOP := 0.34
+## Where each part lies loose (local, on the grass), and how far it reaches from there (fins: tips).
+const SPOTS := [Vector3(3.0, 0, 1.6), Vector3(-3.2, 0, 1.8), Vector3(3.0, 0, -1.2),
+		Vector3(5.6, 0, 0.2), Vector3(-3.4, 0, -0.6), Vector3(5.4, 0, 2.8)]
+const REACH := [0.72, 1.26, 0.72, 0.72, 0.67, 0.54]
+## The pad's radius: the launch post and the loose parts stay outside it.
+const PAD_RADIUS := 2.3
+## A part let go within this of the pad's centre (across the ground) is tried on the stack.
+const SNAP_RADIUS := 2.2
+## Held, a part floats this high over the grass; over the pad it hovers this far above the stack.
+const CARRY_LIFT := 0.8
+const HOVER_ABOVE := 0.9
+## Held, a part sways this far (rad) so it reads as carried, not stacked.
+const SWAY := 0.09
+## How quickly a held part catches up with the mouse (1/s).
+const FOLLOW := 12.0
+## A delivered part falls from this high.
+const DROP_HEIGHT := 9.0
+## How long the notice over the pad stays up (s).
+const NOTICE_TIME := 2.6
+const LAMP_LIT := 3.5
+
+## Seconds per countdown lamp and of the climb out of sight; how high it climbs.
+@export var countdown_step := 0.9
+@export var flight_time := 5.0
+@export var flight_height := 90.0
+
+var save: SaveGame
+## Part index -> it is on the grass or the stack (shown); the rest are not bought yet.
+var _present := {}
+var _dragging := -1
+var _busy := -1
+var _launching := false
+var _shake := 0.0
+var _notice_left := 0.0
+
+@onready var _stack: Node3D = $Stack
+@onready var _exhaust: CPUParticles3D = $Stack/Exhaust
+@onready var _console: StaticBody3D = $Console
+@onready var _cap: Node3D = $Console/CapRest/Cap
+@onready var _lamps: Array[MeshInstance3D] = [$Console/Lamp1, $Console/Lamp2, $Console/Lamp3]
+@onready var _dust: CPUParticles3D = $Dust
+@onready var _smoke: CPUParticles3D = $Smoke
+@onready var _notice: Label3D = $Notice
+
+
+## The id of the part that goes on next, "" once all six are on.
+static func next_part(game: SaveGame) -> String:
+	for id: String in PARTS:
+		if not game.rocket_assembled.has(id):
+			return id
+	return ""
+
+
+## Parts whose cards are stamped but which are not on the stack yet: they lie on the grass.
+static func loose_parts(game: SaveGame) -> PackedStringArray:
+	var loose := PackedStringArray()
+	for id: String in PARTS:
+		if game.stamped.has(id) and not game.rocket_assembled.has(id):
+			loose.append(id)
+	return loose
+
+
+## All six parts are on: the launch button is there.
+static func can_launch(game: SaveGame) -> bool:
+	return next_part(game) == ""
+
+
+## Puts part `id` on the stack if it is loose and the next one up; returns whether it went on.
+static func try_assemble(game: SaveGame, id: String) -> bool:
+	if id != next_part(game) or not game.stamped.has(id):
+		return false
+	game.rocket_assembled.append(id)
+	return true
+
+
+## Where the bottom of the part at stack position `index` sits (local height).
+static func stack_height(index: int) -> float:
+	var height := PAD_TOP
+	for i in index:
+		height += HEIGHTS[i]
+	return height
+
+
+## A part let go at `at` (local) lands on the pad.
+static func over_pad(at: Vector3) -> bool:
+	return Vector2(at.x, at.z).length() <= SNAP_RADIUS
+
+
+func _ready() -> void:
+	if save == null:
+		save = SaveManager.save
+	_rebuild()
+
+
+## Lays the site out from the save without a sound: the stack in order, loose parts on their spots,
+## the launch post up once all six are on. Nothing is left once the rocket has gone.
+func _rebuild() -> void:
+	var assembled := save.rocket_assembled
+	for i in PARTS.size():
+		var part := _part(i)
+		var stacked := assembled.has(PARTS[i])
+		if stacked:
+			part.reparent(_stack, false)
+			part.position = Vector3(0, stack_height(assembled.find(PARTS[i])) - PAD_TOP, 0)
+		part.visible = (stacked and not save.rocket_launched) or save.stamped.has(PARTS[i]) and not stacked
+		_set_grabbable(i, part.visible and not stacked)
+		if part.visible:
+			_present[i] = true
+	_console.visible = can_launch(save) and not save.rocket_launched
+	_console.position.y = 0.0
+	_set_console_live(_console.visible)
+
+
+func _part(i: int) -> StaticBody3D:
+	return get_node("Parts/" + NODES[i]) if has_node("Parts/" + NODES[i]) else _stack.get_node(NODES[i])
+
+
+func _set_grabbable(i: int, on: bool) -> void:
+	var part := _part(i)
+	(part.get_node("Shape") as CollisionShape3D).disabled = not on
+	(part.get_node("Interactable") as Interactable).enabled = on
+
+
+func _set_console_live(on: bool) -> void:
+	(_console.get_node("Shape") as CollisionShape3D).disabled = not on
+	(_console.get_node("Interactable") as Interactable).enabled = on
+
+
+func _process(delta: float) -> void:
+	_deliver_new()
+	if _dragging >= 0:
+		_carry(delta)
+	if _notice_left > 0.0:
+		_notice_left -= delta
+		_notice.visible = _notice_left > 0.0
+	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
+
+
+## Drops in each part bought since the last look, once the site is on screen.
+func _deliver_new() -> void:
+	if not is_visible_in_tree() or save.rocket_launched:
+		return
+	for id in loose_parts(save):
+		var i := PARTS.find(id)
+		if not _present.has(i):
+			_present[i] = true
+			_drop_in(i)
+
+
+func _drop_in(i: int) -> void:
+	var part := _part(i)
+	var spot: Vector3 = SPOTS[i]
+	part.visible = true
+	part.position = spot + Vector3.UP * DROP_HEIGHT
+	_busy = i
+	var tween := create_tween()
+	tween.tween_property(part, "position", spot, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		_puff(spot, 1.0)
+		$Thump.play())
+	tween.tween_property(part, "scale", Vector3(1.08, 0.9, 1.08), 0.06)
+	tween.tween_property(part, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void:
+		_busy = -1
+		_set_grabbable(i, true))
+
+
+func _puff(at: Vector3, size: float) -> void:
+	_dust.position = at
+	_dust.scale = Vector3.ONE * size
+	_dust.restart()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed and _dragging < 0:
+		var hit := _pick()
+		if hit == _console:
+			press()
+			get_viewport().set_input_as_handled()
+		elif hit != null and hit != _console:
+			var i := NODES.find(String(hit.name))
+			if i >= 0 and i != _busy and loose_parts(save).has(PARTS[i]):
+				_dragging = i
+				$Lift.play()
+				get_viewport().set_input_as_handled()
+	elif not button.pressed and _dragging >= 0:
+		drop(_dragging)
+		get_viewport().set_input_as_handled()
+
+
+## The tooltip of the part or launch post under the mouse ("" while dragging or over nothing that
+## takes a hand): the telescope view lends it to the Hand, which is blocked over that view.
+func hovered_tip() -> String:
+	var hit := _pick() if _dragging < 0 else null
+	var it := hit.get_node_or_null(^"Interactable") as Interactable if hit != null else null
+	return it.tooltip if it != null and it.enabled else ""
+
+
+## The part or launch post under the mouse, through the viewport's camera.
+func _pick() -> Node3D:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return null
+	var mouse := get_viewport().get_mouse_position()
+	var from := camera.project_ray_origin(mouse)
+	var query := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(mouse) * 500.0,
+			Interactable.HOVER_LAYER)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var body := hit.get("collider") as Node3D
+	return body if body != null and is_ancestor_of(body) else null
+
+
+## Moves the held part after the mouse over the grass, or above the stack while over the pad.
+func _carry(delta: float) -> void:
+	var part := _part(_dragging)
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var mouse := get_viewport().get_mouse_position()
+	var ground := Plane(global_basis.y, global_position)
+	var hit: Variant = ground.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+	if hit == null:
+		return
+	var target := to_local(hit)
+	target.y = CARRY_LIFT
+	if over_pad(target):
+		target = Vector3(0, stack_height(save.rocket_assembled.size()) + HOVER_ABOVE, 0)
+	var t := Time.get_ticks_msec() * 0.001
+	part.position = part.position.lerp(target, 1.0 - exp(-FOLLOW * delta))
+	part.rotation = Vector3(sin(t * 2.3) * SWAY, 0, cos(t * 1.7) * SWAY)
+
+
+## Lets go of part `i` where it is: on the stack if it is over the pad and the next one up, back
+## to its spot with a notice otherwise.
+func drop(i: int) -> void:
+	_dragging = -1
+	var part := _part(i)
+	create_tween().tween_property(part, "rotation", Vector3.ZERO, 0.12)
+	if over_pad(part.position) and try_assemble(save, PARTS[i]):
+		_snap(i)
+		return
+	_say("Out of sequence. Parts are fitted from the bottom up." if over_pad(part.position)
+			else "Parts are fitted on the pad. Not on the grass.", SPOTS[i] + Vector3.UP * (HEIGHTS[i] + 1.2))
+	$Refuse.play()
+	_busy = i
+	var tween := create_tween()
+	tween.tween_property(part, "position", SPOTS[i] + Vector3.UP * 0.3, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(part, "position", SPOTS[i], 0.15).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: _busy = -1)
+
+
+## Shows `text` over `at` (local) for NOTICE_TIME.
+func _say(text: String, at: Vector3) -> void:
+	_notice.text = tr(text)
+	_notice.position = at
+	_notice.visible = true
+	_notice_left = NOTICE_TIME
+
+
+## Part `i` (already recorded) clicks onto the stack: down onto the studs, a small bounce.
+func _snap(i: int) -> void:
+	var part := _part(i)
+	_set_grabbable(i, false)
+	part.reparent(_stack)
+	var rest := Vector3(0, stack_height(save.rocket_assembled.size() - 1) - PAD_TOP, 0)
+	var tween := create_tween()
+	tween.tween_property(part, "position", rest + Vector3.UP * 0.25, 0.12)
+	tween.tween_property(part, "position", rest, 0.1).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		$Snap.play()
+		_puff(Vector3(0, PAD_TOP, 0), 0.5))
+	tween.tween_property(part, "scale", Vector3(1.06, 0.92, 1.06), 0.05)
+	tween.tween_property(part, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if can_launch(save):
+		tween.tween_interval(0.6)
+		tween.tween_callback(_raise_console)
+
+
+## The launch post comes up out of the ground beside the pad.
+func _raise_console() -> void:
+	_console.visible = true
+	_console.position.y = -1.6
+	_puff(_console.position * Vector3(1, 0, 1), 0.7)
+	$Rise.play()
+	var tween := create_tween()
+	tween.tween_property(_console, "position:y", 0.0, 1.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(_set_console_live.bind(true))
+
+
+## The red button: counts down on the three lamps, then the rocket lifts off and flies out of
+## sight, and `launched` is emitted. Only once, and only with all six parts on.
+func press() -> void:
+	if _launching or not can_launch(save) or save.rocket_launched:
+		return
+	_launching = true
+	_set_console_live(false)
+	$Press.play()
+	var tween := create_tween()
+	tween.tween_property(_cap, "position:y", -0.04, 0.08)
+	tween.tween_property(_cap, "position:y", 0.0, 0.2)
+	for lamp in _lamps:
+		tween.tween_interval(countdown_step)
+		tween.tween_callback(func() -> void:
+			(lamp.get_surface_override_material(0) as StandardMaterial3D).emission_energy_multiplier = LAMP_LIT
+			$Tick.play()
+			_shake += 0.012
+			_smoke.emitting = true)
+	tween.tween_interval(countdown_step * 0.5)
+	tween.tween_callback(func() -> void:
+		$Ignite.play()
+		_exhaust.emitting = true
+		_shake = 0.05)
+	tween.tween_interval(countdown_step * 0.6)
+	tween.tween_callback(func() -> void: _shake = 0.02)
+	tween.tween_property(_stack, "position:y", PAD_TOP + flight_height, flight_time) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(self, "_shake", 0.0, flight_time)
+	tween.tween_callback(func() -> void:
+		_stack.visible = false
+		_exhaust.emitting = false
+		_smoke.emitting = false
+		launched.emit())

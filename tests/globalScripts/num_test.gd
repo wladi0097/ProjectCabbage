@@ -19,17 +19,22 @@ func test_whole_thousands_read_as_k() -> void:
 	assert_str(Num.text(500000)).is_equal("500K")
 
 
-func test_other_numbers_under_a_million_get_dots_for_thousands() -> void:
-	assert_str(Num.text(12345)).is_equal("12.345")
-	assert_str(Num.text(1500)).is_equal("1.500")
-	assert_str(Num.text(999999)).is_equal("999.999")
+func test_thousands_that_are_not_whole_read_as_k_with_one_decimal_cut_not_rounded() -> void:
+	assert_str(Num.text(12500)).is_equal("12.5K")
+	assert_str(Num.text(12345)).is_equal("12.3K")
+	assert_str(Num.text(1500)).is_equal("1.5K")
+	assert_str(Num.text(1040)).is_equal("1.0K")
+	assert_str(Num.text(999999)).is_equal("999.9K")
+
+
+func test_numbers_under_a_thousand_stay_plain() -> void:
 	assert_str(Num.text(999)).is_equal("999")
 	assert_str(Num.text(0)).is_equal("0")
 
 
 func test_the_sign_goes_in_front() -> void:
 	assert_str(Num.text(-40000)).is_equal("-40K")
-	assert_str(Num.text(-1234)).is_equal("-1.234")
+	assert_str(Num.text(-1234)).is_equal("-1.2K")
 	assert_str(Num.text(-1500000)).is_equal("-1.5M")
 
 

@@ -428,8 +428,12 @@ func test_every_farm_of_the_world_can_be_owned_and_the_last_card_is_reachable_un
 	assert_bool(UpgradeDesk.Events.chapter_3_done(save)).is_true()
 	assert_array(order.slice(0, 4)).is_equal(["K-6", "K-7", "K-8", "no_taxes"])  # The country, then its first law.
 	# An optional card queued behind the chain (GameEvents.DRY_LEFT) may still be bought after it.
-	var chain := order.filter(func(id: Variant) -> bool: return not str(id) in UpgradeDesk.Events.DRY_LEFT)
+	# The rocket's parts run beside the nuclear tree (and may be finished after it under full limits).
+	var chain := order.filter(func(id: Variant) -> bool:
+		return not str(id) in UpgradeDesk.Events.DRY_LEFT and not str(id) in UpgradeDesk.ROCKET_PARTS)
 	assert_str(chain[-1]).is_equal("degenerate_matter")  # Chapter 4's nuclear tree follows stars under the same limits; its last join comes last.
+	for part: String in UpgradeDesk.ROCKET_PARTS:
+		assert_bool(order.has(part)).override_failure_message(part).is_true()  # The rocket is reachable too.
 	chain = chain.slice(0, chain.find("stars") + 1)
 	assert_str(chain[-1]).is_equal("stars")
 	assert_str(chain[-2]).is_equal("endmark-1")  # The final island falls last.

@@ -200,11 +200,11 @@ Storage holds 1K cabbages instead of 500."},
 	{id = "storage_4", parent = "stock_1000", at = Vector2(6.50, -3.18), icon = "crate", price = 8500,
 		add = {storage_cap = 500}, title = "REGIONAL DEPOT",
 		body = "A warehouse on the ring road. Nobody visits.
-Storage holds 1.500 cabbages instead of 1K."},
+Storage holds 1.5K cabbages instead of 1K."},
 	{id = "stock_2000", parent = "storage_4", at = Vector2(6.50, -3.81), icon = "crate", price = 10000,
 		add = {storage_cap = 500}, title = "AIRCRAFT HANGAR",
 		body = "The aircraft were surplus to requirements.
-Storage holds 2K cabbages instead of 1.500."},
+Storage holds 2K cabbages instead of 1.5K."},
 	{id = "stock_3000", parent = "stock_2000", at = Vector2(6.50, -4.43), icon = "crate", price = 12500,
 		needs = ["big_ideas"], add = {storage_cap = 1000}, title = "SALT MINE",
 		body = "Underground, stable, and nobody asks.
@@ -220,11 +220,11 @@ Storage holds 6K cabbages instead of 4K."},
 	{id = "storage_6", parent = "stock_6000", at = Vector2(5.59, -4.85), icon = "crate", price = 24500,
 		add = {storage_cap = 3999}, title = "NATIONAL CABBAGE RESERVE",
 		body = "The nation's cabbages are now your problem.
-Storage holds 9.999 cabbages instead of 6K."},
+Storage holds 9.9K cabbages instead of 6K."},
 	{id = "stock_15000", parent = "storage_6", at = Vector2(5.20, -4.85), icon = "crate", price = 31000,
 		add = {storage_cap = 5001}, title = "ANNEXED PROVINCE",
 		body = "A province is reclassified as a warehouse. Residents were informed by leaflet.
-Storage holds 15K cabbages instead of 9.999."},
+Storage holds 15K cabbages instead of 9.9K."},
 	# Chapter 3's storage (the first needs the cash card: dearer than the starting purse), for the
 	# cards paid in cabbages from stock. Paced in tools/pace.py (`ch3`).
 	{id = "stock_30000", parent = "stock_15000", at = Vector2(4.81, -4.85), icon = "crate", price = 120000,
@@ -250,7 +250,7 @@ Storage holds 500K cabbages instead of 250K."},
 	{id = "stock_999999", parent = "stock_500000", at = Vector2(3.66, -3.56), icon = "crate", price = 12000000,
 		add = {storage_cap = 499999}, title = "PLANETARY RESERVE",
 		body = "The planet's cabbages are filed in one place.
-Storage holds 999.999 cabbages instead of 500K."},
+Storage holds 999.9K cabbages instead of 500K."},
 	{id = "conveyor_1", parent = "dept_automation", at = Vector2(-2.69, -1.50), icon = "belt", price = 775,
 		research = "research_materials", mul = {dispense_interval = 0.5}, title = "CONVEYOR RETROFIT",
 		body = "The ramp is motorised.\nThe chute rolls out a cabbage every 0.5 s, not every 1 s."},
@@ -973,7 +973,7 @@ You can hold up to ¶900K instead of ¶600K."},
 	# LEAD LINING: save.storage_cap past PLANETARY RESERVE's 999.999 (desk card lead_storage) to 10M in eight steps.
 	{id = "lead_lining_1", parent = "stock_999999", at = Vector2(3.66, -2.94), icon = "crate", price = 21000000,
 		needs = ["lead_storage"], add = {storage_cap = 500001}, title = "LEAD-LINED SHED",
-		body = "A shed, lined in lead. The rake was moved.\nStorage holds 1.5M cabbages instead of 999.999."},
+		body = "A shed, lined in lead. The rake was moved.\nStorage holds 1.5M cabbages instead of 999.9K."},
 	{id = "lead_lining_2", parent = "lead_lining_1", at = Vector2(3.66, -2.31), icon = "crate", price = 26000000,
 		add = {storage_cap = 500000}, title = "LEAD-LINED HANGAR",
 		body = "The hangar hums at night. The cabbages are fine.\nStorage holds 2M cabbages instead of 1.5M."},

@@ -403,11 +403,11 @@ Every counter on the desk becomes a digital readout that prints large sums short
 		body = "Fission is a growth sector. The board has approved one.
 NUCLEAR opens on the projector: the street's price and the Findings per cabbage. ENRICHED SOIL opens on the farm tree."},
 	# A quick buy beside HALF-LIFE (about half a minute of income then). No effect here: the telescope
-	# (entities/telescope/) appears in the window once it is stamped. Its gameplay comes later: chapter
-	# 4 goes on from it.
+	# (entities/telescope/) appears in the window once it is stamped; its view is the launch site where
+	# the rocket's part cards (below the nuclear chain) arrive.
 	{id = "telescope", price = 6000000, title = "TELESCOPE", needs = ["nuclear_research"],
 		body = "The board would like to know what else is out there, and who owns it.
-A survey telescope is clamped to the window. It is pointed at everything we do not own yet."},
+A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up."},
 	{id = "half_life", price = 74000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
 		body = "Assets that decay slowly are booked as permanent.
 CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit) and DECAY PREMIUM: LAB (golden cabbages in the research lab) open on the projector."},
@@ -420,7 +420,7 @@ Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins
 FORCED RIPENING (squares ripen sooner) and MUTATION (more golden squares) open on the farm tree."},
 	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["isotope_seed"],
 		body = "The warehouses glow faintly. Stock levels are unaffected.
-LEAD LINING takes storage past 999.999 cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector."},
+LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector."},
 	{id = "reactor_machinery", price = 370000000, also = {findings = 5500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["critical_mass", "lead_storage"],
 		body = "Every tractor now has a reactor. Every reactor has a logbook.
 REACTOR DRIVES (faster farm hands and tractors) open on the farm tree, HANDLED WITH TONGS (your own sales and research) on the projector."},
@@ -440,6 +440,33 @@ A sixth, seventh and eighth farm hand and tractor open on the farm tree, with a 
 	{id = "degenerate_matter", price = 1600000000, also = {findings = 7800000, stock = 1500000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
 		body = "The atoms in the compactor no longer have room for their own electrons. Facilities has been informed.
 CONDENSE XVI opens on the projector (384 to a cabbage), and ISOMER PREMIUM for golden cabbages."},
+	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
+	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
+	# telescope's launch site until the player drags it onto the pad (save.stamped, save.rocket_assembled).
+	# The space stage runs beside the nuclear hour, which only scales the economy: each part needs the one
+	# before it, three also a nuclear card (telescope, half_life, critical_mass) so they arrive about every
+	# 5 min from the telescope on, and the rocket is complete about halfway through the hour, long before
+	# DEGENERATE MATTER. After the nuclear chain in the queue: one part is open at a time, in the tray's
+	# third slot (the nuclear tree never has more than two open). Coins, a minute or two of income each, and
+	# Findings on the one part between two nuclear cards. Paced in tools/pace.py (`python tools/pace.py ch4`).
+	{id = "rocket_engine", price = 4000000, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["telescope"],
+		body = "Propulsion has been outsourced to the cabbage. The cabbage was not consulted.
+The engine arrives at the launch site. Click the telescope and drag it onto the pad. The other five parts stack on top of it."},
+	{id = "rocket_fins", price = 30000000, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
+		body = "Pressed from surplus cabbage leaves. There are four, in case the rocket forms opinions about direction.
+The fins arrive at the launch site. They go on the engine."},
+	{id = "rocket_tank_lower", price = 35000000, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "half_life"],
+		body = "Fuel: condensed cabbage. Accounts confirms it is the one thing we have enough of.
+The lower tank arrives at the launch site. It goes on the fins."},
+	{id = "rocket_tank_upper", price = 40000000, also = {findings = 700000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
+		body = "One tank was found insufficient. A second tank has been found sufficient, pending review.
+The upper tank arrives at the launch site, full of cabbages. It goes on the lower tank."},
+	{id = "rocket_guidance", price = 60000000, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "critical_mass"],
+		body = "A clerk with a slide rule will steer. He volunteered, and he is paid in cabbages.
+The guidance section arrives at the launch site. It goes on the upper tank."},
+	{id = "rocket_nose", price = 120000000, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
+		body = "A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
+The nose cone arrives at the launch site. It goes on top, and the rocket is complete."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
@@ -817,6 +844,8 @@ const TAX_FREE := 1.19
 const LIMIT_RAISE := 5
 ## Card print_numbers: what the coin limit is multiplied by ($16M to $40M).
 const NUMBERS_RAISE := 2.5
+## Chapter 4's rocket part cards, bottom to top: the order they are dealt and stacked on the pad.
+const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
 
 
 ## Whether timed card `card` is due in `save`: its event has started, its projector node is bought.

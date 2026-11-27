@@ -1,0 +1,423 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/rocket/rocket_site.gd" id="1_site"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_pad.res" id="2_pad"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_engine.res" id="3_engine"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_fins.res" id="4_fins"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_tank_lower.res" id="5_tank_lower"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_tank_upper.res" id="6_tank_upper"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_guidance.res" id="7_guidance"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_nose.res" id="8_nose"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_console.res" id="9_console"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_launch_cap.res" id="10_cap"]
+[ext_resource type="Script" path="res://entities/components/interactable.gd" id="11_interactable"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="12_font"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_depot_drop.wav" id="13_thump"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/press_stamp_1.wav" id="14_snap"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/press_denied_1.wav" id="15_refuse"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_lift.wav" id="16_rise"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_1.wav" id="17_press"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_tick_1.wav" id="18_tick"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_cannon_1.wav" id="19_ignite"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_pick_up_1.wav" id="20_lift"]
+
+[sub_resource type="CylinderShape3D" id="Shape_engine"]
+height = 0.98
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="Shape_fins"]
+height = 0.88
+radius = 0.95
+
+[sub_resource type="CylinderShape3D" id="Shape_tank_lower"]
+height = 1.58
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="Shape_tank_upper"]
+height = 1.28
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="Shape_guidance"]
+height = 0.78
+radius = 0.65
+
+[sub_resource type="CylinderShape3D" id="Shape_nose"]
+height = 1.8
+radius = 0.52
+
+[sub_resource type="BoxShape3D" id="Shape_console"]
+size = Vector3(1.04, 1.5, 0.86)
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+resource_local_to_scene = true
+albedo_color = Color(0.62, 0.05, 0.035, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.85, 0.06, 0.03, 1)
+emission_energy_multiplier = 0.15
+
+[sub_resource type="SphereMesh" id="Mesh_lamp"]
+radius = 0.04
+height = 0.05
+radial_segments = 12
+rings = 6
+is_hemisphere = true
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp1"]
+resource_local_to_scene = true
+albedo_color = Color(0.16, 0.12, 0.07, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.62, 0.22, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp2"]
+resource_local_to_scene = true
+albedo_color = Color(0.16, 0.12, 0.07, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.62, 0.22, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp3"]
+resource_local_to_scene = true
+albedo_color = Color(0.16, 0.12, 0.07, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.62, 0.22, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="Gradient" id="Soft"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Puff_tex"]
+gradient = SubResource("Soft")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_puff"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Puff_tex")
+billboard_mode = 1
+billboard_keep_scale = true
+proximity_fade_enabled = true
+proximity_fade_distance = 1.2
+
+[sub_resource type="QuadMesh" id="Mesh_dust"]
+material = SubResource("Mat_puff")
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="Gradient" id="Ramp_dust"]
+colors = PackedColorArray(0.5, 0.48, 0.43, 0.8, 0.45, 0.44, 0.41, 0)
+
+[sub_resource type="Curve" id="Grow"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 2.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="QuadMesh" id="Mesh_smoke"]
+material = SubResource("Mat_puff")
+size = Vector2(1.7, 1.7)
+
+[sub_resource type="Gradient" id="Ramp_smoke"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(0.66, 0.66, 0.63, 0.9, 0.5, 0.5, 0.49, 0.7, 0.42, 0.43, 0.42, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_flame"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Puff_tex")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mesh_flame"]
+material = SubResource("Mat_flame")
+size = Vector2(1.0, 1.0)
+
+[sub_resource type="Gradient" id="Ramp_flame"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 0.97, 0.86, 1, 1, 0.78, 0.45, 0.7, 0.45, 0.42, 0.4, 0)
+
+[sub_resource type="Curve" id="Shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="RocketSite" type="Node3D"]
+script = ExtResource("1_site")
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+gi_mode = 0
+mesh = ExtResource("2_pad")
+
+[node name="Stack" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+
+[node name="Exhaust" type="CPUParticles3D" parent="Stack"]
+emitting = false
+amount = 120
+lifetime = 1.0
+local_coords = false
+mesh = SubResource("Mesh_flame")
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, -1, 0)
+spread = 9.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 9.0
+initial_velocity_max = 13.0
+scale_amount_curve = SubResource("Shrink")
+color_ramp = SubResource("Ramp_flame")
+
+[node name="Parts" type="Node3D" parent="."]
+
+[node name="Engine" type="StaticBody3D" parent="Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1.6)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Parts/Engine"]
+gi_mode = 0
+mesh = ExtResource("3_engine")
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/Engine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
+shape = SubResource("Shape_engine")
+
+[node name="Interactable" type="Node" parent="Parts/Engine"]
+script = ExtResource("11_interactable")
+tooltip = "ROCKET ENGINE. Drag it onto the pad."
+
+[node name="Fins" type="StaticBody3D" parent="Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, 1.8)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Parts/Fins"]
+gi_mode = 0
+mesh = ExtResource("4_fins")
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/Fins"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+shape = SubResource("Shape_fins")
+
+[node name="Interactable" type="Node" parent="Parts/Fins"]
+script = ExtResource("11_interactable")
+tooltip = "STABILISER FINS. Drag them onto the pad."
+
+[node name="TankLower" type="StaticBody3D" parent="Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1.2)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Parts/TankLower"]
+gi_mode = 0
+mesh = ExtResource("5_tank_lower")
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/TankLower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, 0)
+shape = SubResource("Shape_tank_lower")
+
+[node name="Interactable" type="Node" parent="Parts/TankLower"]
+script = ExtResource("11_interactable")
+tooltip = "LOWER TANK. Drag it onto the pad."
+
+[node name="TankUpper" type="StaticBody3D" parent="Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 0.2)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Parts/TankUpper"]
+gi_mode = 0
+mesh = ExtResource("6_tank_upper")
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/TankUpper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+shape = SubResource("Shape_tank_upper")
+
+[node name="Interactable" type="Node" parent="Parts/TankUpper"]
+script = ExtResource("11_interactable")
+tooltip = "UPPER TANK. Drag it onto the pad."
+
+[node name="Guidance" type="StaticBody3D" parent="Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -0.6)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Parts/Guidance"]
+gi_mode = 0
+mesh = ExtResource("7_guidance")
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/Guidance"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+shape = SubResource("Shape_guidance")
+
+[node name="Interactable" type="Node" parent="Parts/Guidance"]
+script = ExtResource("11_interactable")
+tooltip = "GUIDANCE BAY. Drag it onto the pad."
+
+[node name="Nose" type="StaticBody3D" parent="Parts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 2.8)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Parts/Nose"]
+gi_mode = 0
+mesh = ExtResource("8_nose")
+
+[node name="Shape" type="CollisionShape3D" parent="Parts/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_nose")
+
+[node name="Interactable" type="Node" parent="Parts/Nose"]
+script = ExtResource("11_interactable")
+tooltip = "NOSE CONE. Drag it onto the pad."
+
+[node name="Console" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 3)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Console"]
+gi_mode = 0
+mesh = ExtResource("9_console")
+
+[node name="CapRest" type="Node3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0.17, 1.147, 0.04589)
+
+[node name="Cap" type="MeshInstance3D" parent="Console/CapRest"]
+gi_mode = 0
+mesh = ExtResource("10_cap")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Lamp1" type="MeshInstance3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, -0.3, 0.9508, 0.2384)
+gi_mode = 0
+mesh = SubResource("Mesh_lamp")
+surface_material_override/0 = SubResource("Mat_lamp1")
+
+[node name="Lamp2" type="MeshInstance3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, -0.16, 0.9508, 0.2384)
+gi_mode = 0
+mesh = SubResource("Mesh_lamp")
+surface_material_override/0 = SubResource("Mat_lamp2")
+
+[node name="Lamp3" type="MeshInstance3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, -0.02, 0.9508, 0.2384)
+gi_mode = 0
+mesh = SubResource("Mesh_lamp")
+surface_material_override/0 = SubResource("Mat_lamp3")
+
+[node name="Stencil" type="Label3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.64, 0.352)
+pixel_size = 0.0016
+modulate = Color(0.72, 0.72, 0.68, 1)
+outline_size = 0
+font = ExtResource("12_font")
+font_size = 64
+text = "LAUNCH"
+
+[node name="Shape" type="CollisionShape3D" parent="Console"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Shape_console")
+
+[node name="Interactable" type="Node" parent="Console"]
+script = ExtResource("11_interactable")
+tooltip = "LAUNCH. This cannot be undone. Nobody has asked."
+pressable = true
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 40
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("Mesh_dust")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.05
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.4
+direction = Vector3(0, 0.3, 0)
+spread = 180.0
+flatness = 0.8
+gravity = Vector3(0, -0.6, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 2.4
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("Ramp_dust")
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+emitting = false
+amount = 70
+lifetime = 3.0
+mesh = SubResource("Mesh_smoke")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.5
+direction = Vector3(1, 0.15, 0)
+spread = 180.0
+flatness = 0.9
+gravity = Vector3(0, 0.25, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 4.5
+damping_min = 0.8
+damping_max = 1.2
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("Ramp_smoke")
+
+[node name="Notice" type="Label3D" parent="."]
+visible = false
+billboard = 1
+pixel_size = 0.011
+modulate = Color(0.86, 0.86, 0.82, 1)
+outline_modulate = Color(0.06, 0.07, 0.065, 1)
+outline_size = 22
+font = ExtResource("12_font")
+font_size = 48
+autowrap_mode = 3
+width = 700.0
+text = "Out of sequence."
+
+[node name="Thump" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_thump")
+bus = &"SFX"
+
+[node name="Snap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14_snap")
+bus = &"SFX"
+
+[node name="Refuse" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("15_refuse")
+bus = &"SFX"
+
+[node name="Lift" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("20_lift")
+bus = &"SFX"
+
+[node name="Rise" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("16_rise")
+bus = &"SFX"
+
+[node name="Press" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("17_press")
+bus = &"SFX"
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_tick")
+bus = &"SFX"
+
+[node name="Ignite" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("19_ignite")
+bus = &"SFX"

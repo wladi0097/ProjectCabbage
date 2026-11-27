@@ -82,7 +82,7 @@ const MIN_SIZE := 40
 ## A card with more than two price items (wide: farms count as one) is printed on WIDE_MATERIAL, whose
 ## box runs the card's writing width (the texture's box: x WIDE_LEFT-WIDE_RIGHT, the same z as the
 ## small one; tools/make_card_paper_wide.py). Every price stands in it in one print, right to left
-## from WIDE_PAD inside its right edge: "2 [farm] + $120.000 + [cabbage] 2.500", in WIDE_SIZE or smaller
+## from WIDE_PAD inside its right edge: "2 [farm] + $120K + [cabbage] 2.5K", in WIDE_SIZE or smaller
 ## to fit (wide_size). Its heading keeps above the box: WIDE_HEADING_BOX, raised WIDE_HEADING_UP.
 const WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide.tres")
 const WIDE_LEFT := -0.1581
@@ -393,7 +393,7 @@ func _cue(sound: StringName) -> void:
 ## "$130", "¶10" or "60" (paid from stock: the cabbage ICON is its sign, see shows_icon): the price
 ## with its currency's sign, as on the tally machine's plates. "24" for farms that must be owned
 ## (UpgradeDesk.costs "farms", "home_farms"): the FARM_ICON after it is their sign, see icon_of.
-## The number is set by Num.text ("$1M", "¶4K", "13.500").
+## The number is set by Num.text ("$1M", "¶4K", "13.5K").
 static func price_text(amount: int, paid_in: String) -> String:
 	var shown := Num.text(amount)
 	if paid_in == "stock" or paid_in in FARM_SIGNS:

@@ -47,13 +47,13 @@ const MEMOS := [
 	{id = "units_1000", stat = "sold", at = 1000, key = "hand_output", mul = 1.5, re = "1K CABBAGES MOVED",
 		how = "Sell 1K cabbages.", icon = "cabbage", note = "The board has been informed. It did not respond.",
 		bonus = "Hired hands make 50% more trips."},
-	{id = "units_2500", stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "2.500 CABBAGES MOVED",
-		how = "Sell 2.500 cabbages.", icon = "cabbage", note = "Your figures have been laminated.",
+	{id = "units_2500", stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "2.5K CABBAGES MOVED",
+		how = "Sell 2.5K cabbages.", icon = "cabbage", note = "Your figures have been laminated.",
 		bonus = "Hired hands move 50% faster."},
 	# The street pays double from 8,500 sold (round 2 point 19: at 10,000 it came 13 min after the
 	# fourth farm, too late). The id stays units_10000: saves that filed it must not get the x2 twice.
-	{id = "units_10000", stat = "sold", at = 8500, key = "marketing", mul = 2.0, re = "8.500 CABBAGES MOVED",
-		how = "Sell 8.500 cabbages.", icon = "cabbage", note = "A plaque is under consideration.",
+	{id = "units_10000", stat = "sold", at = 8500, key = "marketing", mul = 2.0, re = "8.5K CABBAGES MOVED",
+		how = "Sell 8.5K cabbages.", icon = "cabbage", note = "A plaque is under consideration.",
 		bonus = "The street accepts prices twice as high."},
 	{id = "units_50000", stat = "sold", at = 50000, re = "50K CABBAGES MOVED", how = "Sell 50K cabbages.",
 		icon = "cabbage", note = "The plaque has been reconsidered."},
