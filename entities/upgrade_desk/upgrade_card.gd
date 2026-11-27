@@ -96,6 +96,12 @@ const WIDE_HEADING_UP := 0.0075
 const WAR_CARD := "war_mode"
 const WAR_MATERIAL := preload("res://assets/materials/card_paper_war.tres")
 const WAR_WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide_war.tres")
+## The space cards (space_card: SPACE_CARD and every card after it, the rocket parts and the survey)
+## print with a muted cold grey-blue header band instead (tools/make_card_paper_space.py). Checked
+## before war_card: every chapter 4 card also counts as a war card (the stars card needs WAR_CARD).
+const SPACE_CARD := "telescope"
+const SPACE_MATERIAL := preload("res://assets/materials/card_paper_space.tres")
+const SPACE_WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide_space.tres")
 
 var id := ""
 var price := 0
@@ -510,13 +516,27 @@ static func war_card(card: Dictionary) -> bool:
 	return false
 
 
+## Whether `card` (a CARDS entry) belongs to space: the TELESCOPE (SPACE_CARD) and every card that
+## needs it, directly or through another. The one rule for the blue header (paper_of, PaperNote).
+static func space_card(card: Dictionary) -> bool:
+	if card.get("id", "") == SPACE_CARD:
+		return true
+	for need: String in card.get("needs", []):
+		if space_card(UpgradeDesk.card_data(need)):
+			return true
+	return false
+
+
 ## The paper card `card` is printed on: WIDE_MATERIAL for more than two price items (wide), else
-## MATERIAL; their WAR_ papers (orange header) for a war card (war_card); a priority form is always
-## the plain stock dyed PRIORITY_TINT (paper_tint), war or not.
+## MATERIAL; their SPACE_ papers (blue header) for a space card (space_card), else their WAR_ papers
+## (orange header) for a war card (war_card); a priority form is always the plain stock dyed
+## PRIORITY_TINT (paper_tint), war, space or not.
 static func paper_of(card: Dictionary) -> StandardMaterial3D:
 	var is_wide := wide(UpgradeDesk.costs(card))
 	var paper: StandardMaterial3D = WIDE_MATERIAL if is_wide else MATERIAL
 	if paper_tint(card) == Color.WHITE:
+		if space_card(card):
+			return SPACE_WIDE_MATERIAL if is_wide else SPACE_MATERIAL
 		if war_card(card):
 			return WAR_WIDE_MATERIAL if is_wide else WAR_MATERIAL
 		return paper

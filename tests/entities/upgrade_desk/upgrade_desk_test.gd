@@ -101,6 +101,8 @@ func test_once_the_boss_warns_the_farm_card_is_dealt_before_the_rest() -> void:
 func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void:
 	var due := _warned()  # Every timed card due: the warning given, the storage it waits for bought, every farm owned.
 	due.tree_bought = PackedStringArray(["storage_1"])
+	due.rocket_launched = true  # And the survey's: the rocket up, the whole universe ours.
+	due.universe_owned = 100.0
 	for i in UpgradeDesk.Events.FARMS:
 		due.farms_owned.append("F-%d" % i)
 	for start: Array in [[], BEFORE_RADIO]:
@@ -131,7 +133,7 @@ func test_every_card_has_its_own_id_a_title_a_body_and_a_positive_price_unless_i
 		assert_int(ids.count(card.id)).override_failure_message("%s is not unique" % card.id).is_equal(1)
 		assert_str(card.title).is_not_empty()
 		assert_str(card.body).is_not_empty()
-		if card.id == "home_review":  # Free: the farms are only counted.
+		if card.id in ["home_review", "survey_drone"]:  # Free: the farms are only counted; the drone came with the rocket.
 			assert_int(card.price).is_equal(0)
 			continue
 		assert_int(card.price).override_failure_message(card.id).is_greater(0)
@@ -1466,7 +1468,7 @@ func _home_farms(count: int) -> PackedStringArray:
 
 func test_chapter_threes_cards_come_one_after_the_other_but_for_two_groups_that_arrive_together_from_the_fifth_farm_on() -> void:
 	var at := _all_ids().find("consolidation")
-	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
+	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + SURVEY and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal)
@@ -1571,7 +1573,7 @@ func test_the_stars_card_reaches_the_tray_only_once_the_first_law_and_the_sea_la
 	save.stamped.append("sea_lanes")
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])
 	# Chapter 3's last card; only an optional card (which nothing waits for) and chapter 4's may come after it.
-	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR + ROCKET)
+	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR + ROCKET + SURVEY)
 	assert_dict(chain[-1]).is_equal(UpgradeDesk.card_data("stars"))
 
 
@@ -2325,3 +2327,74 @@ func _nuclear_node(id: String) -> bool:
 	var node := Projector.node_data(id)
 	return node.get("needs", []).any(func(card: String) -> bool: return card in NUCLEAR) \
 			or (node.parent != "" and _nuclear_node(node.parent))
+
+
+# ---- Chapter 4, part 2: THE SURVEY ----
+
+const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun"]
+
+
+## Everything stamped but the survey cards, the rocket launched.
+func _launched() -> SaveGame:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(_all_ids().filter(func(id: String) -> bool: return id not in SURVEY))
+	save.rocket_launched = true
+	return save
+
+
+func test_the_survey_drone_is_dealt_only_once_the_rocket_has_launched() -> void:
+	var save := _launched()
+	save.rocket_launched = false
+	assert_array(_next(save.stamped, 99, save)).not_contains(["survey_drone"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
+	save.rocket_launched = true
+	assert_array(_next(save.stamped, 99, save)).contains(["survey_drone"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
+
+
+func test_a_percent_gated_card_is_not_dealt_until_the_share_is_reached() -> void:
+	var save := _launched()
+	save.stamped.append("survey_drone")
+	save.universe_owned = 1e-28  # Earth alone: the tape's first place not gained yet.
+	assert_array(_next(save.stamped, 99, save)).not_contains(["replication_clause"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
+	save.universe_owned = 1.02e-28  # The Moon is ours.
+	assert_array(_next(save.stamped, 99, save)).contains(["replication_clause"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
+	# The share is only checked: the card costs coins alone.
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("replication_clause"))).is_equal({coins = 1000000})
+
+
+func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
+	# Section 7's column (tools/survey_sim.py): the place p as the percent 10^(p - 28).
+	var places := {replication_clause = 0.005, standing_orders = 0.02, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0}
+	for id: String in places:
+		var pct: float = UpgradeDesk.card_data(id).pct
+		assert_float(pct).override_failure_message(id).is_between(pow(10.0, places[id] - 28.0) * 0.9999, pow(10.0, places[id] - 28.0))
+
+
+func test_only_one_survey_card_lies_in_the_tray_at_a_time() -> void:
+	var save := _launched()
+	save.stamped.append_array(["survey_drone", "replication_clause"])
+	save.universe_owned = 1.0  # Every share met: STANDING ORDERS and ORBITAL ALLOTMENTS are both open.
+	var dealt := _next(save.stamped, 99, save)
+	assert_int(dealt.filter(func(id: String) -> bool: return id in SURVEY).size()).is_equal(1)
+	assert_array(dealt).contains(["standing_orders"])
+	# The one on offer keeps its place when one earlier in the queue opens beside it.
+	save.offered = PackedStringArray(["allotments"])
+	save.stamped.append("standing_orders")
+	dealt = _next(save.stamped, 99, save)
+	assert_array(dealt).contains(["allotments"])
+	assert_array(dealt).not_contains(["extended_survey"])
+	save.stamped.append("allotments")
+	assert_array(_next(save.stamped, 99, save)).contains(["extended_survey"])
+
+
+func test_every_survey_card_has_english_and_german_text_that_says_cabbage() -> void:
+	var german := _german()
+	for id: String in SURVEY:
+		var card := UpgradeDesk.card_data(id)
+		assert_str(card.body).contains("cabbage")
+		for text: String in [card.title, card.body]:
+			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
+		assert_str(german.get(card.body, "")).contains("Kohl")

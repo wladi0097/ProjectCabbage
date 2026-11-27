@@ -19,9 +19,14 @@ const HOVER_TURN := 0.08
 const HOVER_TIME := 0.25
 const LENS_IDLE := 0.15
 const LENS_GLINT := 1.4
+## While the next survey card waits for its share of the universe (UpgradeDesk.survey_waiting), the
+## barrel gives the hover nod and settles back every WAIT_NOD_EVERY s: something to look at in here.
+const WAIT_NOD_EVERY := 4.0
 
 var _tween: Tween
 var _hover: Tween
+var _hovering := false
+var _since_nod := 0.0
 
 @onready var _tube: Node3D = $Tube
 @onready var _rest := position
@@ -40,9 +45,16 @@ func _ready() -> void:
 	visible = bought(SaveManager.save)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible and bought(SaveManager.save):
 		_arrive()
+	if not visible:
+		return
+	_since_nod += delta
+	if _since_nod >= WAIT_NOD_EVERY:
+		_since_nod = 0.0
+		if not _hovering and not is_looking() and UpgradeDesk.survey_waiting(SaveManager.save):
+			_nod()
 
 
 static func bought(save: SaveGame) -> bool:
@@ -72,7 +84,17 @@ func _arrive() -> void:
 	_tween.tween_property(_tube, "position", _tube_rest, SLIDE_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+## The hover nod, down and back, with no sound or glint: a card is waiting on the survey.
+func _nod() -> void:
+	if _hover != null:
+		_hover.kill()
+	_hover = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_hover.tween_property(_tube, "rotation", _tube_turn + Vector3(HOVER_NOD, HOVER_TURN, 0.0), HOVER_TIME)
+	_hover.tween_property(_tube, "rotation", _tube_turn, HOVER_TIME)
+
+
 func _hovered(on: bool) -> void:
+	_hovering = on
 	if on:
 		$Hover.play()
 	if _hover != null:

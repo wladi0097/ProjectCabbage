@@ -40,3 +40,13 @@ func test_a_war_card_note_is_cut_from_the_orange_header_paper_and_a_plain_card_f
 	assert_object(paper._paper).is_same(PaperNote.PAPER)
 	paper.set_card(UpgradeDesk.card_data("stars"))  # The oxblood form stays on the plain stock.
 	assert_object(paper._paper).is_same(PaperNote.PAPER)
+
+
+func test_a_space_card_note_is_cut_from_the_blue_header_paper() -> void:
+	var paper: PaperNote = auto_free(preload("res://ui/elements/paper_note.tscn").instantiate())
+	paper.set_card(UpgradeDesk.card_data("rocket_fins"))  # A war card too: blue wins.
+	assert_object(paper._paper).is_same(PaperNote.SPACE_PAPER)
+	paper.set_card(UpgradeDesk.card_data("rezone_sun"))
+	assert_object(paper._paper).is_same(PaperNote.SPACE_PAPER)
+	paper.set_card({id = "space_priority", price = 1000, priority = true, title = "X", body = "Y", needs = ["telescope"]})
+	assert_object(paper._paper).is_same(PaperNote.PAPER)

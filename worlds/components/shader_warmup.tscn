@@ -60,6 +60,8 @@
 [ext_resource type="Material" path="res://assets/materials/card_paper_wide.tres" id="58_card_paper_wide"]
 [ext_resource type="Material" path="res://assets/materials/card_paper_war.tres" id="59_card_paper_war"]
 [ext_resource type="Material" path="res://assets/materials/card_paper_wide_war.tres" id="60_card_paper_wide_war"]
+[ext_resource type="Material" path="res://assets/materials/card_paper_space.tres" id="f1_card_paper_space"]
+[ext_resource type="Material" path="res://assets/materials/card_paper_wide_space.tres" id="f2_card_paper_wide_space"]
 
 [sub_resource type="BoxMesh" id="Box"]
 size = Vector3(0.12, 0.12, 0.12)
@@ -286,6 +288,18 @@ transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.0280, 0.0140, 0.08
 gi_mode = 0
 mesh = SubResource("Quad")
 material_override = ExtResource("60_card_paper_wide_war")
+
+[node name="CardSpace" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.0280, 0.0140, 0.1120)
+gi_mode = 0
+mesh = SubResource("Quad")
+material_override = ExtResource("f1_card_paper_space")
+
+[node name="CardWideSpace" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.0280, 0.0140, 0.1400)
+gi_mode = 0
+mesh = SubResource("Quad")
+material_override = ExtResource("f2_card_paper_wide_space")
 
 [node name="CardText" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0560, 0.0140, 0)
