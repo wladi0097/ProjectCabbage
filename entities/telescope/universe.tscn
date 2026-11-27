@@ -9,6 +9,18 @@
 [ext_resource type="PackedScene" path="res://entities/telescope/galaxy_node.tscn" id="7_galaxy"]
 [ext_resource type="Script" path="res://entities/telescope/survey_lanes.gd" id="8_lanes"]
 [ext_resource type="PackedScene" path="res://entities/telescope/head_office/head_office.tscn" id="9_office"]
+[ext_resource type="PackedScene" path="res://entities/telescope/universe_node.tscn" id="10_cluster"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_start.wav" id="11_reveal"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ending_hum.wav" id="12_hum"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/qa_scan.wav" id="13_charge"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_1.wav" id="14_collapse1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_2.wav" id="15_collapse2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_1.wav" id="16_grab1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_2.wav" id="17_grab2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_3.wav" id="18_grab3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/map_token_swap_1.wav" id="19_swap1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/map_token_swap_2.wav" id="20_swap2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/map_token_swap_3.wav" id="21_swap3"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -192,6 +204,23 @@ albedo_texture = SubResource("TrailTex")
 [sub_resource type="PlaneMesh" id="TrailStreak"]
 material = SubResource("TrailInk")
 size = Vector2(0.45, 1)
+
+[sub_resource type="AudioStreamRandomizer" id="Collapses"]
+streams_count = 2
+stream_0/stream = ExtResource("14_collapse1")
+stream_1/stream = ExtResource("15_collapse2")
+
+[sub_resource type="AudioStreamRandomizer" id="Grabs"]
+streams_count = 3
+stream_0/stream = ExtResource("16_grab1")
+stream_1/stream = ExtResource("17_grab2")
+stream_2/stream = ExtResource("18_grab3")
+
+[sub_resource type="AudioStreamRandomizer" id="Swaps"]
+streams_count = 3
+stream_0/stream = ExtResource("19_swap1")
+stream_1/stream = ExtResource("20_swap2")
+stream_2/stream = ExtResource("21_swap3")
 
 [node name="Universe" type="Node3D"]
 script = ExtResource("1_script")
@@ -562,6 +591,472 @@ script = ExtResource("8_lanes")
 [node name="Universe" type="Node3D" parent="Tiers"]
 process_mode = 4
 visible = false
+
+[node name="Light" type="DirectionalLight3D" parent="Tiers/Universe"]
+transform = Transform3D(0.866, -0.4096, 0.2868, 0, 0.5736, 0.8192, -0.5, -0.7094, 0.4967, 0, 20, 0)
+light_bake_mode = 0
+light_color = Color(0.9, 0.92, 0.9, 1)
+light_energy = 1.1
+
+[node name="LocalGroup" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
+title = "LOCAL GROUP (HEAD OFFICE)"
+distance = 0.0000
+size = 3.500
+index = 0
+mass = 5e+17
+r0 = 100
+lanes = Array[int]([1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36])
+
+[node name="Filament0_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
+title = "ABELL 262"
+distance = 10.8680
+size = 1.000
+index = 1
+mass = 1e+18
+r0 = 1e+17
+lanes = Array[int]([0, 2, 29, 36])
+
+[node name="Holding1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
+title = "VIRGO HOLDINGS"
+distance = 30.8880
+size = 2.000
+index = 2
+mass = 2e+27
+r0 = 1e+300
+lanes = Array[int]([1])
+
+[node name="Filament3_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 0, 0, 0)
+title = "ABELL 347"
+distance = 9.3711
+size = 1.022
+index = 3
+mass = 1.9783188827841702e+18
+r0 = 2e+18
+lanes = Array[int]([0, 4, 31, 32])
+
+[node name="Holding2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 0, 0, 0)
+title = "FORNAX HOLDINGS"
+distance = 26.6335
+size = 2.200
+index = 4
+mass = 6.000000000000001e+27
+r0 = 1e+300
+lanes = Array[int]([3])
+
+[node name="Filament6_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, -0.000000, 0, 0, 0)
+title = "ABELL 400"
+distance = 8.3600
+size = 1.044
+index = 5
+mass = 3.913745601980376e+18
+r0 = 4e+19
+lanes = Array[int]([0, 6, 34, 35])
+
+[node name="Holding3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, -0.000000, 0, 0, 0)
+title = "COMA HOLDINGS"
+distance = 23.7600
+size = 2.400
+index = 6
+mass = 1.5e+28
+r0 = 1e+300
+lanes = Array[int]([5])
+
+[node name="Filament1_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
+title = "ABELL 426"
+distance = 9.3711
+size = 1.067
+index = 7
+mass = 7.742636826811277e+18
+r0 = 8e+20
+lanes = Array[int]([0, 8, 29, 30])
+
+[node name="Filament1_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
+title = "ABELL 496"
+distance = 20.7150
+size = 1.356
+index = 8
+mass = 5.5047898078549675e+22
+r0 = 6.5536e+37
+lanes = Array[int]([7, 9, 10])
+
+[node name="Side1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.544639, 0, 0.838671, 0, 1, 0, -0.838671, 0, 0.544639, 0, 0, 0)
+title = "ABELL 3558 (SUBSIDIARY)"
+distance = 32.3843
+size = 1.467
+index = 9
+mass = 1.6681005372000558e+24
+r0 = 2.097152e+44
+lanes = Array[int]([8])
+
+[node name="Holding4" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
+title = "PERSEUS-PISCES HOLDINGS"
+distance = 37.9774
+size = 2.600
+index = 10
+mass = 3e+28
+r0 = 1e+300
+lanes = Array[int]([8])
+
+[node name="Filament4_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
+title = "ABELL 539"
+distance = 10.8680
+size = 1.089
+index = 11
+mass = 1.5317404637020735e+19
+r0 = 1.6e+22
+lanes = Array[int]([0, 12, 32, 33])
+
+[node name="Filament4_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
+title = "ABELL 1060"
+distance = 24.0240
+size = 1.378
+index = 12
+mass = 1.0890229622637327e+23
+r0 = 1.31072e+39
+lanes = Array[int]([11, 13, 14])
+
+[node name="Side4" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, -0.978148, 0, 0, 0)
+title = "ABELL 3571 (SUBSIDIARY)"
+distance = 38.8922
+size = 1.489
+index = 13
+mass = 3.3000347911252884e+24
+r0 = 4.194304e+45
+lanes = Array[int]([12])
+
+[node name="Holding5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
+title = "HYDRA-CENTAURUS HOLDINGS"
+distance = 44.0440
+size = 2.800
+index = 14
+mass = 6e+28
+r0 = 1e+300
+lanes = Array[int]([12])
+
+[node name="Filament7_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
+title = "ABELL 1367"
+distance = 9.3711
+size = 1.111
+index = 15
+mass = 3.030271082866393e+19
+r0 = 3.2e+23
+lanes = Array[int]([0, 16, 35, 36])
+
+[node name="Filament7_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
+title = "ABELL 1644"
+distance = 20.7150
+size = 1.400
+index = 16
+mass = 2.1544346900318777e+23
+r0 = 2.62144e+40
+lanes = Array[int]([15, 17, 18])
+
+[node name="Side7" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.838671, 0, -0.544639, 0, 1, 0, 0.544639, 0, 0.838671, 0, 0, 0)
+title = "ABELL 3627 (SUBSIDIARY)"
+distance = 35.9592
+size = 1.511
+index = 17
+mass = 6.528521141127874e+24
+r0 = 8.388608e+46
+lanes = Array[int]([16])
+
+[node name="Holding6" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
+title = "HERCULES HOLDINGS"
+distance = 37.9774
+size = 3.000
+index = 18
+mass = 1.2e+29
+r0 = 1e+300
+lanes = Array[int]([16])
+
+[node name="Filament2_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
+title = "ABELL 1795"
+distance = 8.3600
+size = 1.133
+index = 19
+mass = 5.994842503189421e+19
+r0 = 6.4e+24
+lanes = Array[int]([0, 20, 30, 31])
+
+[node name="Filament2_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
+title = "ABELL 2063"
+distance = 18.4800
+size = 1.422
+index = 20
+mass = 4.262158829015325e+23
+r0 = 5.24288e+41
+lanes = Array[int]([19, 21, 22])
+
+[node name="Side2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, -0.207912, 0, 0, 0)
+title = "ABELL 3667 (SUBSIDIARY)"
+distance = 30.6315
+size = 1.533
+index = 21
+mass = 1.2915496650148827e+25
+r0 = 1.6777216e+48
+lanes = Array[int]([20])
+
+[node name="Filament2_3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
+title = "ABELL 2147"
+distance = 28.6000
+size = 1.578
+index = 22
+mass = 5.054796821191225e+25
+r0 = 6.7108864e+50
+lanes = Array[int]([20, 23])
+
+[node name="Holding7" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
+title = "SHAPLEY HOLDINGS"
+distance = 44.0000
+size = 3.200
+index = 23
+mass = 2.7000000000000003e+29
+r0 = 1e+300
+lanes = Array[int]([22])
+
+[node name="Filament5_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
+title = "ABELL 2199"
+distance = 9.3711
+size = 1.156
+index = 24
+mass = 1.1859710123376658e+20
+r0 = 1.28e+26
+lanes = Array[int]([0, 25, 33, 34])
+
+[node name="Filament5_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
+title = "ABELL 2634"
+distance = 20.7150
+size = 1.444
+index = 25
+mass = 8.431909292866217e+23
+r0 = 1.048576e+43
+lanes = Array[int]([24, 26, 27])
+
+[node name="Side5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.544639, 0, -0.838671, 0, 1, 0, 0.838671, 0, -0.544639, 0, 0, 0)
+title = "ABELL 4038 (SUBSIDIARY)"
+distance = 32.3843
+size = 1.556
+index = 26
+mass = 2.555097090352512e+25
+r0 = 3.3554432e+49
+lanes = Array[int]([25])
+
+[node name="Filament5_3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
+title = "ABELL 3526"
+distance = 32.0589
+size = 1.600
+index = 27
+mass = 1e+26
+r0 = 1.34217728e+52
+lanes = Array[int]([25, 28])
+
+[node name="Holding8" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
+title = "LANIAKEA HOLDINGS (PARENT COMPANY)"
+distance = 49.3213
+size = 3.400
+index = 28
+mass = 4.967977838399638e+29
+r0 = 1e+300
+lanes = Array[int]([27])
+
+[node name="Ring0" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.923880, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.923880, 0, 0, 0)
+title = "NGC 5044 GROUP"
+distance = 11.4475
+size = 1.178
+index = 29
+mass = 2.3462288481422626e+20
+r0 = 2.56e+27
+lanes = Array[int]([0, 1, 7])
+
+[node name="Ring1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.382683, 0, 0.923880, 0, 1, 0, -0.923880, 0, 0.382683, 0, 0, 0)
+title = "NGC 4636 GROUP"
+distance = 9.5293
+size = 1.200
+index = 30
+mass = 4.641588833612792e+20
+r0 = 5.12e+28
+lanes = Array[int]([0, 7, 19])
+
+[node name="Ring2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.382683, 0, 0.923880, 0, 1, 0, -0.923880, 0, -0.382683, 0, 0, 0)
+title = "NGC 1399 GROUP"
+distance = 9.5293
+size = 1.222
+index = 31
+mass = 9.182542835656263e+20
+r0 = 1.024e+30
+lanes = Array[int]([0, 3, 19])
+
+[node name="Ring3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.923880, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.923880, 0, 0, 0)
+title = "NGC 5846 GROUP"
+distance = 11.4475
+size = 1.244
+index = 32
+mass = 1.8165997883753287e+21
+r0 = 2.048e+31
+lanes = Array[int]([0, 3, 11])
+
+[node name="Ring4" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.923880, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.923880, 0, 0, 0)
+title = "NGC 7619 GROUP"
+distance = 11.4475
+size = 1.267
+index = 33
+mass = 3.59381366380464e+21
+r0 = 4.096e+32
+lanes = Array[int]([0, 11, 24])
+
+[node name="Ring5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(-0.382683, 0, -0.923880, 0, 1, 0, 0.923880, 0, -0.382683, 0, 0, 0)
+title = "NGC 2563 GROUP"
+distance = 9.5293
+size = 1.289
+index = 34
+mass = 7.109709432312424e+21
+r0 = 8.192e+33
+lanes = Array[int]([0, 5, 24])
+
+[node name="Ring6" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.382683, 0, -0.923880, 0, 1, 0, 0.923880, 0, 0.382683, 0, 0, 0)
+title = "NGC 4325 GROUP"
+distance = 9.5293
+size = 1.311
+index = 35
+mass = 1.4065272421052393e+22
+r0 = 1.6384e+35
+lanes = Array[int]([0, 5, 15])
+
+[node name="Ring7" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
+transform = Transform3D(0.923880, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.923880, 0, 0, 0)
+title = "NGC 533 GROUP"
+distance = 11.4475
+size = 1.333
+index = 36
+mass = 2.7825594022071145e+22
+r0 = 3.2768e+36
+lanes = Array[int]([0, 1, 15])
+
+
+[node name="Lanes" type="MeshInstance3D" parent="Tiers/Universe"]
+gi_mode = 0
+cast_shadow = 0
+material_override = SubResource("LaneInk")
+script = ExtResource("8_lanes")
+
+[node name="HeadOffice" parent="Tiers/Universe" instance=ExtResource("9_office")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+stage = 4
+
+[node name="QueueTag1" type="Label3D" parent="Tiers/Universe"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+offset = Vector2(0, 46)
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+modulate = Color(0.86, 0.9, 0.86, 1)
+outline_modulate = Color(0.05, 0.06, 0.06, 1)
+text = "1"
+font = ExtResource("6_font")
+font_size = 30
+outline_size = 8
+
+[node name="QueueTag2" type="Label3D" parent="Tiers/Universe"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+offset = Vector2(0, 46)
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+modulate = Color(0.86, 0.9, 0.86, 1)
+outline_modulate = Color(0.05, 0.06, 0.06, 1)
+text = "2"
+font = ExtResource("6_font")
+font_size = 30
+outline_size = 8
+
+[node name="QueueTag3" type="Label3D" parent="Tiers/Universe"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+offset = Vector2(0, 46)
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+modulate = Color(0.86, 0.9, 0.86, 1)
+outline_modulate = Color(0.05, 0.06, 0.06, 1)
+text = "3"
+font = ExtResource("6_font")
+font_size = 30
+outline_size = 8
+
+[node name="Sounds" type="Node" parent="Tiers/Universe"]
+
+[node name="Reveal" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = ExtResource("11_reveal")
+bus = &"SFX"
+
+[node name="RevealHum" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = ExtResource("12_hum")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="Charge" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = ExtResource("13_charge")
+volume_db = -4.0
+pitch_scale = 0.7
+bus = &"SFX"
+
+[node name="Impact" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = SubResource("Collapses")
+bus = &"SFX"
+
+[node name="ImpactGrab" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = SubResource("Grabs")
+bus = &"SFX"
+
+[node name="Ratchet" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
+stream = SubResource("Swaps")
+volume_db = -8.0
+max_polyphony = 3
+bus = &"SFX"
 
 [node name="Fleets" type="MultiMeshInstance3D" parent="."]
 gi_mode = 0

@@ -196,3 +196,94 @@ func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
 	_drag_over(0, 1)  # A neighbour: one hop, no refusal.
 	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_true()
 	assert_float(_input.refusal_left).is_equal(0.0)
+
+
+# ---------------------------------------------------------------- UNIVERSE (slice 3)
+
+const StationSurvey := preload("res://tests/entities/telescope/station_survey.gd")
+
+
+## The UNIVERSE board drawn with `survey` launched on it (LOCAL GROUP ours, with drones).
+func _cosmos(survey: Survey) -> void:
+	_universe = auto_free(SCENE.instantiate())
+	add_child(_universe)
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	survey.load_from(save)
+	survey.load_board(_universe.board(2))
+	survey.step(0.0)
+	survey.drones[0] = 10.0
+	_universe.sync(survey)
+	_input = _universe.get_node("SurveyInput")
+	_input.survey = survey
+	await await_idle_frame()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func _cluster(i: int) -> Vector2:
+	return _universe.camera.unproject_position(_universe.board(2)[i].centre())
+
+
+func _click(at: Vector2) -> void:
+	_button(at, true)
+	_button(at, false)
+
+
+func test_a_click_on_a_universe_cluster_issues_a_directive_to_it() -> void:
+	var survey := StationSurvey.new()
+	await _cosmos(survey)
+	_click(_cluster(1))
+	_click(_cluster(23))
+	assert_array(survey.queued).is_equal([1, 23])
+	assert_object(_input.selected).is_same(_universe.board(2)[23])
+
+
+func test_a_refused_directive_puts_its_reason_on_the_slip() -> void:
+	var survey := StationSurvey.new()
+	await _cosmos(survey)
+	survey.refuse = "QUEUE FULL"
+	_click(_cluster(2))
+	assert_array(survey.queued).is_empty()
+	assert_str(_input.refusal).is_equal("QUEUE FULL")
+	assert_float(_input.refusal_left).is_equal(SurveyInput.REFUSAL_TIME)
+
+
+func test_a_click_on_a_cluster_we_own_only_selects_it() -> void:
+	var survey := StationSurvey.new()
+	await _cosmos(survey)
+	survey.owner[1] = Survey.OURS
+	_click(_cluster(1))
+	assert_array(survey.queued).is_empty()
+	assert_object(_input.selected).is_same(_universe.board(2)[1])
+
+
+func test_a_right_click_on_a_queued_cluster_takes_its_tag_off() -> void:
+	var survey := StationSurvey.new()
+	await _cosmos(survey)
+	survey.queued = [1, 2]
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	right.position = _cluster(2)
+	_input._unhandled_input(right)
+	assert_array(survey.queued).is_equal([1])
+
+
+func test_a_drag_on_the_universe_still_sends_drones_along_the_filaments() -> void:
+	var survey := Survey.new()
+	await _cosmos(survey)
+	_drag(_cluster(0), _cluster(1))
+	assert_int(survey.fleets.size()).is_equal(1)
+	assert_int(survey.fleets[0].target).is_equal(1)
+
+
+func test_without_sweeping_reforms_a_held_mouse_never_sweeps() -> void:
+	var survey := StationSurvey.new()
+	await _cosmos(survey)
+	assert_bool(_input.sweep(true)).is_false()
+	_button(_cluster(1), true)
+	assert_bool(_input.sweeping).is_false()
+	_button(_cluster(1), false)
+	assert_array(survey.queued).is_equal([1])  # Still a click.

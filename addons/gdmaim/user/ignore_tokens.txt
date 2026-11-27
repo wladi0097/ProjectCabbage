@@ -714,6 +714,12 @@ suggestions_filed
 survey_signoffs
 survey_signoff_at
 station_commissioned
+countersign_left
+countersign_wait
+queue_directive
+signoffs_needed
+sweep
+unqueue
 station_yaw
 station_charge
 station_target
@@ -728,3 +734,6 @@ countersign
 station_stalk
 standing_directive
 sweeping_reforms
+station_firing
+signoffs
+signoff_at

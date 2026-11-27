@@ -137,7 +137,8 @@ func test_the_solar_system_lies_under_tiers_system() -> void:
 	assert_object(system.get_node("SunLight")).is_instanceof(OmniLight3D)
 	assert_object(universe.get_node("Camera").get_parent()).is_same(universe)
 	for planet: Node in universe.find_children("*", "Planet", true, false):
-		assert_bool(system.is_ancestor_of(planet) or universe.get_node("Tiers/Galaxy").is_ancestor_of(planet)).is_true()
+		assert_bool(system.is_ancestor_of(planet) or universe.get_node("Tiers/Galaxy").is_ancestor_of(planet)
+				or universe.get_node("Tiers/Universe").is_ancestor_of(planet)).is_true()
 	assert_int(system.find_children("*", "Planet", true, false).size()).is_equal(13)
 	for tier in ["Tiers/Galaxy", "Tiers/Universe"]:
 		assert_bool((universe.get_node(tier) as Node3D).visible).is_false()
@@ -540,3 +541,225 @@ func test_while_the_turn_dollies_out_the_old_board_stands_still() -> void:
 	universe.sync(survey)
 	assert_float(mars.rotation.y).is_equal(angle)
 	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)
+
+
+# ---------------------------------------------------------------- UNIVERSE (slice 3)
+
+## tools/survey_sim.py universe_board: the 8 holdings by index, smallest first, with their share of the
+## universe (the largest absorbs the rounding); the other 28 clusters rank by depth from LOCAL GROUP.
+const HOLDING_AT: Array[int] = [2, 4, 6, 10, 14, 18, 23, 28]
+const HOLDING_SHARE: Array[float] = [0.002, 0.006, 0.015, 0.03, 0.06, 0.12, 0.27, 0.497]
+const StationSurvey := preload("res://tests/entities/telescope/station_survey.gd")
+
+
+## A launched survey (`survey`, a plain Survey or a StationSurvey) opened on `universe`'s UNIVERSE board.
+func _universe_survey(universe: Universe, survey: Survey) -> Survey:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	survey.load_from(save)
+	survey.load_board(universe.board(2))
+	survey.step(0.0)
+	return survey
+
+
+func test_the_scene_universe_is_the_board_the_survey_sim_authors() -> void:
+	var board := _universe().board(2)
+	assert_int(board.size()).is_equal(37)  # LOCAL GROUP, 28 normal clusters, 8 holdings.
+	assert_str(board[0].title).is_equal("LOCAL GROUP (HEAD OFFICE)")
+	assert_float(board[0].r0).is_equal(100.0)
+	assert_float(board[0].mass).is_equal(TIER_MASS[1])  # Home: the whole galaxy, filed.
+	var normal: Array[Planet] = []
+	for planet in board:
+		if planet.index > 0 and not HOLDING_AT.has(planet.index):
+			normal.append(planet)
+	normal.sort_custom(func(a: Planet, b: Planet) -> bool: return a.r0 < b.r0)
+	assert_int(normal.size()).is_equal(28)
+	for rank in normal.size():
+		assert_float(normal[rank].r0 / (1e17 * pow(20.0, rank))).is_equal_approx(1.0, 1e-9)
+		assert_float(normal[rank].mass / pow(10.0, 18.0 + 8.0 * rank / 27.0)).is_equal_approx(1.0, 1e-9)
+	for h in HOLDING_AT.size():
+		var holding := board[HOLDING_AT[h]]
+		assert_float(holding.r0).override_failure_message(holding.title).is_equal(1e300)
+		assert_float(holding.mass / (HOLDING_SHARE[h] * TIER_MASS[2])).is_equal_approx(1.0, 1e-3 if h == 7 else 1e-9)
+
+
+func test_universe_filaments_run_both_ways_and_reach_every_holding_from_local_group() -> void:
+	var board := _universe().board(2)
+	for planet in board:
+		for j in planet.lanes:
+			assert_bool(board[j].lanes.has(planet.index)).override_failure_message(planet.title).is_true()
+	for i in HOLDING_AT:
+		assert_int(board[i].lanes.size()).is_equal(1)  # Each holding ends its filament.
+	var seen := {0: true}
+	var edge: Array[int] = [0]
+	while not edge.is_empty():
+		var next: Array[int] = []
+		for i in edge:
+			for j in board[i].lanes:
+				if not seen.has(j):
+					seen[j] = true
+					next.append(j)
+		edge = next
+	assert_int(seen.size()).is_equal(board.size())
+
+
+func test_universe_filaments_average_about_a_tenth_of_the_board_width() -> void:
+	var board := _universe().board(2)
+	var width := 0.0
+	var lanes: Array = []
+	for planet in board:
+		width = maxf(width, 2.0 * planet.distance)
+		lanes.append(planet.lanes)
+	var total := 0.0
+	var pairs := SurveyLanes.pairs(lanes)
+	for pair in pairs:
+		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
+	assert_float(total / pairs.size() / width).is_between(0.095, 0.105)
+
+
+func test_every_universe_cluster_sits_inside_ninety_five_percent_of_the_home_frame() -> void:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1600, 900)
+	add_child(screen)
+	var universe: Universe = SCENE.instantiate()
+	screen.add_child(universe)
+	universe.camera.transform = universe.home_for(2)
+	var half := Vector2(screen.size) / 2.0
+	for planet in universe.board(2):
+		var at := universe.to_local(planet.centre())
+		for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var off := (universe.camera.unproject_position(at + edge * planet.size) - half).abs() / half
+			assert_bool(off.x < 0.95 and off.y < 0.95).override_failure_message("%s leaves the frame %s" % [planet.title, off]).is_true()
+
+
+func test_the_head_office_sits_on_local_group_at_the_board_centre() -> void:
+	var universe := _universe()
+	var station := universe.get_node("Tiers/Universe/HeadOffice") as HeadOffice
+	assert_object(universe.station).is_same(station)
+	var home := universe.board(2)[0].centre()
+	assert_float(Vector2(station.global_position.x, station.global_position.z).distance_to(Vector2(home.x, home.z))).is_less(0.01)
+	assert_float(station.scale.x).is_equal_approx(2.5, 0.01)
+	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
+	assert_object(universe.head_office).is_not_same(station)  # GALAXY's scaffold is its own.
+
+
+func test_the_holdings_are_drawn_bigger_than_every_normal_cluster() -> void:
+	var board := _universe().board(2)
+	var smallest_holding := INF
+	var largest_cluster := 0.0
+	for planet in board.slice(1):
+		if HOLDING_AT.has(planet.index):
+			smallest_holding = minf(smallest_holding, planet.size)
+		else:
+			largest_cluster = maxf(largest_cluster, planet.size)
+	assert_float(smallest_holding).is_greater(largest_cluster)
+
+
+func test_a_universe_cluster_is_a_clump_of_five_to_nine_dots() -> void:
+	for planet in _universe().board(2):
+		assert_int(planet.get_node("Body/Globe/Dots").get_child_count()).is_between(5, 9)
+
+
+func test_a_holding_awaiting_countersignature_wears_the_grey_hatch_ring() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, StationSurvey.new()) as StationSurvey
+	universe.sync(survey)
+	var board := universe.board(2)
+	assert_bool(Universe.is_hatched(board[2])).is_false()
+	survey.wait[2] = 12.0
+	universe.sync(survey)
+	assert_bool(Universe.is_hatched(board[2])).is_true()
+	assert_bool(Universe.is_hatched(board[4])).is_false()
+	survey.wait[2] = 0.0
+	universe.sync(survey)
+	assert_bool(Universe.is_hatched(board[2])).is_false()
+
+
+func test_the_universe_names_only_home_and_the_holdings() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	for planet in universe.board(2):
+		var named := (planet.get_node("Body/Name") as Label3D).visible
+		assert_bool(named).override_failure_message(planet.title).is_equal(planet.index == 0 or HOLDING_AT.has(planet.index))
+	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(2))).is_true()
+
+
+func test_the_head_office_turns_its_barrel_toward_the_cluster_it_aims_at() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	var muzzle := universe.station.get_node("Model/Station/Muzzle") as Node3D
+	for i: int in [2, 23, 28, 33]:
+		var planet := universe.board(2)[i]
+		var to := planet.centre() - universe.station.global_position
+		universe.show_station(Universe.heading_to(to), 0.0, false, -1, false, 0.0)
+		var aim := muzzle.global_position - universe.station.global_position
+		assert_float(absf(Vector2(aim.x, aim.z).angle_to(Vector2(to.x, to.z)))).override_failure_message(planet.title).is_less(0.01)
+
+
+func test_the_directive_beam_runs_from_the_lens_to_its_target_only_while_firing() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	var target := universe.board(2)[10]
+	var beam := universe.station.beam
+	var heading := Universe.heading_to(target.centre() - universe.station.global_position)
+	universe.show_station(heading, 0.0, true, 10, false, 0.0)
+	assert_bool(beam.visible).is_true()
+	var tip := (beam.get_parent() as Node3D).to_global(Vector3(0.0, 0.0, -beam.scale.y))
+	assert_float(Vector2(tip.x, tip.z).distance_to(Vector2(target.centre().x, target.centre().z))).is_less(0.1)
+	universe.show_station(heading, 0.0, false, 10, false, 0.0)
+	assert_bool(beam.visible).is_false()
+
+
+func test_the_head_office_charges_with_motes_and_peeling_leaves_and_rests_a_crack_open() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	var station := universe.station
+	universe.show_station(0.0, 0.5, false, -1, false, 10.0)
+	assert_bool(station.charge.visible and station.charge.emitting).is_true()
+	assert_float(station.open_amount).is_equal_approx(0.5, 1e-4)
+	universe.show_station(0.0, 0.0, true, 5, false, 10.0)  # The shot: fully open, no motes.
+	assert_bool(station.charge.emitting).is_false()
+	assert_float(station.open_amount).is_equal_approx(1.0, 1e-4)
+	universe.show_station(0.0, 0.0, false, -1, false, 10.0)
+	assert_float(station.open_amount).is_equal(0.0)
+	universe.show_station(0.0, 0.0, false, -1, true, 10.0)  # OPEN DOOR POLICY.
+	assert_float(station.open_amount).is_equal_approx(HeadOffice.DOOR_AMOUNT, 1e-4)
+
+
+func test_the_leaves_ease_to_rest_rather_than_snap() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	universe.show_station(0.0, 0.0, true, 5, false, 10.0)
+	universe.show_station(0.0, 0.0, false, -1, false, 0.25)
+	assert_float(universe.station.open_amount).is_equal_approx(1.0 - Universe.LEAF_EASE * 0.25, 1e-4)
+
+
+func test_the_queue_tags_number_the_clusters_queued_for_a_directive() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	universe.show_queue([10, 2])
+	var tags: Array[Label3D] = []
+	for k in 3:
+		tags.append(universe.get_node("Tiers/Universe/QueueTag%d" % (k + 1)) as Label3D)
+	assert_bool(tags[0].visible and tags[1].visible).is_true()
+	assert_bool(tags[2].visible).is_false()
+	assert_str(tags[0].text).is_equal("1")
+	assert_vector(tags[0].global_position).is_equal_approx(universe.board(2)[10].centre(), Vector3.ONE * 1e-3)
+	assert_vector(tags[1].global_position).is_equal_approx(universe.board(2)[2].centre(), Vector3.ONE * 1e-3)
+	universe.show_queue([])
+	assert_bool(tags[0].visible).is_false()
+
+
+func test_commissioning_opens_the_leaves_once_over_three_seconds_and_leaves_the_scaffold_on_the_galaxy() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	universe.commission()
+	assert_bool(universe.commissioning()).is_true()
+	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
+	universe.show_station(0.0, 0.0, false, -1, false, 10.0)  # The frame-by-frame leaves wait for it.
+	assert_float(universe.station.open_amount).is_less(0.01)
+	universe._opening.custom_step(HeadOffice.OPEN_SECONDS + 0.01)
+	assert_float(universe.station.open_amount).is_equal_approx(1.0, 1e-3)
+	assert_bool(universe.commissioning()).is_false()
+	assert_bool(universe.head_office.scaffold.visible).is_true()
