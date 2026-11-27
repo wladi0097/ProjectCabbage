@@ -429,7 +429,11 @@ func own(s: Survey, bodies: Array, garrison := 0.0) -> void:
 
 
 func on_tape(s: Survey, text: String) -> bool:
-	return Array(s.tape_lines).any(func(line: String) -> bool: return line.contains(text))
+	return tape_count(s, text) > 0
+
+
+func tape_count(s: Survey, text: String) -> int:
+	return Array(s.save.survey_tape).filter(func(line: String) -> bool: return line.contains(text)).size()
 
 
 ## The GALAXY board's Planets, as the scene authors them.
@@ -572,7 +576,7 @@ func test_a_walkout_never_takes_a_body_we_own() -> void:
 func test_walkers_who_leave_a_body_picket_the_nearest_grey_body() -> void:
 	var s := walking(5000.0)
 	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
-	# From PERSEUS A the grey bodies one lane away are PERSEUS B (2) and NORMA A (10).
+	# From PERSEUS A the grey bodies one lane away are PERSEUS B (2) and NORMA ACCOUNTS A (10).
 	assert_int(s.owner[2]).is_equal(Survey.UNAFFILIATED)
 	assert_float(s.drones[2]).is_equal_approx(0.15 * 1200.0, 1e-6)
 	assert_float(s.since[2]).is_equal_approx(s.time, 0.06)
@@ -739,7 +743,7 @@ func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen
 	assert_bool(on_tape(s, "INCIDENT 4,117: ")).is_true()
 	assert_bool(on_tape(s, "INCIDENT 4,118: ")).is_true()
 	assert_int(s.save.incident_number).is_equal(4119)
-	var line := s.tape_lines[s.tape_lines.size() - 1]
+	var line := s.save.survey_tape[-1]
 	assert_bool(Survey.INCIDENT_NAMES.any(func(n: String) -> bool: return line.contains(n))).is_true()
 
 
@@ -864,15 +868,17 @@ func test_a_sealed_board_files_only_once_across_a_reload() -> void:
 	again.step(0.1)
 	again.step(0.1)
 	assert_array(seen).is_equal([1])  # The turn is still owed, once.
-	assert_bool(on_tape(again, "ABSORBED IN THE MERGER")).is_false()  # The merger is not filed twice.
+	assert_int(tape_count(again, "ABSORBED IN THE MERGER")).is_equal(1)  # The merger is not filed twice.
 
 
-func test_each_new_decimal_place_prints_a_line_on_the_tape() -> void:
+func test_survey_lines_go_on_the_saved_tape_and_the_places_are_left_to_the_readout() -> void:
 	var s := galaxy()
 	s.step(0.0)
-	assert_int(s.tape_lines.size()).is_equal(0)
 	own(s, [1])  # PERSEUS A: 3.2 million Earths, a new place.
 	var lines: Array[String] = []
 	s.taped.connect(func(line: String) -> void: lines.append(line))
 	s.step(0.0)
-	assert_array(lines).is_equal([Num.percent(s.save.universe_owned) + " %"])
+	assert_array(lines).is_empty()  # ConsolidatedReadout.print_places prints each place once.
+	s._tape("INCIDENT")
+	assert_array(lines).is_equal(["INCIDENT"])
+	assert_str(s.save.survey_tape[-1]).is_equal("INCIDENT")

@@ -303,44 +303,29 @@ func test_drone_ones_tag_and_trail_follow_its_fleet_not_any_earth_fleet() -> voi
 
 # ---------------------------------------------------------------- GALAXY (slice 2)
 
-## GALAXY as authored (tools/survey_sim.py GALAXY_NODES): by index the titles, each target's rank in the
-## intended capture order (-1: home) and its lanes. The boss CENTRAL FILING is the last index.
-const GALAXY_TITLE: Array[String] = ["ORION SPUR (BRANCH OFFICE)", "PERSEUS A", "PERSEUS B", "PERSEUS C",
-		"SAGITTARIUS A", "SAGITTARIUS B", "SAGITTARIUS C", "SCUTUM-CENTAURUS A", "SCUTUM-CENTAURUS B",
-		"SCUTUM-CENTAURUS C", "NORMA ACCOUNTS A", "NORMA ACCOUNTS B", "NORMA ACCOUNTS C", "CORE ACCOUNTS A",
-		"CORE ACCOUNTS B", "CENTRAL FILING"]
-const GALAXY_RANK: Array[int] = [-1, 0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11, 12, 13, 14]
-const GALAXY_LANES := [[1, 4], [0, 2, 10], [1, 3, 11], [2, 12, 13], [0, 5, 7], [4, 6, 8], [5, 9, 14], [4, 8],
-		[7, 5, 9], [8, 6, 15], [1, 11], [10, 2, 12], [11, 3, 15], [3, 14, 15], [6, 13, 15], [9, 12, 13, 14]]
+## GALAXY as the survey tests run it (tools/survey_sim.py GALAXY_NODES): titles, each target's rank in
+## the intended capture order (-1: home), r0, mass and lanes. The boss CENTRAL FILING is the last index.
+const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
 
 
-func test_the_galaxy_has_sixteen_nodes_from_the_branch_office_to_central_filing() -> void:
+func test_the_scene_galaxy_is_the_board_the_survey_tests_run_on() -> void:
 	var board := _universe().board(1)
-	assert_int(board.size()).is_equal(16)
+	assert_int(board.size()).is_equal(GalaxyBoard.TITLE.size())
 	for planet in board:
-		assert_str(planet.title).is_equal(GALAXY_TITLE[planet.index])
+		var i := planet.index
+		assert_str(planet.title).is_equal(GalaxyBoard.TITLE[i])
+		assert_float(planet.r0 / GalaxyBoard.r0(i)).is_equal_approx(1.0, 1e-9)
+		assert_float(planet.mass / GalaxyBoard.mass(i)).is_equal_approx(1.0, 1e-9)
+		assert_array(planet.lanes).is_equal(GalaxyBoard.LANES[i])
 		assert_bool(planet.orbit_speed == 0.0 and not planet.orbit_ring).is_true()  # Static: lanes, no orbits.
-
-
-func test_each_galaxy_node_resists_ten_times_the_last_in_capture_order_and_weighs_by_rank() -> void:
-	var board := _universe().board(1)
-	assert_float(board[0].r0).is_equal(100.0)
 	assert_float(board[0].mass).is_equal(TIER_MASS[0])  # Home: the whole solar system, filed.
-	for planet in board:
-		var rank := GALAXY_RANK[planet.index]
-		if rank < 0:
-			continue
-		assert_float(planet.r0 / (3e6 * pow(10.0, rank))).is_equal_approx(1.0, 1e-9)
-		if planet.index != 15:  # CENTRAL FILING takes the rest of 5e17.
-			assert_float(planet.mass / pow(10.0, 6.5 + 0.6 * rank)).is_equal_approx(1.0, 1e-9)
 
 
 func test_galaxy_lanes_run_both_ways_with_two_to_four_neighbours_each() -> void:
 	for planet in _universe().board(1):
-		assert_array(planet.lanes).is_equal(GALAXY_LANES[planet.index])
 		assert_int(planet.lanes.size()).is_between(2, 4)
 		for j in planet.lanes:
-			assert_bool(GALAXY_LANES[j].has(planet.index)).is_true()
+			assert_bool(GalaxyBoard.LANES[j].has(planet.index)).is_true()
 
 
 func test_galaxy_lanes_average_about_twelve_hundredths_of_the_board_width() -> void:
@@ -348,11 +333,9 @@ func test_galaxy_lanes_average_about_twelve_hundredths_of_the_board_width() -> v
 	var width := 0.0
 	for planet in board:
 		width = maxf(width, 2.0 * planet.distance)
-	var widths: Array[float] = Survey.BOARD_WIDTH  # GALAXY's entry comes with survey.gd's slice 2.
-	if widths.size() > 1:
-		assert_float(widths[1]).is_equal_approx(width, 0.01)
+	assert_float(Survey.BOARD_WIDTH[1]).is_equal_approx(width, 0.01)
 	var total := 0.0
-	var pairs := SurveyLanes.pairs(GALAXY_LANES)
+	var pairs := SurveyLanes.pairs(GalaxyBoard.LANES)
 	for pair in pairs:
 		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
 	assert_float(total / pairs.size() / width).is_between(0.11, 0.13)
@@ -423,6 +406,8 @@ func test_during_a_tier_turn_the_old_board_stays_shown_until_the_turn_ends() -> 
 	universe.sync(survey)
 	universe.dolly_out()
 	assert_bool(universe.view_of(null).is_equal_approx(Universe.dollied(universe.home_for(0, false)))).is_true()
+	for planet in universe.board(0):  # The shrinking board drops its name tags.
+		assert_bool((planet.get_node("Body/Name") as Label3D).visible).is_false()
 	var galaxy := _galaxy_survey(universe)
 	universe.sync(galaxy)
 	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_true()
@@ -430,6 +415,20 @@ func test_during_a_tier_turn_the_old_board_stays_shown_until_the_turn_ends() -> 
 	universe.sync(galaxy)
 	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_true()
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
+
+
+func test_a_galaxy_fleet_flies_along_its_lanes_hop_by_hop() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.owner[1] = Survey.OURS  # PERSEUS A: the way through to PERSEUS B.
+	survey.drones[0] = 10.0
+	assert_bool(survey.send(0, 2)).is_true()
+	var f := survey.fleets[0]
+	survey.time = lerpf(f.sent, f.arrive, 0.75)  # Halfway down the second hop.
+	var speck := Universe.fleet_speck(survey, f)
+	assert_vector(speck.from).is_equal_approx(survey.position(1), Vector2.ONE * 1e-4)
+	assert_vector(speck.to).is_equal_approx(survey.position(2), Vector2.ONE * 1e-4)
+	assert_float(speck.t).is_equal_approx(0.5, 1e-6)
 
 
 func test_galaxy_nodes_show_their_state_on_the_shell() -> void:

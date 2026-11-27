@@ -18,9 +18,6 @@ const RING := 1.7
 const LINE := 0.18
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
-## A lane-tier target we have no route to (Survey.NO_STANDING once survey.gd has it).
-const NO_STANDING := "NO STANDING"
-
 var survey: Survey
 var selected: Planet
 ## The body a live drag sends from (null: no drag).
@@ -140,7 +137,7 @@ func snap(screen: Vector2) -> Planet:
 func _show_route(target: Planet) -> bool:
 	if target == null or survey == null or survey.tier == 0 or target.index < 0 or target == dragging:
 		return false
-	var hops := route(dragging.index, target.index)
+	var hops := survey.route(dragging.index, target.index)
 	var points := PackedVector3Array()
 	var pairs: Array[Vector2i] = []
 	var board := _universe.board(survey.tier)
@@ -150,25 +147,11 @@ func _show_route(target: Planet) -> bool:
 			pairs.append(Vector2i(k - 1, k))
 	_route.mesh = SurveyLanes.ribbons(points, pairs, LINE)  # Rebuilt each frame: owners change mid-drag.
 	if _route.mesh == null:
-		refusal = _no_standing()
+		refusal = Survey.NO_STANDING
 		refusal_left = REFUSAL_TIME
 		return false
 	_route.visible = true
 	return true
-
-
-## The hops of a send from a to b on a lane tier, a and b included (Survey.route); empty: no route of ours.
-func route(a: int, b: int) -> PackedInt32Array:
-	if not survey.has_method(&"route"):
-		return PackedInt32Array()
-	var hops: PackedInt32Array = survey.call(&"route", a, b)  # ponytail: call() until survey.gd has route
-	if not hops.is_empty() and hops[0] != a:
-		hops.insert(0, a)
-	return hops
-
-
-func _no_standing() -> String:
-	return survey.get_script().get_script_constant_map().get("NO_STANDING", NO_STANDING)
 
 
 func _owns(planet: Planet) -> bool:

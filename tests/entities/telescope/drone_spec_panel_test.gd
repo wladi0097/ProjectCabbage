@@ -5,13 +5,6 @@ const SHEET := preload("res://entities/telescope/survey_sheet.tscn")
 const FINDINGS_LIMIT_TOP := 10000000
 
 
-## A SaveGame with the spec's save numbers. ponytail: drop this class and use SaveGame.new() once
-## autonomy_bought and spec are in ressources/save/save_game.gd (builder A, slice 2).
-class SpecSave extends SaveGame:
-	var autonomy_bought := 0
-	var spec := {speed = 0, replication = 0, conversion = 0}
-
-
 var _real_save: SaveGame
 
 
@@ -25,7 +18,7 @@ func after_test() -> void:
 
 ## A save with the DRONE SPECIFICATION card stamped and `findings` to spend.
 func _save(findings := 100000000) -> SaveGame:
-	var save := SpecSave.new()
+	var save := SaveGame.new()
 	save.stamped = PackedStringArray([DroneSpec.CARD])
 	save.findings = findings
 	save.findings_limit = findings
@@ -85,21 +78,26 @@ func test_each_point_in_a_stat_adds_a_quarter_and_shows_in_bodies_per_minute() -
 	var base := DroneSpec.bodies_per_minute(save)
 	DroneSpec.buy_point(save)
 	DroneSpec.raise(save, "replication")
-	assert_float(DroneSpec.mult(save, "replication")).is_equal_approx(1.25, 0.0001)
+	assert_float(Survey.spec_mult(save, "replication")).is_equal_approx(1.25, 0.0001)
 	assert_float(DroneSpec.bodies_per_minute(save)).is_greater(base)
 
 
-func test_in_the_universe_conversion_points_raise_the_clash_strength_and_speed_only_after_agile() -> void:
+func test_in_the_universe_the_readout_shows_the_survey_clash_strength() -> void:
 	var save := _save()
 	for i in 2:
 		DroneSpec.buy_point(save)
 	DroneSpec.raise(save, "conversion")
 	DroneSpec.raise(save, "speed")
-	assert_float(DroneSpec.clash_strength(save)).is_equal_approx(1.1, 0.0001)
 	save.stamped.append(SurveyTree.AGILE_CARD)
-	assert_float(DroneSpec.clash_strength(save)).is_equal_approx(1.2, 0.0001)
 	save.survey_tree = {crossfunc = 1, hazard = 1}
-	assert_float(DroneSpec.clash_strength(save)).is_equal_approx(1.35 * 1.25, 0.0001)
+	save.survey_tier = DroneSpec.UNIVERSE_TIER
+	SaveManager.save = save
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Spec") as DroneSpec
+	panel._process(0.0)
+	assert_str((panel.get_node("%ReadoutTitle") as Label).text).is_equal(panel.tr("CLASH STRENGTH"))
+	assert_str((panel.get_node("%Readout") as Label).text).is_equal("×%.2f" % (1.35 * 1.25))
 
 
 func test_the_spec_panel_shows_only_after_the_drone_specification_card() -> void:

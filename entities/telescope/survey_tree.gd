@@ -149,6 +149,8 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 
 func _ready() -> void:
 	_tree.rules = SurveyTree
+	# Slice 3 adds the HEAD OFFICE nodes: fit_zoom will shrink further to fit them, so check the
+	# titles stay readable at the opening zoom then (spread the branches or open on a part instead).
 	_tree.resized.connect(func() -> void: _tree.home(_tree.fit_zoom(), 0.0))
 	_tree.home(_tree.fit_zoom(), 0.0)
 	_tree.bought.connect(_approved)

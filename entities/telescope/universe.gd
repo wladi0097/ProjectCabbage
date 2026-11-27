@@ -123,6 +123,9 @@ func dolly_out() -> void:
 	back_out()
 	_turning = true
 	set_home(dollied(_home))
+	if _home_key.x >= 0:
+		for planet in board(_home_key.x):  # The shrinking board's name tags would pile into one blot.
+			planet.show_name(false)
 
 
 ## The tier turn ends behind the shut iris: the next sync shows the new tier and snaps to its home.
@@ -194,8 +197,7 @@ func sync(survey: Survey) -> void:
 	var shown: Array[SurveyFleets.Speck] = []
 	var drone_1 := Vector3.INF
 	for f in survey.fleets:
-		var t := inverse_lerp(f.sent, f.arrive, survey.time) if f.arrive > f.sent else 1.0
-		var speck := SurveyFleets.Speck.new(f.start_at, survey.position(f.target), t, f.count)
+		var speck := fleet_speck(survey, f)
 		shown.append(speck)
 		if f.drone_1:
 			drone_1 = SurveyFleets.spot(speck.from, speck.to, speck.t)
@@ -208,6 +210,18 @@ func sync(survey: Survey) -> void:
 	_drone_tag.visible = tagged and drone_1 != Vector3.INF
 	if _drone_tag.visible:
 		_drone_tag.position = drone_1
+
+
+## Fleet `f` as drawn now. SYSTEM: one arc from where it left toward the target's live position. Lane
+## boards: along its path, one arc per lane hop (the hop it is on, equal time each).
+static func fleet_speck(survey: Survey, f: Survey.Fleet) -> SurveyFleets.Speck:
+	var t := inverse_lerp(f.sent, f.arrive, survey.time) if f.arrive > f.sent else 1.0
+	t = clampf(t, 0.0, 1.0)
+	if survey.tier == 0 or f.path.size() < 2:
+		return SurveyFleets.Speck.new(f.start_at, survey.position(f.target), t, f.count)
+	var hops := f.path.size() - 1
+	var k := mini(floori(t * hops), hops - 1)
+	return SurveyFleets.Speck.new(survey.position(f.path[k]), survey.position(f.path[k + 1]), t * hops - k, f.count)
 
 
 ## Drone 1's brighter streak: TRAIL units back along its arc, fading out behind it.

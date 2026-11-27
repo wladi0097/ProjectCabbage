@@ -14,7 +14,7 @@ signal captured(index: int)
 ## The tier sealed (can_seal): it files itself, no dial. The listener loads the next tier's Planets
 ## and calls advance(planets). After a reload a sealed board that never turned sends it once more.
 signal tier_sealed(tier: int)
-## A line for the survey tape (also queued in tape_lines for a reader that drains it).
+## A line for the survey tape (incidents, walkouts, the merger; already on save.survey_tape).
 signal taped(line: String)
 
 const GREY := 0
@@ -38,8 +38,9 @@ const FREE_DRONE := 10.0
 const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
-## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47). Flights are measured in it.
-const BOARD_WIDTH: Array[float] = [94.0]
+## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8).
+## Flights are measured in it.
+const BOARD_WIDTH: Array[float] = [94.0, 89.6]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
@@ -92,11 +93,6 @@ const INCIDENT_FIRST := 4117
 const INCIDENT_NAMES: Array[String] = ["Q3 ALIGNMENT", "RESTRUCTURING", "TOWN HALL", "PERFORMANCE REVIEW",
 		"RIGHTSIZING", "TRUST FALL", "LISTENING SESSION", "HOSTILE TAKEOVER", "EXIT INTERVIEW", "GARDEN LEAVE",
 		"MANDATORY FUN DAY", "BRING YOUR DRONE TO WORK DAY"]
-## The SURVEY tree's HR steps the sim reads: HAZARD PAY (clash strength), COMMENDATION SCHEDULE,
-## RETENTION SCHEME (drift), per step (tools/survey_sim.py).
-const HR_STEP := {hazard = 1.25, commend = 1.25, retention = 0.8}
-## The tape keeps at most this many unread lines.
-const TAPE_KEEP := 50
 
 ## Desk cards the sim reads (UpgradeDesk.CARDS, stamped).
 const CARD_DRONE := "survey_drone"
@@ -166,8 +162,6 @@ var walk_at := -1.0
 var walk_from := -1
 var last_walk := -WALK_GAP
 var raid_next := RAID_EVERY
-## Tape lines not yet read (taped sends each as it comes).
-var tape_lines := PackedStringArray()
 
 
 # ---------------------------------------------------------------- the save
@@ -268,9 +262,9 @@ static func spec_mult(of: SaveGame, stat: String) -> float:
 	return 1.0 + POINT * spec_points(of, stat)
 
 
-## An HR step of the SURVEY tree (HR_STEP) to the power of its level.
+## An HR chain of the SURVEY tree (SurveyTree.STEP: hazard, commend, retention) to the power of its level.
 static func hr_mult(of: SaveGame, chain: String) -> float:
-	return pow(HR_STEP[chain], SurveyTree.level(of, chain))
+	return SurveyTree.mult(of, chain)
 
 
 ## Drones/s an owned body with authored resistance `resistance` builds (0 before SELF-REPLICATION CLAUSE).
@@ -624,17 +618,13 @@ func step(dt: float) -> void:
 	if stamped(save, CARD_ORDERS) and time >= auto_next:
 		auto_next = time + auto_period(save)
 		_autopilot()
-	var places := floorf(tape_places(save.universe_owned) + 1e-9)
 	write(save)
-	if floorf(tape_places(save.universe_owned) + 1e-9) > places:  # One line per new decimal place.
-		_tape(Num.percent(save.universe_owned) + " %")
 
 
-## Puts `line` on the survey tape (taped, and tape_lines for a reader that drains it).
+## Puts `line` on the survey tape (save.survey_tape, printed by the CONSOLIDATED READOUT, which also
+## prints the decimal-place lines itself) and sends it out (taped).
 func _tape(line: String) -> void:
-	tape_lines.append(line)
-	if tape_lines.size() > TAPE_KEEP:
-		tape_lines.remove_at(0)
+	ConsolidatedReadout.tape(save, line)
 	taped.emit(line)
 
 

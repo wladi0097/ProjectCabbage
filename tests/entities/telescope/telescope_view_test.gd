@@ -184,6 +184,26 @@ func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
 	assert_str(tip).contains("COMPANY PROPERTY").contains("DRONES ON SITE 0")
 
 
+func test_a_picketed_body_says_it_is_on_strike_not_its_resistance() -> void:
+	var view := _view(true)
+	view._process(0.0)
+	var mars := _universe(view).get_node("Tiers/System/Mars") as Planet
+	view.survey.owner[mars.index] = Survey.UNAFFILIATED
+	view.survey.drones[mars.index] = 12.0
+	var tip := view.survey_tip(mars)
+	assert_str(tip).contains("UNAFFILIATED · ON STRIKE").contains("PICKETS ON SITE 12")
+	assert_str(tip).not_contains("RESISTANCE")
+
+
+func test_an_unreachable_target_shows_no_eta() -> void:
+	var view := _view(true)
+	view._process(0.0)
+	var universe := _universe(view)
+	(universe.get_node("SurveyInput") as SurveyInput).dragging = universe.get_node("Tiers/System/Earth") as Planet
+	assert_str(view.survey_tip(universe.get_node("Tiers/System/Pluto") as Planet)).not_contains("ETA")
+	assert_str(view.survey_tip(universe.get_node("Tiers/System/Mars") as Planet)).contains("ETA")
+
+
 func test_the_slip_names_the_stage_its_bodies_and_what_a_speck_stands_for() -> void:
 	var view := _view(true)
 	view.open()
@@ -220,27 +240,11 @@ func test_the_board_is_drawn_only_while_the_view_is_open() -> void:
 	assert_float(wrapf(earth.rotation.y, -PI, PI)).is_equal_approx(wrapf(view.survey.angle(0), -PI, PI), 1e-4)
 
 
-## Stands in for survey.gd's advance() (builder A, slice 2) until it lands: files the tier and leaves the
-## next board to open at the next step. Remove once Survey.advance exists.
-class FilingSurvey:
-	extends Survey
-
-	func advance() -> void:
-		tier += 1
-		owner = PackedByteArray()
-		sealed = false
-
-
 ## A launched view whose survey can file SYSTEM, with every body ours (it seals at the next step).
 func _sealing_view() -> TelescopeView:
 	var view := _view(true)
-	var survey := FilingSurvey.new()
-	survey.load_from(SaveManager.save)
-	survey.load_board(_universe(view).board(0))
-	view.survey = survey
-	(_universe(view).get_node("SurveyInput") as SurveyInput).survey = survey
-	survey.step(0.0)
-	survey.owner.fill(Survey.OURS)
+	view.survey.step(0.0)
+	view.survey.owner.fill(Survey.OURS)
 	return view
 
 

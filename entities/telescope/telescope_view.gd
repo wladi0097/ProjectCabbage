@@ -117,17 +117,18 @@ func rocket_launched() -> void:
 	_refocus_to(_show_universe.bind(true))
 
 
-## A sealed tier files itself (Survey.sealed, no dial): the survey advances and the next tier's board
-## loads from its Planets, open or closed. With the view open the camera backs off ×20 (the old board
-## shrinks to a dot) and the refocus turns it over to the new board; closed, the next open simply shows
-## it (Universe.sync), as does a load.
+## A sealed tier files itself (Survey.sealed, no dial): the survey advances onto the next tier's
+## Planets (Survey.advance loads them and opens the board), open or closed. With the view open the
+## camera backs off ×20 (the old board shrinks to a dot) and the refocus turns it over to the new
+## board; closed, the next open simply shows it (Universe.sync), as does a load.
 func _file_tier() -> void:
-	if survey.sealed and survey.tier == _board_tier and survey.has_method(&"advance") 			and not _universe.board(survey.tier + 1).is_empty():  # ponytail: call() until survey.gd has advance
-		survey.call(&"advance")
+	if survey.sealed and survey.tier == _board_tier and survey.tier + 1 < Survey.TIERS.size():
+		var next := _universe.board(survey.tier + 1)
+		if not next.is_empty():
+			survey.advance(next)
 	if survey.tier == _board_tier:
 		return
 	_board_tier = survey.tier
-	survey.load_board(_universe.board(survey.tier))
 	if visible and showing_universe():
 		_mouse.cancel()
 		_universe.dolly_out()
@@ -192,14 +193,18 @@ func survey_tip(planet: Planet) -> String:
 		if rate > 0.0:
 			line += " · " + tr("BUILDING %s/s") % rate_text(rate)
 		lines.append(line)
+	elif survey.owner[i] == Survey.UNAFFILIATED:
+		lines.append(tr("UNAFFILIATED · ON STRIKE"))
+		lines.append(tr("PICKETS ON SITE %s") % Num.big(survey.drones[i]))
 	else:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
-		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(Survey.OUT_OF_SCOPE))
+		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING
+		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(out))
 		lines.append(tr("RESISTANCE %s") % Num.big(ceilf(survey.resist[i])))
 		if survey.drones[i] >= 1.0:
 			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
 	var from := _mouse.dragging
-	if from != null and from != planet and from.index >= 0:
+	if from != null and from != planet and from.index >= 0 and survey.reachable(from.index, i):
 		lines.append(tr("ETA %s s") % String.num(survey.flight_time(from.index, i), 1))
 	if i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:
 		lines.append(tr(HINT_DRAG))

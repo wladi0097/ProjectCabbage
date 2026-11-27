@@ -7,7 +7,7 @@ extends PanelContainer
 ## +/- (taking a point back costs nothing). Each point in a stat is +25%. The readout under the stats
 ## shows what the points do: BODIES PER MINUTE in SYSTEM and GALAXY, the clash strength in UNIVERSE,
 ## where the points feed battles, not the tape. Save: save.autonomy_bought and save.spec
-## ({speed, replication, conversion}), read through get() until both are in SaveGame.
+## ({speed, replication, conversion}).
 
 signal point_bought(n: int)
 
@@ -19,18 +19,10 @@ const CAP_STEP := 4
 ## Point n costs PRICE + (n − 1)·PRICE_STEP Findings (tools/survey_sim.py AUTONOMY).
 const PRICE := 200000
 const PRICE_STEP := 250000
-## Each point in a stat multiplies it by 1 + POINT (Survey's stat multiplier, section 3).
-const POINT := 0.25
 ## The BODIES PER MINUTE estimate: one capture takes sqrt(2·STEP_RATIO / (conversion·build)) (each
-## target ×3–10 the last, section 3's self-pacing) plus a flight over a typical hop (GALAXY lanes
-## average 0.12 board widths).
+## target ×3–10 the last, section 3's self-pacing) plus a flight over a typical GALAXY hop
+## (Survey.HOP). The stat multipliers and the clash strength are the sim's (Survey.spec_mult, strength).
 const STEP_RATIO := 6.0
-const HOP := 0.12
-## Clash strength (section 3): +0.1 per CONVERSION point, +0.1 per SPEED point after AGILE
-## TRANSFORMATION (0.25 after CROSS-FUNCTIONAL), times HAZARD PAY.
-const CLASH_CONVERSION := 0.1
-const CLASH_SPEED := 0.1
-const CLASH_SPEED_CROSS := 0.25
 const UNIVERSE_TIER := 2
 const PIP_INK := Color(0.62, 0.68, 0.72, 0.45)
 ## Research cyan: the spec pips are the one place on the survey sheet it is allowed.
@@ -87,7 +79,7 @@ func _refresh(save: SaveGame) -> void:
 		var row := _row(stat)
 		var n := points_in(save, stat)
 		var bonus := row.get_node("Head/Bonus") as Label
-		bonus.text = "+%d%%" % roundi(100.0 * POINT * n)
+		bonus.text = "+%d%%" % roundi(100.0 * Survey.POINT * n)
 		if n > 0:
 			bonus.add_theme_color_override("font_color", ACTIVE)
 		else:
@@ -97,7 +89,7 @@ func _refresh(save: SaveGame) -> void:
 		(row.get_node("Bar/Pips") as Control).queue_redraw()
 	if save.survey_tier >= UNIVERSE_TIER:
 		_readout_title.text = tr("CLASH STRENGTH")
-		_readout.text = "×%.2f" % clash_strength(save)
+		_readout.text = "×%.2f" % Survey.strength(save)
 	else:
 		_readout_title.text = tr("BODIES PER MINUTE (EST.)")
 		_readout.text = "%.2f" % bodies_per_minute(save)
@@ -126,18 +118,12 @@ static func is_open(save: SaveGame) -> bool:
 
 ## AUTONOMY points bought so far.
 static func bought(save: SaveGame) -> int:
-	var value: Variant = save.get("autonomy_bought")
-	return int(value) if value != null else 0
-
-
-static func _spec(save: SaveGame) -> Dictionary:
-	var value: Variant = save.get("spec")
-	return value if value is Dictionary else {}
+	return save.autonomy_bought
 
 
 ## Points assigned to `stat` ("speed", "replication", "conversion").
 static func points_in(save: SaveGame, stat: String) -> int:
-	return int(_spec(save).get(stat, 0))
+	return Survey.spec_points(save, stat)
 
 
 ## Points assigned to any stat.
@@ -169,7 +155,7 @@ static func buy_point(save: SaveGame) -> bool:
 		return false
 	var next := bought(save) + 1
 	UpgradeDesk.pay(save, "findings", price_of(next))
-	save.set("autonomy_bought", next)
+	save.autonomy_bought = next
 	return true
 
 
@@ -190,29 +176,14 @@ static func lower(save: SaveGame, stat: String) -> bool:
 
 
 static func _set_points(save: SaveGame, stat: String, n: int) -> void:
-	var spec := _spec(save).duplicate()
+	var spec := save.spec.duplicate()
 	spec[stat] = n
-	save.set("spec", spec)
-
-
-## What `stat`'s points multiply it by: +25% a point.
-static func mult(save: SaveGame, stat: String) -> float:
-	return 1.0 + POINT * points_in(save, stat)
+	save.spec = spec
 
 
 ## Bodies a minute the survey takes at this spec and these tree steps (an estimate, see STEP_RATIO).
+## The rates are the sim's (Survey), build counted as if SELF-REPLICATION CLAUSE were stamped.
 static func bodies_per_minute(save: SaveGame) -> float:
-	var conversion := Survey.CONVERT * Survey.conversion_mult(save) * mult(save, "conversion")
-	var build := Survey.BUILD * Survey.build_mult(save) * mult(save, "replication")
-	var flight := HOP / (Survey.SPEED * Survey.speed_mult(save) * mult(save, "speed"))
-	return 60.0 / (sqrt(2.0 * STEP_RATIO / (conversion * build)) + flight)
-
-
-## Our drones' clash strength s (section 3). Hook for UNIVERSE's readout: if the survey rules get
-## their own, this should read it.
-static func clash_strength(save: SaveGame) -> float:
-	var s := 1.0 + CLASH_CONVERSION * points_in(save, "conversion")
-	if save.stamped.has(SurveyTree.AGILE_CARD):
-		var per := CLASH_SPEED_CROSS if SurveyTree.is_bought("crossfunc", save) else CLASH_SPEED
-		s += per * points_in(save, "speed")
-	return s * SurveyTree.mult(save, "hazard")
+	var build := Survey.BUILD * Survey.build_mult(save) * Survey.spec_mult(save, "replication")
+	var flight := Survey.HOP[1] / Survey.flight_speed(save)
+	return 60.0 / (sqrt(2.0 * STEP_RATIO / (Survey.conversion_rate(save) * build)) + flight)

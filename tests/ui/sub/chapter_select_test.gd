@@ -103,11 +103,25 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 		assert_bool(save.rocket_launched).override_failure_message(path).is_true()
 		assert_array(Array(save.rocket_assembled)).override_failure_message(path).is_equal(UpgradeDesk.ROCKET_PARTS)
 		assert_int(save.survey_tier).override_failure_message(path).is_equal(at[1])
-		assert_bool(save.survey_owner.is_empty()).override_failure_message(path).is_true()  # The tier's board opens fresh.
 		assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).override_failure_message(path).contains([at[2]])
+	assert_bool(_start(4).survey_owner.is_empty()).is_true()  # SYSTEM opens fresh at the first step.
 	assert_array(BossReport.due(_start(4))).is_empty()
 	assert_array(BossReport.due(_start(5))).is_equal(["galaxy_open"])
 	assert_bool(_start(5).stamped.has("rezone_sun")).is_true()
+
+
+func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office() -> void:
+	const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
+	var save := _start(5)
+	var survey := GalaxyBoard.on(Survey.new())
+	survey.load_from(save)
+	assert_int(survey.owner.size()).is_equal(GalaxyBoard.TITLE.size())
+	assert_int(survey.owner.count(Survey.OURS)).is_equal(1)
+	assert_int(survey.owner[0]).is_equal(Survey.OURS)
+	assert_float(survey.drones[0]).is_greater(10000.0)  # tools/survey_sim.py: ~35K at the GALAXY opening.
+	for i in range(1, survey.size()):
+		assert_float(survey.resist[i]).is_equal(GalaxyBoard.r0(i))
+	assert_int(survey.hand_at.size()).is_equal(survey.size())
 
 
 func test_no_chapter_start_carries_a_playtest_log() -> void:

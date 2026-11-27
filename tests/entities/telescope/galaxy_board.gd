@@ -4,9 +4,10 @@
 ## RANK in the intended capture order sets r0 = 3e6 · 10^rank and mass = 10^(6.5 + 0.6 · rank) Earths;
 ## the boss takes the rest of 5e17. LANES are each node's neighbours (both ways).
 
-const TITLE: Array[String] = ["ORION SPUR", "PERSEUS A", "PERSEUS B", "PERSEUS C", "SAGITTARIUS A",
-		"SAGITTARIUS B", "SAGITTARIUS C", "SCUTUM-CENTAURUS A", "SCUTUM-CENTAURUS B", "SCUTUM-CENTAURUS C",
-		"NORMA A", "NORMA B", "NORMA C", "CORE A", "CORE B", "CENTRAL FILING"]
+const TITLE: Array[String] = ["ORION SPUR (BRANCH OFFICE)", "PERSEUS A", "PERSEUS B", "PERSEUS C",
+		"SAGITTARIUS A", "SAGITTARIUS B", "SAGITTARIUS C", "SCUTUM-CENTAURUS A", "SCUTUM-CENTAURUS B",
+		"SCUTUM-CENTAURUS C", "NORMA ACCOUNTS A", "NORMA ACCOUNTS B", "NORMA ACCOUNTS C", "CORE ACCOUNTS A",
+		"CORE ACCOUNTS B", "CENTRAL FILING"]
 const RANK: Array[int] = [-1, 0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11, 12, 13, 14]
 const LANES := [[1, 4], [0, 2, 10], [1, 3, 11], [2, 12, 13], [0, 5, 7], [4, 6, 8], [5, 9, 14], [4, 8],
 		[7, 5, 9], [8, 6, 15], [1, 11], [10, 2, 12], [11, 3, 15], [3, 14, 15], [6, 13, 15], [9, 12, 13, 14]]

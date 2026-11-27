@@ -149,30 +149,6 @@ func test_the_drag_line_keeps_its_thickness_whichever_way_it_points() -> void:
 	assert_float(line.global_basis.y.length()).is_equal_approx(SurveyInput.LINE, 1e-4)
 
 
-## Stands in for survey.gd's route() (builder A, slice 2) until it lands: the fewest hops from a to b
-## along lanes whose every step before b is ours. Remove once Survey.route exists.
-class RoutingSurvey:
-	extends Survey
-
-	func route(a: int, b: int) -> PackedInt32Array:
-		var back := {a: -1}
-		var edge: Array[int] = [a]
-		while not edge.is_empty():
-			var i: int = edge.pop_front()
-			for j in board_lanes[i]:
-				if back.has(j):
-					continue
-				back[j] = i
-				if j == b:
-					var out := PackedInt32Array([b])
-					while back[out[0]] >= 0:
-						out.insert(0, back[out[0]])
-					return out
-				if owner[j] == OURS:
-					edge.append(j)
-		return PackedInt32Array()
-
-
 ## The GALAXY board drawn with a launched survey on it (ORION SPUR ours, with drones).
 func _galaxy() -> void:
 	_universe = auto_free(SCENE.instantiate())
@@ -180,7 +156,7 @@ func _galaxy() -> void:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 1
-	var survey := RoutingSurvey.new()
+	var survey := Survey.new()
 	survey.load_from(save)
 	survey.load_board(_universe.board(1))
 	survey.step(0.0)
