@@ -4965,3 +4965,74 @@ TITAN,TITAN,TITAN
 NO STAFF ON SITE,NO STAFF ON SITE,KEIN PERSONAL VOR ORT
 %d/%d BODIES,%d/%d BODIES,%d/%d HIMMELSKÖRPER
 "FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORMULAR SV-1 · VERMESSUNGSZUTEILUNGEN · STERNKARTE, NICHT MASSSTABSGETREU"
+RAISE THE CAP I,RAISE THE CAP I,OBERGRENZE ANHEBEN I
+"Exemplary conduct has been converted into headroom.
+The drone specification takes 12 AUTONOMY points, not 8.","Exemplary conduct has been converted into headroom.
+The drone specification takes 12 AUTONOMY points, not 8.","Vorbildliches Verhalten wurde in Spielraum umgewandelt.
+Die Drohnenspezifikation fasst 12 AUTONOMIE-Punkte statt 8."
+RAISE THE CAP II,RAISE THE CAP II,OBERGRENZE ANHEBEN II
+"The ceiling has been moved. Nobody saw who moved it.
+The drone specification takes 16 AUTONOMY points, not 12.","The ceiling has been moved. Nobody saw who moved it.
+The drone specification takes 16 AUTONOMY points, not 12.","Die Decke wurde verschoben. Niemand hat gesehen, von wem.
+Die Drohnenspezifikation fasst 16 AUTONOMIE-Punkte statt 12."
+COMMENDATION SCHEDULE I,COMMENDATION SCHEDULE I,BELOBIGUNGSTABELLE I
+"Valour is now paid by the speck, on a schedule.
+Won battles pay 25% more commendations.","Valour is now paid by the speck, on a schedule.
+Won battles pay 25% more commendations.","Tapferkeit wird jetzt pro Punkt bezahlt, nach Tabelle.
+Gewonnene Gefechte bringen 25% mehr Belobigungen."
+COMMENDATION SCHEDULE II,COMMENDATION SCHEDULE II,BELOBIGUNGSTABELLE II
+"The schedule has a second page. It is also commendations.
+Won battles pay another 25% more commendations.","The schedule has a second page. It is also commendations.
+Won battles pay another 25% more commendations.","Die Tabelle hat eine zweite Seite. Auch sie besteht aus Belobigungen.
+Gewonnene Gefechte bringen weitere 25% mehr Belobigungen."
+HAZARD PAY I,HAZARD PAY I,GEFAHRENZULAGE I
+"Danger has been recognised as a line item.
+Our drones fight 25% harder.","Danger has been recognised as a line item.
+Our drones fight 25% harder.","Gefahr wurde als Haushaltsposten anerkannt.
+Unsere Drohnen kämpfen 25% härter."
+HAZARD PAY II,HAZARD PAY II,GEFAHRENZULAGE II
+"The line item has been doubled and then reviewed.
+Our drones fight another 25% harder.","The line item has been doubled and then reviewed.
+Our drones fight another 25% harder.","Der Posten wurde verdoppelt und danach geprüft.
+Unsere Drohnen kämpfen weitere 25% härter."
+RETENTION SCHEME I,RETENTION SCHEME I,MITARBEITERBINDUNG I
+"Leaving now requires a form. The form requires a manager.
+Walkouts brew 20% slower.","Leaving now requires a form. The form requires a manager.
+Walkouts brew 20% slower.","Kündigen erfordert jetzt ein Formular. Das Formular erfordert eine Führungskraft.
+Arbeitsniederlegungen bahnen sich 20% langsamer an."
+RETENTION SCHEME II,RETENTION SCHEME II,MITARBEITERBINDUNG II
+"The manager is on leave until further notice.
+Walkouts brew another 20% slower.","The manager is on leave until further notice.
+Walkouts brew another 20% slower.","Die Führungskraft ist bis auf Weiteres im Urlaub.
+Arbeitsniederlegungen bahnen sich weitere 20% langsamer an."
+CROSS-FUNCTIONAL,CROSS-FUNCTIONAL,BEREICHSÜBERGREIFEND
+"Speed now also counts as fighting. The course had a second module.
+Each SPEED point adds 0.25 clash strength, not 0.1.","Speed now also counts as fighting. The course had a second module.
+Each SPEED point adds 0.25 clash strength, not 0.1.","Tempo zählt jetzt auch als Kämpfen. Der Kurs hatte ein zweites Modul.
+Jeder TEMPO-Punkt bringt 0,25 Kampfstärke statt 0,1."
+FULL CREDIT,FULL CREDIT,VOLLE ANERKENNUNG
+"Standing orders are now eligible for recognition.
+Battles won by the autopilot pay full commendations, not half.","Standing orders are now eligible for recognition.
+Battles won by the autopilot pay full commendations, not half.","Daueraufträge sind jetzt anerkennungsfähig.
+Vom Autopiloten gewonnene Gefechte bringen volle Belobigungen statt der Hälfte."
+SUGGESTION BOX,SUGGESTION BOX,KUMMERKASTEN
+"Every suggestion will be read, logged and filed.
+The survey tape prints the drones' suggestions.","Every suggestion will be read, logged and filed.
+The survey tape prints the drones' suggestions.","Jeder Vorschlag wird gelesen, erfasst und abgelegt.
+Der Erfassungsstreifen druckt die Vorschläge der Drohnen."
+HUMAN RESOURCES,HUMAN RESOURCES,PERSONALABTEILUNG
+"Every incident is minuted.
+Won battles pay more, drones fight harder, and fewer walk out.","Every incident is minuted.
+Won battles pay more, drones fight harder, and fewer walk out.","Jeder Vorfall wird protokolliert.
+Gewonnene Gefechte bringen mehr, Drohnen kämpfen härter, und weniger legen die Arbeit nieder."
+FORM SV-2 · DRONE SPECIFICATION,FORM SV-2 · DRONE SPECIFICATION,FORMULAR SV-2 · DROHNENSPEZIFIKATION
+The drone has been given a job description. It has started reading it.,The drone has been given a job description. It has started reading it.,"Die Drohne hat eine Stellenbeschreibung erhalten. Sie hat angefangen, sie zu lesen."
+AUTONOMY,AUTONOMY,AUTONOMIE
+REPLICATION,REPLICATION,REPLIKATION
+CONVERSION,CONVERSION,KONVERSION
+%d UNASSIGNED,%d UNASSIGNED,%d NICHT ZUGEWIESEN
+AT CAP · RAISE THE CAP ON THE TREE,AT CAP · RAISE THE CAP ON THE TREE,OBERGRENZE ERREICHT · IM BAUM ANHEBEN
+REQUISITION POINT %d · ¶%s,REQUISITION POINT %d · ¶%s,PUNKT %d ANFORDERN · ¶%s
+BODIES PER MINUTE (EST.),BODIES PER MINUTE (EST.),HIMMELSKÖRPER PRO MINUTE (GESCH.)
+CLASH STRENGTH,CLASH STRENGTH,KAMPFSTÄRKE
+Each point adds 25% to its stat. Reallocation is free of charge. The drones were not consulted.,Each point adds 25% to its stat. Reallocation is free of charge. The drones were not consulted.,Jeder Punkt bringt 25% auf seinen Wert. Umverteilen ist kostenlos. Die Drohnen wurden nicht gefragt.

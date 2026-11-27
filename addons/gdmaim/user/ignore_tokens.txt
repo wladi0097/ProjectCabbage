@@ -673,3 +673,14 @@ launch
 pct
 survey
 combo
+autonomy_bought
+spec
+replication
+conversion
+commend
+hazard
+retention
+crossfunc
+full_credit
+suggestion_box
+raise_cap
