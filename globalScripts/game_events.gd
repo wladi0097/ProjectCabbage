@@ -73,6 +73,14 @@ const EVENTS := {
 	## `event`: army cap +2, read by WarRules).
 	bigger_armies_memo = {card = "no_taxes", farms = BIGGER_ARMIES, report = {re = "WE NEED BIGGER ARMIES",
 		body = "The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The field workforce is to be expanded. The requisition is in your tray. Keep the paperwork for the fallen in order."}},
+	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
+	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached.
+	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET",
+		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
+	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET",
+		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
+	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)",
+		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold has gone up at the centre. Its purpose will be explained on a need-to-know basis."}},
 	## Once per save: a form in the tray has been affordable for PROGRESS_AFTER play seconds with none
 	## approved (progress_due; UpgradeDesk ticks save.progress_wait). Changes nothing but the paperwork.
 	## Last, so it never jumps ahead of a story note due at the same moment.
@@ -125,10 +133,18 @@ static func home_farms(save: SaveGame) -> int:
 
 
 ## Whether event `id` has started for `save`: its flag set, its card stamped, its `farms` owned and
-## its `home_farms` of them at home, whichever it has.
+## its `home_farms` of them at home, the survey body `survey_owns` ours, the survey at `survey_tier`,
+## whichever it has.
 static func due(id: String, save: SaveGame) -> bool:
 	var event: Dictionary = EVENTS[id]
-	return (not event.has("flag") or save.get(event.flag)) and (not event.has("card") or save.stamped.has(event.card)) 			and save.farms_owned.size() >= event.get("farms", 0) and home_farms(save) >= event.get("home_farms", 0)
+	return (not event.has("flag") or save.get(event.flag)) and (not event.has("card") or save.stamped.has(event.card)) 			and save.farms_owned.size() >= event.get("farms", 0) and home_farms(save) >= event.get("home_farms", 0) \
+			and save.survey_tier >= event.get("survey_tier", 0) and (not event.has("survey_owns") or survey_owns(save, event.survey_owns))
+
+
+## Whether SYSTEM body `index` (Survey's order: 1 THE MOON, 12 THE SUN) is ours in `save`. Every one
+## counts as ours once the survey is past SYSTEM: the board then holds the next tier's bodies.
+static func survey_owns(save: SaveGame, index: int) -> bool:
+	return save.survey_tier > 0 or (index < save.survey_owner.size() and save.survey_owner[index] == Survey.OURS)
 
 
 ## Whether chapter 3 has begun: chapter 2's last card is stamped (the "invest_in_growth" event).

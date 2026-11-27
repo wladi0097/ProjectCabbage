@@ -165,6 +165,14 @@ text = "CHAPTER 3: THE MAP"
 layout_mode = 2
 text = "CHAPTER 4: THE STARS"
 
+[node name="Chapter5" parent="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters" instance=ExtResource("3_back_button")]
+layout_mode = 2
+text = "CHAPTER 4A: THE SYSTEM"
+
+[node name="Chapter6" parent="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters" instance=ExtResource("3_back_button")]
+layout_mode = 2
+text = "CHAPTER 4B: THE GALAXY"
+
 [node name="ReportRow" type="HBoxContainer" parent="Page/Layout/Pages/Gameplay/List"]
 layout_mode = 2
 
@@ -669,5 +677,7 @@ confirm_text = "OVERWRITE SAVE"
 [connection signal="clicked" from="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters/Chapter2" to="." method="_on_chapter_clicked" binds= [1]]
 [connection signal="clicked" from="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters/Chapter3" to="." method="_on_chapter_clicked" binds= [2]]
 [connection signal="clicked" from="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters/Chapter4" to="." method="_on_chapter_clicked" binds= [3]]
+[connection signal="clicked" from="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters/Chapter5" to="." method="_on_chapter_clicked" binds= [4]]
+[connection signal="clicked" from="Page/Layout/Pages/Gameplay/List/ChapterSelectRow/Chapters/Chapter6" to="." method="_on_chapter_clicked" binds= [5]]
 [connection signal="cancelled" from="ChapterConfirm/Panel" to="ChapterConfirm" method="hide"]
 [connection signal="confirmed" from="ChapterConfirm/Panel" to="." method="_on_chapter_confirmed"]

@@ -438,6 +438,10 @@ extends Resource
 @export var survey_tree := {}
 ## Commendations held: paid for won survey battles, spent on the SURVEY tree (RAISE THE CAP).
 @export var commendations := 0
+## Survey walkouts so far (the first deals FILE THE INCIDENTS) and battles won (8 deal AGILE
+## TRANSFORMATION): UpgradeDesk.due's `walkouts` and `battles_won` gates.
+@export var walkouts := 0
+@export var battles_won := 0
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

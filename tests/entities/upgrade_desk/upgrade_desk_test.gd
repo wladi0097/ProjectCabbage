@@ -103,6 +103,9 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	due.tree_bought = PackedStringArray(["storage_1"])
 	due.rocket_launched = true  # And the survey's: the rocket up, the whole universe ours.
 	due.universe_owned = 100.0
+	due.survey_tier = 2  # Past GALAXY, with walkouts and battles enough for its cards.
+	due.walkouts = 1
+	due.battles_won = 8
 	for i in UpgradeDesk.Events.FARMS:
 		due.farms_owned.append("F-%d" % i)
 	for start: Array in [[], BEFORE_RADIO]:
@@ -2331,7 +2334,8 @@ func _nuclear_node(id: String) -> bool:
 
 # ---- Chapter 4, part 2: THE SURVEY ----
 
-const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun"]
+const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun",
+		"drone_spec", "file_incidents", "targeting", "station_heart", "station_leaves", "agile", "station_stalk"]
 
 
 ## Everything stamped but the survey cards, the rocket launched.
@@ -2367,7 +2371,8 @@ func test_a_percent_gated_card_is_not_dealt_until_the_share_is_reached() -> void
 
 func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
 	# Section 7's column (tools/survey_sim.py): the place p as the percent 10^(p - 28).
-	var places := {replication_clause = 0.005, standing_orders = 0.02, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0}
+	var places := {replication_clause = 0.005, standing_orders = 0.02, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0,
+			targeting = 7.0, station_heart = 8.0, station_leaves = 10.0, station_stalk = 13.8}
 	for id: String in places:
 		var pct: float = UpgradeDesk.card_data(id).pct
 		assert_float(pct).override_failure_message(id).is_between(pow(10.0, places[id] - 28.0) * 0.9999, pow(10.0, places[id] - 28.0))
@@ -2398,3 +2403,52 @@ func test_every_survey_card_has_english_and_german_text_that_says_cabbage() -> v
 		for text: String in [card.title, card.body]:
 			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
 		assert_str(german.get(card.body, "")).contains("Kohl")
+
+
+## A GALAXY board's desk: everything up to REZONE THE SUN stamped, the survey turned to GALAXY, no
+## share yet (so no `pct` card is due).
+func _galaxy() -> SaveGame:
+	var save := _launched()
+	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("rezone_sun") + 1))
+	save.survey_tier = 1
+	return save
+
+
+func test_drone_specification_is_not_dealt_before_the_survey_turns_to_the_galaxy() -> void:
+	var save := _galaxy()
+	save.survey_tier = 0
+	assert_array(_next(save.stamped, 99, save)).not_contains(["drone_spec"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
+	save.survey_tier = 1
+	assert_array(_next(save.stamped, 99, save)).contains(["drone_spec"])
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("drone_spec"))).is_equal({findings = 100000})
+
+
+func test_the_first_walkout_deals_file_the_incidents() -> void:
+	var save := _galaxy()
+	save.stamped.append("drone_spec")
+	assert_array(_next(save.stamped, 99, save)).not_contains(["file_incidents"])
+	save.walkouts = 1
+	assert_array(_next(save.stamped, 99, save)).contains(["file_incidents"])
+
+
+func test_agile_transformation_is_not_dealt_before_eight_battles_won() -> void:
+	var save := _galaxy()
+	save.stamped.append_array(["drone_spec", "file_incidents"])
+	save.walkouts = 1
+	save.battles_won = 7
+	assert_array(_next(save.stamped, 99, save)).not_contains(["agile"])
+	save.battles_won = 8
+	assert_array(_next(save.stamped, 99, save)).contains(["agile"])
+	# The battles are only counted: the card costs Findings alone.
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("agile"))).is_equal({findings = 200000})
+
+
+func test_the_head_office_sections_come_one_after_the_other() -> void:
+	var save := _galaxy()
+	save.stamped.append_array(["drone_spec", "targeting"])
+	save.universe_owned = 1.0  # Every share met: only the order holds them back.
+	for section: String in ["station_heart", "station_leaves", "station_stalk"]:
+		var dealt := _next(save.stamped, 99, save)
+		assert_array(dealt).override_failure_message(section).contains([section])
+		save.stamped.append(section)

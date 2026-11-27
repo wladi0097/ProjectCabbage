@@ -15,10 +15,11 @@ func after_test() -> void:
 	ProjectSettings.set_setting("game/demo", _demo_was)
 
 
-func test_every_event_starts_on_a_saved_flag_a_real_desk_card_or_farms_owned() -> void:
+func test_every_event_starts_on_a_saved_flag_a_real_desk_card_farms_owned_or_the_survey() -> void:
 	for id: String in Events.EVENTS:
 		var event: Dictionary = Events.EVENTS[id]
-		assert_bool(event.has("flag") or event.has("card") or event.has("farms") or event.has("home_farms")).override_failure_message(id).is_true()
+		assert_bool(event.has("flag") or event.has("card") or event.has("farms") or event.has("home_farms") \
+				or event.has("survey_owns") or event.has("survey_tier")).override_failure_message(id).is_true()
 		assert_int(event.get("home_farms", 1)).override_failure_message(id).is_between(1, Events.HOME_SITES)
 		assert_int(event.get("farms", 1)).override_failure_message(id).is_between(1, Events.FARMS)
 		if event.has("flag"):
