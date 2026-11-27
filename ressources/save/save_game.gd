@@ -471,6 +471,23 @@ extends Resource
 @export var survey_tape_place := 0
 ## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
 @export var suggestions_filed := 0
+## THE SURVEY, UNIVERSE (Survey). Per body: THE HOLDINGS' sign-offs taken and the sim time of the last
+## one (Survey.NEVER: none; the countersignature wait counts from it).
+@export var survey_signoffs := PackedByteArray()
+@export var survey_signoff_at := PackedFloat64Array()
+## THE HEAD OFFICE: commissioned on UNIVERSE (its first directive fired by itself), its heading
+## (radians, HeadOffice.set_yaw), charge 0..1, the cluster it is turning to (-1: none), the queued
+## directives, and directives ever issued (the tape numbers them).
+@export var station_commissioned := false
+@export var station_yaw := 0.0
+@export var station_charge := 1.0
+@export var station_target := -1
+@export var station_queue := PackedInt32Array()
+@export var directives_issued := 0
+## The survey reached one percent of the universe (the ONE PERCENT boss paper), and 100%: every
+## holding signed off, UNIVERSE filed (the finale starts from here).
+@export var one_percent := false
+@export var survey_done := false
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

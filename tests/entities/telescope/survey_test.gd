@@ -927,3 +927,320 @@ func test_the_suggestion_box_files_a_numbered_suggestion_on_the_tape_every_minut
 	assert_int(Survey.SUGGESTIONS.size()).is_between(6, 10)
 	for text in Survey.SUGGESTIONS:
 		assert_bool(text.contains("UNIT")).is_false()  # The product is always cabbage(s).
+
+
+# ---------------------------------------------------------------- UNIVERSE and THE HEAD OFFICE
+
+const UniverseBoard := preload("res://tests/entities/telescope/universe_board.gd")
+const VIRGO := 1
+const SMALLEST := 2  # PERSEUS-PISCES HOLDINGS, 2 sign-offs, behind VIRGO.
+const LARGEST := 28  # THE GREAT ATTRACTOR, 24 sign-offs, behind TRIANGULUM (27).
+const RING_0 := 29
+const RING_6 := 35
+const RING_7 := 36
+
+
+## A survey on a launched save with `cards` stamped, its UNIVERSE board opened (home ours, empty).
+func universe(cards: Array[String] = ["station_stalk"]) -> Survey:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.stamped = PackedStringArray(cards)
+	var s := UniverseBoard.on(Survey.new())
+	s.load_from(save)
+	s._start(2)
+	s.write(save)
+	return s
+
+
+## A UNIVERSE survey whose station is up and idle (its first directive skipped), charged or not.
+func station(cards: Array[String] = ["station_stalk"], charge := 1.0) -> Survey:
+	var s := universe(cards)
+	s.save.station_commissioned = true
+	s.station_charge = charge
+	return s
+
+
+func test_the_universe_board_weighs_exactly_its_tier() -> void:
+	var total := 0.0
+	for i in UniverseBoard.TITLE.size():
+		total += UniverseBoard.mass(i)
+	assert_float(total / UniverseBoard.TOTAL).is_equal_approx(1.0, 1e-12)
+
+
+func test_universe_clusters_step_twenty_times_per_rank() -> void:
+	var normal := 0
+	for i in UniverseBoard.TITLE.size():
+		if UniverseBoard.RANK[i] < 0:
+			continue
+		normal += 1
+		for j in UniverseBoard.TITLE.size():
+			if UniverseBoard.RANK[j] == UniverseBoard.RANK[i] + 1:
+				assert_float(UniverseBoard.r0(j) / UniverseBoard.r0(i)).is_equal_approx(20.0, 1e-9)
+	assert_int(normal).is_equal(28)
+	assert_int(UniverseBoard.HOLDING.size()).is_equal(8)
+	assert_float(UniverseBoard.r0(27)).is_equal_approx(Survey.TOP_R0, Survey.TOP_R0 * 1e-9)
+
+
+func test_every_universe_filament_runs_both_ways() -> void:
+	for i in UniverseBoard.LANES.size():
+		for j: int in UniverseBoard.LANES[i]:
+			assert_bool(UniverseBoard.LANES[j].has(i)).override_failure_message("%d-%d" % [i, j]).is_true()
+
+
+func test_each_holding_climbs_its_rung_of_the_sign_off_ladder() -> void:
+	var s := universe()
+	var total := 0
+	for h in UniverseBoard.HOLDING.size():
+		assert_bool(s.is_holding(UniverseBoard.HOLDING[h])).is_true()
+		assert_int(s.signoffs_needed(UniverseBoard.HOLDING[h])).is_equal(Survey.LADDER[h])
+		total += s.signoffs_needed(UniverseBoard.HOLDING[h])
+	assert_int(total).is_equal(79)
+	assert_int(s.signoffs_needed(VIRGO)).is_equal(0)
+
+
+func test_drones_cannot_touch_a_grey_holding() -> void:
+	var s := universe([])
+	own(s, [VIRGO], 10.0)
+	assert_bool(s.send(VIRGO, SMALLEST)).is_false()
+	assert_str(s.refused).is_equal(Survey.NO_STANDING)
+	s.drones[SMALLEST] = 1.0e60  # Walkers beaten off it leave our drones standing there: they convert nothing.
+	s.step(10.0)
+	assert_int(s.owner[SMALLEST]).is_equal(Survey.GREY)
+	assert_float(s.resist[SMALLEST]).is_equal(1.0e300)
+	assert_float(s.progress(SMALLEST)).is_equal(0.0)
+
+
+func test_a_directive_needs_an_ours_neighbour_on_a_filament() -> void:
+	var s := station()
+	assert_bool(s.queue_directive(SMALLEST)).is_false()
+	assert_str(s.refused).is_equal(Survey.NOT_ELIGIBLE)
+	own(s, [VIRGO])
+	assert_bool(s.queue_directive(SMALLEST)).is_true()
+	assert_str(s.refused).is_empty()
+	assert_bool(s.queue_directive(VIRGO)).is_false()  # Ours already.
+
+
+func test_a_holding_needs_its_full_ladder_of_sign_offs() -> void:
+	var s := universe()
+	own(s, [27])
+	for _n in 23:
+		s._direct(LARGEST)
+		s.time += 21.0
+	assert_int(s.owner[LARGEST]).is_equal(Survey.GREY)
+	assert_float(s.progress(LARGEST)).is_equal_approx(23.0 / 24.0, 1e-9)
+	s._direct(LARGEST)
+	assert_int(s.owner[LARGEST]).is_equal(Survey.OURS)
+
+
+func test_a_holding_refuses_two_sign_offs_in_a_row() -> void:
+	var s := station()
+	own(s, [VIRGO])
+	s._direct(SMALLEST)
+	assert_bool(s.queue_directive(SMALLEST)).is_false()
+	assert_str(s.refused).is_equal(Survey.AWAITING)
+	s.time += 19.9
+	assert_bool(s.awaiting(SMALLEST)).is_true()
+	s.time += 0.2
+	assert_bool(s.queue_directive(SMALLEST)).is_true()
+
+
+func test_each_countersignature_step_shortens_the_wait_by_a_quarter() -> void:
+	var save := SaveGame.new()
+	assert_float(Survey.countersign_wait(save)).is_equal(20.0)
+	save.survey_tree["countersign"] = 1
+	assert_float(Survey.countersign_wait(save)).is_equal(15.0)
+	save.survey_tree["countersign"] = 2
+	assert_float(Survey.countersign_wait(save)).is_equal(11.25)
+
+
+func test_a_signed_off_holding_builds_as_the_largest_normal_cluster() -> void:
+	var s := universe(["replication_clause"])
+	own(s, [27, LARGEST])
+	s.step(1.0)
+	assert_float(s.drones[LARGEST]).is_greater(0.0)
+	assert_float(s.drones[LARGEST]).is_equal_approx(s.drones[27], s.drones[27] * 1e-9)
+
+
+func test_a_holding_counts_its_sign_offs_on_the_tape() -> void:
+	var s := universe()
+	own(s, [VIRGO])
+	s._direct(SMALLEST)
+	assert_float(s.progress(SMALLEST)).is_equal(0.5)
+	assert_bool(on_tape(s, "SIGN-OFF 1/2 AT PERSEUS-PISCES HOLDINGS. AWAITING COUNTERSIGNATURE.")).is_true()
+	s.time += 21.0
+	s._direct(SMALLEST)
+	assert_bool(on_tape(s, "PERSEUS-PISCES HOLDINGS SIGNED OFF IN FULL")).is_true()
+
+
+func test_a_shot_fires_only_when_both_aim_and_charge_are_ready() -> void:
+	var s := station(["station_stalk"], 0.0)  # Aimed, not charged.
+	s.station_yaw = s.bearing(RING_0)
+	s.queue_directive(RING_0)
+	var waited := run_until(s, func() -> bool: return s.save.directives_issued > 0, 60.0)
+	assert_float(waited).is_equal_approx(Survey.CHARGE, 0.1)
+	var t := station()  # Charged, not aimed: 135 degrees to turn at 4 a second.
+	t.station_yaw = wrapf(t.bearing(RING_0) + deg_to_rad(135.0), -PI, PI)
+	t.queue_directive(RING_0)
+	waited = run_until(t, func() -> bool: return t.save.directives_issued > 0, 60.0)
+	assert_float(waited).is_equal_approx(135.0 / Survey.TURN, 0.1)
+	assert_int(t.owner[RING_0]).is_equal(Survey.OURS)  # A normal cluster converts in one directive.
+
+
+func test_the_head_office_charges_while_it_turns() -> void:
+	var s := station(["station_stalk"], 0.0)
+	s.station_yaw = wrapf(s.bearing(RING_0) - deg_to_rad(90.0), -PI, PI)  # 22.5 s to turn, 22 s to charge.
+	s.queue_directive(RING_0)
+	var waited := run_until(s, func() -> bool: return s.save.directives_issued > 0, 60.0)
+	assert_float(waited).is_equal_approx(22.5, 0.1)
+
+
+func test_each_pivot_step_turns_the_head_office_a_quarter_faster() -> void:
+	var save := SaveGame.new()
+	var base := Survey.turn_rate(save)
+	assert_float(rad_to_deg(base)).is_equal_approx(4.0, 1e-9)
+	for level in range(1, 6):
+		save.survey_tree["pivot"] = level
+		assert_float(Survey.turn_rate(save) / base).is_equal_approx(pow(1.25, level), 1e-9)
+
+
+func test_each_notice_step_charges_the_head_office_a_fifth_sooner() -> void:
+	var save := SaveGame.new()
+	assert_float(Survey.charge_time(save)).is_equal(22.0)
+	save.survey_tree["notice"] = 4
+	assert_float(Survey.charge_time(save)).is_equal_approx(9.0112, 1e-6)
+
+
+## Fires at RING 6 and sweeps toward the 315-degree filament for the full 5 s (31.25 degrees at PIVOT II).
+func swept(picketed: bool) -> Survey:
+	var s := station(["station_stalk", "sweeping_reforms"])
+	s.save.survey_tree["pivot"] = 2
+	if picketed:
+		s.owner[15] = Survey.UNAFFILIATED  # URSA MAJOR, the filament's first cluster.
+	s.station_yaw = s.bearing(RING_6)
+	s.queue_directive(RING_6)
+	s.step(0.05)
+	assert_bool(s.station_firing).is_true()
+	s.sweep(true, 1.0)
+	run_until(s, func() -> bool: return not s.station_firing, 10.0)
+	return s
+
+
+func test_sweeping_reforms_converts_only_clusters_eligible_as_it_crosses() -> void:
+	var s := swept(false)
+	assert_int(s.owner[RING_6]).is_equal(Survey.OURS)
+	assert_int(s.owner[15]).is_equal(Survey.OURS)  # Crossed while eligible.
+	assert_int(s.owner[16]).is_equal(Survey.OURS)  # Eligible the moment 15 converted: the sweep rolls outward.
+	assert_int(s.signoffs[18]).is_equal(1)  # A holding takes one sign-off a sweep.
+	assert_int(s.owner[17]).is_equal(Survey.GREY)  # 327 degrees: never crossed.
+	assert_int(s.owner[RING_7]).is_equal(Survey.GREY)  # Eligible, never crossed.
+	var p := swept(true)
+	assert_int(p.owner[15]).is_equal(Survey.UNAFFILIATED)
+	assert_int(p.owner[16]).is_equal(Survey.GREY)  # Crossed, never eligible.
+	assert_int(p.signoffs[18]).is_equal(0)
+
+
+func test_a_sweep_needs_sweeping_reforms() -> void:
+	var s := station()
+	s.station_yaw = s.bearing(RING_6)
+	s.queue_directive(RING_6)
+	s.step(0.05)
+	s.sweep(true, 1.0)
+	run_until(s, func() -> bool: return not s.station_firing, 10.0)
+	assert_int(s.owner[15]).is_equal(Survey.GREY)
+	assert_float(s.station_yaw).is_equal_approx(s.bearing(RING_6), 1e-9)
+
+
+func test_the_queue_holds_three_directives() -> void:
+	var s := station()
+	for i in [RING_0, 30, 31]:
+		assert_bool(s.queue_directive(i)).is_true()
+	assert_bool(s.queue_directive(32)).is_false()
+	assert_str(s.refused).is_equal(Survey.QUEUE_FULL)
+	s.unqueue(30)
+	assert_array(Array(s.station_queue)).is_equal([RING_0, 31])
+
+
+func test_standing_directive_aims_an_idle_station_at_the_largest_ready_cluster() -> void:
+	var s := station(["station_stalk", "standing_directive"])
+	own(s, [VIRGO, 3])
+	s.step(0.05)
+	assert_int(s.station_target).is_equal(4)  # PAVO-INDUS HOLDINGS outweighs every cluster.
+	s._direct(4)
+	s.station_target = -1
+	s.step(0.05)
+	assert_int(s.station_target).is_equal(SMALLEST)  # PAVO-INDUS awaits its countersignature.
+	var idle := station()
+	own(idle, [VIRGO])
+	idle.step(0.05)
+	assert_int(idle.station_target).is_equal(-1)  # Without the card an idle station waits for orders.
+
+
+func test_the_head_office_is_not_commissioned_before_the_universe_turn() -> void:
+	var g := galaxy(["station_stalk"])
+	g.step(1.0)
+	assert_bool(g.save.station_commissioned).is_false()
+	assert_bool(g.station_on()).is_false()
+	var s := universe()
+	assert_bool(s.station_on()).is_false()
+	s.step(0.05)
+	assert_bool(s.station_on()).is_true()
+	assert_bool(on_tape(s, "THE HEAD OFFICE IS OPERATIONAL")).is_true()
+
+
+func test_the_first_directive_fires_by_itself_at_the_biggest_eligible_grey_cluster() -> void:
+	var s := universe()
+	var fired: Array[int] = []
+	s.directive_fired.connect(func(i: int) -> void: fired.append(i))
+	s.step(0.05)
+	assert_int(s.station_target).is_equal(RING_7)  # The heaviest cluster next to LOCAL GROUP.
+	run_until(s, func() -> bool: return not fired.is_empty(), 120.0)
+	assert_array(fired).is_equal([RING_7])
+	assert_int(s.owner[RING_7]).is_equal(Survey.OURS)
+	assert_bool(on_tape(s, "DIRECTIVE 0001 ISSUED TO COLUMBA")).is_true()
+
+
+func test_the_station_survives_a_reload() -> void:
+	var s := station()
+	own(s, [VIRGO])
+	s._direct(SMALLEST)
+	s.station_yaw = 1.25
+	s.station_charge = 0.4
+	s.queue_directive(RING_0)
+	s.queue_directive(30)
+	s.step(0.0)
+	var again := UniverseBoard.on(Survey.new())
+	again.load_from(s.save)
+	assert_float(again.station_yaw).is_equal(s.station_yaw)
+	assert_float(again.station_charge).is_equal(s.station_charge)
+	assert_int(again.station_target).is_equal(s.station_target)
+	assert_array(Array(again.station_queue)).is_equal(Array(s.station_queue))
+	assert_int(again.signoffs[SMALLEST]).is_equal(1)
+	assert_bool(again.awaiting(SMALLEST)).is_true()
+	assert_bool(again.station_on()).is_true()
+
+
+func test_one_percent_goes_on_the_tape_once() -> void:
+	var s := universe([])
+	own(s, [2, 4])  # 0.8% of the universe.
+	s.step(0.05)
+	assert_bool(s.save.one_percent).is_false()
+	s.signoffs[6] = 2  # Half of HERCULES' 1.5%.
+	s.step(0.05)
+	s.step(0.05)
+	assert_bool(s.save.one_percent).is_true()
+	assert_int(tape_count(s, "ONE PERCENT")).is_equal(1)
+
+
+func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:
+	var s := universe([])
+	for i in range(1, UniverseBoard.TITLE.size()):
+		if i != LARGEST:
+			own(s, [i])
+	s.step(0.05)
+	assert_bool(s.sealed).is_false()
+	own(s, [LARGEST])
+	s.step(0.05)
+	assert_bool(s.sealed).is_true()
+	assert_bool(s.save.survey_done).is_true()
+	assert_float(s.save.universe_owned).is_equal_approx(100.0, 1e-9)
+	assert_bool(on_tape(s, "THE SURVEY IS COMPLETE")).is_true()

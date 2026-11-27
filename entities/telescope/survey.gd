@@ -7,10 +7,15 @@ extends RefCounted
 ## closed. Universe reads `angle`, `owner`, `progress` and `fleets` to draw it. Numbers come from
 ## tools/survey_sim.py (tuned by `pace.py check`): change them only together with the sim.
 ## SYSTEM (slice 1) and GALAXY (slice 2: lanes, walkouts, UNAFFILIATED raids, clashes, commendations,
-## incidents, the merger and the tier turn). UNIVERSE's holdings and the station plug in later.
+## incidents, the merger and the tier turn). UNIVERSE (slice 3): THE HOLDINGS (sign-off ladder, the
+## countersignature wait) and THE HEAD OFFICE station (aim, charge, queue, directives, the sweep).
 
 ## A body converts: its index on the board. The capture beat and the boss reports hang off it.
 signal captured(index: int)
+## THE HEAD OFFICE fired a directive at cluster `target` (the beam starts now, BEAM s).
+signal directive_fired(target: int)
+## Holding `index` took a sign-off: `signed` of the `needed` on its ladder.
+signal holding_signed(index: int, signed: int, needed: int)
 ## The tier sealed (can_seal): it files itself, no dial. The listener loads the next tier's Planets
 ## and calls advance(planets). After a reload a sealed board that never turned sends it once more.
 signal tier_sealed(tier: int)
@@ -109,6 +114,30 @@ const CARD_TARGETING := "targeting"
 const CARD_SUN := "rezone_sun"
 const CARD_INCIDENTS := "file_incidents"
 const CARD_AGILE := "agile"
+const CARD_STALK := "station_stalk"
+const CARD_STANDING := "standing_directive"
+const CARD_SWEEP := "sweeping_reforms"
+
+## THE HOLDINGS' sign-off ladder, smallest holding (by mass) to largest: 79 sign-offs in all.
+const LADDER: Array[int] = [2, 3, 4, 6, 9, 13, 18, 24]
+## THE HEAD OFFICE (§5): seconds to a full charge (SHORTER NOTICE PERIOD ×0.8 a step), degrees a
+## second it turns (STRATEGIC PIVOT ×1.25 a step), seconds the beam holds, the countersignature wait
+## after a sign-off (COUNTERSIGNATURE ×0.75 a step), directives it can queue, seconds a sweep drags.
+const CHARGE := 22.0
+const TURN := 4.0
+const BEAM := 1.2
+const WAIT := 20.0
+const QUEUE := 3
+const SWEEP_TIME := 5.0
+const NOTICE_STEP := 0.8
+const PIVOT_STEP := 1.25
+const COUNTERSIGN_STEP := 0.75
+## Why a directive was refused (`refused`).
+const NOT_ELIGIBLE := "NOT ELIGIBLE"
+const QUEUE_FULL := "QUEUE FULL"
+const AWAITING := "AWAITING COUNTERSIGNATURE"
+## A holding never signed off: its last sign-off lies this far in the past.
+const NEVER := -1.0e9
 
 
 ## A swarm in flight. Drawn from `start_at` (board position at the send) toward the target's live
@@ -171,6 +200,24 @@ var last_walk := -WALK_GAP
 var raid_next := RAID_EVERY
 ## Seconds to the next suggestion (not saved: a load waits a full SUGGESTION_EVERY).
 var suggest_in := SUGGESTION_EVERY
+## UNIVERSE, per node: the sign-offs a holding has taken, and the sim time of its last one (NEVER).
+var signoffs := PackedByteArray()
+var signoff_at := PackedFloat64Array()
+## THE HEAD OFFICE (UNIVERSE, once commissioned: station_on). Heading in radians as HeadOffice.set_yaw
+## takes it (0: the barrel along -Z), charge 0..1, the cluster it is turning to (-1: none), the queued
+## directives after it (at most QUEUE), whether the beam is on.
+var station_yaw := 0.0
+var station_charge := 1.0
+var station_target := -1
+var station_queue := PackedInt32Array()
+var station_firing: bool:
+	get:
+		return _beam > 0.0
+## Seconds of beam left; the sweep in progress (SWEEPING REFORMS), its direction (+1: the yaw grows)
+## (one sign-off a sweep per holding: the countersignature wait outlasts it). Not saved.
+var _beam := 0.0
+var _sweeping := false
+var _sweep_dir := 1.0
 
 
 # ---------------------------------------------------------------- the save
@@ -197,6 +244,19 @@ func load_from(data: SaveGame) -> void:
 	walk_from = data.survey_walk_from
 	last_walk = data.survey_last_walk
 	raid_next = data.survey_raid_next
+	signoffs = data.survey_signoffs.duplicate()
+	signoff_at = data.survey_signoff_at.duplicate()
+	if signoffs.size() != owner.size():  # A save from before THE HOLDINGS.
+		signoffs.resize(owner.size())
+		signoffs.fill(0)
+		signoff_at.resize(owner.size())
+		signoff_at.fill(NEVER)
+	station_yaw = data.station_yaw
+	station_charge = data.station_charge
+	station_target = data.station_target
+	station_queue = data.station_queue.duplicate()
+	_beam = 0.0
+	_sweeping = false
 	fleets.clear()
 	if started():
 		drones[0] += data.survey_away
@@ -220,6 +280,12 @@ func write(to: SaveGame) -> void:
 	to.survey_walk_from = walk_from
 	to.survey_last_walk = last_walk
 	to.survey_raid_next = raid_next
+	to.survey_signoffs = signoffs
+	to.survey_signoff_at = signoff_at
+	to.station_yaw = station_yaw
+	to.station_charge = station_charge
+	to.station_target = station_target
+	to.station_queue = station_queue
 	var away := 0.0
 	for f in fleets:
 		away += f.count
@@ -312,6 +378,20 @@ static func commendations_for(of: SaveGame, destroyed: float, on_tier: int, hand
 	return int(paid if hand or SurveyTree.level(of, "full_credit") > 0 else paid * 0.5)
 
 
+## THE HEAD OFFICE: seconds to a full charge (SHORTER NOTICE PERIOD), radians a second it turns
+## (STRATEGIC PIVOT), the countersignature wait after a sign-off (COUNTERSIGNATURE).
+static func charge_time(of: SaveGame) -> float:
+	return CHARGE * pow(NOTICE_STEP, SurveyTree.level(of, "notice"))
+
+
+static func turn_rate(of: SaveGame) -> float:
+	return deg_to_rad(TURN) * pow(PIVOT_STEP, SurveyTree.level(of, "pivot"))
+
+
+static func countersign_wait(of: SaveGame) -> float:
+	return WAIT * pow(COUNTERSIGN_STEP, SurveyTree.level(of, "countersign"))
+
+
 ## The tape's places for a universe share `pct` (%): log10 of the converted Earths, 0 at the launch
 ## (Earth alone), 30 at 100%. Every survey card and tree gate is one of these.
 static func tape_places(pct: float) -> float:
@@ -344,6 +424,16 @@ func is_holding(i: int) -> bool:
 	return r0(i) > TOP_R0
 
 
+## The sign-offs holding i needs: LADDER by its rank in mass among the board's holdings (0: not one).
+func signoffs_needed(i: int) -> int:
+	if not is_holding(i):
+		return 0
+	var rank := 0
+	for j in size():
+		rank += int(j != i and is_holding(j) and (mass(j) < mass(i) or (mass(j) == mass(i) and j < i)))
+	return LADDER[mini(rank, LADDER.size() - 1)]
+
+
 ## Takes the tier's bodies from its Planets (`planets[i]` has index i): mass, r0, lanes and name, and
 ## their orbits (load_orbits).
 func load_board(planets: Array) -> void:
@@ -369,12 +459,15 @@ func set_board(mass_of: PackedFloat64Array, r0_of: PackedFloat64Array, lanes: Ar
 	board_title = titles
 
 
-## How far a grey body is converted (OURS 1, GREY 1 − r/r0, UNAFFILIATED 0).
+## How far a grey body is converted (OURS 1, GREY 1 − r/r0, a grey holding its sign-offs / needed,
+## UNAFFILIATED 0).
 func progress(i: int) -> float:
 	if owner[i] == OURS:
 		return 1.0
 	if owner[i] == UNAFFILIATED:
 		return 0.0
+	if is_holding(i):
+		return float(signoffs[i]) / signoffs_needed(i) if i < signoffs.size() else 0.0
 	return clampf(1.0 - resist[i] / r0(i), 0.0, 1.0)
 
 
@@ -410,6 +503,8 @@ func reachable(source: int, target: int) -> bool:
 		return false
 	if tier == 0:
 		return not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
+	if owner[target] == GREY and is_holding(target):  # Drones never touch a grey holding: the station signs it off.
+		return false
 	return not route(source, target).is_empty()
 
 
@@ -440,11 +535,21 @@ func route(source: int, target: int) -> PackedInt32Array:
 	return PackedInt32Array()
 
 
-## The tier seals: at least 75% of the nodes OURS, the boss OURS and no grievance older than a minute.
+## The tier seals: at least 75% of the nodes OURS, the boss OURS (on UNIVERSE every holding signed off
+## instead) and no grievance older than a minute.
 func can_seal() -> bool:
 	if not started():
 		return false
-	return owner.count(OURS) >= seal_needs() and owner[boss()] == OURS and old_grievances() == 0
+	return owner.count(OURS) >= seal_needs() and _boss_done() and old_grievances() == 0
+
+
+func _boss_done() -> bool:
+	if tier < 2:
+		return owner[boss()] == OURS
+	for i in size():
+		if is_holding(i) and owner[i] != OURS:
+			return false
+	return true
 
 
 ## Open grievances (UNAFFILIATED bodies) held for over GRIEVANCE_OLD s: the seal waits for them
@@ -489,8 +594,19 @@ func _start(new_tier: int, carried := 0.0) -> void:
 	walk_from = -1
 	last_walk = -WALK_GAP
 	raid_next = RAID_EVERY
+	signoffs.resize(n)
+	signoffs.fill(0)
+	signoff_at.resize(n)
+	signoff_at.fill(NEVER)
+	station_yaw = 0.0
+	station_charge = 1.0
+	station_target = -1
+	station_queue = PackedInt32Array()
+	_beam = 0.0
+	_sweeping = false
 	if save != null:
 		save.drift_bank = 0.0
+		save.station_commissioned = false
 
 
 ## The tier turn: the next tier's board (its Planets, if given) opens with the whole fleet, garrisons
@@ -624,10 +740,19 @@ func step(dt: float) -> void:
 		_raid()
 	_free_drone(dt)
 	_suggest(dt)
+	if tier == 2 and not sealed:
+		_station(dt)
+	if tier == 2 and not save.one_percent and owned_percent() >= 1.0:  # The ONE PERCENT boss paper.
+		save.one_percent = true
+		_tape(tr("ONE PERCENT OF THE UNIVERSE IS NOW CABBAGE"))
 	if not sealed and can_seal():  # The tiers go up by themselves, one way: ABSORBED IN THE MERGER.
 		sealed = true
 		save.universe_owned = maxf(save.universe_owned, owned_percent())
-		_tape(tr("ABSORBED IN THE MERGER"))
+		if tier == 2:  # The last tier: 100%, the end state (the finale is slice 4's).
+			save.survey_done = true
+			_tape(tr("THE SURVEY IS COMPLETE"))
+		else:
+			_tape(tr("ABSORBED IN THE MERGER"))
 	if sealed and not _announced:  # Once per load: the listener turns the board (advance).
 		_announced = true
 		tier_sealed.emit(tier)
@@ -678,13 +803,17 @@ func _build_and_convert(dt: float) -> void:
 			var built := build_rate(save, r0(i)) * dt
 			drones[i] += built
 			save.drones_built += built
-		elif owner[i] == GREY and drones[i] > 0.0:
-			resist[i] -= drones[i] * rate * (SUN_CONVERT if i == boss() and stamped(save, CARD_SUN) else 1.0) * dt
+		elif owner[i] == GREY and drones[i] > 0.0 and not is_holding(i):
+			resist[i] -= drones[i] * rate * (SUN_CONVERT if tier == 0 and i == boss() and stamped(save, CARD_SUN) else 1.0) * dt
 			if resist[i] <= 0.0:  # The drones are not used up: they stay as its garrison.
-				resist[i] = 0.0
-				owner[i] = OURS
-				save.bodies_converted += 1
-				captured.emit(i)
+				_capture(i)
+
+
+func _capture(i: int) -> void:
+	resist[i] = 0.0
+	owner[i] = OURS
+	save.bodies_converted += 1
+	captured.emit(i)
 
 
 func _free_drone(dt: float) -> void:
@@ -889,6 +1018,163 @@ func _battle(i: int, won: bool, destroyed: float, hand: bool) -> void:
 		_tape(tr("INCIDENT %s: %s. WON. +%s COMMENDATIONS.") % [number, called, paid])
 	else:
 		_tape(tr("INCIDENT %s: %s. LOST.") % [number, called])
+
+
+# ---------------------------------------------------------------- UNIVERSE: THE HEAD OFFICE
+
+## The station is up: UNIVERSE, commissioned (never before the turn lands).
+func station_on() -> bool:
+	return tier == 2 and save != null and save.station_commissioned
+
+
+## A directive can reach cluster i: grey, with an OURS neighbour on a filament.
+func eligible(i: int) -> bool:
+	if i < 0 or i >= owner.size() or owner[i] != GREY:
+		return false
+	return Array(board_lanes[i]).any(func(j: int) -> bool: return owner[j] == OURS)
+
+
+## Holding i signed off less than the countersignature wait ago: it refuses directives.
+func awaiting(i: int) -> bool:
+	return is_holding(i) and time - signoff_at[i] < countersign_wait(save)
+
+
+## The heading (station_yaw's sense) from the station on home to cluster i.
+func bearing(i: int) -> float:
+	var d := position(i) - position(0)
+	return atan2(-d.x, -d.y)
+
+
+## A click on cluster i: queued after the current target. Refused (false, `refused` says why) when not
+## eligible, awaiting countersignature or with the queue full; silently when queued already.
+func queue_directive(i: int) -> bool:
+	refused = ""
+	if not station_on() or i == station_target or i in station_queue:
+		return false
+	if not eligible(i):
+		refused = NOT_ELIGIBLE
+	elif awaiting(i):
+		refused = AWAITING
+	elif station_queue.size() >= QUEUE:
+		refused = QUEUE_FULL
+	else:
+		station_queue.append(i)
+	return refused.is_empty()
+
+
+## A right click on a queue tag: cluster i leaves the queue.
+func unqueue(i: int) -> void:
+	var k := station_queue.find(i)
+	if k >= 0:
+		station_queue.remove_at(k)
+
+
+## SWEEPING REFORMS: the mouse held during a beam drags it at the turn rate (`direction` +1: the yaw
+## grows) for up to SWEEP_TIME s; letting go ends the beam.
+func sweep(hold: bool, direction := 1.0) -> void:
+	if not hold:
+		if _sweeping:
+			_sweeping = false
+			_beam = 0.0
+		return
+	_sweep_dir = -1.0 if direction < 0.0 else 1.0
+	if not _sweeping and _beam > 0.0 and stamped(save, CARD_STALK) and stamped(save, CARD_SWEEP):
+		_sweeping = true
+		_beam = SWEEP_TIME
+
+
+## The station's tick: commissioning, the beam, the charge, the next target from the queue (or
+## STANDING DIRECTIVE's largest), the turn, and the shot once aimed and charged.
+func _station(dt: float) -> void:
+	if not stamped(save, CARD_STALK):
+		return
+	if not save.station_commissioned:  # Commissioning: the first directive fires by itself.
+		save.station_commissioned = true
+		station_charge = 1.0
+		station_target = _largest_can_direct()
+		_tape(tr("THE HEAD OFFICE IS OPERATIONAL"))
+	if _beam > 0.0:
+		_hold_beam(dt)
+		return
+	station_charge = minf(1.0, station_charge + dt / charge_time(save))  # It charges while it turns.
+	if station_target >= 0 and not _can_direct(station_target):
+		station_target = -1
+	while station_target < 0 and not station_queue.is_empty():
+		var next := station_queue[0]
+		station_queue.remove_at(0)
+		if _can_direct(next):
+			station_target = next
+	if station_target < 0 and stamped(save, CARD_STANDING):
+		station_target = _largest_can_direct()
+	if station_target < 0:
+		return
+	var off := wrapf(bearing(station_target) - station_yaw, -PI, PI)
+	var turn := turn_rate(save) * dt
+	station_yaw = wrapf(station_yaw + clampf(off, -turn, turn), -PI, PI)
+	if absf(off) <= turn and station_charge >= 1.0:
+		_fire()
+
+
+func _can_direct(i: int) -> bool:
+	return eligible(i) and not awaiting(i)
+
+
+## The heaviest cluster a directive can take now (a holding while one is ready; -1: none).
+func _largest_can_direct() -> int:
+	var best := -1
+	for i in size():
+		if _can_direct(i) and (best < 0 or mass(i) > mass(best)):
+			best = i
+	return best
+
+
+func _fire() -> void:
+	var i := station_target
+	station_target = -1
+	station_charge = 0.0
+	_beam = BEAM
+	save.directives_issued += 1
+	_tape(tr("DIRECTIVE %04d ISSUED TO %s") % [save.directives_issued, tr(title_of(i))])
+	directive_fired.emit(i)
+	_direct(i)
+
+
+## A directive lands on cluster i: a normal cluster converts, a holding takes one sign-off (and
+## converts with the last one on its ladder).
+func _direct(i: int) -> void:
+	if not is_holding(i):
+		_capture(i)
+		return
+	signoffs[i] += 1
+	signoff_at[i] = time
+	var need := signoffs_needed(i)
+	holding_signed.emit(i, signoffs[i], need)
+	if signoffs[i] >= need:
+		_capture(i)
+		_tape(tr("%s SIGNED OFF IN FULL") % tr(title_of(i)))
+	else:
+		_tape(tr("SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.") % [signoffs[i], need, tr(title_of(i))])
+
+
+## The beam holds; while swept it turns and takes every cluster it crosses that is ready at that
+## moment, so a sweep along a filament rolls outward (a holding waits after its one sign-off).
+func _hold_beam(dt: float) -> void:
+	_beam -= dt
+	if not _sweeping:
+		return
+	var from := station_yaw
+	var swing := turn_rate(save) * dt
+	station_yaw = wrapf(from + _sweep_dir * swing, -PI, PI)
+	var hit := true
+	while hit:
+		hit = false
+		for j in size():
+			var crossed := wrapf(bearing(j) - from, -PI, PI) * _sweep_dir
+			if crossed > 0.0 and crossed <= swing and _can_direct(j):
+				_direct(j)
+				hit = true
+	if _beam <= 0.0:
+		_sweeping = false
 
 
 func title_of(i: int) -> String:
