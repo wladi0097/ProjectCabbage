@@ -38,12 +38,24 @@ const HINGES: Array[Vector3] = [
 @onready var beam: MeshInstance3D = $Model/Station/Muzzle/Beam
 @onready var charge: CPUParticles3D = $Model/Station/Muzzle/Charge
 
+## The lit atlas (windows, vein girders, lens) the model's surfaces share; while charging this station's
+## own copy glows CHARGE_GLOW of it, so the facing station never blooms into a white sun.
+const LIGHTS := preload("res://assets/materials/telescope/head_office_lights.tres")
+const CHARGE_GLOW := 0.6
+
 var _bones: Array[int] = []
+## This station's copy of LIGHTS (set_charging dims it).
+var lights: StandardMaterial3D
 
 
 func _ready() -> void:
 	for i in HINGES.size():
 		_bones.append(skeleton.find_bone("Leaf%d" % (i + 1)))
+	lights = LIGHTS.duplicate()
+	for mesh: MeshInstance3D in station.find_children("*", "MeshInstance3D", true, false):
+		for s in mesh.mesh.get_surface_count():
+			if mesh.get_active_material(s) == LIGHTS:
+				mesh.set_surface_override_material(s, lights)
 	show_stage(stage)
 	set_open(open_amount)
 
@@ -79,6 +91,11 @@ func open_leaves(to := 1.0, seconds := OPEN_SECONDS) -> Tween:
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_method(set_open, open_amount, to, seconds)
 	return tween
+
+
+## Charging: the station's lights (vein girders, windows, lens) glow CHARGE_GLOW of their rest.
+func set_charging(on: bool) -> void:
+	lights.emission_energy_multiplier = LIGHTS.emission_energy_multiplier * (CHARGE_GLOW if on else 1.0)
 
 
 ## Heading: 0 points the barrel along -Z. Turns only the station, never the scaffold.

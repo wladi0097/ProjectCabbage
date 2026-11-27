@@ -43,8 +43,8 @@ _subresources={
 "materials": {
 "cabbage": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/cabbage.tres",
-"use_external/path": "res://assets/materials/cabbage.tres"
+"use_external/fallback_path": "res://assets/materials/telescope/head_office_leaf.tres",
+"use_external/path": "res://assets/materials/telescope/head_office_leaf.tres"
 },
 "head_office_lights": {
 "use_external/enabled": true,

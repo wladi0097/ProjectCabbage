@@ -537,6 +537,22 @@ static func memo(id: String) -> Dictionary:
 	return {}
 
 
+## The paper's body (the note, then the effective line), word-wrapped between BODY_TOP and the rule at
+## BODY_BOTTOM: BODY_SIZE print, smaller (not under BODY_MIN) until all of it fits, never clipped.
+const BODY_TOP := 108.0
+const BODY_BOTTOM := 192.0
+const BODY_SIZE := 21
+const BODY_MIN := 13
+
+
+## The print size at which `body` wrapped to `width` px fits the paper's body room.
+static func body_size(body: String, width: float) -> int:
+	var size := BODY_SIZE
+	while size > BODY_MIN and FONT.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, width, size).y > BODY_BOTTOM - BODY_TOP:
+		size -= 1
+	return size
+
+
 ## 0 hidden .. 1 fully up: eases up over IN_TIME.
 static func slide_at(t: float) -> float:
 	return 1.0 - pow(1.0 - clampf(t / IN_TIME, 0.0, 1.0), 3.0)
@@ -568,9 +584,10 @@ func _draw_paper() -> void:
 	_paper.draw_string(FONT, Vector2(28, 52), tr("INTERNAL  |  DO NOT REPLY"), HORIZONTAL_ALIGNMENT_RIGHT, w - 56, 14, Color(INK, 0.6))
 	_paper.draw_line(Vector2(28, 66), Vector2(w - 28, 66), INK, 2.0)
 	_paper.draw_string(FONT, Vector2(28, 92), tr("TO: DESK 4     FROM: MANAGEMENT     RE: ") + tr(_memo.re), HORIZONTAL_ALIGNMENT_LEFT, w - 56, 16, Color(INK, 0.8))
-	_paper.draw_string(FONT, Vector2(28, 132), tr(_memo.note), HORIZONTAL_ALIGNMENT_LEFT, w - 56, 21, INK)
 	var line: String = tr("Effective immediately: ") + tr(_memo.bonus) if _memo.has("bonus") else tr(NO_BONUS)
-	_paper.draw_string(FONT, Vector2(28, 168), line, HORIZONTAL_ALIGNMENT_LEFT, w - 56, 21, INK)
+	var body := tr(_memo.note) + "\n" + line
+	var size := body_size(body, w - 56)
+	_paper.draw_multiline_string(FONT, Vector2(28, BODY_TOP + FONT.get_ascent(size)), body, HORIZONTAL_ALIGNMENT_LEFT, w - 56, size, -1, INK)
 	_paper.draw_line(Vector2(28, 196), Vector2(w - 28, 196), Color(INK, 0.3), 1.0)
 	_paper.draw_string(FONT, Vector2(28, 222), tr("Retain for your records. Records are retained regardless."), HORIZONTAL_ALIGNMENT_LEFT, w - 56, 13, Color(INK, 0.55))
 

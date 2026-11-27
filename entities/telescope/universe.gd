@@ -73,8 +73,8 @@ func hover(planet: Planet) -> void:
 const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 43.35, 64.35))
 ## GALAXY's home: the same pitch, aimed at the middle of the board (CENTRAL FILING at the origin, the
-## arms fanning out toward the camera to the BRANCH OFFICE), the HEAD OFFICE's scaffold hanging in the
-## lower-left foreground.
+## arms fanning out toward the camera to the BRANCH OFFICE), the HEAD OFFICE's scaffold moored beside it
+## in the lower-left foreground, its boom reaching ORION SPUR.
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(-3, 29, 60))
 ## UNIVERSE's home: the same pitch, 1.4 times closer than a full frame of the board would sit, aimed
@@ -192,7 +192,7 @@ func board(tier: int) -> Array[Planet]:
 
 ## Draws `survey` on the board: the current tier's Planets take their angles and states (the body where a
 ## works council forms wears the rust warning ring), the fleets in flight their specks, the pickets theirs
-## (rust), Drone 1 its tag and trail, the HEAD OFFICE scaffold one layer per section card stamped. The
+## (cold grey-sage, a dark core: never our green), Drone 1 its tag and trail, the HEAD OFFICE scaffold one layer per section card stamped. The
 ## home moves only when the tier or EXTENDED SURVEY changes (snapped there on the first sync: a load), and
 ## the wide home names and enlarges the bodies. While a tier turn dollies out, the old board stands still.
 func sync(survey: Survey) -> void:
@@ -376,6 +376,7 @@ func show_station(yaw: float, charge: float, firing: bool, target: int, door: bo
 	var charging := not firing and charge > 0.0 and charge < 1.0
 	station.charge.visible = charging
 	station.charge.emitting = charging
+	station.set_charging(charging)
 	if charging and not _was_charging:
 		_charge_sound.play()
 	_was_firing = firing
@@ -426,9 +427,17 @@ func start_finale(from_yaw: float) -> void:
 	finale_pitch = 0.0
 	finale_charge = 0.0
 	finale_firing = false
+	show_tier_labels(false)
 	var home := board(2)
 	if not home.is_empty():
 		select(home[0])
+
+
+## UNIVERSE's name tags and its caption: hidden while the finale fills the frame with the station.
+func show_tier_labels(on: bool) -> void:
+	for planet in board(2):
+		planet.show_name(on and tagged_in_universe(planet))
+	($Tiers/Universe/Caption as Label3D).visible = on
 
 
 func end_finale() -> void:
@@ -437,6 +446,7 @@ func end_finale() -> void:
 	finale_pitch = 0.0
 	station.set_pitch(0.0)  # The barrel lies level again for the survey's own turns.
 	station.beam.visible = false
+	show_tier_labels(true)
 	select(null)
 
 

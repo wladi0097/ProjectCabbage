@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://entities/map_table/props/map_tally.tscn" id="8_tally"]
 [ext_resource type="PackedScene" path="res://entities/war/depot/depot_sheet.tscn" id="9_depot_sheet"]
 [ext_resource type="PackedScene" path="res://entities/war/depot/depot.tscn" id="10_depot"]
+[ext_resource type="Material" path="res://assets/materials/map_paper.tres" id="11_paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="12_font"]
 [ext_resource type="AudioStream" uid="uid://wbc8wcvrd8t7" path="res://assets/audio/effects/card_hover_1.wav" id="sfx_card_hover_1"]
 [ext_resource type="AudioStream" uid="uid://caca7dfoh7wp6" path="res://assets/audio/effects/card_hover_2.wav" id="sfx_card_hover_2"]
 [ext_resource type="AudioStream" uid="uid://dn2cg4mr1i7v4" path="res://assets/audio/effects/console_drop.wav" id="sfx_console_drop"]
@@ -39,6 +41,10 @@ border_color = Color(0.391, 0.405, 0.398, 1)
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(4, 4)
 
+[sub_resource type="BoxMesh" id="IndexCard"]
+material = ExtResource("11_paper")
+size = Vector3(0.5, 0.003, 0.3)
+
 [node name="MapTable" type="Node3D" unique_id=940005682 groups=["map_table"]]
 script = ExtResource("1_table")
 
@@ -47,6 +53,32 @@ transform = Transform3D(0, 0.9848, -0.1736, 0, 0.1736, 0.9848, 1, 0, 0, 4.1, 3.8
 
 [node name="Lay" type="Marker3D" parent="." unique_id=1824233991]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.4, 0.752, 1.75)
+
+[node name="Filed" type="Node3D" parent="."]
+transform = Transform3D(0.1219, 0, -0.9925, 0, 1, 0, 0.9925, 0, 0.1219, 4.8, 0.754, 1.75)
+visible = false
+
+[node name="Card" type="MeshInstance3D" parent="Filed"]
+gi_mode = 0
+mesh = SubResource("IndexCard")
+
+[node name="Tag" type="Label3D" parent="Filed"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.002, -0.095)
+pixel_size = 0.0005
+modulate = Color(0.13, 0.15, 0.14, 0.75)
+outline_size = 0
+text = "ARCHIVED: EARTH"
+font = ExtResource("12_font")
+font_size = 48
+
+[node name="Stamp" type="Label3D" parent="Filed"]
+transform = Transform3D(0.9945, -0.1045, 0, 0, 0, 1, -0.1045, -0.9945, 0, 0, 0.002, 0.025)
+pixel_size = 0.0005
+modulate = Color(0.24, 0.27, 0.25, 0.9)
+outline_size = 0
+text = "FILED"
+font = ExtResource("12_font")
+font_size = 260
 
 [node name="Holder" type="Node3D" parent="." unique_id=672634204]
 

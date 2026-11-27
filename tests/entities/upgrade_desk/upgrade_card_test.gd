@@ -399,3 +399,11 @@ func test_a_former_staff_memo_is_typed_slightly_crooked_and_a_plain_form_square(
 	assert_float(absf(turn.call(memo))).is_between(0.02, 0.06)
 	assert_float(absf(turn.call(plain))).is_less(0.001)
 	assert_str((memo.get_node("Look/Form") as Label3D).text).is_equal("UNAFFILIATED STAFF ASSOCIATION")
+
+
+func test_a_long_name_and_subline_title_breaks_after_its_colon_never_leaving_a_word_alone() -> void:
+	var split := UpgradeCard.heading_text("FINAL DIRECTIVE: HOME MARKET", UpgradeCard.HEADING_BOX)
+	assert_str(split).is_equal("FINAL DIRECTIVE:\nHOME MARKET")
+	assert_bool(UpgradeCard.fits(split, UpgradeCard.fit_size(split, UpgradeCard.HEADING_SIZE, UpgradeCard.HEADING_BOX), UpgradeCard.HEADING_BOX)).is_true()
+	assert_str(UpgradeCard.heading_text("RE: HQ", UpgradeCard.HEADING_BOX)).is_equal("RE: HQ")  # Fits on one line: untouched.
+	assert_str(UpgradeCard.heading_text("NUCLEAR FAMILY", UpgradeCard.HEADING_BOX)).is_equal("NUCLEAR FAMILY")

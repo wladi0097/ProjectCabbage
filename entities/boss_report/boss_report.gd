@@ -5,7 +5,8 @@ extends CanvasLayer
 ## to the middle of the screen, big, and stays until signed: the mouse is a pen over the signature field
 ## and draws ink there; once SIGN_INK px are drawn an OK button shows, and clicked the report flies
 ## into the FILES folder (the memo's) and the next one, if any, comes. The game keeps running, but
-## only the paper takes the mouse: a grey Backdrop under it blocks the rest of the screen. Signed ids go into save.reports (one up or queued at quit comes again).
+## only the paper takes the mouse: a grey Backdrop under it blocks the rest of the screen (not over the survey: there it docks
+## in a corner, rest_at). A paper a later state made stale (Events `until`) is dropped (stale). Signed ids go into save.reports (one up or queued at quit comes again).
 ## In a save from before the reports, what had already happened is filed without the paper.
 
 const Events := preload("res://globalScripts/game_events.gd")
@@ -52,8 +53,14 @@ const BODY_MIN := 13
 ## The grey veil behind an open report (its alpha at full; it fades in with the drop, out with the flight).
 const VEIL := 0.55
 
+## While the survey is open the paper docks in a corner (rest_at), smaller and without the veil, so the
+## board and its hover slips stay usable.
+const DOCK_ZOOM := 0.85
+const DOCK_MARGIN := 28.0
+
 ## The memo layer: its FILES folder is where filed reports fly.
 @export var memo: CanvasLayer
+@export var telescope: Telescope
 
 ## Whether a report is up (FarmTv lets the mouse through to it then).
 static var up := false
@@ -101,9 +108,15 @@ func _process(delta: float) -> void:
 	_check_in -= delta
 	if _check_in <= 0.0:
 		_check_in = CHECK_EVERY
-		for id in due(SaveManager.save):
+		var pending := due(SaveManager.save)
+		for id in pending:
 			if id != _id and not _queue.has(id):
 				_queue.append(id)
+		# A paper a later state made stale (ONE PERCENT once the survey is done) is not posted, and one
+		# up but not signed yet is filed quietly.
+		_queue = _queue.filter(func(id: String) -> bool: return pending.has(id))
+		if stale(_id, pending, _strokes.is_empty(), _leaving):
+			_leaving = 0.0
 	hold = maxf(hold - delta, 0.0)
 	if _id.is_empty():
 		if _alpha_end.visible or hold > 0.0:
@@ -123,15 +136,19 @@ func _process(delta: float) -> void:
 		$Land.play()
 	_t += delta
 	var view := get_viewport().get_visible_rect().size
-	var rest := view * 0.5
-	var centre := rest.lerp(Vector2(rest.x, -SIZE.y * ZOOM), 1.0 - Memo.slide_at(_t * Memo.IN_TIME / IN_TIME))
+	var docked := telescope != null and telescope.is_looking()
+	var rest := rest_at(view, docked)
+	var zoom := DOCK_ZOOM if docked else ZOOM
+	# Docked over the survey: no veil, nothing but the paper's own rect takes the mouse.
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE if docked else Control.MOUSE_FILTER_STOP
+	var centre := rest.lerp(Vector2(rest.x, -SIZE.y * zoom), 1.0 - Memo.slide_at(_t * Memo.IN_TIME / IN_TIME))
 	var p := 0.0
 	if _leaving >= 0.0:
 		_leaving += delta
 		p = clampf(_leaving / FLY_TIME, 0.0, 1.0)
 		centre = Memo.fly_at(p, rest, _folder_at(view))
-	_backdrop.color.a = VEIL * clampf(_t / IN_TIME, 0.0, 1.0) * (1.0 - p)
-	var size := lerpf(ZOOM, FLY_SCALE, ease(p, 2.0))
+	_backdrop.color.a = 0.0 if docked else VEIL * clampf(_t / IN_TIME, 0.0, 1.0) * (1.0 - p)
+	var size := lerpf(zoom, FLY_SCALE, ease(p, 2.0))
 	_paper.scale = Vector2(size, size)
 	_paper.rotation = deg_to_rad(lerpf(TILT, 14.0, p))
 	_paper.position = centre - SIZE * 0.5
@@ -158,6 +175,20 @@ static func due(save: SaveGame) -> Array[String]:
 	if Events.Demo.active() and save.farm_seconds >= Events.Demo.END_AFTER and not save.reports.has("demo_end"):
 		out.append("demo_end")
 	return out
+
+
+## Whether report `id` (up, `unsigned` so far, `leaving` -1 while it waits) is stale: no longer in
+## `pending` (due()), so it leaves unsigned. A signed or leaving one is left alone.
+static func stale(id: String, pending: Array[String], unsigned: bool, leaving: float) -> bool:
+	return not id.is_empty() and unsigned and leaving < 0.0 and not pending.has(id)
+
+
+## Where the paper's centre rests in a `view` px viewport: the middle, or `docked` (the survey open)
+## in the bottom-right corner at DOCK_ZOOM, clear of the board, its header and the TO DESK button.
+static func rest_at(view: Vector2, docked: bool) -> Vector2:
+	if not docked:
+		return view * 0.5
+	return view - SIZE * DOCK_ZOOM * 0.5 - Vector2(DOCK_MARGIN, DOCK_MARGIN)
 
 
 ## The report with id `id`: the welcome, the demo's end or an event's.

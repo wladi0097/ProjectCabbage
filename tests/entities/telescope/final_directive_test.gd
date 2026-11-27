@@ -119,3 +119,12 @@ func test_after_the_finale_a_loaded_world_shows_the_street_already_cabbage() -> 
 	var street := (parts[1] as Convertible).get_parent() as MeshInstance3D
 	var skin := street.material_overlay as ShaderMaterial
 	assert_float(skin.get_shader_parameter(&"radius") as float).is_greater(2.0)  # All of the 4 m street at once, no ripple.
+
+
+func test_the_landing_flash_is_cabbage_green_and_stays_out_in_the_street() -> void:
+	var directive: FinalDirective = auto_free(SCENE.instantiate())
+	var flash := directive.get_node("Flash") as OmniLight3D
+	assert_float(flash.light_color.g).is_greater(flash.light_color.r * 1.4)  # Toward the cabbage hue, not white.
+	# MainStoryWorld puts the directive 1.1 m beyond the window (z -0.55): the light never reaches the office.
+	assert_float(flash.position.z + flash.omni_range).is_less(1.1)
+	assert_float(FinalDirective.FLASH_ENERGY).is_less_equal(3.0)

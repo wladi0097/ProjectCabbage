@@ -128,13 +128,13 @@ color = Color(0.5, 0.86, 0.34, 0)
 
 [node name="Owned" type="PanelContainer" parent="View"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(760, 0)
+custom_minimum_size = Vector2(960, 0)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -380.0
-offset_right = 380.0
+offset_left = -480.0
+offset_right = 480.0
 offset_bottom = 58.0
 grow_horizontal = 2
 mouse_filter = 2

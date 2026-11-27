@@ -208,3 +208,50 @@ func test_the_one_percent_report_comes_once_a_percent_of_the_universe_is_cabbage
 	save.universe_owned = 1.0
 	assert_array(Report.due(save)).is_equal(["one_percent"])
 	assert_str(Report.report("one_percent").body).contains("One percent of everything is cabbage.")
+
+
+func test_the_one_percent_report_is_never_posted_once_the_survey_is_done() -> void:
+	var save := _galaxy_signed()
+	save.survey_tier = 2
+	save.reports.append_array(["universe_open", "head_office_operational"])
+	save.universe_owned = 100.0
+	save.survey_done = true
+	assert_array(Report.due(save)).is_empty()
+
+
+func test_a_stale_report_up_and_unsigned_leaves_but_a_signed_one_stays() -> void:
+	var none: Array[String] = []
+	assert_bool(Report.stale("one_percent", none, true, -1.0)).is_true()
+	assert_bool(Report.stale("one_percent", none, false, -1.0)).is_false()  # Ink on it: let the player finish.
+	assert_bool(Report.stale("one_percent", ["one_percent"] as Array[String], true, -1.0)).is_false()
+	assert_bool(Report.stale("", none, true, -1.0)).is_false()
+
+
+func test_a_queued_report_gone_stale_is_dropped_before_it_comes_up() -> void:
+	var real := SaveManager.save
+	var save := _galaxy_signed()
+	save.survey_tier = 2
+	save.reports.append_array(["universe_open", "head_office_operational", "welcome"])
+	save.universe_owned = 1.0
+	SaveManager.save = save
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	add_child(boss)
+	Report.hold = 5.0  # Queued, not up yet.
+	boss._process(0.6)
+	assert_array(boss._queue).is_equal(["one_percent"])
+	save.survey_done = true
+	boss._process(0.6)
+	assert_array(boss._queue).is_empty()
+	SaveManager.save = real
+	Report.hold = 0.0
+	Report.up = false
+
+
+func test_over_the_survey_the_report_docks_in_the_bottom_right_corner_inside_the_screen() -> void:
+	var view := Vector2(1920, 1080)
+	assert_vector(Report.rest_at(view, false)).is_equal(view * 0.5)
+	var rest := Report.rest_at(view, true)
+	var rect := Rect2(rest - Report.SIZE * Report.DOCK_ZOOM * 0.5, Report.SIZE * Report.DOCK_ZOOM)
+	assert_bool(Rect2(Vector2.ZERO, view).encloses(rect)).is_true()
+	assert_float(rect.position.x).is_greater(view.x * 0.5)  # Clear of the board's middle.
+	assert_float(rect.position.y).is_greater(view.y * 0.4)

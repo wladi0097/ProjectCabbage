@@ -468,3 +468,14 @@ func test_a_memo_waits_hidden_with_its_clock_stopped_while_the_telescope_is_open
 	assert_bool(paper.visible).is_true()
 	assert_float(memo._t).is_equal_approx(clock + 0.1, 1e-6)
 	SaveManager.save = kept
+
+
+func test_a_long_memo_body_wraps_and_shrinks_to_fit_the_paper_instead_of_being_cut_off() -> void:
+	var width := Memo.SIZE.x - 56.0
+	var long := "The following items duplicate the function of other items.\nEffective immediately: records to the ARCHIVE DRAWER. Do not wave at the ARCHIVE DRAWER, it will not wave back."
+	var size := Memo.body_size(long, width)
+	assert_int(size).is_greater_equal(Memo.BODY_MIN)
+	var drawn := Memo.FONT.get_multiline_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, width, size)
+	assert_float(drawn.y).is_less_equal(Memo.BODY_BOTTOM - Memo.BODY_TOP)
+	assert_float(drawn.x).is_less_equal(width)
+	assert_int(Memo.body_size("Ten cabbages.\nNo action is required.", width)).is_equal(Memo.BODY_SIZE)  # Short: full size.

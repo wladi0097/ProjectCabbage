@@ -136,7 +136,7 @@ gi_mode = 0
 
 [node name="Print" type="Label3D" parent="Tape"]
 transform = Transform3D(1, 0, 0, 0, 0.2747, 0.9615, 0, -0.9615, 0.2747, 0, 0.1187, 0.01)
-pixel_size = 0.0002
+pixel_size = 0.00026
 modulate = Color(0.09, 0.1, 0.09, 1)
 shaded = false
 auto_translate_mode = 2
@@ -146,7 +146,7 @@ outline_size = 0
 vertical_alignment = 0
 line_spacing = -14.0
 autowrap_mode = 3
-width = 1200.0
+width = 920.0
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="Tape"]
 stream = SubResource("Rand_tick")
