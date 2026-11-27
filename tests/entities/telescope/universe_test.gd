@@ -549,10 +549,10 @@ func test_while_the_turn_dollies_out_the_old_board_stands_still() -> void:
 ## universe (the largest absorbs the rounding); the other 28 clusters rank by depth from LOCAL GROUP.
 const HOLDING_AT: Array[int] = [2, 4, 6, 10, 14, 18, 23, 28]
 const HOLDING_SHARE: Array[float] = [0.002, 0.006, 0.015, 0.03, 0.06, 0.12, 0.27, 0.497]
-const StationSurvey := preload("res://tests/entities/telescope/station_survey.gd")
+const UniverseBoard := preload("res://tests/entities/telescope/universe_board.gd")
 
 
-## A launched survey (`survey`, a plain Survey or a StationSurvey) opened on `universe`'s UNIVERSE board.
+## A launched survey (`survey`) opened on `universe`'s UNIVERSE board.
 func _universe_survey(universe: Universe, survey: Survey) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
@@ -561,6 +561,18 @@ func _universe_survey(universe: Universe, survey: Survey) -> Survey:
 	survey.load_board(universe.board(2))
 	survey.step(0.0)
 	return survey
+
+
+func test_the_scene_universe_is_the_board_the_survey_tests_run_on() -> void:
+	var board := _universe().board(2)
+	assert_int(board.size()).is_equal(UniverseBoard.TITLE.size())
+	for planet in board:
+		var i := planet.index
+		assert_str(planet.title).is_equal(UniverseBoard.TITLE[i])
+		assert_float(planet.r0 / UniverseBoard.r0(i)).is_equal_approx(1.0, 1e-9)
+		assert_float(planet.mass / UniverseBoard.mass(i)).override_failure_message(planet.title).is_equal_approx(1.0, 1e-6 if i == 28 else 1e-9)
+		assert_array(planet.lanes).is_equal(UniverseBoard.LANES[i])
+		assert_bool(UniverseBoard.HOLDING.has(i)).override_failure_message(planet.title).is_equal(planet.r0 > Survey.TOP_R0)
 
 
 func test_the_scene_universe_is_the_board_the_survey_sim_authors() -> void:
@@ -611,6 +623,7 @@ func test_universe_filaments_average_about_a_tenth_of_the_board_width() -> void:
 	for planet in board:
 		width = maxf(width, 2.0 * planet.distance)
 		lanes.append(planet.lanes)
+	assert_float(Survey.BOARD_WIDTH[2]).is_equal_approx(width, 0.01)
 	var total := 0.0
 	var pairs := SurveyLanes.pairs(lanes)
 	for pair in pairs:
@@ -639,9 +652,20 @@ func test_the_head_office_sits_on_local_group_at_the_board_centre() -> void:
 	assert_object(universe.station).is_same(station)
 	var home := universe.board(2)[0].centre()
 	assert_float(Vector2(station.global_position.x, station.global_position.z).distance_to(Vector2(home.x, home.z))).is_less(0.01)
-	assert_float(station.scale.x).is_equal_approx(2.5, 0.01)
 	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
 	assert_object(universe.head_office).is_not_same(station)  # GALAXY's scaffold is its own.
+
+
+func test_the_head_office_is_drawn_as_big_as_it_can_be_without_its_barrel_reaching_the_inner_ring() -> void:
+	var universe := _universe()
+	var station := universe.station
+	var muzzle := station.get_node("Model/Station/Muzzle") as Node3D
+	var reach := Vector2(muzzle.global_position.x, muzzle.global_position.z).distance_to(Vector2(station.global_position.x, station.global_position.z))
+	var clear := INF
+	for planet in universe.board(2).slice(1):
+		clear = minf(clear, planet.distance - planet.size)
+	assert_float(reach).is_less(clear)
+	assert_float(reach).is_greater(0.85 * clear)  # Not left small: the barrel nearly meets the ring.
 
 
 func test_the_holdings_are_drawn_bigger_than_every_normal_cluster() -> void:
@@ -663,15 +687,16 @@ func test_a_universe_cluster_is_a_clump_of_five_to_nine_dots() -> void:
 
 func test_a_holding_awaiting_countersignature_wears_the_grey_hatch_ring() -> void:
 	var universe := _universe()
-	var survey := _universe_survey(universe, StationSurvey.new()) as StationSurvey
+	var survey := _universe_survey(universe, Survey.new())
 	universe.sync(survey)
 	var board := universe.board(2)
 	assert_bool(Universe.is_hatched(board[2])).is_false()
-	survey.wait[2] = 12.0
+	survey.signoffs[2] = 1
+	survey.signoff_at[2] = survey.time
 	universe.sync(survey)
 	assert_bool(Universe.is_hatched(board[2])).is_true()
 	assert_bool(Universe.is_hatched(board[4])).is_false()
-	survey.wait[2] = 0.0
+	survey.signoff_at[2] = survey.time - Survey.countersign_wait(survey.save)
 	universe.sync(survey)
 	assert_bool(Universe.is_hatched(board[2])).is_false()
 

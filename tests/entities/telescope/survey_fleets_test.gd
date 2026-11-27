@@ -20,6 +20,10 @@ func test_a_fleet_draws_one_small_speck_per_speck_of_drones_never_a_bigger_one()
 	assert_int(SurveyFleets.specks(3, 5)).is_equal(1)  # A handful still shows.
 
 
+func test_a_universe_sized_fleet_still_draws_the_most_specks_not_one() -> void:
+	assert_int(SurveyFleets.specks(3.8e33, 25)).is_equal(SurveyFleets.MAX_SPECKS)
+
+
 func test_each_faction_draws_at_most_two_hundred_specks() -> void:
 	var specks: Array[SurveyFleets.Speck] = [
 		SurveyFleets.Speck.new(Vector2(0, 0), Vector2(10, 0), 0.2, 1e6),

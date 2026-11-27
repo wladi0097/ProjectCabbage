@@ -336,9 +336,6 @@ func test_the_newest_tape_line_shows_under_the_slip_for_four_seconds() -> void:
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)
 
-const StationSurvey := preload("res://tests/entities/telescope/station_survey.gd")
-
-
 func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commissions_the_head_office() -> void:
 	var view := _galaxy_view()
 	view.survey.owner.fill(Survey.OURS)
@@ -386,18 +383,20 @@ func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() ->
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 2
-	var survey := StationSurvey.new()
+	var survey := Survey.new()
 	survey.load_from(save)
 	survey.load_board(_universe(view).board(2))
 	survey.step(0.0)
 	view.survey = survey
-	survey.need[2] = 2
 	var tip := view.survey_tip(_universe(view).board(2)[2])
 	assert_str(tip).contains("AWAITING SIGN-OFF 0/2")
 	assert_str(tip).not_contains("COUNTERSIGNATURE")
 	assert_str(tip).not_contains("RESISTANCE")  # A holding has no resistance worth printing.
-	survey.wait[2] = 13.2
-	assert_str(view.survey_tip(_universe(view).board(2)[2])).contains("AWAITING COUNTERSIGNATURE · 14 S")
+	survey.signoffs[2] = 1
+	survey.signoff_at[2] = survey.time - (Survey.WAIT - 13.2)
+	var signed := view.survey_tip(_universe(view).board(2)[2])
+	assert_str(signed).contains("AWAITING SIGN-OFF 1/2")
+	assert_str(signed).contains("AWAITING COUNTERSIGNATURE · 14 S")
 
 
 func test_the_stage_line_shows_the_directive_charge_in_whole_percent_never_rounded_up() -> void:

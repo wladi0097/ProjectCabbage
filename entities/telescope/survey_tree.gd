@@ -215,8 +215,8 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 
 @onready var _tree: UpgradeTree = $Tree
 @onready var _sfx: AudioStreamPlayer = $Sfx
-@onready var _spec: DroneSpec = $Spec
-@onready var _silence: Control = $Silence
+@onready var _spec: DroneSpec = $Side/Spec
+@onready var _silence: Control = $Side/Silence
 @onready var _observe: Button = %Observe
 
 ## Nodes on show when the view was last fitted (a card that shows more refits it).

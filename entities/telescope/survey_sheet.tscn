@@ -174,35 +174,32 @@ ground = Color(0.08, 0.095, 0.105, 1)
 glow = Color(0.7, 0.78, 0.84, 0.18)
 hub_at = Vector2(0.37, 0.6)
 
-[node name="Spec" parent="." instance=ExtResource("7_spec")]
-visible = false
+[node name="Side" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.69
-anchor_right = 0.985
-offset_top = 64.0
-offset_bottom = 64.0
-grow_horizontal = 0
-
-[node name="Silence" type="PanelContainer" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.69
-anchor_top = 1.0
 anchor_right = 0.985
 anchor_bottom = 1.0
-offset_top = -24.0
+offset_top = 64.0
 offset_bottom = -24.0
 grow_horizontal = 0
-grow_vertical = 0
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Spec" parent="Side" instance=ExtResource("7_spec")]
+visible = false
+layout_mode = 2
+
+[node name="Silence" type="PanelContainer" parent="Side"]
+visible = false
+layout_mode = 2
 theme = SubResource("TagForm")
 
-[node name="Rows" type="VBoxContainer" parent="Silence"]
+[node name="Rows" type="VBoxContainer" parent="Side/Silence"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Form" type="Label" parent="Silence/Rows"]
+[node name="Form" type="Label" parent="Side/Silence/Rows"]
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.55)
@@ -210,20 +207,20 @@ theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("FormStamp")
 text = "FORM SV-3 · A MINUTE'S SILENCE"
 
-[node name="Flavour" type="Label" parent="Silence/Rows"]
+[node name="Flavour" type="Label" parent="Side/Silence/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 17
 text = "A moment has been set aside for staff lost in the line of duty. It has been costed."
 autowrap_mode = 3
 
-[node name="Observe" type="Button" parent="Silence/Rows"]
+[node name="Observe" type="Button" parent="Side/Silence/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "OBSERVE A MINUTE'S SILENCE · ¶4M"
 
-[node name="Note" type="Label" parent="Silence/Rows"]
+[node name="Note" type="Label" parent="Side/Silence/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16

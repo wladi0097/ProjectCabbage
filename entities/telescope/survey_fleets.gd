@@ -47,9 +47,10 @@ static func spot(from: Vector2, to: Vector2, t: float) -> Vector3:
 	return Vector3(flat.x, LIFT + ARC * sin(PI * t), flat.y)
 
 
-## How many specks `count` drones make at `per` drones a speck: at least one.
+## How many specks `count` drones make at `per` drones a speck: at least one, at most MAX_SPECKS (a
+## UNIVERSE fleet's count would overflow an int).
 static func specks(count: float, per: int) -> int:
-	return maxi(1, floori(count / per))
+	return maxi(1, floori(minf(count / per, MAX_SPECKS)))
 
 
 ## Speck k of a cluster, off its centre: the golden-angle spiral, a little up and down.

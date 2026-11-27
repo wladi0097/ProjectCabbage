@@ -200,16 +200,15 @@ func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)
 
-const StationSurvey := preload("res://tests/entities/telescope/station_survey.gd")
-
-
-## The UNIVERSE board drawn with `survey` launched on it (LOCAL GROUP ours, with drones).
+## The UNIVERSE board drawn with `survey` launched on it (LOCAL GROUP ours, with drones), the HEAD
+## OFFICE commissioned (it takes its first target, the heaviest eligible cluster, by itself).
 func _cosmos(survey: Survey) -> void:
 	_universe = auto_free(SCENE.instantiate())
 	add_child(_universe)
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 2
+	save.stamped.append(Survey.CARD_STALK)
 	survey.load_from(save)
 	survey.load_board(_universe.board(2))
 	survey.step(0.0)
@@ -232,43 +231,52 @@ func _click(at: Vector2) -> void:
 
 
 func test_a_click_on_a_universe_cluster_issues_a_directive_to_it() -> void:
-	var survey := StationSurvey.new()
+	var survey := Survey.new()
 	await _cosmos(survey)
 	_click(_cluster(1))
-	_click(_cluster(23))
-	assert_array(survey.queued).is_equal([1, 23])
-	assert_object(_input.selected).is_same(_universe.board(2)[23])
+	_click(_cluster(3))
+	assert_array(Array(survey.station_queue)).is_equal([1, 3])
+	assert_object(_input.selected).is_same(_universe.board(2)[3])
 
 
-func test_a_refused_directive_puts_its_reason_on_the_slip() -> void:
-	var survey := StationSurvey.new()
+func test_a_click_on_a_cluster_no_filament_of_ours_reaches_says_not_eligible_on_the_slip() -> void:
+	var survey := Survey.new()
 	await _cosmos(survey)
-	survey.refuse = "QUEUE FULL"
-	_click(_cluster(2))
-	assert_array(survey.queued).is_empty()
-	assert_str(_input.refusal).is_equal("QUEUE FULL")
+	_click(_cluster(23))  # SHAPLEY HOLDINGS: four hops out.
+	assert_array(Array(survey.station_queue)).is_empty()
+	assert_str(_input.refusal).is_equal(Survey.NOT_ELIGIBLE)
 	assert_float(_input.refusal_left).is_equal(SurveyInput.REFUSAL_TIME)
 
 
 func test_a_click_on_a_cluster_we_own_only_selects_it() -> void:
-	var survey := StationSurvey.new()
+	var survey := Survey.new()
 	await _cosmos(survey)
 	survey.owner[1] = Survey.OURS
 	_click(_cluster(1))
-	assert_array(survey.queued).is_empty()
+	assert_array(Array(survey.station_queue)).is_empty()
 	assert_object(_input.selected).is_same(_universe.board(2)[1])
 
 
 func test_a_right_click_on_a_queued_cluster_takes_its_tag_off() -> void:
-	var survey := StationSurvey.new()
+	var survey := Survey.new()
 	await _cosmos(survey)
-	survey.queued = [1, 2]
+	survey.queue_directive(1)
+	survey.queue_directive(3)
 	var right := InputEventMouseButton.new()
 	right.button_index = MOUSE_BUTTON_RIGHT
 	right.pressed = true
-	right.position = _cluster(2)
+	right.position = _cluster(3)
 	_input._unhandled_input(right)
-	assert_array(survey.queued).is_equal([1])
+	assert_array(Array(survey.station_queue)).is_equal([1])
+
+
+func test_a_sweep_drags_the_beam_toward_the_side_of_the_barrel_the_cursor_is_on() -> void:
+	var survey := Survey.new()
+	await _cosmos(survey)
+	survey.station_yaw = survey.bearing(1)
+	var left := _input.sweep_direction(_cluster(29))
+	assert_float(left).is_equal(signf(angle_difference(survey.station_yaw, survey.bearing(29))))
+	assert_float(_input.sweep_direction(_cluster(36))).is_equal(-left)
 
 
 func test_a_drag_on_the_universe_still_sends_drones_along_the_filaments() -> void:
@@ -280,10 +288,10 @@ func test_a_drag_on_the_universe_still_sends_drones_along_the_filaments() -> voi
 
 
 func test_without_sweeping_reforms_a_held_mouse_never_sweeps() -> void:
-	var survey := StationSurvey.new()
+	var survey := Survey.new()
 	await _cosmos(survey)
 	assert_bool(_input.sweep(true)).is_false()
 	_button(_cluster(1), true)
 	assert_bool(_input.sweeping).is_false()
 	_button(_cluster(1), false)
-	assert_array(survey.queued).is_equal([1])  # Still a click.
+	assert_array(Array(survey.station_queue)).is_equal([1])  # Still a click.

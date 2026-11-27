@@ -976,7 +976,7 @@ material_override = SubResource("LaneInk")
 script = ExtResource("8_lanes")
 
 [node name="HeadOffice" parent="Tiers/Universe" instance=ExtResource("9_office")]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 0, 0, 0)
 stage = 4
 
 [node name="QueueTag1" type="Label3D" parent="Tiers/Universe"]

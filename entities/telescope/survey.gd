@@ -43,9 +43,9 @@ const FREE_DRONE := 10.0
 const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
-## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8).
-## Flights are measured in it.
-const BOARD_WIDTH: Array[float] = [94.0, 89.6]
+## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8,
+## UNIVERSE: the outer holdings' 49.32). Flights are measured in it.
+const BOARD_WIDTH: Array[float] = [94.0, 89.6, 98.64]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
@@ -120,18 +120,15 @@ const CARD_SWEEP := "sweeping_reforms"
 
 ## THE HOLDINGS' sign-off ladder, smallest holding (by mass) to largest: 79 sign-offs in all.
 const LADDER: Array[int] = [2, 3, 4, 6, 9, 13, 18, 24]
-## THE HEAD OFFICE (§5): seconds to a full charge (SHORTER NOTICE PERIOD ×0.8 a step), degrees a
-## second it turns (STRATEGIC PIVOT ×1.25 a step), seconds the beam holds, the countersignature wait
-## after a sign-off (COUNTERSIGNATURE ×0.75 a step), directives it can queue, seconds a sweep drags.
+## THE HEAD OFFICE (§5): seconds to a full charge (SHORTER NOTICE PERIOD), degrees a second it turns
+## (STRATEGIC PIVOT), seconds the beam holds, the countersignature wait after a sign-off
+## (COUNTERSIGNATURE), directives it can queue, seconds a sweep drags. The tree's steps: SurveyTree.STEP.
 const CHARGE := 22.0
 const TURN := 4.0
 const BEAM := 1.2
 const WAIT := 20.0
 const QUEUE := 3
 const SWEEP_TIME := 5.0
-const NOTICE_STEP := 0.8
-const PIVOT_STEP := 1.25
-const COUNTERSIGN_STEP := 0.75
 ## Why a directive was refused (`refused`).
 const NOT_ELIGIBLE := "NOT ELIGIBLE"
 const QUEUE_FULL := "QUEUE FULL"
@@ -218,6 +215,11 @@ var station_firing: bool:
 var _beam := 0.0
 var _sweeping := false
 var _sweep_dir := 1.0
+## The cluster the last directive went to (the beam is drawn that long while station_firing; -1:
+## none yet). Not saved.
+var beam_target := -1
+## A MINUTE'S SILENCE was running at the last step (its end prints on the tape). Not saved.
+var _quiet := false
 
 
 # ---------------------------------------------------------------- the save
@@ -374,22 +376,22 @@ static func strength(of: SaveGame) -> float:
 static func commendations_for(of: SaveGame, destroyed: float, on_tier: int, hand: bool) -> int:
 	if not stamped(of, CARD_INCIDENTS):
 		return 0
-	var paid := mini(COMMEND_MAX, floori(destroyed / SPECK[on_tier])) * hr_mult(of, "commend")
+	var paid := floorf(minf(COMMEND_MAX, destroyed / SPECK[on_tier])) * hr_mult(of, "commend")  # minf first: UNIVERSE fleets overflow an int.
 	return int(paid if hand or SurveyTree.level(of, "full_credit") > 0 else paid * 0.5)
 
 
 ## THE HEAD OFFICE: seconds to a full charge (SHORTER NOTICE PERIOD), radians a second it turns
 ## (STRATEGIC PIVOT), the countersignature wait after a sign-off (COUNTERSIGNATURE).
 static func charge_time(of: SaveGame) -> float:
-	return CHARGE * pow(NOTICE_STEP, SurveyTree.level(of, "notice"))
+	return CHARGE * SurveyTree.mult(of, "notice")
 
 
 static func turn_rate(of: SaveGame) -> float:
-	return deg_to_rad(TURN) * pow(PIVOT_STEP, SurveyTree.level(of, "pivot"))
+	return deg_to_rad(TURN) * SurveyTree.mult(of, "pivot")
 
 
 static func countersign_wait(of: SaveGame) -> float:
-	return WAIT * pow(COUNTERSIGN_STEP, SurveyTree.level(of, "countersign"))
+	return WAIT * SurveyTree.mult(of, "countersign")
 
 
 ## The tape's places for a universe share `pct` (%): log10 of the converted Earths, 0 at the launch
@@ -741,6 +743,10 @@ func step(dt: float) -> void:
 		_raid()
 	_free_drone(dt)
 	_suggest(dt)
+	var quiet := SurveyTree.is_silent(save)
+	if _quiet and not quiet:  # A MINUTE'S SILENCE ran out: the music returns.
+		_tape(tr("60 SECONDS OBSERVED."))
+	_quiet = quiet
 	if tier == 2 and not sealed:
 		_station(dt)
 	if tier == 2 and not save.one_percent and owned_percent() >= 1.0:  # The ONE PERCENT boss paper.
@@ -1037,7 +1043,14 @@ func eligible(i: int) -> bool:
 
 ## Holding i signed off less than the countersignature wait ago: it refuses directives.
 func awaiting(i: int) -> bool:
-	return is_holding(i) and time - signoff_at[i] < countersign_wait(save)
+	return countersign_left(i) > 0.0
+
+
+## Seconds holding i still awaits countersignature (0: it takes a directive; never for a non-holding).
+func countersign_left(i: int) -> float:
+	if not is_holding(i) or i >= signoff_at.size():
+		return 0.0
+	return maxf(0.0, signoff_at[i] + countersign_wait(save) - time)
 
 
 ## The heading (station_yaw's sense) from the station on home to cluster i.
@@ -1132,6 +1145,7 @@ func _largest_can_direct() -> int:
 func _fire() -> void:
 	var i := station_target
 	station_target = -1
+	beam_target = i
 	station_charge = 0.0
 	_beam = BEAM
 	save.directives_issued += 1

@@ -13,14 +13,21 @@ func test_ambience_plays_only_while_the_radio_is_off() -> void:
 	assert_bool(Ambience.plays(save)).is_true()
 
 
-func test_a_minutes_silence_turns_the_music_off_for_sixty_seconds() -> void:
-	var now := 1234.5  # The survey clock when the button is pressed.
-	var until := now + Ambience.SILENCE
-	assert_float(Ambience.SILENCE).is_equal(60.0)
-	assert_bool(Ambience.silent(until, now)).is_true()
-	assert_bool(Ambience.silent(until, now + 59.9)).is_true()
-	assert_bool(Ambience.silent(until, now + 60.0)).is_false()  # The music returns.
-
-
-func test_a_save_without_a_silence_never_silences_the_music() -> void:
-	assert_bool(Ambience.silenced(SaveGame.new())).is_false()
+func test_a_minute_of_silence_bought_on_the_survey_sheet_fades_the_music_out_and_back() -> void:
+	var real := SaveManager.save
+	var bus := AudioServer.get_bus_index(Ambience.MUSIC_BUS)
+	var was := AudioServer.get_bus_volume_db(bus)
+	var save := SaveGame.new()
+	save.stamped.append(SurveyTree.SILENCE_CARD)
+	save.findings = SurveyTree.silence_price(save)
+	save.play_seconds = 100
+	SaveManager.save = save
+	var ambience: AudioStreamPlayer = auto_free(Ambience.new())
+	assert_bool(SurveyTree.observe_silence(save)).is_true()
+	ambience._process(Ambience.FADE)
+	assert_float(AudioServer.get_bus_volume_db(bus)).is_less_equal(linear_to_db(Ambience.QUIET))
+	save.play_seconds += SurveyTree.SILENCE_SECONDS  # The minute is over: the music returns.
+	ambience._process(Ambience.FADE)
+	assert_float(AudioServer.get_bus_volume_db(bus)).is_equal_approx(0.0, 1e-4)
+	AudioServer.set_bus_volume_db(bus, was)
+	SaveManager.save = real

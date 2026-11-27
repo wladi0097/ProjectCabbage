@@ -721,6 +721,12 @@ func test_a_won_battle_pays_one_commendation_per_speck_destroyed_up_to_two_hundr
 	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(125)
 
 
+func test_a_universe_battle_against_trillions_of_drones_still_pays_at_most_two_hundred() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["file_incidents"])
+	assert_int(Survey.commendations_for(save, 3.8e33, 2, true)).is_equal(200)
+
+
 func test_commendations_are_paid_with_the_view_closed() -> void:
 	var s := raided(1000.0, ["file_incidents"])  # The sim alone: nothing open, nobody watching.
 	s.step(20.0)
@@ -932,9 +938,9 @@ func test_the_suggestion_box_files_a_numbered_suggestion_on_the_tape_every_minut
 # ---------------------------------------------------------------- UNIVERSE and THE HEAD OFFICE
 
 const UniverseBoard := preload("res://tests/entities/telescope/universe_board.gd")
-const VIRGO := 1
-const SMALLEST := 2  # PERSEUS-PISCES HOLDINGS, 2 sign-offs, behind VIRGO.
-const LARGEST := 28  # THE GREAT ATTRACTOR, 24 sign-offs, behind TRIANGULUM (27).
+const ABELL_262 := 1
+const SMALLEST := 2  # VIRGO HOLDINGS, 2 sign-offs, behind ABELL_262.
+const LARGEST := 28  # LANIAKEA HOLDINGS (PARENT COMPANY), 24 sign-offs, behind ABELL 3526 (27).
 const RING_0 := 29
 const RING_6 := 35
 const RING_7 := 36
@@ -995,13 +1001,13 @@ func test_each_holding_climbs_its_rung_of_the_sign_off_ladder() -> void:
 		assert_int(s.signoffs_needed(UniverseBoard.HOLDING[h])).is_equal(Survey.LADDER[h])
 		total += s.signoffs_needed(UniverseBoard.HOLDING[h])
 	assert_int(total).is_equal(79)
-	assert_int(s.signoffs_needed(VIRGO)).is_equal(0)
+	assert_int(s.signoffs_needed(ABELL_262)).is_equal(0)
 
 
 func test_drones_cannot_touch_a_grey_holding() -> void:
 	var s := universe([])
-	own(s, [VIRGO], 10.0)
-	assert_bool(s.send(VIRGO, SMALLEST)).is_false()
+	own(s, [ABELL_262], 10.0)
+	assert_bool(s.send(ABELL_262, SMALLEST)).is_false()
 	assert_str(s.refused).is_equal(Survey.NO_STANDING)
 	s.drones[SMALLEST] = 1.0e60  # Walkers beaten off it leave our drones standing there: they convert nothing.
 	s.step(10.0)
@@ -1014,10 +1020,10 @@ func test_a_directive_needs_an_ours_neighbour_on_a_filament() -> void:
 	var s := station()
 	assert_bool(s.queue_directive(SMALLEST)).is_false()
 	assert_str(s.refused).is_equal(Survey.NOT_ELIGIBLE)
-	own(s, [VIRGO])
+	own(s, [ABELL_262])
 	assert_bool(s.queue_directive(SMALLEST)).is_true()
 	assert_str(s.refused).is_empty()
-	assert_bool(s.queue_directive(VIRGO)).is_false()  # Ours already.
+	assert_bool(s.queue_directive(ABELL_262)).is_false()  # Ours already.
 
 
 func test_a_holding_needs_its_full_ladder_of_sign_offs() -> void:
@@ -1034,7 +1040,7 @@ func test_a_holding_needs_its_full_ladder_of_sign_offs() -> void:
 
 func test_a_holding_refuses_two_sign_offs_in_a_row() -> void:
 	var s := station()
-	own(s, [VIRGO])
+	own(s, [ABELL_262])
 	s._direct(SMALLEST)
 	assert_bool(s.queue_directive(SMALLEST)).is_false()
 	assert_str(s.refused).is_equal(Survey.AWAITING)
@@ -1063,13 +1069,13 @@ func test_a_signed_off_holding_builds_as_the_largest_normal_cluster() -> void:
 
 func test_a_holding_counts_its_sign_offs_on_the_tape() -> void:
 	var s := universe()
-	own(s, [VIRGO])
+	own(s, [ABELL_262])
 	s._direct(SMALLEST)
 	assert_float(s.progress(SMALLEST)).is_equal(0.5)
-	assert_bool(on_tape(s, "SIGN-OFF 1/2 AT PERSEUS-PISCES HOLDINGS. AWAITING COUNTERSIGNATURE.")).is_true()
+	assert_bool(on_tape(s, "SIGN-OFF 1/2 AT VIRGO HOLDINGS. AWAITING COUNTERSIGNATURE.")).is_true()
 	s.time += 21.0
 	s._direct(SMALLEST)
-	assert_bool(on_tape(s, "PERSEUS-PISCES HOLDINGS SIGNED OFF IN FULL")).is_true()
+	assert_bool(on_tape(s, "VIRGO HOLDINGS SIGNED OFF IN FULL")).is_true()
 
 
 func test_a_shot_fires_only_when_both_aim_and_charge_are_ready() -> void:
@@ -1115,7 +1121,7 @@ func swept(picketed: bool) -> Survey:
 	var s := station(["station_stalk", "sweeping_reforms"])
 	s.save.survey_tree["pivot"] = 2
 	if picketed:
-		s.owner[15] = Survey.UNAFFILIATED  # URSA MAJOR, the filament's first cluster.
+		s.owner[15] = Survey.UNAFFILIATED  # ABELL 1367, the filament's first cluster.
 	s.station_yaw = s.bearing(RING_6)
 	s.queue_directive(RING_6)
 	s.step(0.05)
@@ -1162,15 +1168,15 @@ func test_the_queue_holds_three_directives() -> void:
 
 func test_standing_directive_aims_an_idle_station_at_the_largest_ready_cluster() -> void:
 	var s := station(["station_stalk", "standing_directive"])
-	own(s, [VIRGO, 3])
+	own(s, [ABELL_262, 3])
 	s.step(0.05)
-	assert_int(s.station_target).is_equal(4)  # PAVO-INDUS HOLDINGS outweighs every cluster.
+	assert_int(s.station_target).is_equal(4)  # FORNAX HOLDINGS outweighs every cluster.
 	s._direct(4)
 	s.station_target = -1
 	s.step(0.05)
 	assert_int(s.station_target).is_equal(SMALLEST)  # PAVO-INDUS awaits its countersignature.
 	var idle := station()
-	own(idle, [VIRGO])
+	own(idle, [ABELL_262])
 	idle.step(0.05)
 	assert_int(idle.station_target).is_equal(-1)  # Without the card an idle station waits for orders.
 
@@ -1196,12 +1202,12 @@ func test_the_first_directive_fires_by_itself_at_the_biggest_eligible_grey_clust
 	run_until(s, func() -> bool: return not fired.is_empty(), 120.0)
 	assert_array(fired).is_equal([RING_7])
 	assert_int(s.owner[RING_7]).is_equal(Survey.OURS)
-	assert_bool(on_tape(s, "DIRECTIVE 0001 ISSUED TO COLUMBA")).is_true()
+	assert_bool(on_tape(s, "DIRECTIVE 0001 ISSUED TO NGC 533 GROUP")).is_true()
 
 
 func test_the_station_survives_a_reload() -> void:
 	var s := station()
-	own(s, [VIRGO])
+	own(s, [ABELL_262])
 	s._direct(SMALLEST)
 	s.station_yaw = 1.25
 	s.station_charge = 0.4
@@ -1229,6 +1235,19 @@ func test_one_percent_goes_on_the_tape_once() -> void:
 	s.step(0.05)
 	assert_bool(s.save.one_percent).is_true()
 	assert_int(tape_count(s, "ONE PERCENT")).is_equal(1)
+
+
+func test_the_tape_prints_sixty_seconds_observed_when_a_minutes_silence_ends() -> void:
+	var s := universe([])
+	s.save.stamped.append(SurveyTree.SILENCE_CARD)
+	s.save.findings = SurveyTree.silence_price(s.save)
+	assert_bool(SurveyTree.observe_silence(s.save)).is_true()
+	s.step(0.05)
+	assert_bool(on_tape(s, "60 SECONDS OBSERVED.")).is_false()
+	s.save.play_seconds += SurveyTree.SILENCE_SECONDS
+	s.step(0.05)
+	s.step(0.05)
+	assert_int(tape_count(s, "60 SECONDS OBSERVED.")).is_equal(1)
 
 
 func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:

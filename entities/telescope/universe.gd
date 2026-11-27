@@ -226,7 +226,7 @@ func sync(survey: Survey) -> void:
 		planet.show_state(survey.owner[i], survey.progress(i))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
 		if survey.tier == 2:
-			hatch(planet, survey.is_holding(i) and countersign_left(survey, i) > 0.0)
+			hatch(planet, survey.countersign_left(i) > 0.0)
 	if survey.tier == 2:
 		_sync_station(survey)
 	pickets.show_fleets(picket_specks(survey), survey.tier)
@@ -322,29 +322,6 @@ static func heading_to(at: Vector3) -> float:
 	return atan2(-at.x, -at.z)
 
 
-## The Survey's station state by name (station_yaw, station_charge 0..1, station_target,
-## station_queue, station_firing), or `default` where this Survey has none.
-static func station_state(survey: Survey, key: StringName, default: Variant) -> Variant:
-	return survey.get(key) if key in survey else default
-
-
-## Seconds holding `i` still awaits countersignature (0: it takes a directive).
-static func countersign_left(survey: Survey, i: int) -> float:
-	if survey.has_method(&"countersign_left"):
-		return float(survey.call(&"countersign_left", i))
-	var at: Variant = station_state(survey, &"signoff_at", null)
-	if at == null or i >= at.size() or not survey.is_holding(i) or not survey.has_method(&"countersign_wait"):
-		return 0.0
-	return maxf(0.0, float(at[i]) + float(survey.call(&"countersign_wait", survey.save)) - survey.time)
-
-
-## Holding `i`'s sign-offs as (done, needed); needed is 0 where the Survey keeps no ladder.
-static func signoffs(survey: Survey, i: int) -> Vector2i:
-	var done: Variant = station_state(survey, &"signoffs", null)
-	var need := int(survey.call(&"signoffs_needed", i)) if survey.has_method(&"signoffs_needed") else 0
-	return Vector2i(int(done[i]) if done != null and i < done.size() else 0, need)
-
-
 ## Commissioning, on landing in UNIVERSE (TelescopeView, once, after the turn): the scaffold has fallen
 ## away, the leaves open once over OPEN_SECONDS, the reveal plays. The Survey fires the first directive.
 func commission() -> void:
@@ -362,12 +339,9 @@ func commissioning() -> bool:
 
 
 func _sync_station(survey: Survey) -> void:
-	var target: Variant = station_state(survey, &"station_target", -1)
-	show_station(float(station_state(survey, &"station_yaw", 0.0)), float(station_state(survey, &"station_charge", 0.0)),
-			bool(station_state(survey, &"station_firing", false)), target if target is int else -1,
+	show_station(survey.station_yaw, survey.station_charge, survey.station_firing, survey.beam_target,
 			SurveyTree.level(survey.save, "open_door") > 0, get_process_delta_time())
-	var queue: Variant = station_state(survey, &"station_queue", [])
-	show_queue(Array(queue) if queue is PackedInt32Array else (queue if queue is Array else []))
+	show_queue(Array(survey.station_queue))
 
 
 ## Draws the HEAD OFFICE: turned to heading `yaw` (the ratchet ticks every RATCHET of turn),

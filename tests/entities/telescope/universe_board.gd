@@ -1,5 +1,5 @@
 ## THE SURVEY's UNIVERSE board (tools/survey_sim.py universe_board, same indices), for suites that run
-## the Survey without the scene; universe.tscn's Tiers/Universe authors the same numbers. 37 nodes:
+## the Survey without the scene; universe.tscn's Tiers/Universe authors the same numbers and titles. 37 nodes:
 ## 0 is home (LOCAL GROUP at the centre, r0 100, carrying GALAXY's 5e17 Earths), then 36 clusters on 8
 ## filaments (spokes 45 degrees apart). Each normal cluster's RANK (by depth from LOCAL GROUP) sets
 ## r0 = 1e17 · 20^rank and mass = 10^(18 + 8 · rank / 27) Earths. THE HOLDINGS (HOLDING, smallest
@@ -7,13 +7,14 @@
 ## filaments (both ways). ANGLE (degrees, the Planet's rotation.y) and DEPTH (hops from home; the
 ## orbit distance is 10 per hop) place each node.
 
-const TITLE: Array[String] = ["LOCAL GROUP", "VIRGO", "PERSEUS-PISCES HOLDINGS", "FORNAX",
-		"PAVO-INDUS HOLDINGS", "ERIDANUS", "HERCULES HOLDINGS", "LEO", "COMA", "CENTAURUS",
-		"HOROLOGIUM HOLDINGS", "HYDRA", "ANTLIA", "BOOTES", "SHAPLEY HOLDINGS", "URSA MAJOR", "PEGASUS",
-		"PHOENIX", "SLOAN GREAT WALL HOLDINGS", "SCULPTOR", "DORADO", "CANCER", "CETUS",
-		"LANIAKEA HOLDINGS", "MENSA", "CORONA BOREALIS", "OPHIUCHUS", "TRIANGULUM",
-		"THE GREAT ATTRACTOR (HOLDINGS)", "CAELUM", "LYNX", "DRACO", "CRATER", "SEXTANS", "VELA", "PUPPIS",
-		"COLUMBA"]
+const TITLE: Array[String] = ["LOCAL GROUP (HEAD OFFICE)", "ABELL 262", "VIRGO HOLDINGS", "ABELL 347",
+		"FORNAX HOLDINGS", "ABELL 400", "COMA HOLDINGS", "ABELL 426", "ABELL 496", "ABELL 3558 (SUBSIDIARY)",
+		"PERSEUS-PISCES HOLDINGS", "ABELL 539", "ABELL 1060", "ABELL 3571 (SUBSIDIARY)",
+		"HYDRA-CENTAURUS HOLDINGS", "ABELL 1367", "ABELL 1644", "ABELL 3627 (SUBSIDIARY)", "HERCULES HOLDINGS",
+		"ABELL 1795", "ABELL 2063", "ABELL 3667 (SUBSIDIARY)", "ABELL 2147", "SHAPLEY HOLDINGS", "ABELL 2199",
+		"ABELL 2634", "ABELL 4038 (SUBSIDIARY)", "ABELL 3526", "LANIAKEA HOLDINGS (PARENT COMPANY)",
+		"NGC 5044 GROUP", "NGC 4636 GROUP", "NGC 1399 GROUP", "NGC 5846 GROUP", "NGC 7619 GROUP",
+		"NGC 2563 GROUP", "NGC 4325 GROUP", "NGC 533 GROUP"]
 ## -1: home or a holding.
 const RANK: Array[int] = [-1, 0, -1, 1, -1, 2, -1, 3, 16, 21, -1, 4, 17, 22, -1, 5, 18, 23, -1, 6, 19, 24,
 		26, -1, 7, 20, 25, 27, -1, 8, 9, 10, 11, 12, 13, 14, 15]

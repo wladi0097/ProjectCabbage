@@ -2,15 +2,13 @@ extends AudioStreamPlayer
 ## The office room tone: loops PATH on the SFX bus, but only while no music runs. It fades out
 ## (FADE seconds) when the radio plays and back in when it stops. PATH is a 60 s cut of the
 ## fluorescent-hum take in assets/audio/sources/office_roomtone, 3 s crossfade at the seam.
-## A MINUTE'S SILENCE (the SURVEY sheet's button, research/chapter4-survey.md section 6): while the
-## survey clock is before save.silence_until, the radio's music fades out over FADE (the Radio bus) and
-## the room tone plays; then the music comes back.
+## A MINUTE'S SILENCE (the SURVEY sheet's button, research/chapter4-survey.md section 6): while
+## SurveyTree.is_silent (play_seconds under save.silence_until), the radio's music fades out over FADE
+## (the Radio bus) and the room tone plays; then the music comes back.
 
 const PATH := "res://assets/audio/ambience/office_roomtone.ogg"
 const FADE := 1.0
 const QUIET := 0.0001
-## How long A MINUTE'S SILENCE keeps the music off, in survey seconds (silence_until = now + SILENCE).
-const SILENCE := 60.0
 const MUSIC_BUS := &"Radio"
 
 ## Full level, under the radio and the effects.
@@ -34,7 +32,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var quiet := silenced(SaveManager.save)
+	var quiet := SurveyTree.is_silent(SaveManager.save)
 	var music := move_toward(_music, 0.0 if quiet else 1.0, delta / FADE)
 	if music != _music:
 		_music = music
@@ -50,13 +48,3 @@ func _process(delta: float) -> void:
 static func plays(save: SaveGame) -> bool:
 	return not (Radio.bought(save) and save.radio_on)
 
-
-## Whether a silence that lasts until survey second `until` holds the music off at survey second `now`.
-static func silent(until: float, now: float) -> bool:
-	return now < until
-
-
-## Whether A MINUTE'S SILENCE is on in `save` (no silence_until in an older save: never).
-static func silenced(save: SaveGame) -> bool:
-	var until: Variant = save.get("silence_until")
-	return until != null and silent(float(until), save.survey_time)

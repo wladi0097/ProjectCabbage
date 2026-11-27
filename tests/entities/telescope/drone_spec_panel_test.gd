@@ -94,7 +94,7 @@ func test_in_the_universe_the_readout_shows_the_survey_clash_strength() -> void:
 	SaveManager.save = save
 	var sheet: Node = auto_free(SHEET.instantiate())
 	add_child(sheet)
-	var panel := sheet.get_node("Spec") as DroneSpec
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
 	panel._process(0.0)
 	assert_str((panel.get_node("%ReadoutTitle") as Label).text).is_equal(panel.tr("CLASH STRENGTH"))
 	assert_str((panel.get_node("%Readout") as Label).text).is_equal("×%.2f" % (1.35 * 1.25))
@@ -106,7 +106,7 @@ func test_the_spec_panel_shows_only_after_the_drone_specification_card() -> void
 	SaveManager.save = save
 	var sheet: Node = auto_free(SHEET.instantiate())
 	add_child(sheet)
-	var panel := sheet.get_node("Spec") as DroneSpec
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
 	panel._process(0.0)
 	assert_bool(panel.visible).is_false()
 	assert_bool(DroneSpec.buy_point(save)).is_false()  # Nothing to buy without the card.
@@ -118,9 +118,27 @@ func test_the_spec_panel_shows_only_after_the_drone_specification_card() -> void
 
 func test_the_spec_panel_sits_in_the_sheets_free_right_third() -> void:
 	var sheet: Node = auto_free(SHEET.instantiate())
-	var panel := sheet.get_node("Spec") as Control
+	var side := sheet.get_node("Side") as Control
 	var tree := sheet.get_node("Tree") as Control
-	assert_float(panel.anchor_left).is_greater_equal(tree.anchor_right)
+	assert_object(sheet.get_node("Side/Spec")).is_not_null()
+	assert_float(side.anchor_left).is_greater_equal(tree.anchor_right)
+
+
+func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlapping() -> void:
+	SaveManager.save = _save()
+	SaveManager.save.stamped.append(SurveyTree.SILENCE_CARD)
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1872, 1080)  # 1152 × 648 stretches the 1920 × 1080 canvas (canvas_items), minus the tab.
+	add_child(screen)
+	var sheet: Control = SHEET.instantiate()
+	screen.add_child(sheet)
+	var spec := sheet.get_node("Side/Spec") as Control
+	var silence := sheet.get_node("Side/Silence") as Control
+	await await_idle_frame()
+	assert_bool(spec.visible and silence.visible).is_true()
+	await await_idle_frame()
+	assert_bool(spec.get_global_rect().intersects(silence.get_global_rect())).is_false()
+	assert_float(silence.get_global_rect().end.y).is_less_equal(1080.0)
 
 
 func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:

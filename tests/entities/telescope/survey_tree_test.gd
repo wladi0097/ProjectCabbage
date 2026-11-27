@@ -266,7 +266,7 @@ func test_the_silence_button_shows_on_the_sheet_only_once_its_card_is_stamped() 
 	var sheet: SurveyTree = auto_free(SHEET.instantiate())
 	add_child(sheet)
 	sheet._process(0.0)
-	var tag := sheet.get_node("Silence") as Control
+	var tag := sheet.get_node("Side/Silence") as Control
 	assert_bool(tag.visible).is_false()
 	SaveManager.save.stamped.append(SurveyTree.SILENCE_CARD)
 	sheet._process(0.0)

@@ -20,8 +20,6 @@ const RING := 1.7
 const LINE := 0.18
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
-## The capstone card that lets a held mouse drag the beam.
-const CARD_SWEEP := "sweeping_reforms"
 var survey: Survey
 ## A held mouse is dragging the beam (SWEEPING REFORMS): its release ends the sweep, not a click.
 var sweeping := false
@@ -66,6 +64,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		_move(motion.position)
+		if sweeping:
+			survey.sweep(true, sweep_direction(motion.position))
 		return
 	var button := event as InputEventMouseButton
 	if button == null:
@@ -81,6 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressed = true
 		_press_at = button.position
 		_press_on = _universe.pick(button.position)
+		_cursor = button.position
 		if not _owns(_press_on):
 			sweeping = sweep(true)
 	else:
@@ -172,9 +173,9 @@ func _show_route(target: Planet) -> bool:
 ## on the slip like a refused send. False if nothing was queued.
 func directive(planet: Planet) -> bool:
 	if planet == null or survey == null or survey.tier != 2 or not survey.started() or planet.index <= 0 \
-			or survey.owner[planet.index] == Survey.OURS or not survey.has_method(&"queue_directive"):
+			or survey.owner[planet.index] == Survey.OURS:
 		return false
-	if bool(survey.call(&"queue_directive", planet.index)):
+	if survey.queue_directive(planet.index):
 		return true
 	if survey.refused != "":
 		refusal = survey.refused
@@ -184,21 +185,29 @@ func directive(planet: Planet) -> bool:
 
 ## UNIVERSE: a right click on a cluster takes its queue tag off, if it has one (Survey.unqueue).
 func unqueue(planet: Planet) -> bool:
-	if planet == null or survey == null or survey.tier != 2 or not survey.has_method(&"unqueue"):
+	if planet == null or survey == null or survey.tier != 2 or not planet.index in survey.station_queue:
 		return false
-	survey.call(&"unqueue", planet.index)
+	survey.unqueue(planet.index)
 	return true
 
 
-## SWEEPING REFORMS: holding the mouse down during a beam drags it (Survey.sweep(true)); letting go
-## ends the sweep (false). True while a hold has a sweep going.
+## SWEEPING REFORMS: holding the mouse down during a beam drags it (Survey.sweep(true)) toward the
+## side of the barrel the cursor is on (`sweep_direction`); letting go ends the sweep (false). True
+## while a hold has a sweep going.
 func sweep(hold: bool) -> bool:
-	if survey == null or survey.tier != 2 or not survey.has_method(&"sweep"):
+	if survey == null or survey.tier != 2:
 		return false
-	if hold and not (Survey.stamped(survey.save, CARD_SWEEP) and bool(Universe.station_state(survey, &"station_firing", false))):
+	if hold and not (Survey.stamped(survey.save, Survey.CARD_SWEEP) and survey.station_firing):
 		return false
-	survey.call(&"sweep", hold)
+	survey.sweep(hold, sweep_direction(_cursor))
 	return hold
+
+
+## Which way a sweep drags with the cursor at `screen`: +1 when the cursor's heading from the HEAD
+## OFFICE lies at a larger yaw than the barrel's (Survey.station_yaw), else -1.
+func sweep_direction(screen: Vector2) -> float:
+	var at := _on_board(screen, _universe.station.global_position.y) - _universe.station.global_position
+	return 1.0 if angle_difference(survey.station_yaw, Universe.heading_to(at)) >= 0.0 else -1.0
 
 
 func _owns(planet: Planet) -> bool:

@@ -192,8 +192,8 @@ func stage_text() -> String:
 		parts.append(tr("WORKS COUNCIL FORMING AT %s") % at + " · " + tr("%d S") % ceili(survey.walk_at - survey.time))
 	if survey.started() and survey.old_grievances() > 0:
 		parts.append(tr("OUTSTANDING GRIEVANCES: %d") % survey.old_grievances())
-	if survey.tier == 2 and &"station_charge" in survey:
-		parts.append(charge_text(float(Universe.station_state(survey, &"station_charge", 0.0))))
+	if survey.station_on():
+		parts.append(charge_text(survey.station_charge))
 	return " · ".join(parts)
 
 
@@ -264,10 +264,8 @@ func survey_tip(planet: Planet) -> String:
 ## (AWAITING SIGN-OFF n/need), and after each it awaits countersignature for some seconds.
 func holding_lines(i: int) -> Array[String]:
 	var lines: Array[String] = [tr("THE HOLDINGS · HEAD OFFICE ONLY")]
-	var signed := Universe.signoffs(survey, i)
-	if signed.y > 0:
-		lines.append(tr("AWAITING SIGN-OFF %d/%d") % [signed.x, signed.y])
-	var wait := Universe.countersign_left(survey, i)
+	lines.append(tr("AWAITING SIGN-OFF %d/%d") % [survey.signoffs[i], survey.signoffs_needed(i)])
+	var wait := survey.countersign_left(i)
 	if wait > 0.0:
 		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S") % ceili(wait))
 	return lines
