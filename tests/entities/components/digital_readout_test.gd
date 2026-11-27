@@ -93,3 +93,13 @@ func test_the_readout_font_draws_every_character_it_prints() -> void:
 	for c in "0123456789KMBTQ$.~":
 		assert_bool(dseg.has_char(c.unicode_at(0))).override_failure_message(c).is_true()
 	assert_bool(font.fallbacks.any(func(f: Font) -> bool: return f.has_char("¶".unicode_at(0)))).is_true()
+
+
+func test_a_retired_readout_never_comes_back_on() -> void:
+	_stamp()
+	SaveManager.save.rocket_launched = true
+	var readout := _readout()
+	readout.add_child((load("res://entities/components/retirement.tscn") as PackedScene).instantiate())
+	await await_idle_frame()
+	readout.show_value(1234)
+	assert_bool(readout.visible).is_false()

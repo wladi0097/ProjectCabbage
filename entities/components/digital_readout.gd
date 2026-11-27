@@ -52,9 +52,10 @@ func _ready() -> void:
 	visible = on(SaveManager.save)
 
 
-## Prints `value`; comes on (with its flicker) the first time it is called after the card is stamped.
+## Prints `value`; comes on (with its flicker) the first time it is called after the card is stamped,
+## unless it was retired (DESK RATIONALISATION: the chute's stock readout, Retirement.gone).
 func show_value(value: int) -> void:
-	if not visible and on(SaveManager.save):
+	if not visible and on(SaveManager.save) and not Retirement.gone(self):
 		visible = true
 		_flicker()
 	var text := text_for(mark, value)

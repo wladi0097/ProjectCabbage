@@ -83,6 +83,9 @@
 [ext_resource type="PackedScene" path="res://ui/sub/end_card.tscn" id="ending_end"]
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
 [ext_resource type="PackedScene" path="res://entities/telescope/telescope.tscn" id="telescope_1"]
+[ext_resource type="PackedScene" path="res://entities/components/retirement.tscn" id="retirement_1"]
+[ext_resource type="PackedScene" path="res://entities/consolidated_readout/consolidated_readout.tscn" id="consolidated_1"]
+[ext_resource type="Material" path="res://assets/materials/machine_metal.tres" id="metal_blank"]
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.45, 0.58, 0.75, 1)
 sky_horizon_color = Color(0.75, 0.72, 0.68, 1)
@@ -233,6 +236,10 @@ shader_parameter/strength = 0.65
 shader_parameter/inner = 0.35
 shader_parameter/outer = 0.95
 
+[sub_resource type="BoxMesh" id="Mesh_stock_blank"]
+material = ExtResource("metal_blank")
+size = Vector3(1, 1, 1)
+
 [node name="MainStoryWorld" type="Node3D" unique_id=2116223719]
 
 [node name="LightmapGI" type="LightmapGI" parent="." unique_id=1962234381]
@@ -372,6 +379,16 @@ transform = Transform3D(0.27, 0, 0, 0, 0.047, 0.0137, 0, -0.0171, 0.0376, 0.004,
 [node name="Figures" parent="CabbageFeeder/Readout" index="1"]
 transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0.1165, 0.003, 0.0113)
 
+[node name="Retirement" parent="CabbageFeeder/Readout" node_paths=PackedStringArray("reveal") instance=ExtResource("retirement_1")]
+order = 1
+reveal = NodePath("../../StockBlank")
+
+[node name="StockBlank" type="MeshInstance3D" parent="CabbageFeeder"]
+transform = Transform3D(0.24467, -0.01145, -0.01423, 0.11129, 0.0333, 0.0249, 0.02546, -0.03551, 0.02791, 0.20482, -0.12146, 0.3224)
+visible = false
+mesh = SubResource("Mesh_stock_blank")
+gi_mode = 0
+
 [node name="SupplyConsole" parent="." unique_id=895053093 node_paths=PackedStringArray("coins") instance=ExtResource("14_console")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.772, 1)
 coins = NodePath("../Coins")
@@ -450,6 +467,15 @@ transform = Transform3D(1.2931938, 0, 0.13285097, 0, 1.3, 0, -0.13285097, 0, 1.2
 
 [node name="FindingsCounter" parent="." unique_id=2132685960 instance=ExtResource("31_findings")]
 transform = Transform3D(1.2931938, 0, 0.13285097, 0, 1.3, 0, -0.13285097, 0, 1.2931938, -1.1312298, 0.76, -0.63562363)
+
+[node name="Retirement" parent="FindingsCounter" instance=ExtResource("retirement_1")]
+
+[node name="ConsolidatedReadout" parent="." instance=ExtResource("consolidated_1")]
+transform = Transform3D(1.2931938, 0, 0.13285097, 0, 1.3, 0, -0.13285097, 0, 1.2931938, -1.1312298, 0.76, -0.63562363)
+
+[node name="Retirement" parent="ConsolidatedReadout" index="3" node_paths=PackedStringArray("memo", "telescope")]
+memo = NodePath("../../MilestoneMemo")
+telescope = NodePath("../../Telescope")
 
 [node name="QaBay" parent="." unique_id=1531293658 node_paths=PackedStringArray("window", "counter") instance=ExtResource("30_qa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.75, -0.8)
@@ -587,6 +613,9 @@ script = ExtResource("ending_conv")
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="FindingsCounter" groups=["ending_counters"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="ConsolidatedReadout" groups=["ending_counters"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="PriceSlate" groups=["ending_desk"]]
