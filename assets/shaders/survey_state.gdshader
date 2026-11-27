@@ -1,14 +1,15 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, shadows_disabled;
 // THE SURVEY: a thin shell over a body (Planet's Body/Globe/State) that shows who holds it.
-// owner 0 GREY: nothing; 1 OURS: cabbage green, the only saturated thing; 2 UNAFFILIATED: cold slate.
+// owner 0 GREY: nothing; 1 OURS: cabbage green, the only saturated thing; 2 UNAFFILIATED: pale rust-grey
+// (#8C7F76, never orange).
 // progress 0..1: a green sweep round the vertical axis (fixed in world space, so it reads from above
 // and does not spin with the globe).
 
 instance uniform int owner = 0;
 instance uniform float progress = 0.0;
 uniform vec3 ours : source_color = vec3(0.48, 0.75, 0.26);
-uniform vec3 theirs : source_color = vec3(0.4, 0.45, 0.5);
+uniform vec3 theirs : source_color = vec3(0.549, 0.498, 0.463);
 
 varying vec3 around;
 
@@ -26,7 +27,7 @@ void fragment() {
 		alpha = 0.35 + 0.55 * edge;
 	} else if (owner == 2) {
 		colour = theirs;
-		alpha = 0.3 + 0.5 * edge;
+		alpha = 0.6 + 0.35 * edge;
 	}
 	ALBEDO = colour;
 	ALPHA = alpha;

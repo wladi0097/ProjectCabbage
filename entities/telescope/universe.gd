@@ -72,18 +72,30 @@ func hover(planet: Planet) -> void:
 ## 0, 0, 21).
 const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 43.35, 64.35))
+## GALAXY's home: the same pitch, aimed at the middle of the board (CENTRAL FILING at the origin, the
+## arms fanning out toward the camera to the BRANCH OFFICE).
+const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
+		Vector3(2, 38, 64))
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.
 const EXTENDED_MIN_RADIUS := 0.8
 ## Drone 1's trail: how long its streak is behind the speck (scene units).
 const TRAIL := 4.0
+## The tier turn: the camera's home backs off this many times further from the board, and the stars
+## per tier (telescope_stars.gdshader): how thick the grain is and how bright.
+const TURN_DOLLY := 20.0
+const STAR_DENSITY: Array[float] = [1.0, 2.4, 4.0]
+const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 
 @onready var fleets: SurveyFleets = $Fleets
 @onready var _drone_tag: Label3D = $DroneTag
 @onready var _drone_trail: MeshInstance3D = $DroneTrail
 @onready var _base_home := camera.transform
+@onready var _stars: ShaderMaterial = camera.environment.sky.sky_material
 var _boards := {}
 ## The (tier, extended) the home was last set for: the home moves only when it changes.
 var _home_key := Vector2i(-1, -1)
+## A tier turn is dollying out (dolly_out .. end_turn): the old tier stays shown, the home stays back.
+var _turning := false
 
 
 ## Moves the camera's home: the ease in _process glides there (never tween the camera itself).
@@ -91,10 +103,46 @@ func set_home(t: Transform3D) -> void:
 	_home = t
 
 
-## The camera's home for board `tier`, with EXTENDED SURVEY stamped or not. (GALAXY and UNIVERSE: their
-## homes come with the tier turn in slice 2; until then the base home.)
+## The camera's home for board `tier`, with EXTENDED SURVEY stamped or not (SYSTEM only).
 func home_for(tier: int, extended: bool) -> Transform3D:
-	return EXTENDED_HOME if tier == 0 and extended else _base_home
+	if tier > 0:
+		return GALAXY_HOME
+	return EXTENDED_HOME if extended else _base_home
+
+
+## `home` backed off TURN_DOLLY times further from the board point it looks at, the pitch unchanged.
+static func dollied(home: Transform3D) -> Transform3D:
+	var ahead := -home.basis.z
+	var aim := home.origin + ahead * (-home.origin.y / ahead.y)
+	return Transform3D(home.basis, aim + (home.origin - aim) * TURN_DOLLY)
+
+
+## The tier turn starts (TelescopeView, with the view open): the camera backs off ×20 and the old board
+## shrinks to a dot; sync leaves the tiers and the home alone until end_turn.
+func dolly_out() -> void:
+	back_out()
+	_turning = true
+	set_home(dollied(_home))
+
+
+## The tier turn ends behind the shut iris: the next sync shows the new tier and snaps to its home.
+func end_turn() -> void:
+	_turning = false
+	_home_key = Vector2i(-1, -1)
+
+
+func turning() -> bool:
+	return _turning
+
+
+## Shows only tier `tier`'s board; the others are hidden and out of physics (nothing hidden is picked).
+func show_tier(tier: int) -> void:
+	for t in $Tiers.get_child_count():
+		var node := tier_node(t)
+		node.visible = t == tier
+		node.process_mode = Node.PROCESS_MODE_INHERIT if t == tier else Node.PROCESS_MODE_DISABLED
+	_stars.set_shader_parameter(&"density", STAR_DENSITY[tier])
+	_stars.set_shader_parameter(&"brightness", STAR_BRIGHTNESS[tier])
 
 
 ## The `Tiers` child for tier 0 SYSTEM / 1 GALAXY / 2 UNIVERSE.
@@ -123,16 +171,17 @@ func board(tier: int) -> Array[Planet]:
 func sync(survey: Survey) -> void:
 	var save := survey.save
 	var key := Vector2i(survey.tier, int(Survey.stamped(save, "extended_survey")))
-	if key != _home_key:
-		var first := _home_key.x < 0
+	if key != _home_key and not _turning:
+		var snap := key.x != _home_key.x  # A load or a new tier: no glide from the old board.
 		_home_key = key
 		set_home(home_for(key.x, key.y == 1))
-		if first and focus == null:
+		if snap and focus == null:
 			camera.transform = _home
+		show_tier(key.x)
 		var wide := key.y == 1 and key.x == 0
 		for planet in board(key.x):
 			planet.show_min_radius(EXTENDED_MIN_RADIUS if wide else 0.0)
-			planet.show_name(wide)
+			planet.show_name(wide or key.x > 0)  # GALAXY's nodes always wear their tags.
 	var tagged := SurveyTree.level(save, "employee_month") > 0
 	_drone_trail.visible = false
 	if not survey.started():
