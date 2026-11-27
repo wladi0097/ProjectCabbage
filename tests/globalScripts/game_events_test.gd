@@ -19,7 +19,7 @@ func test_every_event_starts_on_a_saved_flag_a_real_desk_card_farms_owned_or_the
 	for id: String in Events.EVENTS:
 		var event: Dictionary = Events.EVENTS[id]
 		assert_bool(event.has("flag") or event.has("card") or event.has("farms") or event.has("home_farms") \
-				or event.has("survey_owns") or event.has("survey_tier")).override_failure_message(id).is_true()
+				or event.has("survey_owns") or event.has("survey_tier") or event.has("pct")).override_failure_message(id).is_true()
 		assert_int(event.get("home_farms", 1)).override_failure_message(id).is_between(1, Events.HOME_SITES)
 		assert_int(event.get("farms", 1)).override_failure_message(id).is_between(1, Events.FARMS)
 		if event.has("flag"):
@@ -33,6 +33,14 @@ func test_a_flag_event_starts_with_its_flag() -> void:
 	assert_bool(Events.due("mood_drift", save)).is_false()
 	save.slate_unlocked = true
 	assert_bool(Events.due("mood_drift", save)).is_true()
+
+
+func test_a_share_event_starts_once_the_company_owns_its_percent_of_the_universe() -> void:
+	var save := SaveGame.new()
+	save.universe_owned = 0.99
+	assert_bool(Events.due("one_percent", save)).is_false()
+	save.universe_owned = 1.0
+	assert_bool(Events.due("one_percent", save)).is_true()
 
 
 func test_an_old_save_that_stamped_the_retired_bin_card_keeps_its_rotten_units() -> void:

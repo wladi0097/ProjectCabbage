@@ -711,3 +711,8 @@ galaxy_open
 survey_tape
 survey_tape_place
 suggestions_filed
+universe_open
+head_office_operational
+one_percent
+stalled
+silence_until

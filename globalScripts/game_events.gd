@@ -81,6 +81,14 @@ const EVENTS := {
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
 	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)",
 		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis."}},
+	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE commissioned with it, and `pct`: the
+	## company owns that many percent of the universe (save.universe_owned).
+	universe_open = {survey_tier = 2, report = {re = "THE KNOWN UNIVERSE (HOLDINGS)",
+		body = "The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office."}},
+	head_office_operational = {survey_tier = 2, report = {re = "THE HEAD OFFICE IS OPERATIONAL",
+		body = "All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one."}},
+	one_percent = {pct = 1.0, report = {re = "ONE PERCENT",
+		body = "One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one."}},
 	## Once per save: a form in the tray has been affordable for PROGRESS_AFTER play seconds with none
 	## approved (progress_due; UpgradeDesk ticks save.progress_wait). Changes nothing but the paperwork.
 	## Last, so it never jumps ahead of a story note due at the same moment.
@@ -134,11 +142,12 @@ static func home_farms(save: SaveGame) -> int:
 
 ## Whether event `id` has started for `save`: its flag set, its card stamped, its `farms` owned and
 ## its `home_farms` of them at home, the survey body `survey_owns` ours, the survey at `survey_tier`,
-## whichever it has.
+## `pct` percent of the universe owned, whichever it has.
 static func due(id: String, save: SaveGame) -> bool:
 	var event: Dictionary = EVENTS[id]
 	return (not event.has("flag") or save.get(event.flag)) and (not event.has("card") or save.stamped.has(event.card)) 			and save.farms_owned.size() >= event.get("farms", 0) and home_farms(save) >= event.get("home_farms", 0) \
-			and save.survey_tier >= event.get("survey_tier", 0) and (not event.has("survey_owns") or survey_owns(save, event.survey_owns))
+			and save.survey_tier >= event.get("survey_tier", 0) and (not event.has("survey_owns") or survey_owns(save, event.survey_owns)) \
+			and save.universe_owned >= event.get("pct", 0.0)
 
 
 ## Whether SYSTEM body `index` (Survey's order: 1 THE MOON, 12 THE SUN) is ours in `save`. Every one

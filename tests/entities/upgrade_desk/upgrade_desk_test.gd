@@ -106,6 +106,8 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	due.survey_tier = 2  # Past GALAXY, with walkouts and battles enough for its cards.
 	due.walkouts = 1
 	due.battles_won = 8
+	due.battles_lost = 1  # And A MINUTE'S SILENCE's: a battle lost, the AUTONOMY cap full, no commendations.
+	due.autonomy_bought = DroneSpec.CAP
 	for i in UpgradeDesk.Events.FARMS:
 		due.farms_owned.append("F-%d" % i)
 	for start: Array in [[], BEFORE_RADIO]:
@@ -2335,7 +2337,8 @@ func _nuclear_node(id: String) -> bool:
 # ---- Chapter 4, part 2: THE SURVEY ----
 
 const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun",
-		"drone_spec", "file_incidents", "targeting", "station_heart", "station_leaves", "agile", "station_stalk"]
+		"drone_spec", "file_incidents", "targeting", "station_heart", "station_leaves", "agile", "station_stalk",
+		"standing_directive", "sweeping_reforms", "minute_silence"]
 
 
 ## Everything stamped but the survey cards, the rocket launched.
@@ -2372,7 +2375,8 @@ func test_a_percent_gated_card_is_not_dealt_until_the_share_is_reached() -> void
 func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
 	# Section 7's column (tools/survey_sim.py): the place p as the percent 10^(p - 28).
 	var places := {replication_clause = 0.005, standing_orders = 0.02, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0,
-			targeting = 7.0, station_heart = 8.0, station_leaves = 10.0, station_stalk = 13.8}
+			targeting = 7.0, station_heart = 8.0, station_leaves = 10.0, station_stalk = 13.8, standing_directive = 27.0,
+			sweeping_reforms = 29.4}
 	for id: String in places:
 		var pct: float = UpgradeDesk.card_data(id).pct
 		assert_float(pct).override_failure_message(id).is_between(pow(10.0, places[id] - 28.0) * 0.9999, pow(10.0, places[id] - 28.0))
@@ -2452,3 +2456,75 @@ func test_the_head_office_sections_come_one_after_the_other() -> void:
 		var dealt := _next(save.stamped, 99, save)
 		assert_array(dealt).override_failure_message(section).contains([section])
 		save.stamped.append(section)
+
+
+## A UNIVERSE board's desk: everything up to THE STALK stamped, the survey turned to UNIVERSE, no share.
+func _universe() -> SaveGame:
+	var save := _launched()
+	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("station_stalk") + 1))
+	save.survey_tier = 2
+	return save
+
+
+func test_standing_directive_waits_for_the_universe_and_a_tenth_of_a_percent() -> void:
+	var save := _universe()
+	save.survey_tier = 1
+	save.universe_owned = 1.0
+	assert_array(_next(save.stamped, 99, save)).not_contains(["standing_directive"])  # GALAXY: no station yet.
+	save.survey_tier = 2
+	save.universe_owned = 0.05
+	assert_array(_next(save.stamped, 99, save)).not_contains(["standing_directive"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
+	save.universe_owned = 0.1
+	assert_array(_next(save.stamped, 99, save)).contains(["standing_directive"])
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("standing_directive"))).is_equal({coins = 30000000, findings = 75000})
+
+
+func test_sweeping_reforms_comes_after_standing_directive_and_costs_coins_and_cabbages() -> void:
+	var save := _universe()
+	save.universe_owned = 30.0
+	assert_array(_next(save.stamped, 99, save)).not_contains(["sweeping_reforms"])
+	save.stamped.append("standing_directive")
+	assert_array(_next(save.stamped, 99, save)).contains(["sweeping_reforms"])
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("sweeping_reforms"))).is_equal({coins = 1600000000, stock = 1200000})
+
+
+## A stalled survey: the AUTONOMY cap (8) full, no commendations for RAISE THE CAP I, a battle lost.
+func _stalled() -> SaveGame:
+	var save := _universe()
+	save.autonomy_bought = DroneSpec.CAP
+	save.battles_lost = 1
+	save.commendations = 0
+	return save
+
+
+func test_a_minutes_silence_is_dealt_only_when_the_cap_is_full_the_next_raise_unaffordable_and_a_battle_lost() -> void:
+	var save := _stalled()
+	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
+	save.battles_lost = 0  # Nothing lost: nothing to observe.
+	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
+	save = _stalled()
+	save.autonomy_bought = DroneSpec.CAP - 1  # A point still to buy: the cap is not the problem.
+	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
+	save = _stalled()
+	save.commendations = SurveyTree.node_data("raise_cap_1").price  # The raise is affordable.
+	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
+	save = _stalled()
+	save.survey_tree = {raise_cap = 1}
+	save.commendations = 1000  # RAISE THE CAP II costs 1,500.
+	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])  # The cap is 12 now.
+	save.autonomy_bought = DroneSpec.CAP + DroneSpec.CAP_STEP
+	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
+
+
+func test_a_minutes_silence_is_never_dealt_after_the_last_cap_raise() -> void:
+	var save := _stalled()
+	save.survey_tree = {raise_cap = 2}
+	save.autonomy_bought = DroneSpec.CAP + 2 * DroneSpec.CAP_STEP
+	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
+
+
+func test_the_telescope_never_nods_for_a_minutes_silence() -> void:
+	var save := _universe()
+	save.stamped.append_array(["standing_directive", "sweeping_reforms"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()  # Only the silence is left, and it is not due.

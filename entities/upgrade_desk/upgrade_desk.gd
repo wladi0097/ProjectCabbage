@@ -516,6 +516,18 @@ Every SPEED point now also makes a cabbage drone stronger in battle. CROSS-FUNCT
 	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
 		body = "The directive will be issued from the stalk. The stalk has been briefed.
 The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
+	# UNIVERSE (section 7). A MINUTE'S SILENCE waits on `stalled` (cap_stalled: the AUTONOMY cap is full,
+	# the next RAISE THE CAP is out of reach in commendations and a battle was lost); in the reference
+	# run it is never dealt.
+	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, pct = 0.1, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
+		body = "The Head Office will no longer wait to be asked.
+An idle station aims itself at the largest cluster it may turn into cabbage that is not awaiting a countersignature: a holding while one is eligible."},
+	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, pct = 25.118, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
+		body = "Reform will now be applied across the board, in one motion.
+Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep."},
+	{id = "minute_silence", price = 550000000, stalled = true, survey = true, title = "A MINUTE'S SILENCE", needs = ["file_incidents"],
+		body = "Losses have been noted. A moment has been budgeted.
+A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Findings, grants a thousand commendations and turns the music off for sixty seconds. The cabbages keep growing."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
@@ -886,10 +898,11 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
-## the rocket's launch (`launch`) or a survey count (`tier`, `walkouts`, `battles_won`).
+## the rocket's launch (`launch`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
+## AUTONOMY cap (`stalled`).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
-			or card.has("tier") or card.has("walkouts") or card.has("battles_won")
+			or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled")
 
 
 ## The only events a card may be dealt by: started by what the player does, never by a timer (the
@@ -909,21 +922,32 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 
 ## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
 ## the company owns `pct` percent of the universe, the rocket has launched, the survey has reached
-## `tier`, seen `walkouts` walkouts and won `battles_won` battles.
+## `tier`, seen `walkouts` walkouts and won `battles_won` battles, and its AUTONOMY cap is `stalled`.
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
-			and save.battles_won >= card.get("battles_won", 0)
+			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save))
+
+
+## A MINUTE'S SILENCE's gate (research/chapter4-survey.md section 6): every AUTONOMY point the cap
+## allows is bought, the next RAISE THE CAP costs more commendations than `save` holds, and at least one
+## battle was lost. Never after the last raise.
+static func cap_stalled(save: SaveGame) -> bool:
+	var next := SurveyTree.node_data("raise_cap_%d" % (SurveyTree.level(save, "raise_cap") + 1))
+	return save.battles_lost > 0 and DroneSpec.bought(save) >= DroneSpec.cap(save) \
+			and not next.is_empty() and save.commendations < next.price
 
 
 ## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet): the
 ## telescope nods for it (Telescope). Never before the launch: until the rocket flies there is no survey
-## to wait on. The tray never holds a waiting card.
+## to wait on, and never for A MINUTE'S SILENCE (`stalled`: most runs never deal it). The tray never
+## holds a waiting card.
 static func survey_waiting(save: SaveGame) -> bool:
-	return save.rocket_launched and CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not save.stamped.has(card.id) \
-			and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)) and not due(card, save))
+	return save.rocket_launched and CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not card.has("stalled") \
+			and not save.stamped.has(card.id) and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)) \
+			and not due(card, save))
 
 
 ## Stage 2's step `id` begins (GameEvents "supply_warning" or "supply_shock"), logged. The overripe

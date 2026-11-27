@@ -178,3 +178,31 @@ func test_a_galaxy_board_still_counts_the_moon_and_the_sun_as_ours() -> void:
 	save.survey_tier = 1
 	save.survey_owner = PackedByteArray([Survey.OURS, 0, 0])  # The next tier's bodies, not SYSTEM's.
 	assert_array(Report.due(save)).is_equal(["moon_acquired", "sun_asset", "galaxy_open"])
+
+
+## A GALAXY board whose papers are all signed.
+func _galaxy_signed() -> SaveGame:
+	var save := SaveGame.new()
+	save.reports.append_array(["welcome", "moon_acquired", "sun_asset", "galaxy_open"])
+	save.survey_tier = 1
+	return save
+
+
+func test_the_universe_and_head_office_reports_come_when_the_galaxy_files_itself() -> void:
+	var save := _galaxy_signed()
+	assert_array(Report.due(save)).is_empty()
+	save.survey_tier = 2  # The turn commissions the Head Office with it.
+	assert_array(Report.due(save)).is_equal(["universe_open", "head_office_operational"])
+	assert_str(Report.report("head_office_operational").re).is_equal("THE HEAD OFFICE IS OPERATIONAL")
+	assert_str(Report.report("head_office_operational").body).contains("The Head Office reports to no one.")
+
+
+func test_the_one_percent_report_comes_once_a_percent_of_the_universe_is_cabbage() -> void:
+	var save := _galaxy_signed()
+	save.survey_tier = 2
+	save.reports.append_array(["universe_open", "head_office_operational"])
+	save.universe_owned = 0.5
+	assert_array(Report.due(save)).is_empty()
+	save.universe_owned = 1.0
+	assert_array(Report.due(save)).is_equal(["one_percent"])
+	assert_str(Report.report("one_percent").body).contains("One percent of everything is cabbage.")
