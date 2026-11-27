@@ -708,3 +708,5 @@ survey_owns
 moon_acquired
 sun_asset
 galaxy_open
+survey_tape
+survey_tape_place

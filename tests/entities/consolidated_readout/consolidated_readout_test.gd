@@ -1,0 +1,79 @@
+extends GdUnitTestSuite
+
+const SCENE := "res://entities/consolidated_readout/consolidated_readout.tscn"
+
+var _real_save: SaveGame
+
+
+func before_test() -> void:
+	_real_save = SaveManager.save
+	SaveManager.save = SaveGame.new()
+
+
+func after_test() -> void:
+	SaveManager.save = _real_save
+
+
+func test_the_readout_shows_dollars_findings_cabbages_and_the_universe_share() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var save := SaveManager.save
+	save.rocket_launched = true
+	save.coins = 1600000
+	save.findings = 900000
+	save.stock = 49700
+	save.universe_owned = 3.2e-20
+	var readout: ConsolidatedReadout = auto_free((load(SCENE) as PackedScene).instantiate())
+	add_child(readout)
+	await await_idle_frame()
+	var shown := []
+	for line in ["Coins", "Findings", "Stock", "Universe"]:
+		shown.append((readout.get_node("Lines/" + line) as Label3D).text)
+	TranslationServer.set_locale(locale)
+	assert_array(shown).is_equal(["$1.6M", "¶900K", "49.7K CABBAGES", "UNIVERSE " + Num.percent(3.2e-20) + "%"])
+
+
+func test_the_tape_prints_a_line_per_new_decimal_place() -> void:
+	var save := SaveGame.new()
+	save.universe_owned = 1e-28
+	ConsolidatedReadout.print_places(save)
+	assert_int(save.survey_tape.size()).is_equal(0)
+	save.universe_owned = 3.2e-25
+	ConsolidatedReadout.print_places(save)
+	assert_array(Array(save.survey_tape)).is_equal([ConsolidatedReadout.place_line(1),
+			ConsolidatedReadout.place_line(2), ConsolidatedReadout.place_line(3)])
+	ConsolidatedReadout.print_places(save)
+	assert_int(save.survey_tape.size()).is_equal(3)
+
+
+func test_a_place_line_prints_the_share_at_that_place_with_every_zero() -> void:
+	assert_str(ConsolidatedReadout.place_line(1)).is_equal("0." + "0".repeat(26) + "1000 %")
+
+
+func test_the_tape_keeps_only_its_last_forty_lines() -> void:
+	var save := SaveGame.new()
+	for k in 45:
+		ConsolidatedReadout.tape(save, "LINE %d" % k)
+	assert_int(save.survey_tape.size()).is_equal(ConsolidatedReadout.TAPE_KEEP)
+	assert_str(save.survey_tape[0]).is_equal("LINE 5")
+
+
+func test_the_paper_shows_the_newest_lines_with_the_newest_at_the_slot() -> void:
+	var lines := PackedStringArray()
+	for k in 10:
+		lines.append("LINE %d" % k)
+	var text := ConsolidatedReadout.paper_text(lines)
+	assert_str(text.get_slice("\n", 0)).is_equal("LINE 9")
+	assert_int(text.get_slice_count("\n")).is_equal(ConsolidatedReadout.TAPE_SHOWN)
+
+
+func test_the_tape_prints_with_the_view_closed_once_the_rocket_has_launched() -> void:
+	var save := SaveManager.save
+	save.rocket_launched = true
+	save.universe_owned = 1e-26
+	var readout: ConsolidatedReadout = auto_free((load(SCENE) as PackedScene).instantiate())
+	add_child(readout)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_int(save.survey_tape.size()).is_equal(2)
+	assert_str((readout.get_node("Tape/Print") as Label3D).text.get_slice("\n", 0)).is_equal(ConsolidatedReadout.place_line(2))

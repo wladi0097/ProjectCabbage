@@ -463,6 +463,12 @@ extends Resource
 @export var battles_lost := 0
 @export var commendations_earned := 0
 @export var incident_number := 4117
+## The survey tape on the CONSOLIDATED READOUT (entities/consolidated_readout/, ConsolidatedReadout):
+## its last ConsolidatedReadout.TAPE_KEEP lines, oldest first, appended only through
+## ConsolidatedReadout.tape (a line per new decimal place, incident lines from the survey), and the
+## last whole tape place it has printed a line for.
+@export var survey_tape := PackedStringArray()
+@export var survey_tape_place := 0
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
