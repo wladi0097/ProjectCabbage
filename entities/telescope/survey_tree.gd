@@ -1,0 +1,255 @@
+class_name SurveyTree
+extends Control
+## THE SURVEY's upgrade tree, on the SURVEY sheet in the telescope view (survey_sheet.tscn, which
+## leaves the right third free for the DRONE SPECIFICATION panel): the shared UpgradeTree with these
+## rules (research/chapter4-survey.md section 7). Every repeatable survey upgrade is a chain of steps
+## (`fleet_1`..`fleet_4`); the save keeps each chain's level (save.survey_tree, "fleet": 2), which is
+## what the survey reads (level). Each branch shows once its paper card (`card`) is stamped, and each
+## step also waits for its tape place (`place`: log10 of the converted Earths), read from the share of
+## the universe owned (save.universe_owned, %), never from the minutes played. Prices, places and
+## steps are tools/survey_sim.py's TREE (place_at of each step's minute). Positions only follow the
+## tree plan's motifs: FLEET buds off up-left like dividing cells (each step at alternating ±60°),
+## ACQUISITIONS crawls up-right like a leaf vein (a midrib, steps forking off either side), DISPATCH
+## is a clock face on the right (TRANSIT out along the minute hand, ROUTINE DISPATCH at 9 and 12,
+## DELEGATED AUTHORITY at 6 and 3). Slice 1: the root, FLEET, ACQUISITIONS and DISPATCH.
+
+const REPLICATION_CARD := "replication_clause"
+const ORDERS_CARD := "standing_orders"
+## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
+## flight speed, DISPATCH: the standing orders' period, DELEGATE: their share, ALLOT: ORBITAL
+## ALLOTMENTS' rate per place).
+const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.25, dispatch = 0.8, delegate = 1.25, allot = 1.6}
+
+const NODES := [
+	{id = "employee_month", parent = "", at = Vector2(0.0, -0.42), icon = "chair", price = 1, currency = "findings",
+		card = REPLICATION_CARD, place = 0.08, title = "EMPLOYEE OF THE MONTH",
+		body = "Recognised for showing up. Once.\nDrone 1 wears a name tag and leaves a brighter trail."},
+	# FLEET (cell division, up-left): build ×1.25 a step.
+	{id = "fleet_1", parent = "", at = Vector2(-0.635, -0.615), icon = "puck", price = 500000,
+		card = REPLICATION_CARD, place = 0.29, title = "FLEET EXPANSION I",
+		body = "The clause has been read aloud at every site.\nEvery body we own builds 25% more drones."},
+	{id = "fleet_2", parent = "fleet_1", at = Vector2(-0.526, -1.020), icon = "puck", price = 1000000,
+		card = REPLICATION_CARD, place = 2.50, title = "FLEET EXPANSION II",
+		body = "Headcount targets were raised. The drones were not consulted.\nEvery body we own builds another 25% more drones."},
+	{id = "fleet_3", parent = "fleet_2", at = Vector2(-0.932, -0.912), icon = "puck", price = 2000000,
+		card = REPLICATION_CARD, place = 6.78, title = "FLEET EXPANSION III",
+		body = "Each site now runs a second line, and a second form for it.\nEvery body we own builds another 25% more drones."},
+	{id = "fleet_4", parent = "fleet_3", at = Vector2(-0.823, -1.317), icon = "puck", price = 4000000,
+		card = REPLICATION_CARD, place = 9.50, title = "FLEET EXPANSION IV",
+		body = "Growth is no longer a goal. It is a reporting requirement.\nEvery body we own builds another 25% more drones."},
+	# ACQUISITIONS (leaf vein, up-right): conversion ×1.25 a step.
+	{id = "onboard_1", parent = "", at = Vector2(0.783, -0.523), icon = "hand", price = 500000,
+		card = REPLICATION_CARD, place = 0.49, title = "HOSTILE ONBOARDING I",
+		body = "Resistance is now met with a welcome pack.\nDrones convert grey bodies 25% faster."},
+	{id = "onboard_2", parent = "onboard_1", at = Vector2(0.825, -1.046), icon = "hand", price = 1000000,
+		card = REPLICATION_CARD, place = 4.50, title = "HOSTILE ONBOARDING II",
+		body = "The welcome pack is now mandatory.\nDrones convert grey bodies another 25% faster."},
+	{id = "onboard_3", parent = "onboard_2", at = Vector2(1.349, -1.088), icon = "hand", price = 2000000,
+		card = REPLICATION_CARD, place = 7.50, title = "HOSTILE ONBOARDING III",
+		body = "Orientation is one session. Attendance is assumed.\nDrones convert grey bodies another 25% faster."},
+	{id = "onboard_4", parent = "onboard_3", at = Vector2(1.391, -1.612), icon = "hand", price = 4000000,
+		card = REPLICATION_CARD, place = 11.05, title = "HOSTILE ONBOARDING IV",
+		body = "Objections are logged, filed and lost, in that order.\nDrones convert grey bodies another 25% faster."},
+	# DISPATCH (clock face, right): TRANSIT along the minute hand, flight speed ×1.25 a step.
+	{id = "transit_1", parent = "", at = Vector2(1.462, 0.238), icon = "belt", price = 500000,
+		card = ORDERS_CARD, place = 0.70, title = "EXPEDITED TRANSIT I",
+		body = "Travel claims are now approved in advance.\nDrones fly 25% faster."},
+	{id = "transit_2", parent = "transit_1", at = Vector2(1.745, -0.045), icon = "belt", price = 1000000,
+		card = ORDERS_CARD, place = 5.70, title = "EXPEDITED TRANSIT II",
+		body = "Rest stops have been reclassified as distractions.\nDrones fly another 25% faster."},
+	{id = "transit_3", parent = "transit_2", at = Vector2(2.028, -0.328), icon = "belt", price = 2000000,
+		card = ORDERS_CARD, place = 6.44, title = "EXPEDITED TRANSIT III",
+		body = "Routes are planned by the shortest available form.\nDrones fly another 25% faster."},
+	{id = "transit_4", parent = "transit_3", at = Vector2(2.311, -0.611), icon = "belt", price = 4000000,
+		card = ORDERS_CARD, place = 14.35, title = "EXPEDITED TRANSIT IV",
+		body = "The speed of light is under review.\nDrones fly another 25% faster."},
+	# ROUTINE DISPATCH at 9 and 12: the standing orders' period ×0.8 a step (5 → 4 → 3.2 s).
+	{id = "dispatch_1", parent = "", at = Vector2(0.750, 0.450), icon = "clock", price = 750000,
+		card = ORDERS_CARD, place = 1.42, title = "ROUTINE DISPATCH I",
+		body = "Initiative is now scheduled.\nStanding orders go out every 4 s, not every 5 s."},
+	{id = "dispatch_2", parent = "dispatch_1", at = Vector2(1.250, -0.050), icon = "clock", price = 2250000,
+		card = ORDERS_CARD, place = 6.55, title = "ROUTINE DISPATCH II",
+		body = "The schedule was tightened. Initiative is now compulsory.\nStanding orders go out every 3.2 s, not every 4 s."},
+	# DELEGATED AUTHORITY at 6 and 3: the standing orders' share ×1.25 a step (50 → 62.5 → 78%).
+	{id = "delegate_1", parent = "", at = Vector2(1.250, 0.950), icon = "megaphone", price = 1000000,
+		card = ORDERS_CARD, place = 5.50, title = "DELEGATED AUTHORITY I",
+		body = "Authority has been delegated. Accountability has not.\nA standing order sends 62.5% of a body's drones, not 50%."},
+	{id = "delegate_2", parent = "delegate_1", at = Vector2(1.750, 0.450), icon = "megaphone", price = 3000000,
+		card = ORDERS_CARD, place = 8.75, title = "DELEGATED AUTHORITY II",
+		body = "Sign-off now happens at the lowest level available.\nA standing order sends 78% of a body's drones, not 62.5%."},
+]
+## Each branch's heading: [title, spot, its first nodes, its category's description]
+## (UpgradeTree.THEMES). DISPATCH's heading is the clock's hub.
+const THEMES := [
+	["FLEET", Vector2(-0.38, -0.36), ["fleet_1"],
+		"Staff are produced on site.\nEvery body we own builds more drones."],
+	["ACQUISITIONS", Vector2(0.38, -0.36), ["onboard_1"],
+		"Every body is a prospect.\nDrones convert grey bodies faster."],
+	["DISPATCH", Vector2(1.25, 0.45), ["transit_1", "dispatch_1", "delegate_1"],
+		"Movement is a line item.\nDrones fly faster, and standing orders go out sooner and send more."],
+]
+const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
+
+@export var approve_sound: AudioStream
+@export var denied_sound: AudioStream
+
+@onready var _tree: UpgradeTree = $Tree
+@onready var _sfx: AudioStreamPlayer = $Sfx
+
+
+func _ready() -> void:
+	_tree.rules = SurveyTree
+	_tree.bought.connect(_approved)
+	_tree.denied.connect(_play.bind(denied_sound))
+
+
+func _approved(id: String, paid: int) -> void:
+	SaveManager.log_event("survey", id, paid, UpgradeTree.currency_of(node_data(id)))
+	_play(approve_sound)
+
+
+func _play(stream: AudioStream) -> void:
+	if stream != null:
+		_sfx.stream = stream
+		_sfx.play()
+
+
+## The tape's places for a share of `pct` % of the universe: log10 of the converted Earths
+## (pct · 1e28; Earth alone, at the launch, is place 0). Builder A's Survey.tape_places may replace it.
+static func tape_places(pct: float) -> float:
+	return log(maxf(pct * 1e28, 1.0)) / log(10.0)
+
+
+## The share of the universe (%) at which the tape reaches `place`.
+static func place_pct(place: float) -> float:
+	return pow(10.0, place - 28.0)
+
+
+## The tape at `place` as the popup writes it: 1.93e-28 % (two decimals from 1 %).
+static func tape_text(place: float) -> String:
+	if place >= 28.0:
+		return "%.2f %%" % place_pct(place)
+	var exponent := floori(place - 28.0 + 1e-9)
+	return "%.2fe%d %%" % [pow(10.0, place - 28.0 - exponent), exponent]
+
+
+## How many steps of chain `chain` ("fleet") the save has bought.
+static func level(save: SaveGame, chain: String) -> int:
+	return int(save.survey_tree.get(chain, 0))
+
+
+## What chain `chain`'s bought steps multiply its effect by (STEP per step; 1 with none).
+static func mult(save: SaveGame, chain: String) -> float:
+	return pow(STEP.get(chain, 1.0), level(save, chain))
+
+
+## Node `id`'s chain and step: "fleet_2" is ["fleet", 2], a single node like "employee_month" its own
+## chain at step 1.
+static func chain_step(id: String) -> Array:
+	var cut := id.rfind("_")
+	if cut > 0 and id.substr(cut + 1).is_valid_int():
+		return [id.left(cut), int(id.substr(cut + 1))]
+	return [id, 1]
+
+
+static func node_data(id: String) -> Dictionary:
+	for node: Dictionary in NODES:
+		if node.id == id:
+			return node
+	return {}
+
+
+## Shown once its branch's paper card is stamped (a whole branch shows with its card).
+static func is_shown(id: String, save: SaveGame) -> bool:
+	var node := node_data(id)
+	return not node.is_empty() and save.stamped.has(node.card)
+
+
+## Whether the tape has reached node `id`'s place.
+static func tape_reached(id: String, save: SaveGame) -> bool:
+	return save.universe_owned >= place_pct(node_data(id).place) * (1.0 - 1e-9)
+
+
+static func is_reachable(id: String, save: SaveGame) -> bool:
+	var node := node_data(id)
+	return is_shown(id, save) and (node.parent == "" or is_bought(node.parent, save))
+
+
+static func is_open(id: String, save: SaveGame) -> bool:
+	return is_bought(id, save)
+
+
+static func is_dept(_id: String) -> bool:
+	return false
+
+
+## "tape" while node `id` waits for its tape place (drawn locked: a padlock and a dashed edge).
+static func locked_by(id: String, save: SaveGame) -> String:
+	return "tape" if not is_bought(id, save) and not tape_reached(id, save) else ""
+
+
+static func is_bought(id: String, save: SaveGame) -> bool:
+	var at := chain_step(id)
+	return level(save, at[0]) >= at[1]
+
+
+static func price_of(id: String, _save: SaveGame) -> int:
+	return node_data(id).get("price", 0)
+
+
+static func can_hold(id: String, save: SaveGame) -> bool:
+	return is_reachable(id, save) and not is_bought(id, save) and locked_by(id, save) == ""
+
+
+static func can_buy(id: String, save: SaveGame) -> bool:
+	return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+
+
+## Pays for node `id` in its currency and raises its chain's level; false (nothing changes) if it
+## can't be bought.
+static func buy(id: String, save: SaveGame) -> bool:
+	if not can_buy(id, save):
+		return false
+	UpgradeTree.pay(node_data(id), price_of(id, save), save)
+	var at := chain_step(id)
+	save.survey_tree[at[0]] = at[1]
+	return true
+
+
+## What node `id` waits for, for its popup: its card (a form lock), its parent, or the tape's place.
+static func requirement(id: String, save: SaveGame) -> Array:
+	if is_bought(id, save):
+		return []
+	var node := node_data(id)
+	if not save.stamped.has(node.card):
+		return UpgradeTree.form_lock(node.card, save)
+	if node.parent != "" and not is_bought(node.parent, save):
+		return ["REQUIRES:", node_data(node.parent).title]
+	if not tape_reached(id, save):
+		return [TAPE_WAIT, tape_text(node.place)]
+	return []
+
+
+## Nothing is marked NEW on the survey tree. ponytail: needs a survey_seen save list to add.
+static func fresh(_save: SaveGame) -> Array[String]:
+	return []
+
+
+static func themes_shown(save: SaveGame) -> Array[bool]:
+	var out: Array[bool] = []
+	for heading: Array in THEMES:
+		out.append(heading[2].any(func(id: String) -> bool: return is_shown(id, save)))
+	return out
+
+
+## Besides zoom and size, what changes the drawing: cards, levels, steps the tape has reached, what
+## the budget covers.
+static func drawn_key(save: SaveGame) -> Array:
+	var steps := 0
+	var reached := 0
+	var covered := 0
+	for node: Dictionary in NODES:
+		steps += int(is_bought(node.id, save))
+		reached += int(tape_reached(node.id, save))
+		covered += int(save.get(UpgradeTree.currency_of(node)) >= node.price)
+	return [save.stamped.size(), steps, reached, covered]

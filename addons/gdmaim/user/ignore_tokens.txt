@@ -646,3 +646,12 @@ rocket_assembled
 number
 rocket_launched
 universe_owned
+survey_tree
+commendations
+allot
+delegate
+dispatch
+fleet
+onboard
+place
+transit

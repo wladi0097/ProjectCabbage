@@ -2127,3 +2127,22 @@ func test_the_farm_and_its_workers_stand_still_once_the_gun_is_bought() -> void:
 	assert_bool(FarmScreen.runs(save)).is_true()
 	save.stamped.append(FarmScreen.Events.GUN_CARD)
 	assert_bool(FarmScreen.runs(save)).is_false()
+
+
+func test_each_decimal_place_the_tape_gains_raises_farm_yield_three_percent() -> void:
+	var save := _farm()
+	save.farm_squares = PackedInt32Array([0])
+	save.farm_square_mult = 1000.0
+	var base := FarmScreen.harvest_yield(save, false, 0)
+	save.universe_owned = SurveyTree.place_pct(10.0)
+	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(base)  # Not before ORBITAL ALLOTMENTS.
+	save.stamped.append(FarmScreen.ALLOT_CARD)
+	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * 1.30))
+	save.universe_owned = SurveyTree.place_pct(10.6)  # Only whole places count.
+	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * 1.30))
+	save.universe_owned = SurveyTree.place_pct(11.0)
+	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * 1.33))
+	TranslationServer.set_locale("en")  # Put back in after_test.
+	assert_str(FarmScreen.universe_yield_text(save)).is_equal("UNIVERSE YIELD +33%")
+	save.survey_tree = {allot = 1}  # ALLOTMENT YIELD I: the rate ×1.6.
+	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * (1.0 + 0.048 * 11)))
