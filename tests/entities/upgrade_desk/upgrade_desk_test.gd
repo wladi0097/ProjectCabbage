@@ -2346,7 +2346,7 @@ func test_the_survey_drone_is_dealt_only_once_the_rocket_has_launched() -> void:
 	var save := _launched()
 	save.rocket_launched = false
 	assert_array(_next(save.stamped, 99, save)).not_contains(["survey_drone"])
-	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()  # Nothing waits on the survey before the launch.
 	save.rocket_launched = true
 	assert_array(_next(save.stamped, 99, save)).contains(["survey_drone"])
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()

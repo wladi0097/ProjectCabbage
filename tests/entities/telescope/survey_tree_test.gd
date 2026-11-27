@@ -97,3 +97,42 @@ func test_the_survey_sheet_holds_the_tree_on_its_rules() -> void:
 func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> void:
 	assert_float(Survey.tape_places(SurveyTree.place_pct(10.0))).is_equal_approx(10.0, 0.0001)
 	assert_str(SurveyTree.tape_text(0.29)).is_equal("1.95e-28 %")
+
+
+## Node `id`s in the sheet's Tree, laid out in a view `view` px big (the sheet stops 48 px short of
+## the view's right edge, for the SURVEY tab), that do not fit inside the Tree's rect at its home zoom.
+func _clipped(view: Vector2) -> Array[String]:
+	var host: Control = auto_free(Control.new())
+	add_child(host)
+	host.size = view
+	var sheet: SurveyTree = SHEET.instantiate()
+	host.add_child(sheet)
+	sheet.size = view - Vector2(48.0, 0.0)
+	var tree: UpgradeTree = sheet.get_node("Tree")
+	var wheel := tree._wheel()
+	var inside := Rect2(Vector2.ZERO, tree.size).grow(-float(wheel[2]))
+	var out: Array[String] = []
+	for node: Dictionary in SurveyTree.NODES:
+		if not inside.has_point(wheel[0] + node.at * wheel[1]):
+			out.append(node.id)
+	if tree.zoom_home < 0.5:
+		out.append("zoom %.2f" % tree.zoom_home)  # Fits only by shrinking past reading size.
+	return out
+
+
+func test_every_survey_node_fits_inside_the_sheets_tree_at_its_home_zoom_and_stays_readable() -> void:
+	SaveManager.save = _save(30.0)
+	var sheet: Node = auto_free(SHEET.instantiate())
+	assert_float((sheet.get_node("Tree") as Control).anchor_right).is_equal_approx(0.667, 0.001)  # The right third stays free.
+	for view in [Vector2(1152, 648), Vector2(1920, 1080), Vector2(2520, 1080)]:
+		assert_array(_clipped(view)).override_failure_message("clipped at %s" % view).is_empty()
+
+
+func test_the_survey_sheet_is_a_dark_star_chart_drawn_in_pale_ink() -> void:
+	var sheet: Node = auto_free(SHEET.instantiate())
+	var paper := sheet.get_node("Paper") as ColorRect
+	assert_str(((paper.material as ShaderMaterial).shader as Shader).resource_path).ends_with("survey_chart.gdshader")
+	var tree := sheet.get_node("Tree") as UpgradeTree
+	assert_float(tree.ground.get_luminance()).is_less(0.15)
+	assert_float(tree.ink.get_luminance()).is_greater(tree.ground.get_luminance() + 0.4)
+	assert_float(tree.ink.s).is_less(0.2)  # Cold and pale: the cabbage green stays the only colour.

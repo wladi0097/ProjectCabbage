@@ -885,14 +885,16 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 ## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
 ## the company owns `pct` percent of the universe, the rocket has launched.
 static func due(card: Dictionary, save: SaveGame) -> bool:
-	return (not card.has("event") or Events.due(card.event, save)) 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
+	return (not card.has("event") or Events.due(card.event, save)) \
+			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched)
 
 
 ## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet): the
-## telescope nods for it (Telescope). The tray never holds a waiting card.
+## telescope nods for it (Telescope). Never before the launch: until the rocket flies there is no survey
+## to wait on. The tray never holds a waiting card.
 static func survey_waiting(save: SaveGame) -> bool:
-	return CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not save.stamped.has(card.id) \
+	return save.rocket_launched and CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not save.stamped.has(card.id) \
 			and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)) and not due(card, save))
 
 

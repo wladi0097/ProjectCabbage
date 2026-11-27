@@ -171,7 +171,7 @@ func _survey(universe: Universe, cards: Array[String] = []) -> Survey:
 	save.stamped = PackedStringArray(cards)
 	var survey := Survey.new()
 	survey.load_from(save)
-	survey.load_orbits(universe.board(0))
+	survey.load_board(universe.board(0))
 	survey.step(0.0)
 	return survey
 
@@ -220,3 +220,82 @@ func test_employee_of_the_month_puts_a_name_tag_on_drone_one() -> void:
 	survey.save.survey_tree["employee_month"] = 1
 	universe.sync(survey)
 	assert_bool(tag.visible).is_true()
+
+
+func test_the_scene_board_is_the_system_the_survey_tests_run_on() -> void:
+	const SystemBoard := preload("res://tests/entities/telescope/system_board.gd")
+	var board := _universe().board(0)
+	for planet in board:
+		assert_float(planet.mass).is_equal(SystemBoard.MASS[planet.index])
+		assert_float(planet.r0).is_equal(SystemBoard.R0[planet.index])
+		assert_str(planet.title).is_equal(SystemBoard.TITLE[planet.index])
+	assert_int(board.size()).is_equal(SystemBoard.R0.size())
+
+
+func test_the_home_moves_only_when_the_tier_or_the_extended_survey_changes() -> void:
+	var universe := _universe()
+	var survey := _survey(universe)
+	universe.sync(survey)
+	assert_bool(universe.view_of(null).is_equal_approx(universe.home_for(0, false))).is_true()
+	var elsewhere := Transform3D(Basis.IDENTITY, Vector3(1, 2, 3))
+	universe.set_home(elsewhere)
+	universe.sync(survey)
+	assert_bool(universe.view_of(null).is_equal_approx(elsewhere)).is_true()  # Not reset every frame.
+	survey.save.stamped.append("extended_survey")
+	universe.sync(survey)
+	assert_bool(universe.view_of(null).is_equal_approx(Universe.EXTENDED_HOME)).is_true()
+	assert_bool(universe.home_for(0, true).is_equal_approx(Universe.EXTENDED_HOME)).is_true()
+
+
+func test_the_extended_survey_names_every_body_and_draws_small_ones_bigger() -> void:
+	var universe := _universe()
+	var survey := _survey(universe)
+	universe.sync(survey)
+	var moon := universe.get_node("Tiers/System/Earth/Body/Moon") as Planet
+	assert_bool((moon.get_node("Body/Name") as Label3D).visible).is_false()
+	assert_float(moon.radius()).is_equal_approx(moon.size, 1e-6)
+	survey.save.stamped.append("extended_survey")
+	universe.sync(survey)
+	for planet in universe.board(0):
+		var tag := planet.get_node("Body/Name") as Label3D
+		assert_bool(tag.visible and tag.fixed_size).is_true()
+		assert_str(tag.text).is_equal(planet.title)
+		assert_float(planet.radius()).is_greater_equal(Universe.EXTENDED_MIN_RADIUS)
+	assert_float(moon.size).is_equal(0.28)  # The authored size stays.
+
+
+func test_every_orbit_ring_is_the_same_thin_width_at_any_distance() -> void:
+	for planet in _top_level(_universe()):
+		if planet.distance <= 0.0:
+			continue
+		var ring := planet.get_node("Ring") as MeshInstance3D
+		var torus := ring.mesh as TorusMesh
+		assert_float(torus.inner_radius).is_equal_approx(planet.distance - Planet.RING_WIDTH, 1e-5)
+		assert_float(torus.outer_radius).is_equal_approx(planet.distance + Planet.RING_WIDTH, 1e-5)
+		assert_vector(ring.scale).is_equal(Vector3.ONE)
+
+
+func test_drone_ones_tag_and_trail_follow_its_fleet_not_any_earth_fleet() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.save.survey_tree["employee_month"] = 1
+	var tag := universe.get_node("DroneTag") as Label3D
+	var trail := universe.get_node("DroneTrail") as MeshInstance3D
+	assert_bool(survey.send(0, 11)).is_true()  # Drone 1 flies to Jupiter.
+	survey.step(survey.fleets[0].arrive * 0.5)
+	universe.sync(survey)
+	assert_bool(tag.fixed_size).is_true()
+	assert_bool(trail.visible).is_true()
+	assert_float(trail.basis.x.length()).is_equal_approx(1.0, 1e-4)  # A streak along its path, not skewed.
+	var flying := tag.position
+	survey.step(1000.0)
+	universe.sync(survey)
+	assert_bool(trail.visible).is_false()
+	assert_vector(tag.position).is_not_equal(flying)
+	survey.drones[0] = 5.0
+	survey.send(0, 2)  # Earth's other staff: Drone 1 stays at Jupiter.
+	survey.step(0.5)
+	universe.sync(survey)
+	var jupiter := universe.get_node("Tiers/System/Jupiter") as Planet
+	assert_vector(tag.position).is_equal_approx(universe.to_local(jupiter.centre()), Vector3.ONE * 0.01)
+	assert_bool(trail.visible).is_false()

@@ -2,10 +2,11 @@ extends GdUnitTestSuite
 
 
 func test_a_fleet_halfway_flies_midway_between_its_bodies_nose_first_and_a_bigger_fleet_looks_bigger() -> void:
-	var at := SurveyFleets.transforms([
-		{from = Vector2(0, 0), to = Vector2(10, 0), t = 0.5, count = 1},
-		{from = Vector2(0, 0), to = Vector2(10, 0), t = 0.5, count = 1000},
-	])
+	var specks: Array[SurveyFleets.Speck] = [
+		SurveyFleets.Speck.new(Vector2(0, 0), Vector2(10, 0), 0.5, 1),
+		SurveyFleets.Speck.new(Vector2(0, 0), Vector2(10, 0), 0.5, 1000),
+	]
+	var at := SurveyFleets.transforms(specks)
 	assert_int(at.size()).is_equal(2)
 	assert_float(at[0].origin.x).is_equal_approx(5.0, 0.001)
 	assert_float(at[0].origin.z).is_equal_approx(0.0, 0.001)

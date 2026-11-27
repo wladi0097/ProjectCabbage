@@ -182,3 +182,39 @@ func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
 	assert_str(tip).contains("OUT OF SCOPE")
 	tip = view.survey_tip(universe.get_node("Tiers/System/Earth") as Planet)
 	assert_str(tip).contains("COMPANY PROPERTY").contains("DRONES ON SITE 0")
+
+
+func test_the_slip_names_the_stage_its_bodies_and_what_a_speck_stands_for() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	assert_str((view.get_node("%Stage") as Label).text).is_equal("SYSTEM · 1/13 BODIES · 1 SPECK = 1 DRONE")
+	assert_str(view.speck_text(1)).is_equal("1 SPECK = 5 DRONES")
+	assert_str(view.speck_text(2)).is_equal("1 SPECK = 25 DRONES")
+	assert_object(view.get_node_or_null("%Dial")).is_null()  # The tiers file themselves: no dial.
+
+
+func test_a_large_build_rate_is_written_short() -> void:
+	assert_str(TelescopeView.rate_text(0.4)).is_equal("0.4")
+	assert_str(TelescopeView.rate_text(2500000.0)).is_equal("2.5M")
+	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("1.3e52")
+
+
+func test_a_refused_drag_puts_its_reason_on_the_slip() -> void:
+	var view := _view(true)
+	view.open()
+	var drag := _universe(view).get_node("SurveyInput") as SurveyInput
+	drag.refusal = Survey.NO_STAFF
+	drag.refusal_left = SurveyInput.REFUSAL_TIME
+	view._process(0.0)
+	assert_str(Hand._lent_tip).starts_with("NO STAFF ON SITE")
+
+
+func test_the_board_is_drawn_only_while_the_view_is_open() -> void:
+	var view := _view(true)
+	var earth := _universe(view).get_node("Tiers/System/Earth") as Planet
+	view._process(1.0)
+	assert_bool(earth.driven).is_false()  # Closed: stepped, not drawn.
+	view.open()
+	assert_bool(earth.driven).is_true()  # Drawn once on opening.
+	assert_float(wrapf(earth.rotation.y, -PI, PI)).is_equal_approx(wrapf(view.survey.angle(0), -PI, PI), 1e-4)

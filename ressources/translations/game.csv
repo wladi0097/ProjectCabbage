@@ -4873,21 +4873,21 @@ ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINEENTSENDUNG II
 "Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Eigeninitiative ist jetzt terminiert.
-Dauerbefehle gehen alle 4 s raus, nicht alle 5 s."
+Daueraufträge gehen alle 4 s raus, nicht alle 5 s."
 "The schedule was tightened. Initiative is now compulsory.
 Standing orders go out every 3.2 s, not every 4 s.","The schedule was tightened. Initiative is now compulsory.
 Standing orders go out every 3.2 s, not every 4 s.","Der Zeitplan wurde gestrafft. Eigeninitiative ist jetzt Pflicht.
-Dauerbefehle gehen alle 3,2 s raus, nicht alle 4 s."
+Daueraufträge gehen alle 3,2 s raus, nicht alle 4 s."
 DELEGATED AUTHORITY I,DELEGATED AUTHORITY I,DELEGIERTE BEFUGNIS I
 DELEGATED AUTHORITY II,DELEGATED AUTHORITY II,DELEGIERTE BEFUGNIS II
 "Authority has been delegated. Accountability has not.
 A standing order sends 62.5% of a body's drones, not 50%.","Authority has been delegated. Accountability has not.
 A standing order sends 62.5% of a body's drones, not 50%.","Die Befugnis wurde delegiert. Die Verantwortung nicht.
-Ein Dauerbefehl schickt 62,5% der Drohnen eines Himmelskörpers, nicht 50%."
+Ein Dauerauftrag schickt 62,5% der Drohnen eines Himmelskörpers, nicht 50%."
 "Sign-off now happens at the lowest level available.
 A standing order sends 78% of a body's drones, not 62.5%.","Sign-off now happens at the lowest level available.
 A standing order sends 78% of a body's drones, not 62.5%.","Abgezeichnet wird jetzt auf der niedrigsten verfügbaren Ebene.
-Ein Dauerbefehl schickt 78% der Drohnen eines Himmelskörpers, nicht 62,5%."
+Ein Dauerauftrag schickt 78% der Drohnen eines Himmelskörpers, nicht 62,5%."
 FLEET,FLEET,FLOTTE
 "Staff are produced on site.
 Every body we own builds more drones.","Staff are produced on site.
@@ -4902,7 +4902,7 @@ DISPATCH,DISPATCH,ENTSENDUNG
 "Movement is a line item.
 Drones fly faster, and standing orders go out sooner and send more.","Movement is a line item.
 Drones fly faster, and standing orders go out sooner and send more.","Bewegung ist ein Budgetposten.
-Drohnen fliegen schneller, Dauerbefehle gehen früher raus und schicken mehr."
+Drohnen fliegen schneller, Daueraufträge gehen früher raus und schicken mehr."
 WAITS FOR THE SURVEY TAPE AT:,WAITS FOR THE SURVEY TAPE AT:,WARTET AUF DEN ERFASSUNGSSTREIFEN BEI:
 COST %s CABBAGES,COST %s CABBAGES,KOSTEN %s KOHLKÖPFE
 COST %s COMMENDATIONS,COST %s COMMENDATIONS,KOSTEN %s BELOBIGUNGEN
@@ -4948,14 +4948,9 @@ ETA %s s,ETA %s s,ANKUNFT IN %s s
 DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,ZIEH VON DER ERDE ZU EINEM HIMMELSKÖRPER. DIE DROHNE ERLEDIGT DEN REST.
 GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN SCHICKT DIE HÄLFTE.
 SURVEY,SURVEY,VERMESSUNG
-FILING DIAL,FILING DIAL,ABLAGEWÄHLER
 SYSTEM,SYSTEM,SYSTEM
 GALAXY,GALAXY,GALAXIE
 UNIVERSE,UNIVERSE,UNIVERSUM
-SEAL BROKEN: FILE IT,SEAL BROKEN: FILE IT,SIEGEL GEBROCHEN: ABLEGEN
-TURN,TURN,DREHEN
-"FILING REFUSED. THE SYSTEM IS NOT YET THREE QUARTERS OURS, OR THE SUN OBJECTS.","FILING REFUSED. THE SYSTEM IS NOT YET THREE QUARTERS OURS, OR THE SUN OBJECTS.","ABLAGE ABGELEHNT. DAS SYSTEM GEHÖRT UNS NOCH NICHT ZU DREI VIERTELN, ODER DIE SONNE ERHEBT EINSPRUCH."
-GALAXY FILING RECEIVED. IT IS AWAITING A DEPARTMENT THAT DOES NOT EXIST YET.,GALAXY FILING RECEIVED. IT IS AWAITING A DEPARTMENT THAT DOES NOT EXIST YET.,"ABLAGE GALAXIE EINGEGANGEN. SIE WARTET AUF EINE ABTEILUNG, DIE ES NOCH NICHT GIBT."
 "DRONE 1
 EMPLOYEE OF THE MONTH","DRONE 1
 EMPLOYEE OF THE MONTH","DROHNE 1
@@ -4965,3 +4960,8 @@ NEPTUNE,NEPTUNE,NEPTUN
 PLUTO,PLUTO,PLUTO
 GANYMEDE,GANYMEDE,GANYMED
 TITAN,TITAN,TITAN
+1 SPECK = 1 DRONE,1 SPECK = 1 DRONE,1 PUNKT = 1 DROHNE
+1 SPECK = %s DRONES,1 SPECK = %s DRONES,1 PUNKT = %s DROHNEN
+NO STAFF ON SITE,NO STAFF ON SITE,KEIN PERSONAL VOR ORT
+%d/%d BODIES,%d/%d BODIES,%d/%d HIMMELSKÖRPER
+"FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORMULAR SV-1 · VERMESSUNGSZUTEILUNGEN · STERNKARTE, NICHT MASSSTABSGETREU"

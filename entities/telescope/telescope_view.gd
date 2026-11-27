@@ -9,8 +9,9 @@ extends Control
 ## which the view swaps to the Universe. From then on the telescope opens on the Universe, with the
 ## share of it the company owns (save.universe_owned) on a slip at the top. TO DESK or Esc leaves
 ## (Esc first drops a drag, closes the SURVEY sheet, eases back out of a focused body); the game keeps
-## running behind it. It holds THE SURVEY (`survey`), stepped every frame after the launch, open or
-## closed, and drawn by the Universe; the SURVEY tab at the right edge slides its tree sheet in.
+## running behind it. The slip's second line names the stage. It holds THE SURVEY (`survey`), stepped every frame after the launch, open or
+## closed, and drawn by the Universe while the view is open; the SURVEY tab at the right edge slides
+## its tree sheet in.
 
 const FADE_TIME := 0.35
 ## The refocus: the iris shuts over CLOSE_TIME (TICKS focus-ring ticks), stays shut HOLD_TIME while
@@ -38,10 +39,10 @@ var _slide: Tween
 @onready var _focus: ShaderMaterial = ($Focus as ColorRect).material
 @onready var _owned: Control = %Owned
 @onready var _owned_label: Label = %OwnedLabel
+@onready var _stage: Label = %Stage
 @onready var _owned_bar: ProgressBar = %OwnedBar
 @onready var _tick: AudioStreamPlayer = $Tick
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
-@onready var _dial: SurveyDial = %Dial
 @onready var _tab: Button = %SurveyTab
 @onready var _sheet: Control = %SurveySheet
 
@@ -53,28 +54,29 @@ func _ready() -> void:
 	_site.launched.connect(rocket_launched)
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
 	survey.load_from(SaveManager.save)
-	survey.load_orbits(_universe.board(0))
+	survey.load_board(_universe.board(survey.tier))
 	_mouse.survey = survey
-	_dial.survey = survey
 	_show_universe(SaveManager.save.rocket_launched)
-	if SaveManager.save.rocket_launched:
-		_universe.sync(survey)
 
 
 func _process(delta: float) -> void:
 	if SaveManager.save.rocket_launched:
 		survey.step(delta)
-		_universe.sync(survey)
 	if not visible:
 		return
+	if SaveManager.save.rocket_launched:
+		_universe.sync(survey)
 	_owned_label.text = owned_text(SaveManager.save.universe_owned)
+	_stage.text = stage_text()
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
-	_dial.visible = showing_universe()
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION)
 	var hovered := _universe.hovered
 	if showing_universe():
-		Hand.show_tip(survey_tip(hovered) if hovered != null and not sheet_open() else "")
+		var tip := survey_tip(hovered) if hovered != null and not sheet_open() else ""
+		if _mouse.refusal_left > 0.0 and not tip.contains(tr(_mouse.refusal)):  # OUT OF SCOPE may already be its line.
+			tip = tr(_mouse.refusal) + ("\n" + tip if tip != "" else "")
+		Hand.show_tip(tip)
 	else:
 		var rocket := _site.get_node_or_null(^"RocketSite/Rocket") as RocketSite
 		Hand.show_tip(rocket.hovered_tip() if rocket != null else "")
@@ -85,6 +87,8 @@ func open() -> void:
 		return
 	if _refocus == null or not _refocus.is_running():
 		_show_universe(SaveManager.save.rocket_launched)
+	if SaveManager.save.rocket_launched:
+		_universe.sync(survey)
 	visible = true
 	_fade_to(1.0)
 
@@ -122,6 +126,25 @@ func owned_text(percent: float) -> String:
 	return tr("UNIVERSE OWNED %s") % (Num.percent(percent) + "%")
 
 
+## The slip's second line: the stage (the tier, which files itself once sealed: no dial), its bodies
+## ours, and the speck scale ("SYSTEM · 9/13 BODIES · 1 SPECK = 1 DRONE").
+func stage_text() -> String:
+	var bodies := tr("%d/%d BODIES") % [survey.owner.count(Survey.OURS), survey.size()]
+	return " · ".join([tr(Survey.TIERS[survey.tier]), bodies, speck_text(survey.tier)])
+
+
+## How many drones one speck on board `tier` stands for (Survey.SPECK).
+func speck_text(tier: int) -> String:
+	var n: int = Survey.SPECK[tier]
+	return tr("1 SPECK = 1 DRONE") if n == 1 else tr("1 SPECK = %s DRONES") % Num.text(n)
+
+
+## A build rate (drones/s) as the slip writes it: two decimals while small, the short scale from a
+## thousand on (Num.big).
+static func rate_text(rate: float) -> String:
+	return String.num(rate, 2) if rate < 1000.0 else Num.big(rate)
+
+
 ## The hover slip over `planet`: its name, its mass, then whose it is in plain words (drones on site
 ## and building, or the resistance left), the ETA while a drag is live, and the hint slips.
 func survey_tip(planet: Planet) -> String:
@@ -137,10 +160,11 @@ func survey_tip(planet: Planet) -> String:
 		var line := tr("DRONES ON SITE %s") % Num.big(survey.drones[i])
 		var rate := Survey.build_rate(save, survey.r0(i))
 		if rate > 0.0:
-			line += " · " + tr("BUILDING %s/s") % String.num(rate, 2)
+			line += " · " + tr("BUILDING %s/s") % rate_text(rate)
 		lines.append(line)
 	else:
-		lines.append(tr("NOT YET CABBAGE") if survey.reachable(i) else tr("OUT OF SCOPE"))
+		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
+		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(Survey.OUT_OF_SCOPE))
 		lines.append(tr("RESISTANCE %s") % Num.big(ceilf(survey.resist[i])))
 		if survey.drones[i] >= 1.0:
 			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
@@ -149,10 +173,10 @@ func survey_tip(planet: Planet) -> String:
 		lines.append(tr("ETA %s s") % String.num(survey.flight_time(from.index, i), 1))
 	if i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:
 		lines.append(tr(HINT_DRAG))
-	elif survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) 			and not save.tooltips_seen.has(HINT_SEND):
+	elif survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) \
+			and not save.tooltips_seen.has(HINT_SEND):
 		lines.append(tr(HINT_SEND))
-	return "
-".join(lines)
+	return "\n".join(lines)
 
 
 func sheet_open() -> bool:

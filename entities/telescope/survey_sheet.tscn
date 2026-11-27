@@ -4,6 +4,27 @@
 [ext_resource type="PackedScene" path="res://entities/components/upgrade_tree/upgrade_tree.tscn" id="2_tree"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/coin_deposit_1.wav" id="3_buy"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="4_denied"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_chart.gdshader" id="5_chart"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_font"]
+
+[sub_resource type="ShaderMaterial" id="Chart"]
+shader = ExtResource("5_chart")
+
+[sub_resource type="StyleBoxFlat" id="FormStamp"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.68, 0.72, 0.35)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="SurveySheet" type="Control"]
 layout_mode = 3
@@ -18,13 +39,26 @@ approve_sound = ExtResource("3_buy")
 denied_sound = ExtResource("4_denied")
 
 [node name="Paper" type="ColorRect" parent="."]
+material = SubResource("Chart")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.36, 0.39, 0.36, 1)
+color = Color(0.08, 0.095, 0.105, 1)
+
+[node name="Form" type="Label" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 360.0
+offset_bottom = 46.0
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.55)
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("FormStamp")
+text = "FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE"
 
 [node name="Tree" parent="." instance=ExtResource("2_tree")]
 layout_mode = 1
@@ -32,6 +66,11 @@ anchors_preset = -1
 anchor_right = 0.667
 anchor_bottom = 1.0
 grow_vertical = 2
+ink = Color(0.7, 0.76, 0.8, 1)
+beam = Color(0.07, 0.085, 0.1, 1)
+ground = Color(0.08, 0.095, 0.105, 1)
+glow = Color(0.7, 0.78, 0.84, 0.18)
+hub_at = Vector2(0.32, 0.6)
 
 [node name="Sfx" type="AudioStreamPlayer" parent="."]
 bus = &"SFX"

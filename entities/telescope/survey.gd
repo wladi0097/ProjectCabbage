@@ -3,14 +3,16 @@ extends RefCounted
 ## THE SURVEY (research/chapter4-survey.md §3, research/survey-interface-contract.md): the board seen
 ## through the telescope after the rocket launch, a Galcon board run as a pure sim. Owned bodies build
 ## drones, drones fly between bodies and convert grey ones. TelescopeView holds the one Survey,
-## `load_from(save)` once, then `step(delta)` every frame, also with the view closed. Universe reads
-## `angle`, `owner`, `progress` and `fleets` to draw it. Numbers come from tools/survey_sim.py (tuned by
-## `pace.py check`): change them only together with the sim.
+## `load_from(save)` and `load_board(planets)` once, then `step(delta)` every frame, also with the view
+## closed. Universe reads `angle`, `owner`, `progress` and `fleets` to draw it. Numbers come from
+## tools/survey_sim.py (tuned by `pace.py check`): change them only together with the sim.
 ## Slice 1 builds the SYSTEM tier only. GALAXY and UNIVERSE (lanes, walkouts, UNAFFILIATED, the
 ## station) plug in at the marked seams.
 
 ## A body converts: its index on the board. The capture beat and the boss reports hang off it.
 signal captured(index: int)
+## The tier sealed (can_seal): it files itself, no dial. Slice 2 turns the board to the next tier here.
+signal tier_sealed(tier: int)
 
 const GREY := 0
 const OURS := 1
@@ -29,7 +31,7 @@ const AUTO_PERIOD := 5.0
 const AUTO_IDLE := 15.0
 ## With under one drone and nothing building for this long, one drone leaves home free.
 const FREE_DRONE := 10.0
-## The dial's seal breaks at this share of the board's nodes OURS (and the boss OURS).
+## A tier seals at this share of the board's nodes OURS (and the boss OURS), and files itself.
 const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
@@ -38,21 +40,22 @@ const BOARD_WIDTH: Array[float] = [94.0]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
-const SYSTEM_TOTAL := 333450.0
+## Per tier: how many sim drones one speck stands for (tools/survey_sim.py SPECK).
+const SPECK: Array[int] = [1, 5, 25]
+## The stages, by tier (the slip's stage line).
+const TIERS: Array[String] = ["SYSTEM", "GALAXY", "UNIVERSE"]
 
-## SYSTEM, by board index (the Planet's `index`): 0 EARTH (home), 1 THE MOON, 2 MERCURY, 3 MARS,
-## 4 PLUTO, 5 GANYMEDE, 6 TITAN, 7 VENUS, 8 URANUS, 9 NEPTUNE, 10 SATURN, 11 JUPITER, 12 THE SUN (the
-## boss, last). Real masses in Earths (the Sun absorbs the rest so the board sums to SYSTEM_TOTAL) and
-## the authored resistance (contract §2.2).
-const SYSTEM_MASS: Array[float] = [1.0, 0.0123, 0.0553, 0.107, 0.0022, 0.0248, 0.0225, 0.815, 14.5,
-		17.1, 95.2, 317.8, 333003.3609]
-const SYSTEM_R0: Array[float] = [100.0, 1.25, 5.0, 15.0, 50.0, 150.0, 150.0, 500.0, 1500.0, 1800.0,
-		6000.0, 20000.0, 150000.0]
-## The card that makes a body a target (none: from the start).
+## A board's bodies come from its Planets (load_board: mass, r0, lanes, title, orbits); the scene is
+## the one source. Index 0 is home, and the boss is always the last index on a board (boss(): THE SUN
+## on SYSTEM). SYSTEM by index: 0 EARTH, 1 THE MOON, 2 MERCURY, 3 MARS, 4 PLUTO, 5 GANYMEDE, 6 TITAN,
+## 7 VENUS, 8 URANUS, 9 NEPTUNE, 10 SATURN, 11 JUPITER, 12 THE SUN.
+## The card that makes a SYSTEM body a target (none: from the start).
 const SYSTEM_GATE := {4: "extended_survey", 8: "extended_survey", 9: "extended_survey", 12: "rezone_sun"}
-const SUN := 12
-## REZONE THE SUN: conversion on the Sun ×2.
+## REZONE THE SUN: conversion on the boss ×2.
 const SUN_CONVERT := 2.0
+## Why a send was refused (`refused`, the slip's words).
+const OUT_OF_SCOPE := "OUT OF SCOPE"
+const NO_STAFF := "NO STAFF ON SITE"
 
 ## Desk cards the sim reads (UpgradeDesk.CARDS, stamped).
 const CARD_DRONE := "survey_drone"
@@ -72,6 +75,8 @@ class Fleet:
 	var sent: float
 	var arrive: float
 	var hand: bool
+	## Drone 1 rides in it (EMPLOYEE OF THE MONTH's tag and trail follow it).
+	var drone_1: bool
 
 
 var save: SaveGame
@@ -94,6 +99,18 @@ var orbit_distance := PackedFloat64Array()
 var orbit_speed := PackedFloat64Array()
 var orbit_phase := PackedFloat64Array()
 var orbit_parent := PackedInt32Array()
+## The board's bodies, from its Planets (load_board): real Earth masses, authored resistance, lanes
+## (empty on SYSTEM: all neighbours) and names. Not saved: the scene is the source.
+var board_mass := PackedFloat64Array()
+var board_r0 := PackedFloat64Array()
+var board_lanes: Array[PackedInt32Array] = []
+var board_title := PackedStringArray()
+## Why the last send was refused (OUT_OF_SCOPE, NO_STAFF; "" when it went or there is nothing to say).
+var refused := ""
+## Where Drone 1 waits (a body's index; -1 while it flies). Not saved: flights land home on load.
+var drone_1 := 0
+## The current tier has sealed (tier_sealed went out). Not saved: a loaded sealed board seals again.
+var sealed := false
 
 
 # ---------------------------------------------------------------- the save
@@ -116,15 +133,15 @@ func load_from(data: SaveGame) -> void:
 	data.survey_away = 0.0
 
 
-## Writes the board into `to` (step does it every tick). Flights are kept only as a total, which lands
-## at home on load.
+## Writes the board into `to` (step does it every tick, so no copies: `to` holds the live arrays, and
+## load_from copies them back out). Flights are kept only as a total, which lands at home on load.
 func write(to: SaveGame) -> void:
 	to.survey_tier = tier
 	to.survey_time = time
-	to.survey_owner = owner.duplicate()
-	to.survey_resist = resist.duplicate()
-	to.survey_drones = drones.duplicate()
-	to.survey_hand_at = hand_at.duplicate()
+	to.survey_owner = owner
+	to.survey_resist = resist
+	to.survey_drones = drones
+	to.survey_hand_at = hand_at
 	to.survey_auto_next = auto_next
 	to.survey_idle = idle
 	var away := 0.0
@@ -184,15 +201,46 @@ static func tape_places(pct: float) -> float:
 # ---------------------------------------------------------------- the board
 
 func mass(i: int) -> float:
-	return SYSTEM_MASS[i]
+	return board_mass[i]
 
 
 func r0(i: int) -> float:
-	return SYSTEM_R0[i]
+	return board_r0[i]
 
 
 func size() -> int:
-	return SYSTEM_R0.size()
+	return board_r0.size()
+
+
+## The boss: the last index on every board (THE SUN on SYSTEM). The seal needs it, REZONE THE SUN
+## speeds conversion on it.
+func boss() -> int:
+	return size() - 1
+
+
+## Takes the tier's bodies from its Planets (`planets[i]` has index i): mass, r0, lanes and name, and
+## their orbits (load_orbits).
+func load_board(planets: Array) -> void:
+	var mass_of := PackedFloat64Array()
+	var r0_of := PackedFloat64Array()
+	var lanes: Array[PackedInt32Array] = []
+	var titles := PackedStringArray()
+	for p: Planet in planets:
+		mass_of.append(p.mass)
+		r0_of.append(p.r0)
+		lanes.append(PackedInt32Array(p.lanes))
+		titles.append(p.title)
+	set_board(mass_of, r0_of, lanes, titles)
+	load_orbits(planets)
+
+
+## The board as plain numbers (tests, and load_board).
+func set_board(mass_of: PackedFloat64Array, r0_of: PackedFloat64Array, lanes: Array[PackedInt32Array] = [],
+		titles := PackedStringArray()) -> void:
+	board_mass = mass_of
+	board_r0 = r0_of
+	board_lanes = lanes
+	board_title = titles
 
 
 ## How far a grey body is converted (OURS 1, GREY 1 − r/r0, UNAFFILIATED 0).
@@ -228,32 +276,43 @@ func fleet_total() -> float:
 	return total
 
 
-## Whether body `i` can be sent to now: not the sender, and its card is stamped. SYSTEM has no lanes:
-## every body neighbours every other. (GALAXY: lanes and routing through OURS nodes.)
-func reachable(i: int) -> bool:
-	return save != null and (not SYSTEM_GATE.has(i) or stamped(save, SYSTEM_GATE[i]))
+## Whether `target` can be sent to from `source` now: not the sender, and its card is stamped. SYSTEM
+## has no lanes: every body neighbours every other. (GALAXY: lanes and routing through OURS nodes.)
+func reachable(source: int, target: int) -> bool:
+	if save == null or source == target:
+		return false
+	return tier != 0 or not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
 
 
-## The dial's seal can break: at least 75% of the nodes OURS and the boss (the Sun) OURS.
+## The tier seals: at least 75% of the nodes OURS and the boss OURS.
 ## (GALAXY: also no grievance older than 60 s.)
 func can_seal() -> bool:
 	if not started():
 		return false
-	var ours := owner.count(OURS)
-	return ours >= FILE_SHARE * owner.size() and owner[owner.size() - 1] == OURS
+	return owner.count(OURS) >= seal_needs() and owner[boss()] == OURS
 
 
-func _start() -> void:
+## How many nodes the seal needs OURS (75% of the board, rounded up).
+func seal_needs() -> int:
+	return ceili(FILE_SHARE * size() - 1e-9)
+
+
+## Opens board `new_tier` fresh: home OURS with `carried` drones (the fleet carried over from the last
+## tier; 0 on the first board), everything else GREY.
+func _start(new_tier: int, carried := 0.0) -> void:
 	var n := size()
-	tier = 0
+	tier = new_tier
 	time = 0.0
 	owner.resize(n)
 	owner.fill(GREY)
 	owner[0] = OURS
-	resist = PackedFloat64Array(SYSTEM_R0)
+	resist = board_r0.duplicate()
 	resist[0] = 0.0
 	drones.resize(n)
 	drones.fill(0.0)
+	drones[0] = carried
+	drone_1 = 0
+	sealed = false
 	hand_at.resize(n)
 	hand_at.fill(-AUTO_IDLE)
 	fleets.clear()
@@ -322,9 +381,17 @@ func flight_time(a: int, b: int) -> float:
 # ---------------------------------------------------------------- sends
 
 ## Sends from owned body `source` to `target`: floor(floor(drones) · share), never less than one.
-## Refused (false) with under one drone, from a body not ours, or to a target not reachable.
+## Refused (false) with under one drone (`refused` NO_STAFF), to a target not reachable (OUT_OF_SCOPE),
+## or silently to itself or from a body not ours. Drone 1 always goes with a send from where it waits.
 func send(source: int, target: int, share := SHARE, hand := true) -> bool:
-	if not started() or source == target or owner[source] != OURS or drones[source] < 1.0 or not reachable(target):
+	refused = ""
+	if not started() or source == target or owner[source] != OURS:
+		return false
+	if not reachable(source, target):
+		refused = OUT_OF_SCOPE
+		return false
+	if drones[source] < 1.0:
+		refused = NO_STAFF
 		return false
 	var count := maxf(1.0, floorf(floorf(drones[source]) * share))
 	drones[source] -= count
@@ -336,6 +403,9 @@ func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 	f.sent = time
 	f.arrive = time + flight_time(source, target)
 	f.hand = hand
+	f.drone_1 = source == drone_1
+	if f.drone_1:
+		drone_1 = -1
 	fleets.append(f)
 	if hand:
 		hand_at[source] = time
@@ -346,10 +416,10 @@ func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 
 ## One tick of `dt` seconds. Nothing before the launch; the board opens at the first step after it.
 func step(dt: float) -> void:
-	if save == null or not save.rocket_launched:
+	if save == null or not save.rocket_launched or size() == 0:
 		return
 	if not started():
-		_start()
+		_start(tier)
 	time += dt
 	if not save.survey_payload and stamped(save, CARD_DRONE):  # LAUNCH PAYLOAD: Drone 1 waits at Earth.
 		save.survey_payload = true
@@ -357,6 +427,9 @@ func step(dt: float) -> void:
 	_land()
 	_build_and_convert(dt)
 	_free_drone(dt)
+	if not sealed and can_seal():  # The tiers go up by themselves, one way (slice 2: the GALAXY turn).
+		sealed = true
+		tier_sealed.emit(tier)
 	if stamped(save, CARD_ORDERS) and time >= auto_next:
 		auto_next = time + auto_period(save)
 		_autopilot()
@@ -364,10 +437,13 @@ func step(dt: float) -> void:
 
 
 func _land() -> void:
-	for f: Fleet in fleets.duplicate():
+	for k in range(fleets.size() - 1, -1, -1):
+		var f := fleets[k]
 		if f.arrive > time:
 			continue
-		fleets.erase(f)
+		fleets.remove_at(k)
+		if f.drone_1:
+			drone_1 = f.target
 		drones[f.target] += f.count  # Grey: it starts converting. Ours: it joins the garrison. (GALAXY: a clash at UNAFFILIATED.)
 
 
@@ -379,7 +455,7 @@ func _build_and_convert(dt: float) -> void:
 			drones[i] += built
 			save.drones_built += built
 		elif owner[i] == GREY and drones[i] > 0.0:
-			resist[i] -= drones[i] * rate * (SUN_CONVERT if i == SUN and stamped(save, CARD_SUN) else 1.0) * dt
+			resist[i] -= drones[i] * rate * (SUN_CONVERT if i == boss() and stamped(save, CARD_SUN) else 1.0) * dt
 			if resist[i] <= 0.0:  # The drones are not used up: they stay as its garrison.
 				resist[i] = 0.0
 				owner[i] = OURS
@@ -408,7 +484,7 @@ func _autopilot() -> void:
 			continue
 		var best := -1
 		for j in owner.size():
-			if owner[j] != GREY or not reachable(j):
+			if owner[j] != GREY or not reachable(i, j):
 				continue
 			if best < 0 or _better(i, j, best, weakest):
 				best = j

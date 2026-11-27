@@ -11,7 +11,10 @@ extends Control
 ## tree plan's motifs: FLEET buds off up-left like dividing cells (each step at alternating ±60°),
 ## ACQUISITIONS crawls up-right like a leaf vein (a midrib, steps forking off either side), DISPATCH
 ## is a clock face on the right (TRANSIT out along the minute hand, ROUTINE DISPATCH at 9 and 12,
-## DELEGATED AUTHORITY at 6 and 3). Slice 1: the root, FLEET, ACQUISITIONS and DISPATCH.
+## DELEGATED AUTHORITY at 6 and 3). Slice 1: the root, FLEET, ACQUISITIONS and DISPATCH. The sheet opens
+## at the largest zoom at which every node fits its two thirds (UpgradeTree.fit_zoom, refit when it
+## resizes), the hub left of centre (the Tree's hub_at); zooming, not packing the positions closer,
+## keeps the titles clear of each other.
 
 const REPLICATION_CARD := "replication_clause"
 const ORDERS_CARD := "standing_orders"
@@ -99,6 +102,8 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 
 func _ready() -> void:
 	_tree.rules = SurveyTree
+	_tree.resized.connect(func() -> void: _tree.home(_tree.fit_zoom(), 0.0))
+	_tree.home(_tree.fit_zoom(), 0.0)
 	_tree.bought.connect(_approved)
 	_tree.denied.connect(_play.bind(denied_sound))
 

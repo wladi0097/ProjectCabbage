@@ -5,6 +5,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/telescope_stars.gdshader" id="3_stars"]
 [ext_resource type="Script" path="res://entities/telescope/survey_fleets.gd" id="4_fleets"]
 [ext_resource type="Script" path="res://entities/telescope/survey_input.gd" id="5_input"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_font"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -114,6 +115,25 @@ ring_segments = 6
 
 [sub_resource type="BoxMesh" id="DragBox"]
 material = SubResource("SelectInk")
+
+[sub_resource type="Gradient" id="TrailFade"]
+colors = PackedColorArray(0.86, 0.95, 0.86, 0.95, 0.86, 0.95, 0.86, 0)
+
+[sub_resource type="GradientTexture2D" id="TrailTex"]
+gradient = SubResource("TrailFade")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StandardMaterial3D" id="TrailInk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = SubResource("TrailTex")
+
+[sub_resource type="PlaneMesh" id="TrailStreak"]
+material = SubResource("TrailInk")
+size = Vector2(0.45, 1)
 
 [node name="Universe" type="Node3D"]
 script = ExtResource("1_script")
@@ -329,12 +349,21 @@ mesh = SubResource("DragBox")
 visible = false
 gi_mode = 0
 cast_shadow = 0
-pixel_size = 0.02
+offset = Vector2(0, 40)
+pixel_size = 0.0007
+fixed_size = true
 billboard = 1
 no_depth_test = true
 modulate = Color(0.86, 0.9, 0.86, 1)
 outline_modulate = Color(0.08, 0.09, 0.09, 1)
 text = "DRONE 1
 EMPLOYEE OF THE MONTH"
-font_size = 48
-outline_size = 10
+font = ExtResource("6_font")
+font_size = 22
+outline_size = 6
+
+[node name="DroneTrail" type="MeshInstance3D" parent="."]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("TrailStreak")

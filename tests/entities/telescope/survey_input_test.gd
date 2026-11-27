@@ -14,7 +14,7 @@ func _board(drones := 5.0) -> void:
 	save.rocket_launched = true
 	var survey := Survey.new()
 	survey.load_from(save)
-	survey.load_orbits(_universe.board(0))
+	survey.load_board(_universe.board(0))
 	survey.step(0.0)
 	survey.drones[0] = drones
 	_universe.sync(survey)
@@ -121,3 +121,29 @@ func test_a_release_within_forty_pixels_snaps_to_the_nearest_body() -> void:
 	_drag(_at("Tiers/System/Earth"), near)
 	assert_int(_input.survey.fleets.size()).is_equal(1)
 	assert_int(_input.survey.fleets[0].target).is_equal(1)
+
+
+func test_a_refused_drag_leaves_its_reason_for_a_moment() -> void:
+	await _board(5.0)
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Sun"))  # Before REZONE THE SUN.
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+	assert_str(_input.refusal).is_equal(Survey.OUT_OF_SCOPE)
+	assert_float(_input.refusal_left).is_equal(SurveyInput.REFUSAL_TIME)
+	_input._process(SurveyInput.REFUSAL_TIME + 0.1)
+	assert_float(_input.refusal_left).is_equal(0.0)
+
+
+func test_a_drag_with_no_drone_on_site_says_so() -> void:
+	await _board(0.0)
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Earth/Body/Moon"))
+	assert_str(_input.refusal).is_equal(Survey.NO_STAFF)
+
+
+func test_the_drag_line_keeps_its_thickness_whichever_way_it_points() -> void:
+	await _board(5.0)
+	_input.dragging = _universe.get_node("Tiers/System/Earth") as Planet
+	_input._cursor = _at("Tiers/System/Jupiter")
+	_input._process(0.0)
+	var line := _universe.get_node("SurveyInput/DragLine") as MeshInstance3D
+	assert_float(line.global_basis.x.length()).is_equal_approx(SurveyInput.LINE, 1e-4)
+	assert_float(line.global_basis.y.length()).is_equal_approx(SurveyInput.LINE, 1e-4)

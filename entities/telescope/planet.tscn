@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://entities/telescope/planet.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_rim.gdshader" id="2_rim"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_state.gdshader" id="3_state"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
 
 [sub_resource type="ShaderMaterial" id="Rim"]
 shader = ExtResource("2_rim")
@@ -11,16 +12,10 @@ shader = ExtResource("2_rim")
 render_priority = 1
 shader = ExtResource("3_state")
 
-[sub_resource type="TorusMesh" id="RingMesh"]
-inner_radius = 0.997
-outer_radius = 1.003
-rings = 96
-ring_segments = 3
-
 [sub_resource type="StandardMaterial3D" id="RingInk"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.55, 0.6, 0.6, 0.22)
+albedo_color = Color(0.55, 0.6, 0.6, 0.16)
 
 [sub_resource type="SphereMesh" id="Sphere"]
 radial_segments = 28
@@ -36,10 +31,24 @@ rim = SubResource("Rim")
 [node name="Ring" type="MeshInstance3D" parent="."]
 gi_mode = 0
 cast_shadow = 0
-mesh = SubResource("RingMesh")
-surface_material_override/0 = SubResource("RingInk")
+material_override = SubResource("RingInk")
 
 [node name="Body" type="Node3D" parent="."]
+
+[node name="Name" type="Label3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+offset = Vector2(0, -34)
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+modulate = Color(0.72, 0.75, 0.72, 0.9)
+outline_modulate = Color(0.05, 0.06, 0.06, 0.9)
+font = ExtResource("4_font")
+font_size = 22
+outline_size = 6
 
 [node name="Globe" type="StaticBody3D" parent="Body"]
 

@@ -17,6 +17,9 @@ const NAMED_IN_STRING := [
 	"\\.(?:get|set|call|call_deferred|set_deferred|connect)\\(\\s*&?\"(\\w+)\"",
 	"call_group(?:_flags)?\\([^,]+,\\s*(?:[^,]+,\\s*)?&?\"(\\w+)\"",
 	"Callable\\([^,]+,\\s*&?\"(\\w+)\"",
+	# A string subscript (`fleet["t"]`, `boosts["combo"]`): the key must match the literal's renamed one.
+	# Only after a name, `)` or `]`, so a one-string array literal (`["big_ideas"]`) is not a subscript.
+	"[\\w\\)\\]]\\[&?\"(\\w+)\"\\]",
 ]
 
 
@@ -63,6 +66,15 @@ func test_a_method_called_through_a_group_or_a_tween_sub_path_counts_as_named_in
 				'get_tree().call_group(&"combo", &"caught", at)\ntween_property(self, "_open:x", 1.0, 0.2)\nCallable(self, "_on_hit")'):
 			found.append(hit.get_string(1))
 	assert_array(found).contains(["caught", "_open", "_on_hit"])
+
+
+func test_a_string_subscript_counts_as_named_in_a_string_but_a_one_string_array_does_not() -> void:
+	var found: Array[String] = []
+	for pattern in NAMED_IN_STRING:
+		for hit in RegEx.create_from_string(pattern).search_all(
+				'var t = fleet["t"]\nboosts[&"combo"] = 2\nlist()["x"]\nneeds = ["big_ideas"]\nfoo(["a"])'):
+			found.append(hit.get_string(1))
+	assert_array(found).contains_exactly_in_any_order(["t", "combo", "x"])
 
 
 func test_dictionary_keys_are_found_in_both_spellings_and_only_inside_braces() -> void:

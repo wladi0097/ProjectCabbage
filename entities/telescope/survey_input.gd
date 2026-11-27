@@ -4,7 +4,8 @@ extends Node3D
 ## hovering rings a body (Universe.hover); a click selects it (`selected`, a ring round it, the camera
 ## stays); a double-click focuses it (Universe.select); pressing on a body we own and dragging draws a
 ## line to the cursor, and releasing on a body (or within SNAP px of one) sends drones there
-## (Survey.send). A release on empty space, a right click or Esc (cancel) drops the drag.
+## (Survey.send). A release on empty space, a right click or Esc (cancel) drops the drag. A refused
+## send leaves its reason (`refusal`, Survey.refused) for REFUSAL_TIME s, for the view's slip.
 ## TelescopeView hands it the one Survey (`survey`).
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
@@ -13,11 +14,16 @@ const SNAP := 40.0
 ## The selection ring's radius in body radii, and the drag line's thickness (scene units).
 const RING := 1.7
 const LINE := 0.18
+## Seconds a refused send's reason stays on the slip.
+const REFUSAL_TIME := 1.5
 
 var survey: Survey
 var selected: Planet
 ## The body a live drag sends from (null: no drag).
 var dragging: Planet
+## The last refused send's reason (Survey.OUT_OF_SCOPE, Survey.NO_STAFF) while refusal_left > 0.
+var refusal := ""
+var refusal_left := 0.0
 var _pressed := false
 var _press_at := Vector2.ZERO
 var _press_on: Planet
@@ -28,19 +34,20 @@ var _cursor := Vector2.ZERO
 @onready var _line: MeshInstance3D = $DragLine
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	refusal_left = maxf(0.0, refusal_left - delta)
 	_ring.visible = selected != null
 	if selected != null:
 		_ring.global_position = selected.centre()
-		_ring.scale = Vector3.ONE * selected.size * RING
+		_ring.scale = Vector3.ONE * selected.radius() * RING
 	_line.visible = dragging != null
 	if dragging != null:
 		var from := dragging.centre()
 		var target := snap(_cursor)
 		var to := target.centre() if target != null else _on_board(_cursor, from.y)
 		if from.distance_to(to) > 0.01:
-			_line.global_transform = Transform3D(Basis.looking_at(to - from).scaled(
-					Vector3(LINE, LINE, from.distance_to(to))), (from + to) / 2.0)
+			_line.global_transform = Transform3D(Basis.looking_at(to - from)
+					* Basis.from_scale(Vector3(LINE, LINE, from.distance_to(to))), (from + to) / 2.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -77,10 +84,14 @@ func _move(screen: Vector2) -> void:
 func _release(screen: Vector2) -> void:
 	if dragging != null:
 		var target := snap(screen)
-		if target != null and survey != null and survey.send(dragging.index, target.index):
-			var hint := TelescopeView.HINT_SEND
-			if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
-				survey.save.tooltips_seen.append(hint)
+		if target != null and survey != null:
+			if survey.send(dragging.index, target.index):
+				var hint := TelescopeView.HINT_SEND
+				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
+					survey.save.tooltips_seen.append(hint)
+			elif survey.refused != "":
+				refusal = survey.refused
+				refusal_left = REFUSAL_TIME
 		dragging = null
 	elif _pressed:
 		selected = _press_on

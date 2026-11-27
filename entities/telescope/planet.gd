@@ -3,7 +3,11 @@ extends Node3D
 ## A body in the telescope's universe (Universe): this node is its orbit, turning about its parent;
 ## `Body` sits `distance` out along it, the globe (`size` in radius) spinning on itself.
 ## Hovered (Universe), the `rim` overlay rings it; `title` is its tooltip. Moons are Planets under a
-## planet's Body. The faint ring drawn on the orbit is part of the scene.
+## planet's Body. The faint ring drawn on the orbit is its own torus, 2 · RING_WIDTH wide at any distance.
+## `Name` is its title on a constant-size tag (Universe shows it under EXTENDED SURVEY's wide home).
+
+## Half the width of the orbit ring (scene units), the same at every distance.
+const RING_WIDTH := 0.05
 
 @export var title := ""
 @export var distance := 0.0
@@ -17,15 +21,23 @@ extends Node3D
 @onready var _body: Node3D = $Body
 @onready var _globe: Node3D = $Body/Globe
 @onready var _mesh: MeshInstance3D = $Body/Globe/Mesh
-@onready var _ring: Node3D = $Ring
+@onready var _ring: MeshInstance3D = $Ring
+@onready var _name: Label3D = $Body/Name
 
 
 func _ready() -> void:
 	_body.position.x = distance
 	_globe.scale = Vector3.ONE * size
-	_ring.scale = Vector3(distance, 1.0, distance)
 	_ring.visible = distance > 0.0
+	if _ring.visible:
+		var torus := TorusMesh.new()
+		torus.inner_radius = distance - RING_WIDTH
+		torus.outer_radius = distance + RING_WIDTH
+		torus.rings = 160
+		torus.ring_segments = 3
+		_ring.mesh = torus
 	_mesh.material_override = material
+	_name.text = title
 
 
 func _process(delta: float) -> void:
@@ -36,6 +48,22 @@ func _process(delta: float) -> void:
 
 func centre() -> Vector3:
 	return _globe.global_position
+
+
+## The globe's shown radius: `size`, or more while Universe holds it at a minimum (show_min_radius).
+func radius() -> float:
+	return _globe.scale.x
+
+
+## Draws the globe at least `min_radius` big (0: its own size) so a small body still reads from far
+## out. Picking grows with it (the collision shape is under the globe); `size` stays the authored one.
+func show_min_radius(min_radius: float) -> void:
+	_globe.scale = Vector3.ONE * maxf(size, min_radius)
+
+
+## Shows or hides the body's name tag.
+func show_name(on: bool) -> void:
+	_name.visible = on
 
 
 func highlight(on: bool) -> void:

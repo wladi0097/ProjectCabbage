@@ -322,6 +322,23 @@ func _keeps_tree(pan: Vector2) -> bool:
 	return false
 
 
+## The largest zoom up to `most` (in 0.01 steps, not under zoom_min) at which every node and its title
+## (about six radii wide, one over it) sit inside the view, unpanned.
+func fit_zoom(most := 1.0) -> float:
+	var wheel := _wheel()
+	var centre: Vector2 = wheel[0] - _pan
+	var unit: Vector2 = wheel[1] / _zoom
+	var r: float = wheel[2] / _zoom
+	var zoom := most
+	while zoom > zoom_min:
+		var m := r * zoom
+		var inside := Rect2(Vector2.ZERO, size).grow_individual(-3.0 * m, -2.0 * m, -3.0 * m, -m)
+		if rules.NODES.all(func(node: Dictionary) -> bool: return inside.has_point(centre + node.at * unit * zoom)):
+			return zoom
+		zoom -= 0.01
+	return zoom_min
+
+
 ## Eases the view back to the start: no pan, zoom zoom_home.
 func _recentre() -> void:
 	home(zoom_home, 0.25)
