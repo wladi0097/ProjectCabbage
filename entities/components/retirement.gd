@@ -35,6 +35,8 @@ const MEMO_LINE := "removal this shift. Please do not wave."
 ## The merged console posts the phase's memo here (a MilestoneMemo) and waits while the telescope looks.
 @export var memo: Node
 @export var telescope: Telescope
+## The memo's last line (after "Effective immediately: "): a phase may say where things went.
+@export var memo_line := MEMO_LINE
 
 ## The phase has played out for this prop (gone, or arrived).
 var done := false
@@ -74,7 +76,7 @@ func _process(_delta: float) -> void:
 	for k in leaving.size():
 		leaving[k].lift(k * GAP)
 	if memo != null:
-		memo.post({re = tr(MEMO_RE) % phase, note = MEMO_NOTE, bonus = MEMO_LINE})
+		memo.post({re = tr(MEMO_RE) % phase, note = MEMO_NOTE, bonus = memo_line})
 	drop(leaving.size() * GAP + LIFT_TIME)
 
 
