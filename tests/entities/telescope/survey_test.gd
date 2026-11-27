@@ -283,3 +283,20 @@ func test_tape_places_count_the_decimals_won_since_the_launch() -> void:
 	assert_float(Survey.tape_places(1e-27)).is_equal_approx(1.0, 1e-9)
 	assert_float(Survey.tape_places(100.0)).is_equal_approx(30.0, 1e-9)
 	assert_float(Survey.tape_places(0.0)).is_equal(0.0)
+
+
+func test_a_bought_fleet_step_speeds_building_in_the_sim() -> void:
+	var plain := survey(["replication_clause"])
+	var fleet := survey(["replication_clause"])
+	fleet.save.survey_tree["fleet"] = 1
+	var start := plain.drones[0]
+	plain.step(1.0)
+	fleet.step(1.0)
+	assert_float((fleet.drones[0] - start) / (plain.drones[0] - start)).is_equal_approx(1.25, 1e-6)
+
+
+func test_the_standing_orders_share_grows_a_quarter_per_delegated_step() -> void:
+	var save := SaveGame.new()
+	assert_float(Survey.auto_share(save)).is_equal(0.5)
+	save.survey_tree["delegate"] = 2
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.78, 0.002)

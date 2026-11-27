@@ -1,0 +1,123 @@
+extends GdUnitTestSuite
+
+const SCENE := preload("res://entities/telescope/universe.tscn")
+
+var _universe: Universe
+var _input: SurveyInput
+
+
+## The SYSTEM board with a launched survey drawn on it (Earth ours, `drones` on it).
+func _board(drones := 5.0) -> void:
+	_universe = auto_free(SCENE.instantiate())
+	add_child(_universe)
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	var survey := Survey.new()
+	survey.load_from(save)
+	survey.load_orbits(_universe.board(0))
+	survey.step(0.0)
+	survey.drones[0] = drones
+	_universe.sync(survey)
+	_input = _universe.get_node("SurveyInput")
+	_input.survey = survey
+	await await_idle_frame()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func _at(path: String) -> Vector2:
+	return _universe.camera.unproject_position((_universe.get_node(path) as Planet).centre())
+
+
+func _button(at: Vector2, pressed: bool, double := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.double_click = double
+	event.position = at
+	_input._unhandled_input(event)
+
+
+func _move(at: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = at
+	_input._unhandled_input(event)
+
+
+func _drag(from: Vector2, to: Vector2) -> void:
+	_button(from, true)
+	_move(from.lerp(to, 0.5))
+	_move(to)
+	_button(to, false)
+
+
+func test_a_click_selects_a_body_without_moving_the_camera() -> void:
+	await _board()
+	var home := _universe.camera.transform
+	var mars := _universe.get_node("Tiers/System/Mars") as Planet
+	_button(_at("Tiers/System/Mars"), true)
+	_button(_at("Tiers/System/Mars"), false)
+	assert_object(_input.selected).is_same(mars)
+	assert_object(_universe.focus).is_null()
+	_universe._process(0.5)
+	assert_bool(_universe.camera.transform.is_equal_approx(home)).is_true()
+
+
+func test_a_double_click_focuses_a_body() -> void:
+	await _board()
+	var jupiter := _universe.get_node("Tiers/System/Jupiter") as Planet
+	_button(_at("Tiers/System/Jupiter"), true)
+	_button(_at("Tiers/System/Jupiter"), false)
+	_button(_at("Tiers/System/Jupiter"), true, true)
+	assert_object(_universe.focus).is_same(jupiter)
+
+
+func test_a_press_that_moves_under_eight_pixels_is_a_click() -> void:
+	await _board()
+	var earth := _at("Tiers/System/Earth")
+	_button(earth, true)
+	_move(earth + Vector2(5, 0))
+	assert_object(_input.dragging).is_null()
+	_button(earth + Vector2(5, 0), false)
+	assert_object(_input.selected).is_same(_universe.get_node("Tiers/System/Earth"))
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+
+
+func test_a_drag_from_an_owned_body_releases_drones_onto_the_target() -> void:
+	await _board(5.0)
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Jupiter"))
+	var survey := _input.survey
+	assert_int(survey.fleets.size()).is_equal(1)
+	assert_int(survey.fleets[0].source).is_equal(0)
+	assert_int(survey.fleets[0].target).is_equal(11)
+	assert_float(survey.fleets[0].count).is_equal(2.0)
+	assert_object(_input.dragging).is_null()
+
+
+func test_a_drag_from_a_body_we_do_not_own_sends_nothing() -> void:
+	await _board(5.0)
+	_drag(_at("Tiers/System/Mars"), _at("Tiers/System/Jupiter"))
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+
+
+func test_a_release_on_empty_space_cancels_the_drag() -> void:
+	await _board(5.0)
+	var empty := Vector2(4, 4)
+	assert_object(_input.snap(empty)).is_null()
+	_drag(_at("Tiers/System/Earth"), empty)
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+	assert_object(_input.dragging).is_null()
+
+
+func test_a_release_within_forty_pixels_snaps_to_the_nearest_body() -> void:
+	await _board(5.0)
+	var moon := _at("Tiers/System/Earth/Body/Moon")
+	var out := (moon - _at("Tiers/System/Earth")).normalized()
+	var near := moon
+	while _universe.pick(near) != null and near.distance_to(moon) < SurveyInput.SNAP:  # Off the Moon's rim.
+		near += out
+	near += out * 4.0
+	assert_float(near.distance_to(moon)).is_less(SurveyInput.SNAP)
+	_drag(_at("Tiers/System/Earth"), near)
+	assert_int(_input.survey.fleets.size()).is_equal(1)
+	assert_int(_input.survey.fleets[0].target).is_equal(1)

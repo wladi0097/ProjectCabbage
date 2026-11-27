@@ -2,9 +2,9 @@ class_name Universe
 extends Node3D
 ## What the telescope shows after the launch (TelescopeView): the solar system, cold and clinical, its
 ## bodies (Planet) on slow orbits round a pale sun. Hovering a body rings it and names it (the view
-## shows the name in the Hand's tooltip slip); clicking it selects it and the camera eases toward it;
-## a click on empty space, or back_out (Esc), eases back. Selecting does nothing more yet: `focused`
-## is the hook for what exploring a body will do.
+## shows the name in the Hand's tooltip slip); `select` focuses it and the camera eases toward it;
+## back_out (Esc) eases back. The mouse goes through `SurveyInput` (click selects, double-click
+## focuses, drag sends drones). `focused` is the hook for what exploring a body will do.
 
 signal focused(planet: Planet)
 
@@ -67,17 +67,6 @@ func hover(planet: Planet) -> void:
 		planet.highlight(true)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	var motion := event as InputEventMouseMotion
-	if motion != null:
-		hover(pick(motion.position))
-		return
-	var button := event as InputEventMouseButton
-	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-		select(pick(button.position))
-		get_viewport().set_input_as_handled()
-
-
 # --- THE SURVEY (owned by the survey builders) ---
 ## EXTENDED SURVEY's home: the same pitch as the home view, pulled back to frame out to Pluto (aimed at
 ## 0, 0, 21).
@@ -104,3 +93,43 @@ func board(tier: int) -> Array[Planet]:
 			out.append(planet)
 	out.sort_custom(func(a: Planet, b: Planet) -> bool: return a.index < b.index)
 	return out
+
+@onready var fleets: SurveyFleets = $Fleets
+@onready var _drone_tag: Label3D = $DroneTag
+@onready var _base_home := camera.transform
+var _boards := {}
+var _synced := false
+
+
+## Draws `survey` on the board: the current tier's Planets take their angles and states, the fleets in
+## flight their specks, EXTENDED SURVEY its wider home (snapped on the first sync: a load).
+func sync(survey: Survey) -> void:
+	var save := survey.save
+	set_home(EXTENDED_HOME if Survey.stamped(save, "extended_survey") else _base_home)
+	if not _synced:
+		_synced = true
+		if focus == null:
+			camera.transform = _home
+	if not survey.started():
+		fleets.show_fleets([])
+		_drone_tag.visible = false
+		return
+	if not _boards.has(survey.tier):
+		_boards[survey.tier] = board(survey.tier)
+	for planet: Planet in _boards[survey.tier]:
+		planet.set_angle(survey.angle(planet.index))
+		planet.show_state(survey.owner[planet.index], survey.progress(planet.index))
+	var shown: Array[Dictionary] = []
+	var drone_1 := Vector2.INF
+	for f in survey.fleets:
+		var to := survey.position(f.target)
+		var t := inverse_lerp(f.sent, f.arrive, survey.time) if f.arrive > f.sent else 1.0
+		shown.append({from = f.start_at, to = to, t = t, count = f.count})
+		if drone_1 == Vector2.INF and f.source == 0:
+			drone_1 = f.start_at.lerp(to, clampf(t, 0.0, 1.0))
+	fleets.show_fleets(shown)
+	# EMPLOYEE OF THE MONTH: Drone 1 (the first fleet out of Earth, else Earth) wears its name tag.
+	_drone_tag.visible = SurveyTree.level(save, "employee_month") > 0
+	if _drone_tag.visible:
+		var at := survey.position(0) if drone_1 == Vector2.INF else drone_1
+		_drone_tag.position = Vector3(at.x, 3.2, at.y)

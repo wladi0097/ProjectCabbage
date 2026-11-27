@@ -67,14 +67,15 @@ func test_the_rocket_flying_off_books_the_launch_and_refocuses_the_telescope_on_
 	assert_bool(view.showing_universe()).is_true()
 
 
-func test_the_slip_at_the_top_shows_how_much_of_the_universe_the_company_owns() -> void:
+func test_the_slip_at_the_top_shows_the_universe_owned_to_thirty_decimals() -> void:
 	var view := _view(true)
-	assert_str(view.owned_text(0.0)).is_equal("UNIVERSE OWNED 0.000000000%")
-	SaveManager.save.universe_owned = 12.5
 	view.open()
-	view._process(0.0)
-	assert_str((view.get_node("%OwnedLabel") as Label).text).is_equal("UNIVERSE OWNED 12.500000000%")
-	assert_float((view.get_node("%OwnedBar") as ProgressBar).value).is_equal_approx(12.5, 0.0001)
+	view._process(0.0)  # The board opens: Earth alone, the last digit of the tape.
+	assert_str((view.get_node("%OwnedLabel") as Label).text).is_equal(
+			"UNIVERSE OWNED 0." + "0".repeat(27) + "100%")
+	assert_str(view.owned_text(12.5)).is_equal("UNIVERSE OWNED 12.500000%")
+	# The bar counts the board's bodies we own: Earth, 1 of 13.
+	assert_float((view.get_node("%OwnedBar") as ProgressBar).value).is_equal_approx(100.0 / 13.0, 0.0001)
 
 
 func test_esc_leaves_the_telescope_view_before_the_pause_menu_can_take_it() -> void:
@@ -110,7 +111,7 @@ func test_the_view_hides_the_desk_hand_while_open() -> void:
 	assert_bool(_view().is_in_group(&"blocks_hand")).is_true()
 
 
-func test_a_click_on_the_screen_reaches_the_telescopes_own_world() -> void:
+func test_a_double_click_on_the_screen_focuses_a_body_in_the_telescopes_own_world() -> void:
 	var view := _view(true)
 	view.open()
 	var world := view.get_node("%World") as SubViewport
@@ -123,7 +124,61 @@ func test_a_click_on_the_screen_reaches_the_telescopes_own_world() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
+	click.double_click = true
 	click.position = universe.camera.unproject_position(jupiter.centre())
 	click.global_position = click.position
 	get_tree().root.push_input(click, true)
 	assert_object(universe.focus).is_same(jupiter)
+
+
+func test_the_survey_keeps_running_with_the_telescope_closed() -> void:
+	var view := _view(true)
+	assert_bool(view.visible).is_false()
+	view._process(1.0)
+	view._process(1.5)
+	assert_float(view.survey.time).is_equal_approx(2.5, 1e-9)
+	assert_float(SaveManager.save.survey_time).is_equal_approx(2.5, 1e-9)
+
+
+func test_escape_cancels_the_drag_before_it_leaves() -> void:
+	var view := _view(true)
+	view.open()
+	var drag := _universe(view).get_node("SurveyInput") as SurveyInput
+	drag.dragging = _universe(view).get_node("Tiers/System/Earth") as Planet
+	view._input(_esc())
+	assert_object(drag.dragging).is_null()
+	assert_bool(view.visible).is_true()
+
+
+func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
+	var view := _view(true)
+	view.open()
+	view.open_sheet(true)
+	view._input(_esc())
+	assert_bool(view.sheet_open()).is_false()
+	assert_bool(view.visible).is_true()
+
+
+func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	var tab := view.get_node("%SurveyTab") as Button
+	assert_bool(tab.visible).is_false()
+	SaveManager.save.stamped.append("replication_clause")
+	view._process(0.0)
+	assert_bool(tab.visible).is_true()
+	tab.pressed.emit()
+	assert_bool(view.sheet_open()).is_true()
+
+
+func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
+	var view := _view(true)
+	view._process(0.0)
+	var universe := _universe(view)
+	var tip := view.survey_tip(universe.get_node("Tiers/System/Mars") as Planet)
+	assert_str(tip).contains("MARS").contains("NOT YET CABBAGE").contains("RESISTANCE 15")
+	tip = view.survey_tip(universe.get_node("Tiers/System/Pluto") as Planet)
+	assert_str(tip).contains("OUT OF SCOPE")
+	tip = view.survey_tip(universe.get_node("Tiers/System/Earth") as Planet)
+	assert_str(tip).contains("COMPANY PROPERTY").contains("DRONES ON SITE 0")

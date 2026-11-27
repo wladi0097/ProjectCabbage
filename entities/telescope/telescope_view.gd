@@ -8,7 +8,9 @@ extends Control
 ## shader: blur, colour split, the iris shutting and opening again with focus-ring ticks), behind
 ## which the view swaps to the Universe. From then on the telescope opens on the Universe, with the
 ## share of it the company owns (save.universe_owned) on a slip at the top. TO DESK or Esc leaves
-## (Esc first eases back out of a focused body); the game keeps running behind it.
+## (Esc first drops a drag, closes the SURVEY sheet, eases back out of a focused body); the game keeps
+## running behind it. It holds THE SURVEY (`survey`), stepped every frame after the launch, open or
+## closed, and drawn by the Universe; the SURVEY tab at the right edge slides its tree sheet in.
 
 const FADE_TIME := 0.35
 ## The refocus: the iris shuts over CLOSE_TIME (TICKS focus-ring ticks), stays shut HOLD_TIME while
@@ -17,9 +19,18 @@ const CLOSE_TIME := 1.0
 const HOLD_TIME := 0.25
 const OPEN_TIME := 1.1
 const TICKS := 4
+## The SURVEY sheet slides in over this many seconds.
+const SHEET_TIME := 0.25
+## The two one-time hint slips (research/chapter4-survey.md §8), shown in the hover slip; the second is
+## seen (save.tooltips_seen) once a drag sends after SELF-REPLICATION CLAUSE.
+const HINT_DRAG := "DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST."
+const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
+
+var survey := Survey.new()
 
 var _fade: Tween
 var _refocus: Tween
+var _slide: Tween
 
 @onready var _back: Button = %Back
 @onready var _site: LaunchSite = %World/LaunchSite
@@ -29,6 +40,10 @@ var _refocus: Tween
 @onready var _owned_label: Label = %OwnedLabel
 @onready var _owned_bar: ProgressBar = %OwnedBar
 @onready var _tick: AudioStreamPlayer = $Tick
+@onready var _mouse: SurveyInput = %World/Universe/SurveyInput
+@onready var _dial: SurveyDial = %Dial
+@onready var _tab: Button = %SurveyTab
+@onready var _sheet: Control = %SurveySheet
 
 
 func _ready() -> void:
@@ -36,18 +51,30 @@ func _ready() -> void:
 	modulate.a = 0.0
 	_back.pressed.connect(close)
 	_site.launched.connect(rocket_launched)
+	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
+	survey.load_from(SaveManager.save)
+	survey.load_orbits(_universe.board(0))
+	_mouse.survey = survey
+	_dial.survey = survey
 	_show_universe(SaveManager.save.rocket_launched)
+	if SaveManager.save.rocket_launched:
+		_universe.sync(survey)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if SaveManager.save.rocket_launched:
+		survey.step(delta)
+		_universe.sync(survey)
 	if not visible:
 		return
-	var owned: float = SaveManager.save.universe_owned
-	_owned_label.text = owned_text(owned)
-	_owned_bar.value = owned
+	_owned_label.text = owned_text(SaveManager.save.universe_owned)
+	var nodes := survey.owner.size()
+	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
+	_dial.visible = showing_universe()
+	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION)
 	var hovered := _universe.hovered
 	if showing_universe():
-		Hand.show_tip(hovered.title if hovered != null else "")
+		Hand.show_tip(survey_tip(hovered) if hovered != null and not sheet_open() else "")
 	else:
 		var rocket := _site.get_node_or_null(^"RocketSite/Rocket") as RocketSite
 		Hand.show_tip(rocket.hovered_tip() if rocket != null else "")
@@ -90,9 +117,59 @@ func rocket_launched() -> void:
 		_refocus.parallel().tween_callback(_tick.play).set_delay(OPEN_TIME * i / TICKS)
 
 
-## The slip's line: the share owned to nine places ("UNIVERSE OWNED 0.000000000%").
+## The slip's line: the survey tape, the share owned to 30 decimals under 1 % (Num.percent).
 func owned_text(percent: float) -> String:
-	return tr("UNIVERSE OWNED %s") % ("%.9f%%" % percent)
+	return tr("UNIVERSE OWNED %s") % (Num.percent(percent) + "%")
+
+
+## The hover slip over `planet`: its name, its mass, then whose it is in plain words (drones on site
+## and building, or the resistance left), the ETA while a drag is live, and the hint slips.
+func survey_tip(planet: Planet) -> String:
+	var i := planet.index
+	var lines: Array[String] = [tr(planet.title)]
+	if i < 0 or not survey.started():
+		return lines[0]
+	var save := survey.save
+	var m := survey.mass(i)
+	lines.append(tr("MASS %s EARTHS") % (Num.big(m) if m >= 1000.0 else String.num(m, 4)))
+	if survey.owner[i] == Survey.OURS:
+		lines.append(tr("COMPANY PROPERTY"))
+		var line := tr("DRONES ON SITE %s") % Num.big(survey.drones[i])
+		var rate := Survey.build_rate(save, survey.r0(i))
+		if rate > 0.0:
+			line += " · " + tr("BUILDING %s/s") % String.num(rate, 2)
+		lines.append(line)
+	else:
+		lines.append(tr("NOT YET CABBAGE") if survey.reachable(i) else tr("OUT OF SCOPE"))
+		lines.append(tr("RESISTANCE %s") % Num.big(ceilf(survey.resist[i])))
+		if survey.drones[i] >= 1.0:
+			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
+	var from := _mouse.dragging
+	if from != null and from != planet and from.index >= 0:
+		lines.append(tr("ETA %s s") % String.num(survey.flight_time(from.index, i), 1))
+	if i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:
+		lines.append(tr(HINT_DRAG))
+	elif survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) 			and not save.tooltips_seen.has(HINT_SEND):
+		lines.append(tr(HINT_SEND))
+	return "
+".join(lines)
+
+
+func sheet_open() -> bool:
+	return _sheet.visible
+
+
+## Slides the SURVEY sheet in over the board (or back out).
+func open_sheet(on: bool) -> void:
+	if on == sheet_open():
+		return
+	if _slide != null:
+		_slide.kill()
+	_sheet.visible = on
+	if on:
+		_sheet.position.x = size.x
+		_slide = create_tween()
+		_slide.tween_property(_sheet, "position:x", 0.0, SHEET_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _set_defocus(amount: float) -> void:
@@ -116,10 +193,14 @@ func _fade_to(alpha: float) -> Tween:
 	return _fade
 
 
-## Esc eases back out of a focused body, else leaves; in _input so it gets Esc before the in-game
-## menu (unhandled) opens.
+## Esc drops a live drag, else closes the SURVEY sheet, else eases back out of a focused body, else
+## leaves; in _input so it gets Esc before the in-game menu (unhandled) opens.
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
-		if not (showing_universe() and _universe.back_out()):
+		if _mouse.cancel():
+			pass
+		elif sheet_open():
+			open_sheet(false)
+		elif not (showing_universe() and _universe.back_out()):
 			close()
 		get_viewport().set_input_as_handled()

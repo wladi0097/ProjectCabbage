@@ -19,17 +19,14 @@ const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns 
 ## Drones/s an owned body builds per point of its r0, and resistance a drone takes off per second.
 const BUILD := 0.004
 const CONVERT := 0.25
-## Each SURVEY tree step multiplies its stat by this (+25%, the felt rule).
-const STEP := 1.25
 ## Board widths a drone flies per second at base (12.5 s across).
 const SPEED := 0.08
 ## A hand send: half of the body's whole drones, never less than one.
 const SHARE := 0.5
 ## STANDING ORDERS: every AUTO_PERIOD s (ROUTINE DISPATCH ×0.8 a step), each body without a hand order
-## for AUTO_IDLE s sends AUTO_SHARES[DELEGATED AUTHORITY level].
+## for AUTO_IDLE s sends SHARE (DELEGATED AUTHORITY ×1.25 a step).
 const AUTO_PERIOD := 5.0
 const AUTO_IDLE := 15.0
-const AUTO_SHARES: Array[float] = [0.5, 0.625, 0.78]
 ## With under one drone and nothing building for this long, one drone leaves home free.
 const FREE_DRONE := 10.0
 ## The dial's seal breaks at this share of the board's nodes OURS (and the boss OURS).
@@ -143,39 +140,32 @@ func started() -> bool:
 
 # ---------------------------------------------------------------- multipliers (statics for the tree and the cards)
 
-## A SURVEY tree node's level (`save.survey_tree`, id → level; 0 while the tree is not built).
-static func level(of: SaveGame, id: String) -> int:
-	var tree: Variant = of.get("survey_tree")
-	return int(tree.get(id, 0)) if tree is Dictionary else 0
-
-
 static func stamped(of: SaveGame, card: String) -> bool:
 	return card in of.stamped
 
 
-## FLEET EXPANSION: drone building ×1.25 a step.
+## The SURVEY tree's steps (SurveyTree.STEP, the one place they live): FLEET EXPANSION builds faster,
+## HOSTILE ONBOARDING converts faster, EXPEDITED TRANSIT flies faster.
 static func build_mult(of: SaveGame) -> float:
-	return pow(STEP, level(of, "fleet"))
+	return SurveyTree.mult(of, "fleet")
 
 
-## HOSTILE ONBOARDING: conversion ×1.25 a step.
 static func conversion_mult(of: SaveGame) -> float:
-	return pow(STEP, level(of, "onboard"))
+	return SurveyTree.mult(of, "onboard")
 
 
-## EXPEDITED TRANSIT: flight speed ×1.25 a step.
 static func speed_mult(of: SaveGame) -> float:
-	return pow(STEP, level(of, "transit"))
+	return SurveyTree.mult(of, "transit")
 
 
 ## ROUTINE DISPATCH: the autopilot's period ×0.8 a step.
 static func auto_period(of: SaveGame) -> float:
-	return AUTO_PERIOD * pow(0.8, level(of, "dispatch"))
+	return AUTO_PERIOD * SurveyTree.mult(of, "dispatch")
 
 
-## DELEGATED AUTHORITY: the share the autopilot sends.
+## DELEGATED AUTHORITY: the share the autopilot sends (50 → 62.5 → 78%).
 static func auto_share(of: SaveGame) -> float:
-	return AUTO_SHARES[mini(level(of, "delegate"), AUTO_SHARES.size() - 1)]
+	return SHARE * SurveyTree.mult(of, "delegate")
 
 
 ## Drones/s an owned body with authored resistance `resistance` builds (0 before SELF-REPLICATION CLAUSE).
@@ -285,7 +275,7 @@ func load_orbits(planets: Array) -> void:
 		speed.append(p.orbit_speed)
 		phase.append(p.rotation.y)
 		var up := p.get_parent()
-		while up != null and not planets.has(up):
+		while up != null and not (up is Planet and planets.has(up)):
 			up = up.get_parent()
 		parent.append(planets.find(up) if up != null else -1)
 	set_orbits(distance, speed, phase, parent)

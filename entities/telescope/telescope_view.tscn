@@ -8,6 +8,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_1.wav" id="6_tick1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_2.wav" id="7_tick2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_3.wav" id="8_tick3"]
+[ext_resource type="SystemFont" path="res://assets/fonts/terminal_font.tres" id="9_mono"]
+[ext_resource type="PackedScene" path="res://entities/telescope/survey_sheet.tscn" id="10_sheet"]
+[ext_resource type="PackedScene" path="res://entities/telescope/survey_dial.tscn" id="11_dial"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -37,6 +40,36 @@ bg_color = Color(0.13, 0.15, 0.14, 0.15)
 
 [sub_resource type="StyleBoxFlat" id="BarInk"]
 bg_color = Color(0.13, 0.15, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="Buff"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.69, 0.66, 0.57, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.13, 0.15, 0.14, 0.6)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="BuffHover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.76, 0.73, 0.64, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.13, 0.15, 0.14, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 3
 
 [node name="TelescopeView" type="CanvasLayer"]
 layer = 2
@@ -85,13 +118,13 @@ mouse_filter = 2
 
 [node name="Owned" type="PanelContainer" parent="View"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
-offset_right = 280.0
+offset_left = -380.0
+offset_right = 380.0
 offset_bottom = 58.0
 grow_horizontal = 2
 mouse_filter = 2
@@ -106,8 +139,9 @@ theme_override_constants/separation = 4
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
-theme_override_font_sizes/font_size = 22
-text = "UNIVERSE OWNED 0.000000000%"
+theme_override_fonts/font = ExtResource("9_mono")
+theme_override_font_sizes/font_size = 19
+text = "UNIVERSE OWNED 0.000000000000000000000000000100%"
 horizontal_alignment = 1
 
 [node name="OwnedBar" type="ProgressBar" parent="View/Owned/Lines"]
@@ -119,6 +153,41 @@ theme_override_styles/background = SubResource("BarTrack")
 theme_override_styles/fill = SubResource("BarInk")
 step = 0.0
 show_percentage = false
+
+[node name="Dial" parent="View" instance=ExtResource("11_dial")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SurveySheet" parent="View" instance=ExtResource("10_sheet")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+offset_right = -48.0
+
+[node name="SurveyTab" type="Button" parent="View"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = 75.0
+offset_right = 106.0
+offset_bottom = 119.0
+rotation = -1.5708
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Buff")
+theme_override_styles/hover = SubResource("BuffHover")
+theme_override_styles/pressed = SubResource("BuffHover")
+text = "SURVEY"
 
 [node name="Back" type="Button" parent="View"]
 unique_name_in_owner = true

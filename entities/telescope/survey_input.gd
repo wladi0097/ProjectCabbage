@@ -1,0 +1,128 @@
+class_name SurveyInput
+extends Node3D
+## THE SURVEY's mouse on the telescope board (Universe's `SurveyInput`, research/chapter4-survey.md §8):
+## hovering rings a body (Universe.hover); a click selects it (`selected`, a ring round it, the camera
+## stays); a double-click focuses it (Universe.select); pressing on a body we own and dragging draws a
+## line to the cursor, and releasing on a body (or within SNAP px of one) sends drones there
+## (Survey.send). A release on empty space, a right click or Esc (cancel) drops the drag.
+## TelescopeView hands it the one Survey (`survey`).
+
+## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
+const CLICK := 8.0
+const SNAP := 40.0
+## The selection ring's radius in body radii, and the drag line's thickness (scene units).
+const RING := 1.7
+const LINE := 0.18
+
+var survey: Survey
+var selected: Planet
+## The body a live drag sends from (null: no drag).
+var dragging: Planet
+var _pressed := false
+var _press_at := Vector2.ZERO
+var _press_on: Planet
+var _cursor := Vector2.ZERO
+
+@onready var _universe: Universe = get_parent()
+@onready var _ring: MeshInstance3D = $Selection
+@onready var _line: MeshInstance3D = $DragLine
+
+
+func _process(_delta: float) -> void:
+	_ring.visible = selected != null
+	if selected != null:
+		_ring.global_position = selected.centre()
+		_ring.scale = Vector3.ONE * selected.size * RING
+	_line.visible = dragging != null
+	if dragging != null:
+		var from := dragging.centre()
+		var target := snap(_cursor)
+		var to := target.centre() if target != null else _on_board(_cursor, from.y)
+		if from.distance_to(to) > 0.01:
+			_line.global_transform = Transform3D(Basis.looking_at(to - from).scaled(
+					Vector3(LINE, LINE, from.distance_to(to))), (from + to) / 2.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_move(motion.position)
+		return
+	var button := event as InputEventMouseButton
+	if button == null:
+		return
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and cancel():
+		get_viewport().set_input_as_handled()
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed and button.double_click:
+		_pressed = false
+		_universe.select(_universe.pick(button.position))
+	elif button.pressed:
+		_pressed = true
+		_press_at = button.position
+		_press_on = _universe.pick(button.position)
+	else:
+		_release(button.position)
+	get_viewport().set_input_as_handled()
+
+
+func _move(screen: Vector2) -> void:
+	_cursor = screen
+	if _pressed and dragging == null and screen.distance_to(_press_at) >= CLICK and _owns(_press_on):
+		dragging = _press_on
+	_universe.hover(snap(screen) if dragging != null else _universe.pick(screen))
+
+
+func _release(screen: Vector2) -> void:
+	if dragging != null:
+		var target := snap(screen)
+		if target != null and survey != null and survey.send(dragging.index, target.index):
+			var hint := TelescopeView.HINT_SEND
+			if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
+				survey.save.tooltips_seen.append(hint)
+		dragging = null
+	elif _pressed:
+		selected = _press_on
+	_pressed = false
+
+
+## Drops a live drag: false if there was none.
+func cancel() -> bool:
+	_pressed = false
+	if dragging == null:
+		return false
+	dragging = null
+	return true
+
+
+## The body a release at `screen` lands on: the one under it, else the nearest board body whose
+## centre is within SNAP px; null on empty space.
+func snap(screen: Vector2) -> Planet:
+	var hit := _universe.pick(screen)
+	if hit != null:
+		return hit
+	var camera := _universe.camera
+	var best: Planet
+	var best_d := SNAP
+	for planet in _universe.board(survey.tier if survey != null else 0):
+		if not planet.is_visible_in_tree() or camera.is_position_behind(planet.centre()):
+			continue
+		var d := camera.unproject_position(planet.centre()).distance_to(screen)
+		if d <= best_d:
+			best = planet
+			best_d = d
+	return best
+
+
+func _owns(planet: Planet) -> bool:
+	return planet != null and survey != null and survey.started() and planet.index >= 0 \
+			and survey.owner[planet.index] == Survey.OURS
+
+
+## Where screen point `screen` meets the board plane at height `y` (Universe space = world here).
+func _on_board(screen: Vector2, y: float) -> Vector3:
+	var camera := _universe.camera
+	var hit: Variant = Plane(Vector3.UP, y).intersects_ray(camera.project_ray_origin(screen),
+			camera.project_ray_normal(screen))
+	return hit if hit != null else camera.project_position(screen, 30.0)

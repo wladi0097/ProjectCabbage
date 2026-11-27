@@ -659,7 +659,7 @@ static func harvest_yield(save: SaveGame, by_hand := false, i := -1) -> int:
 static func allotment_bonus(save: SaveGame) -> float:
 	if not save.stamped.has(ALLOT_CARD):
 		return 0.0
-	return ALLOT_RATE * SurveyTree.mult(save, "allot") * floorf(SurveyTree.tape_places(save.universe_owned) + 1e-9)
+	return ALLOT_RATE * SurveyTree.mult(save, "allot") * floorf(Survey.tape_places(save.universe_owned) + 1e-9)
 
 
 ## The status row's ORBITAL ALLOTMENTS line: "UNIVERSE YIELD +30%".

@@ -4868,8 +4868,8 @@ Drohnen fliegen weitere 25% schneller."
 Drones fly another 25% faster.","The speed of light is under review.
 Drones fly another 25% faster.","Die Lichtgeschwindigkeit wird derzeit überprüft.
 Drohnen fliegen weitere 25% schneller."
-ROUTINE DISPATCH I,ROUTINE DISPATCH I,ROUTINEVERSAND I
-ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINEVERSAND II
+ROUTINE DISPATCH I,ROUTINE DISPATCH I,ROUTINEENTSENDUNG I
+ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINEENTSENDUNG II
 "Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Eigeninitiative ist jetzt terminiert.
@@ -4898,7 +4898,7 @@ ACQUISITIONS,ACQUISITIONS,ÜBERNAHMEN
 Drones convert grey bodies faster.","Every body is a prospect.
 Drones convert grey bodies faster.","Jeder Himmelskörper ist ein Interessent.
 Drohnen übernehmen graue Himmelskörper schneller."
-DISPATCH,DISPATCH,VERSAND
+DISPATCH,DISPATCH,ENTSENDUNG
 "Movement is a line item.
 Drones fly faster, and standing orders go out sooner and send more.","Movement is a line item.
 Drones fly faster, and standing orders go out sooner and send more.","Bewegung ist ein Budgetposten.
@@ -4937,3 +4937,31 @@ REZONE THE SUN,REZONE THE SUN,DIE SONNE UMWIDMEN
 The Sun can now be turned into cabbage, twice as fast as anything else.","The Sun has been reclassified from celestial to commercial. It did not object.
 The Sun can now be turned into cabbage, twice as fast as anything else.","Die Sonne wurde von himmlisch zu gewerblich umgestuft. Sie hat nicht widersprochen.
 Die Sonne kann jetzt in Kohl verwandelt werden, doppelt so schnell wie alles andere."
+MASS %s EARTHS,MASS %s EARTHS,MASSE %s ERDMASSEN
+COMPANY PROPERTY,COMPANY PROPERTY,FIRMENEIGENTUM
+DRONES ON SITE %s,DRONES ON SITE %s,DROHNEN VOR ORT %s
+BUILDING %s/s,BUILDING %s/s,BAUT %s/s
+NOT YET CABBAGE,NOT YET CABBAGE,NOCH KEIN KOHL
+OUT OF SCOPE,OUT OF SCOPE,NICHT IM AUFTRAG
+RESISTANCE %s,RESISTANCE %s,WIDERSTAND %s
+ETA %s s,ETA %s s,ANKUNFT IN %s s
+DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,ZIEH VON DER ERDE ZU EINEM HIMMELSKÖRPER. DIE DROHNE ERLEDIGT DEN REST.
+GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN SCHICKT DIE HÄLFTE.
+SURVEY,SURVEY,VERMESSUNG
+FILING DIAL,FILING DIAL,ABLAGEWÄHLER
+SYSTEM,SYSTEM,SYSTEM
+GALAXY,GALAXY,GALAXIE
+UNIVERSE,UNIVERSE,UNIVERSUM
+SEAL BROKEN: FILE IT,SEAL BROKEN: FILE IT,SIEGEL GEBROCHEN: ABLEGEN
+TURN,TURN,DREHEN
+"FILING REFUSED. THE SYSTEM IS NOT YET THREE QUARTERS OURS, OR THE SUN OBJECTS.","FILING REFUSED. THE SYSTEM IS NOT YET THREE QUARTERS OURS, OR THE SUN OBJECTS.","ABLAGE ABGELEHNT. DAS SYSTEM GEHÖRT UNS NOCH NICHT ZU DREI VIERTELN, ODER DIE SONNE ERHEBT EINSPRUCH."
+GALAXY FILING RECEIVED. IT IS AWAITING A DEPARTMENT THAT DOES NOT EXIST YET.,GALAXY FILING RECEIVED. IT IS AWAITING A DEPARTMENT THAT DOES NOT EXIST YET.,"ABLAGE GALAXIE EINGEGANGEN. SIE WARTET AUF EINE ABTEILUNG, DIE ES NOCH NICHT GIBT."
+"DRONE 1
+EMPLOYEE OF THE MONTH","DRONE 1
+EMPLOYEE OF THE MONTH","DROHNE 1
+MITARBEITER DES MONATS"
+URANUS,URANUS,URANUS
+NEPTUNE,NEPTUNE,NEPTUN
+PLUTO,PLUTO,PLUTO
+GANYMEDE,GANYMEDE,GANYMED
+TITAN,TITAN,TITAN

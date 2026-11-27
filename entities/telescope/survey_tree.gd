@@ -114,12 +114,6 @@ func _play(stream: AudioStream) -> void:
 		_sfx.play()
 
 
-## The tape's places for a share of `pct` % of the universe: log10 of the converted Earths
-## (pct · 1e28; Earth alone, at the launch, is place 0). Builder A's Survey.tape_places may replace it.
-static func tape_places(pct: float) -> float:
-	return log(maxf(pct * 1e28, 1.0)) / log(10.0)
-
-
 ## The share of the universe (%) at which the tape reaches `place`.
 static func place_pct(place: float) -> float:
 	return pow(10.0, place - 28.0)

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://entities/telescope/planet.tscn" id="2_planet"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_stars.gdshader" id="3_stars"]
 [ext_resource type="Script" path="res://entities/telescope/survey_fleets.gd" id="4_fleets"]
+[ext_resource type="Script" path="res://entities/telescope/survey_input.gd" id="5_input"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -98,6 +99,21 @@ size = Vector3(0.3, 0.22, 0.5)
 [sub_resource type="MultiMesh" id="FleetSpecks"]
 transform_format = 1
 mesh = SubResource("Speck")
+
+[sub_resource type="StandardMaterial3D" id="SelectInk"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.82, 0.86, 0.84, 0.85)
+
+[sub_resource type="TorusMesh" id="SelectRing"]
+material = SubResource("SelectInk")
+inner_radius = 0.9
+outer_radius = 1.0
+rings = 48
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="DragBox"]
+material = SubResource("SelectInk")
 
 [node name="Universe" type="Node3D"]
 script = ExtResource("1_script")
@@ -293,3 +309,32 @@ gi_mode = 0
 cast_shadow = 0
 multimesh = SubResource("FleetSpecks")
 script = ExtResource("4_fleets")
+
+[node name="SurveyInput" type="Node3D" parent="."]
+script = ExtResource("5_input")
+
+[node name="Selection" type="MeshInstance3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("SelectRing")
+
+[node name="DragLine" type="MeshInstance3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("DragBox")
+
+[node name="DroneTag" type="Label3D" parent="."]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+pixel_size = 0.02
+billboard = 1
+no_depth_test = true
+modulate = Color(0.86, 0.9, 0.86, 1)
+outline_modulate = Color(0.08, 0.09, 0.09, 1)
+text = "DRONE 1
+EMPLOYEE OF THE MONTH"
+font_size = 48
+outline_size = 10

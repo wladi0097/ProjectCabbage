@@ -163,3 +163,60 @@ func test_each_board_weighs_exactly_its_tier() -> void:
 		for planet in board:
 			total += planet.mass
 		assert_float(total / TIER_MASS[tier]).is_equal_approx(1.0, 1e-9)
+
+## A launched survey on `universe`'s SYSTEM board, its board opened.
+func _survey(universe: Universe, cards: Array[String] = []) -> Survey:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.stamped = PackedStringArray(cards)
+	var survey := Survey.new()
+	survey.load_from(save)
+	survey.load_orbits(universe.board(0))
+	survey.step(0.0)
+	return survey
+
+
+func test_the_planets_follow_the_survey_angles_and_states() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.step(40.0)
+	survey.resist[3] = survey.r0(3) / 2.0  # Mars half converted.
+	universe.sync(survey)
+	for planet in universe.board(0):
+		assert_bool(planet.driven).is_true()
+		assert_float(wrapf(planet.rotation.y, -PI, PI)).is_equal_approx(wrapf(survey.angle(planet.index), -PI, PI), 1e-4)
+	var earth := universe.get_node("Tiers/System/Earth") as Planet
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
+	var venus := universe.get_node("Tiers/System/Venus") as Planet
+	assert_bool((earth.get_node("Body/Globe/State") as Node3D).visible).is_true()
+	assert_bool((mars.get_node("Body/Globe/State") as Node3D).visible).is_true()
+	assert_bool((venus.get_node("Body/Globe/State") as Node3D).visible).is_false()
+
+
+func test_the_fleets_in_flight_are_drawn_between_the_bodies() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.step(0.0)
+	assert_bool(survey.send(0, 11)).is_true()
+	universe.sync(survey)
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(1)
+	survey.step(1000.0)
+	universe.sync(survey)
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)
+
+
+func test_extended_survey_moves_the_home_view_back_on_load() -> void:
+	var universe := _universe()
+	universe.sync(_survey(universe, ["extended_survey"]))
+	assert_bool(universe.camera.transform.is_equal_approx(Universe.EXTENDED_HOME)).is_true()
+
+
+func test_employee_of_the_month_puts_a_name_tag_on_drone_one() -> void:
+	var universe := _universe()
+	var survey := _survey(universe)
+	universe.sync(survey)
+	var tag := universe.get_node("DroneTag") as Label3D
+	assert_bool(tag.visible).is_false()
+	survey.save.survey_tree["employee_month"] = 1
+	universe.sync(survey)
+	assert_bool(tag.visible).is_true()

@@ -94,9 +94,6 @@ func test_the_survey_sheet_holds_the_tree_on_its_rules() -> void:
 	assert_bool(tree._shown.has("fleet_1")).is_true()
 
 
-func test_the_tape_counts_places_from_earth_alone_at_the_launch() -> void:
-	assert_float(SurveyTree.tape_places(1e-28)).is_equal_approx(0.0, 0.0001)
-	assert_float(SurveyTree.tape_places(1e-18)).is_equal_approx(10.0, 0.0001)
-	assert_float(SurveyTree.tape_places(100.0)).is_equal_approx(30.0, 0.0001)
-	assert_float(SurveyTree.tape_places(0.0)).is_equal(0.0)
+func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> void:
+	assert_float(Survey.tape_places(SurveyTree.place_pct(10.0))).is_equal_approx(10.0, 0.0001)
 	assert_str(SurveyTree.tape_text(0.29)).is_equal("1.95e-28 %")
