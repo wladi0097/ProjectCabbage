@@ -711,3 +711,16 @@ galaxy_open
 survey_tape
 survey_tape_place
 suggestions_filed
+countersign_left
+countersign_wait
+queue_directive
+signoffs_needed
+sweep
+unqueue
+station_yaw
+station_charge
+station_target
+station_queue
+station_firing
+signoffs
+signoff_at

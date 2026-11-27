@@ -37,6 +37,8 @@ var survey := Survey.new()
 var _board_tier := 0
 ## Seconds the newest tape line has left under the slip.
 var _tape_left := 0.0
+## The survey has turned to UNIVERSE and the HEAD OFFICE is not commissioned on screen yet.
+var _commission_due := false
 
 var _fade: Tween
 var _refocus: Tween
@@ -104,6 +106,9 @@ func open() -> void:
 		_show_universe(SaveManager.save.rocket_launched)
 	if SaveManager.save.rocket_launched:
 		_universe.sync(survey)
+	if _commission_due and showing_universe():
+		_commission_due = false
+		_universe.commission()
 	visible = true
 	_fade_to(1.0)
 
@@ -138,10 +143,20 @@ func _file_tier() -> void:
 	if survey.tier == _board_tier:
 		return
 	_board_tier = survey.tier
+	_commission_due = survey.tier == 2
 	if visible and showing_universe():
 		_mouse.cancel()
 		_universe.dolly_out()
-		_refocus_to(_universe.end_turn, TURN_TIME - CLOSE_TIME)
+		_refocus_to(_land, TURN_TIME - CLOSE_TIME)
+
+
+## Behind the shut iris of a tier turn: the new board shows, and landing in UNIVERSE commissions the
+## HEAD OFFICE (a turn filed with the view closed commissions it at the next open instead).
+func _land() -> void:
+	_universe.end_turn()
+	if _commission_due:
+		_commission_due = false
+		_universe.commission()
 
 
 ## The refocus (Focus): after `delay` s the iris shuts with focus-ring ticks, `swap` runs behind it,
@@ -177,7 +192,14 @@ func stage_text() -> String:
 		parts.append(tr("WORKS COUNCIL FORMING AT %s") % at + " · " + tr("%d S") % ceili(survey.walk_at - survey.time))
 	if survey.started() and survey.old_grievances() > 0:
 		parts.append(tr("OUTSTANDING GRIEVANCES: %d") % survey.old_grievances())
+	if survey.tier == 2 and &"station_charge" in survey:
+		parts.append(charge_text(float(Universe.station_state(survey, &"station_charge", 0.0))))
 	return " · ".join(parts)
+
+
+## The HEAD OFFICE's charge (0..1) on the stage line, in whole percent, never rounded up to ready.
+func charge_text(charge: float) -> String:
+	return tr("DIRECTIVE CHARGE %d%%") % floori(100.0 * clampf(charge, 0.0, 1.0))
 
 
 ## Puts the newest survey tape line under the slip for TAPE_TIME s.
@@ -215,6 +237,8 @@ func survey_tip(planet: Planet) -> String:
 		if rate > 0.0:
 			line += " · " + tr("BUILDING %s/s") % rate_text(rate)
 		lines.append(line)
+	elif survey.tier == 2 and survey.is_holding(i) and survey.owner[i] == Survey.GREY:
+		lines.append_array(holding_lines(i))
 	elif survey.owner[i] == Survey.UNAFFILIATED:
 		lines.append(tr("UNAFFILIATED · ON STRIKE"))
 		lines.append(tr("PICKETS ON SITE %s") % Num.big(survey.drones[i]))
@@ -234,6 +258,19 @@ func survey_tip(planet: Planet) -> String:
 			and not save.tooltips_seen.has(HINT_SEND):
 		lines.append(tr(HINT_SEND))
 	return "\n".join(lines)
+
+
+## A grey holding's slip lines: only the HEAD OFFICE closes it, one sign-off per directive
+## (AWAITING SIGN-OFF n/need), and after each it awaits countersignature for some seconds.
+func holding_lines(i: int) -> Array[String]:
+	var lines: Array[String] = [tr("THE HOLDINGS · HEAD OFFICE ONLY")]
+	var signed := Universe.signoffs(survey, i)
+	if signed.y > 0:
+		lines.append(tr("AWAITING SIGN-OFF %d/%d") % [signed.x, signed.y])
+	var wait := Universe.countersign_left(survey, i)
+	if wait > 0.0:
+		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S") % ceili(wait))
+	return lines
 
 
 func sheet_open() -> bool:

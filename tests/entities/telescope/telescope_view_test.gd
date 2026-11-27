@@ -332,3 +332,76 @@ func test_the_newest_tape_line_shows_under_the_slip_for_four_seconds() -> void:
 	view._process(TelescopeView.TAPE_TIME)
 	assert_bool(line.visible).is_false()
 	assert_float(TelescopeView.TAPE_TIME).is_equal(4.0)
+
+
+# ---------------------------------------------------------------- UNIVERSE (slice 3)
+
+const StationSurvey := preload("res://tests/entities/telescope/station_survey.gd")
+
+
+func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commissions_the_head_office() -> void:
+	var view := _galaxy_view()
+	view.survey.owner.fill(Survey.OURS)
+	view._process(0.0)  # Seals.
+	view._process(0.0)  # Files itself: the turn starts.
+	var universe := _universe(view)
+	assert_int(view.survey.tier).is_equal(2)
+	assert_int(view.survey.size()).is_equal(37)
+	assert_bool(universe.commissioning()).is_false()  # Not before the landing.
+	view._refocus.custom_step(TelescopeView.TURN_TIME + TelescopeView.HOLD_TIME)
+	view._process(0.0)
+	assert_bool((universe.get_node("Tiers/Universe") as Node3D).visible).is_true()
+	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_false()
+	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(2))).is_true()
+	assert_bool(universe.commissioning()).is_true()
+	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
+	assert_str((view.get_node("%Stage") as Label).text).starts_with("UNIVERSE · 1/37 BODIES")
+
+
+func test_a_universe_turn_filed_with_the_view_closed_commissions_at_the_next_open_but_a_load_does_not() -> void:
+	var view := _galaxy_view()
+	view.close()
+	view.survey.owner.fill(Survey.OURS)
+	view._process(0.0)
+	view._process(0.0)
+	assert_int(view.survey.tier).is_equal(2)
+	var universe := _universe(view)
+	assert_bool(universe.commissioning()).is_false()
+	view.open()
+	assert_bool(universe.commissioning()).is_true()
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(SCENE.instantiate())
+	add_child(layer)
+	var loaded := layer.get_node("View") as TelescopeView
+	loaded.open()
+	assert_int(loaded.survey.size()).is_equal(37)
+	assert_bool(_universe(loaded).commissioning()).is_false()
+
+
+func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() -> void:
+	var view := _view(true)
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	var survey := StationSurvey.new()
+	survey.load_from(save)
+	survey.load_board(_universe(view).board(2))
+	survey.step(0.0)
+	view.survey = survey
+	survey.need[2] = 2
+	var tip := view.survey_tip(_universe(view).board(2)[2])
+	assert_str(tip).contains("AWAITING SIGN-OFF 0/2")
+	assert_str(tip).not_contains("COUNTERSIGNATURE")
+	assert_str(tip).not_contains("RESISTANCE")  # A holding has no resistance worth printing.
+	survey.wait[2] = 13.2
+	assert_str(view.survey_tip(_universe(view).board(2)[2])).contains("AWAITING COUNTERSIGNATURE · 14 S")
+
+
+func test_the_stage_line_shows_the_directive_charge_in_whole_percent_never_rounded_up() -> void:
+	var view := _view(true)
+	assert_str(view.charge_text(0.645)).is_equal("DIRECTIVE CHARGE 64%")
+	assert_str(view.charge_text(0.999)).is_equal("DIRECTIVE CHARGE 99%")
+	assert_str(view.charge_text(1.0)).is_equal("DIRECTIVE CHARGE 100%")

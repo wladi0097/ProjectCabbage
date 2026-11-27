@@ -77,9 +77,10 @@ const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0
 ## lower-left foreground.
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(-3, 29, 60))
-## UNIVERSE's home: a placeholder until its board is authored (slice 3), the same pitch.
+## UNIVERSE's home: the same pitch, aimed at LOCAL GROUP and the HEAD OFFICE on it at the board centre,
+## the filaments running out to the holdings all round.
 const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(0, 60, 60))
+		Vector3(0, 66.47, 66.47))
 ## The HEAD OFFICE section cards, in build order: each one stamped adds its layer to the scaffold.
 const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "station_stalk"]
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.
@@ -97,6 +98,16 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 @onready var _drone_trail: MeshInstance3D = $DroneTrail
 @onready var pickets: SurveyFleets = $Pickets
 @onready var head_office: HeadOffice = $Tiers/Galaxy/HeadOffice
+## The commissioned HEAD OFFICE on LOCAL GROUP (UNIVERSE); GALAXY's scaffold stays behind on its board.
+@onready var station: HeadOffice = $Tiers/Universe/HeadOffice
+@onready var _queue_tags: Array[Label3D] = [$Tiers/Universe/QueueTag1, $Tiers/Universe/QueueTag2,
+		$Tiers/Universe/QueueTag3]
+@onready var _reveal: AudioStreamPlayer = $Tiers/Universe/Sounds/Reveal
+@onready var _reveal_hum: AudioStreamPlayer = $Tiers/Universe/Sounds/RevealHum
+@onready var _charge_sound: AudioStreamPlayer = $Tiers/Universe/Sounds/Charge
+@onready var _impact: AudioStreamPlayer = $Tiers/Universe/Sounds/Impact
+@onready var _impact_grab: AudioStreamPlayer = $Tiers/Universe/Sounds/ImpactGrab
+@onready var _ratchet: AudioStreamPlayer = $Tiers/Universe/Sounds/Ratchet
 @onready var _base_home := camera.transform
 @onready var _stars: ShaderMaterial = camera.environment.sky.sky_material
 var _boards := {}
@@ -196,7 +207,7 @@ func sync(survey: Survey) -> void:
 		var wide := key.y == 1 and key.x == 0
 		for planet in board(key.x):
 			planet.show_min_radius(EXTENDED_MIN_RADIUS if wide else 0.0)
-			planet.show_name(wide or key.x > 0)  # GALAXY's nodes always wear their tags.
+			planet.show_name(wide or key.x == 1 or (key.x == 2 and tagged_in_universe(planet)))  # GALAXY's always.
 	var built := 0
 	for card in STATION_CARDS:
 		built += int(Survey.stamped(save, card))
@@ -214,6 +225,10 @@ func sync(survey: Survey) -> void:
 		planet.set_angle(survey.angle(i))
 		planet.show_state(survey.owner[i], survey.progress(i))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
+		if survey.tier == 2:
+			hatch(planet, survey.is_holding(i) and countersign_left(survey, i) > 0.0)
+	if survey.tier == 2:
+		_sync_station(survey)
 	pickets.show_fleets(picket_specks(survey), survey.tier)
 	var shown: Array[SurveyFleets.Speck] = []
 	var drone_1 := Vector3.INF
@@ -266,3 +281,134 @@ func _trail(speck: SurveyFleets.Speck) -> void:
 	_drone_trail.visible = true
 	_drone_trail.transform = Transform3D(Basis.looking_at(head - tail) * Basis.from_scale(Vector3(1.0, 1.0, head.distance_to(tail))),
 			(head + tail) / 2.0)
+
+
+# ---------------------------------------------------------------- UNIVERSE (slice 3)
+## After commissioning and after each shot the HEAD OFFICE's leaves ease to their rest at this rate
+## (open amount per second).
+const LEAF_EASE := 1.2
+## The ratchet ticks once per this much turn.
+const RATCHET := deg_to_rad(15.0)
+
+## The commissioning tween (the leaves opening once): the frame-by-frame leaves wait for it.
+var _opening: Tween
+var _last_heading := NAN
+var _turned := 0.0
+var _was_firing := false
+var _was_charging := false
+
+
+## UNIVERSE names only home and the holdings on the board (37 tags would be one blot); the hover slip
+## names the rest.
+static func tagged_in_universe(planet: Planet) -> bool:
+	return planet.index == 0 or planet.r0 > Survey.TOP_R0
+
+
+## The thin grey hatch ring round a holding while it awaits countersignature.
+static func hatch(planet: Planet, on: bool) -> void:
+	var ring := planet.get_node_or_null(^"Body/Globe/Hatch") as Node3D
+	if ring != null:
+		ring.visible = on
+
+
+static func is_hatched(planet: Planet) -> bool:
+	var ring := planet.get_node_or_null(^"Body/Globe/Hatch") as Node3D
+	return ring != null and ring.visible
+
+
+## The heading (Survey.station_yaw's and HeadOffice.set_yaw's sense: 0 points the barrel along -Z)
+## that aims at offset `at` from the station.
+static func heading_to(at: Vector3) -> float:
+	return atan2(-at.x, -at.z)
+
+
+## The Survey's station state by name (station_yaw, station_charge 0..1, station_target,
+## station_queue, station_firing), or `default` where this Survey has none.
+static func station_state(survey: Survey, key: StringName, default: Variant) -> Variant:
+	return survey.get(key) if key in survey else default
+
+
+## Seconds holding `i` still awaits countersignature (0: it takes a directive).
+static func countersign_left(survey: Survey, i: int) -> float:
+	if survey.has_method(&"countersign_left"):
+		return float(survey.call(&"countersign_left", i))
+	var at: Variant = station_state(survey, &"signoff_at", null)
+	if at == null or i >= at.size() or not survey.is_holding(i) or not survey.has_method(&"countersign_wait"):
+		return 0.0
+	return maxf(0.0, float(at[i]) + float(survey.call(&"countersign_wait", survey.save)) - survey.time)
+
+
+## Holding `i`'s sign-offs as (done, needed); needed is 0 where the Survey keeps no ladder.
+static func signoffs(survey: Survey, i: int) -> Vector2i:
+	var done: Variant = station_state(survey, &"signoffs", null)
+	var need := int(survey.call(&"signoffs_needed", i)) if survey.has_method(&"signoffs_needed") else 0
+	return Vector2i(int(done[i]) if done != null and i < done.size() else 0, need)
+
+
+## Commissioning, on landing in UNIVERSE (TelescopeView, once, after the turn): the scaffold has fallen
+## away, the leaves open once over OPEN_SECONDS, the reveal plays. The Survey fires the first directive.
+func commission() -> void:
+	station.show_stage(HeadOffice.STAGE_COMMISSIONED)
+	station.set_open(0.0)
+	if _opening != null:
+		_opening.kill()
+	_opening = station.open_leaves(1.0, HeadOffice.OPEN_SECONDS)
+	_reveal.play()
+	_reveal_hum.play()
+
+
+func commissioning() -> bool:
+	return _opening != null and _opening.is_running()
+
+
+func _sync_station(survey: Survey) -> void:
+	var target: Variant = station_state(survey, &"station_target", -1)
+	show_station(float(station_state(survey, &"station_yaw", 0.0)), float(station_state(survey, &"station_charge", 0.0)),
+			bool(station_state(survey, &"station_firing", false)), target if target is int else -1,
+			SurveyTree.level(survey.save, "open_door") > 0, get_process_delta_time())
+	var queue: Variant = station_state(survey, &"station_queue", [])
+	show_queue(Array(queue) if queue is PackedInt32Array else (queue if queue is Array else []))
+
+
+## Draws the HEAD OFFICE: turned to heading `yaw` (the ratchet ticks every RATCHET of turn),
+## the beam from the lens to cluster `target` while `firing` (the impact plays as it starts), the
+## charge motes while it charges, and the leaves peeling back with the charge, fully open on the shot,
+## resting a crack open under OPEN DOOR POLICY (`door`). They ease there at LEAF_EASE over `delta` s.
+func show_station(yaw: float, charge: float, firing: bool, target: int, door: bool, delta: float) -> void:
+	var heading := yaw
+	if not is_nan(_last_heading):
+		_turned += absf(angle_difference(_last_heading, heading))
+		if _turned >= RATCHET:
+			_turned = fmod(_turned, RATCHET)
+			_ratchet.play()
+	_last_heading = heading
+	station.set_yaw(heading)
+	var clusters := board(2)
+	station.beam.visible = firing and target >= 0 and target < clusters.size()
+	if station.beam.visible:
+		station.beam_to(clusters[target].centre())
+	if firing and not _was_firing:
+		_impact.play()
+		_impact_grab.play()
+	var charging := not firing and charge > 0.0 and charge < 1.0
+	station.charge.visible = charging
+	station.charge.emitting = charging
+	if charging and not _was_charging:
+		_charge_sound.play()
+	_was_firing = firing
+	_was_charging = charging
+	if commissioning():
+		return
+	var rest := maxf(HeadOffice.DOOR_AMOUNT if door else 0.0, 1.0 if firing else clampf(charge, 0.0, 1.0))
+	station.set_open(move_toward(station.open_amount, rest, LEAF_EASE * delta))
+
+
+## Puts the numbered tags 1-3 on the clusters queued for a directive, in queue order.
+func show_queue(queue: Array) -> void:
+	var clusters := board(2)
+	for k in _queue_tags.size():
+		var tag := _queue_tags[k]
+		var i := int(queue[k]) if k < queue.size() else -1
+		tag.visible = i >= 0 and i < clusters.size()
+		if tag.visible:
+			tag.position = tier_node(2).to_local(clusters[i].centre())

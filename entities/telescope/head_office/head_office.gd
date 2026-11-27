@@ -84,3 +84,12 @@ func open_leaves(to := 1.0, seconds := OPEN_SECONDS) -> Tween:
 ## Heading: 0 points the barrel along -Z. Turns only the station, never the scaffold.
 func set_yaw(radians: float) -> void:
 	station.rotation.y = radians
+
+
+## Stretches the beam from the lens out as far as global point `at` (it still runs along the barrel:
+## the station is turned to its target first).
+func beam_to(at: Vector3) -> void:
+	var muzzle := beam.get_parent() as Node3D
+	var length := muzzle.global_position.distance_to(at) / muzzle.global_basis.get_scale().z
+	beam.scale = Vector3(1.0, length, 1.0)
+	beam.position.z = -length / 2.0

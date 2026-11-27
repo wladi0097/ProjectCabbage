@@ -82,6 +82,18 @@ func test_the_beam_and_the_charge_start_hidden() -> void:
 	assert_bool(office.charge.emitting).is_false()
 
 
+func test_the_beam_stretches_from_the_lens_to_its_target() -> void:
+	var office := _station()
+	office.scale = Vector3.ONE * 2.5
+	office.set_yaw(0.7)
+	var muzzle := office.get_node("Model/Station/Muzzle") as Node3D
+	var target := muzzle.global_position - muzzle.global_basis.z.normalized() * 30.0
+	office.beam_to(target)
+	assert_float(office.beam.scale.y).is_equal_approx(12.0, 1e-3)  # 30 units at a scale of 2.5.
+	assert_float(office.beam.position.z).is_equal_approx(-6.0, 1e-3)
+	assert_vector(muzzle.to_global(Vector3(0.0, 0.0, -office.beam.scale.y))).is_equal_approx(target, Vector3.ONE * 1e-3)
+
+
 func test_it_stays_out_of_the_light_bake() -> void:
 	var office := _station()
 	for geo: GeometryInstance3D in office.find_children("*", "GeometryInstance3D", true, false):

@@ -8,6 +8,8 @@ extends Node3D
 ## send leaves its reason (`refusal`, Survey.refused) for REFUSAL_TIME s, for the view's slip.
 ## On a lane tier (GALAXY) the drag shows its route along our lanes (`Route`, Survey.route) instead of
 ## the straight line, and a target with no route of ours says NO STANDING while the cursor is on it.
+## On UNIVERSE a click on a cluster issues a directive (`directive`), a right click on a queued one
+## takes it back, and holding the mouse during a beam sweeps it (`sweep`, after SWEEPING REFORMS).
 ## TelescopeView hands it the one Survey (`survey`).
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
@@ -18,7 +20,11 @@ const RING := 1.7
 const LINE := 0.18
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
+## The capstone card that lets a held mouse drag the beam.
+const CARD_SWEEP := "sweeping_reforms"
 var survey: Survey
+## A held mouse is dragging the beam (SWEEPING REFORMS): its release ends the sweep, not a click.
+var sweeping := false
 var selected: Planet
 ## The body a live drag sends from (null: no drag).
 var dragging: Planet
@@ -64,7 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
-	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and cancel():
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and (cancel() or unqueue(snap(button.position))):
 		get_viewport().set_input_as_handled()
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -75,7 +81,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressed = true
 		_press_at = button.position
 		_press_on = _universe.pick(button.position)
+		if not _owns(_press_on):
+			sweeping = sweep(true)
 	else:
+		if sweeping:
+			sweep(false)
+			sweeping = false
+			_pressed = false
 		_release(button.position)
 	get_viewport().set_input_as_handled()
 
@@ -101,6 +113,7 @@ func _release(screen: Vector2) -> void:
 		dragging = null
 	elif _pressed:
 		selected = _press_on
+		directive(_press_on)
 	_pressed = false
 
 
@@ -152,6 +165,40 @@ func _show_route(target: Planet) -> bool:
 		return false
 	_route.visible = true
 	return true
+
+
+## UNIVERSE: a click on a cluster that is not ours issues a directive to it (Survey.queue_directive puts
+## it in the station's queue, the tags 1-3 show the order). A refusal (NOT ELIGIBLE, QUEUE FULL) goes
+## on the slip like a refused send. False if nothing was queued.
+func directive(planet: Planet) -> bool:
+	if planet == null or survey == null or survey.tier != 2 or not survey.started() or planet.index <= 0 \
+			or survey.owner[planet.index] == Survey.OURS or not survey.has_method(&"queue_directive"):
+		return false
+	if bool(survey.call(&"queue_directive", planet.index)):
+		return true
+	if survey.refused != "":
+		refusal = survey.refused
+		refusal_left = REFUSAL_TIME
+	return false
+
+
+## UNIVERSE: a right click on a cluster takes its queue tag off, if it has one (Survey.unqueue).
+func unqueue(planet: Planet) -> bool:
+	if planet == null or survey == null or survey.tier != 2 or not survey.has_method(&"unqueue"):
+		return false
+	survey.call(&"unqueue", planet.index)
+	return true
+
+
+## SWEEPING REFORMS: holding the mouse down during a beam drags it (Survey.sweep(true)); letting go
+## ends the sweep (false). True while a hold has a sweep going.
+func sweep(hold: bool) -> bool:
+	if survey == null or survey.tier != 2 or not survey.has_method(&"sweep"):
+		return false
+	if hold and not (Survey.stamped(survey.save, CARD_SWEEP) and bool(Universe.station_state(survey, &"station_firing", false))):
+		return false
+	survey.call(&"sweep", hold)
+	return hold
 
 
 func _owns(planet: Planet) -> bool:
