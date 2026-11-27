@@ -22,12 +22,16 @@ const OPEN_TIME := 1.1
 const TICKS := 4
 ## The SURVEY sheet slides in over this many seconds.
 const SHEET_TIME := 0.25
+## The tier turn: the camera backs off for this long, the iris shutting over its last CLOSE_TIME.
+const TURN_TIME := 2.5
 ## The two one-time hint slips (research/chapter4-survey.md §8), shown in the hover slip; the second is
 ## seen (save.tooltips_seen) once a drag sends after SELF-REPLICATION CLAUSE.
 const HINT_DRAG := "DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST."
 const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
 
 var survey := Survey.new()
+## The tier whose board the survey has loaded (a turn loads the next one).
+var _board_tier := 0
 
 var _fade: Tween
 var _refocus: Tween
@@ -55,12 +59,14 @@ func _ready() -> void:
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
 	survey.load_from(SaveManager.save)
 	survey.load_board(_universe.board(survey.tier))
+	_board_tier = survey.tier
 	_mouse.survey = survey
 	_show_universe(SaveManager.save.rocket_launched)
 
 
 func _process(delta: float) -> void:
 	if SaveManager.save.rocket_launched:
+		_file_tier()
 		survey.step(delta)
 	if not visible:
 		return
@@ -108,13 +114,37 @@ func showing_universe() -> bool:
 ## refocuses onto the universe.
 func rocket_launched() -> void:
 	SaveManager.save.rocket_launched = true
+	_refocus_to(_show_universe.bind(true))
+
+
+## A sealed tier files itself (Survey.sealed, no dial): the survey advances and the next tier's board
+## loads from its Planets, open or closed. With the view open the camera backs off ×20 (the old board
+## shrinks to a dot) and the refocus turns it over to the new board; closed, the next open simply shows
+## it (Universe.sync), as does a load.
+func _file_tier() -> void:
+	if survey.sealed and survey.tier == _board_tier and survey.has_method(&"advance") 			and not _universe.board(survey.tier + 1).is_empty():  # ponytail: call() until survey.gd has advance
+		survey.call(&"advance")
+	if survey.tier == _board_tier:
+		return
+	_board_tier = survey.tier
+	survey.load_board(_universe.board(survey.tier))
+	if visible and showing_universe():
+		_mouse.cancel()
+		_universe.dolly_out()
+		_refocus_to(_universe.end_turn, TURN_TIME - CLOSE_TIME)
+
+
+## The refocus (Focus): after `delay` s the iris shuts with focus-ring ticks, `swap` runs behind it,
+## and it opens again.
+func _refocus_to(swap: Callable, delay := 0.0) -> void:
 	if _refocus != null:
 		_refocus.kill()
 	_refocus = create_tween()
+	_refocus.tween_interval(delay)
 	_refocus.tween_method(_set_defocus, 0.0, 1.0, CLOSE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	for i in TICKS:
 		_refocus.parallel().tween_callback(_tick.play).set_delay(CLOSE_TIME * i / TICKS)
-	_refocus.tween_callback(_show_universe.bind(true))
+	_refocus.tween_callback(swap)
 	_refocus.tween_interval(HOLD_TIME)
 	_refocus.tween_method(_set_defocus, 1.0, 0.0, OPEN_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	for i in TICKS:

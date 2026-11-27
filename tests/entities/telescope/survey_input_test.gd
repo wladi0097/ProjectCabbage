@@ -147,3 +147,76 @@ func test_the_drag_line_keeps_its_thickness_whichever_way_it_points() -> void:
 	var line := _universe.get_node("SurveyInput/DragLine") as MeshInstance3D
 	assert_float(line.global_basis.x.length()).is_equal_approx(SurveyInput.LINE, 1e-4)
 	assert_float(line.global_basis.y.length()).is_equal_approx(SurveyInput.LINE, 1e-4)
+
+
+## Stands in for survey.gd's route() (builder A, slice 2) until it lands: the fewest hops from a to b
+## along lanes whose every step before b is ours. Remove once Survey.route exists.
+class RoutingSurvey:
+	extends Survey
+
+	func route(a: int, b: int) -> PackedInt32Array:
+		var back := {a: -1}
+		var edge: Array[int] = [a]
+		while not edge.is_empty():
+			var i: int = edge.pop_front()
+			for j in board_lanes[i]:
+				if back.has(j):
+					continue
+				back[j] = i
+				if j == b:
+					var out := PackedInt32Array([b])
+					while back[out[0]] >= 0:
+						out.insert(0, back[out[0]])
+					return out
+				if owner[j] == OURS:
+					edge.append(j)
+		return PackedInt32Array()
+
+
+## The GALAXY board drawn with a launched survey on it (ORION SPUR ours, with drones).
+func _galaxy() -> void:
+	_universe = auto_free(SCENE.instantiate())
+	add_child(_universe)
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 1
+	var survey := RoutingSurvey.new()
+	survey.load_from(save)
+	survey.load_board(_universe.board(1))
+	survey.step(0.0)
+	survey.drones[0] = 10.0
+	_universe.sync(survey)
+	_input = _universe.get_node("SurveyInput")
+	_input.survey = survey
+	await await_idle_frame()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func _drag_over(from: int, to: int) -> void:
+	_input.dragging = _universe.board(1)[from]
+	_input._cursor = _universe.camera.unproject_position(_universe.board(1)[to].centre())
+	_input._process(0.0)
+
+
+func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
+	await _galaxy()
+	var route := _universe.get_node("SurveyInput/Route") as MeshInstance3D
+	_input.survey.owner[1] = Survey.OURS  # PERSEUS A.
+	_drag_over(0, 2)  # ORION SPUR → PERSEUS A → PERSEUS B.
+	assert_bool(route.visible).is_true()
+	assert_bool((_universe.get_node("SurveyInput/DragLine") as Node3D).visible).is_false()
+	var verts: PackedVector3Array = route.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert_int(verts.size()).is_equal(12)  # Two hops.
+
+
+func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
+	await _galaxy()
+	_drag_over(0, 2)  # PERSEUS B: two lanes out, PERSEUS A still grey.
+	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_false()
+	assert_str(_input.refusal).starts_with("NO STANDING")
+	assert_float(_input.refusal_left).is_greater(0.0)
+	_input.refusal_left = 0.0
+	_drag_over(0, 1)  # A neighbour: one hop, no refusal.
+	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_true()
+	assert_float(_input.refusal_left).is_equal(0.0)

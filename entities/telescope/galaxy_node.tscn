@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/telescope/planet.tscn" id="1_planet"]
+
+[sub_resource type="StandardMaterial3D" id="Disc"]
+albedo_color = Color(0.5, 0.52, 0.51, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="GlyphInk"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.72, 0.76, 0.74, 0.6)
+
+[sub_resource type="TorusMesh" id="Glyph"]
+material = SubResource("GlyphInk")
+inner_radius = 1.22
+outer_radius = 1.29
+rings = 64
+ring_segments = 4
+
+[node name="GalaxyNode" instance=ExtResource("1_planet")]
+spin = 0.15
+material = SubResource("Disc")
+orbit_ring = false
+
+[node name="Name" parent="Body" index="0"]
+visible = true
+
+[node name="Mesh" parent="Body/Globe" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="State" parent="Body/Globe" index="1"]
+transform = Transform3D(1.06, 0, 0, 0, 0.34, 0, 0, 0, 1.06, 0, 0, 0)
+
+[node name="Glyph" type="MeshInstance3D" parent="Body/Globe"]
+transform = Transform3D(1, 0, 0, 0, 0.951, -0.309, 0, 0.309, 0.951, 0, 0, 0)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("Glyph")

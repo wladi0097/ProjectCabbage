@@ -218,3 +218,67 @@ func test_the_board_is_drawn_only_while_the_view_is_open() -> void:
 	view.open()
 	assert_bool(earth.driven).is_true()  # Drawn once on opening.
 	assert_float(wrapf(earth.rotation.y, -PI, PI)).is_equal_approx(wrapf(view.survey.angle(0), -PI, PI), 1e-4)
+
+
+## Stands in for survey.gd's advance() (builder A, slice 2) until it lands: files the tier and leaves the
+## next board to open at the next step. Remove once Survey.advance exists.
+class FilingSurvey:
+	extends Survey
+
+	func advance() -> void:
+		tier += 1
+		owner = PackedByteArray()
+		sealed = false
+
+
+## A launched view whose survey can file SYSTEM, with every body ours (it seals at the next step).
+func _sealing_view() -> TelescopeView:
+	var view := _view(true)
+	var survey := FilingSurvey.new()
+	survey.load_from(SaveManager.save)
+	survey.load_board(_universe(view).board(0))
+	view.survey = survey
+	(_universe(view).get_node("SurveyInput") as SurveyInput).survey = survey
+	survey.step(0.0)
+	survey.owner.fill(Survey.OURS)
+	return view
+
+
+func test_the_view_turns_to_the_galaxy_when_the_system_files_itself() -> void:
+	var view := _sealing_view()
+	view.open()
+	view._process(0.0)  # Seals.
+	view._process(0.0)  # Files itself: the turn starts.
+	var universe := _universe(view)
+	assert_int(view.survey.tier).is_equal(1)
+	assert_int(view.survey.size()).is_equal(16)
+	assert_bool(universe.view_of(null).is_equal_approx(Universe.dollied(universe.home_for(0, false)))).is_true()
+	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_true()  # Shrinks to a dot first.
+	view._refocus.custom_step(TelescopeView.TURN_TIME + TelescopeView.HOLD_TIME)
+	view._process(0.0)
+	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_true()
+	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_false()
+	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
+	assert_str((view.get_node("%Stage") as Label).text).starts_with("GALAXY · 1/16 BODIES")
+
+
+func test_a_tier_filed_with_the_view_closed_or_loaded_opens_on_the_new_board() -> void:
+	var view := _sealing_view()
+	view._process(0.0)
+	view._process(0.0)
+	assert_int(view.survey.tier).is_equal(1)
+	assert_object(view._refocus).is_null()  # Closed: no animation.
+	view.open()
+	var universe := _universe(view)
+	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_true()
+	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_false()
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 1
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(SCENE.instantiate())
+	add_child(layer)
+	var loaded := layer.get_node("View") as TelescopeView
+	loaded.open()
+	assert_int(loaded.survey.size()).is_equal(16)
+	assert_bool((_universe(loaded).get_node("Tiers/Galaxy") as Node3D).visible).is_true()

@@ -28,7 +28,7 @@ const RING_WIDTH := 0.05
 func _ready() -> void:
 	_body.position.x = distance
 	_globe.scale = Vector3.ONE * size
-	_ring.visible = distance > 0.0
+	_ring.visible = distance > 0.0 and orbit_ring
 	if _ring.visible:
 		var torus := TorusMesh.new()
 		torus.inner_radius = distance - RING_WIDTH
@@ -84,6 +84,8 @@ func is_highlighted() -> bool:
 @export var r0 := 0.0
 ## Neighbour indexes on the same tier; empty on SYSTEM (all neighbours).
 @export var lanes: Array[int] = []
+## Draws the faint orbit ring round the parent (false on GALAXY: its nodes stand still, lanes join them).
+@export var orbit_ring := true
 ## True once the Survey sets the angle: the orbit stops turning itself (the globe still spins).
 var driven := false
 

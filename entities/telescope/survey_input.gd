@@ -6,6 +6,8 @@ extends Node3D
 ## line to the cursor, and releasing on a body (or within SNAP px of one) sends drones there
 ## (Survey.send). A release on empty space, a right click or Esc (cancel) drops the drag. A refused
 ## send leaves its reason (`refusal`, Survey.refused) for REFUSAL_TIME s, for the view's slip.
+## On a lane tier (GALAXY) the drag shows its route along our lanes (`Route`, Survey.route) instead of
+## the straight line, and a target with no route of ours says NO STANDING while the cursor is on it.
 ## TelescopeView hands it the one Survey (`survey`).
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
@@ -16,6 +18,8 @@ const RING := 1.7
 const LINE := 0.18
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
+## A lane-tier target we have no route to (Survey.NO_STANDING once survey.gd has it).
+const NO_STANDING := "NO STANDING"
 
 var survey: Survey
 var selected: Planet
@@ -32,6 +36,7 @@ var _cursor := Vector2.ZERO
 @onready var _universe: Universe = get_parent()
 @onready var _ring: MeshInstance3D = $Selection
 @onready var _line: MeshInstance3D = $DragLine
+@onready var _route: MeshInstance3D = $Route
 
 
 func _process(delta: float) -> void:
@@ -41,9 +46,13 @@ func _process(delta: float) -> void:
 		_ring.global_position = selected.centre()
 		_ring.scale = Vector3.ONE * selected.radius() * RING
 	_line.visible = dragging != null
+	_route.visible = false
 	if dragging != null:
 		var from := dragging.centre()
 		var target := snap(_cursor)
+		if _show_route(target):
+			_line.visible = false
+			return
 		var to := target.centre() if target != null else _on_board(_cursor, from.y)
 		if from.distance_to(to) > 0.01:
 			_line.global_transform = Transform3D(Basis.looking_at(to - from)
@@ -124,6 +133,42 @@ func snap(screen: Vector2) -> Planet:
 			best = planet
 			best_d = d
 	return best
+
+
+## On a lane tier, draws the drag's route to `target` along our lanes (true), or puts NO STANDING on
+## the slip when there is none. False off the lane tiers, or with no target: the straight line shows.
+func _show_route(target: Planet) -> bool:
+	if target == null or survey == null or survey.tier == 0 or target.index < 0 or target == dragging:
+		return false
+	var hops := route(dragging.index, target.index)
+	var points := PackedVector3Array()
+	var pairs: Array[Vector2i] = []
+	var board := _universe.board(survey.tier)
+	for k in hops.size():
+		points.append(to_local(board[hops[k]].centre()))
+		if k > 0:
+			pairs.append(Vector2i(k - 1, k))
+	_route.mesh = SurveyLanes.ribbons(points, pairs, LINE)  # Rebuilt each frame: owners change mid-drag.
+	if _route.mesh == null:
+		refusal = _no_standing()
+		refusal_left = REFUSAL_TIME
+		return false
+	_route.visible = true
+	return true
+
+
+## The hops of a send from a to b on a lane tier, a and b included (Survey.route); empty: no route of ours.
+func route(a: int, b: int) -> PackedInt32Array:
+	if not survey.has_method(&"route"):
+		return PackedInt32Array()
+	var hops: PackedInt32Array = survey.call(&"route", a, b)  # ponytail: call() until survey.gd has route
+	if not hops.is_empty() and hops[0] != a:
+		hops.insert(0, a)
+	return hops
+
+
+func _no_standing() -> String:
+	return survey.get_script().get_script_constant_map().get("NO_STANDING", NO_STANDING)
 
 
 func _owns(planet: Planet) -> bool:
