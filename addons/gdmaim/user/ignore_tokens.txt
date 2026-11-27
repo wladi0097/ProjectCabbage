@@ -646,3 +646,6 @@ rocket_assembled
 number
 rocket_launched
 universe_owned
+launch
+pct
+survey

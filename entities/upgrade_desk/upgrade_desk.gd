@@ -467,6 +467,31 @@ The guidance section arrives at the launch site. It goes on the upper tank."},
 	{id = "rocket_nose", price = 120000000, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
 		body = "A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
 The nose cone arrives at the launch site. It goes on top, and the rocket is complete."},
+	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
+	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
+	# at most one lies in the tray at a time (next_cards). Each waits on the universe share, never on a
+	# clock: `pct` (the tape place in section 7's column, as the percent 10^(place - 28), rounded down) is
+	# checked against save.universe_owned and never spent; the drone waits for the launch (`launch`).
+	# Not dealt before its gate is met (due); while the next one waits, the telescope nods (survey_waiting).
+	# Prices from tools/survey_sim.py (passing `python tools/pace.py check`).
+	{id = "survey_drone", price = 0, launch = true, survey = true, title = "LAUNCH PAYLOAD: ONE SURVEY DRONE", needs = ["rocket_nose"],
+		body = "The payload is one drone. It has been told it is a team.
+Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
+	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
+		body = "Staff will now be produced on site. Each new drone signs the clause on arrival.
+Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope."},
+	{id = "standing_orders", price = 1500000, pct = 1.0471e-28, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
+		body = "Initiative has been formalised. A drone idle for 15 seconds is deemed to have volunteered.
+Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet."},
+	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["standing_orders"],
+		body = "The frame has been widened. The planets past Saturn were always ours on paper.
+The telescope pulls back: Uranus, Neptune and Pluto can now be turned into cabbage."},
+	{id = "allotments", price = 3000000, also = {findings = 50000}, pct = 1e-27, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
+		body = "Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
+The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet."},
+	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, pct = 1e-26, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
+		body = "The Sun has been reclassified from celestial to commercial. It did not object.
+The Sun can now be turned into cabbage, twice as fast as anything else."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
@@ -812,25 +837,34 @@ static func any_affordable(save: SaveGame, bills: Array, out := Vector2i.ZERO) -
 
 
 ## The next `count` cards in the queue that are not stamped yet and whose `needs` all are. A timed
-## card (an `event` or a `tree` node) also waits until it is due in `save` (never without a save),
-## and once it is, comes before the rest.
+## card (an `event`, a `tree` node, a `pct` share, the `launch`) also waits until it is due in `save`
+## (never without a save), and once it is, comes before the rest. At most one `survey` card: the one
+## on offer in the tray (save.offered) keeps its place, else the first open one.
 static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = null) -> Array[String]:
 	var out: Array[String] = []
+	var survey_offered := save != null and Array(save.offered).any(func(id: String) -> bool:
+			return not stamped.has(id) and card_data(id).get("survey", false))
+	var survey_out := false
 	for events_first: bool in [true, false]:
 		for card: Dictionary in CARDS:
 			if timed(card) != events_first or out.size() >= count or stamped.has(card.id):
+				continue
+			var survey: bool = card.get("survey", false)
+			if survey and (survey_out or (survey_offered and not save.offered.has(card.id))):
 				continue
 			var open: bool = card.get("needs", []).all(func(need: String) -> bool: return stamped.has(need)) \
 					and (not events_first or (save != null and due(card, save)))
 			if open:
 				out.append(card.id)
+				survey_out = survey_out or survey
 	return out
 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
-## of UNTIMED_EVENTS, never a clock) or a projector node bought (`tree`).
+## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`) or
+## the rocket's launch (`launch`).
 static func timed(card: Dictionary) -> bool:
-	return card.has("event") or card.has("tree")
+	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch")
 
 
 ## The only events a card may be dealt by: started by what the player does, never by a timer (the
@@ -848,9 +882,18 @@ const NUMBERS_RAISE := 2.5
 const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
 
 
-## Whether timed card `card` is due in `save`: its event has started, its projector node is bought.
+## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
+## the company owns `pct` percent of the universe, the rocket has launched.
 static func due(card: Dictionary, save: SaveGame) -> bool:
-	return (not card.has("event") or Events.due(card.event, save)) 			and (not card.has("tree") or save.tree_bought.has(card.tree))
+	return (not card.has("event") or Events.due(card.event, save)) 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
+			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched)
+
+
+## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet): the
+## telescope nods for it (Telescope). The tray never holds a waiting card.
+static func survey_waiting(save: SaveGame) -> bool:
+	return CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not save.stamped.has(card.id) \
+			and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)) and not due(card, save))
 
 
 ## Stage 2's step `id` begins (GameEvents "supply_warning" or "supply_shock"), logged. The overripe

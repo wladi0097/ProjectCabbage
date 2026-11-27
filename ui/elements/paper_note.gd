@@ -8,6 +8,8 @@ extends Control
 const PAPER := preload("res://assets/textures/card_paper/card_paper_albedo.png")
 ## A war card's paper (UpgradeCard.war_card): the same, its header band orange.
 const WAR_PAPER := preload("res://assets/textures/card_paper/card_paper_war_albedo.png")
+## A space card's paper (UpgradeCard.space_card, checked first): the header band cold blue.
+const SPACE_PAPER := preload("res://assets/textures/card_paper/card_paper_space_albedo.png")
 const TITLE_FONT := preload("res://assets/fonts/Oswald.ttf")
 const BODY_FONT := preload("res://assets/fonts/NunitoSans.ttf")
 const INK := Color(0.9, 0.89, 0.84)
@@ -43,7 +45,8 @@ var _title := ""
 var _bill := {}
 ## The card paper's dye (UpgradeCard.paper_tint): a priority form is oxblood here too.
 var _tint := Color.WHITE
-## The texture the paper is cut from: PAPER, or WAR_PAPER for a war card (a priority form keeps PAPER, dyed).
+## The texture the paper is cut from: PAPER, SPACE_PAPER for a space card, WAR_PAPER for a war card
+## (a priority form keeps PAPER, dyed).
 var _paper: Texture2D = PAPER
 var _body := TextParagraph.new()
 ## Characters of _body that are the flavour line.
@@ -55,7 +58,9 @@ static var _italics := {}
 func set_card(card: Dictionary) -> void:
 	_form = tr(UpgradeCard.form_of(card))
 	_tint = UpgradeCard.paper_tint(card)
-	_paper = WAR_PAPER if _tint == Color.WHITE and UpgradeCard.war_card(card) else PAPER
+	_paper = PAPER
+	if _tint == Color.WHITE:
+		_paper = SPACE_PAPER if UpgradeCard.space_card(card) else WAR_PAPER if UpgradeCard.war_card(card) else PAPER
 	_title = tr(card.title)
 	_bill = UpgradeDesk.costs(card)
 	_body.clear()
