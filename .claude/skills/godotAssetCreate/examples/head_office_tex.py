@@ -45,7 +45,8 @@ alb[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88); emi[px(0.5, 0.75, 0, 0.25)] = 
 es = px(0.5, 1, 0.5, 0.75)
 yy, xx = np.mgrid[es[0], es[1]]
 t = 1 - (yy - es[0].start) / (es[0].stop - es[0].start)
-glow = np.array((0.36, 0.66, 0.74))[None, None, :] * (0.35 + 0.65 * t[..., None])   # house cyan, reads on the crack at board scale
+# the windows' cold pale white (cyan is reserved for research units)
+glow = WIN[None, None, :] * (0.25 + 0.4 * t[..., None])   # dimmer than a window, or it blows out flat white
 alb[es] = glow; emi[es] = glow
 
 # hazard band with the HO-1 plate
