@@ -203,7 +203,7 @@ func test_the_files_show_the_signed_boss_reports_newest_first() -> void:
 func test_the_files_open_on_the_memos_and_the_boss_notes_tab_shows_only_the_boss_notes() -> void:
 	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
 	add_child(memo)
-	memo._open_files()
+	memo.open_files()
 	assert_bool(memo._grid.visible).is_true()
 	assert_bool(memo._reports.visible).is_false()
 	memo._boss_tab.button_pressed = true
@@ -322,7 +322,7 @@ func test_opening_the_files_shows_the_profiles_count_on_the_memos_tab() -> void:
 	Profile.file(PackedStringArray(["units_10", "catches_1", "coins_1000"]))
 	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
 	add_child(memo)
-	memo._open_files()
+	memo.open_files()
 	assert_str(memo._memos_tab.text).ends_with("  3 / %d" % Memo.MEMOS.size())
 	Profile.clear()
 

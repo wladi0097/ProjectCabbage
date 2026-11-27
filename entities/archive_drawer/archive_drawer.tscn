@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/archive_drawer/archive_drawer.gd" id="1_script"]
+[ext_resource type="Material" path="res://assets/materials/machine_metal.tres" id="3_metal"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="Script" path="res://entities/components/interactable.gd" id="5_interactable"]
+[ext_resource type="PackedScene" path="res://entities/components/retirement.tscn" id="6_retirement"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.2, 0.22, 0.21, 1)
+metallic = 0.35
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="Mesh_bottom"]
+material = SubResource("Mat_steel")
+size = Vector3(0.36, 0.012, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_long_wall"]
+material = SubResource("Mat_steel")
+size = Vector3(0.36, 0.1, 0.014)
+
+[sub_resource type="BoxMesh" id="Mesh_front"]
+material = SubResource("Mat_steel")
+size = Vector3(0.38, 0.115, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_side_wall"]
+material = SubResource("Mat_steel")
+size = Vector3(0.014, 0.1, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_handle"]
+material = ExtResource("3_metal")
+size = Vector3(0.13, 0.016, 0.022)
+
+[sub_resource type="BoxMesh" id="Mesh_plate"]
+material = ExtResource("3_metal")
+size = Vector3(0.12, 0.034, 0.003)
+
+[sub_resource type="StandardMaterial3D" id="Mat_folder"]
+albedo_color = Color(0.5, 0.52, 0.47, 1)
+roughness = 0.95
+metallic_specular = 0.1
+
+[sub_resource type="BoxMesh" id="Mesh_sheet"]
+material = SubResource("Mat_folder")
+size = Vector3(0.32, 0.13, 0.004)
+
+[sub_resource type="BoxMesh" id="Mesh_tab"]
+material = SubResource("Mat_folder")
+size = Vector3(0.12, 0.034, 0.004)
+
+[sub_resource type="BoxShape3D" id="Shape_folder"]
+size = Vector3(0.32, 0.17, 0.03)
+
+[node name="ArchiveDrawer" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Bottom" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Mesh_bottom")
+gi_mode = 0
+
+[node name="Back" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.133)
+mesh = SubResource("Mesh_long_wall")
+gi_mode = 0
+
+[node name="Front" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0575, 0.15)
+mesh = SubResource("Mesh_front")
+gi_mode = 0
+
+[node name="Left" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.173, 0.05, 0)
+mesh = SubResource("Mesh_side_wall")
+gi_mode = 0
+
+[node name="Right" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.173, 0.05, 0)
+mesh = SubResource("Mesh_side_wall")
+gi_mode = 0
+
+[node name="Handle" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0.171)
+mesh = SubResource("Mesh_handle")
+gi_mode = 0
+
+[node name="Plate" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.1615)
+mesh = SubResource("Mesh_plate")
+gi_mode = 0
+
+[node name="Label" type="Label3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.1635)
+pixel_size = 0.0004
+modulate = Color(0.14, 0.15, 0.14, 0.95)
+text = "ARCHIVE"
+font = ExtResource("4_font")
+font_size = 56
+outline_size = 0
+
+[node name="Files" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.012, -0.03)
+
+[node name="Sheet" type="MeshInstance3D" parent="Files"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+mesh = SubResource("Mesh_sheet")
+gi_mode = 0
+
+[node name="Tab" type="MeshInstance3D" parent="Files"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.147, 0)
+mesh = SubResource("Mesh_tab")
+gi_mode = 0
+
+[node name="Label" type="Label3D" parent="Files"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.147, 0.0025)
+pixel_size = 0.0004
+modulate = Color(0.14, 0.15, 0.14, 0.95)
+text = "FILES"
+font = ExtResource("4_font")
+font_size = 56
+outline_size = 0
+
+[node name="Hit" type="StaticBody3D" parent="Files"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Files/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+shape = SubResource("Shape_folder")
+
+[node name="Interactable" type="Node" parent="Files/Hit"]
+script = ExtResource("5_interactable")
+tooltip = "FILES: your memos and the boss's notes, archived. Click to open."
+pressable = true
+
+[node name="Ledger" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.012, 0.075)
+
+[node name="Sheet" type="MeshInstance3D" parent="Ledger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+mesh = SubResource("Mesh_sheet")
+gi_mode = 0
+
+[node name="Tab" type="MeshInstance3D" parent="Ledger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.147, 0)
+mesh = SubResource("Mesh_tab")
+gi_mode = 0
+
+[node name="Label" type="Label3D" parent="Ledger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.147, 0.0025)
+pixel_size = 0.0004
+modulate = Color(0.14, 0.15, 0.14, 0.95)
+text = "LEDGER"
+font = ExtResource("4_font")
+font_size = 56
+outline_size = 0
+
+[node name="Hit" type="StaticBody3D" parent="Ledger"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Ledger/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+shape = SubResource("Shape_folder")
+
+[node name="Interactable" type="Node" parent="Ledger/Hit"]
+script = ExtResource("5_interactable")
+tooltip = "The ledger: your sales, earnings per minute, staff and approvals, archived. Click to open."
+pressable = true
+
+[node name="Retirement" parent="." instance=ExtResource("6_retirement")]
+phase = 2
+arrives = true
+memo_line = "records to the ARCHIVE DRAWER. Do not wave."
