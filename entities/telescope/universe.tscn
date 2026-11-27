@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://entities/telescope/universe.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://entities/telescope/planet.tscn" id="2_planet"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_stars.gdshader" id="3_stars"]
+[ext_resource type="Script" path="res://entities/telescope/survey_fleets.gd" id="4_fleets"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -66,23 +67,59 @@ roughness = 0.85
 albedo_color = Color(0.56, 0.56, 0.54, 1)
 roughness = 0.95
 
+[sub_resource type="StandardMaterial3D" id="MatUranus"]
+albedo_color = Color(0.55, 0.61, 0.62, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatNeptune"]
+albedo_color = Color(0.36, 0.42, 0.5, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatPluto"]
+albedo_color = Color(0.6, 0.57, 0.53, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="MatGanymede"]
+albedo_color = Color(0.5, 0.5, 0.48, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="MatTitan"]
+albedo_color = Color(0.58, 0.53, 0.43, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="SpeckInk"]
+shading_mode = 0
+albedo_color = Color(0.82, 0.86, 0.84, 1)
+
+[sub_resource type="BoxMesh" id="Speck"]
+material = SubResource("SpeckInk")
+size = Vector3(0.3, 0.22, 0.5)
+
+[sub_resource type="MultiMesh" id="FleetSpecks"]
+transform_format = 1
+mesh = SubResource("Speck")
+
 [node name="Universe" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 30, 30)
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 33.52, 50.02)
 environment = SubResource("Space")
 fov = 50.0
 far = 500.0
 
-[node name="SunLight" type="OmniLight3D" parent="."]
+[node name="Tiers" type="Node3D" parent="."]
+
+[node name="System" type="Node3D" parent="Tiers"]
+
+[node name="SunLight" type="OmniLight3D" parent="Tiers/System"]
 light_bake_mode = 0
 light_color = Color(0.95, 0.93, 0.86, 1)
 light_energy = 5.0
 omni_range = 80.0
 omni_attenuation = 0.6
 
-[node name="Sun" parent="." instance=ExtResource("2_planet")]
+[node name="Sun" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
 title = "THE SUN"
 distance = 0.0
@@ -90,8 +127,11 @@ size = 2.6
 orbit_speed = 0.0
 spin = 0.03
 material = SubResource("Sun")
+index = 12
+mass = 333003.3609
+r0 = 150000.0
 
-[node name="Mercury" parent="." instance=ExtResource("2_planet")]
+[node name="Mercury" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(0.4536, 0, 0.8912, 0, 1, 0, -0.8912, 0, 0.4536, 0, 0, 0)
 title = "MERCURY"
 distance = 5.5
@@ -99,8 +139,11 @@ size = 0.55
 orbit_speed = 0.22
 spin = 0.2
 material = SubResource("MatMercury")
+index = 2
+mass = 0.0553
+r0 = 5.0
 
-[node name="Venus" parent="." instance=ExtResource("2_planet")]
+[node name="Venus" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(-0.7259, 0, -0.6878, 0, 1, 0, 0.6878, 0, -0.7259, 0, 0, 0)
 title = "VENUS"
 distance = 8.5
@@ -108,8 +151,11 @@ size = 0.9
 orbit_speed = 0.15
 spin = 0.1
 material = SubResource("MatVenus")
+index = 7
+mass = 0.815
+r0 = 500.0
 
-[node name="Earth" parent="." instance=ExtResource("2_planet")]
+[node name="Earth" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(-0.6663, 0, 0.7457, 0, 1, 0, -0.7457, 0, -0.6663, 0, 0, 0)
 title = "EARTH"
 distance = 12.0
@@ -117,8 +163,11 @@ size = 1.0
 orbit_speed = 0.1
 spin = 0.4
 material = SubResource("MatEarth")
+index = 0
+mass = 1.0
+r0 = 100.0
 
-[node name="Mars" parent="." instance=ExtResource("2_planet")]
+[node name="Mars" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(0.4685, 0, -0.8835, 0, 1, 0, 0.8835, 0, 0.4685, 0, 0, 0)
 title = "MARS"
 distance = 16.0
@@ -126,8 +175,11 @@ size = 0.75
 orbit_speed = 0.075
 spin = 0.38
 material = SubResource("MatMars")
+index = 3
+mass = 0.107
+r0 = 15.0
 
-[node name="Jupiter" parent="." instance=ExtResource("2_planet")]
+[node name="Jupiter" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(0.9211, 0, 0.3894, 0, 1, 0, -0.3894, 0, 0.9211, 0, 0, 0)
 title = "JUPITER"
 distance = 22.5
@@ -135,17 +187,59 @@ size = 2.3
 orbit_speed = 0.04
 spin = 0.5
 material = SubResource("MatJupiter")
+index = 11
+mass = 317.8
+r0 = 20000.0
 
-[node name="Saturn" parent="." instance=ExtResource("2_planet")]
+[node name="Saturn" parent="Tiers/System" instance=ExtResource("2_planet")]
 transform = Transform3D(-0.1122, 0, -0.9937, 0, 1, 0, 0.9937, 0, -0.1122, 0, 0, 0)
 title = "SATURN"
-distance = 29.5
+distance = 31.5
 size = 1.9
 orbit_speed = 0.03
 spin = 0.45
 material = SubResource("MatSaturn")
+index = 10
+mass = 95.2
+r0 = 6000.0
 
-[node name="Moon" parent="Earth/Body" instance=ExtResource("2_planet")]
+[node name="Uranus" parent="Tiers/System" instance=ExtResource("2_planet")]
+transform = Transform3D(-0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, -0.9848, 0, 0, 0)
+title = "URANUS"
+distance = 39.5
+size = 1.4
+orbit_speed = 0.022
+spin = 0.3
+material = SubResource("MatUranus")
+index = 8
+mass = 14.5
+r0 = 1500.0
+
+[node name="Neptune" parent="Tiers/System" instance=ExtResource("2_planet")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 0, 0, 0)
+title = "NEPTUNE"
+distance = 43.5
+size = 1.35
+orbit_speed = 0.018
+spin = 0.32
+material = SubResource("MatNeptune")
+index = 9
+mass = 17.1
+r0 = 1800.0
+
+[node name="Pluto" parent="Tiers/System" instance=ExtResource("2_planet")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 0, 0, 0)
+title = "PLUTO"
+distance = 47.0
+size = 0.45
+orbit_speed = 0.015
+spin = 0.06
+material = SubResource("MatPluto")
+index = 4
+mass = 0.0022
+r0 = 50.0
+
+[node name="Moon" parent="Tiers/System/Earth/Body" instance=ExtResource("2_planet")]
 transform = Transform3D(0.6967, 0, 0.7174, 0, 1, 0, -0.7174, 0, 0.6967, 0, 0, 0)
 title = "THE MOON"
 distance = 2.2
@@ -153,10 +247,49 @@ size = 0.28
 orbit_speed = 0.5
 spin = 0.0
 material = SubResource("MatMoon")
+index = 1
+mass = 0.0123
+r0 = 1.25
 
-[node name="Rings" type="MeshInstance3D" parent="Saturn/Body/Globe"]
+[node name="Ganymede" parent="Tiers/System/Jupiter/Body" instance=ExtResource("2_planet")]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 0, 0, 0)
+title = "GANYMEDE"
+distance = 3.2
+size = 0.32
+orbit_speed = 0.35
+spin = 0.0
+material = SubResource("MatGanymede")
+index = 5
+mass = 0.0248
+r0 = 150.0
+
+[node name="Titan" parent="Tiers/System/Saturn/Body" instance=ExtResource("2_planet")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 0, 0, 0)
+title = "TITAN"
+distance = 4.9
+size = 0.34
+orbit_speed = 0.25
+spin = 0.0
+material = SubResource("MatTitan")
+index = 6
+mass = 0.0225
+r0 = 150.0
+
+[node name="Rings" type="MeshInstance3D" parent="Tiers/System/Saturn/Body/Globe"]
 gi_mode = 0
 transform = Transform3D(0.9211, -0.0117, 0, 0.3894, 0.0276, 0, 0, 0, 1, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("SaturnRing")
 surface_material_override/0 = SubResource("RingDust")
+
+[node name="Galaxy" type="Node3D" parent="Tiers"]
+visible = false
+
+[node name="Universe" type="Node3D" parent="Tiers"]
+visible = false
+
+[node name="Fleets" type="MultiMeshInstance3D" parent="."]
+gi_mode = 0
+cast_shadow = 0
+multimesh = SubResource("FleetSpecks")
+script = ExtResource("4_fleets")

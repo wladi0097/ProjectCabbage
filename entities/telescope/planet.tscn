@@ -2,9 +2,14 @@
 
 [ext_resource type="Script" path="res://entities/telescope/planet.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_rim.gdshader" id="2_rim"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_state.gdshader" id="3_state"]
 
 [sub_resource type="ShaderMaterial" id="Rim"]
 shader = ExtResource("2_rim")
+
+[sub_resource type="ShaderMaterial" id="SurveyState"]
+render_priority = 1
+shader = ExtResource("3_state")
 
 [sub_resource type="TorusMesh" id="RingMesh"]
 inner_radius = 0.997
@@ -41,6 +46,14 @@ surface_material_override/0 = SubResource("RingInk")
 [node name="Mesh" type="MeshInstance3D" parent="Body/Globe"]
 gi_mode = 0
 mesh = SubResource("Sphere")
+
+[node name="State" type="MeshInstance3D" parent="Body/Globe"]
+visible = false
+transform = Transform3D(1.02, 0, 0, 0, 1.02, 0, 0, 0, 1.02, 0, 0, 0)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("Sphere")
+material_override = SubResource("SurveyState")
 
 [node name="Shape" type="CollisionShape3D" parent="Body/Globe"]
 shape = SubResource("Reach")

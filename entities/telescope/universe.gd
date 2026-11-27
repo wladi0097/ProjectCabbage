@@ -76,3 +76,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		select(pick(button.position))
 		get_viewport().set_input_as_handled()
+
+
+# --- THE SURVEY (owned by the survey builders) ---
+## EXTENDED SURVEY's home: the same pitch as the home view, pulled back to frame out to Pluto (aimed at
+## 0, 0, 21).
+const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
+		Vector3(0, 43.35, 64.35))
+
+
+## Moves the camera's home: the ease in _process glides there (never tween the camera itself).
+func set_home(t: Transform3D) -> void:
+	_home = t
+
+
+## The `Tiers` child for tier 0 SYSTEM / 1 GALAXY / 2 UNIVERSE.
+func tier_node(tier: int) -> Node3D:
+	return $Tiers.get_child(tier) as Node3D
+
+
+## The tier's board bodies (index >= 0), in index order: element i is the Survey's node i.
+func board(tier: int) -> Array[Planet]:
+	var out: Array[Planet] = []
+	for node in tier_node(tier).find_children("*", "", true, false):
+		var planet := node as Planet
+		if planet != null and planet.index >= 0:
+			out.append(planet)
+	out.sort_custom(func(a: Planet, b: Planet) -> bool: return a.index < b.index)
+	return out
