@@ -457,7 +457,8 @@ extends Resource
 @export var walkouts := 0
 @export var drones_defected := 0.0
 ## Survey battles won and lost, commendations ever earned in battle, and the next incident number
-## (FILE THE INCIDENTS numbers battles from 4,117, never reset).
+## (FILE THE INCIDENTS numbers battles from 4,117, never reset). walkouts and battles_won are also
+## UpgradeDesk.due gates (the first walkout deals FILE THE INCIDENTS, 8 wins deal AGILE TRANSFORMATION).
 @export var battles_won := 0
 @export var battles_lost := 0
 @export var commendations_earned := 0

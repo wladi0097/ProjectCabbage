@@ -61,8 +61,8 @@ func test_choosing_a_chapter_asks_first_and_cancelling_keeps_the_save() -> void:
 	assert_object(SaveManager.save).is_same(kept)
 
 
-func test_there_is_one_start_per_chapter_and_chapter_one_is_a_new_game() -> void:
-	assert_int(ChapterSelect.STARTS.size()).is_equal(4)
+func test_there_is_one_start_per_chapter_and_survey_tier_and_chapter_one_is_a_new_game() -> void:
+	assert_int(ChapterSelect.STARTS.size()).is_equal(6)
 	assert_str(ChapterSelect.STARTS[0]).is_empty()
 	for i in range(1, ChapterSelect.STARTS.size()):
 		assert_object(_start(i)).override_failure_message(ChapterSelect.STARTS[i]).is_not_null()
@@ -87,6 +87,27 @@ func test_chapter_four_starts_with_the_stars_card_ready_to_stamp() -> void:
 	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["stars"])
 	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(UpgradeDesk.card_data("stars")))).is_true()
 	assert_bool(UpgradeDesk.Events.chapter_3_done(save)).is_false()
+
+
+func test_every_start_has_its_button_in_the_chapter_select() -> void:
+	ChapterSelect.unlock()
+	assert_int(_shown_settings().get_node("%ChapterSelectRow/Chapters").get_child_count()).is_equal(ChapterSelect.STARTS.size())
+
+
+func test_every_survey_tier_start_opens_on_its_tier() -> void:
+	# 4a: SYSTEM just after the launch, LAUNCH PAYLOAD in the tray. 4b: GALAXY just after SYSTEM files
+	# itself, its paper due and DRONE SPECIFICATION open.
+	for at: Array in [[4, 0, "survey_drone"], [5, 1, "drone_spec"]]:
+		var save := _start(at[0])
+		var path: String = ChapterSelect.STARTS[at[0]]
+		assert_bool(save.rocket_launched).override_failure_message(path).is_true()
+		assert_array(Array(save.rocket_assembled)).override_failure_message(path).is_equal(UpgradeDesk.ROCKET_PARTS)
+		assert_int(save.survey_tier).override_failure_message(path).is_equal(at[1])
+		assert_bool(save.survey_owner.is_empty()).override_failure_message(path).is_true()  # The tier's board opens fresh.
+		assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).override_failure_message(path).contains([at[2]])
+	assert_array(BossReport.due(_start(4))).is_empty()
+	assert_array(BossReport.due(_start(5))).is_equal(["galaxy_open"])
+	assert_bool(_start(5).stamped.has("rezone_sun")).is_true()
 
 
 func test_no_chapter_start_carries_a_playtest_log() -> void:

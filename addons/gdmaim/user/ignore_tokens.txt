@@ -703,3 +703,8 @@ NO_STANDING
 density
 suggestion_box
 raise_cap
+tier
+survey_owns
+moon_acquired
+sun_asset
+galaxy_open

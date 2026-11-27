@@ -5,12 +5,15 @@ class_name ChapterSelect
 ## from the debug-only start points (ui/sub/debug_starts), and load the same way.
 
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
-## One start per chapter, in order; "" is chapter 1: a new game.
+## One start per chapter, in order; "" is chapter 1: a new game. Chapter 4 also starts at each survey
+## tier (4a SYSTEM just after the launch, 4b GALAXY just after SYSTEM files itself).
 const STARTS := [
 	"",
 	"res://ressources/save/chapter_starts/2_the_farm.tres",
 	"res://ressources/save/chapter_starts/3_the_map.tres",
 	"res://ressources/save/chapter_starts/4_the_stars.tres",
+	"res://ressources/save/chapter_starts/4a_the_system.tres",
+	"res://ressources/save/chapter_starts/4b_the_galaxy.tres",
 ]
 
 

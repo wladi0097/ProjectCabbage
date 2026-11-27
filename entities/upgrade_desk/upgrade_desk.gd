@@ -492,6 +492,30 @@ The farm grows 3% more cabbages for every decimal place the universe share has g
 	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, pct = 1e-26, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
 		body = "The Sun has been reclassified from celestial to commercial. It did not object.
 The Sun can now be turned into cabbage, twice as fast as anything else."},
+	# GALAXY (section 7). Besides `pct`, three save gates, checked and never spent (due): `tier` (the
+	# survey's tier at least: 1 GALAXY), `walkouts` (FILE THE INCIDENTS: dealt by the first walkout) and
+	# `battles_won` (AGILE TRANSFORMATION: 8 battles won).
+	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["rezone_sun"],
+		body = "The drone has been given a job description. It has started reading it.
+The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet."},
+	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
+		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
+Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},
+	{id = "targeting", price = 10000000, pct = 1e-21, survey = true, title = "PERFORMANCE-BASED TARGETING", needs = ["standing_orders", "drone_spec"],
+		body = "Targets are now chosen on merit. The weakest have been notified.
+Standing orders send drones to the weakest body they can reach that is not cabbage yet."},
+	{id = "station_heart", price = 10000000, pct = 1e-20, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
+		body = "The core runs on a reactor and a reporting line. The reactor is the quieter one.
+The core goes into the scaffold at the centre of the galaxy. It is shaped like a cabbage heart, for reasons of morale."},
+	{id = "station_leaves", price = 15000000, pct = 1e-18, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],
+		body = "Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
+The leaves close around the core, like the leaves of a cabbage around its heart."},
+	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["file_incidents"],
+		body = "Speed is now a defensive posture. The drones have been sent on a course.
+Every SPEED point now also makes a cabbage drone stronger in battle. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
+	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
+		body = "The directive will be issued from the stalk. The stalk has been briefed.
+The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
@@ -861,10 +885,11 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
-## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`) or
-## the rocket's launch (`launch`).
+## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
+## the rocket's launch (`launch`) or a survey count (`tier`, `walkouts`, `battles_won`).
 static func timed(card: Dictionary) -> bool:
-	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch")
+	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
+			or card.has("tier") or card.has("walkouts") or card.has("battles_won")
 
 
 ## The only events a card may be dealt by: started by what the player does, never by a timer (the
@@ -883,11 +908,14 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 
 
 ## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
-## the company owns `pct` percent of the universe, the rocket has launched.
+## the company owns `pct` percent of the universe, the rocket has launched, the survey has reached
+## `tier`, seen `walkouts` walkouts and won `battles_won` battles.
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
-			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched)
+			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched) \
+			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
+			and save.battles_won >= card.get("battles_won", 0)
 
 
 ## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet): the

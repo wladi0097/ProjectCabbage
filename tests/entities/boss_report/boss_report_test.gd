@@ -133,3 +133,48 @@ func test_the_closing_paper_shows_once() -> void:
 
 func test_a_game_not_started_by_the_ending_never_gets_the_closing_paper() -> void:
 	assert_bool(Report.due(SaveGame.new()).has("closing")).is_false()
+
+
+# ---- Chapter 4, THE SURVEY ----
+
+## A SYSTEM board just after the launch: Earth ours, the other twelve bodies grey (Survey's order).
+func _system_board() -> SaveGame:
+	var save := SaveGame.new()
+	save.reports.append("welcome")
+	save.rocket_launched = true
+	save.survey_owner = PackedByteArray([Survey.OURS, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+	return save
+
+
+func test_the_moon_report_comes_once_the_moon_is_ours() -> void:
+	var save := _system_board()
+	assert_array(Report.due(save)).is_empty()
+	save.survey_owner[1] = Survey.OURS
+	assert_array(Report.due(save)).is_equal(["moon_acquired"])
+
+
+func test_the_sun_report_comes_once_the_sun_is_ours() -> void:
+	var save := _system_board()
+	save.reports.append("moon_acquired")
+	save.survey_owner[1] = Survey.OURS
+	save.survey_owner[11] = Survey.OURS  # Jupiter is not the Sun.
+	assert_array(Report.due(save)).is_empty()
+	save.survey_owner[12] = Survey.OURS
+	assert_array(Report.due(save)).is_equal(["sun_asset"])
+
+
+func test_the_galaxy_report_comes_when_the_system_files_itself_and_never_before() -> void:
+	var save := _system_board()
+	save.survey_owner.fill(Survey.OURS)
+	save.reports.append_array(["moon_acquired", "sun_asset"])
+	assert_array(Report.due(save)).is_empty()
+	save.survey_tier = 1
+	assert_array(Report.due(save)).is_equal(["galaxy_open"])
+
+
+func test_a_galaxy_board_still_counts_the_moon_and_the_sun_as_ours() -> void:
+	var save := SaveGame.new()
+	save.reports.append("welcome")
+	save.survey_tier = 1
+	save.survey_owner = PackedByteArray([Survey.OURS, 0, 0])  # The next tier's bodies, not SYSTEM's.
+	assert_array(Report.due(save)).is_equal(["moon_acquired", "sun_asset", "galaxy_open"])
