@@ -96,7 +96,8 @@ func convert() -> void:
 	convert_at(parent.global_transform * bounds(parent).get_center())
 
 
-func convert_at(point: Vector3) -> void:
+## `instant` (MATERIAL): the whole skin at once, no spread (a loaded save that is past it).
+func convert_at(point: Vector3, instant := false) -> void:
 	if is_converted:
 		return
 	is_converted = true
@@ -104,7 +105,7 @@ func convert_at(point: Vector3) -> void:
 	if mode == Mode.POP:
 		_pop()
 	else:
-		_ripple(point)
+		_ripple(point, instant)
 	converted.emit()
 
 
@@ -157,7 +158,7 @@ func _stand_in(world: Node, spot: AABB) -> MeshInstance3D:
 	return mesh
 
 
-func _ripple(point: Vector3) -> void:
+func _ripple(point: Vector3, instant := false) -> void:
 	var parent := get_parent() as Node3D
 	var skin := LEAF.duplicate() as ShaderMaterial
 	skin.set_shader_parameter(&"origin", point)
@@ -169,6 +170,9 @@ func _ripple(point: Vector3) -> void:
 	for node: Node in [parent] + parent.find_children("*", "GeometryInstance3D", true, false):
 		if node is MeshInstance3D or node is MultiMeshInstance3D:
 			(node as GeometryInstance3D).material_overlay = skin
+	if instant:
+		skin.set_shader_parameter(&"radius", reach + 0.2)
+		return
 	create_tween().tween_property(skin, ^"shader_parameter/radius", reach + 0.2,
 			maxf(RIPPLE_MIN, reach / RIPPLE_SPEED)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 

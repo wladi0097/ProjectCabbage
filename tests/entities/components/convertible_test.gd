@@ -130,6 +130,19 @@ func test_a_material_object_stays_and_grows_a_leaf_skin_from_the_hit() -> void:
 	assert_float(skin.get_shader_parameter(&"radius") as float).is_greater(0.5)
 
 
+func test_an_instant_material_conversion_wears_the_whole_skin_at_once() -> void:
+	var convertible := thing(Convertible.Mode.MATERIAL)
+	var parent := convertible.get_parent() as Node3D
+	var hit := Vector3(1.2, 0.7, -2.0)
+	convertible.convert_at(hit, true)
+	var skin := (parent.get_child(0) as MeshInstance3D).material_overlay as ShaderMaterial
+	var box := parent.global_transform * Convertible.bounds(parent)
+	var reach := 0.0
+	for i in 8:
+		reach = maxf(reach, hit.distance_to(box.get_endpoint(i)))
+	assert_float(skin.get_shader_parameter(&"radius") as float).is_greater(reach)  # Covered now, no spread.
+
+
 func test_a_pop_leaves_nothing_of_its_leaves_after_a_second() -> void:
 	var convertible := thing(Convertible.Mode.POP)
 	convertible.convert()

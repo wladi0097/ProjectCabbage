@@ -158,7 +158,8 @@ const HINT_MARGIN := 8.0
 ## ARCHIVED: EARTH (research/chapter4-survey.md §6, set dressing): once the first memo of the
 ## finale is stamped (ARCHIVE_CARD) the sheet lying open rolls itself up, the weights hop aside,
 ## and the world sheet ends up rolled in the holder with its tag reading ARCHIVE_TAG. From then on
-## nothing on the table takes the mouse but TO DESK and TO FARM. save.map_sheet is left alone (the
+## nothing on the table takes the mouse but TO DESK, TO FARM and, while the bandit camps run, the
+## world's roll (only the world sheet is archived: _archive). save.map_sheet is left alone (the
 ## ending's map step still finds the world sheet, now as the roll in the holder).
 const ARCHIVE_CARD := "memo_1"
 const ARCHIVE_TAG := "ARCHIVED: EARTH"
@@ -287,9 +288,43 @@ func is_archived() -> bool:
 	return _archived
 
 
+## Archived with the world sheet rolled in the holder and nothing lying open: the bare table.
+func _bare() -> bool:
+	return _archived and _held == _world and shown == WORLD
+
+
+## The archived world sheet's roll leaves the holder and unrolls across the table (the camps on it).
+func _unroll_world() -> void:
+	_hover(&"")
+	_held = null
+	swapping = true
+	_world.open = 0.0
+	_world.lift = 0.0
+	_swap_sound.cue(_lay.global_position)
+	var lay := _lay.global_transform
+	if _swap_tween != null and _swap_tween.is_valid():
+		_swap_tween.kill()
+	_swap_tween = create_tween().set_parallel()
+	_swap_tween.tween_method(_fly.bind(_world, _stowed(), lay, FETCH_ARC), 0.0, 1.0, FLIGHT_TIME) \
+			.set_delay(FETCH_AT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_swap_tween.tween_property(_world, "open", 1.0, UNROLL_TIME).set_delay(UNROLL_AT) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for i in $Weights.get_child_count():
+		_swap_tween.tween_method(_hop_weight.bind(i), 1.0, 0.0, WEIGHT_DROP_TIME) \
+				.set_delay(WEIGHTS_ON_AT + i * WEIGHT_DROP_STAGGER).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var stagger := pop_stagger(_world.thing_count())
+	for i in _world.thing_count():
+		_swap_tween.tween_method(_world.raise_thing.bind(i), 0.0, 1.0, POP_TIME) \
+				.set_delay(POP_AT + i * stagger).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_swap_tween.tween_callback(_swap_done).set_delay(USABLE_AT)
+
+
 ## ARCHIVED: EARTH: the sheet lying open rolls itself up and leaves (into the holder if it is the
 ## world sheet), any other roll in the holder leaves too, the weights hop aside, and the world
 ## sheet's roll in the holder is relabelled ARCHIVE_TAG. `instant`: no moment, as after a load.
+## Only the world sheet is archived: while the bandit camps run (BanditCamp.active, §9a: they stay
+## until the ending) a click on the roll lays it open again (_unroll_world), and its camps, their
+## war sheets and the depot work as before; no country sheet comes out again.
 func _archive(instant: bool) -> void:
 	_archived = true
 	_hover(&"")
@@ -353,7 +388,7 @@ func _process(delta: float) -> void:
 	_follow_focus()
 	if not _archived and visible and archived(SaveManager.save) and not swapping and shown != WAR and _arrive_tween == null:
 		_archive(false)  # Not under a war: its sheet plays out first.
-	if _view >= 1.0 and _arrive_tween == null and not swapping and not _archived:
+	if _view >= 1.0 and _arrive_tween == null and not swapping and not _bare():
 		if _held == null and parent_id(shown) != &"":
 			_arrive(_sheet_for(parent_id(shown)))  # The holder lacks the open sheet's parent: its roll drops in.
 		elif not _tally_here and tally_unlocked(SaveManager.save):
@@ -405,7 +440,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()  # Nothing behind the map view takes the mouse.
 	_mouse_at = mouse.position
-	if _archived:  # ARCHIVED: EARTH: only TO DESK and TO FARM are left on the table.
+	if _bare():  # ARCHIVED: EARTH: TO DESK, TO FARM and (camps out) the world's roll are left on the table.
 		_hover(pick(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position)))
 		var press := mouse as InputEventMouseButton
 		if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
@@ -415,6 +450,8 @@ func _input(event: InputEvent) -> void:
 			elif _hovered == FARM:
 				buttons()[1].press()
 				to_farm()
+			elif _hovered == HOLDER:
+				_unroll_world()
 		return
 	var open := sheet_of(shown)
 	if open.has_method(&"take_mouse") and open.call(&"take_mouse", mouse, sheet_pixel(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position))):
@@ -587,8 +624,8 @@ func toggle_view() -> void:
 ## (sheet_unlocked) or a war without a farm; asked during a swap, it is remembered (the last request
 ## wins) and swapped in as soon as the running swap is done.
 func show_sheet(id: StringName, farm: StringName = &"", chosen := {}) -> void:
-	if _archived:
-		return  # ARCHIVED: EARTH: no sheet comes out again.
+	if _archived and (_bare() or id not in [WORLD, WAR, DEPOT]):
+		return  # ARCHIVED: EARTH: no country sheet comes out again (the world's only from its roll).
 	if not (sheet_unlocked(id, SaveManager.save) or (id == WAR and farm != &"")) or sheet_of(shown).busy():
 		return  # Not there, or a purchase plays out on the open sheet: it is not rolled up under it.
 	if swapping:
@@ -692,8 +729,9 @@ func pick(from: Vector3, dir: Vector3) -> StringName:
 		return BACK
 	if shortcut(SaveManager.save) and FarmTv.on_glass(FarmTv.rect_uv((standing[1].get_node(^"Plate") as Node3D).global_transform, BACK_HALF, from, dir)):
 		return FARM
-	if _archived:
-		return &""
+	if _bare():  # Only the world's roll, and only while the camps run on it.
+		var roll := BanditCamp.active(SaveManager.save) and not swapping and FarmTv.on_glass(FarmTv.rect_uv(_slot.global_transform, ROLL_HALF, from, dir))
+		return HOLDER if roll else &""
 	if _held != null and not swapping and FarmTv.on_glass(FarmTv.rect_uv(_slot.global_transform, ROLL_HALF, from, dir)):
 		return HOLDER
 	if _depot.hit(from, dir):

@@ -825,6 +825,13 @@ func test_the_final_directive_turns_at_the_same_speed_whatever_the_pivot_level()
 	assert_float(Universe.finale_turn(0.0, 0.01, 1.0)).is_equal_approx(0.01, 1e-6)  # Never past its aim.
 
 
+func test_the_final_directive_turns_slower_than_a_fully_pivoted_station() -> void:
+	var top := SaveGame.new()
+	top.survey_tree = {pivot = 5}
+	assert_float(rad_to_deg(Universe.FINALE_TURN)).is_equal_approx(7.0, 0.5)
+	assert_float(Universe.FINALE_TURN).is_less(Survey.turn_rate(top))
+
+
 func test_the_final_directive_turns_the_head_office_to_face_the_camera_and_fires_at_it() -> void:
 	var universe := _universe()
 	var survey := _universe_survey(universe, Survey.new())
@@ -832,7 +839,7 @@ func test_the_final_directive_turns_the_head_office_to_face_the_camera_and_fires
 	universe.sync(survey)
 	universe.start_finale(0.3)
 	assert_object(universe.focus).is_same(universe.board(2)[0])  # The camera eases in on LOCAL GROUP.
-	for i in 200:
+	for i in int(TelescopeView.FINALE_LONGEST / 0.1):  # Aimed well within the view's longest wait.
 		universe._sync_finale(0.1)
 	assert_bool(universe.finale_aimed()).is_true()
 	var barrel := -universe.station.station.global_basis.z
@@ -841,6 +848,9 @@ func test_the_final_directive_turns_the_head_office_to_face_the_camera_and_fires
 	universe.finale_firing = true
 	universe._sync_finale(0.1)
 	assert_bool(universe.station.beam.visible).is_true()
+	assert_float(universe.station.station.rotation.x).is_not_equal(0.0)  # Tipped up at the camera.
 	universe.end_finale()
 	assert_bool(universe.station.beam.visible).is_false()
 	assert_object(universe.focus).is_null()
+	assert_float(universe.finale_pitch).is_equal(0.0)  # The barrel lies level again.
+	assert_float(universe.station.station.rotation.x).is_equal(0.0)

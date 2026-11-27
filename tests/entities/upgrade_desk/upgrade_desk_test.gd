@@ -379,6 +379,23 @@ func test_in_the_demo_a_full_tray_makes_room_for_the_farm_card_in_its_last_slot(
 	assert_array(_ids(desk._offered)).is_equal([first[0], first[1], "family_farm"])
 
 
+func test_making_room_never_pushes_out_the_card_in_the_players_hand() -> void:
+	var save := _all_stamped_but(["family_farm", "golden_lamp", "mat_allowance", "stats_ledger", "spoilage_memo", "lab_priority", "hand_schedule"])
+	save.tray_unlocked = true
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var held := desk._offered[-1]
+	held._held = true  # Picked up, mid-drag.
+	held.set_process(false)  # No camera here for the hand to follow.
+	var gone := desk._offered[-2]
+
+	desk._make_room()
+
+	assert_array(desk._offered).contains([held])
+	assert_array(desk._offered).not_contains([gone])  # The next card back sinks out instead.
+
+
 func test_the_tray_never_shows_more_cards_than_offered_however_many_are_open() -> void:
 	var save := _all_stamped_but(["family_farm", "golden_lamp", "mat_allowance", "stats_ledger", "spoilage_memo", "lab_priority", "hand_schedule"])
 	save.tray_unlocked = true

@@ -1442,13 +1442,14 @@ func _pad() -> Vector3:
 
 
 ## A full tray when the demo's warning starts (Events.warning_due): the last card not on the press
-## sinks out, so the farm card is dealt in its place (it comes back once a slot is free).
+## sinks out, so the farm card is dealt in its place (it comes back once a slot is free). Never the
+## card in the player's hand.
 func _make_room() -> void:
 	if _offered.size() < OFFERED:
 		return
 	for i in range(_offered.size() - 1, -1, -1):
 		var card := _offered[i]
-		if card != _on_press:
+		if card != _on_press and not card._held:
 			_offered.remove_at(i)
 			_record_offered()
 			card.fly_to(Vector3(0, -10, 0), false).finished.connect(card.queue_free)

@@ -34,10 +34,11 @@ const TAPE_TIME := 4.0
 
 ## FINAL DIRECTIVE: HOME MARKET (final_directive): the charge before the shot, the beam's hold on
 ## the camera before the hard cut to the desk (s), and the longest the turn may take before the shot
-## goes anyway (s: 180 degrees and the tip-up at Universe.FINALE_TURN take about 15).
+## goes anyway (s: above the worst case, 180 degrees and a 90-degree tip-up at Universe.FINALE_TURN
+## plus the charge, about 41 s: it never fires before it is aimed).
 const FINALE_CHARGE := 2.5
 const FINALE_HOLD := 1.2
-const FINALE_LONGEST := 40.0
+const FINALE_LONGEST := 50.0
 ## How far the beam's green floods the lens (`BeamFlash`'s alpha) by the cut.
 const FINALE_FLOOD := 0.9
 ## The directive's line on the survey tape.
@@ -151,11 +152,7 @@ func final_directive() -> void:
 	charge.tween_property(_universe, "finale_charge", 1.0, FINALE_CHARGE)
 	await charge.finished
 	_universe.finale_firing = true
-	var save := SaveManager.save
-	save.directives_issued += 1
-	var line := tr(FINALE_TAPE) % save.directives_issued
-	ConsolidatedReadout.tape(save, line)
-	show_tape(line)
+	show_tape(finale_line(SaveManager.save))  # Counted and taped when the file closes (FinalDirective.close_file): a replay counts it once.
 	_beam_flash.visible = true  # Down the barrel the beam is no line but a green fill of the lens.
 	_beam_flash.color.a = 0.0
 	var flood := create_tween()
@@ -170,6 +167,11 @@ func final_directive() -> void:
 	_back.visible = true
 	_mouse.process_mode = Node.PROCESS_MODE_INHERIT
 	finale = false
+
+
+## The final directive's tape line for `save`: the next directive number (FINALE_TAPE).
+static func finale_line(save: SaveGame) -> String:
+	return TranslationServer.translate(FINALE_TAPE) % (save.directives_issued + 1)
 
 
 func showing_universe() -> bool:

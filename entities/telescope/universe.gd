@@ -402,8 +402,9 @@ func show_queue(queue: Array) -> void:
 ## the station turns to face it at FINALE_TURN whatever the STRATEGIC PIVOT level (an echo of chapter
 ## 5's gun turning on the player: slow, fixed), then tips its barrel up at the same rate until it looks
 ## down the camera's line, charges (TelescopeView sets finale_charge) and fires at the camera
-## (finale_firing). While `finale` runs it takes over from the Survey's station_yaw.
-const FINALE_TURN := deg_to_rad(15.0)
+## (finale_firing). While `finale` runs it takes over from the Survey's station_yaw. Slower than
+## PIVOT's top rate (Survey.turn_rate, 12.2 degrees/s): the turn is felt.
+const FINALE_TURN := deg_to_rad(7.0)
 
 var finale := false
 var finale_yaw := 0.0
@@ -433,6 +434,8 @@ func start_finale(from_yaw: float) -> void:
 func end_finale() -> void:
 	finale = false
 	finale_firing = false
+	finale_pitch = 0.0
+	station.set_pitch(0.0)  # The barrel lies level again for the survey's own turns.
 	station.beam.visible = false
 	select(null)
 

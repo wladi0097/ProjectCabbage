@@ -56,6 +56,12 @@ func _ready() -> void:
 		_convert_street.call_deferred(true)
 
 
+## Freed mid-sequence (quit to the menu): the hand is not left locked.
+func _exit_tree() -> void:
+	if running:
+		Hand.locked = false
+
+
 ## Whether the directive plays now for `save`: its card is stamped and it has not played out.
 static func due(save: SaveGame) -> bool:
 	return save.stamped.has(CARD) and not save.finale_done
@@ -70,7 +76,7 @@ func _process(_delta: float) -> void:
 func play() -> void:
 	running = true
 	Hand.locked = true
-	await get_tree().create_timer(START_AFTER).timeout
+	await get_tree().create_timer(START_AFTER, false).timeout
 	var view := telescope.get_node(^"View/View") as TelescopeView
 	await view.final_directive()
 	var camera := get_viewport().get_camera_3d()
@@ -80,7 +86,7 @@ func play() -> void:
 		look.tween_property(camera, "global_transform", watch_view(), LOOK_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await look.finished
 	await _fall()
-	await get_tree().create_timer(SETTLE).timeout
+	await get_tree().create_timer(SETTLE, false).timeout
 	if camera != null:
 		var back := create_tween()
 		back.tween_property(camera, "global_transform", desk, LOOK_TIME * 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -91,9 +97,12 @@ func play() -> void:
 	running = false
 
 
-## The directive has played out for `save`: the tape's closing lines, and the finale done (the gun
-## card is dealt from here).
+## The directive has played out for `save`: it is counted (directives_issued) and taped with the
+## closing lines, all at once with the finale done (the gun card is dealt from here), so a run quit
+## mid-sequence and played again counts it once.
 static func close_file(save: SaveGame) -> void:
+	ConsolidatedReadout.tape(save, TelescopeView.finale_line(save))
+	save.directives_issued += 1
 	for line in CLOSING:
 		ConsolidatedReadout.tape(save, TranslationServer.translate(line))
 	save.finale_done = true
@@ -145,7 +154,7 @@ func _beam_width(k: float) -> void:
 ## and the sky turns green (`instant`: a load, at once).
 func _convert_street(instant: bool) -> void:
 	for convertible in get_tree().get_nodes_in_group(STREET):
-		convertible.convert_at(global_position)
+		convertible.convert_at(global_position, instant)
 	var sky := sky_material()
 	if sky == null:
 		return

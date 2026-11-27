@@ -1502,6 +1502,29 @@ func test_an_open_world_sheet_rolls_itself_up_into_the_holder_and_the_table_take
 	assert_bool(table.swapping).is_false()  # No sheet comes out again.
 
 
+func test_after_archived_earth_the_bandit_camps_stay_reachable_from_the_world_roll_until_the_ending() -> void:
+	SaveManager.save.stamped.append_array(["world_map", MapTable.ARCHIVE_CARD, BanditCamp.CARD])
+	var table := _table()
+	var world := table.sheet_of(&"world")
+	assert_str(table.held()).is_equal(&"world")  # Rolled in the holder, tagged ARCHIVED: EARTH.
+	assert_str((world.get_node("Core/Tag/Name") as Label3D).text).is_equal("ARCHIVED: EARTH")
+	_at_map(table)
+	var eye: Vector3 = table.get_node("View").global_position
+	var slot: Vector3 = table.get_node("Holder/Slot").global_position
+	assert_str(table.pick(eye, slot - eye)).is_equal(MapTable.HOLDER)  # The camps run on it: the roll takes a click.
+	_click(table, _camera.unproject_position(slot))
+	assert_bool(table.swapping).is_true()
+	_finish(table)
+	assert_float(world.open).is_equal(1.0)  # The world sheet lies open with its camps.
+	assert_str(table.held()).is_equal(&"")
+	table.show_sheet(HOME)
+	assert_bool(table.swapping).is_false()  # No country sheet comes out again...
+	table.show_sheet(MapTable.WAR, BanditCamp.SITE)
+	assert_str(table.shown).is_equal(MapTable.WAR)  # ...but a camp's war sheet does.
+	_finish(table)
+	assert_str(table.held()).is_equal(&"world")
+
+
 func test_a_save_past_the_first_memo_opens_with_the_world_archived_in_the_holder() -> void:
 	SaveManager.save.stamped.append_array(["world_map", MapTable.ARCHIVE_CARD])
 	var table := _table()

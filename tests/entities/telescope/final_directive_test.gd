@@ -54,9 +54,33 @@ func test_the_final_directive_plays_once_its_card_is_stamped_and_never_again() -
 func test_the_closing_lines_go_on_the_tape_and_the_gun_card_is_dealt_after_them() -> void:
 	var save := SaveGame.new()
 	FinalDirective.close_file(save)
-	assert_array(Array(save.survey_tape)).is_equal(Array(FinalDirective.CLOSING))
+	assert_array(Array(save.survey_tape)).is_equal([TelescopeView.FINALE_TAPE % 1] + Array(FinalDirective.CLOSING))
 	assert_bool(save.finale_done).is_true()
 	assert_bool(UpgradeDesk.due(UpgradeDesk.card_data(UpgradeDesk.Events.GUN_CARD), save)).is_true()
+
+
+func test_a_finale_quit_halfway_and_played_again_counts_the_final_directive_once() -> void:
+	var save := SaveGame.new()
+	save.directives_issued = 41
+	save.stamped.append(FinalDirective.CARD)
+	# The first run fired (its line shown) but was quit before the file closed: nothing is counted.
+	assert_str(TelescopeView.finale_line(save)).is_equal(TelescopeView.FINALE_TAPE % 42)
+	assert_int(save.directives_issued).is_equal(41)
+	assert_bool(FinalDirective.due(save)).is_true()  # So it plays again...
+	FinalDirective.close_file(save)  # ...and closes once.
+	assert_int(save.directives_issued).is_equal(42)
+	assert_int(Array(save.survey_tape).count(TelescopeView.FINALE_TAPE % 42)).is_equal(1)
+	assert_bool(FinalDirective.due(save)).is_false()
+
+
+func test_a_directive_freed_mid_sequence_leaves_the_hand_free() -> void:
+	var parts := _scene()
+	var directive: FinalDirective = parts[0]
+	directive.running = true
+	Hand.locked = true
+	directive.get_parent().remove_child(directive)
+	assert_bool(Hand.locked).is_false()
+	directive.free()
 
 
 func test_the_tape_states_the_policy_line() -> void:
@@ -92,3 +116,6 @@ func test_after_the_finale_a_loaded_world_shows_the_street_already_cabbage() -> 
 	await await_idle_frame()
 	assert_bool((parts[1] as Convertible).is_converted).is_true()
 	assert_bool((parts[0] as FinalDirective).beam.visible).is_false()
+	var street := (parts[1] as Convertible).get_parent() as MeshInstance3D
+	var skin := street.material_overlay as ShaderMaterial
+	assert_float(skin.get_shader_parameter(&"radius") as float).is_greater(2.0)  # All of the 4 m street at once, no ripple.

@@ -96,6 +96,12 @@ func test_esc_never_interrupts_the_final_directive() -> void:
 	assert_bool(view.visible).is_true()
 
 
+func test_the_final_directive_never_fires_before_the_head_office_is_aimed() -> void:
+	# The worst turn: half a circle, then the barrel tipped straight up, at the finale's slow rate.
+	var worst := (PI + PI / 2.0) / Universe.FINALE_TURN + TelescopeView.FINALE_CHARGE
+	assert_float(TelescopeView.FINALE_LONGEST).is_greater(worst)
+
+
 func test_esc_first_backs_out_of_a_focused_body_then_leaves() -> void:
 	var view := _view(true)
 	view.open()

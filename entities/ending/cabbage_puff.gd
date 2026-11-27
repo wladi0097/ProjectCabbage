@@ -7,7 +7,7 @@ extends Convertible
 
 
 
-func convert_at(_point: Vector3) -> void:
+func convert_at(_point: Vector3, _instant := false) -> void:
 	if is_converted:
 		return
 	is_converted = true
