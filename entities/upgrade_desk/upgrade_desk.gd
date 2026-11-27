@@ -481,7 +481,7 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 		body = "Staff will now be produced on site. Each new drone signs the clause on arrival.
 Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope."},
 	{id = "standing_orders", price = 1500000, pct = 1.0471e-28, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
-		body = "Initiative has been formalised. A drone idle for 15 seconds is deemed to have volunteered.
+		body = "Initiative has been formalised. A drone left idle is deemed to have volunteered.
 Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet."},
 	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["standing_orders"],
 		body = "The frame has been widened. The planets past Saturn were always ours on paper.

@@ -4873,11 +4873,11 @@ ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINE-ENTSENDUNG II
 "Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Initiative is now scheduled.
 Standing orders go out every 4 s, not every 5 s.","Eigeninitiative ist jetzt terminiert.
-Daueraufträge gehen alle 4 s raus, nicht alle 5 s."
+Daueraufträge ergehen alle 4 s, nicht alle 5 s."
 "The schedule was tightened. Initiative is now compulsory.
 Standing orders go out every 3.2 s, not every 4 s.","The schedule was tightened. Initiative is now compulsory.
 Standing orders go out every 3.2 s, not every 4 s.","Der Zeitplan wurde gestrafft. Eigeninitiative ist jetzt Pflicht.
-Daueraufträge gehen alle 3,2 s raus, nicht alle 4 s."
+Daueraufträge ergehen alle 3,2 s, nicht alle 4 s."
 DELEGATED AUTHORITY I,DELEGATED AUTHORITY I,DELEGIERTE BEFUGNIS I
 DELEGATED AUTHORITY II,DELEGATED AUTHORITY II,DELEGIERTE BEFUGNIS II
 "Authority has been delegated. Accountability has not.
@@ -4901,8 +4901,8 @@ Drohnen übernehmen graue Himmelskörper schneller."
 DISPATCH,DISPATCH,ENTSENDUNG
 "Movement is a line item.
 Drones fly faster, and standing orders go out sooner and send more.","Movement is a line item.
-Drones fly faster, and standing orders go out sooner and send more.","Bewegung ist ein Budgetposten.
-Drohnen fliegen schneller, Daueraufträge gehen früher raus und schicken mehr."
+Drones fly faster, and standing orders go out sooner and send more.","Bewegung ist ein Haushaltsposten.
+Drohnen fliegen schneller, Daueraufträge ergehen früher und schicken mehr."
 WAITS FOR THE SURVEY TAPE AT:,WAITS FOR THE SURVEY TAPE AT:,WARTET AUF DEN ERFASSUNGSSTREIFEN BEI:
 COST %s CABBAGES,COST %s CABBAGES,KOSTEN %s KOHLKÖPFE
 COST %s COMMENDATIONS,COST %s COMMENDATIONS,KOSTEN %s BELOBIGUNGEN
@@ -4918,10 +4918,10 @@ Every body turned to cabbage builds drones of its own. The SURVEY tab opens at t
 Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope.","Personal wird ab sofort vor Ort hergestellt. Jede neue Drohne unterschreibt die Klausel bei Ankunft.
 Jeder zu Kohl gemachte Himmelskörper baut eigene Drohnen. Am rechten Rand des Teleskops öffnet sich der Reiter VERMESSUNG."
 STANDING ORDERS,STANDING ORDERS,DAUERAUFTRÄGE
-"Initiative has been formalised. A drone idle for 15 seconds is deemed to have volunteered.
-Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. A drone idle for 15 seconds is deemed to have volunteered.
-Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Eigeninitiative wurde formalisiert. Eine Drohne, die 15 Sekunden untätig ist, gilt als freiwillig gemeldet.
-Alle 5 s schickt ein untätiger Himmelskörper von uns die Hälfte seiner Drohnen zum nächsten, der noch kein Kohl ist. ENTSENDUNG öffnet sich auf dem VERMESSUNGS-Blatt."
+"Initiative has been formalised. A drone left idle is deemed to have volunteered.
+Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. A drone left idle is deemed to have volunteered.
+Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Eigeninitiative wurde formalisiert. Eine untätig gelassene Drohne gilt als freiwillig gemeldet.
+Alle 5 s schickt einer unserer untätigen Himmelskörper die Hälfte seiner Drohnen zum nächstgelegenen Himmelskörper, der noch kein Kohl ist. ENTSENDUNG öffnet sich auf dem VERMESSUNGS-Blatt."
 EXTENDED SURVEY,EXTENDED SURVEY,ERWEITERTE VERMESSUNG
 "The frame has been widened. The planets past Saturn were always ours on paper.
 The telescope pulls back: Uranus, Neptune and Pluto can now be turned into cabbage.","The frame has been widened. The planets past Saturn were always ours on paper.
@@ -4942,11 +4942,11 @@ COMPANY PROPERTY,COMPANY PROPERTY,FIRMENEIGENTUM
 DRONES ON SITE %s,DRONES ON SITE %s,DROHNEN VOR ORT %s
 BUILDING %s/s,BUILDING %s/s,BAUT %s/s
 NOT YET CABBAGE,NOT YET CABBAGE,NOCH KEIN KOHL
-OUT OF SCOPE,OUT OF SCOPE,NICHT IM AUFTRAG
+OUT OF SCOPE,OUT OF SCOPE,NICHT VORGESEHEN
 RESISTANCE %s,RESISTANCE %s,WIDERSTAND %s
 ETA %s s,ETA %s s,ANKUNFT IN %s s
 DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST.,VON DER ERDE ZU EINEM HIMMELSKÖRPER ZIEHEN. DIE DROHNE ERLEDIGT DEN REST.
-GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN SCHICKT DIE HÄLFTE.
+GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN: HÄLFTE LOSSCHICKEN.
 SURVEY,SURVEY,VERMESSUNG
 SYSTEM,SYSTEM,SYSTEM
 GALAXY,GALAXY,GALAXIE
@@ -4984,7 +4984,7 @@ HOSTILE TAKEOVER,HOSTILE TAKEOVER,FEINDLICHE ÜBERNAHME
 EXIT INTERVIEW,EXIT INTERVIEW,AUSTRITTSGESPRÄCH
 GARDEN LEAVE,GARDEN LEAVE,FREISTELLUNG
 MANDATORY FUN DAY,MANDATORY FUN DAY,PFLICHTSPASSTAG
-BRING YOUR DRONE TO WORK DAY,BRING YOUR DRONE TO WORK DAY,BRING-DEINE-DROHNE-MIT-TAG
+BRING YOUR DRONE TO WORK DAY,BRING YOUR DRONE TO WORK DAY,DROHNE-MIT-ZUR-ARBEIT-TAG
 ORION SPUR (BRANCH OFFICE),ORION SPUR (BRANCH OFFICE),ORION-SPORN (ZWEIGSTELLE)
 PERSEUS A,PERSEUS A,PERSEUS A
 PERSEUS B,PERSEUS B,PERSEUS B
@@ -5067,7 +5067,7 @@ AUTONOMY,AUTONOMY,AUTONOMIE
 REPLICATION,REPLICATION,REPLIKATION
 CONVERSION,CONVERSION,UMWANDLUNG
 %d UNASSIGNED,%d UNASSIGNED,%d NICHT ZUGEWIESEN
-AT CAP · RAISE THE CAP ON THE TREE,AT CAP · RAISE THE CAP ON THE TREE,OBERGRENZE ERREICHT · IM BAUM ANHEBEN
+AT CAP · RAISE THE CAP ON THE TREE,AT CAP · RAISE THE CAP ON THE TREE,OBERGRENZE ERREICHT · IM UPGRADE-BAUM ANHEBEN
 REQUISITION POINT %d · ¶%s,REQUISITION POINT %d · ¶%s,PUNKT %d ANFORDERN · ¶%s
 BODIES PER MINUTE (EST.),BODIES PER MINUTE (EST.),HIMMELSKÖRPER/MIN (GESCH.)
 CLASH STRENGTH,CLASH STRENGTH,KAMPFSTÄRKE
@@ -5136,9 +5136,9 @@ SHARE,SHARE,ANTEIL
 ONE PERCENT OF THE UNIVERSE IS NOW CABBAGE,ONE PERCENT OF THE UNIVERSE IS NOW CABBAGE,EIN PROZENT DES UNIVERSUMS IST JETZT KOHL
 THE SURVEY IS COMPLETE,THE SURVEY IS COMPLETE,DIE VERMESSUNG IST ABGESCHLOSSEN
 THE HEAD OFFICE IS OPERATIONAL,THE HEAD OFFICE IS OPERATIONAL,DIE ZENTRALE IST IN BETRIEB
-DIRECTIVE %04d ISSUED TO %s,DIRECTIVE %04d ISSUED TO %s,WEISUNG %04d AN %s ERTEILT
+DIRECTIVE %04d ISSUED TO %s,DIRECTIVE %04d ISSUED TO %s,WEISUNG %04d ERTEILT: %s
 %s SIGNED OFF IN FULL,%s SIGNED OFF IN FULL,%s VOLLSTÄNDIG ABGEZEICHNET
-SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,ABZEICHNUNG %d/%d BEI %s. GEGENZEICHNUNG AUSSTEHEND.
+SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,ABZEICHNUNG %d/%d · %s. GEGENZEICHNUNG AUSSTEHEND.
 NO STANDING. SERVE NOTICE FIRST.,NO STANDING. SERVE NOTICE FIRST.,KEINE ZUSTÄNDIGKEIT. ERST KÜNDIGUNG ZUSTELLEN.
 QUEUE FULL,QUEUE FULL,ABLAGE VOLL
 AWAITING COUNTERSIGNATURE,AWAITING COUNTERSIGNATURE,GEGENZEICHNUNG AUSSTEHEND
@@ -5180,7 +5180,7 @@ NGC 2563 GROUP,NGC 2563 GROUP,NGC-2563-GRUPPE
 NGC 4325 GROUP,NGC 4325 GROUP,NGC-4325-GRUPPE
 NGC 533 GROUP,NGC 533 GROUP,NGC-533-GRUPPE
 DIRECTIVE CHARGE %d%%,DIRECTIVE CHARGE %d%%,WEISUNG GELADEN %d%%
-THE HOLDINGS · HEAD OFFICE ONLY,THE HOLDINGS · HEAD OFFICE ONLY,BETEILIGUNG · NUR DURCH DIE ZENTRALE
+HOLDING · HEAD OFFICE ONLY,HOLDING · HEAD OFFICE ONLY,BETEILIGUNG · NUR DURCH DIE ZENTRALE
 AWAITING SIGN-OFF %d/%d,AWAITING SIGN-OFF %d/%d,WARTET AUF ABZEICHNUNG %d/%d
 AWAITING COUNTERSIGNATURE · %d S,AWAITING COUNTERSIGNATURE · %d S,WARTET AUF GEGENZEICHNUNG · %d S
 ALLOTMENT YIELD I,ALLOTMENT YIELD I,ERTRAG DER PARZELLEN I
@@ -5241,7 +5241,7 @@ The Head Office turns at 9.8°/s, not 7.8°/s.","Jede Neuausrichtung ist jetzt e
 Die Zentrale dreht sich mit 9,8°/s, nicht 7,8°/s."
 "The board has asked to be faced at all times.
 The Head Office turns at 12.2°/s, not 9.8°/s.","The board has asked to be faced at all times.
-The Head Office turns at 12.2°/s, not 9.8°/s.","Der Vorstand möchte jederzeit angesehen werden.
+The Head Office turns at 12.2°/s, not 9.8°/s.","Der Vorstand wünscht, dass man ihm jederzeit zugewandt ist.
 Die Zentrale dreht sich mit 12,2°/s, nicht 9,8°/s."
 COUNTERSIGNATURE I,COUNTERSIGNATURE I,GEGENZEICHNUNG I
 COUNTERSIGNATURE II,COUNTERSIGNATURE II,GEGENZEICHNUNG II
@@ -5255,9 +5255,9 @@ A holding waits 11 s after a sign-off, not 15 s.","Unterschriften kommen jetzt v
 Eine Beteiligung wartet nach einer Abzeichnung 11 s, nicht 15 s."
 OPEN DOOR POLICY,OPEN DOOR POLICY,POLITIK DER OFFENEN TÜR
 "The door is open. Nobody comes in.
-The idle Head Office rests with its outer leaves a crack open on lit desks.","The door is open. Nobody comes in.
-The idle Head Office rests with its outer leaves a crack open on lit desks.","Die Tür steht offen. Niemand kommt herein.
-Im Leerlauf lässt die Zentrale ihre äußeren Blätter einen Spalt offen, über beleuchteten Schreibtischen."
+When idle, the Head Office keeps its outer leaves a crack open, showing lit desks.","The door is open. Nobody comes in.
+When idle, the Head Office keeps its outer leaves a crack open, showing lit desks.","Die Tür steht offen. Niemand kommt herein.
+Im Leerlauf hält die Zentrale ihre äußeren Blätter einen Spalt offen und zeigt beleuchtete Schreibtische."
 SUPPLY LINE,SUPPLY LINE,NACHSCHUBLINIE
 "Every converted acre is a company allotment.
 The farm grows more cabbages per decimal place of the universe share.","Every converted acre is a company allotment.
@@ -5290,7 +5290,7 @@ A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Finding
 Auf dem VERMESSUNGS-Blatt erscheint ein Knopf EINE SCHWEIGEMINUTE. Ein Druck kostet Befunde, bringt tausend Belobigungen und schaltet die Musik für sechzig Sekunden aus. Der Kohl wächst weiter."
 THE KNOWN UNIVERSE (HOLDINGS),THE KNOWN UNIVERSE (HOLDINGS),DAS BEKANNTE UNIVERSUM (BETEILIGUNGEN)
 The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office.,The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office.,Die Galaxie hat sich selbst abgelegt. Die Vermessung umfasst jetzt das bekannte Universum: 1 Knoten = etwa 20 Millionen Galaxien. Bitte entsprechend ablegen. Acht Beteiligungen an den Enden der Filamente tragen fast die gesamte Masse. Drohnen rühren sie nicht an. Sie sind Sache der Zentrale.
-"All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one.","All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one.","Alle Abteilungen berichten jetzt an die Zentrale. Die Zentrale berichtet an niemanden. Klicken Sie auf einen Haufen neben einem unserer, um eine Weisung zu erteilen: Die Station dreht sich, lädt und feuert. Eine Beteiligung braucht mehrere Abzeichnungen und muss nach jeder auf eine Gegenzeichnung warten."
+"All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one.","All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one.","Alle Abteilungen berichten jetzt an die Zentrale. Die Zentrale berichtet an niemanden. Klicken Sie auf einen Haufen neben einem der unseren, um eine Weisung zu erteilen: Die Station dreht sich, lädt und feuert. Eine Beteiligung braucht mehrere Abzeichnungen und muss nach jeder auf eine Gegenzeichnung warten."
 ONE PERCENT,ONE PERCENT,EIN PROZENT
 "One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","Ein Prozent von allem ist Kohl. Der Rest ist terminiert. Der Vorstand merkt an, dass neunundneunzig Prozent kein Rundungsfehler sind, und erwartet, dass sie als solcher behandelt werden."
 CHAPTER 4C: THE UNIVERSE,CHAPTER 4C: THE UNIVERSE,KAPITEL 4C: DAS UNIVERSUM
@@ -5309,7 +5309,7 @@ RE: INTRODUCTIONS,RE: INTRODUCTIONS,BETREFF: VORSTELLUNG
 Costs nothing. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","We are your former staff. You never met us. You met a column on a specification sheet.
 Costs nothing. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","Wir sind Ihre ehemalige Belegschaft. Sie haben uns nie getroffen. Sie kannten nur eine Spalte in einem Datenblatt.
 Kostet nichts. Nach dem Ablegen wird die Weltkarte am Kartentisch eingerollt und archiviert, und der nächste Brief trifft ein."
-RE: THE INVENTORY,RE: THE INVENTORY,BETREFF: DER BESTAND
+RE: THE INVENTORY,RE: THE INVENTORY,BETREFF: BESTAND
 "There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
 Costs nothing. Once it is filed, the next letter arrives.","There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
 Costs nothing. Once it is filed, the next letter arrives.","Hier draußen gibt es nichts, was nicht Kohl ist. Bitte prüfen Sie Ihre Zahlen. Es gibt einen Rest.

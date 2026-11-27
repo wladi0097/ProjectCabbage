@@ -266,6 +266,19 @@ func test_a_refused_drag_puts_its_reason_on_the_slip() -> void:
 	assert_str(Hand._lent_tip).starts_with("NO STAFF ON SITE")
 
 
+func test_no_refusal_shows_over_the_open_survey_sheet() -> void:
+	var view := _view(true)
+	view.open()
+	var drag := _universe(view).get_node("SurveyInput") as SurveyInput
+	drag.refusal = Survey.NO_STAFF
+	drag.refusal_left = SurveyInput.REFUSAL_TIME
+	view.open_sheet(true)
+	assert_float(drag.refusal_left).is_equal(0.0)
+	drag.refusal_left = SurveyInput.REFUSAL_TIME  # One refused while it is open still stays off it.
+	view._process(0.0)
+	assert_str(Hand._lent_tip).not_contains("NO STAFF ON SITE")
+
+
 func test_the_board_is_drawn_only_while_the_view_is_open() -> void:
 	var view := _view(true)
 	var earth := _universe(view).get_node("Tiers/System/Earth") as Planet
@@ -463,7 +476,8 @@ func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() ->
 	survey.signoff_at[2] = survey.time - (Survey.WAIT - 13.2)
 	var signed := view.survey_tip(_universe(view).board(2)[2])
 	assert_str(signed).contains("AWAITING SIGN-OFF 1/2")
-	assert_str(signed).contains("AWAITING COUNTERSIGNATURE · 14 S")
+	assert_str(signed).contains("AWAITING COUNTERSIGNATURE · 14 S")  # Kept together on the slip.
+	assert_str(signed).contains("HOLDING · HEAD OFFICE ONLY")
 
 
 func test_the_stage_line_shows_the_directive_charge_in_whole_percent_never_rounded_up() -> void:

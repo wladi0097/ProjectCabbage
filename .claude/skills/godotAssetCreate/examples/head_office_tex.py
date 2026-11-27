@@ -51,8 +51,9 @@ es = px(0.5, 1, 0.5, 0.75)
 yy, xx = np.mgrid[es[0], es[1]]
 t = 1 - (yy - es[0].start) / (es[0].stop - es[0].start)
 # the windows' cold pale white (cyan is reserved for research units)
-glow = WIN[None, None, :] * (0.25 + 0.4 * t[..., None])   # dimmer than a window, or it blows out flat white
-alb[es] = glow; emi[es] = glow
+# dark sage, lit low: closed, its rim peeks under the tips, and a pale strip there read as white crescents
+glow = WIN[None, None, :] * (0.06 + 0.14 * t[..., None])
+alb[es] = SAGE * 0.45; emi[es] = glow
 
 # hazard band with the HO-1 plate
 bs = px(0.5, 1, 0.875, 1)

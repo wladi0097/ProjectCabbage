@@ -50,6 +50,15 @@ func test_a_place_line_prints_the_share_at_that_place_with_every_leading_zero() 
 	assert_str(ConsolidatedReadout.place_line(1)).is_equal("0." + "0".repeat(26) + "1%")
 
 
+func test_a_thirty_decimal_share_line_prints_on_one_line_of_the_paper() -> void:
+	var readout: Node3D = auto_free(load(SCENE).instantiate())
+	var paper := readout.get_node("Tape/Print") as Label3D
+	var longest := "0." + "0".repeat(27) + "123%"  # 30 places, the longest the tape prints.
+	var wide := paper.font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, paper.font_size).x
+	assert_float(wide).is_less_equal(paper.width)
+	assert_int(paper.autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD)  # Never broken mid-number.
+
+
 func test_the_tape_keeps_only_its_last_forty_lines() -> void:
 	var save := SaveGame.new()
 	for k in 45:

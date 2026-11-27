@@ -29,7 +29,7 @@ const TIP_BACK := 0.04
 ## Seconds of hovering before a tooltip already seen comes up, its slip's width and its offset
 ## from the mouse (px).
 const TOOLTIP_DELAY := 0.5
-const TOOLTIP_WIDTH := 300.0
+const TOOLTIP_WIDTH := 360.0
 const TOOLTIP_OFFSET := Vector2(34, -20)
 const TOOLTIP_PAPER := Color(0.72, 0.73, 0.69)
 const TOOLTIP_INK := Color(0.13, 0.15, 0.14)
@@ -112,7 +112,8 @@ func _process(delta: float) -> void:
 				return n is CanvasItem and (n as CanvasItem).is_visible_in_tree())
 	_model.visible = in_game
 	var own := hovered.tooltip if in_game and held == null and is_instance_valid(hovered) else ""
-	_show_tooltip(_lent_tip if lent_tip_live() else own, delta)
+	# A boss report up takes the mouse (its paper or veil): no slip then, lent or own.
+	_show_tooltip("" if BossReport.up else (_lent_tip if lent_tip_live() else own), delta)
 	var mode := Input.MOUSE_MODE_HIDDEN if in_game or (stand_in and get_window().has_focus()) else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode

@@ -190,7 +190,7 @@ const NODES := [
 		body = "Signatures now arrive pre-signed.\nA holding waits 11 s after a sign-off, not 15 s."},
 	{id = "open_door", parent = "", at = Vector2(0.85, 1.85), icon = "desk", price = 1,
 		card = STALK_CARD, place = 15.18, title = "OPEN DOOR POLICY",
-		body = "The door is open. Nobody comes in.\nThe idle Head Office rests with its outer leaves a crack open on lit desks."},
+		body = "The door is open. Nobody comes in.\nWhen idle, the Head Office keeps its outer leaves a crack open, showing lit desks."},
 ]
 ## Each branch's heading: [title, spot, its first nodes, its category's description]
 ## (UpgradeTree.THEMES). DISPATCH's heading is the clock's hub.

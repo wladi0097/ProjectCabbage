@@ -23,7 +23,7 @@ size = Vector3(0.5, 0.112, 0.01)
 
 [sub_resource type="BoxMesh" id="Mesh_printer"]
 material = ExtResource("3_metal")
-size = Vector3(0.3, 0.14, 0.1)
+size = Vector3(0.32, 0.14, 0.1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_slot"]
 albedo_color = Color(0.03, 0.03, 0.03, 1)
@@ -31,7 +31,7 @@ roughness = 0.9
 
 [sub_resource type="BoxMesh" id="Mesh_slot"]
 material = SubResource("Mat_slot")
-size = Vector3(0.28, 0.008, 0.004)
+size = Vector3(0.3, 0.008, 0.004)
 
 [sub_resource type="StandardMaterial3D" id="Mat_paper"]
 shading_mode = 0
@@ -39,7 +39,7 @@ albedo_color = Color(0.8, 0.8, 0.75, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_paper"]
 material = SubResource("Mat_paper")
-size = Vector3(0.26, 0.002, 0.437)
+size = Vector3(0.3, 0.002, 0.437)
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_tick"]
 random_pitch = 1.06
@@ -141,12 +141,12 @@ modulate = Color(0.09, 0.1, 0.09, 1)
 shaded = false
 auto_translate_mode = 2
 font = ExtResource("5_font")
-font_size = 96
+font_size = 64
 outline_size = 0
 vertical_alignment = 0
-line_spacing = -14.0
-autowrap_mode = 3
-width = 920.0
+line_spacing = -9.0
+autowrap_mode = 2
+width = 1090.0
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="Tape"]
 stream = SubResource("Rand_tick")

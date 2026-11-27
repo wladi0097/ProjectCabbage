@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 	var hovered := _universe.hovered
 	if showing_universe():
 		var tip := survey_tip(hovered) if hovered != null and not sheet_open() else ""
-		if _mouse.refusal_left > 0.0 and not tip.contains(tr(_mouse.refusal)):  # OUT OF SCOPE may already be its line.
+		if _mouse.refusal_left > 0.0 and not sheet_open() and not tip.contains(tr(_mouse.refusal)):  # OUT OF SCOPE may already be its line.
 			tip = tr(_mouse.refusal) + ("\n" + tip if tip != "" else "")
 		Hand.show_tip(tip)
 	else:
@@ -327,11 +327,11 @@ func survey_tip(planet: Planet) -> String:
 ## A grey holding's slip lines: only the HEAD OFFICE closes it, one sign-off per directive
 ## (AWAITING SIGN-OFF n/need), and after each it awaits countersignature for some seconds.
 func holding_lines(i: int) -> Array[String]:
-	var lines: Array[String] = [tr("THE HOLDINGS · HEAD OFFICE ONLY")]
+	var lines: Array[String] = [tr("HOLDING · HEAD OFFICE ONLY")]
 	lines.append(tr("AWAITING SIGN-OFF %d/%d") % [survey.signoffs[i], survey.signoffs_needed(i)])
 	var wait := survey.countersign_left(i)
-	if wait > 0.0:
-		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S") % ceili(wait))
+	if wait > 0.0:  # The count is kept with its dot and unit (no-break spaces): the slip never wraps it alone.
+		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S").replace(" · %d S", " · %d S") % ceili(wait))
 	return lines
 
 
@@ -347,6 +347,7 @@ func open_sheet(on: bool) -> void:
 		_slide.kill()
 	_sheet.visible = on
 	if on:
+		_mouse.refusal_left = 0.0  # A refusal from before the sheet never shows over it.
 		_sheet.position.x = size.x
 		_slide = create_tween()
 		_slide.tween_property(_sheet, "position:x", 0.0, SHEET_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
