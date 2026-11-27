@@ -175,6 +175,10 @@ func _another_value(save: SaveGame, field: String) -> Variant:
 			return PackedFloat32Array([1.5, -1.0])
 		TYPE_PACKED_INT32_ARRAY:
 			return PackedInt32Array([3, 7])
+		TYPE_PACKED_BYTE_ARRAY:
+			return PackedByteArray([1, 0, 2])
+		TYPE_PACKED_FLOAT64_ARRAY:
+			return PackedFloat64Array([2.5, -15.0])
 		TYPE_DICTIONARY:
 			return {field_associate = 3, senior_asset = 1}
 		TYPE_ARRAY:

@@ -54,3 +54,31 @@ func test_just_under_a_billion_still_reads_in_millions() -> void:
 
 func test_past_a_thousand_quadrillion_q_keeps_counting() -> void:
 	assert_str(Num.text(9223372036854775807)).is_equal("9223.3Q")
+
+
+func test_the_tape_shows_thirty_decimals_under_one_percent() -> void:
+	assert_int(Num.percent(3.3e-23).get_slice(".", 1).length()).is_equal(30)
+	assert_str(Num.percent(3.3e-23)).is_equal("0." + "0".repeat(22) + "33" + "0".repeat(6))
+	assert_str(Num.percent(0.5)).is_equal("0.5" + "0".repeat(29))
+	assert_str(Num.percent(0.0)).is_equal("0." + "0".repeat(30))
+
+
+func test_from_one_percent_the_tape_shows_six_decimals_cut_not_rounded() -> void:
+	assert_str(Num.percent(1.0)).is_equal("1.000000")
+	assert_str(Num.percent(25.1)).is_equal("25.100000")
+	assert_str(Num.percent(99.99999999)).is_equal("99.999999")
+	assert_str(Num.percent(100.0)).is_equal("100.000000")
+
+
+func test_earth_is_the_last_digit_on_the_first_line() -> void:
+	# At the launch only Earth is ours: 1 of 1e30 Earths, 1e-28 %.
+	assert_str(Num.percent(100.0 * 1.0 / 1e30)).is_equal("0." + "0".repeat(27) + "1" + "00")
+
+
+func test_big_numbers_past_the_short_scale_read_as_a_power_of_ten_cut_not_rounded() -> void:
+	assert_str(Num.big(150000.0)).is_equal("150K")
+	assert_str(Num.big(2.7)).is_equal("2")
+	assert_str(Num.big(3e17)).is_equal("300Q")
+	assert_str(Num.big(1.34217728e52)).is_equal("1.3e52")
+	assert_str(Num.big(1e300)).is_equal("1e300")
+	assert_str(Num.big(-2.5e20)).is_equal("-2.5e20")

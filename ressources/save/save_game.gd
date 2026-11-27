@@ -413,6 +413,26 @@ extends Resource
 @export var empty_seconds := 0.0
 @export var mat_full_seconds := 0.0
 @export var chute_shut_seconds := 0.0
+## THE SURVEY (entities/telescope/survey.gd, Survey), the board after the rocket launch. Empty arrays:
+## not started (it opens at the first step after rocket_launched). The tier (0 SYSTEM), the sim clock
+## (orbit positions derive from it), and per body by its index: GREY 0 / OURS 1 / UNAFFILIATED 2, the
+## resistance left, the drones on site, the sim time of its last hand order.
+@export var survey_tier := 0
+@export var survey_time := 0.0
+@export var survey_owner := PackedByteArray()
+@export var survey_resist := PackedFloat64Array()
+@export var survey_drones := PackedFloat64Array()
+@export var survey_hand_at := PackedFloat64Array()
+## Drones in flight at the save (they land at home on load), STANDING ORDERS' next sim time, the free
+## drone's clock, and whether LAUNCH PAYLOAD's Drone 1 has been put at Earth.
+@export var survey_away := 0.0
+@export var survey_auto_next := 5.0
+@export var survey_idle := 0.0
+@export var survey_payload := false
+## Drones ever built, bodies ever converted, free replacement drones sent.
+@export var drones_built := 0.0
+@export var bodies_converted := 0
+@export var replacements := 0
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
