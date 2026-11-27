@@ -701,3 +701,5 @@ advance
 route
 NO_STANDING
 density
+suggestion_box
+raise_cap

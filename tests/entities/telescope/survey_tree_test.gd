@@ -94,6 +94,38 @@ func test_the_survey_sheet_holds_the_tree_on_its_rules() -> void:
 	assert_bool(tree._shown.has("fleet_1")).is_true()
 
 
+func test_human_resources_opens_with_file_the_incidents_and_cross_functional_with_agile() -> void:
+	var save := _save(30.0)
+	save.commendations = 10000
+	var hr := ["commend_1", "hazard_1", "retention_1", "suggestion_box", "raise_cap_1"]
+	save.survey_tree = {employee_month = 1}
+	for id: String in hr + ["crossfunc"]:
+		assert_bool(SurveyTree.is_shown(id, save)).override_failure_message(id).is_false()
+	save.stamped.append(SurveyTree.INCIDENTS_CARD)
+	for id: String in hr:
+		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
+	assert_bool(SurveyTree.is_shown("crossfunc", save)).is_false()
+	save.survey_tree = {employee_month = 1, hazard = 1}
+	save.stamped.append(SurveyTree.AGILE_CARD)
+	assert_bool(SurveyTree.can_buy("crossfunc", save)).is_true()
+
+
+func test_raise_the_cap_paid_in_commendations_raises_the_autonomy_cap() -> void:
+	var save := _save(30.0)
+	save.stamped.append(SurveyTree.INCIDENTS_CARD)
+	save.survey_tree = {employee_month = 1}
+	save.commendations = 999
+	assert_int(DroneSpec.cap(save)).is_equal(8)
+	assert_bool(SurveyTree.buy("raise_cap_1", save)).is_false()  # Coins do not count.
+	save.commendations = 2500
+	assert_bool(SurveyTree.buy("raise_cap_1", save)).is_true()
+	assert_int(save.commendations).is_equal(1500)
+	assert_int(DroneSpec.cap(save)).is_equal(12)
+	assert_bool(SurveyTree.buy("raise_cap_2", save)).is_true()
+	assert_int(save.commendations).is_equal(0)
+	assert_int(DroneSpec.cap(save)).is_equal(16)
+
+
 func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> void:
 	assert_float(Survey.tape_places(SurveyTree.place_pct(10.0))).is_equal_approx(10.0, 0.0001)
 	assert_str(SurveyTree.tape_text(0.29)).is_equal("1.95e-28 %")

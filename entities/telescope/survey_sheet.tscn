@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="4_denied"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_chart.gdshader" id="5_chart"]
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_font"]
+[ext_resource type="PackedScene" path="res://entities/telescope/drone_spec_panel.tscn" id="7_spec"]
 
 [sub_resource type="ShaderMaterial" id="Chart"]
 shader = ExtResource("5_chart")
@@ -70,7 +71,17 @@ ink = Color(0.7, 0.76, 0.8, 1)
 beam = Color(0.07, 0.085, 0.1, 1)
 ground = Color(0.08, 0.095, 0.105, 1)
 glow = Color(0.7, 0.78, 0.84, 0.18)
-hub_at = Vector2(0.32, 0.6)
+hub_at = Vector2(0.37, 0.6)
+
+[node name="Spec" parent="." instance=ExtResource("7_spec")]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.69
+anchor_right = 0.985
+offset_top = 64.0
+offset_bottom = 64.0
+grow_horizontal = 0
 
 [node name="Sfx" type="AudioStreamPlayer" parent="."]
 bus = &"SFX"

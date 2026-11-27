@@ -1,0 +1,316 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/telescope/drone_spec_panel.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="Sheet"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 20.0
+bg_color = Color(0.1, 0.118, 0.13, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.35)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="Key"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.095, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.5)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="KeyHover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.13, 0.15, 0.165, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 0.8, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="KeyDown"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.06, 0.07, 0.08, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 0.8, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="KeyOff"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.095, 0.105, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.15)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxEmpty" id="NoFocus"]
+
+[sub_resource type="StyleBoxLine" id="Rule"]
+color = Color(0.62, 0.68, 0.72, 0.2)
+thickness = 1
+
+[sub_resource type="Theme" id="Form"]
+default_font = ExtResource("2_font")
+default_font_size = 20
+Button/colors/font_color = Color(0.7, 0.76, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.62, 0.68, 0.72, 0.3)
+Button/colors/font_hover_color = Color(0.82, 0.87, 0.9, 1)
+Button/colors/font_pressed_color = Color(0.82, 0.87, 0.9, 1)
+Button/styles/disabled = SubResource("KeyOff")
+Button/styles/focus = SubResource("NoFocus")
+Button/styles/hover = SubResource("KeyHover")
+Button/styles/normal = SubResource("Key")
+Button/styles/pressed = SubResource("KeyDown")
+HSeparator/constants/separation = 14
+HSeparator/styles/separator = SubResource("Rule")
+Label/colors/font_color = Color(0.7, 0.76, 0.8, 1)
+PanelContainer/styles/panel = SubResource("Sheet")
+
+[sub_resource type="StyleBoxFlat" id="FormStamp"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.68, 0.72, 0.35)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="DroneSpec" type="PanelContainer"]
+theme = SubResource("Form")
+script = ExtResource("1_script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Form" type="Label" parent="Rows"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.55)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("FormStamp")
+text = "FORM SV-2 · DRONE SPECIFICATION"
+
+[node name="Flavour" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 17
+text = "The drone has been given a job description. It has started reading it."
+autowrap_mode = 3
+
+[node name="Rule1" type="HSeparator" parent="Rows"]
+layout_mode = 2
+
+[node name="Autonomy" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Rows/Autonomy"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "AUTONOMY"
+
+[node name="Points" type="Label" parent="Rows/Autonomy"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "0 / 8"
+horizontal_alignment = 2
+
+[node name="Free" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "0 UNASSIGNED"
+horizontal_alignment = 2
+
+[node name="Buy" type="Button" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "REQUISITION POINT 1 · ¶200K"
+
+[node name="Rule2" type="HSeparator" parent="Rows"]
+layout_mode = 2
+
+[node name="Speed" type="VBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Rows/Speed"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Rows/Speed/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SPEED"
+
+[node name="Bonus" type="Label" parent="Rows/Speed/Head"]
+layout_mode = 2
+text = "+0%"
+
+[node name="Bar" type="HBoxContainer" parent="Rows/Speed"]
+layout_mode = 2
+
+[node name="Minus" type="Button" parent="Rows/Speed/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "−"
+
+[node name="Pips" type="Control" parent="Rows/Speed/Bar"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Plus" type="Button" parent="Rows/Speed/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "+"
+
+[node name="Replication" type="VBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Rows/Replication"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Rows/Replication/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "REPLICATION"
+
+[node name="Bonus" type="Label" parent="Rows/Replication/Head"]
+layout_mode = 2
+text = "+0%"
+
+[node name="Bar" type="HBoxContainer" parent="Rows/Replication"]
+layout_mode = 2
+
+[node name="Minus" type="Button" parent="Rows/Replication/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "−"
+
+[node name="Pips" type="Control" parent="Rows/Replication/Bar"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Plus" type="Button" parent="Rows/Replication/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "+"
+
+[node name="Conversion" type="VBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Rows/Conversion"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Rows/Conversion/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CONVERSION"
+
+[node name="Bonus" type="Label" parent="Rows/Conversion/Head"]
+layout_mode = 2
+text = "+0%"
+
+[node name="Bar" type="HBoxContainer" parent="Rows/Conversion"]
+layout_mode = 2
+
+[node name="Minus" type="Button" parent="Rows/Conversion/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "−"
+
+[node name="Pips" type="Control" parent="Rows/Conversion/Bar"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Plus" type="Button" parent="Rows/Conversion/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "+"
+
+[node name="Rule3" type="HSeparator" parent="Rows"]
+layout_mode = 2
+
+[node name="ReadoutTitle" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "BODIES PER MINUTE (EST.)"
+
+[node name="Readout" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "0.00"
+
+[node name="Note" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Each point adds 25% to its stat. Reallocation is free of charge. The drones were not consulted."
+autowrap_mode = 3

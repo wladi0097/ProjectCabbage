@@ -11,17 +11,24 @@ extends Control
 ## tree plan's motifs: FLEET buds off up-left like dividing cells (each step at alternating ±60°),
 ## ACQUISITIONS crawls up-right like a leaf vein (a midrib, steps forking off either side), DISPATCH
 ## is a clock face on the right (TRANSIT out along the minute hand, ROUTINE DISPATCH at 9 and 12,
-## DELEGATED AUTHORITY at 6 and 3). Slice 1: the root, FLEET, ACQUISITIONS and DISPATCH. The sheet opens
+## DELEGATED AUTHORITY at 6 and 3), HUMAN RESOURCES is tally marks on the left (a gate of four:
+## COMMENDATION ×2, HAZARD ×2; a second gate: RETENTION ×2, CROSS-FUNCTIONAL, FULL CREDIT; SUGGESTION
+## BOX a square at the end), and RAISE THE CAP I–II hang above the root plate as two rivets, paid in
+## commendations. Slice 2 adds HR and RAISE THE CAP to slice 1's root, FLEET, ACQUISITIONS and DISPATCH. The sheet opens
 ## at the largest zoom at which every node fits its two thirds (UpgradeTree.fit_zoom, refit when it
 ## resizes), the hub left of centre (the Tree's hub_at); zooming, not packing the positions closer,
 ## keeps the titles clear of each other.
 
 const REPLICATION_CARD := "replication_clause"
 const ORDERS_CARD := "standing_orders"
+const INCIDENTS_CARD := "file_incidents"
+const AGILE_CARD := "agile"
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, DISPATCH: the standing orders' period, DELEGATE: their share, ALLOT: ORBITAL
-## ALLOTMENTS' rate per place).
-const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.25, dispatch = 0.8, delegate = 1.25, allot = 1.6}
+## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
+## the walkout drift k).
+const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.25, dispatch = 0.8, delegate = 1.25, allot = 1.6,
+		commend = 1.25, hazard = 1.25, retention = 0.8}
 
 const NODES := [
 	{id = "employee_month", parent = "", at = Vector2(0.0, -0.42), icon = "chair", price = 1, currency = "findings",
@@ -80,6 +87,43 @@ const NODES := [
 	{id = "delegate_2", parent = "delegate_1", at = Vector2(1.750, 0.450), icon = "megaphone", price = 3000000,
 		card = ORDERS_CARD, place = 8.75, title = "DELEGATED AUTHORITY II",
 		body = "Sign-off now happens at the lowest level available.\nA standing order sends 78% of a body's drones, not 62.5%."},
+	# RAISE THE CAP I–II: two rivets above the root plate, paid in commendations (cap 8 → 12 → 16).
+	{id = "raise_cap_1", parent = "employee_month", at = Vector2(0.0, -0.72), icon = "desk", price = 1000,
+		currency = "commendations", card = INCIDENTS_CARD, place = 29.22, title = "RAISE THE CAP I",
+		body = "Exemplary conduct has been converted into headroom.\nThe drone specification takes 12 AUTONOMY points, not 8."},
+	{id = "raise_cap_2", parent = "raise_cap_1", at = Vector2(0.0, -1.02), icon = "desk", price = 1500,
+		currency = "commendations", card = INCIDENTS_CARD, place = 29.57, title = "RAISE THE CAP II",
+		body = "The ceiling has been moved. Nobody saw who moved it.\nThe drone specification takes 16 AUTONOMY points, not 12."},
+	# HUMAN RESOURCES (tally marks, left). First gate: COMMENDATION ×2, HAZARD ×2.
+	{id = "commend_1", parent = "", at = Vector2(-0.55, 0.15), icon = "lens", price = 8000000,
+		card = INCIDENTS_CARD, place = 9.12, title = "COMMENDATION SCHEDULE I",
+		body = "Valour is now paid by the speck, on a schedule.\nWon battles pay 25% more commendations."},
+	{id = "commend_2", parent = "commend_1", at = Vector2(-0.79, 0.45), icon = "lens", price = 750000000,
+		card = INCIDENTS_CARD, place = 29.57, title = "COMMENDATION SCHEDULE II",
+		body = "The schedule has a second page. It is also commendations.\nWon battles pay another 25% more commendations."},
+	{id = "hazard_1", parent = "", at = Vector2(-1.03, 0.15), icon = "megaphone", price = 10000000,
+		card = INCIDENTS_CARD, place = 9.75, title = "HAZARD PAY I",
+		body = "Danger has been recognised as a line item.\nOur drones fight 25% harder."},
+	{id = "hazard_2", parent = "hazard_1", at = Vector2(-1.27, 0.45), icon = "megaphone", price = 825000000,
+		card = INCIDENTS_CARD, place = 29.67, title = "HAZARD PAY II",
+		body = "The line item has been doubled and then reviewed.\nOur drones fight another 25% harder."},
+	# Second gate: RETENTION ×2, CROSS-FUNCTIONAL, FULL CREDIT.
+	{id = "retention_1", parent = "", at = Vector2(-0.55, 0.80), icon = "chair", price = 150000, currency = "findings",
+		card = INCIDENTS_CARD, place = 9.25, title = "RETENTION SCHEME I",
+		body = "Leaving now requires a form. The form requires a manager.\nWalkouts brew 20% slower."},
+	{id = "retention_2", parent = "retention_1", at = Vector2(-0.79, 1.10), icon = "chair", price = 225000,
+		currency = "findings", card = INCIDENTS_CARD, place = 13.25, title = "RETENTION SCHEME II",
+		body = "The manager is on leave until further notice.\nWalkouts brew another 20% slower."},
+	{id = "crossfunc", parent = "hazard_1", at = Vector2(-1.03, 0.80), icon = "belt", price = 10000000,
+		card = AGILE_CARD, place = 11.60, title = "CROSS-FUNCTIONAL",
+		body = "Speed now also counts as fighting. The course had a second module.\nEach SPEED point adds 0.25 clash strength, not 0.1."},
+	{id = "full_credit", parent = "commend_2", at = Vector2(-1.27, 1.10), icon = "lens", price = 975000000,
+		card = INCIDENTS_CARD, place = 29.78, title = "FULL CREDIT",
+		body = "Standing orders are now eligible for recognition.\nBattles won by the autopilot pay full commendations, not half."},
+	# SUGGESTION BOX: the square at the end (fun).
+	{id = "suggestion_box", parent = "", at = Vector2(-0.67, 1.42), icon = "crate", price = 1, currency = "findings",
+		card = INCIDENTS_CARD, place = 8.62, title = "SUGGESTION BOX",
+		body = "Every suggestion will be read, logged and filed.\nThe survey tape prints the drones' suggestions."},
 ]
 ## Each branch's heading: [title, spot, its first nodes, its category's description]
 ## (UpgradeTree.THEMES). DISPATCH's heading is the clock's hub.
@@ -90,6 +134,8 @@ const THEMES := [
 		"Every body is a prospect.\nDrones convert grey bodies faster."],
 	["DISPATCH", Vector2(1.25, 0.45), ["transit_1", "dispatch_1", "delegate_1"],
 		"Movement is a line item.\nDrones fly faster, and standing orders go out sooner and send more."],
+	["HUMAN RESOURCES", Vector2(-0.30, 0.42), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
+		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out."],
 ]
 const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 
@@ -98,6 +144,7 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 
 @onready var _tree: UpgradeTree = $Tree
 @onready var _sfx: AudioStreamPlayer = $Sfx
+@onready var _spec: DroneSpec = $Spec
 
 
 func _ready() -> void:
@@ -106,6 +153,7 @@ func _ready() -> void:
 	_tree.home(_tree.fit_zoom(), 0.0)
 	_tree.bought.connect(_approved)
 	_tree.denied.connect(_play.bind(denied_sound))
+	_spec.point_bought.connect(_play.bind(approve_sound).unbind(1))
 
 
 func _approved(id: String, paid: int) -> void:
