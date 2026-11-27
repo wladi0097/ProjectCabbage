@@ -102,6 +102,8 @@ func _process(delta: float) -> void:
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
+	if showing_universe():
+		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered
 	if showing_universe():
 		var tip := survey_tip(hovered) if hovered != null and not sheet_open() else ""
@@ -230,20 +232,28 @@ func _refocus_to(swap: Callable, delay := 0.0) -> void:
 		_refocus.parallel().tween_callback(_tick.play).set_delay(OPEN_TIME * i / TICKS)
 
 
+const NBSP := " "
+
+
 ## The slip's line: the survey tape, the share owned with every leading zero (Num.percent).
 func owned_text(percent: float) -> String:
 	return tr("UNIVERSE OWNED %s") % (Num.percent(percent) + "%")
 
 
 ## The slip's second line: the stage (the tier, which files itself once sealed: no dial), its bodies
-## ours, and the speck scale ("SYSTEM · 9/13 BODIES · 1 SPECK = 1 DRONE"); then the works council
-## forming and its countdown while a walkout is announced, and the grievances the seal waits for.
+## ours, and the speck scale ("SYSTEM · 9/13 BODIES · 1 SPECK = 1 DRONE"; not on UNIVERSE, whose line
+## is long enough with the charge: one drone is lost in a 25-drone speck anyway); then the works council
+## forming and its countdown while a walkout is announced (kept on one line with its place: NBSP), and
+## the grievances the seal waits for.
 func stage_text() -> String:
 	var bodies := tr("%d/%d BODIES") % [survey.owner.count(Survey.OURS), survey.size()]
-	var parts: Array[String] = [tr(Survey.TIERS[survey.tier]), bodies, speck_text(survey.tier)]
+	var parts: Array[String] = [tr(Survey.TIERS[survey.tier]), bodies]
+	if survey.tier < 2:
+		parts.append(speck_text(survey.tier))
 	if survey.walk_at >= 0.0 and survey.walk_from >= 0:
 		var at := tr(survey.title_of(survey.walk_from))
-		parts.append(tr("WORKS COUNCIL FORMING AT %s") % at + " · " + tr("%d S") % ceili(survey.walk_at - survey.time))
+		var left := (tr("%d S") % ceili(survey.walk_at - survey.time)).replace(" ", NBSP)
+		parts.append(tr("WORKS COUNCIL FORMING AT %s") % at + NBSP + "·" + NBSP + left)
 	if survey.started() and survey.old_grievances() > 0:
 		parts.append(tr("OUTSTANDING GRIEVANCES: %d") % survey.old_grievances())
 	if survey.station_on() and not survey.sealed:  # Sealed: nothing left to charge for.

@@ -105,6 +105,10 @@ func show_state(side: int, progress: float) -> void:
 	_state.set_instance_shader_parameter(&"owner", side)
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
+	# A UNIVERSE cluster's pale haze puffs (Dots) go once it is ours: only the cabbage green is left.
+	var dots := get_node_or_null(^"Body/Globe/Dots") as Node3D
+	if dots != null:
+		dots.visible = side != 1
 
 
 ## The rust warning ring round the body while a works council forms on it (Survey.walk_from).

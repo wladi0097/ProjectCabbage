@@ -100,3 +100,16 @@ func test_it_stays_out_of_the_light_bake() -> void:
 		assert_int(geo.gi_mode).override_failure_message(geo.name).is_equal(GeometryInstance3D.GI_MODE_DISABLED)
 	for light: Light3D in office.find_children("*", "Light3D", true, false):
 		assert_int(light.light_bake_mode).is_equal(Light3D.BAKE_DISABLED)
+
+
+func test_charging_dims_the_station_lights_by_forty_percent_and_only_its_own() -> void:
+	var office := _station()
+	var rest := HeadOffice.LIGHTS.emission_energy_multiplier
+	var stalk := office.stalk as MeshInstance3D
+	var lit := range(stalk.mesh.get_surface_count()).any(func(s: int) -> bool: return stalk.get_active_material(s) == office.lights)
+	assert_bool(lit).is_true()
+	office.set_charging(true)
+	assert_float(office.lights.emission_energy_multiplier).is_equal_approx(rest * 0.6, 1e-4)
+	assert_float(HeadOffice.LIGHTS.emission_energy_multiplier).is_equal(rest)  # The shared atlas is untouched.
+	office.set_charging(false)
+	assert_float(office.lights.emission_energy_multiplier).is_equal(rest)

@@ -63,6 +63,14 @@ func test_a_click_selects_a_body_without_moving_the_camera() -> void:
 	assert_bool(_universe.camera.transform.is_equal_approx(home)).is_true()
 
 
+func test_the_hover_and_its_slip_clear_once_the_mouse_is_off_the_board() -> void:
+	await _board()
+	_move(_at("Tiers/System/Mars"))
+	assert_object(_universe.hovered).is_same(_universe.get_node("Tiers/System/Mars"))
+	_input.refresh(false)  # The mouse went onto a control over the board (or off the view).
+	assert_object(_universe.hovered).is_null()
+
+
 func test_a_double_click_focuses_a_body() -> void:
 	await _board()
 	var jupiter := _universe.get_node("Tiers/System/Jupiter") as Planet

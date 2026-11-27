@@ -1,11 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://entities/telescope/planet.tscn" id="1_planet"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_state.gdshader" id="2_state"]
 
 [sub_resource type="StandardMaterial3D" id="Haze"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.62, 0.66, 0.65, 0.07)
+
+[sub_resource type="ShaderMaterial" id="ClusterState"]
+render_priority = 1
+shader = ExtResource("2_state")
+shader_parameter/ours = Color(0.36, 0.58, 0.22, 1)
+shader_parameter/ours_alpha = 0.85
 
 [sub_resource type="Gradient" id="DotFade"]
 offsets = PackedFloat32Array(0, 0.25, 1)
@@ -59,11 +66,17 @@ spin = 0.04
 material = SubResource("Haze")
 orbit_ring = false
 
+[node name="Name" parent="Body" index="0"]
+offset = Vector2(0, -48)
+font_size = 33
+outline_size = 4
+
 [node name="Mesh" parent="Body/Globe" index="0"]
 transform = Transform3D(1, 0, 0, 0, 0.15, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="State" parent="Body/Globe" index="1"]
 transform = Transform3D(1.05, 0, 0, 0, 0.18, 0, 0, 0, 1.05, 0, 0, 0)
+material_override = SubResource("ClusterState")
 
 [node name="Dots" type="Node3D" parent="Body/Globe"]
 

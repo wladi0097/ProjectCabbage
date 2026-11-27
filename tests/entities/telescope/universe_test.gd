@@ -493,13 +493,22 @@ func test_the_head_office_hangs_in_the_lower_left_foreground_clear_of_every_node
 		assert_float(node.distance_to(spot)).override_failure_message(planet.title).is_greater(120.0)
 
 
+func test_the_head_office_scaffold_is_moored_to_orion_spur_by_its_boom() -> void:
+	var frame := _galaxy_frame()
+	var universe: Universe = frame[0]
+	var office := universe.get_node("Tiers/Galaxy/HeadOffice") as Node3D
+	var orion := universe.board(1)[0]
+	var tip := office.global_transform * Vector3(-1.6, -1.4, 2.4)  # The boom's foot (head_office_geo.py).
+	assert_float(tip.distance_to(orion.centre())).is_less(orion.size * 1.29 + 1.5)  # At the ring's edge.
+
+
 func test_the_universe_has_a_home_of_its_own() -> void:
 	var universe := _universe()
 	assert_bool(universe.home_for(2).is_equal_approx(Universe.UNIVERSE_HOME)).is_true()
 	assert_bool(universe.home_for(2).is_equal_approx(universe.home_for(1))).is_false()
 
 
-func test_pickets_are_drawn_as_rust_specks_on_the_body_they_picket() -> void:
+func test_pickets_are_drawn_as_grey_sage_specks_on_the_body_they_picket() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
 	survey.owner[2] = Survey.UNAFFILIATED
@@ -854,3 +863,38 @@ func test_the_final_directive_turns_the_head_office_to_face_the_camera_and_fires
 	assert_object(universe.focus).is_null()
 	assert_float(universe.finale_pitch).is_equal(0.0)  # The barrel lies level again.
 	assert_float(universe.station.station.rotation.x).is_equal(0.0)
+
+
+func test_the_universe_names_and_caption_hide_while_the_finale_fills_the_frame() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, Survey.new())
+	survey.save.station_commissioned = true
+	universe.sync(survey)
+	var caption := universe.get_node("Tiers/Universe/Caption") as Label3D
+	var home := universe.board(2)[0].get_node("Body/Name") as Label3D
+	assert_bool(caption.visible and home.visible).is_true()
+	universe.start_finale(0.3)
+	assert_bool(caption.visible or home.visible).is_false()
+	universe.end_finale()
+	assert_bool(caption.visible and home.visible).is_true()
+
+
+func test_the_universe_caption_and_names_are_large_with_a_near_black_outline_under_the_station() -> void:
+	var universe := _universe()
+	var caption := universe.get_node("Tiers/Universe/Caption") as Label3D
+	var home := universe.board(2)[0].get_node("Body/Name") as Label3D
+	for label: Label3D in [caption, home]:
+		assert_int(label.outline_size).is_equal(4)
+		assert_float(label.outline_modulate.v).is_less(0.1)
+	assert_int(caption.font_size).is_greater_equal(24)
+	assert_int(home.font_size).is_greater_equal(33)
+	assert_float(caption.offset.y).is_less(home.offset.y)  # The caption under the head office's name.
+
+
+func test_picket_specks_are_cold_grey_sage_never_warm_and_never_our_green() -> void:
+	var universe := _universe()
+	var pickets := universe.get_node("Pickets") as SurveyFleets
+	var tex := (pickets.multimesh.mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture as GradientTexture2D
+	for c: Color in tex.gradient.colors:
+		assert_float(c.r).is_less_equal(c.g)  # Cold: never pinkish beige.
+		assert_float(c.g - c.b).is_less(0.08)  # Grey-sage, not cabbage green.

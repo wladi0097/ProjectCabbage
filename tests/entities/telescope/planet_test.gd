@@ -58,3 +58,26 @@ func test_the_hover_rim_still_rings_a_body_that_shows_its_state() -> void:
 	assert_object(state.material_overlay).is_same(planet.rim)
 	planet.highlight(false)
 	assert_object(state.material_overlay).is_null()
+
+func test_an_owned_universe_cluster_drops_its_pale_puffs_and_shows_a_solid_cabbage_green() -> void:
+	var cluster: Planet = auto_free(load("res://entities/telescope/universe_node.tscn").instantiate())
+	add_child(cluster)
+	var dots := cluster.get_node("Body/Globe/Dots") as Node3D
+	cluster.show_state(2, 0.0)
+	assert_bool(dots.visible).is_true()
+	cluster.show_state(1, 0.0)
+	assert_bool(dots.visible).is_false()
+	var state := (cluster.get_node("Body/Globe/State") as MeshInstance3D).material_override as ShaderMaterial
+	var green: Color = state.get_shader_parameter(&"ours")
+	assert_float(green.g).is_greater(green.r + 0.2)  # Cabbage green, not mint.
+	assert_float(green.v).is_less(0.7)
+	assert_float(state.get_shader_parameter(&"ours_alpha")).is_greater(0.7)
+
+
+func test_board_names_draw_over_lanes_with_a_dark_outline() -> void:
+	var planet: Planet = auto_free(SCENE.instantiate())
+	var label := planet.get_node("Body/Name") as Label3D
+	assert_int(label.render_priority).is_greater(0)
+	assert_int(label.outline_render_priority).is_greater(0)
+	assert_float(label.outline_modulate.a).is_equal(1.0)
+	assert_float(label.outline_modulate.v).is_less(0.1)

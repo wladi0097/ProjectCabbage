@@ -146,8 +146,9 @@ func _fill(card: Dictionary) -> void:
 	form.font_size = fit_size(tr(form.text), FORM_SIZE, FORM_BOX)
 	# Long titles (German ones above all) print smaller so they stay between the form line and the price box.
 	var heading := $Look/Heading as Label3D
-	heading.text = card.title
-	heading.font_size = fit_size(tr(card.title), HEADING_SIZE, WIDE_HEADING_BOX if is_wide else HEADING_BOX)
+	var heading_box := WIDE_HEADING_BOX if is_wide else HEADING_BOX
+	heading.text = heading_text(tr(card.title), heading_box)
+	heading.font_size = fit_size(heading.text, HEADING_SIZE, heading_box)
 	if is_wide:
 		heading.position.z -= WIDE_HEADING_UP
 	if card.get("crooked", false):  # Typed slightly crooked (the former staff's memos).
@@ -487,6 +488,13 @@ static func fit_size(shown: String, size: int, box: Vector2) -> int:
 	while size > MIN_SIZE and not fits(shown, size, box):
 		size = maxi(size - 4, MIN_SIZE)
 	return size
+
+
+## A title as printed in `box`: one that will not sit on one line at HEADING_SIZE and has a "NAME: SUBLINE"
+## colon breaks after it ("FINAL DIRECTIVE:" over "HOME MARKET"), so its words never wrap one off alone.
+static func heading_text(shown: String, box: Vector2) -> String:
+	var one_line := TITLE_FONT.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADING_SIZE).x * PIXEL <= box.x
+	return shown if one_line or not shown.contains(": ") else shown.replace(": ", ":\n")
 
 
 static func fits(shown: String, size: int, box: Vector2) -> bool:

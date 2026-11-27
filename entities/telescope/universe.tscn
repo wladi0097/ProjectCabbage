@@ -146,7 +146,7 @@ mesh = SubResource("Speck")
 
 [sub_resource type="Gradient" id="SpeckRust"]
 offsets = PackedFloat32Array(0, 0.7, 0.86, 1)
-colors = PackedColorArray(0.55, 0.47, 0.42, 1, 0.55, 0.5, 0.46, 1, 0.38, 0.32, 0.29, 1, 0.38, 0.32, 0.29, 0)
+colors = PackedColorArray(0.16, 0.18, 0.18, 1, 0.16, 0.18, 0.18, 1, 0.52, 0.58, 0.55, 1, 0.52, 0.58, 0.55, 0)
 
 [sub_resource type="GradientTexture2D" id="SpeckRustTex"]
 gradient = SubResource("SpeckRust")
@@ -579,7 +579,7 @@ r0 = 3e+20
 lanes = Array[int]([9, 12, 13, 14])
 
 [node name="HeadOffice" parent="Tiers/Galaxy" instance=ExtResource("9_office")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -15, 10, 47)
+transform = Transform3D(-0.4860, 0, 1.0423, 0, 1.15, 0, -1.0423, 0, -0.4860, -8.5, 1.61, 43.8)
 stage = 0
 
 [node name="Lanes" type="MeshInstance3D" parent="Tiers/Galaxy"]
@@ -609,7 +609,7 @@ r0 = 100
 lanes = Array[int]([1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36])
 
 [node name="Name" parent="Tiers/Universe/LocalGroup/Body" index="0"]
-offset = Vector2(0, -175)
+offset = Vector2(0, -215)
 
 [node name="Filament0_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
@@ -1033,17 +1033,19 @@ outline_size = 8
 [node name="Caption" type="Label3D" parent="Tiers/Universe"]
 gi_mode = 0
 cast_shadow = 0
-offset = Vector2(0, -205)
+offset = Vector2(0, -262)
 pixel_size = 0.0007
 fixed_size = true
 billboard = 1
 no_depth_test = true
-modulate = Color(0.62, 0.66, 0.64, 0.6)
-outline_modulate = Color(0.05, 0.06, 0.06, 0.8)
+render_priority = 10
+outline_render_priority = 9
+modulate = Color(0.62, 0.66, 0.64, 0.8)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
 text = "NOT TO SCALE (LEGAL)"
 font = ExtResource("6_font")
-font_size = 16
-outline_size = 5
+font_size = 24
+outline_size = 4
 
 [node name="Sounds" type="Node" parent="Tiers/Universe"]
 

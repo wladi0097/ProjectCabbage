@@ -2,7 +2,7 @@ class_name SurveyFleets
 extends MultiMeshInstance3D
 ## THE SURVEY: drones on the telescope board as small specks, one MultiMesh per faction (research/
 ## chapter4-survey.md §9): Universe's `Fleets` (ours in flight, dull steel with a green core) and
-## `Pickets` (UNAFFILIATED walkers on the bodies they picket, rust). Fed every frame with `show_fleets`:
+## `Pickets` (UNAFFILIATED walkers on the bodies they picket, cold grey-sage). Fed every frame with `show_fleets`:
 ## one Speck per cluster, its ends in the board plane (Universe-local x, z, scene units). A cluster
 ## rides a low arc from `from` to `to` and draws one speck per Survey.SPECK[tier] drones (at least
 ## one), scattered round its centre, at most MAX_SPECKS in all.

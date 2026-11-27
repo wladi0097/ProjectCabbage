@@ -230,6 +230,26 @@ func test_the_slip_names_the_stage_its_bodies_and_what_a_speck_stands_for() -> v
 	assert_object(view.get_node_or_null("%Dial")).is_null()  # The tiers file themselves: no dial.
 
 
+func test_the_universe_slip_drops_the_speck_scale_and_fits_the_paper_on_one_line() -> void:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	save.station_commissioned = true
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(SCENE.instantiate())
+	add_child(layer)
+	var view := layer.get_node("View") as TelescopeView
+	view.open()
+	view._process(0.0)
+	view.survey.walk_from = 3
+	view.survey.walk_at = view.survey.time + 6.5
+	var text := view.stage_text()
+	assert_str(text).not_contains("SPECK")
+	var stage := view.get_node("%Stage") as Label
+	var width := stage.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, stage.get_theme_font_size("font_size")).x
+	assert_float(width).is_less((view.get_node("%Owned") as Control).custom_minimum_size.x - 40.0)
+
+
 func test_a_large_build_rate_is_written_short() -> void:
 	assert_str(TelescopeView.rate_text(0.4)).is_equal("0.4")
 	assert_str(TelescopeView.rate_text(2500000.0)).is_equal("2.5M")
@@ -323,7 +343,8 @@ func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void
 	view.survey.owner[1] = Survey.OURS
 	view.survey.walk_from = 1
 	view.survey.walk_at = view.survey.time + 6.5
-	assert_str(view.stage_text()).ends_with("WORKS COUNCIL FORMING AT PERSEUS A · 7 S")
+	assert_str(view.stage_text().replace(TelescopeView.NBSP, " ")).ends_with("WORKS COUNCIL FORMING AT PERSEUS A · 7 S")
+	assert_str(view.stage_text()).contains("PERSEUS A" + TelescopeView.NBSP + "·" + TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S")  # Never wraps apart.
 	view.survey.walk_at = -1.0
 	assert_str(view.stage_text()).not_contains("WORKS COUNCIL")
 

@@ -21,7 +21,8 @@ const START_AFTER := 1.2
 const BEAM_FALL := 0.45
 const BEAM_HOLD := 0.8
 const BEAM_FADE := 1.2
-const FLASH_ENERGY := 6.0
+## Low and short-ranged (the scene's Flash: street and crates, not the office wall or the blinds).
+const FLASH_ENERGY := 2.5
 ## The sky's cabbage green (top, horizon), reached over SKY_TIME s.
 const SKY_TOP := Color(0.36, 0.56, 0.24)
 const SKY_HORIZON := Color(0.56, 0.7, 0.38)
@@ -30,8 +31,9 @@ const SKY_TIME := 2.5
 ## point LOOK_ABOVE m over the street where the beam lands; it glides home (twice as slow) after SETTLE.
 const LOOK_TIME := 0.8
 const LOOK_ABOVE := 0.35
-## The pause after the spread before the hand is free (s).
-const SETTLE := 1.5
+## The pause after the spread before the camera glides home and the hand is free (s): held a beat
+## longer on the converted street so the payoff reads.
+const SETTLE := 2.5
 ## The survey tape's closing lines, after the directive's own (TelescopeView.FINALE_TAPE).
 const CLOSING: Array[String] = ["HOME MARKET CONVERTED.", "THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.",
 		"ALL INCIDENTS CLOSED. FILE RETURNED TO THE BOARD."]

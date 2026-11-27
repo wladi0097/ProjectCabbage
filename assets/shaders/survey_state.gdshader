@@ -10,6 +10,8 @@ instance uniform int owner = 0;
 instance uniform float progress = 0.0;
 uniform vec3 ours : source_color = vec3(0.48, 0.75, 0.26);
 uniform vec3 theirs : source_color = vec3(0.549, 0.498, 0.463);
+// How solid OURS is face-on (UNIVERSE clusters: a near-solid mid cabbage green, never a pale mint wash).
+uniform float ours_alpha = 0.35;
 
 varying vec3 around;
 
@@ -24,7 +26,7 @@ void fragment() {
 	float alpha = 0.0;
 	if (owner == 1 || swept > 0.5) {
 		colour = ours;
-		alpha = 0.35 + 0.55 * edge;
+		alpha = ours_alpha + (0.9 - ours_alpha) * edge;
 	} else if (owner == 2) {
 		colour = theirs;
 		alpha = 0.6 + 0.35 * edge;

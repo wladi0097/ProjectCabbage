@@ -3,8 +3,8 @@
 # Layout (UV, v up), 512 px:
 #   girders  u 0..0.5,  v 0..1      6 facets across u (one per tube side), a window per facet
 #                                   every 1/24 of v, rivets between; ~1 in 5 desks dark
-#   band     u 0.5..1,  v 0.875..1  grey/black hazard stripes, grey plate with "HO-1" (no glow)
-#   lens     u 0.5..0.75, v 0..0.25 pale cold glass, lit
+#   band     u 0.5..1,  v 0.875..1  cold sage/dark grey hazard stripes, grey plate with "HO-1" (no glow)
+#   lens     u 0.5..0.75, v 0..0.25 cold green-white glass, ringed, lit low
 #   reactor  u 0.75..1, v 0..0.25   cold blue-white, lit, brighter in the middle
 #   steel    u 0.5..1,  v 0.25..0.5 plain dark sage girder paint (girder caps, no windows)
 import sys, random
@@ -39,8 +39,13 @@ for f in range(6):
     alb[px(f * fw, f * fw + 0.003, 0, 1)] = RIVET * 1.2   # facet seam
 alb[px(0.5, 1, 0.25, 0.5)] = SAGE
 
-# lens
-alb[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88); emi[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88)
+# lens: cold green-white glass, lit low (x the material's 2.2 it lands near 0.6) so it never blows out
+# into a white disc facing the camera; faint concentric rings keep a texture on it
+LENS_C = np.array((0.78, 0.95, 0.80))
+ls = px(0.5, 0.75, 0, 0.25)
+yy, xx = np.mgrid[ls[0], ls[1]]
+ring = 0.85 + 0.15 * (((yy - ls[0].start) // 6) % 2)
+alb[ls] = LENS_C[None, None, :] * 0.7 * ring[..., None]; emi[ls] = LENS_C[None, None, :] * 0.27 * ring[..., None]
 # edge glow: one soft continuous cold band (never slots), brightest toward the tip (top of the rect)
 es = px(0.5, 1, 0.5, 0.75)
 yy, xx = np.mgrid[es[0], es[1]]
@@ -53,7 +58,7 @@ alb[es] = glow; emi[es] = glow
 bs = px(0.5, 1, 0.875, 1)
 yy, xx = np.mgrid[bs[0], bs[1]]
 stripe = ((xx + yy) // 16) % 2 == 0
-band = np.where(stripe[..., None], np.array((0.64, 0.65, 0.64)), np.array((0.03, 0.03, 0.035)))
+band = np.where(stripe[..., None], np.array((0.42, 0.48, 0.44)), np.array((0.15, 0.16, 0.16)))   # cold sage / dark grey, never B/W
 alb[bs] = band
 img = Image.fromarray((np.clip(alb, 0, 1) * 255).astype(np.uint8))
 d = ImageDraw.Draw(img)

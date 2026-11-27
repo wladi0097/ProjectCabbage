@@ -16,10 +16,11 @@ SAVE = os.environ.get("SAVE") == "1"
 SHOTS = os.environ.get("SHOTS") == "1"
 
 # ---------------------------------------------------------------- materials / colour indices
-LEAF, STEEL, GUN, SCAF, LIGHT, CORE = range(6)
-COLOURS = {LEAF: (1, 1, 1), STEEL: (0.42, 0.44, 0.43), GUN: (0.15, 0.16, 0.17), SCAF: (0.36, 0.37, 0.37),
-           LIGHT: (1, 1, 1), CORE: (0.05, 0.055, 0.06)}
-SURFACE = {LEAF: 0, STEEL: 1, GUN: 1, SCAF: 1, LIGHT: 2, CORE: 1}
+LEAF, STEEL, GUN, SCAF, LIGHT, CORE, HAZ_D, HAZ_S = range(8)
+# SCAF: grey-sage painted metal; HAZ_D / HAZ_S: the scaffold's hazard bands, dark grey and cold sage (never B/W)
+COLOURS = {LEAF: (1, 1, 1), STEEL: (0.42, 0.44, 0.43), GUN: (0.15, 0.16, 0.17), SCAF: (0.20, 0.23, 0.21),
+           LIGHT: (1, 1, 1), CORE: (0.05, 0.055, 0.06), HAZ_D: (0.08, 0.09, 0.09), HAZ_S: (0.28, 0.33, 0.30)}
+SURFACE = {LEAF: 0, STEEL: 1, GUN: 1, SCAF: 1, LIGHT: 2, CORE: 1, HAZ_D: 1, HAZ_S: 1}
 cab = material("cabbage", (1, 1, 1), 0.0, 0.45)
 textured(cab, "cabbage", 1.0)
 lights = material("head_office_lights", (1, 1, 1), 0.0, 0.5)
@@ -281,21 +282,28 @@ def stalk():
 
 # ---------------------------------------------------------------- scaffold (GALAXY build stage)
 def scaffold():
+    # Chunky square beams (4 sides, turned 45 degrees so a flat face looks up), readable from the board
+    # camera; the end rings and the boom carry hazard bands in alternating segments.
     pt = Part(); r = 1.5; xs = [-1.25, -0.6, 0.0, 0.6, 1.25]; n = 12
+    BEAM, BRACE, SQ = 0.09, 0.05, D(45)
     ring = lambda x, k: Vector((x, r * math.cos(math.tau * k / n), r * math.sin(math.tau * k / n)))
     for x in xs:
         for k in range(n):
-            tube_uv(pt, [ring(x, k), ring(x, k + 1)], 0.024, 4, SCAF)
+            ci = (HAZ_D if k % 2 else HAZ_S) if x in (xs[0], xs[-1]) else SCAF
+            tube_uv(pt, [ring(x, k), ring(x, k + 1)], BEAM, 4, ci, twist=SQ)
     for k in range(n):
         for a, b in zip(xs, xs[1:]):
-            tube_uv(pt, [ring(a, k), ring(b, k)], 0.024, 4, SCAF)
-            tube_uv(pt, [ring(a, k), ring(b, k + 1) if k % 2 else ring(b, k - 1)], 0.013, 4, SCAF)
-    foot = Vector((-2.4, 1.6, -1.4))   # gantry arm to the view's lower left (Godot (-1.6, -1.4, 2.4))
-    tube_uv(pt, [ring(-1.25, 10), foot], 0.05, 4, SCAF)
-    tube_uv(pt, [ring(0.0, 10), foot], 0.04, 4, SCAF)
+            tube_uv(pt, [ring(a, k), ring(b, k)], BEAM, 4, SCAF, twist=SQ)
+            tube_uv(pt, [ring(a, k), ring(b, k + 1) if k % 2 else ring(b, k - 1)], BRACE, 4, SCAF, twist=SQ)
+    foot = Vector((-2.4, 1.6, -1.4))   # gantry boom to the view's lower left (Godot (-1.6, -1.4, 2.4))
+    for root, width in ((ring(-1.25, 10), 0.15), (ring(0.0, 10), 0.12)):
+        segs = 6
+        for i in range(segs):   # banded spar
+            a = root.lerp(foot, i / segs); b = root.lerp(foot, (i + 1) / segs)
+            tube_uv(pt, [a, b], width, 4, HAZ_D if i % 2 else HAZ_S, twist=SQ)
     for k in (0, 3, 6, 9):   # work lamps on the far ring
         c = ring(1.25, k)
-        tube_uv(pt, [c - Vector((0.03, 0, 0)), c + Vector((0.03, 0, 0))], 0.035, 4, LIGHT, LENS)
+        tube_uv(pt, [c - Vector((0.05, 0, 0)), c + Vector((0.05, 0, 0))], 0.09, 4, LIGHT, LENS)
     return to_mesh("Scaffold", pt)
 
 

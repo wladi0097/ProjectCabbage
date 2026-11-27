@@ -14,7 +14,7 @@ extends Node3D
 const TAPE_KEEP := 40
 const TAPE_SHOWN := 5
 ## The paper feeds out one line (m along the tape) over FEED_TIME s.
-const FEED := 0.016
+const FEED := 0.021
 const FEED_TIME := 0.18
 
 @onready var _coins: Label3D = $Lines/Coins

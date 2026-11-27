@@ -60,6 +60,15 @@ func _process(delta: float) -> void:
 					* Basis.from_scale(Vector3(LINE, LINE, from.distance_to(to))), (from + to) / 2.0)
 
 
+## Re-hovers every frame (TelescopeView), not only on mouse motion: bodies orbit and the camera eases
+## under a still mouse, and motion over a control on top of the board never reaches here. `over_board`
+## false (the mouse on a control, or off the view) clears the hover and so the slip. A drag keeps its own.
+func refresh(over_board: bool) -> void:
+	if dragging != null:
+		return
+	_universe.hover(_universe.pick(get_viewport().get_mouse_position()) if over_board else null)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:

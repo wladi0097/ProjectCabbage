@@ -599,8 +599,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.5, -1.65)
 telescope = NodePath("../Telescope")
 environment = NodePath("../WorldEnvironment")
 
-[node name="BossReport" parent="." unique_id=1550714243 node_paths=PackedStringArray("memo") instance=ExtResource("boss_report_1")]
+[node name="BossReport" parent="." unique_id=1550714243 node_paths=PackedStringArray("memo", "telescope") instance=ExtResource("boss_report_1")]
 memo = NodePath("../MilestoneMemo")
+telescope = NodePath("../Telescope")
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=1259288364]
 
