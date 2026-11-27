@@ -30,7 +30,7 @@ for f in range(6):
     for r in range(24):
         v0 = r / 24
         lit = random.random() > 0.2
-        s = px(f * fw + fw * 0.33, f * fw + fw * 0.67, v0 + 0.014, v0 + 0.028)
+        s = px(f * fw + fw * 0.38, f * fw + fw * 0.62, v0 + 0.016, v0 + 0.026)   # thin window rows
         alb[s] = WIN if lit else DARK_WIN
         if lit:
             emi[s] = WIN
@@ -39,14 +39,15 @@ for f in range(6):
     alb[px(f * fw, f * fw + 0.003, 0, 1)] = RIVET * 1.2   # facet seam
 alb[px(0.5, 1, 0.25, 0.5)] = SAGE
 
-# lens + reactor
+# lens
 alb[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88); emi[px(0.5, 0.75, 0, 0.25)] = (0.80, 0.86, 0.88)
-rs = px(0.75, 1, 0, 0.25)
-yy, xx = np.mgrid[rs[0], rs[1]]
-t = 1 - np.abs((xx - (0.875 * N)) / (0.125 * N))
-core = np.array((0.72, 0.84, 0.92))
-glow = core[None, None, :] * (0.55 + 0.45 * t[..., None])
-alb[rs] = glow; emi[rs] = glow
+# edge glow: one soft continuous cold band (never slots), brightest toward the tip (top of the rect)
+es = px(0.5, 1, 0.5, 0.75)
+yy, xx = np.mgrid[es[0], es[1]]
+t = 1 - (yy - es[0].start) / (es[0].stop - es[0].start)
+# the windows' cold pale white (cyan is reserved for research units)
+glow = WIN[None, None, :] * (0.25 + 0.4 * t[..., None])   # dimmer than a window, or it blows out flat white
+alb[es] = glow; emi[es] = glow
 
 # hazard band with the HO-1 plate
 bs = px(0.5, 1, 0.875, 1)
