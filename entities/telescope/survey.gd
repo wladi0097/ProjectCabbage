@@ -258,9 +258,9 @@ func load_from(data: SaveGame) -> void:
 	_beam = 0.0
 	_sweeping = false
 	fleets.clear()
-	if started():
+	if started():  # Not started: survey_away waits for the board to open (a chapter start's carried fleet).
 		drones[0] += data.survey_away
-	data.survey_away = 0.0
+		data.survey_away = 0.0
 
 
 ## Writes the board into `to` (step does it every tick, so no copies: `to` holds the live arrays, and
@@ -728,7 +728,8 @@ func step(dt: float) -> void:
 	if save == null or not save.rocket_launched or size() == 0:
 		return
 	if not started():
-		_start(tier)
+		_start(tier, save.survey_away)
+		save.survey_away = 0.0
 	time += dt
 	if not save.survey_payload and stamped(save, CARD_DRONE):  # LAUNCH PAYLOAD: Drone 1 waits at Earth.
 		save.survey_payload = true

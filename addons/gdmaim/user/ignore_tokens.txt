@@ -738,4 +738,7 @@ station_firing
 signoffs
 signoff_at
 silences
+universe_open
+head_office_operational
+stalled
 silence_until
