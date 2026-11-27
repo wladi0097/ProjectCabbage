@@ -250,7 +250,19 @@ Tell the user, per sound:
 
 Give the flow link for re-picking takes. Never claim it sounds right.
 
+## Loops
+
+A sound that runs as long as a state lasts (a beam firing, a motor turning) is one looping file,
+started and stopped by code, not a timeline. Generate with `"loop": true` in `model_parameters`
+(about 10 credits per 3 s take). The takes still fade a little at both edges, so cut each picked
+take into a seamless loop before mixing:
+`python -I .claude/skills/godotSoundCreate/scripts/loop_take.py <take> sources/<sound>/<n>_loop.wav [skip 0.3] [length 2.2] [xfade 0.4]`.
+Then `layers` sums the loops at start 0 with `length` equal to the loop length and end fade
+`0.0001`. After the import, set `edit/loop_mode=2` in the `.wav.import` and import again.
+
 ## Worked examples
+
+THE HEAD OFFICE (2026-11-28), 4 prompts, 16 takes, 160 credits, both loops (see "Loops"). `head_office_beam` (-8 dB, 2.2 s: ballast buzz `beam_ballast_eRjQ` + fluorescent tubes `beam_tubes_QjTO` at -4) on `universe.tscn`'s `Sounds/BeamBuzz` (node -2) while the station's beam shows (directive, sweep, finale shot), and on `final_directive.tscn`'s `Buzz` (node -4) while the desk beam is in the street, fading 30 dB with the beam. `head_office_servo` (-14, 2.2 s, `servo_gear_hlYu`) on `Sounds/Servo` (node -4) while the heading (or the finale's barrel pitch) changes. Universe stops both LOOP_HOLD (0.15 s) after the last frame that turned or fired, so they also stop when the view closes. The turret prompt's takes dipped mid-take; the gear-motor prompt gave four level ones.
 
 War phase (2026-11-14), 29 prompts, 87 takes, ~205 credits. The fight's sounds are SoundCues under `Field/Sounds` in `war_sheet.tscn`, cued by `FightView._sound(name, at)` with caps (2-3 voices, 50-150 ms): `war_cannon_1..3` (-6, high-pass 120 Hz; Blast reuses them at pitch 0.75), `war_mortar_1..2` (-5; the pult crew's Throw reuses them at 1.35, -4 dB), `war_hit_1..3` (-6, a tower's cabbage landing), `war_land` (-10, plus `cabbage_bump_2..3`), `war_strike_1..2` (-8, melee lunges only), `war_topple_1..3` (-6, when the 0.35 s tip ends), `war_collapse_1..2`, `war_wall_wood/stone/steel_1..2` (-3). On the sheet: `war_pick_up_1..2` (-8), `war_set_down_1..3` (-5), `war_start` (-2: `projector_stamp_6MLX` + a whistle cut at 0.5 s), `war_tick_1..2` (-12, last 10 s), `war_won` (-1: `deed_stamp2_abD3` + `gold_bell_IJ8B` at 0.14 s), `war_lost` (-2: `press_stamp_take_1` + `fine_buzz_27oD` cut), `war_retreat` (-3, whistle at `asetrate=27200`). Depot: `war_depot_drop` (-2, cued as the 0.42 s fall starts: the first 0.42 s of a decaying air-rush take *reversed* so it swells into the thud at 0.42 s) and `war_depot_rattle_1..2` (-8, at 0.14 s when the shutter starts up). Made for the moulding press (dropped); two live on in `depot_sheet.tscn`: `war_press_jam_1..2` (-3, relay ticks, the Jam cue on a refusal) and `war_press_hop` (-10, the Hop cue); the buy/lever/ratchet mixes were deleted (their takes stay in the library). Near-silent: "toy cannon ... spring-loaded thump", "small steel plate model wall knocked over", "cabbage dropped onto a paper map / wooden desk" (2 prompts), "single loud tick of a clock" (1 of 3); "police whistle blown three times, short short long" gave one long blast every time. The user's editor was open: imported in a throwaway project of only `project.godot` + the new wavs at the same `res://` paths (same `.sample` names), then copied `.wav.import` and `.godot/imported/*.sample` over.
 

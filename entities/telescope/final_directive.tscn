@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_1.wav" id="5_grab1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_2.wav" id="6_grab2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_3.wav" id="7_grab3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/head_office_beam.wav" id="8_buzz"]
 
 [sub_resource type="StandardMaterial3D" id="BeamInk"]
 transparency = 1
@@ -62,4 +63,9 @@ bus = &"SFX"
 
 [node name="Grab" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Grabs")
+bus = &"SFX"
+
+[node name="Buzz" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_buzz")
+volume_db = -4.0
 bus = &"SFX"

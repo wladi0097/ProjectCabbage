@@ -22,6 +22,10 @@ var focus: Planet
 
 func _process(delta: float) -> void:
 	camera.transform = camera.transform.interpolate_with(view_of(focus), 1.0 - exp(-FOCUS_EASE * delta))
+	_servo_left -= delta
+	_buzz_left -= delta
+	loop(_servo, _servo_left > 0.0)
+	loop(_beam_buzz, _buzz_left > 0.0)
 
 
 ## The camera's place (in this node's space) when `planet` is focused: FOCUS_DISTANCE radii off it on
@@ -109,6 +113,8 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 @onready var _impact: AudioStreamPlayer = $Tiers/Universe/Sounds/Impact
 @onready var _impact_grab: AudioStreamPlayer = $Tiers/Universe/Sounds/ImpactGrab
 @onready var _ratchet: AudioStreamPlayer = $Tiers/Universe/Sounds/Ratchet
+@onready var _servo: AudioStreamPlayer = $Tiers/Universe/Sounds/Servo
+@onready var _beam_buzz: AudioStreamPlayer = $Tiers/Universe/Sounds/BeamBuzz
 @onready var _base_home := camera.transform
 @onready var _stars: ShaderMaterial = camera.environment.sky.sky_material
 var _boards := {}
@@ -301,6 +307,19 @@ var _last_heading := NAN
 var _turned := 0.0
 var _was_firing := false
 var _was_charging := false
+## The servo whine and the beam's buzz loop while the station turns / fires and stop LOOP_HOLD s after
+## the last frame that did (a frame with no step between two that turn does not cut them).
+const LOOP_HOLD := 0.15
+var _servo_left := 0.0
+var _buzz_left := 0.0
+
+
+## Keeps looping `player` going while `on`, stops it once not.
+static func loop(player: AudioStreamPlayer, on: bool) -> void:
+	if on and not player.playing:
+		player.play()
+	elif not on and player.playing:
+		player.stop()
 
 
 ## UNIVERSE names only home and the holdings on the board (37 tags would be one blot); the hover slip
@@ -360,7 +379,10 @@ func _sync_station(survey: Survey) -> void:
 func show_station(yaw: float, charge: float, firing: bool, target: int, door: bool, delta: float) -> void:
 	var heading := yaw
 	if not is_nan(_last_heading):
-		_turned += absf(angle_difference(_last_heading, heading))
+		var step := absf(angle_difference(_last_heading, heading))
+		_turned += step
+		if step > 0.0:
+			_servo_left = LOOP_HOLD
 		if _turned >= RATCHET:
 			_turned = fmod(_turned, RATCHET)
 			_ratchet.play()
@@ -370,6 +392,7 @@ func show_station(yaw: float, charge: float, firing: bool, target: int, door: bo
 	station.beam.visible = firing and target >= 0 and target < clusters.size()
 	if station.beam.visible:
 		station.beam_to(clusters[target].centre())
+		_buzz_left = LOOP_HOLD
 	if firing and not _was_firing:
 		_impact.play()
 		_impact_grab.play()
@@ -446,6 +469,10 @@ func end_finale() -> void:
 	finale_pitch = 0.0
 	station.set_pitch(0.0)  # The barrel lies level again for the survey's own turns.
 	station.beam.visible = false
+	_buzz_left = 0.0  # The hard cut to the desk cuts the buzz with it.
+	_servo_left = 0.0
+	loop(_beam_buzz, false)
+	loop(_servo, false)
 	show_tier_labels(true)
 	select(null)
 
@@ -468,10 +495,14 @@ func _sync_finale(delta: float) -> void:
 		finale_yaw = finale_turn(finale_yaw, aim.x, delta)
 	else:
 		finale_yaw = aim.x
-		finale_pitch = move_toward(finale_pitch, aim.y, FINALE_TURN * delta)
+		var tipped := move_toward(finale_pitch, aim.y, FINALE_TURN * delta)
+		if tipped != finale_pitch:  # Tipping the barrel up runs the same servo.
+			_servo_left = LOOP_HOLD
+		finale_pitch = tipped
 	show_station(finale_yaw, finale_charge, false, -1, false, delta)
 	station.set_pitch(finale_pitch)
 	station.beam.visible = finale_firing
 	if finale_firing:
+		_buzz_left = LOOP_HOLD
 		station.set_open(1.0)
 		station.beam_to(camera.global_position)

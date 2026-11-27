@@ -1273,3 +1273,45 @@ None came out as three blasts: each is one steady ~0.9 s blast.
 | `war_whistle_start_03aK.wav` | (above) | 0.80s | true -0.2 dB | — | — |
 | `war_whistle_start_f8WI.wav` | (above) | 0.80s | true -0.3 dB | — | — |
 | `war_whistle_start_rQDr.wav` | (above) | 0.80s | true -0.2 dB | — | war_start |
+
+### beam_tubes (loop, 2026-11-28)
+> A long bank of old office fluorescent tube lights buzzing, steady flat harsh electrical mains buzz with a slight flicker crackle, constant, audible, no music, no tones, no whoosh, close-mic, dry
+
+ElevenLabs `loop: true`, 3.0 s. The takes still fade in/out ~0.1 s at the edges: `scripts/loop_take.py` cuts a seamless 2.2 s loop.
+
+| File | Prompt | Length | Peak dB | Peak at | Used in |
+| --- | --- | --- | --- | --- | --- |
+| `beam_tubes_QjTO.wav` | (above) | 3.00s | true -11.9 dB | — | head_office_beam (-4, looped) |
+| `beam_tubes_i5u5.wav` | (above) | 3.00s | true -9.4 dB | — | — (flickery, uneven) |
+| `beam_tubes_j1Wc.wav` | (above) | 3.00s | true -22.7 dB | — | — (very level, quiet) |
+| `beam_tubes_zfMT.wav` | (above) | 3.00s | true -18.6 dB | — | — |
+
+### beam_ballast (loop, 2026-11-28)
+> A powerful industrial fluorescent lamp ballast humming loudly, flat electric mains buzz, steady and cold, constant, no laser, no sci-fi, no music, close-mic, dry
+
+| File | Prompt | Length | Peak dB | Peak at | Used in |
+| --- | --- | --- | --- | --- | --- |
+| `beam_ballast_eRjQ.wav` | (above) | 3.00s | true -4.9 dB | — | head_office_beam (looped) |
+| `beam_ballast_PxK4.wav` | (above) | 3.00s | true -15.5 dB | — | — |
+| `beam_ballast_k8na.wav` | (above) | 3.00s | true -11.8 dB | — | — |
+| `beam_ballast_xbY4.wav` | (above) | 3.00s | true -20.8 dB | — | — |
+
+### servo_turret (loop, 2026-11-28)
+> A heavy industrial motorised turret base slowly rotating, steady dry electric servo motor whine with a low gear hum, constant, audible, no clicks, no music, close-mic, dry
+
+| File | Prompt | Length | Peak dB | Peak at | Used in |
+| --- | --- | --- | --- | --- | --- |
+| `servo_turret_OkBm.wav` | (above) | 3.00s | true -5.9 dB | — | — (level after 0.5 s) |
+| `servo_turret_ix5I.wav` | (above) | 3.00s | true -10.4 dB | — | — (dips mid-take) |
+| `servo_turret_mANZ.wav` | (above) | 3.00s | true -7.4 dB | — | — (dips mid-take) |
+| `servo_turret_r6lh.wav` | (above) | 3.00s | true -6.2 dB | — | — |
+
+### servo_gear (loop, 2026-11-28)
+> An old industrial electric gear motor running steadily, a dry cold mid-pitched servo whine over a soft mechanical gear grind, constant, audible, no beeps, no music, close-mic, dry
+
+| File | Prompt | Length | Peak dB | Peak at | Used in |
+| --- | --- | --- | --- | --- | --- |
+| `servo_gear_hlYu.wav` | (above) | 3.00s | true 0.0 dB | — | head_office_servo (looped) |
+| `servo_gear_MpeN.wav` | (above) | 3.00s | true 0.0 dB | — | — |
+| `servo_gear_P4vG.wav` | (above) | 3.00s | true 0.0 dB | — | — |
+| `servo_gear_VS7C.wav` | (above) | 3.00s | true 0.0 dB | — | — |
