@@ -6,13 +6,16 @@ extends RefCounted
 ## `load_from(save)` and `load_board(planets)` once, then `step(delta)` every frame, also with the view
 ## closed. Universe reads `angle`, `owner`, `progress` and `fleets` to draw it. Numbers come from
 ## tools/survey_sim.py (tuned by `pace.py check`): change them only together with the sim.
-## Slice 1 builds the SYSTEM tier only. GALAXY and UNIVERSE (lanes, walkouts, UNAFFILIATED, the
-## station) plug in at the marked seams.
+## SYSTEM (slice 1) and GALAXY (slice 2: lanes, walkouts, UNAFFILIATED raids, clashes, commendations,
+## incidents, the merger and the tier turn). UNIVERSE's holdings and the station plug in later.
 
 ## A body converts: its index on the board. The capture beat and the boss reports hang off it.
 signal captured(index: int)
-## The tier sealed (can_seal): it files itself, no dial. Slice 2 turns the board to the next tier here.
+## The tier sealed (can_seal): it files itself, no dial. The listener loads the next tier's Planets
+## and calls advance(planets). After a reload a sealed board that never turned sends it once more.
 signal tier_sealed(tier: int)
+## A line for the survey tape (also queued in tape_lines for a reader that drains it).
+signal taped(line: String)
 
 const GREY := 0
 const OURS := 1
@@ -56,6 +59,44 @@ const SUN_CONVERT := 2.0
 ## Why a send was refused (`refused`, the slip's words).
 const OUT_OF_SCOPE := "OUT OF SCOPE"
 const NO_STAFF := "NO STAFF ON SITE"
+## A lane board's target with no path along lanes through bodies we own.
+const NO_STANDING := "NO STANDING"
+
+## Per tier: board widths one lane hop takes to fly (GALAXY lanes average 0.12, UNIVERSE filaments 0.1).
+## SYSTEM flies the straight line instead.
+const HOP: Array[float] = [0.0, 0.12, 0.1]
+## Each AUTONOMY point in a stat (save.spec) multiplies it by 1 + POINT.
+const POINT := 0.25
+## Walkouts (GALAXY on, from the DRIFT_POINTS-th AUTONOMY point bought): the bank grows by
+## fleet · DRIFT_K · points^1.2 per second (RETENTION SCHEME ×0.8 a step). Past DRIFT_AT of the fleet,
+## WALK_GAP s after the last walkout and with under GRIEVANCES open, a works council forms; WALK_WARN s
+## later up to WALK_MAX of the fleet walks out.
+const DRIFT_K := 1.0e-3
+const DRIFT_POINTS := 2
+const DRIFT_AT := 0.05
+const WALK_GAP := 45.0
+const WALK_WARN := 10.0
+const WALK_MAX := 0.15
+const GRIEVANCES := 3
+## UNAFFILIATED bodies raid every RAID_EVERY s with half their garrison; their drones fight at THEIRS
+## each. A body won back goes GREY at RETAKE of its r0. The seal waits for grievances older than
+## GRIEVANCE_OLD s.
+const RAID_EVERY := 20.0
+const THEIRS := 1.75
+const RETAKE := 0.25
+const GRIEVANCE_OLD := 60.0
+## A won battle pays at most this many commendations (one per speck destroyed).
+const COMMEND_MAX := 200
+## FILE THE INCIDENTS numbers every battle from here (the earlier ones were never filed).
+const INCIDENT_FIRST := 4117
+const INCIDENT_NAMES: Array[String] = ["Q3 ALIGNMENT", "RESTRUCTURING", "TOWN HALL", "PERFORMANCE REVIEW",
+		"RIGHTSIZING", "TRUST FALL", "LISTENING SESSION", "HOSTILE TAKEOVER", "EXIT INTERVIEW", "GARDEN LEAVE",
+		"MANDATORY FUN DAY", "BRING YOUR DRONE TO WORK DAY"]
+## The SURVEY tree's HR steps the sim reads: HAZARD PAY (clash strength), COMMENDATION SCHEDULE,
+## RETENTION SCHEME (drift), per step (tools/survey_sim.py).
+const HR_STEP := {hazard = 1.25, commend = 1.25, retention = 0.8}
+## The tape keeps at most this many unread lines.
+const TAPE_KEEP := 50
 
 ## Desk cards the sim reads (UpgradeDesk.CARDS, stamped).
 const CARD_DRONE := "survey_drone"
@@ -63,6 +104,8 @@ const CARD_REPLICATION := "replication_clause"
 const CARD_ORDERS := "standing_orders"
 const CARD_TARGETING := "targeting"
 const CARD_SUN := "rezone_sun"
+const CARD_INCIDENTS := "file_incidents"
+const CARD_AGILE := "agile"
 
 
 ## A swarm in flight. Drawn from `start_at` (board position at the send) toward the target's live
@@ -77,6 +120,8 @@ class Fleet:
 	var hand: bool
 	## Drone 1 rides in it (EMPLOYEE OF THE MONTH's tag and trail follow it).
 	var drone_1: bool
+	## The bodies it flies through, source to target (lane boards; [source, target] on SYSTEM).
+	var path: PackedInt32Array
 
 
 var save: SaveGame
@@ -109,8 +154,20 @@ var board_title := PackedStringArray()
 var refused := ""
 ## Where Drone 1 waits (a body's index; -1 while it flies). Not saved: flights land home on load.
 var drone_1 := 0
-## The current tier has sealed (tier_sealed went out). Not saved: a loaded sealed board seals again.
+## The current tier has sealed and filed itself (the merger is done). Saved, so a reload never
+## files it twice; tier_sealed goes out once more per load until advance turns the board.
 var sealed := false
+var _announced := false
+## Per node: the sim time it turned UNAFFILIATED (-1: not a grievance).
+var since := PackedFloat64Array()
+## The announced walkout: when it walks (-1: none) and from which body; the last walkout's time; the
+## next raid's time.
+var walk_at := -1.0
+var walk_from := -1
+var last_walk := -WALK_GAP
+var raid_next := RAID_EVERY
+## Tape lines not yet read (taped sends each as it comes).
+var tape_lines := PackedStringArray()
 
 
 # ---------------------------------------------------------------- the save
@@ -127,6 +184,16 @@ func load_from(data: SaveGame) -> void:
 	hand_at = data.survey_hand_at.duplicate()
 	auto_next = data.survey_auto_next
 	idle = data.survey_idle
+	sealed = data.survey_sealed
+	_announced = false
+	since = data.survey_since.duplicate()
+	if since.size() != owner.size():  # A save from before the grievances.
+		since.resize(owner.size())
+		since.fill(-1.0)
+	walk_at = data.survey_walk_at
+	walk_from = data.survey_walk_from
+	last_walk = data.survey_last_walk
+	raid_next = data.survey_raid_next
 	fleets.clear()
 	if started():
 		drones[0] += data.survey_away
@@ -144,6 +211,12 @@ func write(to: SaveGame) -> void:
 	to.survey_hand_at = hand_at
 	to.survey_auto_next = auto_next
 	to.survey_idle = idle
+	to.survey_sealed = sealed
+	to.survey_since = since
+	to.survey_walk_at = walk_at
+	to.survey_walk_from = walk_from
+	to.survey_last_walk = last_walk
+	to.survey_raid_next = raid_next
 	var away := 0.0
 	for f in fleets:
 		away += f.count
@@ -185,11 +258,55 @@ static func auto_share(of: SaveGame) -> float:
 	return SHARE * SurveyTree.mult(of, "delegate")
 
 
+## AUTONOMY points allocated to `stat` ("speed", "replication", "conversion"; the DRONE SPECIFICATION
+## panel writes save.spec) and what they multiply it by (+25% a point).
+static func spec_points(of: SaveGame, stat: String) -> int:
+	return int(of.spec.get(stat, 0))
+
+
+static func spec_mult(of: SaveGame, stat: String) -> float:
+	return 1.0 + POINT * spec_points(of, stat)
+
+
+## An HR step of the SURVEY tree (HR_STEP) to the power of its level.
+static func hr_mult(of: SaveGame, chain: String) -> float:
+	return pow(HR_STEP[chain], SurveyTree.level(of, chain))
+
+
 ## Drones/s an owned body with authored resistance `resistance` builds (0 before SELF-REPLICATION CLAUSE).
 static func build_rate(of: SaveGame, resistance: float) -> float:
 	if not stamped(of, CARD_REPLICATION):
 		return 0.0
-	return BUILD * minf(resistance, TOP_R0) * build_mult(of)
+	return BUILD * minf(resistance, TOP_R0) * build_mult(of) * spec_mult(of, "replication")
+
+
+## Resistance one drone takes off a grey body per second.
+static func conversion_rate(of: SaveGame) -> float:
+	return CONVERT * conversion_mult(of) * spec_mult(of, "conversion")
+
+
+## Board widths a drone flies per second.
+static func flight_speed(of: SaveGame) -> float:
+	return SPEED * speed_mult(of) * spec_mult(of, "speed")
+
+
+## Our drones' clash strength (theirs is THEIRS): 1 + 0.1 per CONVERSION point, plus 0.1 per SPEED
+## point after AGILE TRANSFORMATION (0.25 after CROSS-FUNCTIONAL), × HAZARD PAY.
+static func strength(of: SaveGame) -> float:
+	var s := 1.0 + 0.1 * spec_points(of, "conversion")
+	if stamped(of, CARD_AGILE):
+		s += (0.25 if SurveyTree.level(of, "crossfunc") > 0 else 0.1) * spec_points(of, "speed")
+	return s * hr_mult(of, "hazard")
+
+
+## Commendations a won battle on board `on_tier` pays for `destroyed` enemy drones: one per speck, at
+## most COMMEND_MAX, × COMMENDATION SCHEDULE; half for an autopilot win until FULL CREDIT. None before
+## FILE THE INCIDENTS.
+static func commendations_for(of: SaveGame, destroyed: float, on_tier: int, hand: bool) -> int:
+	if not stamped(of, CARD_INCIDENTS):
+		return 0
+	var paid := mini(COMMEND_MAX, floori(destroyed / SPECK[on_tier])) * hr_mult(of, "commend")
+	return int(paid if hand or SurveyTree.level(of, "full_credit") > 0 else paid * 0.5)
 
 
 ## The tape's places for a universe share `pct` (%): log10 of the converted Earths, 0 at the launch
@@ -252,11 +369,12 @@ func progress(i: int) -> float:
 	return clampf(1.0 - resist[i] / r0(i), 0.0, 1.0)
 
 
-## Converted Earths: Σ mass · progress. Partial conversion counts.
+## Converted Earths: Σ mass · progress. Partial conversion counts. A sealed tier counts whole
+## (ABSORBED IN THE MERGER).
 func converted() -> float:
 	var total := 0.0
 	for i in owner.size():
-		total += mass(i) * progress(i)
+		total += mass(i) * (1.0 if sealed else progress(i))
 	return total
 
 
@@ -276,20 +394,57 @@ func fleet_total() -> float:
 	return total
 
 
-## Whether `target` can be sent to from `source` now: not the sender, and its card is stamped. SYSTEM
-## has no lanes: every body neighbours every other. (GALAXY: lanes and routing through OURS nodes.)
+## Whether `target` can be sent to from `source` now: not the sender, and on SYSTEM (no lanes: every
+## body neighbours every other) its card is stamped; on a lane board a route exists.
 func reachable(source: int, target: int) -> bool:
 	if save == null or source == target:
 		return false
-	return tier != 0 or not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
+	if tier == 0:
+		return not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
+	return not route(source, target).is_empty()
 
 
-## The tier seals: at least 75% of the nodes OURS and the boss OURS.
-## (GALAXY: also no grievance older than 60 s.)
+## The shortest hop path from `source` to `target` along lanes, every body between them OURS
+## ([source, ..., target]; empty if there is none). SYSTEM: straight there.
+func route(source: int, target: int) -> PackedInt32Array:
+	if source == target:
+		return PackedInt32Array()
+	if tier == 0:
+		return PackedInt32Array([source, target])
+	var came := {source: -1}
+	var edge: Array[int] = [source]
+	while not edge.is_empty():
+		var next: Array[int] = []
+		for i in edge:
+			for j in board_lanes[i]:
+				if came.has(j):
+					continue
+				came[j] = i
+				if j == target:
+					var path := PackedInt32Array([j])
+					while came[path[0]] >= 0:
+						path.insert(0, came[path[0]])
+					return path
+				if owner[j] == OURS:
+					next.append(j)
+		edge = next
+	return PackedInt32Array()
+
+
+## The tier seals: at least 75% of the nodes OURS, the boss OURS and no grievance older than a minute.
 func can_seal() -> bool:
 	if not started():
 		return false
-	return owner.count(OURS) >= seal_needs() and owner[boss()] == OURS
+	return owner.count(OURS) >= seal_needs() and owner[boss()] == OURS and old_grievances() == 0
+
+
+## Open grievances (UNAFFILIATED bodies) held for over GRIEVANCE_OLD s: the seal waits for them
+## (the slip's OUTSTANDING GRIEVANCES).
+func old_grievances() -> int:
+	var n := 0
+	for i in owner.size():
+		n += int(owner[i] == UNAFFILIATED and time - since[i] > GRIEVANCE_OLD)
+	return n
 
 
 ## How many nodes the seal needs OURS (75% of the board, rounded up).
@@ -313,11 +468,33 @@ func _start(new_tier: int, carried := 0.0) -> void:
 	drones[0] = carried
 	drone_1 = 0
 	sealed = false
+	_announced = false
 	hand_at.resize(n)
 	hand_at.fill(-AUTO_IDLE)
+	since.resize(n)
+	since.fill(-1.0)
 	fleets.clear()
 	auto_next = AUTO_PERIOD
 	idle = 0.0
+	walk_at = -1.0
+	walk_from = -1
+	last_walk = -WALK_GAP
+	raid_next = RAID_EVERY
+	if save != null:
+		save.drift_bank = 0.0
+
+
+## The tier turn: the next tier's board (its Planets, if given) opens with the whole fleet, garrisons
+## and flights, as home's garrison. The last tier never turns.
+func advance(planets: Array = []) -> void:
+	if tier >= TIERS.size() - 1:
+		return
+	var carried := fleet_total()
+	if not planets.is_empty():
+		load_board(planets)
+	_start(tier + 1, carried)
+	if save != null:
+		write(save)
 
 
 # ---------------------------------------------------------------- positions
@@ -372,23 +549,29 @@ func _turn(i: int) -> float:
 	return angle(i) + (_turn(orbit_parent[i]) if orbit_parent[i] >= 0 else 0.0)
 
 
-## Seconds a send from a to b takes now: the straight line at the send (the bodies keep turning).
+## Seconds a send from a to b takes now. SYSTEM: the straight line at the send (the bodies keep
+## turning). Lane boards: HOP widths per hop along the route.
 func flight_time(a: int, b: int) -> float:
-	var widths := position(a).distance_to(position(b)) / BOARD_WIDTH[tier]
-	return widths / (SPEED * speed_mult(save))
+	var widths := 0.0
+	if tier == 0:
+		widths = position(a).distance_to(position(b)) / BOARD_WIDTH[tier]
+	else:
+		widths = maxi(route(a, b).size() - 1, 1) * HOP[tier]
+	return widths / flight_speed(save)
 
 
 # ---------------------------------------------------------------- sends
 
 ## Sends from owned body `source` to `target`: floor(floor(drones) · share), never less than one.
-## Refused (false) with under one drone (`refused` NO_STAFF), to a target not reachable (OUT_OF_SCOPE),
-## or silently to itself or from a body not ours. Drone 1 always goes with a send from where it waits.
+## Refused (false) with under one drone (`refused` NO_STAFF), to a target not reachable (OUT_OF_SCOPE
+## on SYSTEM, NO_STANDING on a lane board), or silently to itself or from a body not ours. Drone 1
+## always goes with a send from where it waits.
 func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 	refused = ""
 	if not started() or source == target or owner[source] != OURS:
 		return false
 	if not reachable(source, target):
-		refused = OUT_OF_SCOPE
+		refused = OUT_OF_SCOPE if tier == 0 else NO_STANDING
 		return false
 	if drones[source] < 1.0:
 		refused = NO_STAFF
@@ -403,6 +586,7 @@ func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 	f.sent = time
 	f.arrive = time + flight_time(source, target)
 	f.hand = hand
+	f.path = route(source, target)
 	f.drone_1 = source == drone_1
 	if f.drone_1:
 		drone_1 = -1
@@ -426,14 +610,32 @@ func step(dt: float) -> void:
 		drones[0] += 1.0
 	_land()
 	_build_and_convert(dt)
+	if tier >= 1 and not sealed:
+		_drift(dt)
+		_raid()
 	_free_drone(dt)
-	if not sealed and can_seal():  # The tiers go up by themselves, one way (slice 2: the GALAXY turn).
+	if not sealed and can_seal():  # The tiers go up by themselves, one way: ABSORBED IN THE MERGER.
 		sealed = true
+		save.universe_owned = maxf(save.universe_owned, owned_percent())
+		_tape(tr("ABSORBED IN THE MERGER"))
+	if sealed and not _announced:  # Once per load: the listener turns the board (advance).
+		_announced = true
 		tier_sealed.emit(tier)
 	if stamped(save, CARD_ORDERS) and time >= auto_next:
 		auto_next = time + auto_period(save)
 		_autopilot()
+	var places := floorf(tape_places(save.universe_owned) + 1e-9)
 	write(save)
+	if floorf(tape_places(save.universe_owned) + 1e-9) > places:  # One line per new decimal place.
+		_tape(Num.percent(save.universe_owned) + " %")
+
+
+## Puts `line` on the survey tape (taped, and tape_lines for a reader that drains it).
+func _tape(line: String) -> void:
+	tape_lines.append(line)
+	if tape_lines.size() > TAPE_KEEP:
+		tape_lines.remove_at(0)
+	taped.emit(line)
 
 
 func _land() -> void:
@@ -444,11 +646,14 @@ func _land() -> void:
 		fleets.remove_at(k)
 		if f.drone_1:
 			drone_1 = f.target
-		drones[f.target] += f.count  # Grey: it starts converting. Ours: it joins the garrison. (GALAXY: a clash at UNAFFILIATED.)
+		if owner[f.target] == UNAFFILIATED:
+			_clash(f.target, f.count, f.hand)
+		else:
+			drones[f.target] += f.count  # Grey: it starts converting. Ours: it joins the garrison.
 
 
 func _build_and_convert(dt: float) -> void:
-	var rate := CONVERT * conversion_mult(save)
+	var rate := conversion_rate(save)
 	for i in owner.size():
 		if owner[i] == OURS:
 			var built := build_rate(save, r0(i)) * dt
@@ -474,20 +679,28 @@ func _free_drone(dt: float) -> void:
 		idle = 0.0
 
 
-## STANDING ORDERS: each owned body idle for AUTO_IDLE s sends its share to the nearest reachable grey
-## body (the weakest one after PERFORMANCE-BASED TARGETING). (GALAXY: a grievance it can beat first.)
+## STANDING ORDERS: each owned body idle for AUTO_IDLE s sends its share first to the nearest grievance
+## its send outfights, else to the nearest reachable grey body (the weakest one after
+## PERFORMANCE-BASED TARGETING).
 func _autopilot() -> void:
 	var share := auto_share(save)
 	var weakest := stamped(save, CARD_TARGETING)
+	var s := strength(save)
 	for i in owner.size():
 		if owner[i] != OURS or drones[i] < 1.0 or time - hand_at[i] < AUTO_IDLE:
 			continue
+		var count := maxf(1.0, floorf(floorf(drones[i]) * share))
 		var best := -1
 		for j in owner.size():
-			if owner[j] != GREY or not reachable(i, j):
-				continue
-			if best < 0 or _better(i, j, best, weakest):
+			if owner[j] == UNAFFILIATED and count * s > drones[j] * THEIRS and reachable(i, j) \
+					and (best < 0 or flight_time(i, j) < flight_time(i, best)):
 				best = j
+		if best < 0:
+			for j in owner.size():
+				if owner[j] != GREY or not reachable(i, j):
+					continue
+				if best < 0 or _better(i, j, best, weakest):
+					best = j
 		if best >= 0:
 			send(i, best, share, false)
 
@@ -499,3 +712,172 @@ func _better(i: int, j: int, k: int, weakest: bool) -> bool:
 	var tj := flight_time(i, j)
 	var tk := flight_time(i, k)
 	return tj < tk or (tj == tk and resist[j] < resist[k])
+
+
+# ---------------------------------------------------------------- GALAXY: walkouts, raids, clashes
+
+## The bank of drift grows from the second AUTONOMY point bought (allocation does not matter). A works
+## council forms on the biggest garrison we own (never home, never the top producer) and walks out
+## WALK_WARN s later. The first walkout is scripted at the second point, on the smallest body we own
+## with staff to walk, once there is a grey body to picket.
+func _drift(dt: float) -> void:
+	var fleet := fleet_total()
+	if save.autonomy_bought >= DRIFT_POINTS:
+		save.drift_bank += fleet * DRIFT_K * hr_mult(save, "retention") * pow(save.autonomy_bought, 1.2) * dt
+	if walk_at < 0.0:
+		var from := -1
+		if save.autonomy_bought >= DRIFT_POINTS and save.walkouts == 0:
+			if _picket(0) >= 0:
+				for i in range(1, owner.size()):
+					if owner[i] == OURS and drones[i] >= 1.0 and (from < 0 or r0(i) < r0(from)):
+						from = i
+		elif save.drift_bank > DRIFT_AT * fleet and time - last_walk >= WALK_GAP \
+				and owner.count(UNAFFILIATED) < GRIEVANCES:
+			var top := _top_producer()
+			for i in range(1, owner.size()):
+				if owner[i] == OURS and i != top and (from < 0 or drones[i] > drones[from]):
+					from = i
+		if from >= 0:
+			walk_from = from
+			walk_at = time + WALK_WARN
+			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(_title(from)))
+	if walk_at >= 0.0 and time >= walk_at:
+		_walkout(fleet)
+
+
+## The body we own (home aside) with the largest r0: it builds the most.
+func _top_producer() -> int:
+	var top := -1
+	for i in range(1, owner.size()):
+		if owner[i] == OURS and (top < 0 or minf(r0(i), TOP_R0) > minf(r0(top), TOP_R0)):
+			top = i
+	return top
+
+
+## The walkers leave the announced body (the scripted first one takes 15% of the fleet, later ones the
+## bank up to that) and picket the nearest grey body next to one of ours, which turns UNAFFILIATED;
+## our drones on it fight them at once. With nowhere to picket they leave the board.
+func _walkout(fleet: float) -> void:
+	var src := walk_from
+	walk_at = -1.0
+	if src < 0 or owner[src] != OURS:
+		return
+	var want := WALK_MAX * fleet if save.walkouts == 0 else minf(save.drift_bank, WALK_MAX * fleet)
+	var k := minf(want, drones[src])
+	if k < 1.0:
+		return
+	drones[src] -= k
+	save.drift_bank = maxf(0.0, save.drift_bank - k)
+	last_walk = time
+	save.walkouts += 1
+	var g := _picket(src)
+	if g < 0:
+		save.drones_defected += k
+		_tape(tr("%s DRONES LEFT THE BOARD") % Num.big(k))
+		return
+	var ours := drones[g]
+	owner[g] = UNAFFILIATED
+	drones[g] = k
+	since[g] = time
+	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(_title(src)), tr(_title(g))])
+	if ours >= 1.0:
+		_clash(g, ours, false)
+
+
+## The grey body next to one of ours nearest `from` along the lanes (-1: none).
+func _picket(from: int) -> int:
+	var best := -1
+	var best_hops := 0
+	for j in owner.size():
+		if owner[j] != GREY or not Array(board_lanes[j]).any(func(x: int) -> bool: return owner[x] == OURS):
+			continue
+		var hops := route(from, j).size()
+		hops = hops if hops > 0 else owner.size() + 1
+		if best < 0 or hops < best_hops:
+			best = j
+			best_hops = hops
+	return best
+
+
+## Every RAID_EVERY s each grievance raids the nearest body we own (never home) with half its garrison.
+## A raid only costs drones: won, it wipes the garrison but the body stays ours and the survivors go
+## home; lost, the raiders are gone.
+func _raid() -> void:
+	if time < raid_next:
+		return
+	raid_next = time + RAID_EVERY
+	var s := strength(save)
+	for i in owner.size():
+		if owner[i] != UNAFFILIATED or drones[i] < 1.0:
+			continue
+		var j := -1
+		var j_hops := 0
+		for k in range(1, owner.size()):
+			if owner[k] != OURS:
+				continue
+			var hops := route(i, k).size()
+			hops = hops if hops > 0 else owner.size() + 1
+			if j < 0 or hops < j_hops:
+				j = k
+				j_hops = hops
+		if j < 0:
+			continue
+		var half := drones[i] / 2.0
+		drones[i] -= half
+		if drones[j] * s >= half * THEIRS:
+			drones[j] -= half * THEIRS / s
+			_battle(j, true, half, false)
+		else:
+			drones[i] += (half * THEIRS - drones[j] * s) / THEIRS
+			drones[j] = 0.0
+			_battle(j, false, 0.0, false)
+
+
+## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the larger
+## side survives with the difference over its strength. Won, the body goes GREY at a quarter of its r0.
+func _clash(i: int, n: float, hand: bool) -> void:
+	var s := strength(save)
+	var u := drones[i]
+	if n * s > u * THEIRS:
+		drones[i] = (n * s - u * THEIRS) / s
+		owner[i] = GREY
+		resist[i] = RETAKE * r0(i)
+		since[i] = -1.0
+		_battle(i, true, u, hand)
+	else:
+		drones[i] = (u * THEIRS - n * s) / THEIRS
+		_battle(i, false, 0.0, hand)
+
+
+## A battle at body i is on record: won or lost, commendations for `destroyed` enemy drones, and its
+## line on the tape (an UNSCHEDULED MEETING until FILE THE INCIDENTS, then a numbered, named incident).
+func _battle(i: int, won: bool, destroyed: float, hand: bool) -> void:
+	var paid := commendations_for(save, destroyed, tier, hand) if won else 0
+	if won:
+		save.battles_won += 1
+	else:
+		save.battles_lost += 1
+	save.commendations += paid
+	save.commendations_earned += paid
+	if not stamped(save, CARD_INCIDENTS):
+		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(_title(i)))
+		return
+	var number := grouped(save.incident_number)
+	save.incident_number += 1
+	var called := tr(INCIDENT_NAMES[randi() % INCIDENT_NAMES.size()])
+	if won:
+		_tape(tr("INCIDENT %s: %s. WON. +%s COMMENDATIONS.") % [number, called, paid])
+	else:
+		_tape(tr("INCIDENT %s: %s. LOST.") % [number, called])
+
+
+func _title(i: int) -> String:
+	return board_title[i] if i < board_title.size() else str(i)
+
+
+## `n` with a comma between thousands ("4,117"), as the incident numbers print.
+static func grouped(n: int) -> String:
+	var digits := str(n)
+	for k in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(k, ",")
+	return digits

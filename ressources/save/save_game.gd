@@ -438,6 +438,30 @@ extends Resource
 @export var survey_tree := {}
 ## Commendations held: paid for won survey battles, spent on the SURVEY tree (RAISE THE CAP).
 @export var commendations := 0
+## THE SURVEY, GALAXY on (Survey). AUTONOMY points bought (the DRONE SPECIFICATION panel; drift and
+## the scripted first walkout count these) and their allocation, by stat: {speed, replication,
+## conversion} (each point +25%).
+@export var autonomy_bought := 0
+@export var spec := {}
+## The current tier sealed and filed itself (the merger is done; the turn may still be pending).
+## Per body: the sim time it turned UNAFFILIATED (-1: no grievance). The announced walkout's sim time
+## (-1: none) and body, the last walkout's sim time, the next raid's sim time.
+@export var survey_sealed := false
+@export var survey_since := PackedFloat64Array()
+@export var survey_walk_at := -1.0
+@export var survey_walk_from := -1
+@export var survey_last_walk := -45.0
+@export var survey_raid_next := 20.0
+## The walkout drift bank (drones), walkouts so far, drones that walked off the board for good.
+@export var drift_bank := 0.0
+@export var walkouts := 0
+@export var drones_defected := 0.0
+## Survey battles won and lost, commendations ever earned in battle, and the next incident number
+## (FILE THE INCIDENTS numbers battles from 4,117, never reset).
+@export var battles_won := 0
+@export var battles_lost := 0
+@export var commendations_earned := 0
+@export var incident_number := 4117
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

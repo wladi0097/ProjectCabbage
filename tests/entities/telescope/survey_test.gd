@@ -8,6 +8,18 @@ const SPEED: Array[float] = [0.1, 0.5, 0.22, 0.075, 0.015, 0.35, 0.25, 0.15, 0.0
 const PHASE: Array[float] = [2.3, 0.8, 1.1, -1.08, 1.75, 3.5, 5.2, -2.4, 2.97, -0.35, -1.68, 0.4, 0.0]
 const PARENT: Array[int] = [-1, 0, -1, -1, -1, 11, 10, -1, -1, -1, -1, -1, -1]
 
+var _locale: String
+
+
+## The tape speaks the player's language: the suite reads it in English.
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
 
 ## A survey on a launched save with `cards` stamped, its board opened.
 func survey(cards: Array[String] = [], launched := true) -> Survey:
@@ -389,3 +401,478 @@ func test_the_system_files_itself_once_three_quarters_and_the_sun_are_ours() -> 
 	s.step(0.1)
 	assert_bool(s.sealed).is_true()
 	assert_array(filed).is_equal([0])  # Once, by itself.
+
+
+# ---------------------------------------------------------------- GALAXY
+
+const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
+
+
+## A survey on a launched save with `cards` stamped, its GALAXY board opened (home ours, empty).
+func galaxy(cards: Array[String] = []) -> Survey:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.stamped = PackedStringArray(cards)
+	var s := GalaxyBoard.on(Survey.new())
+	s.load_from(save)
+	s._start(1)
+	s.write(save)
+	return s
+
+
+## Makes `bodies` ours with `garrison` drones each.
+func own(s: Survey, bodies: Array, garrison := 0.0) -> void:
+	for i: int in bodies:
+		s.owner[i] = Survey.OURS
+		s.resist[i] = 0.0
+		s.drones[i] = garrison
+
+
+func on_tape(s: Survey, text: String) -> bool:
+	return Array(s.tape_lines).any(func(line: String) -> bool: return line.contains(text))
+
+
+## The GALAXY board's Planets, as the scene authors them.
+func galaxy_planets() -> Array:
+	var planets := []
+	for i in GalaxyBoard.TITLE.size():
+		var p: Planet = auto_free(Planet.new())
+		p.index = i
+		p.title = GalaxyBoard.TITLE[i]
+		p.mass = GalaxyBoard.mass(i)
+		p.r0 = GalaxyBoard.r0(i)
+		p.lanes.assign(GalaxyBoard.LANES[i])
+		planets.append(p)
+	return planets
+
+
+func test_the_galaxy_board_weighs_exactly_its_tier() -> void:
+	var total := 0.0
+	for i in GalaxyBoard.TITLE.size():
+		total += GalaxyBoard.mass(i)
+	assert_float(total / GalaxyBoard.TOTAL).is_equal_approx(1.0, 1e-12)
+
+
+func test_each_capture_step_on_the_galaxy_is_ten_times_the_last() -> void:
+	for i in GalaxyBoard.TITLE.size():
+		for j in GalaxyBoard.TITLE.size():
+			if GalaxyBoard.RANK[i] >= 0 and GalaxyBoard.RANK[j] == GalaxyBoard.RANK[i] + 1:
+				assert_float(GalaxyBoard.r0(j) / GalaxyBoard.r0(i)).is_equal_approx(10.0, 1e-9)
+
+
+func test_every_galaxy_lane_runs_both_ways() -> void:
+	for i in GalaxyBoard.LANES.size():
+		for j: int in GalaxyBoard.LANES[i]:
+			assert_bool(GalaxyBoard.LANES[j].has(i)).override_failure_message("%d-%d" % [i, j]).is_true()
+
+
+func test_a_drag_routes_only_through_bodies_we_own() -> void:
+	var s := galaxy()
+	own(s, [1])
+	assert_array(Array(s.route(0, 2))).is_equal([0, 1, 2])
+	assert_bool(s.route(0, 3).is_empty()).is_true()  # PERSEUS B is grey: no way through it.
+	own(s, [4, 5])
+	assert_array(Array(s.route(0, 6))).is_equal([0, 4, 5, 6])
+
+
+func test_a_grey_target_with_no_owned_path_is_refused_with_no_standing() -> void:
+	var s := galaxy()
+	s.drones[0] = 10.0
+	assert_bool(s.reachable(0, 2)).is_false()
+	assert_bool(s.send(0, 2)).is_false()
+	assert_str(s.refused).is_equal(Survey.NO_STANDING)
+	assert_bool(s.send(0, 1)).is_true()
+	assert_array(Array(s.fleets[0].path)).is_equal([0, 1])
+
+
+func test_a_galaxy_flight_takes_its_hops_along_the_lanes() -> void:
+	var s := galaxy()
+	own(s, [1])
+	assert_float(s.flight_time(0, 1)).is_equal_approx(0.12 / 0.08, 1e-9)
+	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * 0.12 / 0.08, 1e-9)
+
+
+func test_drift_grows_with_points_bought_not_points_allocated() -> void:
+	var banks: Array[float] = []
+	for spec: Dictionary in [{}, {speed = 2}, {replication = 1, conversion = 1}]:
+		var s := galaxy()
+		s.save.autonomy_bought = 2
+		s.save.spec = spec
+		s.drones[0] = 1000.0
+		s.step(1.0)
+		banks.append(s.save.drift_bank)
+	assert_float(banks[0]).is_equal_approx(1000.0 * 1e-3 * pow(2.0, 1.2), 1e-6)
+	assert_float(banks[1]).is_equal(banks[0])
+	assert_float(banks[2]).is_equal(banks[0])
+	var one := galaxy()
+	one.save.autonomy_bought = 1
+	one.drones[0] = 1000.0
+	one.step(1.0)
+	assert_float(one.save.drift_bank).is_equal(0.0)
+
+
+## A galaxy past its scripted first walkout: home 900 drones, PERSEUS A (1) 300, SAGITTARIUS A (4,
+## the top producer) empty, drift bank `bank`.
+func walking(bank: float) -> Survey:
+	var s := galaxy()
+	s.save.autonomy_bought = 2
+	s.save.walkouts = 1
+	s.save.drift_bank = bank
+	s.drones[0] = 900.0
+	own(s, [1], 300.0)
+	own(s, [4])
+	return s
+
+
+func test_a_walkout_takes_the_drift_bank_but_never_more_than_fifteen_percent_of_the_fleet() -> void:
+	var s := walking(5000.0)
+	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
+	assert_float(300.0 - s.drones[1]).is_equal_approx(0.15 * 1200.0, 1e-6)
+	var small := walking(70.0)
+	run_until(small, func() -> bool: return small.save.walkouts == 2, 20.0)
+	var walked := 300.0 - small.drones[1]
+	assert_float(walked).is_greater(70.0)  # The bank keeps growing during the 10 s warning.
+	assert_float(walked).is_less(0.15 * 1200.0)
+	assert_float(small.save.drift_bank).is_equal(0.0)
+
+
+func test_no_walkout_is_announced_with_three_grievances_open() -> void:
+	var s := walking(5000.0)
+	for i: int in [2, 5, 7]:
+		s.owner[i] = Survey.UNAFFILIATED
+		s.since[i] = 0.0
+	s.step(11.0)
+	assert_float(s.walk_at).is_equal(-1.0)
+	assert_bool(on_tape(s, "WORKS COUNCIL")).is_false()
+	s.owner[7] = Survey.GREY
+	s.step(0.1)
+	assert_float(s.walk_at).is_greater(0.0)
+
+
+func test_walkouts_come_at_least_forty_five_seconds_apart() -> void:
+	var s := walking(5000.0)
+	s.step(1.0)
+	s.walk_at = -1.0
+	s.last_walk = s.time - 40.0
+	s.step(4.9)
+	assert_float(s.walk_at).is_equal(-1.0)
+	s.step(0.2)
+	assert_float(s.walk_at).is_greater(0.0)
+
+
+func test_a_walkout_never_takes_a_body_we_own() -> void:
+	var s := walking(5000.0)
+	var ours := s.owner.count(Survey.OURS)
+	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
+	assert_int(s.owner.count(Survey.OURS)).is_equal(ours)
+	assert_int(s.owner[1]).is_equal(Survey.OURS)
+	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(1)
+
+
+func test_walkers_who_leave_a_body_picket_the_nearest_grey_body() -> void:
+	var s := walking(5000.0)
+	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
+	# From PERSEUS A the grey bodies one lane away are PERSEUS B (2) and NORMA A (10).
+	assert_int(s.owner[2]).is_equal(Survey.UNAFFILIATED)
+	assert_float(s.drones[2]).is_equal_approx(0.15 * 1200.0, 1e-6)
+	assert_float(s.since[2]).is_equal_approx(s.time, 0.06)
+	assert_bool(on_tape(s, "TO PICKET PERSEUS B")).is_true()
+
+
+func test_walkers_with_no_grey_body_to_picket_leave_the_board() -> void:
+	var s := walking(5000.0)
+	own(s, range(2, 15), 10.0)
+	s.owner[GalaxyBoard.BOSS] = Survey.UNAFFILIATED  # Held by nobody with staff: no seal, no raid.
+	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
+	assert_int(s.save.walkouts).is_equal(2)
+	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(1)
+	assert_float(s.save.drones_defected).is_greater(1.0)
+
+
+func test_a_walkout_never_picks_home_or_the_top_producer() -> void:
+	var s := walking(5000.0)
+	s.drones[0] = 10000.0
+	own(s, [4], 5000.0)
+	own(s, [7], 9000.0)  # SCUTUM-CENTAURUS A: the largest r0, the top producer.
+	s.step(0.1)
+	assert_int(s.walk_from).is_equal(4)
+
+
+func test_the_first_walkout_is_scripted_at_the_second_point() -> void:
+	var s := galaxy()
+	s.drones[0] = 1000.0
+	own(s, [1], 500.0)
+	own(s, [4], 50.0)
+	s.save.autonomy_bought = 1
+	s.step(1.0)
+	assert_float(s.walk_at).is_equal(-1.0)
+	s.save.autonomy_bought = 2
+	s.step(0.1)
+	assert_int(s.walk_from).is_equal(1)  # The smallest body we own with staff to walk.
+	assert_bool(on_tape(s, "WORKS COUNCIL FORMING AT PERSEUS A")).is_true()
+	s.step(9.8)
+	assert_int(s.save.walkouts).is_equal(0)  # The usual 10 s warning.
+	s.step(0.3)
+	assert_int(s.save.walkouts).is_equal(1)
+	assert_float(s.drones[1]).is_equal_approx(500.0 - 0.15 * 1550.0, 1e-6)
+
+
+func test_raids_never_hit_home() -> void:
+	var s := galaxy()
+	s.drones[0] = 10.0
+	s.owner[1] = Survey.UNAFFILIATED
+	s.drones[1] = 100.0
+	s.step(20.0)
+	assert_float(s.drones[0]).is_equal(10.0)
+	assert_float(s.drones[1]).is_equal(100.0)
+	own(s, [4])
+	s.step(20.0)
+	assert_float(s.drones[0]).is_equal(10.0)
+	assert_int(s.save.battles_lost).is_equal(1)
+
+
+## Raiders: PERSEUS B (2) UNAFFILIATED with 100 drones next to PERSEUS A (1, ours) with `garrison`.
+func raided(garrison: float, cards: Array[String] = []) -> Survey:
+	var s := galaxy(cards)
+	own(s, [1], garrison)
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 100.0
+	return s
+
+
+func test_a_winning_raid_costs_drones_but_never_the_body() -> void:
+	var s := raided(10.0)
+	s.step(20.0)
+	assert_int(s.owner[1]).is_equal(Survey.OURS)
+	assert_float(s.drones[1]).is_equal(0.0)
+	assert_int(s.save.battles_lost).is_equal(1)
+
+
+func test_winning_raiders_go_back_to_their_body() -> void:
+	var s := raided(10.0)
+	s.step(20.0)
+	assert_float(s.drones[2]).is_equal_approx(50.0 + (50.0 * 1.75 - 10.0) / 1.75, 1e-9)
+
+
+func test_unaffiliated_drones_fight_at_one_point_seven_five_each_and_never_replicate() -> void:
+	var s := galaxy(["replication_clause"])
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 10.0
+	s.step(5.0)
+	assert_float(s.drones[2]).is_equal(10.0)
+	s._clash(2, 17.0, true)  # 17 against 17.5: lost.
+	assert_int(s.owner[2]).is_equal(Survey.UNAFFILIATED)
+	assert_float(s.drones[2]).is_equal_approx(0.5 / 1.75, 1e-9)
+	s.drones[2] = 10.0
+	s._clash(2, 18.0, true)  # 18 against 17.5: won with half a drone left.
+	assert_int(s.owner[2]).is_equal(Survey.GREY)
+	assert_float(s.drones[2]).is_equal_approx(0.5, 1e-9)
+
+
+func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
+	var s := galaxy()
+	own(s, [1])
+	s.drones[0] = 40.0
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 5.0
+	s.send(0, 2)
+	run_until(s, func() -> bool: return s.fleets.is_empty())
+	assert_int(s.owner[2]).is_equal(Survey.GREY)
+	assert_float(s.drones[2]).is_equal_approx(20.0 - 5.0 * 1.75, 1e-9)
+	assert_int(s.save.battles_won).is_equal(1)
+
+
+func test_speed_defends_drones_only_after_agile_transformation() -> void:
+	var save := SaveGame.new()
+	save.spec = {speed = 4, conversion = 2}
+	assert_float(Survey.strength(save)).is_equal_approx(1.2, 1e-9)
+	save.stamped = PackedStringArray(["agile"])
+	assert_float(Survey.strength(save)).is_equal_approx(1.6, 1e-9)
+	save.survey_tree["crossfunc"] = 1
+	assert_float(Survey.strength(save)).is_equal_approx(2.2, 1e-9)
+	save.survey_tree["hazard"] = 1
+	assert_float(Survey.strength(save)).is_equal_approx(2.75, 1e-9)
+
+
+func test_a_retaken_body_needs_only_a_quarter_of_its_resistance() -> void:
+	var s := galaxy()
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 1.0
+	s._clash(2, 10.0, true)
+	assert_float(s.resist[2]).is_equal(0.25 * GalaxyBoard.r0(2))
+	assert_float(s.since[2]).is_equal(-1.0)
+
+
+func test_a_won_battle_pays_one_commendation_per_speck_destroyed_up_to_two_hundred() -> void:
+	var save := SaveGame.new()
+	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(0)  # Not before FILE THE INCIDENTS.
+	save.stamped = PackedStringArray(["file_incidents"])
+	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)
+	assert_int(Survey.commendations_for(save, 5000.0, 1, true)).is_equal(200)
+	assert_int(Survey.commendations_for(save, 150.0, 0, true)).is_equal(150)
+	assert_int(Survey.commendations_for(save, 500.0, 1, false)).is_equal(50)  # Autopilot: half.
+	save.survey_tree["full_credit"] = 1
+	assert_int(Survey.commendations_for(save, 500.0, 1, false)).is_equal(100)
+	save.survey_tree["commend"] = 1
+	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(125)
+
+
+func test_commendations_are_paid_with_the_view_closed() -> void:
+	var s := raided(1000.0, ["file_incidents"])  # The sim alone: nothing open, nobody watching.
+	s.step(20.0)
+	assert_int(s.save.battles_won).is_equal(1)
+	assert_int(s.save.commendations).is_equal(5)  # 50 raiders, 10 specks, half for a win nobody ordered.
+	assert_int(s.save.commendations_earned).is_equal(5)
+
+
+func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen() -> void:
+	var s := galaxy()
+	s.owner[2] = Survey.UNAFFILIATED
+	s._clash(2, 10.0, true)
+	assert_bool(on_tape(s, "UNSCHEDULED MEETING AT PERSEUS B. WON.")).is_true()
+	assert_int(s.save.incident_number).is_equal(4117)
+	s.save.stamped = PackedStringArray(["file_incidents"])
+	for k in 2:
+		s.owner[2] = Survey.UNAFFILIATED
+		s.drones[2] = 0.0
+		s._clash(2, 10.0, true)
+	assert_bool(on_tape(s, "INCIDENT 4,117: ")).is_true()
+	assert_bool(on_tape(s, "INCIDENT 4,118: ")).is_true()
+	assert_int(s.save.incident_number).is_equal(4119)
+	var line := s.tape_lines[s.tape_lines.size() - 1]
+	assert_bool(Survey.INCIDENT_NAMES.any(func(n: String) -> bool: return line.contains(n))).is_true()
+
+
+func test_an_even_split_of_replication_and_conversion_beats_putting_all_points_in_one() -> void:
+	var even := SaveGame.new()
+	even.stamped = PackedStringArray(["replication_clause"])
+	even.spec = {replication = 4, conversion = 4}
+	var lopsided := SaveGame.new()
+	lopsided.stamped = even.stamped
+	lopsided.spec = {replication = 8}
+	var pace := func(save: SaveGame) -> float: return Survey.build_rate(save, 1.0) * Survey.conversion_rate(save)
+	assert_float(pace.call(even)).is_greater(pace.call(lopsided))
+
+
+func test_speed_points_make_drones_fly_faster() -> void:
+	var save := SaveGame.new()
+	save.spec = {speed = 2}
+	assert_float(Survey.flight_speed(save)).is_equal_approx(0.08 * 1.5, 1e-12)
+
+
+func test_standing_orders_take_a_grievance_they_can_beat_before_any_grey_body() -> void:
+	var s := galaxy(["standing_orders"])
+	own(s, [1])
+	s.drones[0] = 20.0
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 5.0  # 10 drones beat 8.75.
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets[0].target).is_equal(2)
+	var strong := galaxy(["standing_orders"])
+	own(strong, [1])
+	strong.drones[0] = 20.0
+	strong.owner[2] = Survey.UNAFFILIATED
+	strong.drones[2] = 50.0
+	strong.step(Survey.AUTO_PERIOD)
+	assert_int(strong.owner[strong.fleets[0].target]).is_equal(Survey.GREY)
+
+
+func test_targeting_on_the_galaxy_picks_the_weakest_body_reachable_along_lanes() -> void:
+	var s := galaxy(["standing_orders", "targeting"])
+	s.drones[0] = 10.0
+	s.resist[3] = 1.0  # The weakest, but no lane reaches it.
+	s.resist[4] = 5.0
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets[0].target).is_equal(4)
+
+
+func test_a_tier_files_when_three_quarters_of_its_nodes_are_ours() -> void:
+	var s := galaxy()
+	own(s, range(1, 11))
+	assert_bool(s.can_seal()).is_false()  # 11 of 16, CENTRAL FILING grey.
+	own(s, [GalaxyBoard.BOSS])
+	assert_bool(s.can_seal()).is_true()  # 12 of 16 with the boss.
+	s.owner[10] = Survey.GREY
+	assert_bool(s.can_seal()).is_false()
+
+
+func test_the_seal_waits_only_for_grievances_older_than_a_minute() -> void:
+	var s := galaxy()
+	own(s, range(1, 12))
+	own(s, [GalaxyBoard.BOSS])
+	s.time = 100.0
+	s.owner[12] = Survey.UNAFFILIATED
+	s.since[12] = s.time - 59.0
+	assert_bool(s.can_seal()).is_true()
+	s.since[12] = s.time - 61.0
+	assert_int(s.old_grievances()).is_equal(1)
+	assert_bool(s.can_seal()).is_false()
+
+
+func test_the_merger_sets_converted_to_the_tier_total() -> void:
+	var s := galaxy()
+	own(s, range(1, 12))
+	own(s, [GalaxyBoard.BOSS])
+	s.step(0.1)
+	assert_bool(s.sealed).is_true()
+	assert_float(s.converted() / GalaxyBoard.TOTAL).is_equal_approx(1.0, 1e-12)
+	assert_float(s.save.universe_owned / (100.0 * 5e17 / 1e30)).is_equal_approx(1.0, 1e-12)
+	assert_bool(on_tape(s, "ABSORBED IN THE MERGER")).is_true()
+
+
+func test_the_whole_fleet_carries_over_as_home_garrison_at_a_tier_turn() -> void:
+	var s := survey(["survey_drone"])
+	s.drones[0] = 150.0
+	own(s, [1], 50.0)
+	s.send(0, 2)  # 75 in flight.
+	s.advance(galaxy_planets())
+	assert_int(s.tier).is_equal(1)
+	assert_int(s.size()).is_equal(16)
+	assert_float(s.drones[0]).is_equal(200.0)
+	assert_int(s.owner.count(Survey.OURS)).is_equal(1)
+	assert_int(s.owner.count(Survey.GREY)).is_equal(15)
+	assert_bool(s.fleets.is_empty()).is_true()
+	assert_bool(s.sealed).is_false()
+
+
+func test_a_sealed_tier_turns_to_the_next_board_through_its_signal() -> void:
+	var s := survey()
+	var planets := galaxy_planets()
+	var seen: Array[int] = []
+	s.tier_sealed.connect(func(tier: int) -> void:
+		seen.append(tier)
+		s.advance(planets))
+	for i in range(1, 13):
+		s.owner[i] = Survey.OURS
+	s.step(0.1)
+	assert_array(seen).is_equal([0])
+	assert_int(s.tier).is_equal(1)
+	assert_int(s.save.survey_tier).is_equal(1)
+	assert_float(s.save.universe_owned).is_greater_equal(100.0 * SystemBoard.TOTAL / 1e30)
+
+
+func test_a_sealed_board_files_only_once_across_a_reload() -> void:
+	var s := galaxy()
+	own(s, range(1, 12))
+	own(s, [GalaxyBoard.BOSS])
+	s.step(0.1)
+	var again := GalaxyBoard.on(Survey.new())
+	again.load_from(s.save)
+	assert_bool(again.sealed).is_true()
+	var seen: Array[int] = []
+	again.tier_sealed.connect(func(tier: int) -> void: seen.append(tier))
+	again.step(0.1)
+	again.step(0.1)
+	assert_array(seen).is_equal([1])  # The turn is still owed, once.
+	assert_bool(on_tape(again, "ABSORBED IN THE MERGER")).is_false()  # The merger is not filed twice.
+
+
+func test_each_new_decimal_place_prints_a_line_on_the_tape() -> void:
+	var s := galaxy()
+	s.step(0.0)
+	assert_int(s.tape_lines.size()).is_equal(0)
+	own(s, [1])  # PERSEUS A: 3.2 million Earths, a new place.
+	var lines: Array[String] = []
+	s.taped.connect(func(line: String) -> void: lines.append(line))
+	s.step(0.0)
+	assert_array(lines).is_equal([Num.percent(s.save.universe_owned) + " %"])
