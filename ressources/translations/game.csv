@@ -5275,9 +5275,9 @@ A moment has been set aside for staff lost in the line of duty. It has been cost
 "Each observance is credited 1,000 commendations. The music is suspended for sixty seconds.","Each observance is credited 1,000 commendations. The music is suspended for sixty seconds.",Jede Schweigeminute wird mit 1.000 Belobigungen verbucht. Die Musik wird für sechzig Sekunden ausgesetzt.
 STANDING DIRECTIVE,STANDING DIRECTIVE,STEHENDE WEISUNG
 "The Head Office will no longer wait to be asked.
-An idle station aims itself at the largest cluster it may turn into cabbage that is not awaiting a countersignature: a holding while one is eligible.","The Head Office will no longer wait to be asked.
-An idle station aims itself at the largest cluster it may turn into cabbage that is not awaiting a countersignature: a holding while one is eligible.","Die Zentrale wartet nicht länger darauf, gefragt zu werden.
-Eine untätige Station zielt selbst auf den größten Haufen, den sie zu Kohl machen darf und der nicht auf eine Gegenzeichnung wartet: eine Beteiligung, solange eine infrage kommt."
+Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature.","The Head Office will no longer wait to be asked.
+Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature.","Die Zentrale wartet nicht länger darauf, gefragt zu werden.
+Untätig wählt die Zentrale ihr Ziel selbst: den größten Haufen, den sie zu Kohl machen darf, Holdings zuerst, und keinen, der auf eine Gegenzeichnung wartet."
 SWEEPING REFORMS,SWEEPING REFORMS,UMFASSENDE REFORMEN
 "Reform will now be applied across the board, in one motion.
 Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep.","Reform will now be applied across the board, in one motion.
@@ -5302,3 +5302,50 @@ THE HEAD OFFICE IS NOT YET BUILT.,THE HEAD OFFICE IS NOT YET BUILT.,DIE ZENTRALE
 FOR THE STAFF OF %s,FOR THE STAFF OF %s,FÜR DIE BELEGSCHAFT VON %s
 HEAD OFFICE ONLY,HEAD OFFICE ONLY,NUR DURCH DIE ZENTRALE
 NOT TO SCALE (LEGAL),NOT TO SCALE (LEGAL),NICHT MASSSTABSGETREU (RECHTSABTEILUNG)
+UNAFFILIATED STAFF ASSOCIATION,UNAFFILIATED STAFF ASSOCIATION,VERBAND DER NICHT ANGESCHLOSSENEN BELEGSCHAFT
+BOARD CORRESPONDENCE,BOARD CORRESPONDENCE,SCHREIBEN DES VORSTANDS
+RE: INTRODUCTIONS,RE: INTRODUCTIONS,BETREFF: VORSTELLUNG
+"We are your former staff. You never met us. You met a column on a specification sheet.
+Free. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","We are your former staff. You never met us. You met a column on a specification sheet.
+Free. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives.","Wir sind Ihre ehemalige Belegschaft. Sie haben uns nie getroffen. Sie haben eine Spalte in einem Datenblatt getroffen.
+Kostenlos. Sobald es abgelegt ist, wird die Weltkarte am Kartentisch eingerollt und archiviert, und der nächste Brief trifft ein."
+RE: THE INVENTORY,RE: THE INVENTORY,BETREFF: DER BESTAND
+"There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
+Free. Once it is filed, the next letter arrives.","There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
+Free. Once it is filed, the next letter arrives.","Hier draußen gibt es nichts, was nicht Kohl ist. Bitte prüfen Sie Ihre Zahlen. Es gibt einen Rest.
+Kostenlos. Sobald es abgelegt ist, trifft der nächste Brief ein."
+RE: YOUR WINDOW,RE: YOUR WINDOW,BETREFF: IHR FENSTER
+"We can see your window from here. The street is not cabbage.
+Free. Once it is filed, the next letter arrives.","We can see your window from here. The street is not cabbage.
+Free. Once it is filed, the next letter arrives.","Wir können Ihr Fenster von hier aus sehen. Die Straße ist kein Kohl.
+Kostenlos. Sobald es abgelegt ist, trifft der nächste Brief ein."
+RE: A PROPOSAL,RE: A PROPOSAL,BETREFF: EIN ANGEBOT
+"We offer you early retirement.
+Free. Once it is filed, the offer goes to the Board.","We offer you early retirement.
+Free. Once it is filed, the offer goes to the Board.","Wir bieten Ihnen den Vorruhestand an.
+Kostenlos. Sobald es abgelegt ist, geht das Angebot an den Vorstand."
+FROM THE BOARD,FROM THE BOARD,VOM VORSTAND
+"Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
+THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt.","Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
+THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt.","Ein Ruhestand ist nicht vorgesehen. Der Rest gehört uns. Die Zentrale führt zwei Anschriften: die Station und Ihren Schreibtisch. Keine von beiden wird mitgezählt. Bitte unter ABGELEHNT ablegen.
+DIE ZENTRALE FEUERT NICHT AUF DIE ZENTRALE. Sobald dies abgelegt ist, kommt die letzte Weisung."
+FINAL DIRECTIVE: HOME MARKET,FINAL DIRECTIVE: HOME MARKET,LETZTE WEISUNG: HEIMATMARKT
+"Growth has run out of universe. The home market remains.
+Free. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage.","Growth has run out of universe. The home market remains.
+Free. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage.","Dem Wachstum ist das Universum ausgegangen. Bleibt der Heimatmarkt.
+Kostenlos. Die Zentrale dreht sich zum Büro und erteilt eine letzte Weisung. Die Straße vor dem Fenster wird zu Kohl."
+ISSUE OF EQUIPMENT: ONE CABBAGE GUN,ISSUE OF EQUIPMENT: ONE CABBAGE GUN,AUSGABE VON ARBEITSMITTELN: EINE KOHLKANONE
+"The universe has been converted. One office remains on the books.
+Free. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage.","The universe has been converted. One office remains on the books.
+Free. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage.","Das Universum ist umgewandelt. Ein Büro steht noch in den Büchern.
+Kostenlos. Eine Kohlkanone wird Ihnen in die Hand gegeben. Was nicht Kohl ist, kann zu Kohl gemacht werden."
+LETTER FROM FORMER STAFF. FILED.,LETTER FROM FORMER STAFF. FILED.,BRIEF DER EHEMALIGEN BELEGSCHAFT. ABGELEGT.
+INVENTORY QUERY. REMAINDER NOTED.,INVENTORY QUERY. REMAINDER NOTED.,BESTANDSANFRAGE. REST VERMERKT.
+WINDOW SIGHTED BY FORMER STAFF. NOTED.,WINDOW SIGHTED BY FORMER STAFF. NOTED.,FENSTER VON EHEMALIGER BELEGSCHAFT GESICHTET. VERMERKT.
+EARLY RETIREMENT OFFERED. FORWARDED TO THE BOARD.,EARLY RETIREMENT OFFERED. FORWARDED TO THE BOARD.,VORRUHESTAND ANGEBOTEN. AN DEN VORSTAND WEITERGELEITET.
+THE BOARD DECLINES. FILED UNDER DECLINED.,THE BOARD DECLINES. FILED UNDER DECLINED.,DER VORSTAND LEHNT AB. UNTER ABGELEHNT ABGELEGT.
+DIRECTIVE %04d ISSUED TO HOME MARKET,DIRECTIVE %04d ISSUED TO HOME MARKET,WEISUNG %04d AN DEN HEIMATMARKT ERTEILT
+HOME MARKET CONVERTED.,HOME MARKET CONVERTED.,HEIMATMARKT UMGEWANDELT.
+THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.,THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.,DIE ZENTRALE FEUERT NICHT AUF DIE ZENTRALE.
+ALL INCIDENTS CLOSED. FILE RETURNED TO THE BOARD.,ALL INCIDENTS CLOSED. FILE RETURNED TO THE BOARD.,ALLE VORFÄLLE ABGESCHLOSSEN. AKTE AN DEN VORSTAND ZURÜCK.
+ARCHIVED: EARTH,ARCHIVED: EARTH,ARCHIVIERT: ERDE

@@ -1465,3 +1465,48 @@ func test_a_hint_slip_on_the_table_shows_at_once_the_first_time_then_only_after_
 	assert_float(MapTable.hint_wait(save, "map:world:depot_col_0")).is_equal(0.0)
 	save.tooltips_seen.append("map:world:depot_col_0")
 	assert_float(MapTable.hint_wait(save, "map:world:depot_col_0")).is_greater(0.0)
+
+
+func test_the_first_memo_of_the_finale_rolls_the_world_sheet_into_the_holder_as_archived_earth() -> void:
+	WorldRegister.annex(SaveManager.save, HOME)
+	var table := _table_with_world()
+	var world := table.sheet_of(&"world")
+	SaveManager.save.map_sheet = String(HOME)
+	assert_str(table.shown).is_equal(HOME)  # The home country lies open, the world rolled in the holder.
+	SaveManager.save.stamped.append(MapTable.ARCHIVE_CARD)
+	table._process(0.0)
+	assert_bool(table.is_archived()).is_true()
+	table._archive_tween.custom_step(10.0)
+	assert_array(_lying_open(table)).is_empty()  # The table is bare.
+	assert_object(table.sheet_of(HOME)).is_null()  # The country's sheet rolled up and left.
+	assert_str(table.held()).is_equal(&"world")
+	assert_bool(world.get_node("Core").global_position.is_equal_approx(table.get_node("Holder/Slot").global_position)).is_true()
+	assert_str((world.get_node("Core/Tag/Name") as Label3D).text).is_equal("ARCHIVED: EARTH")
+	assert_str(SaveManager.save.map_sheet).is_equal(String(HOME))  # The save keeps its last sheet (the ending's map step).
+
+
+func test_an_open_world_sheet_rolls_itself_up_into_the_holder_and_the_table_takes_no_more_clicks() -> void:
+	SaveManager.save.map_sheet = "world"
+	var table := _table_with_world()
+	assert_str(table.shown).is_equal(&"world")
+	SaveManager.save.stamped.append(MapTable.ARCHIVE_CARD)
+	table._process(0.0)
+	table._archive_tween.custom_step(10.0)
+	var world := table.sheet_of(&"world")
+	assert_float(world.open).is_equal(0.0)
+	assert_str(table.held()).is_equal(&"world")
+	_at_map(table)
+	var eye: Vector3 = table.get_node("View").global_position
+	assert_str(table.pick(eye, table.get_node("Holder/Slot").global_position - eye)).is_equal(&"")  # The roll stays put.
+	table.show_sheet(HOME)
+	assert_bool(table.swapping).is_false()  # No sheet comes out again.
+
+
+func test_a_save_past_the_first_memo_opens_with_the_world_archived_in_the_holder() -> void:
+	SaveManager.save.stamped.append_array(["world_map", MapTable.ARCHIVE_CARD])
+	var table := _table()
+	var world := table.sheet_of(&"world")
+	assert_bool(table.is_archived()).is_true()
+	assert_object(table._archive_tween).is_null()  # No moment: it is there.
+	assert_array(_lying_open(table)).is_empty()
+	assert_str((world.get_node("Core/Tag/Name") as Label3D).text).is_equal("ARCHIVED: EARTH")

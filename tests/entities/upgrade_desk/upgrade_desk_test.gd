@@ -108,6 +108,8 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	due.battles_won = 8
 	due.battles_lost = 1  # And A MINUTE'S SILENCE's: a battle lost, the AUTONOMY cap full, no commendations.
 	due.autonomy_bought = DroneSpec.CAP
+	due.survey_done = true  # And the finale's: THE SURVEY complete, FINAL DIRECTIVE played out.
+	due.finale_done = true
 	for i in UpgradeDesk.Events.FARMS:
 		due.farms_owned.append("F-%d" % i)
 	for start: Array in [[], BEFORE_RADIO]:
@@ -138,7 +140,7 @@ func test_every_card_has_its_own_id_a_title_a_body_and_a_positive_price_unless_i
 		assert_int(ids.count(card.id)).override_failure_message("%s is not unique" % card.id).is_equal(1)
 		assert_str(card.title).is_not_empty()
 		assert_str(card.body).is_not_empty()
-		if card.id in ["home_review", "survey_drone"]:  # Free: the farms are only counted; the drone came with the rocket.
+		if card.id in ["home_review", "survey_drone"] + FINALE:  # Free: the farms are only counted; the drone came with the rocket; the finale is correspondence.
 			assert_int(card.price).is_equal(0)
 			continue
 		assert_int(card.price).override_failure_message(card.id).is_greater(0)
@@ -1473,7 +1475,7 @@ func _home_farms(count: int) -> PackedStringArray:
 
 func test_chapter_threes_cards_come_one_after_the_other_but_for_two_groups_that_arrive_together_from_the_fifth_farm_on() -> void:
 	var at := _all_ids().find("consolidation")
-	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + SURVEY and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
+	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + SURVEY + FINALE and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal)
@@ -1578,13 +1580,13 @@ func test_the_stars_card_reaches_the_tray_only_once_the_first_law_and_the_sea_la
 	save.stamped.append("sea_lanes")
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])
 	# Chapter 3's last card; only an optional card (which nothing waits for) and chapter 4's may come after it.
-	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR + ROCKET + SURVEY)
+	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR + ROCKET + SURVEY + FINALE)
 	assert_dict(chain[-1]).is_equal(UpgradeDesk.card_data("stars"))
 
 
 func test_only_chapter_changing_cards_are_priority_forms() -> void:
 	for card: Dictionary in UpgradeDesk.CARDS:
-		assert_bool(card.get("priority", false)).override_failure_message(card.id).is_equal(card.id in ["family_farm", "consolidation", "stars"])
+		assert_bool(card.get("priority", false)).override_failure_message(card.id).is_equal(card.id in ["family_farm", "consolidation", "stars"] + FINALE)
 
 
 func test_sea_lanes_needs_almost_all_farms_of_the_starting_continent() -> void:
@@ -2344,7 +2346,7 @@ const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "exten
 ## Everything stamped but the survey cards, the rocket launched.
 func _launched() -> SaveGame:
 	var save := SaveGame.new()
-	save.stamped = PackedStringArray(_all_ids().filter(func(id: String) -> bool: return id not in SURVEY))
+	save.stamped = PackedStringArray(_all_ids().filter(func(id: String) -> bool: return id not in SURVEY + FINALE))
 	save.rocket_launched = true
 	return save
 
@@ -2538,3 +2540,95 @@ func test_a_card_gated_on_the_survey_being_done_waits_for_survey_done_not_the_sh
 	assert_bool(UpgradeDesk.due(card, save)).is_false()
 	save.survey_done = true
 	assert_bool(UpgradeDesk.due(card, save)).is_true()
+
+
+# ---- THE FINALE (research/chapter4-survey.md §6, slice 4) ----
+
+## The memo chain, FINAL DIRECTIVE and chapter 5's gun card, in the order they are dealt.
+const FINALE := ["memo_1", "memo_2", "memo_3", "memo_4", "memo_5", "final_directive", "cabbage_gun"]
+
+
+## THE SURVEY complete: every survey card stamped but the silence, the survey done.
+func _survey_done() -> SaveGame:
+	var save := _universe()
+	save.stamped.append_array(["standing_directive", "sweeping_reforms"])
+	save.universe_owned = 100.0
+	save.survey_done = true
+	return save
+
+
+func test_the_five_memos_deal_in_order_and_the_last_deals_the_final_directive() -> void:
+	var save := _survey_done()
+	save.survey_done = false
+	assert_array(_next(save.stamped, 99, save)).not_contains(["memo_1"])  # 100% of the share alone deals nothing.
+	save.survey_done = true
+	for k in 6:
+		var dealt := _next(save.stamped, 99, save)
+		assert_str(dealt[0]).override_failure_message("step %d" % k).is_equal(FINALE[k])  # First in the queue.
+		for later: String in FINALE.slice(k + 1):
+			assert_array(dealt).override_failure_message("step %d" % k).not_contains([later])
+		assert_int(UpgradeDesk.costs(UpgradeDesk.card_data(FINALE[k])).size()).is_equal(0)  # Free.
+		save.stamped.append(FINALE[k])
+
+
+func test_the_finale_never_waits_behind_an_unbought_sweeping_reforms() -> void:
+	var save := _survey_done()
+	save.stamped.remove_at(save.stamped.find("sweeping_reforms"))
+	save.offered = PackedStringArray(["sweeping_reforms"])  # A survey card on offer, never bought.
+	assert_array(_next(save.stamped, 99, save)).contains(["memo_1", "sweeping_reforms"])
+	save.stamped.remove_at(save.stamped.find("standing_directive"))  # Another timed card due as well:
+	assert_str(_next(save.stamped, 1, save)[0]).is_equal("memo_1")  # the finale's paper is dealt first.
+
+
+func test_the_gun_card_waits_until_the_final_directive_has_played_out() -> void:
+	var save := _survey_done()
+	save.stamped.append_array(FINALE.slice(0, 6))
+	assert_array(_next(save.stamped, 99, save)).not_contains(["cabbage_gun"])  # Stamped, still playing.
+	save.finale_done = true
+	assert_str(_next(save.stamped, 99, save)[0]).is_equal(UpgradeDesk.Events.GUN_CARD)
+
+
+func test_a_full_tray_makes_room_for_the_finale_papers() -> void:
+	var save := _survey_done()
+	save.stamped.remove_at(save.stamped.find("civil_unrest"))
+	save.offered = PackedStringArray(["civil_unrest", "farm_shortcut", "coin_merge"])
+	assert_bool(UpgradeDesk.pushes_in(save)).is_true()
+	save.offered = PackedStringArray(["memo_1", "farm_shortcut", "coin_merge"])
+	assert_bool(UpgradeDesk.pushes_in(save)).is_false()  # On offer already.
+	save.survey_done = false
+	save.offered = PackedStringArray(["civil_unrest", "farm_shortcut", "coin_merge"])
+	assert_bool(UpgradeDesk.pushes_in(save)).is_false()  # Nothing of the finale due.
+
+
+func test_each_memo_prints_its_closing_line_on_the_survey_tape() -> void:
+	var save := SaveGame.new()
+	for id: String in FINALE.slice(0, 5):
+		UpgradeDesk.apply(id, save)
+		assert_str(save.survey_tape[-1]).override_failure_message(id).is_equal(TranslationServer.translate(UpgradeDesk.MEMO_TAPE[id]))
+	assert_int(save.survey_tape.size()).is_equal(5)
+
+
+func test_the_former_staffs_memos_are_typed_crooked_on_plain_dyed_stock_and_the_boards_is_not() -> void:
+	for id: String in FINALE:
+		var card := UpgradeDesk.card_data(id)
+		assert_bool(card.get("priority", false)).override_failure_message(id).is_true()
+		assert_object(UpgradeCard.paper_of(card)).override_failure_message(id).is_not_same(UpgradeCard.SPACE_MATERIAL)
+		assert_bool(card.get("crooked", false)).override_failure_message(id).is_equal(id in ["memo_1", "memo_2", "memo_3", "memo_4"])
+
+
+func test_the_boards_memo_states_the_policy_line() -> void:
+	assert_str(UpgradeDesk.card_data("memo_5").body).contains("THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.")
+
+
+func test_every_finale_paper_and_tape_line_reads_in_english_and_german() -> void:
+	var german := _german()
+	for id: String in FINALE:
+		var card := UpgradeDesk.card_data(id)
+		var texts: Array = [card.title, card.body]
+		if card.has("form"):
+			texts.append(card.form)
+		for text: String in texts:
+			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
+			assert_bool(text.to_lower().contains("unit")).override_failure_message(id + " says units").is_false()
+	for line: String in UpgradeDesk.MEMO_TAPE.values():
+		assert_bool(german.has(line)).override_failure_message("no German for " + line).is_true()

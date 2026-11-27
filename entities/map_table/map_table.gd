@@ -155,10 +155,25 @@ const SPOT_HINT_WIDTH := 400.0
 const HINT_GAP := 14.0
 const HINT_MARGIN := 8.0
 
+## ARCHIVED: EARTH (research/chapter4-survey.md §6, set dressing): once the first memo of the
+## finale is stamped (ARCHIVE_CARD) the sheet lying open rolls itself up, the weights hop aside,
+## and the world sheet ends up rolled in the holder with its tag reading ARCHIVE_TAG. From then on
+## nothing on the table takes the mouse but TO DESK and TO FARM. save.map_sheet is left alone (the
+## ending's map step still finds the world sheet, now as the roll in the holder).
+const ARCHIVE_CARD := "memo_1"
+const ARCHIVE_TAG := "ARCHIVED: EARTH"
+## The archive roll is slower than a swap: the paper rolls up over ARCHIVE_ROLL_TIME, then hops
+## over ARCHIVE_FLY_TIME (a sheet that is not the world's flies off, the world's into the holder).
+const ARCHIVE_ROLL_TIME := 1.2
+const ARCHIVE_FLY_TIME := 0.5
+
 ## The sheet lying open (or on its way out during a swap), and whether a swap is running.
 var shown := &""
 var swapping := false
 
+## The world sheet is archived (ARCHIVE_CARD): rolled in the holder, the table bare; its roll-up, if it ran here.
+var _archived := false
+var _archive_tween: Tween
 ## The sheet rolled up in the holder (null: none), and the arrival running, if any.
 var _held: MapSheet
 var _arrive_tween: Tween
@@ -259,6 +274,68 @@ func _ready() -> void:
 	visible = unlocked(SaveManager.save)
 	_show_buttons()
 	_set_view(0.0)
+	if archived(SaveManager.save) and visible:
+		_archive(true)  # Archived before: rolled in the holder already, without the moment.
+
+
+## Whether the world sheet is archived for `save` (ARCHIVED: EARTH): the finale's first memo is stamped.
+static func archived(save: SaveGame) -> bool:
+	return save.stamped.has(ARCHIVE_CARD)
+
+
+func is_archived() -> bool:
+	return _archived
+
+
+## ARCHIVED: EARTH: the sheet lying open rolls itself up and leaves (into the holder if it is the
+## world sheet), any other roll in the holder leaves too, the weights hop aside, and the world
+## sheet's roll in the holder is relabelled ARCHIVE_TAG. `instant`: no moment, as after a load.
+func _archive(instant: bool) -> void:
+	_archived = true
+	_hover(&"")
+	var open := sheet_of(shown)
+	var leaving: Array[MapSheet] = []
+	for sheet: MapSheet in [open, _held]:
+		if sheet != null and sheet != _world and sheet not in leaving:
+			leaving.append(sheet)
+	var from := _world.global_transform if (open == _world or _held == _world) else _off()
+	var was_open := open == _world
+	_held = _world
+	shown = WORLD  # Nothing else lies open; the world sheet is the table's last (save.map_sheet untouched).
+	_world.retag(ARCHIVE_TAG)
+	_world.show()
+	if instant:
+		for sheet in leaving:
+			_retire(sheet)
+		_world.open = 0.0
+		_world.lift = 0.0
+		_world.global_transform = _stowed()
+		for i in _world.thing_count():
+			_world.raise_thing(0.0, i)
+		for i in $Weights.get_child_count():
+			_hop_weight(1.0, i)
+		return
+	_swap_sound.cue(_lay.global_position)
+	_archive_tween = create_tween().set_parallel()
+	for i in $Weights.get_child_count():
+		_archive_tween.tween_method(_hop_weight.bind(i), 0.0, 1.0, WEIGHT_HOP_TIME).set_delay(i * WEIGHT_STAGGER)
+	var rolling: Array[MapSheet] = leaving.duplicate()
+	if was_open:
+		rolling.append(_world)
+	for sheet in rolling:
+		if sheet.visible and sheet.open > 0.0:
+			sheet.finish_moves()
+			for i in sheet.thing_count():
+				_archive_tween.tween_method(sheet.raise_thing.bind(i), 1.0, 0.0, TUCK_TIME).set_delay(i * TUCK_STAGGER)
+			_archive_tween.tween_property(sheet, "open", 0.0, ARCHIVE_ROLL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	for sheet in leaving:  # Off the table, out of sight.
+		_archive_tween.tween_method(_fly.bind(sheet, sheet.global_transform, _off(), STOW_ARC), 0.0, 1.0, ARCHIVE_FLY_TIME) \
+				.set_delay(ARCHIVE_ROLL_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_archive_tween.tween_callback(_retire.bind(sheet)).set_delay(ARCHIVE_ROLL_TIME + ARCHIVE_FLY_TIME)
+	if not from.is_equal_approx(_stowed()):  # The world's roll hops into the holder and lands.
+		_archive_tween.tween_method(_fly.bind(_world, from, _stowed(), STOW_ARC), 0.0, 1.0, ARCHIVE_FLY_TIME) \
+				.set_delay(ARCHIVE_ROLL_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_archive_tween.tween_callback(_arrive_sound.cue.bind(_slot.global_position)).set_delay(ARCHIVE_ROLL_TIME + ARCHIVE_FLY_TIME)
 
 
 ## Seconds the hint slip for spot `key` waits under the mouse: none the first time it is hovered,
@@ -274,7 +351,9 @@ func _process(delta: float) -> void:
 	_show_buttons()
 	_cursor.visible = _view > 0.0
 	_follow_focus()
-	if _view >= 1.0 and _arrive_tween == null and not swapping:
+	if not _archived and visible and archived(SaveManager.save) and not swapping and shown != WAR and _arrive_tween == null:
+		_archive(false)  # Not under a war: its sheet plays out first.
+	if _view >= 1.0 and _arrive_tween == null and not swapping and not _archived:
 		if _held == null and parent_id(shown) != &"":
 			_arrive(_sheet_for(parent_id(shown)))  # The holder lacks the open sheet's parent: its roll drops in.
 		elif not _tally_here and tally_unlocked(SaveManager.save):
@@ -326,6 +405,17 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()  # Nothing behind the map view takes the mouse.
 	_mouse_at = mouse.position
+	if _archived:  # ARCHIVED: EARTH: only TO DESK and TO FARM are left on the table.
+		_hover(pick(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position)))
+		var press := mouse as InputEventMouseButton
+		if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+			if _hovered == BACK:
+				buttons()[0].press()
+				back_to_desk()
+			elif _hovered == FARM:
+				buttons()[1].press()
+				to_farm()
+		return
 	var open := sheet_of(shown)
 	if open.has_method(&"take_mouse") and open.call(&"take_mouse", mouse, sheet_pixel(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position))):
 		# The sheet's own controls have the mouse (the depot's research tree, with its own popup): no slip.
@@ -497,6 +587,8 @@ func toggle_view() -> void:
 ## (sheet_unlocked) or a war without a farm; asked during a swap, it is remembered (the last request
 ## wins) and swapped in as soon as the running swap is done.
 func show_sheet(id: StringName, farm: StringName = &"", chosen := {}) -> void:
+	if _archived:
+		return  # ARCHIVED: EARTH: no sheet comes out again.
 	if not (sheet_unlocked(id, SaveManager.save) or (id == WAR and farm != &"")) or sheet_of(shown).busy():
 		return  # Not there, or a purchase plays out on the open sheet: it is not rolled up under it.
 	if swapping:
@@ -600,6 +692,8 @@ func pick(from: Vector3, dir: Vector3) -> StringName:
 		return BACK
 	if shortcut(SaveManager.save) and FarmTv.on_glass(FarmTv.rect_uv((standing[1].get_node(^"Plate") as Node3D).global_transform, BACK_HALF, from, dir)):
 		return FARM
+	if _archived:
+		return &""
 	if _held != null and not swapping and FarmTv.on_glass(FarmTv.rect_uv(_slot.global_transform, ROLL_HALF, from, dir)):
 		return HOLDER
 	if _depot.hit(from, dir):

@@ -344,6 +344,10 @@ func commissioning() -> bool:
 
 
 func _sync_station(survey: Survey) -> void:
+	if finale:  # FINAL DIRECTIVE: the finale turns the station, not the Survey.
+		_sync_finale(get_process_delta_time())
+		show_queue([])
+		return
 	show_station(survey.station_yaw, survey.station_charge, survey.station_firing, survey.beam_target,
 			SurveyTree.level(survey.save, "open_door") > 0, get_process_delta_time())
 	show_queue(Array(survey.station_queue))
@@ -391,3 +395,70 @@ func show_queue(queue: Array) -> void:
 		tag.visible = i >= 0 and i < clusters.size()
 		if tag.visible:
 			tag.position = tier_node(2).to_local(clusters[i].centre())
+
+
+# ---------------------------------------------------------------- FINAL DIRECTIVE (slice 4)
+## FINAL DIRECTIVE: HOME MARKET (research/chapter4-survey.md §6): the camera eases in on LOCAL GROUP,
+## the station turns to face it at FINALE_TURN whatever the STRATEGIC PIVOT level (an echo of chapter
+## 5's gun turning on the player: slow, fixed), then tips its barrel up at the same rate until it looks
+## down the camera's line, charges (TelescopeView sets finale_charge) and fires at the camera
+## (finale_firing). While `finale` runs it takes over from the Survey's station_yaw.
+const FINALE_TURN := deg_to_rad(15.0)
+
+var finale := false
+var finale_yaw := 0.0
+var finale_pitch := 0.0
+var finale_charge := 0.0
+var finale_firing := false
+
+
+## One frame of the finale's turn: from heading `from` toward `to`, at most FINALE_TURN · `dt`, the
+## short way round. No PIVOT level or card speeds it up.
+static func finale_turn(from: float, to: float, dt: float) -> float:
+	return from + clampf(angle_difference(from, to), -FINALE_TURN * dt, FINALE_TURN * dt)
+
+
+## The finale starts from the station's heading `from_yaw`: the camera eases in on LOCAL GROUP.
+func start_finale(from_yaw: float) -> void:
+	finale = true
+	finale_yaw = from_yaw
+	finale_pitch = 0.0
+	finale_charge = 0.0
+	finale_firing = false
+	var home := board(2)
+	if not home.is_empty():
+		select(home[0])
+
+
+func end_finale() -> void:
+	finale = false
+	finale_firing = false
+	station.beam.visible = false
+	select(null)
+
+
+## The heading and pitch (radians) that point the barrel at where the camera comes to rest.
+func finale_aim() -> Vector2:
+	var to := to_global(view_of(focus).origin) - station.station.global_position
+	return Vector2(heading_to(to), atan2(to.y, Vector2(to.x, to.z).length()))
+
+
+## Whether the barrel looks down the camera's line.
+func finale_aimed() -> bool:
+	var aim := finale_aim()
+	return absf(angle_difference(finale_yaw, aim.x)) < 0.001 and absf(finale_pitch - aim.y) < 0.001
+
+
+func _sync_finale(delta: float) -> void:
+	var aim := finale_aim()
+	if absf(angle_difference(finale_yaw, aim.x)) >= 0.001:
+		finale_yaw = finale_turn(finale_yaw, aim.x, delta)
+	else:
+		finale_yaw = aim.x
+		finale_pitch = move_toward(finale_pitch, aim.y, FINALE_TURN * delta)
+	show_station(finale_yaw, finale_charge, false, -1, false, delta)
+	station.set_pitch(finale_pitch)
+	station.beam.visible = finale_firing
+	if finale_firing:
+		station.set_open(1.0)
+		station.beam_to(camera.global_position)

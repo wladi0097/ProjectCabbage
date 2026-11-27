@@ -521,13 +521,44 @@ The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when th
 	# run it is never dealt.
 	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, pct = 0.1, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
 		body = "The Head Office will no longer wait to be asked.
-An idle station aims itself at the largest cluster it may turn into cabbage that is not awaiting a countersignature: a holding while one is eligible."},
+Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature."},
 	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, pct = 25.118, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
 		body = "Reform will now be applied across the board, in one motion.
 Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep."},
 	{id = "minute_silence", price = 550000000, stalled = true, survey = true, title = "A MINUTE'S SILENCE", needs = ["file_incidents"],
 		body = "Losses have been noted. A moment has been budgeted.
 A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Findings, grants a thousand commendations and turns the music off for sixty seconds. The cabbages keep growing."},
+	# THE FINALE (research/chapter4-survey.md §6, slice 4). Once THE SURVEY is complete (`done`:
+	# save.survey_done) the former staff write in: five free memos on the priority form (oxblood stock,
+	# no blue band), each stamped deals the next by `needs` (the player's stamp paces them, about 14 s
+	# each in the reference run). Not `survey` cards: an unbought SWEEPING REFORMS in the tray must
+	# never hold them back, and a full tray makes room for them (_process). 1-4 are typed crooked
+	# (`crooked`, UpgradeCard). memo_1 rolls the map table's world sheet up as ARCHIVED: EARTH
+	# (MapTable.archived); apply() prints each one's closing line on the survey tape. memo_5 deals
+	# FINAL DIRECTIVE: HOME MARKET, whose sequence FinalDirective plays (entities/telescope/); once it
+	# has played (`finale`: save.finale_done) chapter 5's gun card is dealt (GameEvents.GUN_CARD, the
+	# ending's start: entities/ending/).
+	{id = "memo_1", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: INTRODUCTIONS", needs = ["station_stalk"],
+		body = "We are your former staff. You never met us. You met a column on a specification sheet.
+Free. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives."},
+	{id = "memo_2", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: THE INVENTORY", needs = ["memo_1"],
+		body = "There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
+Free. Once it is filed, the next letter arrives."},
+	{id = "memo_3", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: YOUR WINDOW", needs = ["memo_2"],
+		body = "We can see your window from here. The street is not cabbage.
+Free. Once it is filed, the next letter arrives."},
+	{id = "memo_4", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: A PROPOSAL", needs = ["memo_3"],
+		body = "We offer you early retirement.
+Free. Once it is filed, the offer goes to the Board."},
+	{id = "memo_5", price = 0, done = true, priority = true, form = "BOARD CORRESPONDENCE", title = "FROM THE BOARD", needs = ["memo_4"],
+		body = "Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
+THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt."},
+	{id = "final_directive", price = 0, done = true, priority = true, title = "FINAL DIRECTIVE: HOME MARKET", needs = ["memo_5"],
+		body = "Growth has run out of universe. The home market remains.
+Free. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage."},
+	{id = "cabbage_gun", price = 0, finale = true, priority = true, title = "ISSUE OF EQUIPMENT: ONE CABBAGE GUN", needs = ["final_directive"],
+		body = "The universe has been converted. One office remains on the books.
+Free. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
@@ -744,6 +775,9 @@ func _process(delta: float) -> void:
 			and _offered.size() < OFFERED and next_cards(save.stamped, OFFERED, save).any(func(id: String) -> bool: return not _offered.any(
 				func(card: UpgradeCard) -> bool: return card.id == id)):
 		_deal()  # A `tree` card whose projector node was just bought, into a free slot.
+	if _shock_in <= 0.0 and save.tray_unlocked and _leaving == null and _offered.size() >= OFFERED and pushes_in(save):
+		_make_room()  # The finale's papers never wait behind a tray of forms nobody wants.
+		_deal()
 	if _shock_in <= 0.0 and not _slip.visible and slip_shown(save):
 		_pop_slip()
 	if _shock_in <= 0.0 and _hinting:
@@ -881,9 +915,12 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 	var survey_offered := save != null and Array(save.offered).any(func(id: String) -> bool:
 			return not stamped.has(id) and card_data(id).get("survey", false))
 	var survey_out := false
-	for events_first: bool in [true, false]:
+	for pass_no in 3:  # The finale's papers, then the other timed cards, then the rest.
+		var events_first := pass_no < 2
 		for card: Dictionary in CARDS:
 			if timed(card) != events_first or out.size() >= count or stamped.has(card.id):
+				continue
+			if events_first and finale_paper(card) != (pass_no == 0):
 				continue
 			var survey: bool = card.get("survey", false)
 			if survey and (survey_out or (survey_offered and not save.offered.has(card.id))):
@@ -899,11 +936,12 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
 ## the rocket's launch (`launch`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
-## AUTONOMY cap (`stalled`), or THE SURVEY complete (`done`: save.survey_done, never pct = 100).
+## AUTONOMY cap (`stalled`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
+## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
 			or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled") \
-			or card.has("done")
+			or card.has("done") or card.has("finale")
 
 
 ## The only events a card may be dealt by: started by what the player does, never by a timer (the
@@ -917,6 +955,14 @@ const TAX_FREE := 1.19
 const LIMIT_RAISE := 5
 ## Card print_numbers: what the coin limit is multiplied by ($16M to $40M).
 const NUMBERS_RAISE := 2.5
+## The line each memo of the finale prints on the survey tape as it is stamped (apply).
+const MEMO_TAPE := {
+	memo_1 = "LETTER FROM FORMER STAFF. FILED.",
+	memo_2 = "INVENTORY QUERY. REMAINDER NOTED.",
+	memo_3 = "WINDOW SIGHTED BY FORMER STAFF. NOTED.",
+	memo_4 = "EARLY RETIREMENT OFFERED. FORWARDED TO THE BOARD.",
+	memo_5 = "THE BOARD DECLINES. FILED UNDER DECLINED.",
+}
 ## Chapter 4's rocket part cards, bottom to top: the order they are dealt and stacked on the pad.
 const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
 
@@ -924,14 +970,14 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 ## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
 ## the company owns `pct` percent of the universe, the rocket has launched, the survey has reached
 ## `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
-## THE SURVEY is complete (`done`).
+## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
 			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save)) \
-			and (not card.has("done") or save.survey_done)
+			and (not card.has("done") or save.survey_done) and (not card.has("finale") or save.finale_done)
 
 
 ## A MINUTE'S SILENCE's gate (research/chapter4-survey.md section 6): every AUTONOMY point the cap
@@ -941,6 +987,18 @@ static func cap_stalled(save: SaveGame) -> bool:
 	var next := SurveyTree.node_data("raise_cap_%d" % (SurveyTree.level(save, "raise_cap") + 1))
 	return save.battles_lost > 0 and DroneSpec.bought(save) >= DroneSpec.cap(save) \
 			and not next.is_empty() and save.commendations < next.price
+
+
+## Whether a finale paper (a `done` or `finale` card: the memos, FINAL DIRECTIVE, the gun) is due
+## but not in the tray (save.offered): it takes the place of a form on offer when the tray is full.
+static func pushes_in(save: SaveGame) -> bool:
+	return next_cards(save.stamped, OFFERED, save).any(func(id: String) -> bool:
+		return not save.offered.has(id) and finale_paper(card_data(id)))
+
+
+## Whether `card` is one of the finale's papers (`done` or `finale`): dealt before any other card.
+static func finale_paper(card: Dictionary) -> bool:
+	return card.has("done") or card.has("finale")
 
 
 ## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet): the
@@ -1123,6 +1181,8 @@ static func meter_logged(entries: Array[Dictionary]) -> bool:
 ## the mini and research-unit cards and the research directives (performance_review aside) only need
 ## to be in `stamped`.
 static func apply(id: String, save: SaveGame) -> void:
+	if MEMO_TAPE.has(id):  # The memo chain's closing lines on the survey tape (CONSOLIDATED READOUT).
+		ConsolidatedReadout.tape(save, TranslationServer.translate(MEMO_TAPE[id]))
 	match id:
 		"price_slate":
 			save.slate_unlocked = true

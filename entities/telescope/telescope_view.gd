@@ -32,7 +32,20 @@ const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
 ## slip for this long.
 const TAPE_TIME := 4.0
 
+## FINAL DIRECTIVE: HOME MARKET (final_directive): the charge before the shot, the beam's hold on
+## the camera before the hard cut to the desk (s), and the longest the turn may take before the shot
+## goes anyway (s: 180 degrees and the tip-up at Universe.FINALE_TURN take about 15).
+const FINALE_CHARGE := 2.5
+const FINALE_HOLD := 1.2
+const FINALE_LONGEST := 40.0
+## How far the beam's green floods the lens (`BeamFlash`'s alpha) by the cut.
+const FINALE_FLOOD := 0.9
+## The directive's line on the survey tape.
+const FINALE_TAPE := "DIRECTIVE %04d ISSUED TO HOME MARKET"
+
 var survey := Survey.new()
+## FINAL DIRECTIVE is playing: the view takes no input and has no way out.
+var finale := false
 ## The tier whose board the survey has loaded (a turn loads the next one).
 var _board_tier := 0
 ## Seconds the newest tape line has left under the slip.
@@ -55,6 +68,7 @@ var _slide: Tween
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
 @onready var _tab: Button = %SurveyTab
 @onready var _sheet: Control = %SurveySheet
+@onready var _beam_flash: ColorRect = $BeamFlash
 
 
 func _ready() -> void:
@@ -86,7 +100,7 @@ func _process(delta: float) -> void:
 	_tape_line.visible = _tape_left > 0.0
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
-	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION)
+	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
 	var hovered := _universe.hovered
 	if showing_universe():
 		var tip := survey_tip(hovered) if hovered != null and not sheet_open() else ""
@@ -115,6 +129,47 @@ func close() -> void:
 		return
 	_fade_to(0.0).tween_callback(hide)
 	visible = modulate.a > 0.0  # Shut at once if it never faded in (a test, a frame-zero close).
+
+
+## FINAL DIRECTIVE: HOME MARKET, the telescope's part (await it): the view opens on UNIVERSE with
+## no way out (no TO DESK, no SURVEY tab, no Esc, no drags), the HEAD OFFICE turns to the camera at
+## its fixed slow rate (Universe.start_finale), charges for FINALE_CHARGE s and fires down the
+## camera's line; FINALE_HOLD s later the view is gone on one frame (the hard cut to the desk).
+func final_directive() -> void:
+	finale = true
+	open_sheet(false)
+	_mouse.cancel()
+	_mouse.process_mode = Node.PROCESS_MODE_DISABLED
+	_back.visible = false
+	open()
+	_universe.start_finale(survey.station_yaw)
+	var waited := 0.0
+	while not _universe.finale_aimed() and waited < FINALE_LONGEST:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	var charge := create_tween()
+	charge.tween_property(_universe, "finale_charge", 1.0, FINALE_CHARGE)
+	await charge.finished
+	_universe.finale_firing = true
+	var save := SaveManager.save
+	save.directives_issued += 1
+	var line := tr(FINALE_TAPE) % save.directives_issued
+	ConsolidatedReadout.tape(save, line)
+	show_tape(line)
+	_beam_flash.visible = true  # Down the barrel the beam is no line but a green fill of the lens.
+	_beam_flash.color.a = 0.0
+	var flood := create_tween()
+	flood.tween_property(_beam_flash, "color:a", FINALE_FLOOD, FINALE_HOLD).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await flood.finished
+	if _fade != null:
+		_fade.kill()
+	modulate.a = 0.0
+	hide()
+	_beam_flash.visible = false
+	_universe.end_finale()
+	_back.visible = true
+	_mouse.process_mode = Node.PROCESS_MODE_INHERIT
+	finale = false
 
 
 func showing_universe() -> bool:
@@ -309,6 +364,9 @@ func _fade_to(alpha: float) -> Tween:
 ## Esc drops a live drag, else closes the SURVEY sheet, else eases back out of a focused body, else
 ## leaves; in _input so it gets Esc before the in-game menu (unhandled) opens.
 func _input(event: InputEvent) -> void:
+	if visible and finale and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()  # The directive is not interrupted.
+		return
 	if visible and event.is_action_pressed("ui_cancel"):
 		if _mouse.cancel():
 			pass

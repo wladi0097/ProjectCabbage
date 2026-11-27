@@ -498,6 +498,9 @@ extends Resource
 ## SILENCE is held for its staff).
 @export var station_revealed := false
 @export var last_lost_incident := ""
+## FINAL DIRECTIVE: HOME MARKET has played out (FinalDirective): the street outside the window is
+## cabbage, and chapter 5's gun card is dealt.
+@export var finale_done := false
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

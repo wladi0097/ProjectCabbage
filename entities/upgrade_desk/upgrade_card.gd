@@ -15,6 +15,8 @@ signal hover_changed(card: UpgradeCard, on: bool, instant: bool)
 const SIZE := Vector2(0.36, 0.2)
 const LAYER := 8
 const MATERIAL := preload("res://assets/materials/card_paper.tres")
+## A `crooked` card's heading is typed this far off square (radians, about 2 degrees).
+const CROOKED := 0.035
 ## The priority form's dye, multiplied into the card paper (above 1 to lift the dark stock).
 const PRIORITY_TINT := Color(1.3, 0.86, 0.8)
 const DRAG_HEIGHT := 0.9
@@ -148,6 +150,9 @@ func _fill(card: Dictionary) -> void:
 	heading.font_size = fit_size(tr(card.title), HEADING_SIZE, WIDE_HEADING_BOX if is_wide else HEADING_BOX)
 	if is_wide:
 		heading.position.z -= WIDE_HEADING_UP
+	if card.get("crooked", false):  # Typed slightly crooked (the former staff's memos).
+		heading.rotate_y(CROOKED)
+		form.rotate_y(-CROOKED * 0.6)
 	var boxed := boxed_in(costs, currency)
 	var shown := price_text(costs.get(boxed, price), boxed)
 	var label := $Look/Price as Label3D

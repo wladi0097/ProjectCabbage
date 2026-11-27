@@ -86,6 +86,16 @@ func test_esc_leaves_the_telescope_view_before_the_pause_menu_can_take_it() -> v
 	assert_bool(view.visible).is_false()
 
 
+func test_esc_never_interrupts_the_final_directive() -> void:
+	var view := _view(true)
+	view.open()
+	view.finale = true
+	view._input(_esc())
+	assert_bool(get_viewport().is_input_handled()).is_true()
+	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	assert_bool(view.visible).is_true()
+
+
 func test_esc_first_backs_out_of_a_focused_body_then_leaves() -> void:
 	var view := _view(true)
 	view.open()

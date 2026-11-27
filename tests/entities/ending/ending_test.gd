@@ -731,3 +731,12 @@ func test_the_tv_is_replaced_by_a_still_cabbage() -> void:
 				if state.get_node_property_name(i, k) == &"replace_static":
 					still = state.get_node_property_value(i, k)
 	assert_bool(still).is_true()
+
+
+func test_a_partner_freed_since_is_no_longer_part_of_the_target() -> void:
+	var a: Node = auto_free(Node.new())
+	var b := Node.new()
+	var c: Node = auto_free(Node.new())
+	Ending.as_one([a, b, c])
+	b.free()  # Gone from the room (a robot whose dock went).
+	assert_array(Ending.partners_of(a)).is_equal([c])

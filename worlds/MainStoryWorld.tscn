@@ -83,6 +83,7 @@
 [ext_resource type="PackedScene" path="res://ui/sub/end_card.tscn" id="ending_end"]
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
 [ext_resource type="PackedScene" path="res://entities/telescope/telescope.tscn" id="telescope_1"]
+[ext_resource type="PackedScene" path="res://entities/telescope/final_directive.tscn" id="final_directive_1"]
 [ext_resource type="PackedScene" path="res://entities/components/retirement.tscn" id="retirement_1"]
 [ext_resource type="PackedScene" path="res://entities/consolidated_readout/consolidated_readout.tscn" id="consolidated_1"]
 [ext_resource type="Material" path="res://assets/materials/machine_metal.tres" id="metal_blank"]
@@ -593,6 +594,11 @@ transform = Transform3D(0.9834, 0, -0.1815, 0, 1, 0, 0.1815, 0, 0.9834, 1.599, 0
 [node name="Telescope" parent="." instance=ExtResource("telescope_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.07, -0.905)
 
+[node name="FinalDirective" parent="." node_paths=PackedStringArray("telescope", "environment") instance=ExtResource("final_directive_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.5, -1.65)
+telescope = NodePath("../Telescope")
+environment = NodePath("../WorldEnvironment")
+
 [node name="BossReport" parent="." unique_id=1550714243 node_paths=PackedStringArray("memo") instance=ExtResource("boss_report_1")]
 memo = NodePath("../MilestoneMemo")
 
@@ -635,6 +641,9 @@ script = ExtResource("ending_conv")
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="ConsolidatedReadout" groups=["ending_counters"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="ArchiveDrawer" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="PriceSlate" groups=["ending_desk"]]
@@ -752,6 +761,18 @@ script = ExtResource("ending_conv")
 mode = 1
 
 [node name="Convertible" type="Node" parent="Room/blinds" groups=["ending_walls"]]
+script = ExtResource("ending_conv")
+mode = 1
+
+[node name="Convertible" type="Node" parent="Room/street" groups=["home_market"]]
+script = ExtResource("ending_conv")
+mode = 1
+
+[node name="Convertible" type="Node" parent="Room/crates" groups=["home_market"]]
+script = ExtResource("ending_conv")
+mode = 1
+
+[node name="Convertible" type="Node" parent="Room/facade" groups=["home_market"]]
 script = ExtResource("ending_conv")
 mode = 1
 

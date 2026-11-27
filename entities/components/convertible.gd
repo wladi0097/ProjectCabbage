@@ -62,6 +62,13 @@ func _ready() -> void:
 	parent.add_child.call_deferred(body)
 
 
+## Whether `convertible`'s prop is a target in the ending: in the room (shown) and not retired by
+## DESK RATIONALISATION (Retirement.gone: lifted away for good, even if something shows it again).
+static func targetable(convertible: Node) -> bool:
+	var parent := convertible.get_parent() as Node3D
+	return parent == null or (parent.is_visible_in_tree() and not Retirement.gone(parent))
+
+
 ## The box round every mesh under `root` (and root itself), in root's own space.
 static func bounds(root: Node3D) -> AABB:
 	var box := AABB()

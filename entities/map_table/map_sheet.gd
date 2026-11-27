@@ -128,6 +128,12 @@ func tag_name() -> String:
 	return tr(roll_name if roll_name != "" else title).to_upper()
 
 
+## Relabels the roll's tag (roll_name): ARCHIVED: EARTH on the world sheet (MapTable.archived).
+func retag(roll: String) -> void:
+	roll_name = roll
+	_print_tag()
+
+
 func _print_tag() -> void:
 	_roll_tag_text.text = tag_name()
 	var letters := maxi(_roll_tag_text.text.length(), 1)

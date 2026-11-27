@@ -86,6 +86,11 @@ func set_yaw(radians: float) -> void:
 	station.rotation.y = radians
 
 
+## Tips the barrel up by `radians` (FINAL DIRECTIVE: it looks down the camera's line).
+func set_pitch(radians: float) -> void:
+	station.rotation.x = radians
+
+
 ## Stretches the beam from the lens out as far as global point `at` (it still runs along the barrel:
 ## the station is turned to its target first).
 func beam_to(at: Vector3) -> void:

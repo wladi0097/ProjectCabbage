@@ -150,8 +150,10 @@ func station_of(node: Node) -> Node:
 
 
 ## What `target` goes with (a coin robot's dock, CoinVacuums.pair_targets; the other hands), if anything.
+## Partners freed since (a robot whose dock went) are left out.
 static func partners_of(target: Node) -> Array:
-	return target.get_meta(&"partners") if target.has_meta(&"partners") else []
+	var partners: Array = target.get_meta(&"partners") if target.has_meta(&"partners") else []
+	return partners.filter(is_instance_valid)
 
 
 ## Makes `members` one target: shooting any converts them all. Only the first counts in its step.
@@ -217,8 +219,7 @@ func _shown(group: StringName) -> Array[Node]:
 	if group == &"":
 		return out
 	for node in get_tree().get_nodes_in_group(group):
-		var parent := node.get_parent() as Node3D
-		if parent == null or parent.is_visible_in_tree():
+		if Convertible.targetable(node):  # Shown, and not retired (DESK RATIONALISATION).
 			out.append(node)
 	return out
 

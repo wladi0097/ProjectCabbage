@@ -127,9 +127,13 @@ func test_a_stage_changing_card_is_an_oxblood_priority_form_and_the_rest_plain_s
 		var card := UpgradeDesk.card_data(id)
 		assert_object(UpgradeCard.paper_tint(card)).override_failure_message(id).is_equal(UpgradeCard.PRIORITY_TINT)
 		assert_str(UpgradeCard.form_of(card)).override_failure_message(id).is_equal("FORM 0-P  PRIORITY ACQUISITION")
+	# The finale's papers (the memo chain, FINAL DIRECTIVE, the gun card) are priority forms too.
+	var finale := ["memo_1", "memo_2", "memo_3", "memo_4", "memo_5", "final_directive", "cabbage_gun"]
 	for card: Dictionary in UpgradeDesk.CARDS:
-		if card.id not in ["family_farm", "consolidation", "stars"]:
+		if card.id not in ["family_farm", "consolidation", "stars"] + finale:
 			assert_object(UpgradeCard.paper_tint(card)).override_failure_message(card.id).is_equal(Color.WHITE)
+	for id: String in finale:
+		assert_object(UpgradeCard.paper_tint(UpgradeDesk.card_data(id))).override_failure_message(id).is_equal(UpgradeCard.PRIORITY_TINT)
 
 
 func test_the_card_print_is_lit_by_the_lamp_like_the_paper_it_is_on() -> void:
@@ -385,3 +389,13 @@ func test_a_priority_space_form_stays_the_dyed_stock() -> void:
 	var paper := UpgradeCard.paper_of(form)
 	assert_object(paper.albedo_color).is_equal(UpgradeCard.PRIORITY_TINT)
 	assert_object(paper.albedo_texture).is_same(UpgradeCard.MATERIAL.albedo_texture)
+
+
+func test_a_former_staff_memo_is_typed_slightly_crooked_and_a_plain_form_square() -> void:
+	var memo: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("memo_1")))
+	var plain: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("memo_5")))
+	var turn := func(card: UpgradeCard) -> float:
+		return (card.get_node("Look/Heading") as Node3D).transform.basis.x.signed_angle_to(Vector3.RIGHT, Vector3.UP)
+	assert_float(absf(turn.call(memo))).is_between(0.02, 0.06)
+	assert_float(absf(turn.call(plain))).is_less(0.001)
+	assert_str((memo.get_node("Look/Form") as Label3D).text).is_equal("UNAFFILIATED STAFF ASSOCIATION")

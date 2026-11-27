@@ -1,0 +1,94 @@
+extends GdUnitTestSuite
+
+const SCENE := preload("res://entities/telescope/final_directive.tscn")
+
+var _real_save: SaveGame
+var _locale: String
+
+
+func before_test() -> void:
+	_real_save = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	SaveManager.save = _real_save
+	TranslationServer.set_locale(_locale)
+
+
+## A stand-in street (a flat mesh with a Convertible in the street group), a sky, and the directive.
+func _scene() -> Array:
+	var root: Node3D = auto_free(Node3D.new())
+	add_child(root)
+	var street := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(4.0, 2.0)
+	street.mesh = plane
+	root.add_child(street)
+	var convertible := Convertible.new()
+	convertible.mode = Convertible.Mode.MATERIAL
+	convertible.add_to_group(FinalDirective.STREET)
+	street.add_child(convertible)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.sky = Sky.new()
+	env.environment.sky.sky_material = ProceduralSkyMaterial.new()
+	root.add_child(env)
+	var directive := SCENE.instantiate() as FinalDirective
+	directive.environment = env
+	root.add_child(directive)
+	return [directive, convertible, env]
+
+
+func test_the_final_directive_plays_once_its_card_is_stamped_and_never_again() -> void:
+	var save := SaveGame.new()
+	assert_bool(FinalDirective.due(save)).is_false()
+	save.stamped.append(FinalDirective.CARD)
+	assert_bool(FinalDirective.due(save)).is_true()
+	FinalDirective.close_file(save)
+	assert_bool(FinalDirective.due(save)).is_false()
+
+
+func test_the_closing_lines_go_on_the_tape_and_the_gun_card_is_dealt_after_them() -> void:
+	var save := SaveGame.new()
+	FinalDirective.close_file(save)
+	assert_array(Array(save.survey_tape)).is_equal(Array(FinalDirective.CLOSING))
+	assert_bool(save.finale_done).is_true()
+	assert_bool(UpgradeDesk.due(UpgradeDesk.card_data(UpgradeDesk.Events.GUN_CARD), save)).is_true()
+
+
+func test_the_tape_states_the_policy_line() -> void:
+	assert_array(FinalDirective.CLOSING).contains(["THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE."])
+
+
+func test_the_beam_turns_the_street_and_the_sky_to_cabbage() -> void:
+	var parts := _scene()
+	var directive: FinalDirective = parts[0]
+	var street: Convertible = parts[1]
+	var env: WorldEnvironment = parts[2]
+	var shared := env.environment
+	directive._convert_street(true)
+	assert_bool(street.is_converted).is_true()
+	var sky := directive.sky_material()
+	assert_object(sky.sky_top_color).is_equal(FinalDirective.SKY_TOP)
+	assert_object(sky.sky_horizon_color).is_equal(FinalDirective.SKY_HORIZON)
+	# Its own copy: the scene's sky (shared with the next load of the world) stays grey.
+	assert_object((shared.sky.sky_material as ProceduralSkyMaterial).sky_top_color).is_not_equal(FinalDirective.SKY_TOP)
+
+
+func test_the_street_is_never_a_target_for_the_cabbage_gun() -> void:
+	var parts := _scene()
+	var street: Convertible = parts[1]
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_int(street.body.collision_layer).is_equal(0)
+
+
+func test_after_the_finale_a_loaded_world_shows_the_street_already_cabbage() -> void:
+	SaveManager.save.finale_done = true
+	var parts := _scene()
+	await await_idle_frame()
+	assert_bool((parts[1] as Convertible).is_converted).is_true()
+	assert_bool((parts[0] as FinalDirective).beam.visible).is_false()

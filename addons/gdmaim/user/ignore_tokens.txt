@@ -744,3 +744,16 @@ stalled
 silence_until
 station_revealed
 last_lost_incident
+finale_done
+finale_charge
+done
+crooked
+finale
+global_transform
+memo_1
+memo_2
+memo_3
+memo_4
+memo_5
+sky_horizon_color
+sky_top_color

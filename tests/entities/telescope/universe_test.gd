@@ -812,3 +812,35 @@ func test_commissioning_opens_the_leaves_once_over_three_seconds_and_leaves_the_
 	assert_float(universe.station.open_amount).is_equal_approx(1.0, 1e-3)
 	assert_bool(universe.commissioning()).is_false()
 	assert_bool(universe.head_office.scaffold.visible).is_true()
+
+
+func test_the_final_directive_turns_at_the_same_speed_whatever_the_pivot_level() -> void:
+	var slow := SaveGame.new()
+	var fast := SaveGame.new()
+	fast.survey_tree = {pivot = 5}
+	assert_float(Survey.turn_rate(fast)).is_greater(Survey.turn_rate(slow))  # PIVOT turns the station faster in play...
+	# ...but the finale's turn takes neither save: one second is FINALE_TURN, the short way round.
+	assert_float(Universe.finale_turn(0.0, PI * 0.9, 1.0)).is_equal_approx(Universe.FINALE_TURN, 1e-6)
+	assert_float(Universe.finale_turn(0.0, -PI * 0.9, 1.0)).is_equal_approx(-Universe.FINALE_TURN, 1e-6)
+	assert_float(Universe.finale_turn(0.0, 0.01, 1.0)).is_equal_approx(0.01, 1e-6)  # Never past its aim.
+
+
+func test_the_final_directive_turns_the_head_office_to_face_the_camera_and_fires_at_it() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, Survey.new())
+	survey.save.station_commissioned = true
+	universe.sync(survey)
+	universe.start_finale(0.3)
+	assert_object(universe.focus).is_same(universe.board(2)[0])  # The camera eases in on LOCAL GROUP.
+	for i in 200:
+		universe._sync_finale(0.1)
+	assert_bool(universe.finale_aimed()).is_true()
+	var barrel := -universe.station.station.global_basis.z
+	var to_camera := universe.to_global(universe.view_of(universe.focus).origin) - universe.station.station.global_position
+	assert_float(barrel.angle_to(to_camera)).is_less(0.01)
+	universe.finale_firing = true
+	universe._sync_finale(0.1)
+	assert_bool(universe.station.beam.visible).is_true()
+	universe.end_finale()
+	assert_bool(universe.station.beam.visible).is_false()
+	assert_object(universe.focus).is_null()
