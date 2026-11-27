@@ -1819,7 +1819,7 @@ SHEET,SHEET,BLATT
 1 of 3,1 of 3,1 von 3
 SCALE,SCALE,MASSSTAB
 The Board,The Board,Vorstand
-FILED,FILED,ABLAGE
+FILED,FILED,ABGELEGT
 Nordhal Protectorate,Kaalheim Protectorate,Protektorat Kaalheim
 Federated Morrow,Federated Kohlrabia,Kohlrabund
 The Lower Provinces,The Lower Savoys,Niederwirsing
@@ -4848,10 +4848,10 @@ Drohnen übernehmen graue Himmelskörper weitere 25% schneller."
 Drones convert grey bodies another 25% faster.","Objections are logged, filed and lost, in that order.
 Drones convert grey bodies another 25% faster.","Einwände werden erfasst, abgelegt und verloren, in dieser Reihenfolge.
 Drohnen übernehmen graue Himmelskörper weitere 25% schneller."
-EXPEDITED TRANSIT I,EXPEDITED TRANSIT I,BESCHLEUNIGTE ÜBERSTELLUNG I
-EXPEDITED TRANSIT II,EXPEDITED TRANSIT II,BESCHLEUNIGTE ÜBERSTELLUNG II
-EXPEDITED TRANSIT III,EXPEDITED TRANSIT III,BESCHLEUNIGTE ÜBERSTELLUNG III
-EXPEDITED TRANSIT IV,EXPEDITED TRANSIT IV,BESCHLEUNIGTE ÜBERSTELLUNG IV
+EXPEDITED TRANSIT I,EXPEDITED TRANSIT I,EILÜBERSTELLUNG I
+EXPEDITED TRANSIT II,EXPEDITED TRANSIT II,EILÜBERSTELLUNG II
+EXPEDITED TRANSIT III,EXPEDITED TRANSIT III,EILÜBERSTELLUNG III
+EXPEDITED TRANSIT IV,EXPEDITED TRANSIT IV,EILÜBERSTELLUNG IV
 "Travel claims are now approved in advance.
 Drones fly 25% faster.","Travel claims are now approved in advance.
 Drones fly 25% faster.","Reisekostenanträge werden jetzt im Voraus genehmigt.
@@ -5117,7 +5117,7 @@ CHAPTER 4A: THE SYSTEM,CHAPTER 4A: THE SYSTEM,KAPITEL 4A: DAS SYSTEM
 CHAPTER 4B: THE GALAXY,CHAPTER 4B: THE GALAXY,KAPITEL 4B: DIE GALAXIE
 CABBAGES,CABBAGES,KOHLKÖPFE
 "4-R: DESK RATIONALISATION, PHASE %d","4-R: DESK RATIONALISATION, PHASE %d","4-R: SCHREIBTISCHBEREINIGUNG, PHASE %d"
-The following items duplicate the function of other items.,The following items duplicate the function of other items.,Folgende Gegenstände doppeln die Funktion anderer Gegenstände.
+The following items duplicate the function of other items.,The following items duplicate the function of other items.,Folgende Gegenstände überschneiden sich in ihrer Funktion mit anderen Gegenständen.
 removal this shift. Please do not wave.,removal this shift. Please do not wave.,Abbau in dieser Schicht. Bitte nicht winken.
 UNAFFILIATED · ON STRIKE,UNAFFILIATED · ON STRIKE,UNABHÄNGIG · IM STREIK
 PICKETS ON SITE %s,PICKETS ON SITE %s,STREIKPOSTEN VOR ORT %s
@@ -5292,7 +5292,7 @@ THE KNOWN UNIVERSE (HOLDINGS),THE KNOWN UNIVERSE (HOLDINGS),DAS BEKANNTE UNIVERS
 The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office.,The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office.,Die Galaxie hat sich selbst abgelegt. Die Vermessung umfasst jetzt das bekannte Universum: 1 Knoten = etwa 20 Millionen Galaxien. Bitte entsprechend ablegen. Acht Beteiligungen an den Enden der Filamente tragen fast die gesamte Masse. Drohnen rühren sie nicht an. Sie sind Sache der Zentrale.
 "All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one.","All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one.","Alle Abteilungen berichten jetzt an die Zentrale. Die Zentrale berichtet an niemanden. Klicken Sie auf einen Haufen neben einem der unseren, um eine Weisung zu erteilen: Die Station dreht sich, lädt und feuert. Eine Beteiligung braucht mehrere Abzeichnungen und muss nach jeder auf eine Gegenzeichnung warten."
 ONE PERCENT,ONE PERCENT,EIN PROZENT
-"One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","Ein Prozent von allem ist Kohl. Der Rest ist terminiert. Der Vorstand merkt an, dass neunundneunzig Prozent kein Rundungsfehler sind, und erwartet, dass sie als solcher behandelt werden."
+"One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one.","Ein Prozent von allem ist Kohl. Der Rest ist terminiert. Der Vorstand merkt an, dass neunundneunzig Prozent kein Rundungsfehler sind, und erwartet, dass sie trotzdem als einer behandelt werden."
 CHAPTER 4C: THE UNIVERSE,CHAPTER 4C: THE UNIVERSE,KAPITEL 4C: DAS UNIVERSUM
 records to the ARCHIVE DRAWER. Do not wave.,records to the ARCHIVE DRAWER. Do not wave.,Akten ins ARCHIVFACH. Nicht winken.
 "FILES: your memos and the boss's notes, archived. Click to open.","FILES: your memos and the boss's notes, archived. Click to open.","AKTEN: Ihre Aktennotizen und Chefnotizen, archiviert. Klicken zum Öffnen."

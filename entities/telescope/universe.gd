@@ -230,8 +230,8 @@ func sync(survey: Survey) -> void:
 		planet.set_angle(survey.angle(i))
 		planet.show_state(survey.owner[i], survey.progress(i))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
-		if survey.tier == 2:
-			hatch(planet, survey.countersign_left(i) > 0.0)
+		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
+			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
 	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
 		_sync_station(survey)
 	pickets.show_fleets(picket_specks(survey), survey.tier)

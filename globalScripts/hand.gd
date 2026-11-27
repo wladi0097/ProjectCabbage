@@ -112,8 +112,9 @@ func _process(delta: float) -> void:
 				return n is CanvasItem and (n as CanvasItem).is_visible_in_tree())
 	_model.visible = in_game
 	var own := hovered.tooltip if in_game and held == null and is_instance_valid(hovered) else ""
-	# A boss report up takes the mouse (its paper or veil): no slip then, lent or own.
-	_show_tooltip("" if BossReport.up else (_lent_tip if lent_tip_live() else own), delta)
+	# A boss report up takes the mouse (its paper or veil): no slip then, lent or own. Docked over the
+	# survey it does not, and the board's slips stay.
+	_show_tooltip("" if BossReport.blocks_mouse else (_lent_tip if lent_tip_live() else own), delta)
 	var mode := Input.MOUSE_MODE_HIDDEN if in_game or (stand_in and get_window().has_focus()) else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode

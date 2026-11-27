@@ -753,6 +753,13 @@ func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen
 	assert_bool(Survey.INCIDENT_NAMES.any(func(n: String) -> bool: return line.contains(n))).is_true()
 
 
+func test_an_incident_number_is_grouped_the_way_the_language_writes_thousands() -> void:
+	assert_str(Survey.grouped(4117, "en")).is_equal("4,117")
+	assert_str(Survey.grouped(4117, "de")).is_equal("4.117")
+	assert_str(Survey.grouped(1234567, "de")).is_equal("1.234.567")
+	assert_str(Survey.grouped(999, "de")).is_equal("999")
+
+
 func test_an_even_split_of_replication_and_conversion_beats_putting_all_points_in_one() -> void:
 	var even := SaveGame.new()
 	even.stamped = PackedStringArray(["replication_clause"])

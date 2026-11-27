@@ -66,12 +66,25 @@ func test_a_locked_hand_lets_go_and_grabs_nothing_on_a_click() -> void:
 
 func test_no_tooltip_shows_while_a_boss_report_is_up() -> void:
 	BossReport.up = true
+	BossReport.blocks_mouse = true
 	Hand.show_tip("THE MOON")
 	Hand._process(0.0)
 	BossReport.up = false
+	BossReport.blocks_mouse = false
 	assert_str(Hand._tip).is_empty()
 	Hand.show_tip("THE MOON")
 	Hand._process(0.0)
+	assert_str(Hand._tip).is_equal("THE MOON")
+	Hand.show_tip("")
+	Hand._process(0.0)
+
+
+func test_a_docked_boss_report_leaves_the_board_hover_slips_up() -> void:
+	BossReport.up = true
+	BossReport.blocks_mouse = false  # Docked over the survey.
+	Hand.show_tip("THE MOON")
+	Hand._process(0.0)
+	BossReport.up = false
 	assert_str(Hand._tip).is_equal("THE MOON")
 	Hand.show_tip("")
 	Hand._process(0.0)

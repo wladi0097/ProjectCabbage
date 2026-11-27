@@ -63,6 +63,17 @@ func test_a_click_selects_a_body_without_moving_the_camera() -> void:
 	assert_bool(_universe.camera.transform.is_equal_approx(home)).is_true()
 
 
+func test_the_selection_ring_comes_off_once_the_survey_is_complete() -> void:
+	await _board()
+	var ring := _input.get_node("Selection") as MeshInstance3D
+	_input.selected = _universe.get_node("Tiers/System/Mars") as Planet
+	_input._process(0.0)
+	assert_bool(ring.visible).is_true()
+	_input.survey.save.survey_done = true
+	_input._process(0.0)
+	assert_bool(ring.visible).is_false()
+
+
 func test_the_hover_and_its_slip_clear_once_the_mouse_is_off_the_board() -> void:
 	await _board()
 	_move(_at("Tiers/System/Mars"))

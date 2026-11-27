@@ -19,6 +19,7 @@ static func due(save: SaveGame) -> bool:
 func open() -> void:
 	show()
 	BossReport.up = true  # The TV and the combo treat it like a report.
+	BossReport.blocks_mouse = true
 	$Land.play()
 
 
@@ -26,6 +27,7 @@ func close() -> void:
 	SaveManager.save.alpha_end = true
 	hide()
 	BossReport.up = false
+	BossReport.blocks_mouse = false
 
 
 func _input(event: InputEvent) -> void:

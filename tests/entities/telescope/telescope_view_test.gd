@@ -200,6 +200,39 @@ func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
 	assert_str(tip).contains("COMPANY PROPERTY").contains("DRONES ON SITE 0")
 
 
+## A survey on board `tier` for `view`, with drones at home and replication stamped.
+func _tier_survey(view: TelescopeView, tier: int) -> Survey:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = tier
+	save.stamped.append(Survey.CARD_REPLICATION)
+	var survey := Survey.new()
+	survey.load_from(save)
+	survey.load_board(_universe(view).board(tier))
+	survey.step(0.0)
+	survey.drones[0] = 50.0
+	view.survey = survey
+	return survey
+
+
+func test_the_drag_hints_only_show_on_the_tiers_where_dragging_sends_drones() -> void:
+	var view := _view(true)
+	var tips: Array[String] = []
+	for tier in 3:
+		_tier_survey(view, tier)
+		tips.append(view.survey_tip(_universe(view).board(tier)[0]))
+	assert_str(tips[0]).contains(TelescopeView.HINT_DRAG)
+	assert_str(tips[1]).not_contains(TelescopeView.HINT_DRAG).contains(TelescopeView.HINT_SEND)
+	assert_str(tips[2]).not_contains(TelescopeView.HINT_DRAG).not_contains(TelescopeView.HINT_SEND)
+
+
+func test_the_build_rate_has_its_own_line_on_the_slip() -> void:
+	var view := _view(true)
+	_tier_survey(view, 1)
+	var lines := view.survey_tip(_universe(view).board(1)[0]).split("\n")
+	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("BUILDING ") and l.ends_with("/s"))).is_true()
+
+
 func test_a_picketed_body_says_it_is_on_strike_not_its_resistance() -> void:
 	var view := _view(true)
 	view._process(0.0)
@@ -476,7 +509,7 @@ func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() ->
 	survey.signoff_at[2] = survey.time - (Survey.WAIT - 13.2)
 	var signed := view.survey_tip(_universe(view).board(2)[2])
 	assert_str(signed).contains("AWAITING SIGN-OFF 1/2")
-	assert_str(signed).contains("AWAITING COUNTERSIGNATURE · 14 S")  # Kept together on the slip.
+	assert_str(signed).contains("AWAITING COUNTERSIGNATURE\u00a0·\u00a014\u00a0S")  # Kept together on the slip.
 	assert_str(signed).contains("HOLDING · HEAD OFFICE ONLY")
 
 

@@ -64,6 +64,9 @@ const DOCK_MARGIN := 28.0
 
 ## Whether a report is up (FarmTv lets the mouse through to it then).
 static var up := false
+## Whether the report up takes the mouse: up and not docked (a docked paper leaves the board's hover
+## slips usable). The Hand gates its slip on this.
+static var blocks_mouse := false
 ## Seconds no new report comes up: a moment on screen plays out first (FarmRegister: a farm's
 ## acquisition on the map). One already up is not touched.
 static var hold := 0.0
@@ -89,6 +92,7 @@ var _fit_key := ""
 
 func _ready() -> void:
 	up = false
+	blocks_mouse = false
 	hold = 0.0
 	_paper.size = SIZE
 	_paper.pivot_offset = SIZE / 2.0
@@ -137,6 +141,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	var view := get_viewport().get_visible_rect().size
 	var docked := telescope != null and telescope.is_looking()
+	blocks_mouse = not docked
 	var rest := rest_at(view, docked)
 	var zoom := DOCK_ZOOM if docked else ZOOM
 	# Docked over the survey: no veil, nothing but the paper's own rect takes the mouse.
@@ -158,6 +163,7 @@ func _process(delta: float) -> void:
 		_paper.visible = false
 		_backdrop.visible = false
 		up = false
+		blocks_mouse = false
 		$Rustle.play()
 
 

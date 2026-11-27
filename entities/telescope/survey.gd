@@ -1271,9 +1271,11 @@ func title_of(i: int) -> String:
 	return board_title[i] if i < board_title.size() else str(i)
 
 
-## `n` with a comma between thousands ("4,117"), as the incident numbers print.
-static func grouped(n: int) -> String:
+## `n` grouped in thousands the way `locale` writes them ("4,117"; German "4.117"), as the incident
+## numbers print.
+static func grouped(n: int, locale := TranslationServer.get_locale()) -> String:
+	var mark := "." if locale.begins_with("de") else ","
 	var digits := str(n)
 	for k in range(digits.length() - 3, 0, -3):
-		digits = digits.insert(k, ",")
+		digits = digits.insert(k, mark)
 	return digits

@@ -734,6 +734,16 @@ func test_a_holding_awaiting_countersignature_wears_the_grey_hatch_ring() -> voi
 	assert_bool(Universe.is_hatched(board[2])).is_false()
 
 
+func test_a_holding_taken_while_awaiting_countersignature_drops_the_hatch_ring() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, Survey.new())
+	survey.signoffs[2] = 1
+	survey.signoff_at[2] = survey.time
+	survey.owner[2] = Survey.OURS
+	universe.sync(survey)
+	assert_bool(Universe.is_hatched(universe.board(2)[2])).is_false()
+
+
 func test_the_universe_names_only_home_and_the_holdings() -> void:
 	var universe := _universe()
 	universe.sync(_universe_survey(universe, Survey.new()))

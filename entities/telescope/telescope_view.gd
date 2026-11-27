@@ -232,7 +232,7 @@ func _refocus_to(swap: Callable, delay := 0.0) -> void:
 		_refocus.parallel().tween_callback(_tick.play).set_delay(OPEN_TIME * i / TICKS)
 
 
-const NBSP := " "
+const NBSP := "\u00a0"
 
 
 ## The slip's line: the survey tape, the share owned with every leading zero (Num.percent).
@@ -296,11 +296,10 @@ func survey_tip(planet: Planet) -> String:
 	lines.append(tr("MASS %s EARTHS") % (Num.big(m) if m >= 1000.0 else String.num(m, 4)))
 	if survey.owner[i] == Survey.OURS:
 		lines.append(tr("COMPANY PROPERTY"))
-		var line := tr("DRONES ON SITE %s") % Num.big(survey.drones[i])
+		lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
 		var rate := Survey.build_rate(save, survey.r0(i))
-		if rate > 0.0:
-			line += " · " + tr("BUILDING %s/s") % rate_text(rate)
-		lines.append(line)
+		if rate > 0.0:  # Its own line: the slip never wraps "/s" alone.
+			lines.append(tr("BUILDING %s/s") % rate_text(rate))
 	elif survey.tier == 2 and survey.is_holding(i) and survey.owner[i] == Survey.GREY:
 		lines.append_array(holding_lines(i))
 	elif survey.owner[i] == Survey.UNAFFILIATED:
@@ -316,9 +315,11 @@ func survey_tip(planet: Planet) -> String:
 	var from := _mouse.dragging
 	if from != null and from != planet and from.index >= 0 and survey.reachable(from.index, i):
 		lines.append(tr("ETA %s s") % String.num(survey.flight_time(from.index, i), 1))
-	if i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:
+	# The drag hints only where dragging sends drones: the first drag on tier 0, sending half until
+	# the head office takes over on tier 2.
+	if survey.tier == 0 and i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:
 		lines.append(tr(HINT_DRAG))
-	elif survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) \
+	elif survey.tier < 2 and survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) \
 			and not save.tooltips_seen.has(HINT_SEND):
 		lines.append(tr(HINT_SEND))
 	return "\n".join(lines)
@@ -331,7 +332,7 @@ func holding_lines(i: int) -> Array[String]:
 	lines.append(tr("AWAITING SIGN-OFF %d/%d") % [survey.signoffs[i], survey.signoffs_needed(i)])
 	var wait := survey.countersign_left(i)
 	if wait > 0.0:  # The count is kept with its dot and unit (no-break spaces): the slip never wraps it alone.
-		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S").replace(" · %d S", " · %d S") % ceili(wait))
+		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S").replace(" · %d S", NBSP + "·" + NBSP + "%d" + NBSP + "S") % ceili(wait))
 	return lines
 
 

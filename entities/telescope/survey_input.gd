@@ -42,7 +42,8 @@ var _cursor := Vector2.ZERO
 
 func _process(delta: float) -> void:
 	refusal_left = maxf(0.0, refusal_left - delta)
-	_ring.visible = selected != null
+	# THE SURVEY IS COMPLETE: nothing left to target, the ring comes off.
+	_ring.visible = selected != null and not (survey != null and survey.save.survey_done)
 	if selected != null:
 		_ring.global_position = selected.centre()
 		_ring.scale = Vector3.ONE * selected.radius() * RING
