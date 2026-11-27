@@ -89,7 +89,7 @@ func test_esc_first_backs_out_of_a_focused_body_then_leaves() -> void:
 	var view := _view(true)
 	view.open()
 	var universe := _universe(view)
-	universe.select(universe.get_node("Mars") as Planet)
+	universe.select(universe.get_node("Tiers/System/Mars") as Planet)
 	view._input(_esc())
 	assert_object(universe.focus).is_null()
 	assert_bool(view.visible).is_true()
@@ -119,7 +119,7 @@ func test_a_click_on_the_screen_reaches_the_telescopes_own_world() -> void:
 	await await_idle_frame()
 	await await_idle_frame()
 	var universe := _universe(view)
-	var jupiter := universe.get_node("Jupiter") as Planet
+	var jupiter := universe.get_node("Tiers/System/Jupiter") as Planet
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true

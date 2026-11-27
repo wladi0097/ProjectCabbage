@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 
 const SCENE := preload("res://entities/telescope/universe.tscn")
+## What each tier's board weighs in all, in Earths (SYSTEM, GALAXY, UNIVERSE).
+const TIER_MASS: Array[float] = [333450.0, 5e17, 1e30]
 
 
 func _universe() -> Universe:
@@ -11,7 +13,7 @@ func _universe() -> Universe:
 
 func test_hovering_a_body_rings_it_and_names_it() -> void:
 	var universe := _universe()
-	var mars := universe.get_node("Mars") as Planet
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
 	universe.hover(mars)
 	assert_bool(mars.is_highlighted()).is_true()
 	assert_str(universe.hovered.title).is_equal("MARS")
@@ -23,13 +25,13 @@ func test_every_body_has_a_name_to_show() -> void:
 	var universe := _universe()
 	for body: Node in universe.find_children("*", "Planet", true, false):
 		assert_str((body as Planet).title).is_not_empty()
-	assert_object(universe.get_node("Earth/Body/Moon")).is_instanceof(Planet)
+	assert_object(universe.get_node("Tiers/System/Earth/Body/Moon")).is_instanceof(Planet)
 
 
 func test_selecting_a_body_eases_the_camera_toward_it_and_backing_out_eases_home() -> void:
 	var universe := _universe()
 	var home := universe.camera.transform
-	var saturn := universe.get_node("Saturn") as Planet
+	var saturn := universe.get_node("Tiers/System/Saturn") as Planet
 	universe.select(saturn)
 	assert_object(universe.focus).is_same(saturn)
 	var close := universe.view_of(saturn).origin.distance_to(universe.to_local(saturn.centre()))
@@ -47,8 +49,117 @@ func test_selecting_a_body_only_announces_it() -> void:
 	var universe := _universe()
 	var picked: Array[Planet] = []
 	universe.focused.connect(func(p: Planet) -> void: picked.append(p))
-	var moon := universe.get_node("Earth/Body/Moon") as Planet
+	var moon := universe.get_node("Tiers/System/Earth/Body/Moon") as Planet
 	universe.select(moon)
 	universe.select(moon)
 	universe.select(null)
 	assert_array(picked).is_equal([moon, null])
+
+
+## The farthest a body (or one of its moons) reaches from its orbit line, in scene units.
+func _reach(planet: Planet) -> float:
+	var reach := planet.size
+	for moon in planet.get_node("Body").get_children():
+		if moon is Planet:
+			reach = maxf(reach, (moon as Planet).distance + (moon as Planet).size)
+	return reach
+
+
+func _top_level(universe: Universe) -> Array[Planet]:
+	var out: Array[Planet] = []
+	for node in universe.get_node("Tiers/System").get_children():
+		if node is Planet:
+			out.append(node as Planet)
+	return out
+
+
+## Titles of the top-level bodies out to `farthest` whose whole band (16 points round its outer edge)
+## does not sit inside 95% of a 16:9 screen seen from `view`.
+func _off_frame(view: Transform3D, farthest: float) -> Array[String]:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1600, 900)
+	add_child(screen)
+	var universe: Universe = SCENE.instantiate()
+	screen.add_child(universe)
+	universe.camera.transform = view
+	var half := Vector2(screen.size) / 2.0
+	var out: Array[String] = []
+	for planet in _top_level(universe):
+		if planet.distance <= 0.0 or planet.distance > farthest:
+			continue
+		var radius := planet.distance + _reach(planet)
+		for k in 16:
+			var at := Vector3(cos(TAU * k / 16.0), 0.0, sin(TAU * k / 16.0)) * radius
+			var off := (universe.camera.unproject_position(at) - half).abs() / half
+			if universe.camera.is_position_behind(at) or off.x > 0.95 or off.y > 0.95:
+				out.append(planet.title)
+				break
+	return out
+
+
+func test_the_home_view_frames_every_orbit_out_to_titan() -> void:
+	var home := (SCENE.instantiate() as Universe)
+	var view := (home.get_node("Camera") as Camera3D).transform
+	home.free()
+	assert_array(_off_frame(view, 31.5)).is_empty()
+
+
+func test_extended_survey_frames_every_orbit_out_to_pluto() -> void:
+	assert_array(_off_frame(Universe.EXTENDED_HOME, 47.0)).is_empty()
+
+
+func test_extended_survey_pulls_the_camera_back_without_changing_its_pitch() -> void:
+	var universe := _universe()
+	var home := universe.camera.transform
+	universe.set_home(Universe.EXTENDED_HOME)
+	for i in 200:
+		universe._process(0.05)
+	assert_vector(universe.camera.basis.z).is_equal_approx(home.basis.z, Vector3.ONE * 0.001)
+	assert_vector(universe.camera.basis.x).is_equal_approx(home.basis.x, Vector3.ONE * 0.001)
+	assert_vector(universe.camera.position).is_equal_approx(Universe.EXTENDED_HOME.origin, Vector3.ONE * 0.01)
+	assert_float(universe.camera.position.length()).is_greater(home.origin.length())
+
+
+func test_no_two_orbit_bands_overlap() -> void:
+	var bands: Array[Vector2] = []
+	for planet in _top_level(_universe()):
+		bands.append(Vector2(planet.distance - _reach(planet), planet.distance + _reach(planet)))
+	bands.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	for i in range(1, bands.size()):
+		assert_float(bands[i].x).override_failure_message("band %s overlaps %s" % [bands[i], bands[i - 1]]) \
+				.is_greater(bands[i - 1].y)
+
+
+func test_the_solar_system_lies_under_tiers_system() -> void:
+	var universe := _universe()
+	var system := universe.get_node("Tiers/System")
+	assert_object(system.get_node("Sun")).is_instanceof(Planet)
+	assert_object(system.get_node("SunLight")).is_instanceof(OmniLight3D)
+	assert_object(universe.get_node("Camera").get_parent()).is_same(universe)
+	for planet: Node in universe.find_children("*", "Planet", true, false):
+		assert_bool(system.is_ancestor_of(planet)).is_true()
+	assert_int(universe.find_children("*", "Planet", true, false).size()).is_equal(13)
+	for tier in ["Tiers/Galaxy", "Tiers/Universe"]:
+		assert_bool((universe.get_node(tier) as Node3D).visible).is_false()
+
+
+func test_every_board_body_has_a_unique_index_counting_from_zero() -> void:
+	var universe := _universe()
+	for tier in 3:
+		var board := universe.board(tier)
+		for i in board.size():
+			assert_int(board[i].index).override_failure_message("%s on tier %d" % [board[i].title, tier]).is_equal(i)
+	assert_int(universe.board(0).size()).is_equal(13)
+	assert_str(universe.board(0)[0].title).is_equal("EARTH")
+
+
+func test_each_board_weighs_exactly_its_tier() -> void:
+	var universe := _universe()
+	for tier in 3:
+		var board := universe.board(tier)
+		if board.is_empty():
+			continue  # Authored in later slices.
+		var total := 0.0
+		for planet in board:
+			total += planet.mass
+		assert_float(total / TIER_MASS[tier]).is_equal_approx(1.0, 1e-9)

@@ -29,7 +29,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	rotate_y(orbit_speed * delta)
+	if not driven:
+		rotate_y(orbit_speed * delta)
 	_globe.rotate_y(spin * delta)
 
 
@@ -39,7 +40,37 @@ func centre() -> Vector3:
 
 func highlight(on: bool) -> void:
 	_mesh.material_overlay = rim if on else null
+	_state.material_overlay = rim if on else null
 
 
 func is_highlighted() -> bool:
 	return _mesh.material_overlay != null
+
+
+# --- THE SURVEY (owned by the survey builders) ---
+## Slot in the Survey arrays, unique and contiguous from 0 per tier; -1 = not on a board.
+@export var index := -1
+## Real Earth masses (tape and tooltip only).
+@export var mass := 0.0
+## Authored resistance.
+@export var r0 := 0.0
+## Neighbour indexes on the same tier; empty on SYSTEM (all neighbours).
+@export var lanes: Array[int] = []
+## True once the Survey sets the angle: the orbit stops turning itself (the globe still spins).
+var driven := false
+
+@onready var _state: MeshInstance3D = $Body/Globe/State
+
+
+## The local orbit angle about the parent (Survey.angle).
+func set_angle(radians: float) -> void:
+	rotation.y = radians
+	driven = true
+
+
+## The survey's tint over the globe: `side` is Survey.GREY 0 / OURS 1 / UNAFFILIATED 2, `progress` 0..1
+## the conversion sweep. Lives on the `State` shell only, never on `material` or the globe's overrides.
+func show_state(side: int, progress: float) -> void:
+	_state.set_instance_shader_parameter(&"owner", side)
+	_state.set_instance_shader_parameter(&"progress", progress)
+	_state.visible = side != 0 or progress > 0.0
