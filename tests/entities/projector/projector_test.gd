@@ -12,6 +12,7 @@ func before_test() -> void:
 	_demo = ProjectSettings.get_setting("game/demo", false)
 	ProjectSettings.set_setting("game/demo", false)
 	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:

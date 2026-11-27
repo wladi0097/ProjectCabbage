@@ -110,5 +110,5 @@ func _show(save: SaveGame) -> void:
 		else:
 			window.boosts.erase("combo")
 	var capped := steps > 0 and factor >= save.combo_cap
-	_label.text = "×%.2f%s\n" % [factor, "  MAX" if capped else ""] + tr("INTERCEPTS %d") % streak
+	_label.text = "×%s%s\n" % [Num.fixed(factor, 2), "  MAX" if capped else ""] + tr("INTERCEPTS %d") % streak
 	_label.scale = Vector3.ONE * (1.0 + (POP - 1.0) * _pop)

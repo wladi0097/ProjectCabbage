@@ -60,6 +60,7 @@ var _real_coins: Callable
 var _real_findings: Callable
 ## What lies unbanked on the desk for the counters under test.
 var _unbanked := 0
+var _locale: String
 
 
 func before_test() -> void:
@@ -70,12 +71,15 @@ func before_test() -> void:
 	_unbanked = 0
 	SaveManager.pending_coins = func() -> int: return _unbanked
 	SaveManager.pending_findings = func() -> int: return _unbanked
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _real_save
 	SaveManager.pending_coins = _real_coins
 	SaveManager.pending_findings = _real_findings
+	TranslationServer.set_locale(_locale)
 
 
 func _counter(path: String) -> TallyMachine:

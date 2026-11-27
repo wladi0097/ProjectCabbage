@@ -640,7 +640,7 @@ func _deliver() -> void:
 func _claim_desk() -> void:
 	window.split()
 	if window.coins != null:
-		window.coins.keep_clear = CoinPile.cells_in(to_global(COIN_FREE.position), to_global(COIN_FREE.end))
+		window.coins.keep_clear.append(CoinPile.cells_in(to_global(COIN_FREE.position), to_global(COIN_FREE.end)))
 
 
 func _set_physics(on: bool) -> void:

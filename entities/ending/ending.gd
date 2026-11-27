@@ -126,8 +126,8 @@ static func due(for_save: SaveGame) -> bool:
 ## is the ticker's "excl. head office" footnote; two more digits show the hair.
 static func ticker_text(excluded: bool, shot: int) -> String:
 	if not excluded:
-		return "%.6f%%" % TICKER_FULL
-	return "%.8f%%*" % minf(TICKER_OFFICE + shot * TICKER_PER_SHOT, TICKER_TOP)
+		return Num.fixed(TICKER_FULL, 6) + "%"
+	return Num.fixed(minf(TICKER_OFFICE + shot * TICKER_PER_SHOT, TICKER_TOP), 8) + "%*"
 
 
 ## Whether every target is converted (a step without targets is done at once).

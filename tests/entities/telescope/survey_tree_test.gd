@@ -6,14 +6,18 @@ const SHEET := preload("res://entities/telescope/survey_sheet.tscn")
 const PLACE_AT_68 := 29.2
 
 var _real_save: SaveGame
+var _locale: String
 
 
 func before_test() -> void:
 	_real_save = SaveManager.save
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _real_save
+	TranslationServer.set_locale(_locale)
 
 
 ## A save with both slice 1 cards stamped, rich, the tape at `place`.
@@ -129,6 +133,8 @@ func test_raise_the_cap_paid_in_commendations_raises_the_autonomy_cap() -> void:
 func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> void:
 	assert_float(Survey.tape_places(SurveyTree.place_pct(10.0))).is_equal_approx(10.0, 0.0001)
 	assert_str(SurveyTree.tape_text(0.29)).is_equal("1.95e-28 %")
+	TranslationServer.set_locale("de")
+	assert_str(SurveyTree.tape_text(0.29)).is_equal("1,95e-28 %")
 
 
 ## A late save: every card that opens a survey branch stamped.

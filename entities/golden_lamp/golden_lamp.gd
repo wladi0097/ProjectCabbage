@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 		$Off.play()
 		return
 	var mult: float = save.get(stats + "_mult")
-	$Tag.text = "×%s" % String.num(mult, 1).trim_suffix(".0")
+	$Tag.text = "×%s" % Num.dec(mult, 1).trim_suffix(Num.point() + "0")
 	_light(glow_at(_left, Time.get_ticks_msec() / 1000.0))
 	_window_boost(mult)
 
@@ -124,7 +124,7 @@ static func next_wait(every: float, roll: float) -> float:
 ## <prefix>_* numbers), and that golden units are left out until the projector node `gold` is bought
 ## (GOLD STANDARD for the lamp, SaleWindow.boosts_for; QaBay.LAB_GOLD for the research light).
 static func hint(save: SaveGame, prefix := "lamp", format := GOLD_HINT, gold := SaleWindow.GOLD_AGE) -> String:
-	var text := TranslationServer.translate(format) % [roundi(save.get(prefix + "_every")), roundi(save.get(prefix + "_time")), String.num(save.get(prefix + "_mult"), 1).trim_suffix(".0")]
+	var text := TranslationServer.translate(format) % [roundi(save.get(prefix + "_every")), roundi(save.get(prefix + "_time")), Num.dec(save.get(prefix + "_mult"), 1).trim_suffix(Num.point() + "0")]
 	if not save.tree_bought.has(gold):
 		text += " " + TranslationServer.translate("Golden cabbages excluded.")
 	return text

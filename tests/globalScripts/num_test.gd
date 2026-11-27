@@ -1,4 +1,22 @@
 extends GdUnitTestSuite
+## The tests without a locale are the English rules (the machine running them may be German).
+
+var _locale: String
+
+
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
+
+func test_the_default_locale_is_the_games_language() -> void:
+	assert_str(Num.text(12500)).is_equal("12.5K")
+	TranslationServer.set_locale("de")
+	assert_str(Num.text(12500)).is_equal("12,5K")
 
 
 func test_whole_millions_read_as_m() -> void:
@@ -89,3 +107,43 @@ func test_big_numbers_past_the_short_scale_read_as_a_power_of_ten_cut_not_rounde
 	assert_str(Num.big(1.34217728e52)).is_equal("1.3e52")
 	assert_str(Num.big(1e300)).is_equal("1e300")
 	assert_str(Num.big(-2.5e20)).is_equal("-2.5e20")
+
+
+func test_german_writes_a_decimal_comma_in_the_short_scale() -> void:
+	assert_str(Num.text(333000, "de")).is_equal("333K")
+	assert_str(Num.text(12500, "de")).is_equal("12,5K")
+	assert_str(Num.text(1040000, "de_DE")).is_equal("1,0M")
+	assert_str(Num.text(-4500000000, "de")).is_equal("-4,5B")
+	assert_str(Num.text(999, "de")).is_equal("999")
+
+
+func test_english_keeps_the_decimal_point_in_the_short_scale() -> void:
+	assert_str(Num.text(12500, "en")).is_equal("12.5K")
+	assert_str(Num.text(1040000, "en_US")).is_equal("1.0M")
+
+
+func test_german_writes_a_decimal_comma_in_big_numbers() -> void:
+	assert_str(Num.big(1.34217728e52, "de")).is_equal("1,3e52")
+	assert_str(Num.big(2.5e5, "de")).is_equal("250K")
+	assert_str(Num.big(1.5e3, "de")).is_equal("1,5K")
+	assert_str(Num.big(1.34217728e52, "en")).is_equal("1.3e52")
+
+
+func test_german_writes_a_decimal_comma_on_the_survey_tape() -> void:
+	assert_str(Num.percent(1e-28, "de")).is_equal("0," + "0".repeat(27) + "1")
+	assert_str(Num.percent(12.3456789, "de")).is_equal("12,345678")
+	assert_str(Num.percent(100.0, "de")).is_equal("100")
+	assert_str(Num.percent(1e-28, "en")).is_equal("0." + "0".repeat(27) + "1")
+
+
+func test_decimals_round_and_drop_trailing_zeros_with_the_locale_mark() -> void:
+	assert_str(Num.dec(1.25, 2, "en")).is_equal("1.25")
+	assert_str(Num.dec(1.25, 2, "de")).is_equal("1,25")
+	assert_str(Num.dec(3.0, 2, "de")).is_equal("3,0")
+	assert_str(Num.dec(2.46, 1, "de")).is_equal("2,5")
+
+
+func test_fixed_decimals_keep_every_place_with_the_locale_mark() -> void:
+	assert_str(Num.fixed(1.5, 2, "en")).is_equal("1.50")
+	assert_str(Num.fixed(1.5, 2, "de")).is_equal("1,50")
+	assert_str(Num.fixed(99.99999, 6, "de")).is_equal("99,999990")

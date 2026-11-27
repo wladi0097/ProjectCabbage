@@ -4,6 +4,17 @@ const SCENE := preload("res://entities/ending/ending.tscn")
 const WORLD := "res://worlds/MainStoryWorld.tscn"
 const WarSheetScript := preload("res://entities/map_table/war_sheet.gd")
 
+var _locale: String
+
+
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
 
 ## Stands in for CabbageGun: turn_to_player waits until the test lets it face the player.
 class FakeGun extends Node3D:
@@ -178,6 +189,12 @@ func test_the_ticker_reads_all_of_it_then_all_but_the_office_and_creeps_up_with_
 	assert_str(Ending.ticker_text(false, 0)).is_equal("100.000000%")
 	assert_str(Ending.ticker_text(true, 0)).is_equal("99.99999900%*")
 	assert_str(Ending.ticker_text(true, 3)).is_equal("99.99999903%*")
+
+
+func test_in_german_the_ticker_writes_a_decimal_comma() -> void:
+	TranslationServer.set_locale("de")
+	assert_str(Ending.ticker_text(false, 0)).is_equal("100,000000%")
+	assert_str(Ending.ticker_text(true, 3)).is_equal("99,99999903%*")
 
 
 func test_the_desk_step_waits_until_every_desk_object_is_cabbage() -> void:

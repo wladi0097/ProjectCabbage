@@ -523,8 +523,16 @@ func test_no_coin_comes_to_rest_above_the_reach_height_however_many_land_on_one_
 func test_no_coin_lands_on_the_desk_the_lab_stands_on_and_drops_its_slips_on() -> void:
 	var closed := Rect2i(0, 0, 4, 4)
 	for i in 30:
-		var cell := CoinPile.stack_cell({}, Vector2i(1, 1), CoinPile.MAX_STACK, Rect2i(-8, -8, 20, 20), closed)
+		var cell := CoinPile.stack_cell({}, Vector2i(1, 1), CoinPile.MAX_STACK, Rect2i(-8, -8, 20, 20), [closed])
 		assert_bool(closed.has_point(cell)).is_false()
+
+
+func test_no_coin_lands_on_any_patch_kept_clear_the_lab_and_the_readout_tape_alike() -> void:
+	var lab := Rect2i(0, 0, 4, 4)
+	var tape := Rect2i(-3, -3, 3, 3)
+	for i in 30:
+		var cell := CoinPile.stack_cell({}, Vector2i(-1, -1), CoinPile.MAX_STACK, Rect2i(-8, -8, 20, 20), [lab, tape])
+		assert_bool(CoinPile.closed_at([lab, tape], cell)).is_false()
 
 
 func test_coins_past_the_most_the_desk_holds_are_held_back_and_none_is_lost() -> void:

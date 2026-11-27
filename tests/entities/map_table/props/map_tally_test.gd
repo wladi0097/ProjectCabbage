@@ -8,14 +8,20 @@ const WINDOWS := ["Coins", "Cabbages", "Findings", "Farms"]
 var _real_save: SaveGame
 
 
+var _locale: String
+
+
 func before_test() -> void:
 	_real_save = SaveManager.save
 	SaveManager.save = _chapter_3()
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _real_save
 	FarmTv.away = false
+	TranslationServer.set_locale(_locale)
 
 
 func _chapter_3() -> SaveGame:

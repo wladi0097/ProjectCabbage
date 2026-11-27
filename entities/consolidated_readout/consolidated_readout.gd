@@ -23,6 +23,13 @@ const FEED_TIME := 0.18
 @onready var _universe: Label3D = $Lines/Universe
 @onready var _paper: Label3D = $Tape/Print
 @onready var _print_rest := _paper.position
+@onready var _paper_sheet: MeshInstance3D = $Tape/Paper
+## The paper's own surface (Tape/Paper/Body): it slopes from the slot down to the desk, so what
+## lands on it rolls or slides off. Only while the readout is in.
+@onready var _paper_shape: CollisionShape3D = $Tape/Paper/Body/Shape
+
+## The desk's coins: once the readout is in, none lands on the patch of desk under the tape paper.
+@export var coin_pile: CoinPile
 
 
 ## Appends `line` to the survey tape, keeping its last TAPE_KEEP lines.
@@ -62,6 +69,21 @@ static func paper_text(lines_kept: PackedStringArray) -> String:
 func _ready() -> void:
 	_paper.text = paper_text(SaveManager.save.survey_tape)
 	_show_lines()
+	visibility_changed.connect(_claim_desk)
+	_claim_desk.call_deferred()  # After Retirement's own deferred hide or settle.
+
+
+## The paper only stops things while the readout is in, and then keeps the coins off it.
+func _claim_desk() -> void:
+	_paper_shape.disabled = not visible
+	if visible and coin_pile != null:
+		coin_pile.keep_clear.append(paper_cells())
+
+
+## The coin grid cells the tape paper covers.
+func paper_cells() -> Rect2i:
+	var box := _paper_sheet.global_transform * _paper_sheet.get_aabb()
+	return CoinPile.cells_in(box.position, box.end)
 
 
 func _process(_delta: float) -> void:

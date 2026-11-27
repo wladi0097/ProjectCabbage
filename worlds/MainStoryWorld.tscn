@@ -472,8 +472,9 @@ transform = Transform3D(1.2931938, 0, 0.13285097, 0, 1.3, 0, -0.13285097, 0, 1.2
 
 [node name="Retirement" parent="FindingsCounter" instance=ExtResource("retirement_1")]
 
-[node name="ConsolidatedReadout" parent="." instance=ExtResource("consolidated_1")]
+[node name="ConsolidatedReadout" parent="." node_paths=PackedStringArray("coin_pile") instance=ExtResource("consolidated_1")]
 transform = Transform3D(1.2931938, 0, 0.13285097, 0, 1.3, 0, -0.13285097, 0, 1.2931938, -1.1312298, 0.76, -0.63562363)
+coin_pile = NodePath("../Coins")
 
 [node name="Retirement" parent="ConsolidatedReadout" index="3" node_paths=PackedStringArray("memo", "telescope")]
 memo = NodePath("../../MilestoneMemo")

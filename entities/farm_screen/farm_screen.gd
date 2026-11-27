@@ -677,7 +677,7 @@ static func hand_factor(save: SaveGame, i := -1) -> float:
 
 ## A multiplier as the screen writes it: "2", "1.5", "1.25".
 static func times(f: float) -> String:
-	return str(roundi(f)) if is_equal_approx(f, roundf(f)) else String.num(f, 2)
+	return str(roundi(f)) if is_equal_approx(f, roundf(f)) else Num.dec(f, 2)
 
 
 static func is_farm(save: SaveGame, i: int) -> bool:

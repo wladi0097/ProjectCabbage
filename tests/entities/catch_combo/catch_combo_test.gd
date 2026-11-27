@@ -6,13 +6,19 @@ const SCENE := preload("res://entities/catch_combo/catch_combo.tscn")
 var _save: SaveGame
 
 
+var _locale: String
+
+
 func before_test() -> void:
 	_save = SaveManager.save
 	SaveManager.save = SaveGame.new()
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _save
+	TranslationServer.set_locale(_locale)
 
 
 func spawn(stamped := true) -> CatchCombo:

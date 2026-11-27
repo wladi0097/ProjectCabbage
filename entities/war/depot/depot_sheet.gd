@@ -664,7 +664,7 @@ func _print_column(save: SaveGame, unit: String, column: Control, out: Vector2i)
 	var stats := WarRules.unit_stats(save, unit)
 	(column.get_node("Hp/Text") as Label).text = tr("HP %d") % roundi(stats.hp)
 	(column.get_node("Damage/Text") as Label).text = tr("DAMAGE %d") % roundi(stats.damage)
-	(column.get_node("Speed/Text") as Label).text = tr("SPEED %s") % String.num(stats.speed, 1)
+	(column.get_node("Speed/Text") as Label).text = tr("SPEED %s") % Num.dec(stats.speed, 1)
 	(column.get_node("Target/Text") as Label).text = tr(TARGETS[stats.target])
 	(column.get_node("Ready") as Label).text = "%d×" % int(save.army.get(unit, 0))  # Ready, under the figure: a count on a game piece.
 	(column.get_node("Price/Amount") as Label).text = Num.text(WarRules.unit_cabbage_price(unit))  # After the cabbage icon.

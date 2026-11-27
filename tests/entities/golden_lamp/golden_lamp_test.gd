@@ -11,6 +11,7 @@ func before_test() -> void:
 	_save = SaveManager.save
 	SaveManager.save = SaveGame.new()
 	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:

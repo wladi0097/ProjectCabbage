@@ -5,6 +5,7 @@ var _locale: String
 
 func before_test() -> void:
 	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:

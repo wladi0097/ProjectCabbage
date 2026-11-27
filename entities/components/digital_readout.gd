@@ -26,6 +26,8 @@ const ALL_SEGMENTS := "~."
 
 @onready var _ink: Label3D = $Figures/Ink
 @onready var _ghost: Label3D = $Figures/Ghost
+## The flicker running (null before the first): tests step it by hand (custom_step).
+var flicker_tween: Tween
 
 
 ## Whether the counters show digital for `save`: the card is stamped.
@@ -65,8 +67,8 @@ func show_value(value: int) -> void:
 
 
 func _flicker() -> void:
-	var tween := create_tween()
+	flicker_tween = create_tween()
 	for k in FLICKER.size():
-		tween.tween_property(_ink, "visible", k % 2 == 1, 0.0)
-		tween.tween_interval(FLICKER[k])
-	tween.tween_property(_ink, "visible", true, 0.0)
+		flicker_tween.tween_property(_ink, "visible", k % 2 == 1, 0.0)
+		flicker_tween.tween_interval(FLICKER[k])
+	flicker_tween.tween_property(_ink, "visible", true, 0.0)

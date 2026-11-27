@@ -4,15 +4,19 @@ const SCENE := "res://entities/components/digital_readout.tscn"
 const CABBAGE := Color(0.48, 0.75, 0.26)
 
 var _real_save: SaveGame
+var _locale: String
 
 
 func before_test() -> void:
 	_real_save = SaveManager.save
 	SaveManager.save = SaveGame.new()
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _real_save
+	TranslationServer.set_locale(_locale)
 
 
 func _readout() -> DigitalReadout:
@@ -47,6 +51,14 @@ func test_the_readout_prints_the_value_as_num_text_after_its_sign() -> void:
 	assert_str((readout.get_node("Figures/Ink") as Label3D).text).is_equal("$" + Num.text(1234567)).is_equal("$1.2M")
 
 
+func test_in_german_the_readout_writes_a_decimal_comma() -> void:
+	_stamp()
+	var readout := _readout()
+	TranslationServer.set_locale("de")
+	readout.show_value(1234567)
+	assert_str((readout.get_node("Figures/Ink") as Label3D).text).is_equal("$1,2M")
+
+
 func test_the_readout_keeps_counting_past_999_999_999() -> void:
 	_stamp()
 	var readout := _readout()
@@ -65,10 +77,14 @@ func test_stamped_live_the_figures_flicker_on_in_about_half_a_second() -> void:
 	_stamp()
 	readout.show_value(5)
 	var ink := readout.get_node("Figures/Ink") as Label3D
-	await get_tree().process_frame
+	# The flicker's own clock, stepped by hand (no real frames pass: the same under any load).
+	readout.flicker_tween.custom_step(0.01)
 	assert_bool(ink.visible).is_false()
-	await await_millis(700)
+	readout.flicker_tween.custom_step(0.29)
+	assert_bool(readout.flicker_tween.is_running()).is_true()
+	readout.flicker_tween.custom_step(0.4)
 	assert_bool(ink.visible).is_true()
+	assert_bool(readout.flicker_tween.is_running()).is_false()
 
 
 func test_the_readout_green_is_pale_and_never_as_saturated_as_the_cabbage() -> void:
@@ -90,7 +106,7 @@ func test_the_ghost_layer_lights_every_cell_of_the_window_right_aligned_with_the
 func test_the_readout_font_draws_every_character_it_prints() -> void:
 	var font := (auto_free(load(SCENE).instantiate()).get_node("Figures/Ink") as Label3D).font
 	var dseg: Font = (font as FontVariation).base_font
-	for c in "0123456789KMBTQ$.~":
+	for c in "0123456789KMBTQ$.,~":
 		assert_bool(dseg.has_char(c.unicode_at(0))).override_failure_message(c).is_true()
 	assert_bool(font.fallbacks.any(func(f: Font) -> bool: return f.has_char("¶".unicode_at(0)))).is_true()
 

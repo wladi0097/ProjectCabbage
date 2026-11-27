@@ -1,5 +1,16 @@
 extends GdUnitTestSuite
 
+var _locale: String
+
+
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
 
 func _summary(save: SaveGame, seconds: int) -> Dictionary:
 	var rows := {}

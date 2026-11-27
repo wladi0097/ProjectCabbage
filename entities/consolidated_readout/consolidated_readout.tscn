@@ -41,6 +41,9 @@ albedo_color = Color(0.8, 0.8, 0.75, 1)
 material = SubResource("Mat_paper")
 size = Vector3(0.3, 0.002, 0.437)
 
+[sub_resource type="BoxShape3D" id="Shape_paper"]
+size = Vector3(0.3, 0.01, 0.437)
+
 [sub_resource type="AudioStreamRandomizer" id="Rand_tick"]
 random_pitch = 1.06
 streams_count = 1
@@ -133,6 +136,12 @@ gi_mode = 0
 transform = Transform3D(1, 0, 0, 0, 0.9615, -0.2747, 0, 0.2747, 0.9615, 0, 0.059, 0.21)
 mesh = SubResource("Mesh_paper")
 gi_mode = 0
+
+[node name="Body" type="StaticBody3D" parent="Tape/Paper"]
+
+[node name="Shape" type="CollisionShape3D" parent="Tape/Paper/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, 0)
+shape = SubResource("Shape_paper")
 
 [node name="Print" type="Label3D" parent="Tape"]
 transform = Transform3D(1, 0, 0, 0, 0.2747, 0.9615, 0, -0.9615, 0.2747, 0, 0.1187, 0.01)

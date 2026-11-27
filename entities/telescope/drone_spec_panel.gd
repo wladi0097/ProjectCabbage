@@ -90,10 +90,10 @@ func _refresh(save: SaveGame) -> void:
 		(row.get_node("Bar/Pips") as Control).queue_redraw()
 	if save.survey_tier >= UNIVERSE_TIER:
 		_readout_title.text = tr("CLASH STRENGTH")
-		_readout.text = "×%.2f" % Survey.strength(save)
+		_readout.text = "×" + Num.fixed(Survey.strength(save), 2)
 	else:
 		_readout_title.text = tr("BODIES PER MINUTE (EST.)")
-		_readout.text = "%.2f" % bodies_per_minute(save)
+		_readout.text = Num.fixed(bodies_per_minute(save), 2)
 
 
 ## One pip per point the cap allows: research cyan where a point sits in `stat`, an empty frame

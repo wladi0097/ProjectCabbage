@@ -174,9 +174,10 @@ var _buffer := PackedFloat32Array()
 var _held := 0
 ## Value of payouts set to arrive by throw_in_after and not thrown yet.
 var _scheduled := 0
-## Grid cells no coin lands on: the QA bay and the patch of desk its slips lie on (set by the bay
-## once it is in), so coins never end up under the bay or bury the slips.
-var keep_clear := Rect2i()
+## Patches of grid cells no coin lands on, added by what claims the desk once it is in: the QA bay
+## and the patch its slips lie on (coins never end up under the bay or bury the slips), the
+## CONSOLIDATED READOUT's tape paper.
+var keep_clear: Array[Rect2i] = []
 ## Value of the coins held back while MAX_ON_DESK are out, where they come in from, and the seconds
 ## until the next try.
 var _withheld := 0
@@ -251,7 +252,7 @@ func throw_in(origin: Vector3, amount: int) -> void:
 	thrown.emit(origin, values.size())
 	var spot := landing_area.position + Vector3(randf(), 0.0, randf()) * landing_area.size
 	for _try in 16:
-		if not keep_clear.has_point(cell_of(spot)):
+		if not closed_at(keep_clear, cell_of(spot)):
 			break
 		spot = landing_area.position + Vector3(randf(), 0.0, randf()) * landing_area.size
 	for i in values.size():
@@ -393,7 +394,7 @@ func _fly(coin: Coin, delta: float) -> void:
 		return
 	if coin.lost:
 		return
-	if _stacks.get(coin.cell, []).size() >= MAX_STACK or keep_clear.has_point(coin.cell):
+	if _stacks.get(coin.cell, []).size() >= MAX_STACK or closed_at(keep_clear, coin.cell):
 		coin.cell = stack_cell(_stacks, coin.cell, MAX_STACK, _pile_cells(), keep_clear)
 	var floor_y := _top(coin.cell) + thickness(coin.value, _open) * 0.5
 	if coin.xf.origin.y > floor_y or coin.velocity.y > 0.0:
@@ -885,11 +886,16 @@ static func reach_height() -> float:
 	return MAX_STACK * THICKNESS * SCALES[-1].y
 
 
+## Whether `cell` lies in one of the `closed` patches.
+static func closed_at(closed: Array[Rect2i], cell: Vector2i) -> bool:
+	return closed.any(func(r: Rect2i) -> bool: return r.has_point(cell))
+
+
 ## Where a coin aimed at `cell` lands: on that stack while it is under `max_height`, else on the
 ## nearest stack around it with room (a random one of those, so overflow looks loose). With an
 ## `area` (cells) the stacks beside it must lie in there, and it looks as far as the area goes. No
-## coin lands in `closed`, not even on the cell it aimed at.
-static func stack_cell(stacks: Dictionary, cell: Vector2i, max_height: int, area := Rect2i(), closed := Rect2i()) -> Vector2i:
+## coin lands in `closed` (patches of cells), not even on the cell it aimed at.
+static func stack_cell(stacks: Dictionary, cell: Vector2i, max_height: int, area := Rect2i(), closed: Array[Rect2i] = []) -> Vector2i:
 	# ponytail: whole squares walked ring by ring; only far when a big patch is full. Walk the ring's
 	# edge alone if a profile ever shows it.
 	for ring in (64 if area.has_area() else 8):
@@ -898,7 +904,7 @@ static func stack_cell(stacks: Dictionary, cell: Vector2i, max_height: int, area
 			for dz in range(-ring, ring + 1):
 				var near := cell + Vector2i(dx, dz)
 				if maxi(absi(dx), absi(dz)) == ring and stacks.get(near, []).size() < max_height \
-						and (ring == 0 or not area.has_area() or area.has_point(near)) and not closed.has_point(near):
+						and (ring == 0 or not area.has_area() or area.has_point(near)) and not closed_at(closed, near):
 					free.append(near)
 		if not free.is_empty():
 			return free.pick_random()

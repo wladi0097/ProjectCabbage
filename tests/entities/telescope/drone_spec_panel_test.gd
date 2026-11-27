@@ -6,14 +6,18 @@ const FINDINGS_LIMIT_TOP := 10000000
 
 
 var _real_save: SaveGame
+var _locale: String
 
 
 func before_test() -> void:
 	_real_save = SaveManager.save
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _real_save
+	TranslationServer.set_locale(_locale)
 
 
 ## A save with the DRONE SPECIFICATION card stamped and `findings` to spend.

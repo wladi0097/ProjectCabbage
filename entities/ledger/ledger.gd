@@ -149,7 +149,7 @@ static func summary_rows(save: SaveGame, seconds: int) -> Array:
 		["FINDINGS FILED", "¶" + Num.text(save.findings)],
 		["FINDINGS EARNED TO DATE", "¶" + Num.text(save.findings_earned)],
 		["PRICE PER CABBAGE", "$" + Num.text(save.sale_price)],
-		["MARKETING MULTIPLIER", "x%.2f" % save.marketing],
+		["MARKETING MULTIPLIER", "x" + Num.fixed(save.marketing, 2)],
 		["HANDS EMPLOYED", str(save.hands)],
 		["TIME ON SHIFT", clock(seconds)],
 	]
@@ -309,7 +309,7 @@ static func nice_step(value: float) -> float:
 
 ## A scale's tick: "$1.2K", "¶0.5", "$15K" (Num.text; steps under one keep their decimals).
 static func tick_text(value: float, step: float, mark: String) -> String:
-	return mark + (Num.text(roundi(value)) if step >= 1.0 else String.num(value, 2))
+	return mark + (Num.text(roundi(value)) if step >= 1.0 else Num.dec(value, 2))
 
 
 static func personnel_rows(save: SaveGame) -> Array:
@@ -319,8 +319,8 @@ static func personnel_rows(save: SaveGame) -> Array:
 	if save.hands > 7:
 		rows.append(["FURTHER ASSOCIATES", str(save.hands - 7)])
 	if save.hands > 0:
-		rows.append(["TRIP INTERVAL", "%.1f s" % save.associate_interval])
-		rows.append(["WALKING SPEED", "x%.2f" % save.associate_speed])
+		rows.append(["TRIP INTERVAL", Num.fixed(save.associate_interval, 1) + " s"])
+		rows.append(["WALKING SPEED", "x" + Num.fixed(save.associate_speed, 2)])
 	return rows
 
 

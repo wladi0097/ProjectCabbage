@@ -3,15 +3,19 @@ extends GdUnitTestSuite
 const SCENE := "res://entities/consolidated_readout/consolidated_readout.tscn"
 
 var _real_save: SaveGame
+var _locale: String
 
 
 func before_test() -> void:
 	_real_save = SaveManager.save
 	SaveManager.save = SaveGame.new()
+	_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 
 
 func after_test() -> void:
 	SaveManager.save = _real_save
+	TranslationServer.set_locale(_locale)
 
 
 func test_the_readout_shows_dollars_findings_cabbages_and_the_universe_share() -> void:
@@ -97,3 +101,58 @@ func test_the_tape_prints_with_the_view_closed_once_the_rocket_has_launched() ->
 	await await_idle_frame()
 	assert_int(save.survey_tape.size()).is_equal(2)
 	assert_str((readout.get_node("Tape/Print") as Label3D).text.get_slice("\n", 0)).is_equal(ConsolidatedReadout.place_line(2))
+
+
+## The readout, in (the rocket launched) or not yet, on a floor at y 0, with a coin pile to claim.
+func _readout_on_desk(arrived: bool) -> ConsolidatedReadout:
+	SaveManager.save.rocket_launched = arrived
+	var floor_body: StaticBody3D = auto_free(StaticBody3D.new())
+	var floor_shape := CollisionShape3D.new()
+	floor_shape.shape = WorldBoundaryShape3D.new()
+	floor_body.add_child(floor_shape)
+	add_child(floor_body)
+	var readout: ConsolidatedReadout = auto_free((load(SCENE) as PackedScene).instantiate())
+	readout.coin_pile = auto_free(CoinPile.new())
+	add_child(readout)
+	return readout
+
+
+func test_a_cabbage_dropped_on_the_tape_paper_rolls_off_it() -> void:
+	var readout := _readout_on_desk(true)
+	await await_idle_frame()
+	var paper := readout.get_node("Tape/Paper") as MeshInstance3D
+	var cabbage: RigidBody3D = auto_free(RigidBody3D.new())
+	var ball := CollisionShape3D.new()
+	ball.shape = SphereShape3D.new()
+	(ball.shape as SphereShape3D).radius = 0.11
+	cabbage.add_child(ball)
+	cabbage.mass = 0.5
+	cabbage.angular_damp = 4.0  # The cabbage's own damping (cabbage.tscn).
+	cabbage.linear_damp = 0.3
+	add_child(cabbage)
+	cabbage.global_position = paper.global_transform * Vector3(0, 0.15, 0)  # Over the paper's middle.
+	for _frame in 240:  # 4 s of fixed physics steps: the count, not the clock.
+		await get_tree().physics_frame
+	var local := paper.global_transform.affine_inverse() * cabbage.global_position
+	var half := (paper.mesh as BoxMesh).size * 0.5
+	assert_bool(absf(local.x) < half.x and absf(local.z) < half.z).override_failure_message("still on the paper at %s" % local).is_false()
+
+
+func test_the_tape_paper_stops_nothing_before_the_readout_is_in() -> void:
+	var readout := _readout_on_desk(false)
+	await await_idle_frame()
+	assert_bool((readout.get_node("Tape/Paper/Body/Shape") as CollisionShape3D).disabled).is_true()
+	assert_array(readout.coin_pile.keep_clear).is_empty()
+
+
+func test_once_the_readout_is_in_no_coin_lands_on_its_tape_paper() -> void:
+	var readout := _readout_on_desk(true)
+	await await_idle_frame()
+	assert_bool((readout.get_node("Tape/Paper/Body/Shape") as CollisionShape3D).disabled).is_false()
+	var tape := readout.paper_cells()
+	assert_bool(tape.has_area()).is_true()
+	assert_array(readout.coin_pile.keep_clear).contains([tape])
+	var centre := Vector2i((Vector2(tape.position) + Vector2(tape.size) * 0.5).floor())
+	for i in 30:
+		var cell := CoinPile.stack_cell({}, centre, CoinPile.MAX_STACK, tape.grow(4), readout.coin_pile.keep_clear)
+		assert_bool(tape.has_point(cell)).is_false()

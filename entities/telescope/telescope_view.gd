@@ -281,7 +281,7 @@ func speck_text(tier: int) -> String:
 ## A build rate (drones/s) as the slip writes it: two decimals while small, the short scale from a
 ## thousand on (Num.big).
 static func rate_text(rate: float) -> String:
-	return String.num(rate, 2) if rate < 1000.0 else Num.big(rate)
+	return Num.dec(rate, 2) if rate < 1000.0 else Num.big(rate)
 
 
 ## The hover slip over `planet`: its name, its mass, then whose it is in plain words (drones on site
@@ -293,7 +293,7 @@ func survey_tip(planet: Planet) -> String:
 		return lines[0]
 	var save := survey.save
 	var m := survey.mass(i)
-	lines.append(tr("MASS %s EARTHS") % (Num.big(m) if m >= 1000.0 else String.num(m, 4)))
+	lines.append(tr("MASS %s EARTHS") % (Num.big(m) if m >= 1000.0 else Num.dec(m, 4)))
 	if survey.owner[i] == Survey.OURS:
 		lines.append(tr("COMPANY PROPERTY"))
 		lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
@@ -314,7 +314,7 @@ func survey_tip(planet: Planet) -> String:
 			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
 	var from := _mouse.dragging
 	if from != null and from != planet and from.index >= 0 and survey.reachable(from.index, i):
-		lines.append(tr("ETA %s s") % String.num(survey.flight_time(from.index, i), 1))
+		lines.append(tr("ETA %s s") % Num.dec(survey.flight_time(from.index, i), 1))
 	# The drag hints only where dragging sends drones: the first drag on tier 0, sending half until
 	# the head office takes over on tier 2.
 	if survey.tier == 0 and i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:

@@ -292,12 +292,12 @@ REGIONAL DEPOT,REGIONAL DEPOT,REGIONALLAGER
 "A warehouse on the ring road. Nobody visits.
 Storage holds 1.5K cabbages instead of 1K.","A warehouse on the ring road. Nobody visits.
 Storage holds 1.5K cabbages instead of 1K.","Eine Halle an der Umgehungsstraße. Niemand kommt vorbei.
-Das Lager fasst 1.5K Kohlköpfe statt 1K."
+Das Lager fasst 1,5K Kohlköpfe statt 1K."
 AIRCRAFT HANGAR,AIRCRAFT HANGAR,FLUGZEUGHANGAR
 "The aircraft were surplus to requirements.
 Storage holds 2K cabbages instead of 1.5K.","The aircraft were surplus to requirements.
 Storage holds 2K cabbages instead of 1.5K.","Die Flugzeuge waren überzählig.
-Das Lager fasst 2K Kohlköpfe statt 1.5K."
+Das Lager fasst 2K Kohlköpfe statt 1,5K."
 SALT MINE,SALT MINE,SALZBERGWERK
 "Underground, stable, and nobody asks.
 Storage holds 3K cabbages instead of 2K.","Underground, stable, and nobody asks.
@@ -317,12 +317,12 @@ NATIONAL CABBAGE RESERVE,NATIONAL CABBAGE RESERVE,NATIONALE KOHLRESERVE
 "The nation's cabbages are now your problem.
 Storage holds 9.9K cabbages instead of 6K.","The nation's cabbages are now your problem.
 Storage holds 9.9K cabbages instead of 6K.","Der Kohl der Nation ist jetzt Ihr Problem.
-Das Lager fasst 9.9K Kohlköpfe statt 6K."
+Das Lager fasst 9,9K Kohlköpfe statt 6K."
 ANNEXED PROVINCE,ANNEXED PROVINCE,ANNEKTIERTE PROVINZ
 "A province is reclassified as a warehouse. Residents were informed by leaflet.
 Storage holds 15K cabbages instead of 9.9K.","A province is reclassified as a warehouse. Residents were informed by leaflet.
 Storage holds 15K cabbages instead of 9.9K.","Eine Provinz wird als Lager eingestuft. Die Bewohner wurden per Flugblatt informiert.
-Das Lager fasst 15K Kohlköpfe statt 9.9K."
+Das Lager fasst 15K Kohlköpfe statt 9,9K."
 FULL,FULL,VOLL
 Storage full (%s cabbages). Sell some first.,Storage full (%s cabbages). Sell some first.,Lager voll (%s Kohlköpfe). Erst verkaufen.
 CONVEYOR RETROFIT,CONVEYOR RETROFIT,FÖRDERBAND-NACHRÜSTUNG
@@ -919,11 +919,11 @@ Hired hands move 50% faster.,Hired hands move 50% faster.,Hilfskräfte bewegen s
 "Sell 1K cabbages.","Sell 1K cabbages.",1K Kohlköpfe verkaufen.
 The board has been informed. It did not respond.,The board has been informed. It did not respond.,Der Vorstand wurde informiert. Er hat nicht reagiert.
 Hired hands make 50% more trips.,Hired hands make 50% more trips.,Hilfskräfte machen 50% mehr Gänge.
-"2.5K CABBAGES MOVED","2.5K CABBAGES MOVED",2.5K KOHLKÖPFE VERKAUFT
-"Sell 2.5K cabbages.","Sell 2.5K cabbages.",2.5K Kohlköpfe verkaufen.
+"2.5K CABBAGES MOVED","2.5K CABBAGES MOVED",2,5K KOHLKÖPFE VERKAUFT
+"Sell 2.5K cabbages.","Sell 2.5K cabbages.",2,5K Kohlköpfe verkaufen.
 Your figures have been laminated.,Your figures have been laminated.,Ihre Zahlen wurden laminiert.
-"8.5K CABBAGES MOVED","8.5K CABBAGES MOVED",8.5K KOHLKÖPFE VERKAUFT
-"Sell 8.5K cabbages.","Sell 8.5K cabbages.",8.5K Kohlköpfe verkaufen.
+"8.5K CABBAGES MOVED","8.5K CABBAGES MOVED",8,5K KOHLKÖPFE VERKAUFT
+"Sell 8.5K cabbages.","Sell 8.5K cabbages.",8,5K Kohlköpfe verkaufen.
 A plaque is under consideration.,A plaque is under consideration.,Eine Gedenktafel wird erwogen.
 The street accepts prices twice as high.,The street accepts prices twice as high.,Die Straße akzeptiert doppelt so hohe Preise.
 "50K CABBAGES MOVED","50K CABBAGES MOVED",50K KOHLKÖPFE VERKAUFT
@@ -1182,7 +1182,7 @@ PULL,PULL,ZIEHEN
 REQUIRES:,REQUIRES:,ERST GENEHMIGEN:
 REQUIRES DESK CARD:,REQUIRES DESK CARD:,ERST AM TISCH GENEHMIGEN:
 Approve the form %s on your desk.,Approve the form %s on your desk.,Genehmigen Sie das Formular %s auf Ihrem Schreibtisch.
-"Needs the form %s, which has not reached your desk yet.","Needs the form %s, which has not reached your desk yet.","Erfordert das Formular %s, das Ihren Schreibtisch noch nicht erreicht hat."
+"Needs the form %s, which has not reached your desk yet.","Needs the form %s, which has not reached your desk yet.","Erfordert das Formular %s, das noch nicht vorliegt."
 "Volume is policy.
 Bigger packs from the supply console, and cheaper ones.","Volume is policy.
 Bigger packs from the supply console, and cheaper ones.","Menge ist Vorschrift.
@@ -2112,12 +2112,12 @@ WALL SAFE,WALL SAFE,WANDTRESOR
 "Behind the founder's portrait. Everyone knows.
 You can hold up to $1.5M instead of $500K.","Behind the founder's portrait. Everyone knows.
 You can hold up to $1.5M instead of $500K.","Hinter dem Porträt des Gründers. Jeder weiß es.
-Sie können bis zu $1.5M halten statt $500K."
+Sie können bis zu $1,5M halten statt $500K."
 STRONGROOM,STRONGROOM,TRESORRAUM
 "The door weighs more than the staff.
 You can hold up to $4M instead of $1.5M.","The door weighs more than the staff.
 You can hold up to $4M instead of $1.5M.","Die Tür wiegt mehr als die Belegschaft.
-Sie können bis zu $4M halten statt $1.5M."
+Sie können bis zu $4M halten statt $1,5M."
 BASEMENT VAULT,BASEMENT VAULT,KELLERTRESOR
 "Two keys are required. You hold both.
 You can hold up to $8M instead of $4M.","Two keys are required. You hold both.
@@ -2942,7 +2942,7 @@ PLANETARY RESERVE,PLANETARY RESERVE,PLANETARE RESERVE
 "The planet's cabbages are filed in one place.
 Storage holds 999.9K cabbages instead of 500K.","The planet's cabbages are filed in one place.
 Storage holds 999.9K cabbages instead of 500K.","Die Kohlköpfe des Planeten werden an einem Ort abgelegt.
-Das Lager fasst 999.9K Kohlköpfe statt 500K."
+Das Lager fasst 999,9K Kohlköpfe statt 500K."
 Tractor bay %d: a tractor parks here between harvests.,Tractor bay %d: a tractor parks here between harvests.,Traktorstellplatz %d: Hier parkt ein Traktor zwischen den Ernten.
 "Tractor bay %d: empty, no tractor leased for it yet.","Tractor bay %d: empty, no tractor leased for it yet.","Traktorstellplatz %d: leer, noch kein Traktor dafür geleast."
 Clearing this square costs $%s. Each one after it costs about a third more.,Clearing this square costs $%s. Each one after it costs about a third more.,Dieses Feld zu roden kostet $%s. Jedes weitere kostet etwa ein Drittel mehr.
@@ -3364,32 +3364,32 @@ SHIELDED CABINET,SHIELDED CABINET,ABGESCHIRMTER SCHRANK
 "Findings are kept behind lead. They keep longer.
 You can hold up to ¶1.5M instead of ¶900K.","Findings are kept behind lead. They keep longer.
 You can hold up to ¶1.5M instead of ¶900K.","Befunde werden hinter Blei gelagert. Sie halten länger.
-Sie können bis zu ¶1.5M halten statt ¶900K."
+Sie können bis zu ¶1,5M halten statt ¶900K."
 DECAY VAULT,DECAY VAULT,ZERFALLSTRESOR
 "Old Findings decay into new ones. On paper nothing is lost.
 You can hold up to ¶2.5M instead of ¶1.5M.","Old Findings decay into new ones. On paper nothing is lost.
 You can hold up to ¶2.5M instead of ¶1.5M.","Alte Befunde zerfallen in neue. Auf dem Papier geht nichts verloren.
-Sie können bis zu ¶2.5M halten statt ¶1.5M."
+Sie können bis zu ¶2,5M halten statt ¶1,5M."
 DEEP REPOSITORY,DEEP REPOSITORY,TIEFENLAGER
 "Buried a kilometre down. Filed alphabetically.
 You can hold up to ¶4M instead of ¶2.5M.","Buried a kilometre down. Filed alphabetically.
 You can hold up to ¶4M instead of ¶2.5M.","Einen Kilometer tief vergraben. Alphabetisch abgelegt.
-Sie können bis zu ¶4M halten statt ¶2.5M."
+Sie können bis zu ¶4M halten statt ¶2,5M."
 GEOLOGICAL ARCHIVE,GEOLOGICAL ARCHIVE,GEOLOGISCHES ARCHIV
 "Kept for ten thousand years. Retrieval takes one working day.
 You can hold up to ¶6.5M instead of ¶4M.","Kept for ten thousand years. Retrieval takes one working day.
 You can hold up to ¶6.5M instead of ¶4M.","Zehntausend Jahre aufbewahrt. Die Ausgabe dauert einen Werktag.
-Sie können bis zu ¶6.5M halten statt ¶4M."
+Sie können bis zu ¶6,5M halten statt ¶4M."
 PERMANENT RECORD,PERMANENT RECORD,DAUERAKTE
 "The records will outlast the company. The company has noted this.
 You can hold up to ¶10M instead of ¶6.5M.","The records will outlast the company. The company has noted this.
 You can hold up to ¶10M instead of ¶6.5M.","Die Akten werden die Firma überdauern. Die Firma hat das vermerkt.
-Sie können bis zu ¶10M halten statt ¶6.5M."
+Sie können bis zu ¶10M halten statt ¶6,5M."
 LEAD-LINED HANGAR,LEAD-LINED HANGAR,BLEIVERKLEIDETER HANGAR
 "The hangar hums at night. The cabbages are fine.
 Storage holds 2M cabbages instead of 999.9K.","The hangar hums at night. The cabbages are fine.
 Storage holds 2M cabbages instead of 999.9K.","Der Hangar summt nachts. Den Kohlköpfen geht es gut.
-Das Lager fasst 2M Kohlköpfe statt 999.9K."
+Das Lager fasst 2M Kohlköpfe statt 999,9K."
 DECOMMISSIONED REACTOR HALL,DECOMMISSIONED REACTOR HALL,STILLGELEGTE REAKTORHALLE
 "The reactor was removed. The hall was kept for its walls.
 Storage holds 4M cabbages instead of 2M.","The reactor was removed. The hall was kept for its walls.
@@ -3862,7 +3862,7 @@ PRINT LARGER NUMBERS,PRINT LARGER NUMBERS,GRÖSSERE ZAHLEN DRUCKEN
 "The drums have run out of digits. Accounts have asked for more digits.
 Every counter on the desk becomes a digital readout that prints large sums short (4.5B). You can hold up to $40M instead of $16M. More on the projector.","The drums have run out of digits. Accounts have asked for more digits.
 Every counter on the desk becomes a digital readout that prints large sums short (4.5B). You can hold up to $40M instead of $16M. More on the projector.","Den Zählwerken sind die Ziffern ausgegangen. Die Buchhaltung hat mehr Ziffern beantragt.
-Jeder Zähler auf dem Schreibtisch wird zu einer Digitalanzeige, die große Summen kurz druckt (4.5B). Sie können bis zu $40M halten statt $16M. Mehr am Projektor."
+Jeder Zähler auf dem Schreibtisch wird zu einer Digitalanzeige, die große Summen kurz druckt (4,5B). Sie können bis zu $40M halten statt $16M. Mehr am Projektor."
 NUCLEAR RESEARCH,NUCLEAR RESEARCH,NUKLEARFORSCHUNG
 "Fission is a growth sector. The board has approved one.
 NUCLEAR opens on the projector: the street's price and the Findings per cabbage. ENRICHED SOIL opens on the farm tree.","Fission is a growth sector. The board has approved one.
@@ -3893,7 +3893,7 @@ LEAD-LINED STORAGE,LEAD-LINED STORAGE,BLEIVERKLEIDETE LAGER
 "The warehouses glow faintly. Stock levels are unaffected.
 LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector.","The warehouses glow faintly. Stock levels are unaffected.
 LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector.","Die Lagerhallen leuchten schwach. Der Bestand ist davon nicht betroffen.
-BLEIVERKLEIDUNG bringt das Lager über 999.9K Kohlköpfe, und ZERFALLSPRÄMIE: VERKAUF erhöht, was goldene Kohlköpfe einbringen. Beides am Projektor."
+BLEIVERKLEIDUNG bringt das Lager über 999,9K Kohlköpfe, und ZERFALLSPRÄMIE: VERKAUF erhöht, was goldene Kohlköpfe einbringen. Beides am Projektor."
 REACTOR-POWERED MACHINERY,REACTOR-POWERED MACHINERY,REAKTORBETRIEBENE MASCHINEN
 "Every tractor now has a reactor. Every reactor has a logbook.
 REACTOR DRIVES (faster farm hands and tractors) open on the farm tree, HANDLED WITH TONGS (your own sales and research) on the projector.","Every tractor now has a reactor. Every reactor has a logbook.
@@ -4050,11 +4050,11 @@ SHELL COMPANY,SHELL COMPANY,BRIEFKASTENFIRMA
 "It has an address. Nobody has visited it.
 You can hold up to $1.5B instead of $1B.","It has an address. Nobody has visited it.
 You can hold up to $1.5B instead of $1B.","Sie hat eine Adresse. Niemand war je dort.
-Sie können bis zu $1.5B halten statt $1B."
+Sie können bis zu $1,5B halten statt $1B."
 "The island has one resident. He is a ledger.
 You can hold up to $2B instead of $1.5B.","The island has one resident. He is a ledger.
 You can hold up to $2B instead of $1.5B.","Die Insel hat einen Einwohner. Er ist ein Hauptbuch.
-Sie können bis zu $2B halten statt $1.5B."
+Sie können bis zu $2B halten statt $1,5B."
 CABBAGE MINT,CABBAGE MINT,KOHLMÜNZE
 "The cabbage is now printed on the money.
 You can hold up to $3B instead of $2B.","The cabbage is now printed on the money.
@@ -4078,29 +4078,29 @@ LEAD-LINED DRAWER,LEAD-LINED DRAWER,BLEIGEFÜTTERTE SCHUBLADE
 "One drawer, lined. It was a start.
 You can hold up to ¶1.2M instead of ¶900K.","One drawer, lined. It was a start.
 You can hold up to ¶1.2M instead of ¶900K.","Eine Schublade, ausgekleidet. Es war ein Anfang.
-Sie können bis zu ¶1.2M halten statt ¶900K."
+Sie können bis zu ¶1,2M halten statt ¶900K."
 "Findings are kept behind lead. They keep longer.
 You can hold up to ¶1.5M instead of ¶1.2M.","Findings are kept behind lead. They keep longer.
 You can hold up to ¶1.5M instead of ¶1.2M.","Befunde werden hinter Blei gelagert. Sie halten länger.
-Sie können bis zu ¶1.5M halten statt ¶1.2M."
+Sie können bis zu ¶1,5M halten statt ¶1,2M."
 HALF-LIFE INDEX,HALF-LIFE INDEX,HALBWERTSZEITREGISTER
 "Findings are now filed by how long they last.
 You can hold up to ¶2M instead of ¶1.5M.","Findings are now filed by how long they last.
 You can hold up to ¶2M instead of ¶1.5M.","Befunde werden jetzt danach abgelegt, wie lange sie halten.
-Sie können bis zu ¶2M halten statt ¶1.5M."
+Sie können bis zu ¶2M halten statt ¶1,5M."
 "Old Findings decay into new ones. On paper nothing is lost.
 You can hold up to ¶2.5M instead of ¶2M.","Old Findings decay into new ones. On paper nothing is lost.
 You can hold up to ¶2.5M instead of ¶2M.","Alte Befunde zerfallen in neue. Auf dem Papier geht nichts verloren.
-Sie können bis zu ¶2.5M halten statt ¶2M."
+Sie können bis zu ¶2,5M halten statt ¶2M."
 COOLING ROOM,COOLING ROOM,ABKÜHLRAUM
 "The Findings are left to cool before they are filed.
 You can hold up to ¶3.2M instead of ¶2.5M.","The Findings are left to cool before they are filed.
 You can hold up to ¶3.2M instead of ¶2.5M.","Die Befunde kühlen ab, bevor sie abgelegt werden.
-Sie können bis zu ¶3.2M halten statt ¶2.5M."
+Sie können bis zu ¶3,2M halten statt ¶2,5M."
 "Buried a kilometre down. Filed alphabetically.
 You can hold up to ¶4M instead of ¶3.2M.","Buried a kilometre down. Filed alphabetically.
 You can hold up to ¶4M instead of ¶3.2M.","Einen Kilometer tief vergraben. Alphabetisch abgelegt.
-Sie können bis zu ¶4M halten statt ¶3.2M."
+Sie können bis zu ¶4M halten statt ¶3,2M."
 SALT CAVERN,SALT CAVERN,SALZKAVERNE
 "Dry, deep and indifferent to paperwork.
 You can hold up to ¶5M instead of ¶4M.","Dry, deep and indifferent to paperwork.
@@ -4109,12 +4109,12 @@ Sie können bis zu ¶5M halten statt ¶4M."
 "Kept for ten thousand years. Retrieval takes one working day.
 You can hold up to ¶6.5M instead of ¶5M.","Kept for ten thousand years. Retrieval takes one working day.
 You can hold up to ¶6.5M instead of ¶5M.","Zehntausend Jahre aufbewahrt. Die Ausgabe dauert einen Werktag.
-Sie können bis zu ¶6.5M halten statt ¶5M."
+Sie können bis zu ¶6,5M halten statt ¶5M."
 BEDROCK FILES,BEDROCK FILES,FELSAKTEN
 "Filed in the bedrock. The bedrock is filed too.
 You can hold up to ¶8M instead of ¶6.5M.","Filed in the bedrock. The bedrock is filed too.
 You can hold up to ¶8M instead of ¶6.5M.","Im Fels abgelegt. Der Fels ist ebenfalls abgelegt.
-Sie können bis zu ¶8M halten statt ¶6.5M."
+Sie können bis zu ¶8M halten statt ¶6,5M."
 "The records will outlast the company. The company has noted this.
 You can hold up to ¶10M instead of ¶8M.","The records will outlast the company. The company has noted this.
 You can hold up to ¶10M instead of ¶8M.","Die Akten werden die Firma überdauern. Die Firma hat das vermerkt.
@@ -4123,11 +4123,11 @@ LEAD-LINED SHED,LEAD-LINED SHED,BLEISCHUPPEN
 "A shed, lined in lead. The rake was moved.
 Storage holds 1.5M cabbages instead of 999.9K.","A shed, lined in lead. The rake was moved.
 Storage holds 1.5M cabbages instead of 999.9K.","Ein Schuppen, mit Blei ausgekleidet. Der Rechen wurde umgelagert.
-Das Lager fasst 1.5M Kohlköpfe statt 999.9K."
+Das Lager fasst 1,5M Kohlköpfe statt 999,9K."
 "The hangar hums at night. The cabbages are fine.
 Storage holds 2M cabbages instead of 1.5M.","The hangar hums at night. The cabbages are fine.
 Storage holds 2M cabbages instead of 1.5M.","Der Hangar summt nachts. Den Kohlköpfen geht es gut.
-Das Lager fasst 2M Kohlköpfe statt 1.5M."
+Das Lager fasst 2M Kohlköpfe statt 1,5M."
 CONTAINMENT DOME,CONTAINMENT DOME,SICHERHEITSKUPPEL
 "Built to keep things in. It now keeps cabbages in.
 Storage holds 3M cabbages instead of 2M.","Built to keep things in. It now keeps cabbages in.
@@ -4141,20 +4141,20 @@ COOLING TOWER,COOLING TOWER,KÜHLTURM
 "Hollow, tall and full of cabbages to the brim.
 Storage holds 5.5M cabbages instead of 4M.","Hollow, tall and full of cabbages to the brim.
 Storage holds 5.5M cabbages instead of 4M.","Hohl, hoch und bis zum Rand voller Kohl.
-Das Lager fasst 5.5M Kohlköpfe statt 4M."
+Das Lager fasst 5,5M Kohlköpfe statt 4M."
 "Drained, scrubbed and restocked with cabbages.
 Storage holds 7M cabbages instead of 5.5M.","Drained, scrubbed and restocked with cabbages.
 Storage holds 7M cabbages instead of 5.5M.","Geleert, geschrubbt und mit Kohlköpfen neu befüllt.
-Das Lager fasst 7M Kohlköpfe statt 5.5M."
+Das Lager fasst 7M Kohlköpfe statt 5,5M."
 BURIAL TRENCH,BURIAL TRENCH,ENDLAGERGRABEN
 "The cabbages are stored, not buried. The paperwork disagrees.
 Storage holds 8.5M cabbages instead of 7M.","The cabbages are stored, not buried. The paperwork disagrees.
 Storage holds 8.5M cabbages instead of 7M.","Die Kohlköpfe sind gelagert, nicht vergraben. Die Unterlagen sehen das anders.
-Das Lager fasst 8.5M Kohlköpfe statt 7M."
+Das Lager fasst 8,5M Kohlköpfe statt 7M."
 "Nobody lives within thirty kilometres. The cabbages do.
 Storage holds 10M cabbages instead of 8.5M.","Nobody lives within thirty kilometres. The cabbages do.
 Storage holds 10M cabbages instead of 8.5M.","Im Umkreis von dreißig Kilometern wohnt niemand. Die Kohlköpfe schon.
-Das Lager fasst 10M Kohlköpfe statt 8.5M."
+Das Lager fasst 10M Kohlköpfe statt 8,5M."
 "The street now pays 15% more without refusing.
 Raise your price on the slate to cash in.","The street now pays 15% more without refusing.
 Raise your price on the slate to cash in.","Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
@@ -5092,7 +5092,7 @@ Daueraufträge schicken Drohnen zum schwächsten erreichbaren Himmelskörper, de
 The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale.","The core runs on a reactor and a reporting line. The reactor is the quieter one.
 The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale.","Der Kern läuft mit einem Reaktor und einer Berichtslinie. Der Reaktor ist der leisere von beiden.
 Der Kern kommt in das Gerüst, das im Vordergrund der Galaxie hängt. Aus Gründen der Moral hat er die Form eines Kohlherzens."
-"THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES","THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES","DIE ZENTRALE, TEIL 2 VON 3: DIE BLÄTTER"
+"THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES","THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES","DIE ZENTRALE, TEIL 2 VON 3: DIE AUSSENBLÄTTER"
 "Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
 The leaves close around the core, like the leaves of a cabbage around its heart.","Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
 The leaves close around the core, like the leaves of a cabbage around its heart.","Großraumbüro. Vierzigtausend Schreibtische pro Blatt. Fenster sind ein Privileg der äußeren Blätter.
