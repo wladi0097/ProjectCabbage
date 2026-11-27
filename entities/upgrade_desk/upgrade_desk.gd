@@ -899,10 +899,11 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
 ## the rocket's launch (`launch`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
-## AUTONOMY cap (`stalled`).
+## AUTONOMY cap (`stalled`), or THE SURVEY complete (`done`: save.survey_done, never pct = 100).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
-			or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled")
+			or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled") \
+			or card.has("done")
 
 
 ## The only events a card may be dealt by: started by what the player does, never by a timer (the
@@ -922,13 +923,15 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 
 ## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
 ## the company owns `pct` percent of the universe, the rocket has launched, the survey has reached
-## `tier`, seen `walkouts` walkouts and won `battles_won` battles, and its AUTONOMY cap is `stalled`.
+## `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
+## THE SURVEY is complete (`done`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
-			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save))
+			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save)) \
+			and (not card.has("done") or save.survey_done)
 
 
 ## A MINUTE'S SILENCE's gate (research/chapter4-survey.md section 6): every AUTONOMY point the cap

@@ -207,6 +207,15 @@ theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("FormStamp")
 text = "FORM SV-3 · A MINUTE'S SILENCE"
 
+[node name="Staff" type="Label" parent="Side/Silence/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.85)
+theme_override_font_sizes/font_size = 17
+text = "FOR THE STAFF OF TRUST FALL"
+autowrap_mode = 3
+
 [node name="Flavour" type="Label" parent="Side/Silence/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)

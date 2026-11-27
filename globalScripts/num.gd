@@ -44,20 +44,33 @@ static func big(x: float) -> String:
 	return ("-" if x < 0.0 else "") + whole + ("" if tenths % 10 == 0 else "." + str(tenths % 10)) + "e" + str(e)
 
 
-## The universe owned (`pct`, in percent) for the survey tape, without the "%": 30 decimals under 1%,
-## 6 from 1%, cut not rounded. Built from the exponent (a float's %f would print noise past 15 digits),
-## so 1e-28 % (Earth alone, at the launch) ends on its own digit: "0.000…0001" and two zeros.
+## The universe owned (`pct`, in percent) for the survey tape, without the "%". Under 1%: every leading
+## zero, then at most 3 significant digits, never past 30 decimals; from 1%: at most 6 decimals. Cut
+## (floor), never rounded, trailing zeros dropped. Built from the exponent (a float's %f would print
+## noise past 15 digits), so 1e-28 % (Earth alone, at the launch) ends on its own digit: "0.000…0001".
 static func percent(pct: float) -> String:
-	var decimals := 30 if pct < 1.0 else 6
 	if pct <= 0.0:
-		return "0." + "0".repeat(decimals)
+		return "0"
+	var fudge := 1.0 + 1e-12  # 1e-28 / 1e-30 lands a hair under 100: never let float noise cut a digit.
+	if pct >= 1.0:
+		var micro := int(floorf(pct * 1e6 * fudge))
+		@warning_ignore("integer_division")
+		return _trimmed(str(micro / 1000000), str(micro % 1000000).pad_zeros(6))
 	var top := floori(log(pct) / log(10.0))
-	var digits := str(roundi(pct / pow(10.0, top - 14)))  # The 15 digits a float holds, from 10^top down.
-	top += digits.length() - 15
-	var out := ""
-	for e in range(maxi(top, 0), -decimals - 1, -1):
-		var k := top - e
-		out += digits[k] if k >= 0 and k < digits.length() else "0"
-		if e == 0:
-			out += "."
-	return out
+	var sig := int(floorf(pct / pow(10.0, top - 2) * fudge))
+	if sig >= 1000:
+		@warning_ignore("integer_division")
+		sig /= 10
+		top += 1
+	elif sig < 100:  # log10 landed a hair high.
+		top -= 1
+		sig = int(floorf(pct / pow(10.0, top - 2) * fudge))
+	var decimals := ("0".repeat(-top - 1) + str(sig)).left(30) if top < 0 else ""
+	return _trimmed("0", decimals)
+
+
+## `whole` and its `decimals` with the trailing zeros (and a bare point) dropped.
+static func _trimmed(whole: String, decimals: String) -> String:
+	while decimals.ends_with("0"):
+		decimals = decimals.left(-1)
+	return whole if decimals.is_empty() else whole + "." + decimals

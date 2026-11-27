@@ -66,6 +66,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_move(motion.position)
 		if sweeping:
 			survey.sweep(true, sweep_direction(motion.position))
+		elif _pressed and dragging == null and not _owns(_press_on) and motion.position.distance_to(_press_at) > CLICK:
+			sweeping = sweep(true)  # Only a held mouse that moves sweeps: a short press stays a click.
 		return
 	var button := event as InputEventMouseButton
 	if button == null:
@@ -82,13 +84,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_at = button.position
 		_press_on = _universe.pick(button.position)
 		_cursor = button.position
-		if not _owns(_press_on):
-			sweeping = sweep(true)
+	elif sweeping:
+		sweep(false)
+		sweeping = false
+		_pressed = false
 	else:
-		if sweeping:
-			sweep(false)
-			sweeping = false
-			_pressed = false
 		_release(button.position)
 	get_viewport().set_input_as_handled()
 
@@ -191,7 +191,8 @@ func unqueue(planet: Planet) -> bool:
 	return true
 
 
-## SWEEPING REFORMS: holding the mouse down during a beam drags it (Survey.sweep(true)) toward the
+## SWEEPING REFORMS: holding the mouse down during a beam and moving it over CLICK px (a shorter press
+## is a click: a directive, the beam runs on) drags it (Survey.sweep(true)) toward the
 ## side of the barrel the cursor is on (`sweep_direction`); letting go ends the sweep (false). True
 ## while a hold has a sweep going.
 func sweep(hold: bool) -> bool:

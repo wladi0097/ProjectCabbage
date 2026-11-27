@@ -742,3 +742,5 @@ universe_open
 head_office_operational
 stalled
 silence_until
+station_revealed
+last_lost_incident

@@ -493,6 +493,11 @@ extends Resource
 ## play_seconds is under it.
 @export var silences := 0
 @export var silence_until := 0
+## The commissioning reveal of THE HEAD OFFICE has played on screen (TelescopeView: one not yet seen
+## plays at the next open, also after a load), and the name of the last incident lost (A MINUTE'S
+## SILENCE is held for its staff).
+@export var station_revealed := false
+@export var last_lost_incident := ""
 ## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []

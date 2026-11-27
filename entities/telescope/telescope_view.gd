@@ -37,8 +37,6 @@ var survey := Survey.new()
 var _board_tier := 0
 ## Seconds the newest tape line has left under the slip.
 var _tape_left := 0.0
-## The survey has turned to UNIVERSE and the HEAD OFFICE is not commissioned on screen yet.
-var _commission_due := false
 
 var _fade: Tween
 var _refocus: Tween
@@ -81,6 +79,7 @@ func _process(delta: float) -> void:
 		return
 	if SaveManager.save.rocket_launched:
 		_universe.sync(survey)
+		_reveal_station()
 	_owned_label.text = owned_text(SaveManager.save.universe_owned)
 	_stage.text = stage_text()
 	_tape_left -= delta
@@ -106,9 +105,7 @@ func open() -> void:
 		_show_universe(SaveManager.save.rocket_launched)
 	if SaveManager.save.rocket_launched:
 		_universe.sync(survey)
-	if _commission_due and showing_universe():
-		_commission_due = false
-		_universe.commission()
+		_reveal_station()
 	visible = true
 	_fade_to(1.0)
 
@@ -143,19 +140,19 @@ func _file_tier() -> void:
 	if survey.tier == _board_tier:
 		return
 	_board_tier = survey.tier
-	_commission_due = survey.tier == 2
 	if visible and showing_universe():
 		_mouse.cancel()
 		_universe.dolly_out()
-		_refocus_to(_land, TURN_TIME - CLOSE_TIME)
+		_refocus_to(_universe.end_turn, TURN_TIME - CLOSE_TIME)
 
 
-## Behind the shut iris of a tier turn: the new board shows, and landing in UNIVERSE commissions the
-## HEAD OFFICE (a turn filed with the view closed commissions it at the next open instead).
-func _land() -> void:
-	_universe.end_turn()
-	if _commission_due:
-		_commission_due = false
+## THE HEAD OFFICE's commissioning reveal plays once on screen: the first frame UNIVERSE shows with the
+## station commissioned (behind the shut iris of the turn, when THE STALK lands later with the view
+## open, or at the next open after a turn filed closed, a load or a quit: save.station_revealed).
+func _reveal_station() -> void:
+	var save := SaveManager.save
+	if survey.station_on() and not save.station_revealed and showing_universe() and not _universe.turning():
+		save.station_revealed = true
 		_universe.commission()
 
 
@@ -176,7 +173,7 @@ func _refocus_to(swap: Callable, delay := 0.0) -> void:
 		_refocus.parallel().tween_callback(_tick.play).set_delay(OPEN_TIME * i / TICKS)
 
 
-## The slip's line: the survey tape, the share owned to 30 decimals under 1 % (Num.percent).
+## The slip's line: the survey tape, the share owned with every leading zero (Num.percent).
 func owned_text(percent: float) -> String:
 	return tr("UNIVERSE OWNED %s") % (Num.percent(percent) + "%")
 
@@ -192,7 +189,7 @@ func stage_text() -> String:
 		parts.append(tr("WORKS COUNCIL FORMING AT %s") % at + " · " + tr("%d S") % ceili(survey.walk_at - survey.time))
 	if survey.started() and survey.old_grievances() > 0:
 		parts.append(tr("OUTSTANDING GRIEVANCES: %d") % survey.old_grievances())
-	if survey.station_on():
+	if survey.station_on() and not survey.sealed:  # Sealed: nothing left to charge for.
 		parts.append(charge_text(survey.station_charge))
 	return " · ".join(parts)
 

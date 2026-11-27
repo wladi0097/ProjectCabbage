@@ -295,3 +295,31 @@ func test_without_sweeping_reforms_a_held_mouse_never_sweeps() -> void:
 	assert_bool(_input.sweeping).is_false()
 	_button(_cluster(1), false)
 	assert_array(Array(survey.station_queue)).is_equal([1])  # Still a click.
+
+
+func test_a_click_during_a_beam_queues_a_directive_and_never_cuts_the_beam() -> void:
+	var survey := Survey.new()
+	await _cosmos(survey)
+	survey.save.stamped.append(Survey.CARD_SWEEP)
+	survey._beam = Survey.BEAM
+	_button(_cluster(1), true)
+	_move(_cluster(1) + Vector2(SurveyInput.CLICK - 1.0, 0.0))  # A hand that shakes a little.
+	assert_bool(_input.sweeping).is_false()
+	_button(_cluster(1), false)
+	assert_array(Array(survey.station_queue)).is_equal([1])
+	assert_bool(survey.station_firing).is_true()
+
+
+func test_a_held_mouse_that_moves_past_a_click_sweeps_the_beam_and_letting_go_ends_it() -> void:
+	var survey := Survey.new()
+	await _cosmos(survey)
+	survey.save.stamped.append(Survey.CARD_SWEEP)
+	survey._beam = Survey.BEAM
+	_button(_cluster(1), true)
+	assert_bool(_input.sweeping).is_false()
+	_move(_cluster(1) + Vector2(SurveyInput.CLICK + 20.0, 0.0))
+	assert_bool(_input.sweeping).is_true()
+	assert_float(survey._beam).is_equal(Survey.SWEEP_TIME)
+	_button(_cluster(1), false)
+	assert_bool(survey.station_firing).is_false()
+	assert_array(Array(survey.station_queue)).is_empty()  # A sweep is never a click.

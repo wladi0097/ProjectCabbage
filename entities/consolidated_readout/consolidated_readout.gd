@@ -32,9 +32,9 @@ static func tape(save: SaveGame, line: String) -> void:
 		save.survey_tape = save.survey_tape.slice(-TAPE_KEEP)
 
 
-## The tape's line for whole place `place`: the share at that place, every zero printed.
+## The tape's line for whole place `place`: the share at that place, every leading zero printed.
 static func place_line(place: int) -> String:
-	return Num.percent(pow(10.0, place - 28)) + " %"
+	return Num.percent(pow(10.0, place - 28)) + "%"
 
 
 ## Prints a line for each whole decimal place the universe share has gained since the last one printed.

@@ -2528,3 +2528,13 @@ func test_the_telescope_never_nods_for_a_minutes_silence() -> void:
 	var save := _universe()
 	save.stamped.append_array(["standing_directive", "sweeping_reforms"])
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()  # Only the silence is left, and it is not due.
+
+
+func test_a_card_gated_on_the_survey_being_done_waits_for_survey_done_not_the_share() -> void:
+	var card := {id = "after_survey", done = true}
+	var save := SaveGame.new()
+	assert_bool(UpgradeDesk.timed(card)).is_true()
+	save.universe_owned = 100.0  # The share alone never deals it.
+	assert_bool(UpgradeDesk.due(card, save)).is_false()
+	save.survey_done = true
+	assert_bool(UpgradeDesk.due(card, save)).is_true()

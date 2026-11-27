@@ -81,11 +81,12 @@ const EVENTS := {
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
 	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)",
 		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis."}},
-	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE commissioned with it, and `pct`: the
+	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (with the turn, or
+	## later when THE STALK is stamped after it), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).
 	universe_open = {survey_tier = 2, report = {re = "THE KNOWN UNIVERSE (HOLDINGS)",
 		body = "The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office."}},
-	head_office_operational = {survey_tier = 2, report = {re = "THE HEAD OFFICE IS OPERATIONAL",
+	head_office_operational = {survey_tier = 2, flag = "station_commissioned", report = {re = "THE HEAD OFFICE IS OPERATIONAL",
 		body = "All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one."}},
 	one_percent = {pct = 1.0, report = {re = "ONE PERCENT",
 		body = "One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one."}},

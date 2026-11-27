@@ -191,7 +191,9 @@ func _galaxy_signed() -> SaveGame:
 func test_the_universe_and_head_office_reports_come_when_the_galaxy_files_itself() -> void:
 	var save := _galaxy_signed()
 	assert_array(Report.due(save)).is_empty()
-	save.survey_tier = 2  # The turn commissions the Head Office with it.
+	save.survey_tier = 2
+	assert_array(Report.due(save)).is_equal(["universe_open"])  # No station yet: no Head Office paper.
+	save.station_commissioned = true  # Commissioned with the turn, or once THE STALK lands after it.
 	assert_array(Report.due(save)).is_equal(["universe_open", "head_office_operational"])
 	assert_str(Report.report("head_office_operational").re).is_equal("THE HEAD OFFICE IS OPERATIONAL")
 	assert_str(Report.report("head_office_operational").body).contains("The Head Office reports to no one.")

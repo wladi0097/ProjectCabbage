@@ -232,6 +232,20 @@ func test_every_survey_step_after_minute_sixty_eight_costs_its_planned_price() -
 		assert_float(SurveyTree.node_data(id).place).override_failure_message(id).is_greater_equal(PLACE_AT_68 - 0.05)
 
 
+func test_a_minutes_silence_is_held_for_the_staff_of_the_last_incident_lost() -> void:
+	var save := SaveGame.new()
+	assert_str(SurveyTree.dedication(save)).is_empty()  # Nobody lost yet.
+	save.last_lost_incident = "TRUST FALL"
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var english := SurveyTree.dedication(save)
+	TranslationServer.set_locale("de")
+	var german := SurveyTree.dedication(save)  # The name is kept untranslated and read in the player's language.
+	TranslationServer.set_locale(locale)
+	assert_str(english).is_equal("FOR THE STAFF OF TRUST FALL")
+	assert_str(german).is_equal("FÜR DIE BELEGSCHAFT VON VERTRAUENSFALL")
+
+
 func test_a_minutes_silence_costs_four_million_findings_then_a_quarter_more_each_time_up_to_eight_million() -> void:
 	var save := SaveGame.new()
 	var prices: Array[int] = []

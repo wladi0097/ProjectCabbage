@@ -652,8 +652,32 @@ func test_the_head_office_sits_on_local_group_at_the_board_centre() -> void:
 	assert_object(universe.station).is_same(station)
 	var home := universe.board(2)[0].centre()
 	assert_float(Vector2(station.global_position.x, station.global_position.z).distance_to(Vector2(home.x, home.z))).is_less(0.01)
-	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
+	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMPLETE)  # Built, not commissioned until the survey says so.
 	assert_object(universe.head_office).is_not_same(station)  # GALAXY's scaffold is its own.
+
+
+func test_on_the_universe_drone_one_wears_no_tag_and_the_station_is_captioned_not_to_scale() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, Survey.new())
+	survey.save.survey_tree["employee_month"] = 1
+	universe.sync(survey)
+	assert_bool((universe.get_node("DroneTag") as Label3D).visible).is_false()  # One drone in a 25-drone speck.
+	var caption := universe.get_node("Tiers/Universe/Caption") as Label3D
+	assert_str(caption.text).is_equal("NOT TO SCALE (LEGAL)")
+	assert_bool(caption.is_visible_in_tree()).is_true()
+
+
+func test_the_universe_station_shows_commissioned_only_once_commissioned_else_the_sections_built() -> void:
+	var universe := _universe()
+	var survey := _universe_survey(universe, Survey.new())  # THE STALK not stamped: nothing commissions.
+	survey.save.stamped.append_array(["station_heart", "station_leaves"])
+	universe.sync(survey)
+	assert_bool(survey.save.station_commissioned).is_false()
+	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_LEAVES)
+	survey.save.stamped.append(Survey.CARD_STALK)
+	survey.step(0.0)
+	universe.sync(survey)
+	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
 
 
 func test_the_head_office_is_drawn_as_big_as_it_can_be_without_its_barrel_reaching_the_inner_ring() -> void:

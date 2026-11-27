@@ -72,8 +72,8 @@ func test_the_slip_at_the_top_shows_the_universe_owned_to_thirty_decimals() -> v
 	view.open()
 	view._process(0.0)  # The board opens: Earth alone, the last digit of the tape.
 	assert_str((view.get_node("%OwnedLabel") as Label).text).is_equal(
-			"UNIVERSE OWNED 0." + "0".repeat(27) + "100%")
-	assert_str(view.owned_text(12.5)).is_equal("UNIVERSE OWNED 12.500000%")
+			"UNIVERSE OWNED 0." + "0".repeat(27) + "1%")
+	assert_str(view.owned_text(12.5)).is_equal("UNIVERSE OWNED 12.5%")
 	# The bar counts the board's bodies we own: Earth, 1 of 13.
 	assert_float((view.get_node("%OwnedBar") as ProgressBar).value).is_equal_approx(100.0 / 13.0, 0.0001)
 
@@ -338,6 +338,7 @@ func test_the_newest_tape_line_shows_under_the_slip_for_four_seconds() -> void:
 
 func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commissions_the_head_office() -> void:
 	var view := _galaxy_view()
+	view.survey.save.stamped.append(Survey.CARD_STALK)
 	view.survey.owner.fill(Survey.OURS)
 	view._process(0.0)  # Seals.
 	view._process(0.0)  # Files itself: the turn starts.
@@ -355,8 +356,9 @@ func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commis
 	assert_str((view.get_node("%Stage") as Label).text).starts_with("UNIVERSE · 1/37 BODIES")
 
 
-func test_a_universe_turn_filed_with_the_view_closed_commissions_at_the_next_open_but_a_load_does_not() -> void:
+func test_a_universe_turn_filed_with_the_view_closed_commissions_at_the_next_open_and_only_once() -> void:
 	var view := _galaxy_view()
+	view.survey.save.stamped.append(Survey.CARD_STALK)
 	view.close()
 	view.survey.owner.fill(Survey.OURS)
 	view._process(0.0)
@@ -366,16 +368,44 @@ func test_a_universe_turn_filed_with_the_view_closed_commissions_at_the_next_ope
 	assert_bool(universe.commissioning()).is_false()
 	view.open()
 	assert_bool(universe.commissioning()).is_true()
+	assert_bool(view.survey.save.station_revealed).is_true()
+	var seen := _universe_load(true, true)  # Reloaded after the reveal: it never plays twice.
+	assert_bool(_universe(seen).commissioning()).is_false()
+
+
+## A launched UNIVERSE save loaded into a fresh view, stepped once and opened: the station
+## `commissioned` or not, its reveal `revealed` on screen already or not.
+func _universe_load(commissioned: bool, revealed: bool) -> TelescopeView:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 2
+	if commissioned:
+		save.stamped.append(Survey.CARD_STALK)
+	save.station_revealed = revealed
 	SaveManager.save = save
 	var layer: CanvasLayer = auto_free(SCENE.instantiate())
 	add_child(layer)
 	var loaded := layer.get_node("View") as TelescopeView
+	loaded._process(0.0)  # The survey steps with the view closed: the station commissions.
 	loaded.open()
+	return loaded
+
+
+func test_a_reveal_not_yet_seen_plays_at_the_next_open_after_a_load() -> void:
+	var loaded := _universe_load(true, false)  # Chapter start 4c, or a quit before the view was opened.
 	assert_int(loaded.survey.size()).is_equal(37)
-	assert_bool(_universe(loaded).commissioning()).is_false()
+	assert_bool(_universe(loaded).commissioning()).is_true()
+	assert_bool(SaveManager.save.station_revealed).is_true()
+
+
+func test_without_the_stalk_the_universe_shows_no_commissioned_station_and_refuses_directives() -> void:
+	var loaded := _universe_load(false, false)
+	var universe := _universe(loaded)
+	assert_bool(universe.commissioning()).is_false()
+	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_SCAFFOLD)
+	assert_bool(loaded.survey.queue_directive(1)).is_false()
+	assert_str(loaded.survey.refused).is_equal(Survey.NOT_BUILT)
+	assert_str(loaded.stage_text()).not_contains("DIRECTIVE CHARGE")
 
 
 func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() -> void:

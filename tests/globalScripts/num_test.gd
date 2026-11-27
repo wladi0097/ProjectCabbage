@@ -56,23 +56,30 @@ func test_past_a_thousand_quadrillion_q_keeps_counting() -> void:
 	assert_str(Num.text(9223372036854775807)).is_equal("9223.3Q")
 
 
-func test_the_tape_shows_thirty_decimals_under_one_percent() -> void:
-	assert_int(Num.percent(3.3e-23).get_slice(".", 1).length()).is_equal(30)
-	assert_str(Num.percent(3.3e-23)).is_equal("0." + "0".repeat(22) + "33" + "0".repeat(6))
-	assert_str(Num.percent(0.5)).is_equal("0.5" + "0".repeat(29))
-	assert_str(Num.percent(0.0)).is_equal("0." + "0".repeat(30))
+func test_under_one_percent_the_tape_keeps_every_leading_zero_and_three_digits_cut_not_rounded() -> void:
+	assert_str(Num.percent(3.3e-23)).is_equal("0." + "0".repeat(22) + "33")
+	assert_str(Num.percent(3.2199e-20)).is_equal("0." + "0".repeat(19) + "321")
+	assert_str(Num.percent(0.123999)).is_equal("0.123")
+	assert_str(Num.percent(0.5)).is_equal("0.5")
+	assert_str(Num.percent(0.0)).is_equal("0")
 
 
-func test_from_one_percent_the_tape_shows_six_decimals_cut_not_rounded() -> void:
-	assert_str(Num.percent(1.0)).is_equal("1.000000")
-	assert_str(Num.percent(25.1)).is_equal("25.100000")
+func test_the_tape_never_prints_past_thirty_decimals() -> void:
+	assert_str(Num.percent(1.234e-29)).is_equal("0." + "0".repeat(28) + "12")  # The third digit would be the 31st.
+	assert_str(Num.percent(4e-31)).is_equal("0")
+
+
+func test_from_one_percent_the_tape_shows_at_most_six_decimals_cut_not_rounded() -> void:
+	assert_str(Num.percent(1.0)).is_equal("1")
+	assert_str(Num.percent(25.1)).is_equal("25.1")
+	assert_str(Num.percent(12.3456789)).is_equal("12.345678")
 	assert_str(Num.percent(99.99999999)).is_equal("99.999999")
-	assert_str(Num.percent(100.0)).is_equal("100.000000")
+	assert_str(Num.percent(100.0)).is_equal("100")
 
 
 func test_earth_is_the_last_digit_on_the_first_line() -> void:
-	# At the launch only Earth is ours: 1 of 1e30 Earths, 1e-28 %.
-	assert_str(Num.percent(100.0 * 1.0 / 1e30)).is_equal("0." + "0".repeat(27) + "1" + "00")
+	# At the launch only Earth is ours: 1 of 1e30 Earths, 1e-28 %: 0.0000000000000000000000000001%.
+	assert_str(Num.percent(100.0 * 1.0 / 1e30)).is_equal("0." + "0".repeat(27) + "1")
 
 
 func test_big_numbers_past_the_short_scale_read_as_a_power_of_ten_cut_not_rounded() -> void:

@@ -218,6 +218,7 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 @onready var _spec: DroneSpec = $Side/Spec
 @onready var _silence: Control = $Side/Silence
 @onready var _observe: Button = %Observe
+@onready var _staff: Label = %Staff
 
 ## Nodes on show when the view was last fitted (a card that shows more refits it).
 var _fitted := -1
@@ -243,6 +244,8 @@ func _process(_delta: float) -> void:
 		_observe.text = tr("SILENCE IN PROGRESS · %d S") % left if left > 0 \
 				else tr("OBSERVE A MINUTE'S SILENCE · ¶%s") % Num.text(silence_price(save))
 		_observe.disabled = not can_observe(save)
+		_staff.text = dedication(save)
+		_staff.visible = _staff.text != ""
 
 
 ## The view's start: every node on show fits, centred (zoomed out as cards land), eased over `time` s.
@@ -314,6 +317,14 @@ static func node_data(id: String) -> Dictionary:
 ## The ids of the nodes on show in `save` (is_shown), in NODES order.
 static func shown_ids(save: SaveGame) -> Array:
 	return NODES.map(func(node: Dictionary) -> String: return node.id).filter(func(id: String) -> bool: return is_shown(id, save))
+
+
+## Who the silence is held for: FOR THE STAFF OF the last incident lost (save.last_lost_incident; ""
+## before any).
+static func dedication(save: SaveGame) -> String:
+	if save.last_lost_incident == "":
+		return ""
+	return TranslationServer.translate("FOR THE STAFF OF %s") % TranslationServer.translate(save.last_lost_incident)
 
 
 ## Findings the next A MINUTE'S SILENCE costs: ¶4M, ×1.25 for each one observed, at most ¶8M.

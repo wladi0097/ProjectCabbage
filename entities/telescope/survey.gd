@@ -67,6 +67,8 @@ const OUT_OF_SCOPE := "OUT OF SCOPE"
 const NO_STAFF := "NO STAFF ON SITE"
 ## A lane board's target with no path along lanes through bodies we own.
 const NO_STANDING := "NO STANDING"
+## A drag onto a grey holding a route reaches: only the station signs it off.
+const HEAD_OFFICE_ONLY := "HEAD OFFICE ONLY"
 
 ## Per tier: board widths one lane hop takes to fly (GALAXY lanes average 0.12, UNIVERSE filaments 0.1).
 ## SYSTEM flies the straight line instead.
@@ -130,9 +132,13 @@ const WAIT := 20.0
 const QUEUE := 3
 const SWEEP_TIME := 5.0
 ## Why a directive was refused (`refused`).
-const NOT_ELIGIBLE := "NOT ELIGIBLE"
+const NOT_ELIGIBLE := "NO STANDING. SERVE NOTICE FIRST."
 const QUEUE_FULL := "QUEUE FULL"
 const AWAITING := "AWAITING COUNTERSIGNATURE"
+const NOT_BUILT := "THE HEAD OFFICE IS NOT YET BUILT."
+## The beam wipes the UNAFFILIATED pickets on its line nearer than its target (§5): within this much of
+## the target's bearing (radians; the side clusters sit 12° off their filament).
+const BEAM_SPREAD := deg_to_rad(6.0)
 ## A holding never signed off: its last sign-off lies this far in the past.
 const NEVER := -1.0e9
 
@@ -537,6 +543,50 @@ func route(source: int, target: int) -> PackedInt32Array:
 	return PackedInt32Array()
 
 
+## Per node: the hops route(source, node) takes (route's size - 1; -1 for none and for the source),
+## all from one BFS over the OURS interior. SYSTEM: every other body one hop.
+## ponytail: one BFS per source per pass (autopilot, pickets, raids): O(sources · lanes); cache per
+## owner change if the board ever grows past a few hundred nodes.
+func hops_from(source: int) -> PackedInt32Array:
+	var hops := PackedInt32Array()
+	hops.resize(owner.size())
+	hops.fill(1 if tier == 0 else -1)
+	hops[source] = -1
+	if tier == 0:
+		return hops
+	var edge: Array[int] = [source]
+	var depth := 0
+	var seen := {source: true}
+	while not edge.is_empty():
+		depth += 1
+		var next: Array[int] = []
+		for i in edge:
+			for j in board_lanes[i]:
+				if seen.has(j):
+					continue
+				seen[j] = true
+				hops[j] = depth
+				if owner[j] == OURS:
+					next.append(j)
+		edge = next
+	return hops
+
+
+## reachable(source, target) and flight_time(source, target) from `hops` (hops_from(source)).
+func _reaches(source: int, target: int, hops: PackedInt32Array) -> bool:
+	if source == target:
+		return false
+	if tier == 0:
+		return not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
+	return not (owner[target] == GREY and is_holding(target)) and hops[target] > 0
+
+
+func _flight(source: int, target: int, hops: PackedInt32Array) -> float:
+	if tier == 0:
+		return flight_time(source, target)
+	return maxi(hops[target], 1) * HOP[tier] / flight_speed(save)
+
+
 ## The tier seals: at least 75% of the nodes OURS, the boss OURS (on UNIVERSE every holding signed off
 ## instead) and no grievance older than a minute.
 func can_seal() -> bool:
@@ -699,6 +749,8 @@ func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 		return false
 	if not reachable(source, target):
 		refused = OUT_OF_SCOPE if tier == 0 else NO_STANDING
+		if tier > 0 and owner[target] == GREY and is_holding(target) and not route(source, target).is_empty():
+			refused = HEAD_OFFICE_ONLY  # A route, but drones never touch a grey holding.
 		return false
 	if drones[source] < 1.0:
 		refused = NO_STAFF
@@ -757,6 +809,8 @@ func step(dt: float) -> void:
 		save.universe_owned = maxf(save.universe_owned, owned_percent())
 		if tier == 2:  # The last tier: 100%, the end state (the finale is slice 4's).
 			save.survey_done = true
+			station_queue = PackedInt32Array()  # Nothing left to direct: the tags come off.
+			station_target = -1
 			_tape(tr("THE SURVEY IS COMPLETE"))
 		else:
 			_tape(tr("ABSORBED IN THE MERGER"))
@@ -845,27 +899,28 @@ func _autopilot() -> void:
 		if owner[i] != OURS or drones[i] < 1.0 or time - hand_at[i] < AUTO_IDLE:
 			continue
 		var count := maxf(1.0, floorf(floorf(drones[i]) * share))
+		var hops := hops_from(i)
 		var best := -1
 		for j in owner.size():
-			if owner[j] == UNAFFILIATED and count * s > drones[j] * THEIRS and reachable(i, j) \
-					and (best < 0 or flight_time(i, j) < flight_time(i, best)):
+			if owner[j] == UNAFFILIATED and count * s > drones[j] * THEIRS and _reaches(i, j, hops) \
+					and (best < 0 or _flight(i, j, hops) < _flight(i, best, hops)):
 				best = j
 		if best < 0:
 			for j in owner.size():
-				if owner[j] != GREY or not reachable(i, j):
+				if owner[j] != GREY or not _reaches(i, j, hops):
 					continue
-				if best < 0 or _better(i, j, best, weakest):
+				if best < 0 or _better(i, j, best, weakest, hops):
 					best = j
 		if best >= 0:
 			send(i, best, share, false)
 
 
 ## Whether target j beats target k for a send from i: least resistance, or nearest (then least resistance).
-func _better(i: int, j: int, k: int, weakest: bool) -> bool:
+func _better(i: int, j: int, k: int, weakest: bool, hops: PackedInt32Array) -> bool:
 	if weakest:
 		return resist[j] < resist[k]
-	var tj := flight_time(i, j)
-	var tk := flight_time(i, k)
+	var tj := _flight(i, j, hops)
+	var tk := _flight(i, k, hops)
 	return tj < tk or (tj == tk and resist[j] < resist[k])
 
 
@@ -943,11 +998,11 @@ func _walkout(fleet: float) -> void:
 func _picket(from: int) -> int:
 	var best := -1
 	var best_hops := 0
+	var dist := hops_from(from)
 	for j in owner.size():
 		if owner[j] != GREY or not Array(board_lanes[j]).any(func(x: int) -> bool: return owner[x] == OURS):
 			continue
-		var hops := route(from, j).size()
-		hops = hops if hops > 0 else owner.size() + 1
+		var hops := dist[j] + 1 if dist[j] > 0 else owner.size() + 1  # route(from, j)'s size
 		if best < 0 or hops < best_hops:
 			best = j
 			best_hops = hops
@@ -967,11 +1022,11 @@ func _raid() -> void:
 			continue
 		var j := -1
 		var j_hops := 0
+		var dist := hops_from(i)
 		for k in range(1, owner.size()):
 			if owner[k] != OURS:
 				continue
-			var hops := route(i, k).size()
-			hops = hops if hops > 0 else owner.size() + 1
+			var hops := dist[k] + 1 if dist[k] > 0 else owner.size() + 1  # route(i, k)'s size
 			if j < 0 or hops < j_hops:
 				j = k
 				j_hops = hops
@@ -1016,11 +1071,16 @@ func _battle(i: int, won: bool, destroyed: float, hand: bool) -> void:
 	save.commendations += paid
 	save.commendations_earned += paid
 	if not stamped(save, CARD_INCIDENTS):
+		if not won:  # An unfiled loss is remembered by where it happened.
+			save.last_lost_incident = title_of(i)
 		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(title_of(i)))
 		return
 	var number := grouped(save.incident_number)
 	save.incident_number += 1
-	var called := tr(INCIDENT_NAMES[randi() % INCIDENT_NAMES.size()])
+	var name_key := INCIDENT_NAMES[randi() % INCIDENT_NAMES.size()]
+	var called := tr(name_key)
+	if not won:
+		save.last_lost_incident = name_key  # Untranslated: the silence panel translates it.
 	if won:
 		_tape(tr("INCIDENT %s: %s. WON. +%s COMMENDATIONS.") % [number, called, paid])
 	else:
@@ -1059,13 +1119,16 @@ func bearing(i: int) -> float:
 	return atan2(-d.x, -d.y)
 
 
-## A click on cluster i: queued after the current target. Refused (false, `refused` says why) when not
-## eligible, awaiting countersignature or with the queue full; silently when queued already.
+## A click on cluster i: queued after the current target. Refused (false, `refused` says why) before
+## the station is up, when not eligible, awaiting countersignature or with the queue full; silently when
+## queued already.
 func queue_directive(i: int) -> bool:
 	refused = ""
-	if not station_on() or i == station_target or i in station_queue:
+	if i == station_target or i in station_queue:
 		return false
-	if not eligible(i):
+	if not station_on():
+		refused = NOT_BUILT
+	elif not eligible(i):
 		refused = NOT_ELIGIBLE
 	elif awaiting(i):
 		refused = AWAITING
@@ -1151,7 +1214,18 @@ func _fire() -> void:
 	save.directives_issued += 1
 	_tape(tr("DIRECTIVE %04d ISSUED TO %s") % [save.directives_issued, tr(title_of(i))])
 	directive_fired.emit(i)
+	_wipe(i)
 	_direct(i)
+
+
+## The beam to cluster i crosses every UNAFFILIATED body on its bearing (BEAM_SPREAD) nearer than i:
+## their pickets are gone. No battle, no commendations, no incident.
+func _wipe(i: int) -> void:
+	var reach := position(i).distance_to(position(0))
+	for j in owner.size():
+		if owner[j] == UNAFFILIATED and position(j).distance_to(position(0)) < reach \
+				and absf(wrapf(bearing(j) - bearing(i), -PI, PI)) <= BEAM_SPREAD:
+			drones[j] = 0.0
 
 
 ## A directive lands on cluster i: a normal cluster converts, a holding takes one sign-off (and
@@ -1186,6 +1260,7 @@ func _hold_beam(dt: float) -> void:
 		for j in size():
 			var crossed := wrapf(bearing(j) - from, -PI, PI) * _sweep_dir
 			if crossed > 0.0 and crossed <= swing and _can_direct(j):
+				_wipe(j)
 				_direct(j)
 				hit = true
 	if _beam <= 0.0:

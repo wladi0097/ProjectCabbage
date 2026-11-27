@@ -787,6 +787,57 @@ func test_standing_orders_take_a_grievance_they_can_beat_before_any_grey_body() 
 	assert_int(strong.owner[strong.fleets[0].target]).is_equal(Survey.GREY)
 
 
+## What the autopilot sent to before one BFS per source replaced its reachable/flight_time calls:
+## per idle OURS body, its target by the old rules (-1: none).
+func _autopilot_by_route(s: Survey) -> Array[int]:
+	var share := Survey.auto_share(s.save)
+	var out: Array[int] = []
+	for i in s.owner.size():
+		if s.owner[i] != Survey.OURS or s.drones[i] < 1.0 or s.time - s.hand_at[i] < Survey.AUTO_IDLE:
+			continue
+		var count := maxf(1.0, floorf(floorf(s.drones[i]) * share))
+		var best := -1
+		for j in s.owner.size():
+			if s.owner[j] == Survey.UNAFFILIATED and count * Survey.strength(s.save) > s.drones[j] * Survey.THEIRS \
+					and s.reachable(i, j) and (best < 0 or s.flight_time(i, j) < s.flight_time(i, best)):
+				best = j
+		if best < 0:
+			for j in s.owner.size():
+				if s.owner[j] != Survey.GREY or not s.reachable(i, j):
+					continue
+				var tj := s.flight_time(i, j)
+				var tk := s.flight_time(i, best) if best >= 0 else INF
+				if best < 0 or tj < tk or (tj == tk and s.resist[j] < s.resist[best]):
+					best = j
+		out.append(best)
+	return out
+
+
+func test_the_autopilot_picks_the_same_targets_from_one_route_search_per_body() -> void:
+	for board in [1, 2]:
+		var s := galaxy(["standing_orders"]) if board == 1 else universe(["standing_orders"])
+		seed(7 + board)
+		for i in range(1, s.size()):
+			var roll := randi() % 4
+			if roll == 0:
+				own(s, [i], float(randi() % 40))
+			elif roll == 1:
+				s.owner[i] = Survey.UNAFFILIATED
+				s.drones[i] = float(randi() % 30)
+		s.drones[0] = 25.0
+		var expected := _autopilot_by_route(s)
+		var sent: Array[int] = []
+		var sources: Array[int] = []
+		for i in s.owner.size():
+			if s.owner[i] == Survey.OURS and s.drones[i] >= 1.0:
+				sources.append(i)
+		s._autopilot()
+		for f in s.fleets:
+			sent.append(f.target)
+		assert_array(sent).override_failure_message("board %d" % board).is_equal(expected.filter(func(t: int) -> bool: return t >= 0))
+		assert_bool(sources.size() > 3).is_true()  # The fixture has several bodies to send from.
+
+
 func test_targeting_on_the_galaxy_picks_the_weakest_body_reachable_along_lanes() -> void:
 	var s := galaxy(["standing_orders", "targeting"])
 	s.drones[0] = 10.0
@@ -1008,7 +1059,10 @@ func test_drones_cannot_touch_a_grey_holding() -> void:
 	var s := universe([])
 	own(s, [ABELL_262], 10.0)
 	assert_bool(s.send(ABELL_262, SMALLEST)).is_false()
-	assert_str(s.refused).is_equal(Survey.NO_STANDING)
+	assert_str(s.refused).is_equal(Survey.HEAD_OFFICE_ONLY)  # A route reaches it: only the station may.
+	s.drones[0] = 10.0
+	assert_bool(s.send(0, LARGEST)).is_false()
+	assert_str(s.refused).is_equal(Survey.NO_STANDING)  # No route at all.
 	s.drones[SMALLEST] = 1.0e60  # Walkers beaten off it leave our drones standing there: they convert nothing.
 	s.step(10.0)
 	assert_int(s.owner[SMALLEST]).is_equal(Survey.GREY)
@@ -1024,6 +1078,44 @@ func test_a_directive_needs_an_ours_neighbour_on_a_filament() -> void:
 	assert_bool(s.queue_directive(SMALLEST)).is_true()
 	assert_str(s.refused).is_empty()
 	assert_bool(s.queue_directive(ABELL_262)).is_false()  # Ours already.
+
+
+func test_a_directive_before_the_head_office_is_built_is_refused_with_a_reason() -> void:
+	var s := universe([])  # THE STALK not stamped: nothing to issue directives with.
+	s.step(0.05)
+	assert_bool(s.queue_directive(RING_0)).is_false()
+	assert_str(s.refused).is_equal(Survey.NOT_BUILT)
+	assert_array(Array(s.station_queue)).is_empty()
+
+
+func test_the_beam_wipes_the_pickets_on_its_line_nearer_than_its_target_without_a_battle() -> void:
+	var s := station()
+	own(s, [9])  # ABELL 3558, the side cluster 12 degrees off: ABELL 496 (8) is eligible through it.
+	for i: int in [7, 10, RING_0]:  # On the line nearer, on the line beyond, off the line.
+		s.owner[i] = Survey.UNAFFILIATED
+		s.drones[i] = 50.0
+	s.station_yaw = s.bearing(8)
+	assert_bool(s.queue_directive(8)).is_true()
+	s.step(0.05)
+	assert_int(s.save.directives_issued).is_equal(1)
+	assert_int(s.owner[8]).is_equal(Survey.OURS)
+	assert_float(s.drones[7]).is_equal(0.0)
+	assert_int(s.owner[7]).is_equal(Survey.UNAFFILIATED)  # The grievance stays open: only its pickets are gone.
+	assert_float(s.drones[10]).is_equal(50.0)
+	assert_float(s.drones[RING_0]).is_equal(50.0)
+	assert_int(s.save.battles_won + s.save.battles_lost).is_equal(0)
+	assert_int(s.save.commendations).is_equal(0)
+
+
+func test_a_lost_battle_names_the_incident_the_silence_is_held_for() -> void:
+	var s := universe([])
+	s._battle(ABELL_262, true, 10.0, true)
+	assert_str(s.save.last_lost_incident).is_empty()  # A win is no loss.
+	s._battle(ABELL_262, false, 0.0, true)
+	assert_str(s.save.last_lost_incident).is_equal("ABELL 262")  # Unfiled: where it happened.
+	s.save.stamped.append(Survey.CARD_INCIDENTS)
+	s._battle(ABELL_262, false, 0.0, true)
+	assert_bool(Survey.INCIDENT_NAMES.has(s.save.last_lost_incident)).is_true()
 
 
 func test_a_holding_needs_its_full_ladder_of_sign_offs() -> void:
@@ -1258,8 +1350,12 @@ func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:
 	s.step(0.05)
 	assert_bool(s.sealed).is_false()
 	own(s, [LARGEST])
+	s.station_queue = PackedInt32Array([RING_0])
+	s.station_target = 30
 	s.step(0.05)
 	assert_bool(s.sealed).is_true()
 	assert_bool(s.save.survey_done).is_true()
+	assert_array(Array(s.station_queue)).is_empty()  # Nothing left to direct: the tags come off.
+	assert_int(s.station_target).is_equal(-1)
 	assert_float(s.save.universe_owned).is_equal_approx(100.0, 1e-9)
 	assert_bool(on_tape(s, "THE SURVEY IS COMPLETE")).is_true()

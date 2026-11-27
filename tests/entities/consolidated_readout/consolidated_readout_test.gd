@@ -46,8 +46,8 @@ func test_the_tape_prints_a_line_per_new_decimal_place() -> void:
 	assert_int(save.survey_tape.size()).is_equal(3)
 
 
-func test_a_place_line_prints_the_share_at_that_place_with_every_zero() -> void:
-	assert_str(ConsolidatedReadout.place_line(1)).is_equal("0." + "0".repeat(26) + "1000 %")
+func test_a_place_line_prints_the_share_at_that_place_with_every_leading_zero() -> void:
+	assert_str(ConsolidatedReadout.place_line(1)).is_equal("0." + "0".repeat(26) + "1%")
 
 
 func test_the_tape_keeps_only_its_last_forty_lines() -> void:

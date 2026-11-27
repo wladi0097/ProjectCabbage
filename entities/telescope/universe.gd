@@ -77,10 +77,11 @@ const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0
 ## lower-left foreground.
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(-3, 29, 60))
-## UNIVERSE's home: the same pitch, aimed at LOCAL GROUP and the HEAD OFFICE on it at the board centre,
-## the filaments running out to the holdings all round.
+## UNIVERSE's home: the same pitch, 1.4 times closer than a full frame of the board would sit, aimed
+## 14 units in front of LOCAL GROUP so the near and far holdings share the frame and the far ones stay
+## clear of the slip (the HEAD OFFICE on LOCAL GROUP sits a little above the middle).
 const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(0, 66.47, 66.47))
+		Vector3(0, 47.479, 61.479))
 ## The HEAD OFFICE section cards, in build order: each one stamped adds its layer to the scaffold.
 const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "station_stalk"]
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.
@@ -213,6 +214,10 @@ func sync(survey: Survey) -> void:
 		built += int(Survey.stamped(save, card))
 	if head_office.stage != built:
 		head_office.show_stage(built)
+	# UNIVERSE's station: commissioned only once the survey says so, else the layers built so far.
+	var station_stage := HeadOffice.STAGE_COMMISSIONED if save.station_commissioned else built
+	if station.stage != station_stage:
+		station.show_stage(station_stage)
 	var tagged := SurveyTree.level(save, "employee_month") > 0
 	_drone_trail.visible = false
 	if not survey.started() or _turning:  # Turning: the survey is on the next board, the old one is shown.
@@ -227,7 +232,7 @@ func sync(survey: Survey) -> void:
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
 		if survey.tier == 2:
 			hatch(planet, survey.countersign_left(i) > 0.0)
-	if survey.tier == 2:
+	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
 		_sync_station(survey)
 	pickets.show_fleets(picket_specks(survey), survey.tier)
 	var shown: Array[SurveyFleets.Speck] = []
@@ -243,7 +248,7 @@ func sync(survey: Survey) -> void:
 	# EMPLOYEE OF THE MONTH: Drone 1 wears its name tag, in flight or where it waits.
 	if drone_1 == Vector3.INF and survey.drone_1 >= 0:
 		drone_1 = to_local(board(survey.tier)[survey.drone_1].centre())
-	_drone_tag.visible = tagged and drone_1 != Vector3.INF
+	_drone_tag.visible = tagged and drone_1 != Vector3.INF and survey.tier < 2  # UNIVERSE: one drone is lost in 25-drone specks.
 	if _drone_tag.visible:
 		_drone_tag.position = drone_1
 

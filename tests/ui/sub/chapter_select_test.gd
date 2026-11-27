@@ -112,7 +112,10 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 	assert_array(BossReport.due(_start(5))).is_equal(["galaxy_open"])
 	assert_bool(_start(5).stamped.has("rezone_sun")).is_true()
 	var universe := _start(6)
+	assert_array(BossReport.due(universe)).is_equal(["universe_open"])  # The station commissions at the first step.
+	universe.station_commissioned = true
 	assert_array(BossReport.due(universe)).is_equal(["universe_open", "head_office_operational"])
+	universe.station_commissioned = false
 	assert_bool(universe.stamped.has("station_stalk")).is_true()
 	assert_bool(universe.stamped.has("standing_directive")).is_false()
 	assert_bool(UpgradeDesk.survey_waiting(universe)).is_true()

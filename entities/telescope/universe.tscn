@@ -608,10 +608,13 @@ mass = 5e+17
 r0 = 100
 lanes = Array[int]([1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36])
 
+[node name="Name" parent="Tiers/Universe/LocalGroup/Body" index="0"]
+offset = Vector2(0, -175)
+
 [node name="Filament0_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
 title = "ABELL 262"
-distance = 10.8680
+distance = 11.4475
 size = 1.000
 index = 1
 mass = 1e+18
@@ -631,7 +634,7 @@ lanes = Array[int]([1])
 [node name="Filament3_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 0, 0, 0)
 title = "ABELL 347"
-distance = 9.3711
+distance = 11.4475
 size = 1.022
 index = 3
 mass = 1.9783188827841702e+18
@@ -651,7 +654,7 @@ lanes = Array[int]([3])
 [node name="Filament6_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, -0.000000, 0, 0, 0)
 title = "ABELL 400"
-distance = 8.3600
+distance = 11.4475
 size = 1.044
 index = 5
 mass = 3.913745601980376e+18
@@ -671,7 +674,7 @@ lanes = Array[int]([5])
 [node name="Filament1_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
 title = "ABELL 426"
-distance = 9.3711
+distance = 11.4475
 size = 1.067
 index = 7
 mass = 7.742636826811277e+18
@@ -711,7 +714,7 @@ lanes = Array[int]([8])
 [node name="Filament4_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
 title = "ABELL 539"
-distance = 10.8680
+distance = 11.4475
 size = 1.089
 index = 11
 mass = 1.5317404637020735e+19
@@ -751,7 +754,7 @@ lanes = Array[int]([12])
 [node name="Filament7_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
 title = "ABELL 1367"
-distance = 9.3711
+distance = 11.4475
 size = 1.111
 index = 15
 mass = 3.030271082866393e+19
@@ -791,7 +794,7 @@ lanes = Array[int]([16])
 [node name="Filament2_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
 title = "ABELL 1795"
-distance = 8.3600
+distance = 11.4475
 size = 1.133
 index = 19
 mass = 5.994842503189421e+19
@@ -841,7 +844,7 @@ lanes = Array[int]([22])
 [node name="Filament5_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
 title = "ABELL 2199"
-distance = 9.3711
+distance = 11.4475
 size = 1.156
 index = 24
 mass = 1.1859710123376658e+20
@@ -901,7 +904,7 @@ lanes = Array[int]([0, 1, 7])
 [node name="Ring1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.382683, 0, 0.923880, 0, 1, 0, -0.923880, 0, 0.382683, 0, 0, 0)
 title = "NGC 4636 GROUP"
-distance = 9.5293
+distance = 11.4475
 size = 1.200
 index = 30
 mass = 4.641588833612792e+20
@@ -911,7 +914,7 @@ lanes = Array[int]([0, 7, 19])
 [node name="Ring2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.382683, 0, 0.923880, 0, 1, 0, -0.923880, 0, -0.382683, 0, 0, 0)
 title = "NGC 1399 GROUP"
-distance = 9.5293
+distance = 11.4475
 size = 1.222
 index = 31
 mass = 9.182542835656263e+20
@@ -941,7 +944,7 @@ lanes = Array[int]([0, 11, 24])
 [node name="Ring5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.382683, 0, -0.923880, 0, 1, 0, 0.923880, 0, -0.382683, 0, 0, 0)
 title = "NGC 2563 GROUP"
-distance = 9.5293
+distance = 11.4475
 size = 1.289
 index = 34
 mass = 7.109709432312424e+21
@@ -951,7 +954,7 @@ lanes = Array[int]([0, 5, 24])
 [node name="Ring6" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.382683, 0, -0.923880, 0, 1, 0, 0.923880, 0, 0.382683, 0, 0, 0)
 title = "NGC 4325 GROUP"
-distance = 9.5293
+distance = 11.4475
 size = 1.311
 index = 35
 mass = 1.4065272421052393e+22
@@ -976,8 +979,8 @@ material_override = SubResource("LaneInk")
 script = ExtResource("8_lanes")
 
 [node name="HeadOffice" parent="Tiers/Universe" instance=ExtResource("9_office")]
-transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 0, 0, 0)
-stage = 4
+transform = Transform3D(4.4, 0, 0, 0, 4.4, 0, 0, 0, 4.4, 0, 0, 0)
+stage = 3
 
 [node name="QueueTag1" type="Label3D" parent="Tiers/Universe"]
 visible = false
@@ -1026,6 +1029,21 @@ text = "3"
 font = ExtResource("6_font")
 font_size = 30
 outline_size = 8
+
+[node name="Caption" type="Label3D" parent="Tiers/Universe"]
+gi_mode = 0
+cast_shadow = 0
+offset = Vector2(0, -205)
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+modulate = Color(0.62, 0.66, 0.64, 0.6)
+outline_modulate = Color(0.05, 0.06, 0.06, 0.8)
+text = "NOT TO SCALE (LEGAL)"
+font = ExtResource("6_font")
+font_size = 16
+outline_size = 5
 
 [node name="Sounds" type="Node" parent="Tiers/Universe"]
 
