@@ -194,7 +194,7 @@ func showing_universe() -> bool:
 ## The rocket has flown off (LaunchSite.launched): it is on the books at once, and the telescope
 ## refocuses onto the universe.
 func rocket_launched() -> void:
-	SaveManager.save.rocket_launched = true
+	UpgradeDesk.launch(SaveManager.save)
 	_refocus_to(_show_universe.bind(true))
 
 

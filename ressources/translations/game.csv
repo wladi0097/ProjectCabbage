@@ -4904,6 +4904,7 @@ Drones fly faster, and standing orders go out sooner and send more.","Movement i
 Drones fly faster, and standing orders go out sooner and send more.","Bewegung ist ein Haushaltsposten.
 Drohnen fliegen schneller, Daueraufträge ergehen früher und schicken mehr."
 WAITS FOR THE SURVEY TAPE AT:,WAITS FOR THE SURVEY TAPE AT:,WARTET AUF DEN ERFASSUNGSSTREIFEN BEI:
+NEEDS %s OF THE UNIVERSE,NEEDS %s OF THE UNIVERSE,BENÖTIGT %s DES UNIVERSUMS
 COST %s CABBAGES,COST %s CABBAGES,KOSTEN %s KOHLKÖPFE
 COST %s COMMENDATIONS,COST %s COMMENDATIONS,KOSTEN %s BELOBIGUNGEN
 UNIVERSE YIELD +%d%%,UNIVERSE YIELD +%d%%,UNIVERSUMSERTRAG +%d%%

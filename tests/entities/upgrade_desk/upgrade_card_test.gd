@@ -408,3 +408,17 @@ func test_a_long_name_and_subline_title_breaks_after_its_colon_never_leaving_a_w
 	assert_bool(UpgradeCard.fits(split, UpgradeCard.fit_size(split, UpgradeCard.HEADING_SIZE, UpgradeCard.HEADING_BOX), UpgradeCard.HEADING_BOX)).is_true()
 	assert_str(UpgradeCard.heading_text("RE: HQ", UpgradeCard.HEADING_BOX)).is_equal("RE: HQ")  # Fits on one line: untouched.
 	assert_str(UpgradeCard.heading_text("NUCLEAR FAMILY", UpgradeCard.HEADING_BOX)).is_equal("NUCLEAR FAMILY")
+
+
+func test_a_card_short_of_its_universe_share_prints_the_share_and_fades_its_price_until_it_is_owned() -> void:
+	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("replication_clause")))
+	add_child(card)
+	var wait := card.get_node("Look/ShareWait") as Label3D
+	var price := card.get_node("Look/Price") as Label3D
+	card.show_share_wait("NEEDS 1.01e-28 % OF THE UNIVERSE")
+	assert_bool(wait.visible).is_true()
+	assert_str(wait.text).is_equal("NEEDS 1.01e-28 % OF THE UNIVERSE")
+	assert_that(price.modulate).is_equal(UpgradeCard.WAIT_INK)
+	card.show_share_wait("")
+	assert_bool(wait.visible).is_false()
+	assert_that(price.modulate).is_equal(UpgradeCard.INK)
