@@ -71,6 +71,11 @@ offset = Vector2(0, -48)
 font_size = 33
 outline_size = 4
 
+[node name="Count" parent="Body" index="1"]
+offset = Vector2(0, 46)
+font_size = 28
+outline_size = 4
+
 [node name="Mesh" parent="Body/Globe" index="0"]
 transform = Transform3D(1, 0, 0, 0, 0.15, 0, 0, 0, 1, 0, 0, 0)
 

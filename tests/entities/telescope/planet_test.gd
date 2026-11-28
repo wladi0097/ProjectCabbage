@@ -81,3 +81,33 @@ func test_board_names_draw_over_lanes_with_a_dark_outline() -> void:
 	assert_int(label.outline_render_priority).is_greater(0)
 	assert_float(label.outline_modulate.a).is_equal(1.0)
 	assert_float(label.outline_modulate.v).is_less(0.1)
+
+
+func test_the_count_label_shows_a_bodys_drones_and_ours_flying_in() -> void:
+	assert_str(Planet.count_text(true, 12.7, 0.0)).is_equal("12")
+	assert_str(Planet.count_text(true, 0.0, 0.0)).is_equal("0")  # Ours and empty: nothing to drag from.
+	assert_str(Planet.count_text(true, 12.0, 5.0)).is_equal("12 +5")
+	assert_str(Planet.count_text(false, 0.0, 5.0)).is_equal("+5")  # A grey target with drones on the way.
+	assert_str(Planet.count_text(false, 3.0, 0.0)).is_equal("3")
+	assert_str(Planet.count_text(false, 0.0, 0.0)).is_empty()
+
+
+func test_the_count_label_hides_when_it_has_nothing_to_say() -> void:
+	var planet := _planet()
+	var count := planet.get_node("Body/Count") as Label3D
+	assert_bool(count.visible).is_false()
+	planet.show_count("12 +5")
+	assert_bool(count.visible).is_true()
+	assert_str(count.text).is_equal("12 +5")
+	planet.show_count("")
+	assert_bool(count.visible).is_false()
+
+
+func test_the_count_label_sits_clear_of_the_name() -> void:
+	for path: String in ["res://entities/telescope/planet.tscn", "res://entities/telescope/galaxy_node.tscn",
+			"res://entities/telescope/universe_node.tscn"]:
+		var planet: Planet = auto_free((load(path) as PackedScene).instantiate())
+		var name_tag := planet.get_node("Body/Name") as Label3D
+		var count := planet.get_node("Body/Count") as Label3D
+		# The name hangs below the body, the count stands above it: never on the same side.
+		assert_float(signf(count.offset.y)).override_failure_message(path).is_not_equal(signf(name_tag.offset.y))

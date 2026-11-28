@@ -988,3 +988,16 @@ func test_a_pan_moves_the_camera_with_it_and_backing_out_eases_to_the_unpanned_h
 	assert_bool(universe.back_out()).is_true()
 	assert_vector(universe.pan).is_equal(Vector3.ZERO)
 	assert_bool(universe.back_out()).is_false()  # Nothing left to back out of: Esc may leave.
+
+
+func test_each_body_on_the_board_shows_its_drones_and_those_flying_in() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.drones[0] = 10.0
+	survey.send(0, 3)  # Half of Earth's drones to Mars.
+	universe.sync(survey)
+	var count := func(body: String) -> Label3D: return universe.get_node("Tiers/System/%s/Body/Count" % body) as Label3D
+	assert_bool(count.call("Earth").visible).is_true()
+	assert_str(count.call("Earth").text).is_equal("5")
+	assert_str(count.call("Mars").text).is_equal("+5")
+	assert_bool(count.call("Venus").visible).is_false()  # Grey, nobody on it or on the way.

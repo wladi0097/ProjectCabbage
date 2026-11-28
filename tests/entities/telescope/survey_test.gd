@@ -1433,3 +1433,14 @@ func test_a_grey_body_with_no_drones_of_ours_on_it_sends_nothing() -> void:
 	var s := survey()
 	assert_bool(s.recallable(7)).is_false()
 	assert_bool(s.send(7, 0)).is_false()
+
+
+func test_a_body_counts_our_drones_flying_in_to_it() -> void:
+	var s := survey(["survey_drone", "replication_clause"])
+	s.drones[0] = 10.0
+	s.send(0, 3)
+	s.drones[0] = 9.0
+	s.send(0, 3)
+	var arriving := s.arriving()
+	assert_float(arriving[3]).is_equal(5.0 + 4.0)
+	assert_float(arriving[0]).is_equal(0.0)
