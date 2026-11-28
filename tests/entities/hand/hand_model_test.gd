@@ -154,3 +154,13 @@ func test_a_hand_on_a_turned_table_leans_with_the_motion_as_seen_from_that_table
 	model.move_to(Vector3(1, 1, -0.2), 0.1)  # Right across the table.
 	assert_float(model._sway.z).is_less(0.0)  # Rolls right.
 	assert_float(model._sway.x).is_equal_approx(0.0, 0.0001)  # Does not tip.
+
+
+func test_a_shrunk_sleeve_scales_the_cuff_bone_and_leaves_the_glove_alone() -> void:
+	var model := SCENE.instantiate() as HandModel
+	model.sleeve = 0.35
+	add_child(model)
+	auto_free(model)
+	var skeleton := model.get_node("Model/Armature/Skeleton3D") as Skeleton3D
+	assert_vector(skeleton.get_bone_pose_scale(skeleton.find_bone("Sleeve"))).is_equal_approx(Vector3.ONE * 0.35, Vector3.ONE * 0.001)
+	assert_vector(skeleton.get_bone_pose_scale(skeleton.find_bone("Palm"))).is_equal_approx(Vector3.ONE, Vector3.ONE * 0.001)
