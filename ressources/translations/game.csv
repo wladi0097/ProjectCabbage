@@ -5012,6 +5012,50 @@ NORMA ACCOUNTS C,NORMA ACCOUNTS C,NORMA-KONTEN C
 CORE ACCOUNTS A,CORE ACCOUNTS A,KERNKONTEN A
 CORE ACCOUNTS B,CORE ACCOUNTS B,KERNKONTEN B
 CENTRAL FILING,CENTRAL FILING,ZENTRALABLAGE
+SAGITTARIUS D,SAGITTARIUS D,SAGITTARIUS D
+SAGITTARIUS E,SAGITTARIUS E,SAGITTARIUS E
+SAGITTARIUS F,SAGITTARIUS F,SAGITTARIUS F
+SAGITTARIUS G,SAGITTARIUS G,SAGITTARIUS G
+SAGITTARIUS H,SAGITTARIUS H,SAGITTARIUS H
+SAGITTARIUS I,SAGITTARIUS I,SAGITTARIUS I
+SAGITTARIUS J,SAGITTARIUS J,SAGITTARIUS J
+SAGITTARIUS K,SAGITTARIUS K,SAGITTARIUS K
+SAGITTARIUS L,SAGITTARIUS L,SAGITTARIUS L
+PERSEUS D,PERSEUS D,PERSEUS D
+PERSEUS E,PERSEUS E,PERSEUS E
+PERSEUS F,PERSEUS F,PERSEUS F
+PERSEUS G,PERSEUS G,PERSEUS G
+PERSEUS H,PERSEUS H,PERSEUS H
+PERSEUS I,PERSEUS I,PERSEUS I
+PERSEUS J,PERSEUS J,PERSEUS J
+PERSEUS K,PERSEUS K,PERSEUS K
+PERSEUS L,PERSEUS L,PERSEUS L
+SCUTUM-CENTAURUS D,SCUTUM-CENTAURUS D,SCUTUM-CENTAURUS D
+SCUTUM-CENTAURUS E,SCUTUM-CENTAURUS E,SCUTUM-CENTAURUS E
+SCUTUM-CENTAURUS F,SCUTUM-CENTAURUS F,SCUTUM-CENTAURUS F
+SCUTUM-CENTAURUS G,SCUTUM-CENTAURUS G,SCUTUM-CENTAURUS G
+SCUTUM-CENTAURUS H,SCUTUM-CENTAURUS H,SCUTUM-CENTAURUS H
+SCUTUM-CENTAURUS I,SCUTUM-CENTAURUS I,SCUTUM-CENTAURUS I
+SCUTUM-CENTAURUS J,SCUTUM-CENTAURUS J,SCUTUM-CENTAURUS J
+NORMA ACCOUNTS D,NORMA ACCOUNTS D,NORMA-KONTEN D
+NORMA ACCOUNTS E,NORMA ACCOUNTS E,NORMA-KONTEN E
+NORMA ACCOUNTS F,NORMA ACCOUNTS F,NORMA-KONTEN F
+NORMA ACCOUNTS G,NORMA ACCOUNTS G,NORMA-KONTEN G
+NORMA ACCOUNTS H,NORMA ACCOUNTS H,NORMA-KONTEN H
+NORMA ACCOUNTS I,NORMA ACCOUNTS I,NORMA-KONTEN I
+NORMA ACCOUNTS J,NORMA ACCOUNTS J,NORMA-KONTEN J
+"UNDER REVIEW · %d S","UNDER REVIEW · %d S","UNTER PRÜFUNG · %d S"
+OVERSTAFFED,OVERSTAFFED,ÜBERBESETZT
+"Initiative has been formalised. An intern left idle is deemed to have volunteered.
+Right-drag from a body of ours to the next body that should be cabbage: that is its standing route, and every 5 s an idle body sends half its interns along it. A body with no route holds its staff. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
+Right-drag from a body of ours to the next body that should be cabbage: that is its standing route, and every 5 s an idle body sends half its interns along it. A body with no route holds its staff. DISPATCH opens on the SURVEY sheet.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
+Rechts von einem unserer Himmelskörper zum nächsten ziehen, der Kohl werden soll: Das ist seine Dauerroute, und alle 5 s schickt ein untätiger Himmelskörper die Hälfte seiner Praktikanten dorthin. Ohne Route behält er seine Leute. ENTSENDUNG öffnet sich auf dem VERMESSUNGS-Blatt."
+"Targets are now chosen on merit. The weakest have been notified.
+A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Targets are now chosen on merit. The weakest have been notified.
+A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Ziele werden jetzt nach Leistung ausgewählt. Die Schwächsten wurden benachrichtigt.
+Ein Himmelskörper ohne Dauerroute schickt seine Praktikanten zum schwächsten Nachbarn, der noch kein Kohl ist, nie zu einem unter Prüfung."
+"%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.","%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.","%s STEHT UNTER PRÜFUNG. ÜBERNAHMEAUFWAND %d S LANG GEVIERTELT."
+"RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE · RIGHT CLICK IT: CLEAR","RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE · RIGHT CLICK IT: CLEAR","RECHTS VON EIGENEM HIMMELSKÖRPER ZIEHEN: DAUERROUTE · RECHTSKLICK DARAUF: LÖSCHEN"
 RAISE THE CAP I,RAISE THE CAP I,OBERGRENZE ANHEBEN I
 "Exemplary conduct has been converted into headroom.
 The drone specification takes 12 AUTONOMY points, not 8.","Exemplary conduct has been converted into headroom.

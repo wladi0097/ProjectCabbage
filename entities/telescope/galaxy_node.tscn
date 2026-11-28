@@ -27,10 +27,15 @@ orbit_ring = false
 
 [node name="Name" parent="Body" index="0"]
 visible = true
-offset = Vector2(0, -52)
+offset = Vector2(0, -46)
+font_size = 17
 
 [node name="Count" parent="Body" index="1"]
-offset = Vector2(0, 50)
+offset = Vector2(0, 42)
+font_size = 17
+
+[node name="Tag" parent="Body" index="2"]
+offset = Vector2(0, 62)
 
 [node name="Mesh" parent="Body/Globe" index="0"]
 cast_shadow = 0

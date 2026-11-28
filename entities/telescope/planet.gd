@@ -29,6 +29,8 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 @onready var _name: Label3D = $Body/Name
 ## The drone count tag, above the body (the name sits below): Universe fills it while the survey runs.
 @onready var _count: Label3D = $Body/Count
+## The status tag above the count, in rust (GALAXY: UNDER REVIEW · 14 S, OVERSTAFFED): Universe fills it.
+@onready var _tag: Label3D = $Body/Tag
 
 
 func _ready() -> void:
@@ -80,6 +82,17 @@ func show_count(text: String) -> void:
 	_count.visible = text != ""
 	if _count.text != text:
 		_count.text = text
+
+
+## Shows `text` on the status tag ("" hides it).
+func show_tag(text: String) -> void:
+	_tag.visible = text != ""
+	if _tag.text != text:
+		_tag.text = text
+
+
+func tag_text() -> String:
+	return _tag.text if _tag.visible else ""
 
 
 ## The count tag's text: whole drones on site, then "+n" for ours flying in. A body we own shows its

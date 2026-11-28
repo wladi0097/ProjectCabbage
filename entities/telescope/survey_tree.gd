@@ -147,13 +147,13 @@ const NODES := [
 	# SUPPLY LINE (a taproot down toward the farm): ALLOTMENT YIELD as three root hairs, paid in cabbages,
 	# ORBITAL ALLOTMENTS' rate per place ×1.6 a step (3 → 4.8 → 7.7 → 12.3%).
 	{id = "allot_1", parent = "", at = Vector2(0.25, 1.12), icon = "sprout", price = 400000, currency = "stock",
-		card = ALLOTMENTS_CARD, place = 29.44, title = "ALLOTMENT YIELD I",
+		card = ALLOTMENTS_CARD, place = 29.65, title = "ALLOTMENT YIELD I",
 		body = "Allotment holders have been asked to dig with more conviction.\nThe farm grows 4.8% more cabbages per decimal place of the universe share, not 3%."},
 	{id = "allot_2", parent = "allot_1", at = Vector2(0.0, 1.42), icon = "sprout", price = 800000, currency = "stock",
-		card = ALLOTMENTS_CARD, place = 29.65, title = "ALLOTMENT YIELD II",
+		card = ALLOTMENTS_CARD, place = 29.72, title = "ALLOTMENT YIELD II",
 		body = "Quarterly yields are now reported monthly.\nThe farm grows 7.7% more cabbages per decimal place of the universe share, not 4.8%."},
 	{id = "allot_3", parent = "allot_2", at = Vector2(0.22, 1.75), icon = "sprout", price = 1200000, currency = "stock",
-		card = ALLOTMENTS_CARD, place = 29.75, title = "ALLOTMENT YIELD III",
+		card = ALLOTMENTS_CARD, place = 29.78, title = "ALLOTMENT YIELD III",
 		body = "The soil of several galaxies has been rezoned as topsoil.\nThe farm grows 12.3% more cabbages per decimal place of the universe share, not 7.7%."},
 	# THE HEAD OFFICE (a cabbage-leaf spiral round its heading, bottom right): SHORTER NOTICE PERIOD on
 	# the inner arm, charge ×0.8 a step (22 → 9.0 s).
@@ -163,12 +163,10 @@ const NODES := [
 	{id = "notice_2", parent = "notice_1", at = Vector2(2.05, 1.85), icon = "clock", price = 50000000,
 		card = STALK_CARD, place = 25.17, title = "SHORTER NOTICE PERIOD II",
 		body = "Grievances must now be raised before they occur.\nThe Head Office charges its directive in 14.1 s, not 17.6 s."},
-	{id = "notice_3", parent = "notice_2", at = Vector2(1.95, 2.15), icon = "clock", price = 650000000,
-		card = STALK_CARD, place = 29.16, title = "SHORTER NOTICE PERIOD III",
+	{id = "notice_3", parent = "notice_2", at = Vector2(1.95, 2.15), icon = "clock", price = 60000000,
+		card = STALK_CARD, place = 27.00, title = "SHORTER NOTICE PERIOD III",
 		body = "Consultation has been replaced by an announcement.\nThe Head Office charges its directive in 11.3 s, not 14.1 s."},
-	{id = "notice_4", parent = "notice_3", at = Vector2(1.75, 2.45), icon = "clock", price = 1300000000,
-		card = STALK_CARD, place = 29.34, title = "SHORTER NOTICE PERIOD IV",
-		body = "Notice is now served retroactively.\nThe Head Office charges its directive in 9.0 s, not 11.3 s."},
+	# (NOTICE IV cut 2026-11-28: bought after 68 it saved under 0.2 min of UNIVERSE.)
 	# STRATEGIC PIVOT on the outer arm: turn ×1.25 a step (4 → 12.2°/s).
 	{id = "pivot_1", parent = "", at = Vector2(1.15, 1.25), icon = "megaphone", price = 10000000,
 		card = STALK_CARD, place = 17.83, title = "STRATEGIC PIVOT I",
@@ -190,7 +188,7 @@ const NODES := [
 	{id = "countersign_1", parent = "", at = Vector2(1.05, 2.15), icon = "hand", price = 1200000000,
 		card = STALK_CARD, place = 29.52, title = "COUNTERSIGNATURE I",
 		body = "A second signature is now accepted from the first signatory.\nA holding waits 15 s after a sign-off, not 20 s."},
-	{id = "countersign_2", parent = "countersign_1", at = Vector2(1.05, 2.45), icon = "hand", price = 2100000000,
+	{id = "countersign_2", parent = "countersign_1", at = Vector2(1.05, 2.45), icon = "hand", price = 1600000000,
 		card = STALK_CARD, place = 29.91, title = "COUNTERSIGNATURE II",
 		body = "Signatures now arrive pre-signed.\nA holding waits 11 s after a sign-off, not 15 s."},
 	{id = "open_door", parent = "", at = Vector2(0.85, 1.85), icon = "desk", price = 1,

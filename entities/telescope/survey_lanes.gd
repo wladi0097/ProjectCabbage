@@ -3,7 +3,8 @@ extends MeshInstance3D
 ## THE SURVEY's lane ink on a lane tier (GALAXY's `Lanes`): one thin flat ribbon per lane between the
 ## board bodies beside it (its parent's Planets with an index), drawn once from their authored `lanes`
 ## as a generated mesh, a little under the discs so they cover the ends. The ink itself is the scene's
-## material. SurveyInput draws its route preview with the same `ribbons`.
+## material. SurveyInput draws its route preview with the same `ribbons`, and the standing routes with
+## `arrows`.
 
 ## Ribbon width and its height under the bodies' centres (scene units).
 const WIDTH := 0.16
@@ -48,6 +49,38 @@ static func ribbons(points: PackedVector3Array, lanes: Array[Vector2i], width: f
 		var b := points[pair.y]
 		var side := (b - a).cross(Vector3.UP).normalized() * width / 2.0
 		verts.append_array([a - side, b - side, b + side, a - side, b + side, a + side])
+	if verts.is_empty():
+		return null
+	var normals := PackedVector3Array()
+	normals.resize(verts.size())
+	normals.fill(Vector3.UP)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+
+## One flat arrow per pair of points (from, to) in `ends`: a shaft `width` wide up to an arrowhead `tip`
+## long and `tip_width` wide whose point rests on `to` (the drag line's shape, laid flat; null with none).
+static func arrows(ends: PackedVector3Array, width: float, tip: float, tip_width: float) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	for k in range(0, ends.size() - 1, 2):
+		var a := ends[k]
+		var b := ends[k + 1]
+		var length := a.distance_to(b)
+		if length < 0.001:
+			continue
+		var along := (b - a) / length
+		var side := along.cross(Vector3.UP).normalized()
+		var head := minf(tip, length)
+		var base := b - along * head
+		var w := side * width / 2.0
+		verts.append_array([a - w, base - w, base + w, a - w, base + w, a + w])
+		var t := side * tip_width / 2.0
+		verts.append_array([base - t, b, base + t])
 	if verts.is_empty():
 		return null
 	var normals := PackedVector3Array()

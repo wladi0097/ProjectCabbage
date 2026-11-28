@@ -250,8 +250,8 @@ func _drag_over(from: int, to: int) -> void:
 func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
 	await _galaxy()
 	var route := _universe.get_node("SurveyInput/Route") as MeshInstance3D
-	_input.survey.owner[1] = Survey.OURS  # PERSEUS A.
-	_drag_over(0, 2)  # ORION SPUR → PERSEUS A → PERSEUS B.
+	_input.survey.owner[33] = Survey.OURS  # PERSEUS A.
+	_drag_over(0, 35)  # ORION SPUR → PERSEUS A → PERSEUS C.
 	assert_bool(route.visible).is_true()
 	assert_bool((_universe.get_node("SurveyInput/DragLine") as Node3D).visible).is_false()
 	var verts: PackedVector3Array = route.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -260,14 +260,44 @@ func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
 
 func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
 	await _galaxy()
-	_drag_over(0, 2)  # PERSEUS B: two lanes out, PERSEUS A still grey.
+	_drag_over(0, 35)  # PERSEUS C: two lanes out, PERSEUS A still grey.
 	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_false()
 	assert_str(_input.refusal).starts_with("NO STANDING")
 	assert_float(_input.refusal_left).is_greater(0.0)
 	_input.refusal_left = 0.0
-	_drag_over(0, 1)  # A neighbour: one hop, no refusal.
+	_drag_over(0, 33)  # A neighbour: one hop, no refusal.
 	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_true()
 	assert_float(_input.refusal_left).is_equal(0.0)
+
+
+func test_a_right_drag_from_a_body_of_ours_draws_its_standing_route_and_a_right_click_clears_it() -> void:
+	await _galaxy()
+	_input.routing = _universe.board(1)[0]
+	_input.standing_release(_universe.camera.unproject_position(_universe.board(1)[33].centre()))
+	assert_int(_input.survey.standing[0]).is_equal(33)
+	_input._process(0.0)
+	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_true()  # A dim arrow.
+	_input._right_on = _universe.board(1)[0]  # A right click, no drag.
+	_input.standing_release(Vector2.ZERO)
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+	_input._process(0.0)
+	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_false()
+
+
+func test_a_right_drag_onto_empty_space_clears_the_standing_route() -> void:
+	await _galaxy()
+	_input.survey.set_standing(0, 33)
+	_input.routing = _universe.board(1)[0]
+	_input.standing_release(Vector2(-5000, -5000))
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+
+
+func test_a_standing_route_to_a_body_out_of_reach_is_refused_on_the_slip() -> void:
+	await _galaxy()
+	_input.routing = _universe.board(1)[0]
+	_input.standing_release(_universe.camera.unproject_position(_universe.board(1)[35].centre()))
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+	assert_str(_input.refusal).is_equal(Survey.NO_STANDING)
 
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)

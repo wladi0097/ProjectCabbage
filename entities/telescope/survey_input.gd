@@ -17,6 +17,10 @@ extends Node3D
 ## the straight line, and a target with no route of ours says NO STANDING while the cursor is on it.
 ## On UNIVERSE a click on a cluster issues a directive (`directive`), a right click on a queued one
 ## takes it back, and holding the mouse during a beam sweeps it (`sweep`, after SWEEPING REFORMS).
+## On a lane tier a right-drag from a body we own onto another body draws its standing route
+## (`routing`, Survey.set_standing: STANDING ORDERS forwards its staff there); a right click on the body
+## or a right-drag onto empty space takes it off (Survey.clear_standing). The routes show as dim arrows
+## (`Standing`, SurveyLanes.arrows) in the drag line's shape.
 ## TelescopeView hands it the one Survey (`survey`).
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
@@ -38,6 +42,8 @@ var selected: Planet
 var dragging: Planet
 ## The fleet a live drag turns (SYSTEM; null: none).
 var redirecting: Survey.Fleet
+## The body a live right-drag draws a standing route from (null: none).
+var routing: Planet
 ## A held mouse that pressed on empty space and moved is panning the view.
 var panning := false
 ## The last refused send's reason (Survey.OUT_OF_SCOPE, Survey.NO_STAFF) while refusal_left > 0.
@@ -48,12 +54,15 @@ var _press_at := Vector2.ZERO
 var _press_on: Planet
 var _press_fleet: Survey.Fleet
 var _cursor := Vector2.ZERO
+var _right_on: Planet
+var _right_at := Vector2.ZERO
 
 @onready var _universe: Universe = get_parent()
 @onready var _ring: MeshInstance3D = $Selection
 @onready var _line: MeshInstance3D = $DragLine
 @onready var _tip: MeshInstance3D = $DragTip
 @onready var _route: MeshInstance3D = $Route
+@onready var _standing: MeshInstance3D = $Standing
 
 
 func _process(delta: float) -> void:
@@ -63,11 +72,12 @@ func _process(delta: float) -> void:
 	if selected != null:
 		_ring.global_position = selected.centre()
 		_ring.scale = Vector3.ONE * selected.radius() * RING
-	_line.visible = dragging != null or redirecting != null
+	_show_standing()
+	_line.visible = dragging != null or redirecting != null or routing != null
 	_tip.visible = false
 	_route.visible = false
 	if _line.visible:
-		var from := dragging.centre() if dragging != null else fleet_spot(redirecting)
+		var from := dragging.centre() if dragging != null else routing.centre() if routing != null else fleet_spot(redirecting)
 		var target := snap(_cursor)
 		if dragging != null and _show_route(target):
 			_line.visible = false
@@ -110,7 +120,7 @@ static func arrow(from: Vector3, to: Vector3, px: float) -> Array[Transform3D]:
 ## under a still mouse, and motion over a control on top of the board never reaches here. `over_board`
 ## false (the mouse on a control, or off the view) clears the hover and so the slip. A drag keeps its own.
 func refresh(over_board: bool) -> void:
-	if dragging != null or redirecting != null:
+	if dragging != null or redirecting != null or routing != null:
 		return
 	_universe.hover(_universe.pick(get_viewport().get_mouse_position()) if over_board else null)
 
@@ -136,8 +146,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_universe.zoom_by(-1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 		get_viewport().set_input_as_handled()
 		return
-	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and (cancel() or unqueue(snap(button.position))):
-		get_viewport().set_input_as_handled()
+	if button.button_index == MOUSE_BUTTON_RIGHT:
+		if button.pressed and (cancel() or unqueue(snap(button.position))):
+			get_viewport().set_input_as_handled()
+		elif button.pressed:
+			_right_on = _universe.pick(button.position)
+			_right_at = button.position
+		elif _right_on != null or routing != null:
+			standing_release(button.position)
+			get_viewport().set_input_as_handled()
+		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if button.pressed and button.double_click:
@@ -163,12 +181,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _move(screen: Vector2) -> void:
 	_cursor = screen
+	if _right_on != null and routing == null and screen.distance_to(_right_at) >= CLICK and _routes_from(_right_on):
+		routing = _right_on
 	if _pressed and dragging == null and redirecting == null and screen.distance_to(_press_at) >= CLICK:
 		if _owns(_press_on):
 			dragging = _press_on
 		elif _press_fleet != null:
 			redirecting = _press_fleet
-	_universe.hover(snap(screen) if dragging != null or redirecting != null else _universe.pick(screen))
+	_universe.hover(snap(screen) if dragging != null or redirecting != null or routing != null else _universe.pick(screen))
 
 
 ## A double-click on body `hit` focuses it; on empty space (null) or on the body already focused it
@@ -234,15 +254,65 @@ func _release(screen: Vector2, half := false) -> void:
 	_pressed = false
 
 
-## Drops a live drag: false if there was none.
+## Drops a live drag (a right-drag's route too): false if there was none.
 func cancel() -> bool:
 	_pressed = false
 	panning = false
-	if dragging == null and redirecting == null:
+	_right_on = null
+	if dragging == null and redirecting == null and routing == null:
 		return false
 	dragging = null
 	redirecting = null
+	routing = null
 	return true
+
+
+## A right release at `screen`: a right-drag from a body of ours draws its standing route onto the body
+## it lands on (Survey.set_standing; a refusal goes on the slip) or takes it off over empty space; a
+## right click on a body of ours that has a route takes it off.
+func standing_release(screen: Vector2) -> void:
+	var from := routing if routing != null else _right_on
+	var dragged := routing != null
+	routing = null
+	_right_on = null
+	if not _routes_from(from):
+		return
+	var target := snap(screen) if dragged else null
+	if target == null or target.index < 0:
+		survey.clear_standing(from.index)
+	elif not survey.set_standing(from.index, target.index) and survey.refused != "":
+		refusal = survey.refused
+		refusal_left = REFUSAL_TIME
+
+
+## Whether a right-drag from `planet` draws a standing route: a lane tier, a body of ours.
+func _routes_from(planet: Planet) -> bool:
+	return planet != null and survey != null and survey.started() and survey.tier > 0 and planet.index >= 0 \
+			and survey.owner[planet.index] == Survey.OURS
+
+
+## The standing routes as dim arrows, body rim to body rim (rebuilt each frame: owners and routes change).
+func _show_standing() -> void:
+	_standing.visible = false
+	if survey == null or not survey.started() or survey.tier == 0 or survey.save.survey_done:
+		return
+	var board := _universe.board(survey.tier)
+	var ends := PackedVector3Array()
+	var px := 0.0
+	for i in mini(survey.standing.size(), board.size()):
+		var j := survey.standing[i]
+		if j < 0 or j >= board.size() or survey.owner[i] != Survey.OURS:
+			continue
+		var a := to_local(board[i].centre())
+		var b := to_local(board[j].centre())
+		var along := (b - a).normalized()
+		if px == 0.0:
+			px = pixel_size(_universe.camera, board[i].centre())
+		ends.append_array([a + along * board[i].radius() * 1.1, b - along * board[j].radius() * 1.1])
+	if ends.is_empty():
+		return
+	_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
+	_standing.visible = _standing.mesh != null
 
 
 ## The body a release at `screen` lands on: the one under it, else the nearest board body whose

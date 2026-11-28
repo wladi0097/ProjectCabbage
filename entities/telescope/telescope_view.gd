@@ -41,6 +41,8 @@ const CONTROLS: Array[String] = [
 	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL",
 ]
 const CONTROLS_SWEEP := "HOLD AND DRAG DURING A BEAM: SWEEP"
+## STANDING ORDERS on a lane tier: the right-drag that draws a body's standing route (SurveyInput).
+const CONTROLS_ROUTE := "RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE · RIGHT CLICK IT: CLEAR"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
 ## slip for this long.
 const TAPE_TIME := 4.0
@@ -288,9 +290,12 @@ func stage_text() -> String:
 	return " · ".join(parts)
 
 
-## The bottom action line for the survey's tier (CONTROLS), with the sweep once SWEEPING REFORMS is in.
+## The bottom action line for the survey's tier (CONTROLS), with the standing route once STANDING ORDERS
+## is in (lane tiers) and the sweep once SWEEPING REFORMS is.
 func controls_text() -> String:
 	var line := tr(CONTROLS[1 if survey.tier == 2 else 0])
+	if survey.tier > 0 and Survey.stamped(survey.save, Survey.CARD_ORDERS):
+		line += " · " + tr(CONTROLS_ROUTE)
 	if survey.tier == 2 and Survey.stamped(survey.save, Survey.CARD_SWEEP):
 		line += " · " + tr(CONTROLS_SWEEP)
 	return line

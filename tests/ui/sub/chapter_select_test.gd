@@ -143,8 +143,10 @@ func test_the_universe_start_holds_the_sims_share_and_battles_at_the_turn() -> v
 func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office() -> void:
 	const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
 	var save := _start(5)
+	assert_bool(save.survey_owner.is_empty()).is_true()  # The GALAXY board opens fresh at the first step, whatever its size.
 	var survey := GalaxyBoard.on(Survey.new())
 	survey.load_from(save)
+	survey.step(0.001)
 	assert_int(survey.owner.size()).is_equal(GalaxyBoard.TITLE.size())
 	assert_int(survey.owner.count(Survey.OURS)).is_equal(1)
 	assert_int(survey.owner[0]).is_equal(Survey.OURS)

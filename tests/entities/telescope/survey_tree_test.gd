@@ -237,8 +237,8 @@ func test_the_head_office_opens_with_the_stalk_and_the_supply_line_with_orbital_
 
 func test_the_head_office_steps_charge_sooner_turn_faster_and_shorten_the_countersignature_wait() -> void:
 	var save := SaveGame.new()
-	save.survey_tree = {notice = 4, pivot = 5, countersign = 2}
-	assert_float(22.0 * SurveyTree.mult(save, "notice")).is_equal_approx(9.0, 0.05)
+	save.survey_tree = {notice = 3, pivot = 5, countersign = 2}
+	assert_float(22.0 * SurveyTree.mult(save, "notice")).is_equal_approx(11.3, 0.05)
 	assert_float(4.0 * SurveyTree.mult(save, "pivot")).is_equal_approx(12.2, 0.05)
 	assert_float(20.0 * SurveyTree.mult(save, "countersign")).is_equal_approx(11.25, 0.01)
 
@@ -257,8 +257,8 @@ func test_allotment_yield_is_paid_in_cabbages_and_waits_for_the_tape_after_minut
 
 
 func test_every_survey_step_after_minute_sixty_eight_costs_its_planned_price() -> void:
-	var prices := {notice_3 = 650000000, notice_4 = 1300000000, pivot_3 = 550000000, pivot_4 = 800000000,
-			pivot_5 = 1100000000, countersign_1 = 1200000000, countersign_2 = 2100000000, allot_1 = 400000,
+	var prices := {pivot_3 = 550000000, pivot_4 = 800000000,
+			pivot_5 = 1100000000, countersign_1 = 1200000000, countersign_2 = 1600000000, allot_1 = 400000,
 			allot_2 = 800000, allot_3 = 1200000}
 	for id: String in prices:
 		assert_int(SurveyTree.price_of(id, SaveGame.new())).override_failure_message(id).is_equal(prices[id])
