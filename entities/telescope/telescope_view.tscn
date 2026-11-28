@@ -236,6 +236,30 @@ theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.14, 1)
 theme_override_font_sizes/font_size = 22
 text = "TO DESK"
 
+[node name="Controls" type="Label" parent="View"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 220.0
+offset_top = -72.0
+offset_right = -220.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.94, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.035, 0.035, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · RIGHT CLICK OR ESC: CANCEL"
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="Tick" type="AudioStreamPlayer" parent="View"]
 stream = SubResource("Ticks")
 volume_db = -4.0

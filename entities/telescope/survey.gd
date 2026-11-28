@@ -742,11 +742,14 @@ func flight_time(a: int, b: int) -> float:
 ## Sends from owned body `source` to `target`: floor(floor(drones) · share), never less than one.
 ## Refused (false) with under one drone (`refused` NO_STAFF), to a target not reachable (OUT_OF_SCOPE
 ## on SYSTEM, NO_STANDING on a lane board), or silently to itself or from a body not ours. Drone 1
-## always goes with a send from where it waits.
+## always goes with a send from where it waits. Drones parked on a grey body still converting it
+## (recallable) can be called off it: all of them go, whatever the share.
 func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 	refused = ""
-	if not started() or source == target or owner[source] != OURS:
+	if not started() or source == target or not (owner[source] == OURS or recallable(source)):
 		return false
+	if owner[source] != OURS:
+		share = 1.0
 	if not reachable(source, target):
 		refused = OUT_OF_SCOPE if tier == 0 else NO_STANDING
 		if tier > 0 and owner[target] == GREY and is_holding(target) and not route(source, target).is_empty():
@@ -772,6 +775,44 @@ func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 	fleets.append(f)
 	if hand:
 		hand_at[source] = time
+	return true
+
+
+## Whether grey body `i` has drones of ours on it, still converting, that a drag can call off (SYSTEM
+## and GALAXY: on UNIVERSE a held mouse on a cluster is the sweep's).
+func recallable(i: int) -> bool:
+	return tier < 2 and owner[i] == GREY and drones[i] >= 1.0 and not is_holding(i)
+
+
+## Where fleet `f` is now on the board plane (SYSTEM: on its straight line toward the target's live
+## position; lane boards: on the lane hop it is flying).
+func fleet_at(f: Fleet) -> Vector2:
+	var t := clampf(inverse_lerp(f.sent, f.arrive, time), 0.0, 1.0) if f.arrive > f.sent else 1.0
+	if tier == 0 or f.path.size() < 2:
+		return f.start_at.lerp(position(f.target), t)
+	var hops := f.path.size() - 1
+	var k := mini(floori(t * hops), hops - 1)
+	return position(f.path[k]).lerp(position(f.path[k + 1]), t * hops - k)
+
+
+## SYSTEM: turns fleet `f` in flight toward `target` (any body, the one it left included) from where it
+## is now; it flies the rest at the usual speed. Refused (false, `refused` OUT_OF_SCOPE) to a body whose
+## card is not stamped; silently to its own target, or off SYSTEM.
+## ponytail: SYSTEM only; lane boards would need a re-route from mid-lane, add it if GALAXY wants it.
+func redirect(f: Fleet, target: int) -> bool:
+	refused = ""
+	if tier != 0 or not f in fleets or target == f.target or target < 0 or target >= owner.size():
+		return false
+	if SYSTEM_GATE.has(target) and not stamped(save, SYSTEM_GATE[target]):
+		refused = OUT_OF_SCOPE
+		return false
+	var at := fleet_at(f)
+	f.start_at = at
+	f.target = target
+	f.sent = time
+	f.arrive = time + at.distance_to(position(target)) / BOARD_WIDTH[tier] / flight_speed(save)
+	f.path = PackedInt32Array([f.source, target])
+	f.hand = true
 	return true
 
 

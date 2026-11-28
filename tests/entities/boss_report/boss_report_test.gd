@@ -140,7 +140,7 @@ func test_a_game_not_started_by_the_ending_never_gets_the_closing_paper() -> voi
 ## A SYSTEM board just after the launch: Earth ours, the other twelve bodies grey (Survey's order).
 func _system_board() -> SaveGame:
 	var save := SaveGame.new()
-	save.reports.append("welcome")
+	save.reports.append_array(["welcome", "survey_open"])  # The survey's instructions signed at the launch.
 	save.rocket_launched = true
 	save.survey_owner = PackedByteArray([Survey.OURS, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 	return save

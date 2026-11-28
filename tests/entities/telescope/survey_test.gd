@@ -114,9 +114,10 @@ func test_sending_to_a_body_we_own_adds_to_its_garrison() -> void:
 	assert_int(s.owner[1]).is_equal(Survey.OURS)
 
 
-func test_only_owned_bodies_send() -> void:
+func test_only_our_own_drones_send_never_a_picket_line() -> void:
 	var s := survey()
-	s.drones[2] = 5.0
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 5.0  # Their pickets, not ours.
 	assert_bool(s.send(2, 1)).is_false()
 
 
@@ -1381,3 +1382,54 @@ func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:
 	assert_int(s.station_target).is_equal(-1)
 	assert_float(s.save.universe_owned).is_equal_approx(100.0, 1e-9)
 	assert_bool(on_tape(s, "THE SURVEY IS COMPLETE")).is_true()
+
+
+func test_a_fleet_in_flight_can_be_turned_toward_another_body_from_where_it_is() -> void:
+	var s := survey()
+	s.drones[0] = 10.0
+	s.send(0, 11)  # Jupiter: far too strong for five drones.
+	s.step(2.0)
+	var f := s.fleets[0]
+	var at := s.fleet_at(f)
+	assert_bool(s.redirect(f, 3)).is_true()  # Mars instead.
+	assert_int(f.target).is_equal(3)
+	assert_vector(f.start_at).is_equal(at)
+	assert_float(f.arrive - s.time).is_equal_approx(at.distance_to(s.position(3)) / Survey.BOARD_WIDTH[0] / Survey.flight_speed(s.save), 0.001)
+	run_until(s, func() -> bool: return s.fleets.is_empty())
+	assert_float(s.drones[3]).is_equal(5.0)
+	assert_float(s.drones[11]).is_equal(0.0)
+
+
+func test_a_fleet_in_flight_can_be_called_back_home() -> void:
+	var s := survey()
+	s.drones[0] = 10.0
+	s.send(0, 11)
+	s.step(2.0)
+	assert_bool(s.redirect(s.fleets[0], 0)).is_true()
+	run_until(s, func() -> bool: return s.fleets.is_empty())
+	assert_float(s.drones[0]).is_greater_equal(10.0)
+
+
+func test_a_fleet_cannot_be_turned_toward_a_body_whose_card_is_not_stamped() -> void:
+	var s := survey()
+	s.drones[0] = 10.0
+	s.send(0, 11)
+	assert_bool(s.redirect(s.fleets[0], 4)).is_false()  # Pluto needs EXTENDED SURVEY.
+	assert_str(s.refused).is_equal(Survey.OUT_OF_SCOPE)
+	assert_int(s.fleets[0].target).is_equal(11)
+
+
+func test_drones_stuck_converting_a_grey_body_can_all_be_sent_off_it() -> void:
+	var s := survey()
+	s.drones[7] = 3.0  # Venus: 500 to convert, three drones chipping at it.
+	assert_bool(s.recallable(7)).is_true()
+	assert_bool(s.send(7, 0)).is_true()
+	assert_float(s.drones[7]).is_equal(0.0)
+	assert_float(s.fleets[0].count).is_equal(3.0)
+	assert_int(s.owner[7]).is_equal(Survey.GREY)
+
+
+func test_a_grey_body_with_no_drones_of_ours_on_it_sends_nothing() -> void:
+	var s := survey()
+	assert_bool(s.recallable(7)).is_false()
+	assert_bool(s.send(7, 0)).is_false()

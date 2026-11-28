@@ -3,8 +3,10 @@ extends Node3D
 ## What the telescope shows after the launch (TelescopeView): the solar system, cold and clinical, its
 ## bodies (Planet) on slow orbits round a pale sun. Hovering a body rings it and names it (the view
 ## shows the name in the Hand's tooltip slip); `select` focuses it and the camera eases toward it;
-## back_out (Esc) eases back. The mouse goes through `SurveyInput` (click selects, double-click
-## focuses, drag sends drones). `focused` is the hook for what exploring a body will do.
+## back_out (Esc, or a double-click on empty space or the focused body) eases back. A drag on empty
+## space pans the home view (`pan`, clamped to PAN_LIMIT of the board). The mouse goes through
+## `SurveyInput` (click selects, double-click focuses, drag sends drones). `focused` is the hook for
+## what exploring a body will do.
 
 signal focused(planet: Planet)
 
@@ -12,9 +14,14 @@ const RAY_LENGTH := 400.0
 ## The camera eases toward its target at this rate (1/s), and stops FOCUS_DISTANCE body radii off it.
 const FOCUS_EASE := 2.5
 const FOCUS_DISTANCE := 5.0
+## How far the home view may pan off its aim, per axis, as a share of the board's width
+## (Survey.BOARD_WIDTH): the middle of the board never leaves the screen.
+const PAN_LIMIT := 0.25
 
 var hovered: Planet
 var focus: Planet
+## The home view's pan on the board plane (this node's space, y always 0).
+var pan := Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera
 @onready var _home := camera.transform
@@ -32,7 +39,7 @@ func _process(delta: float) -> void:
 ## the side of the camera's home; the home view itself for null.
 func view_of(planet: Planet) -> Transform3D:
 	if planet == null:
-		return _home
+		return _home.translated(pan)
 	var at := to_local(planet.centre())
 	var from := at + (_home.origin - at).normalized() * planet.size * FOCUS_DISTANCE
 	return Transform3D(Basis.looking_at(at - from), from)
@@ -53,12 +60,30 @@ func select(planet: Planet) -> void:
 	focused.emit(planet)
 
 
-## Eases back out of a focused body: false if none was focused.
+## Eases back out of a focused body, else back to the unpanned home: false if neither was off.
 func back_out() -> bool:
 	if focus == null:
-		return false
+		if pan == Vector3.ZERO:
+			return false
+		pan = Vector3.ZERO
+		return true
 	select(null)
 	return true
+
+
+## Pans the home view by `delta` on the board plane (a drag on empty space), clamped (clamp_pan); a
+## focused body is let go first. The camera moves with the pan at once, so the board follows the mouse.
+func pan_by(delta: Vector3) -> void:
+	select(null)
+	var tier := maxi(_home_key.x, 0)
+	var to := clamp_pan(pan + delta, Survey.BOARD_WIDTH[tier] * PAN_LIMIT)
+	camera.position += to - pan
+	pan = to
+
+
+## `offset` flattened onto the board plane and held within `limit` on each axis.
+static func clamp_pan(offset: Vector3, limit: float) -> Vector3:
+	return Vector3(clampf(offset.x, -limit, limit), 0.0, clampf(offset.z, -limit, limit))
 
 
 func hover(planet: Planet) -> void:
@@ -127,6 +152,7 @@ var _turning := false
 ## Moves the camera's home: the ease in _process glides there (never tween the camera itself).
 func set_home(t: Transform3D) -> void:
 	_home = t
+	pan = Vector3.ZERO
 
 
 ## The camera's home for board `tier`, with EXTENDED SURVEY stamped or not (SYSTEM only).
