@@ -123,9 +123,8 @@ func test_the_spec_panel_shows_only_after_the_drone_specification_card() -> void
 func test_the_spec_panel_sits_in_the_sheets_free_right_third() -> void:
 	var sheet: Node = auto_free(SHEET.instantiate())
 	var side := sheet.get_node("Side") as Control
-	var tree := sheet.get_node("Tree") as Control
 	assert_object(sheet.get_node("Side/Spec")).is_not_null()
-	assert_float(side.anchor_left).is_greater_equal(tree.anchor_right)
+	assert_float(side.anchor_left).is_greater_equal(SurveyTree.SIDE_SHARE)  # The tree's share once the panel is open.
 
 
 func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlapping() -> void:

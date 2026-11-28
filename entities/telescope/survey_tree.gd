@@ -1,7 +1,8 @@
 class_name SurveyTree
 extends Control
-## THE SURVEY's upgrade tree, on the SURVEY sheet in the telescope view (survey_sheet.tscn, which
-## leaves the right third free for the DRONE SPECIFICATION panel): the shared UpgradeTree with these
+## THE SURVEY's upgrade tree, on the SURVEY sheet in the telescope view (survey_sheet.tscn; the tree
+## takes the sheet's whole width until the DRONE SPECIFICATION panel or A MINUTE'S SILENCE stands in
+## its right third, tree_share): the shared UpgradeTree with these
 ## rules (research/chapter4-survey.md section 7). Every repeatable survey upgrade is a chain of steps
 ## (`fleet_1`..`fleet_4`); the save keeps each chain's level (save.survey_tree, "fleet": 2), which is
 ## what the survey reads (level). Each branch shows once its paper card (`card`) is stamped, and each
@@ -17,9 +18,10 @@ extends Control
 ## commendations. SUPPLY LINE is a taproot down toward the farm (ALLOTMENT YIELD, paid in cabbages), and
 ## THE HEAD OFFICE, bottom right and biggest, a cabbage-leaf spiral round its heading (NOTICE on the
 ## inner arm, PIVOT on the outer, COUNTERSIGNATURE and OPEN DOOR POLICY at the cut stalk). The sheet
-## opens at the largest zoom at which every node on show fits its two thirds, centred on them
-## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes or a card shows
-## more. Zooming, not packing the positions closer, keeps the titles clear of each other.
+## opens at the largest zoom at which every node on show fits its share of the sheet, centred on them
+## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes (the side panel
+## arriving narrows it) or a card shows more. The sheet's Paper reaches 48 px past its right edge, under
+## the SURVEY tab (the telescope view stops the sheet 48 px short for it), so sheet and tab read as one. Zooming, not packing the positions closer, keeps the titles clear of each other.
 ## Beside the tree, under the DRONE SPECIFICATION panel: A MINUTE'S SILENCE (opened by its card), a
 ## repeatable button paid in Findings that grants commendations and silences the music for a minute.
 
@@ -37,6 +39,8 @@ const SILENCE_GROWTH := 1.25
 const SILENCE_MOST := 8000000
 const SILENCE_COMMENDATIONS := 1000
 const SILENCE_SECONDS := 60
+## The tree's share of the sheet's width once a panel stands beside it (the Side column's right third).
+const SIDE_SHARE := 0.667
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, DISPATCH: the standing orders' period, DELEGATE: their share, ALLOT: ORBITAL
 ## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
@@ -226,6 +230,7 @@ var _fitted := -1
 
 func _ready() -> void:
 	_tree.rules = SurveyTree
+	_tree.anchor_right = tree_share(SaveManager.save)
 	_tree.resized.connect(_refit.bind(0.0))
 	_refit(0.0)
 	_tree.bought.connect(_approved)
@@ -238,6 +243,9 @@ func _process(_delta: float) -> void:
 	var save: SaveGame = SaveManager.save
 	if shown_ids(save).size() != _fitted:
 		_refit(0.4)
+	var share := tree_share(save)
+	if not is_equal_approx(_tree.anchor_right, share):
+		_tree.anchor_right = share  # Resizes the tree, which refits it.
 	_silence.visible = save.stamped.has(SILENCE_CARD)
 	if _silence.visible:
 		var left := save.silence_until - save.play_seconds
@@ -273,6 +281,12 @@ func _play(stream: AudioStream) -> void:
 	if stream != null:
 		_sfx.stream = stream
 		_sfx.play()
+
+
+## The tree's share of the sheet's width: all of it until a panel stands beside it (the DRONE
+## SPECIFICATION panel or A MINUTE'S SILENCE, each once its card is stamped), then SIDE_SHARE.
+static func tree_share(save: SaveGame) -> float:
+	return SIDE_SHARE if DroneSpec.is_open(save) or save.stamped.has(SILENCE_CARD) else 1.0
 
 
 ## The share of the universe (%) at which the tape reaches `place`.
