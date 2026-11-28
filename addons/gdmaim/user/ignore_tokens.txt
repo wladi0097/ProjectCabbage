@@ -759,3 +759,5 @@ until
 survey_open
 centred
 survey_taught
+assembled
+sealed

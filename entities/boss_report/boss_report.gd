@@ -198,7 +198,7 @@ static func rest_at(view: Vector2, docked: bool) -> Vector2:
 
 
 ## Whether report `id` docks in the corner over the open survey: not one marked `centred` (THE SURVEY's
-## operating instructions), which comes big, in the middle, over the veil like any other.
+## operating instructions and milestone papers), which comes big, in the middle, over the veil like any other.
 static func docks(id: String) -> bool:
 	return not report(id).get("centred", false)
 

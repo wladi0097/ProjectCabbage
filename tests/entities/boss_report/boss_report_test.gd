@@ -261,4 +261,9 @@ func test_the_survey_instructions_show_centred_and_big_even_over_the_open_survey
 	assert_bool(Report.docks("survey_open")).is_false()
 	var view := Vector2(1920, 1080)
 	assert_vector(Report.rest_at(view, Report.docks("survey_open"))).is_equal(view * 0.5)
-	assert_bool(Report.docks("moon_acquired")).is_true()  # The other survey papers still dock in the corner.
+	assert_bool(Report.docks("progress_required")).is_true()  # A paper that is no milestone still docks in the corner.
+
+
+func test_the_chapter_4_milestone_papers_show_centred_over_the_open_survey() -> void:
+	for id: String in ["moon_acquired", "sun_asset", "galaxy_open", "universe_open", "head_office_operational", "one_percent"]:
+		assert_bool(Report.docks(id)).override_failure_message(id).is_false()

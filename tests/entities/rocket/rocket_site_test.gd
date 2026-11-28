@@ -90,16 +90,33 @@ func test_loose_parts_lie_apart_and_off_the_pad() -> void:
 			assert_float(a.distance_to(b)).is_greater(RocketSite.REACH[i] + RocketSite.REACH[j])
 
 
+## Every part card and the launch's paperwork stamped.
+func _authorised() -> Array:
+	return RocketSite.PARTS + [UpgradeDesk.LAUNCH_CARD]
+
+
 func test_the_launch_button_is_there_only_with_all_six_parts_on() -> void:
 	var five := RocketSite.PARTS.slice(0, 5)
-	assert_bool(RocketSite.can_launch(_save(RocketSite.PARTS, five))).is_false()
-	assert_bool((_site(_save(RocketSite.PARTS, five)).get_node("Console") as Node3D).visible).is_false()
-	assert_bool(RocketSite.can_launch(_save(RocketSite.PARTS, RocketSite.PARTS))).is_true()
-	assert_bool((_site(_save(RocketSite.PARTS, RocketSite.PARTS)).get_node("Console") as Node3D).visible).is_true()
+	assert_bool(RocketSite.can_launch(_save(_authorised(), five))).is_false()
+	assert_bool((_site(_save(_authorised(), five)).get_node("Console") as Node3D).visible).is_false()
+	assert_bool(RocketSite.can_launch(_save(_authorised(), RocketSite.PARTS))).is_true()
+	assert_bool((_site(_save(_authorised(), RocketSite.PARTS)).get_node("Console") as Node3D).visible).is_true()
+
+
+func test_the_launch_button_stays_down_until_launch_authorisation_is_stamped() -> void:
+	var save := _save(RocketSite.PARTS, RocketSite.PARTS)
+	assert_bool(RocketSite.can_launch(save)).is_false()
+	var site := _site(save)
+	var console := site.get_node("Console") as Node3D
+	assert_bool(console.visible).is_false()
+	save.stamped.append(UpgradeDesk.LAUNCH_CARD)  # Stamped at the desk: the post comes up at the next look.
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(console.visible).is_true()
 
 
 func test_pressing_the_button_before_all_six_are_on_does_nothing() -> void:
-	var site := _site(_save(RocketSite.PARTS, RocketSite.PARTS.slice(0, 5)))
+	var site := _site(_save(_authorised(), RocketSite.PARTS.slice(0, 5)))
 	var count := [0]
 	site.launched.connect(func() -> void: count[0] += 1)
 	site.press()
@@ -108,7 +125,7 @@ func test_pressing_the_button_before_all_six_are_on_does_nothing() -> void:
 
 
 func test_pressing_the_launch_button_emits_launched_once() -> void:
-	var site := _site(_save(RocketSite.PARTS, RocketSite.PARTS))
+	var site := _site(_save(_authorised(), RocketSite.PARTS))
 	site.countdown_step = 0.01
 	site.flight_time = 0.05
 	var count := [0]
