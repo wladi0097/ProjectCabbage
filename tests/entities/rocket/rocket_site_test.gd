@@ -122,6 +122,47 @@ func test_pressing_the_launch_button_emits_launched_once() -> void:
 	assert_bool((site.get_node("Stack") as Node3D).visible).is_false()
 
 
+func test_a_part_dropped_over_the_top_of_the_stack_snaps_on() -> void:
+	var save := _save(["rocket_engine", "rocket_fins"], ["rocket_engine"])
+	var site := _site(save)
+	var fins := site.get_node("Parts/Fins") as Node3D
+	fins.position = Vector3(0.4, RocketSite.stack_height(1) + 0.6, 0.1)
+	site.drop(1)
+	assert_array(Array(save.rocket_assembled)).contains_exactly(["rocket_engine", "rocket_fins"])
+	assert_object(fins.get_parent()).is_same(site.get_node("Stack"))
+
+
+func test_a_part_dropped_at_the_base_of_the_stack_goes_back() -> void:
+	var stacked := ["rocket_engine", "rocket_fins", "rocket_tank_lower"]
+	var save := _save(RocketSite.PARTS, stacked)
+	var site := _site(save)
+	(site.get_node("Parts/TankUpper") as Node3D).position = Vector3(0.3, RocketSite.PAD_TOP, 0.2)
+	site.drop(3)
+	assert_array(Array(save.rocket_assembled)).contains_exactly(stacked)
+	assert_bool(RocketSite.over_stack(Vector3(0, RocketSite.stack_height(3) + 0.3, 0), 3)).is_true()
+	assert_bool(RocketSite.over_stack(Vector3(4, RocketSite.stack_height(3), 0), 3)).is_false()
+
+
+func test_a_part_dragged_never_moves_toward_the_camera() -> void:
+	var normal := RocketSite.drag_normal(Vector3(0.3, -0.6, -1.0))
+	assert_float(normal.y).is_equal(0.0)
+	var from := Vector3(3, 12, 25)
+	for aim: Vector3 in [Vector3(0, 2, 0), Vector3(4, 5, 0), Vector3(-3, 0.5, 1), Vector3(0, 6, 0)]:
+		var at: Vector3 = RocketSite.drag_target(from, aim - from, normal, Vector3(0.2, -0.4, 0.7), 2)
+		assert_float(at.dot(normal)).is_equal_approx(0.0, 0.001)
+
+
+func test_a_dragged_part_stays_above_the_ground_and_near_the_pad() -> void:
+	var normal := Vector3.BACK
+	var from := Vector3(0, 10, 20)
+	var low: Vector3 = RocketSite.drag_target(from, Vector3(0, -10, -5), normal, Vector3.ZERO, 0)
+	assert_float(low.y).is_greater_equal(0.0)
+	var wide: Vector3 = RocketSite.drag_target(from, Vector3(100, 0, -20), normal, Vector3.ZERO, 0)
+	assert_float(absf(wide.x)).is_less_equal(RocketSite.DRAG_WIDE)
+	var high: Vector3 = RocketSite.drag_target(from, Vector3(0, 100, -20), normal, Vector3.ZERO, 0)
+	assert_float(high.y).is_less_equal(RocketSite.stack_height(0) + RocketSite.DRAG_HIGH + 0.001)
+
+
 func test_over_nothing_the_rocket_site_has_no_tooltip_to_lend() -> void:
 	var site: RocketSite = auto_free(load("res://entities/rocket/rocket_site.tscn").instantiate())
 	add_child(site)

@@ -4,7 +4,9 @@ extends Node3D
 ## A part whose card is stamped (save.stamped) lies loose on the grass beside the pad (dropped in with
 ## a thump the first time it shows up while the site is on screen). The player drags it onto the pad:
 ## the next part in PARTS order snaps onto the stack and its id goes into save.rocket_assembled; any
-## other part, or a drop away from the pad, goes back to its spot with a notice. With all six on, the
+## other part, or a drop away from the stack top, goes back to its spot with a notice. Held, a part
+## moves on the upright plane through the pad that faces the camera (left/right, up/down, never
+## toward or away from it), so it is put on top of the stack where it is seen. With all six on, the
 ## red launch button rises out of the ground; pressing it counts down, the rocket lifts off and flies
 ## out of sight, then `launched` is emitted (the telescope sets save.rocket_launched).
 ## Front is +z: stencils and the launch post face that way.
@@ -26,11 +28,16 @@ const SPOTS := [Vector3(3.0, 0, 1.6), Vector3(-3.2, 0, 1.8), Vector3(3.0, 0, -1.
 const REACH := [0.72, 1.26, 0.72, 0.72, 0.67, 0.54]
 ## The pad's radius: the launch post and the loose parts stay outside it.
 const PAD_RADIUS := 2.3
-## A part let go within this of the pad's centre (across the ground) is tried on the stack.
+## A part let go with its bottom within this of the pad's axis (sideways) is over the pad, and it is
+## tried on the stack when its bottom is also this far below / above the stack top.
 const SNAP_RADIUS := 2.2
-## Held, a part floats this high over the grass; over the pad it hovers this far above the stack.
-const CARRY_LIFT := 0.8
-const HOVER_ABOVE := 0.9
+const SNAP_BELOW := 0.5
+const SNAP_ABOVE := 2.5
+## Near the snap point a held part is pulled this much of the way onto it (a gentle magnet).
+const MAGNET := 0.5
+## A held part stays within this far of the pad sideways, and this far above the stack top.
+const DRAG_WIDE := 9.0
+const DRAG_HIGH := 6.0
 ## Held, a part sways this far (rad) so it reads as carried, not stacked.
 const SWAY := 0.09
 ## How quickly a held part catches up with the mouse (1/s).
@@ -50,6 +57,10 @@ var save: SaveGame
 ## Part index -> it is on the grass or the stack (shown); the rest are not bought yet.
 var _present := {}
 var _dragging := -1
+## The held part's drag plane normal (local, horizontal, toward the camera) and the offset from
+## the mouse's point on that plane to the part's origin, kept so the part does not jump on pickup.
+var _drag_normal := Vector3.BACK
+var _grab_offset := Vector3.ZERO
 var _busy := -1
 var _launching := false
 var _shake := 0.0
@@ -106,6 +117,36 @@ static func stack_height(index: int) -> float:
 ## A part let go at `at` (local) lands on the pad.
 static func over_pad(at: Vector3) -> bool:
 	return Vector2(at.x, at.z).length() <= SNAP_RADIUS
+
+
+## A part whose bottom is at `at` (local) sits on top of a stack of `stacked` parts closely enough
+## to snap on.
+static func over_stack(at: Vector3, stacked: int) -> bool:
+	var rise := at.y - stack_height(stacked)
+	return over_pad(at) and rise >= -SNAP_BELOW and rise <= SNAP_ABOVE
+
+
+## The drag plane's normal for a camera looking along `forward` (local): horizontal, facing the camera.
+static func drag_normal(forward: Vector3) -> Vector3:
+	var flat := Vector3(-forward.x, 0, -forward.z)
+	return flat.normalized() if flat.length() > 0.01 else Vector3.BACK
+
+
+## Where a part held with `offset` goes for the mouse ray `from` + t * `dir` (all local): on the
+## upright plane through the pad with `normal`, kept out of the ground and near the stack of
+## `stacked` parts, and pulled toward the snap point once it is close. null if the ray misses.
+static func drag_target(from: Vector3, dir: Vector3, normal: Vector3, offset: Vector3, stacked: int) -> Variant:
+	var hit: Variant = Plane(normal, 0.0).intersects_ray(from, dir)
+	if hit == null:
+		return null
+	var target: Vector3 = hit + offset - normal * normal.dot(offset)
+	var side := Vector3.UP.cross(normal)
+	var across := clampf(target.dot(side), -DRAG_WIDE, DRAG_WIDE)
+	var top := stack_height(stacked)
+	target = side * across + Vector3.UP * clampf(target.y, 0.0, top + DRAG_HIGH)
+	if over_stack(target, stacked):
+		target = target.lerp(Vector3(0, top, 0), MAGNET)
+	return target
 
 
 func _ready() -> void:
@@ -205,7 +246,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif hit != null and hit != _console:
 			var i := NODES.find(String(hit.name))
 			if i >= 0 and i != _busy and loose_parts(save).has(PARTS[i]):
-				_dragging = i
+				_grab(i)
 				$Lift.play()
 				get_viewport().set_input_as_handled()
 	elif not button.pressed and _dragging >= 0:
@@ -235,36 +276,55 @@ func _pick() -> Node3D:
 	return body if body != null and is_ancestor_of(body) else null
 
 
-## Moves the held part after the mouse over the grass, or above the stack while over the pad.
-func _carry(delta: float) -> void:
-	var part := _part(_dragging)
+## Picks up part `i`: the drag plane faces the camera, and the part keeps where it was grabbed.
+func _grab(i: int) -> void:
+	_dragging = i
+	_grab_offset = Vector3.ZERO
+	var ray := _mouse_ray()
+	if ray.is_empty():
+		return
+	_drag_normal = drag_normal(global_basis.inverse() * -get_viewport().get_camera_3d().global_basis.z)
+	var hit: Variant = Plane(_drag_normal, 0.0).intersects_ray(ray[0], ray[1])
+	if hit != null:
+		_grab_offset = _part(i).position - hit
+		_grab_offset -= _drag_normal * _drag_normal.dot(_grab_offset)
+
+
+## The mouse ray through the viewport's camera, in local space: [from, dir], or [] with no camera.
+func _mouse_ray() -> Array:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
-		return
+		return []
 	var mouse := get_viewport().get_mouse_position()
-	var ground := Plane(global_basis.y, global_position)
-	var hit: Variant = ground.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+	return [to_local(camera.project_ray_origin(mouse)), global_basis.inverse() * camera.project_ray_normal(mouse)]
+
+
+## Moves the held part after the mouse on its drag plane.
+func _carry(delta: float) -> void:
+	var part := _part(_dragging)
+	var ray := _mouse_ray()
+	if ray.is_empty():
+		return
+	var hit: Variant = drag_target(ray[0], ray[1], _drag_normal, _grab_offset, save.rocket_assembled.size())
 	if hit == null:
 		return
-	var target := to_local(hit)
-	target.y = CARRY_LIFT
-	if over_pad(target):
-		target = Vector3(0, stack_height(save.rocket_assembled.size()) + HOVER_ABOVE, 0)
+	var target: Vector3 = hit
 	var t := Time.get_ticks_msec() * 0.001
 	part.position = part.position.lerp(target, 1.0 - exp(-FOLLOW * delta))
 	part.rotation = Vector3(sin(t * 2.3) * SWAY, 0, cos(t * 1.7) * SWAY)
 
 
-## Lets go of part `i` where it is: on the stack if it is over the pad and the next one up, back
-## to its spot with a notice otherwise.
+## Lets go of part `i` where it is: on the stack if its bottom is at the stack top and it is the
+## next one up, back to its spot with a notice otherwise.
 func drop(i: int) -> void:
 	_dragging = -1
 	var part := _part(i)
 	create_tween().tween_property(part, "rotation", Vector3.ZERO, 0.12)
-	if over_pad(part.position) and try_assemble(save, PARTS[i]):
+	var on_top := over_stack(part.position, save.rocket_assembled.size())
+	if on_top and try_assemble(save, PARTS[i]):
 		_snap(i)
 		return
-	_say("Out of sequence. Parts are fitted from the bottom up." if over_pad(part.position)
+	_say("Out of sequence. Parts are fitted from the bottom up." if on_top
 			else "Parts are fitted on the pad. Not on the grass.", SPOTS[i] + Vector3.UP * (HEIGHTS[i] + 1.2))
 	$Refuse.play()
 	_busy = i
