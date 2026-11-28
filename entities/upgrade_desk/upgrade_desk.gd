@@ -469,11 +469,14 @@ The guidance section arrives at the launch site. It goes on the upper tank."},
 The nose cone arrives at the launch site. It goes on top, and the rocket is complete."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
-	# at most one lies in the tray at a time (next_cards). Each waits on the universe share, never on a
+	# at most one stampable and one short of its share lie in the tray at a time (next_cards). Each waits on the universe share, never on a
 	# clock: `pct` (the tape place in section 7's column, as the percent 10^(place - 28), rounded down) is
 	# checked against save.universe_owned and never spent; the drone waits for the launch (`launch`).
-	# Not dealt before its gate is met (due); while the next one waits, the telescope nods (survey_waiting).
+	# Dealt as soon as its other gates are met (due), the share printed on it (share_wait); stamped only
+	# once the share is owned (share_reached). While the next one waits, the telescope nods (survey_waiting).
 	# Prices from tools/survey_sim.py (passing `python tools/pace.py check`).
+	# The drone is never dealt: the launch files it stamped (launch_payload), so Drone 1 waits at Earth
+	# as the survey opens. The card stays for the order (`needs`) and the approved list.
 	{id = "survey_drone", price = 0, launch = true, survey = true, title = "LAUNCH PAYLOAD: ONE SURVEY DRONE", needs = ["rocket_nose"],
 		body = "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
@@ -783,6 +786,7 @@ func _process(delta: float) -> void:
 	if _shock_in <= 0.0 and _hinting:
 		_hint(save, true)
 	if _shock_in <= 0.0:
+		_show_share_waits(save)
 		_tick_progress(save, _since_check)
 		_since_check = 0.0
 		# The overshoot carries over (a check every SHOCK_CHECK on average), at most one check's worth
@@ -907,14 +911,18 @@ static func any_affordable(save: SaveGame, bills: Array, out := Vector2i.ZERO) -
 
 
 ## The next `count` cards in the queue that are not stamped yet and whose `needs` all are. A timed
-## card (an `event`, a `tree` node, a `pct` share, the `launch`) also waits until it is due in `save`
-## (never without a save), and once it is, comes before the rest. At most one `survey` card: the one
-## on offer in the tray (save.offered) keeps its place, else the first open one.
+## card (an `event`, a `tree` node, the `launch`; never its `pct` share) also waits until it is due in `save`
+## (never without a save), and once it is, comes before the rest. Of the `survey` cards at most one
+## that can be stamped and one still short of its share (share_reached): a card on offer in the tray
+## (save.offered) keeps its place, else the first open one of its kind.
 static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = null) -> Array[String]:
 	var out: Array[String] = []
-	var survey_offered := save != null and Array(save.offered).any(func(id: String) -> bool:
-			return not stamped.has(id) and card_data(id).get("survey", false))
-	var survey_out := false
+	var survey_taken := {}  # share_reached: true once a survey card of that kind is on offer or out.
+	if save != null:
+		for id: String in save.offered:
+			var offered := card_data(id)
+			if not stamped.has(id) and offered.get("survey", false):
+				survey_taken[share_reached(offered, save)] = true
 	for pass_no in 3:  # The finale's papers, then the other timed cards, then the rest.
 		var events_first := pass_no < 2
 		for card: Dictionary in CARDS:
@@ -923,13 +931,14 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 			if events_first and finale_paper(card) != (pass_no == 0):
 				continue
 			var survey: bool = card.get("survey", false)
-			if survey and (survey_out or (survey_offered and not save.offered.has(card.id))):
+			if survey and (save == null or (not save.offered.has(card.id) and survey_taken.has(share_reached(card, save)))):
 				continue
 			var open: bool = card.get("needs", []).all(func(need: String) -> bool: return stamped.has(need)) \
 					and (not events_first or (save != null and due(card, save)))
 			if open:
 				out.append(card.id)
-				survey_out = survey_out or survey
+				if survey:
+					survey_taken[share_reached(card, save)] = true
 	return out
 
 
@@ -948,6 +957,8 @@ static func timed(card: Dictionary) -> bool:
 ## warning: the tray has run dry; the promotion and chapter 3's opening: a card is stamped; the war
 ## card: HOME PORTFOLIO REVIEW is stamped; the workforce card: the first law and Events.BIGGER_ARMIES farms). No upgrade card waits on a timer. Chapter 3's other cards follow
 ## each other by `needs` alone.
+## The line a survey card prints while it waits for its universe share (share_wait).
+const SHARE_WAIT := "NEEDS %s OF THE UNIVERSE"
 const UNTIMED_EVENTS := ["supply_warning", "promotion", "invest_in_growth", "no_more_sellers", "bigger_armies_memo"]
 ## NO MORE TAXES ON CABBAGES (card no_taxes): what the street's full-sale price is multiplied by.
 const TAX_FREE := 1.19
@@ -967,14 +978,14 @@ const MEMO_TAPE := {
 const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
 
 
-## Whether timed card `card` is due in `save`: its event has started, its projector node is bought,
-## the company owns `pct` percent of the universe, the rocket has launched, the survey has reached
+## Whether timed card `card` is due in `save` (dealt): its event has started, its projector node is bought,
+## the rocket has launched, the survey has reached
 ## `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
-			and save.universe_owned >= card.get("pct", 0.0) and (not card.has("launch") or save.rocket_launched) \
+			and (not card.has("launch") or save.rocket_launched) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
 			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save)) \
 			and (not card.has("done") or save.survey_done) and (not card.has("finale") or save.finale_done)
@@ -1001,14 +1012,52 @@ static func finale_paper(card: Dictionary) -> bool:
 	return card.has("done") or card.has("finale")
 
 
-## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet): the
-## telescope nods for it (Telescope). Never before the launch: until the rocket flies there is no survey
-## to wait on, and never for A MINUTE'S SILENCE (`stalled`: most runs never deal it). The tray never
-## holds a waiting card.
+## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet, or in
+## the tray short of its share): the telescope nods for it (Telescope). Never before the launch: until
+## the rocket flies there is no survey to wait on, and never for A MINUTE'S SILENCE (`stalled`: most
+## runs never deal it).
 static func survey_waiting(save: SaveGame) -> bool:
 	return save.rocket_launched and CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not card.has("stalled") \
 			and not save.stamped.has(card.id) and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)) \
-			and not due(card, save))
+			and not (due(card, save) and share_reached(card, save)))
+
+
+## Whether the company owns the universe share card `card` needs to be stamped (its `pct`; any card
+## without one). Checked at the press, never spent.
+static func share_reached(card: Dictionary, save: SaveGame) -> bool:
+	return save.universe_owned >= card.get("pct", 0.0)
+
+
+## What card `card` prints while its share is not owned yet ("NEEDS 1.01e-28 % OF THE UNIVERSE");
+## "" once it is, or for a card with no `pct`.
+static func share_wait(card: Dictionary, save: SaveGame) -> String:
+	if share_reached(card, save):
+		return ""
+	return TranslationServer.translate(SHARE_WAIT) % share_text(card.pct)
+
+
+## A universe share (%) as the survey writes it: the tape's "1.01e-28 %" (SurveyTree.tape_text) under
+## a thousandth of a percent, else Num.percent's digits ("0.1 %", "25.118 %").
+static func share_text(pct: float) -> String:
+	if pct >= 0.001:
+		return Num.percent(pct) + " %"
+	return SurveyTree.tape_text(Survey.tape_places(pct))
+
+
+## The rocket is up (TelescopeView.rocket_launched): the survey opens with its payload, LAUNCH PAYLOAD
+## (Survey.CARD_DRONE) filed stamped and applied at once, so no free form waits on the desk for it.
+static func launch(save: SaveGame) -> void:
+	save.rocket_launched = true
+	launch_payload(save)
+
+
+## Files the drone card stamped on a launched save that lacks it (a launch, or an old save whose
+## free form still waited in the tray); never before the launch, never twice.
+static func launch_payload(save: SaveGame) -> void:
+	if not save.rocket_launched or save.stamped.has(Survey.CARD_DRONE):
+		return
+	save.stamped.append(Survey.CARD_DRONE)
+	apply(Survey.CARD_DRONE, save)
 
 
 ## Stage 2's step `id` begins (GameEvents "supply_warning" or "supply_shock"), logged. The overripe
@@ -1087,6 +1136,7 @@ static func migrate(save: SaveGame) -> void:
 		save.miss_keep = maxf(save.miss_keep, 0.5)
 	if save.migration < 4:
 		migrate_farm(save)
+	launch_payload(save)  # A save launched before the payload filed itself: its free drone form is stamped.
 	if save.migration < 5 and save.stamped.has("market_intelligence") and not save.stamped.has("map_readout"):
 		save.stamped.append("map_readout")  # At the map table while its tally still came with it: the tally stays.
 	for nth in mini(save.farms_owned.size(), FarmRegister.GATES.size()):  # Farms bought before their card gated them: the card is filed.
@@ -1306,7 +1356,7 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 	on = on and card != _on_press and _offered.has(card)
 	card.lift(on)
 	if on:
-		$Note/Center/Paper.set_card(card_data(card.id))
+		$Note/Center/Paper.set_card(card_data(card.id), share_wait(card_data(card.id), SaveManager.save))
 	_fade_note(on, instant)
 
 
@@ -1461,6 +1511,12 @@ func _record_offered() -> void:
 	SaveManager.save.offered = PackedStringArray(_offered.map(func(card: UpgradeCard) -> String: return card.id))
 
 
+## Every card on offer prints the share it still waits for, or nothing once it is owned (share_wait).
+func _show_share_waits(save: SaveGame) -> void:
+	for card in _offered:
+		card.show_share_wait(share_wait(card_data(card.id), save))
+
+
 ## Fills the free slots from the queue (new cards sail in one after another) and moves the cards
 ## still on offer up to theirs. `animate` false lays them straight down (loading a save).
 func _deal(animate := true) -> void:
@@ -1485,6 +1541,7 @@ func _deal(animate := true) -> void:
 		get_tree().create_timer(DEAL_STAGGER * dealt).timeout.connect(card.deal_to.bind(slot))
 		dealt += 1
 	_record_offered()
+	_show_share_waits(SaveManager.save)
 	for i in _offered.size():
 		var card := _offered[i]
 		if card != _on_press and card.position.y > -1.0 and not card.position.is_equal_approx(_slot(i)):
@@ -1546,7 +1603,7 @@ func _bottom_out() -> void:
 	var save := SaveManager.save
 	var card := _on_press
 	var out := units_out(get_tree().get_nodes_in_group(&"cabbages"))
-	if card == null or not affords(save, card.costs, out):
+	if card == null or not affords(save, card.costs, out) or not share_reached(card_data(card.id), save):
 		$Denied.cue(_pad())
 		if card != null:
 			card.blink()

@@ -2368,27 +2368,49 @@ func _launched() -> SaveGame:
 	return save
 
 
-func test_the_survey_drone_is_dealt_only_once_the_rocket_has_launched() -> void:
+func test_nothing_waits_on_the_survey_before_the_launch() -> void:
 	var save := _launched()
 	save.rocket_launched = false
 	assert_array(_next(save.stamped, 99, save)).not_contains(["survey_drone"])
-	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()  # Nothing waits on the survey before the launch.
-	save.rocket_launched = true
-	assert_array(_next(save.stamped, 99, save)).contains(["survey_drone"])
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
 
 
-func test_a_percent_gated_card_is_not_dealt_until_the_share_is_reached() -> void:
+func test_a_share_gated_card_shows_before_its_share_is_reached() -> void:
 	var save := _launched()
 	save.stamped.append("survey_drone")
 	save.universe_owned = 1e-28  # Earth alone: the tape's first place not gained yet.
-	assert_array(_next(save.stamped, 99, save)).not_contains(["replication_clause"])
-	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
-	save.universe_owned = 1.02e-28  # The Moon is ours.
 	assert_array(_next(save.stamped, 99, save)).contains(["replication_clause"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # It lies in the tray, waiting: the telescope nods.
+	save.universe_owned = 1.02e-28  # The Moon is ours.
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
 	# The share is only checked: the card costs coins alone.
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("replication_clause"))).is_equal({coins = 1000000})
+
+
+func test_a_share_gated_card_cannot_be_stamped_until_the_share_is_reached() -> void:
+	var card := UpgradeDesk.card_data("replication_clause")
+	var save := SaveGame.new()
+	save.universe_owned = 1e-28
+	assert_bool(UpgradeDesk.share_reached(card, save)).is_false()
+	save.universe_owned = card.pct
+	assert_bool(UpgradeDesk.share_reached(card, save)).is_true()
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("rocket_nose"), SaveGame.new())).is_true()  # No share, no wait.
+
+
+func test_a_share_gated_card_shows_the_share_it_needs_until_it_is_owned() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var save := SaveGame.new()
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("NEEDS 1.01e-28 % OF THE UNIVERSE")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("targeting"), save)).is_equal("NEEDS 1.00e-21 % OF THE UNIVERSE")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("NEEDS 0.1 % OF THE UNIVERSE")
+	save.universe_owned = 0.1
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_empty()
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("drone_spec"), SaveGame.new())).is_empty()  # No `pct`.
+	TranslationServer.set_locale("de")
+	save.universe_owned = 0.0
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("BENÖTIGT 1,01e-28 % DES UNIVERSUMS")
+	TranslationServer.set_locale(locale)
 
 
 func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
@@ -2401,7 +2423,7 @@ func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
 		assert_float(pct).override_failure_message(id).is_between(pow(10.0, places[id] - 28.0) * 0.9999, pow(10.0, places[id] - 28.0))
 
 
-func test_only_one_survey_card_lies_in_the_tray_at_a_time() -> void:
+func test_only_one_stampable_survey_card_lies_in_the_tray_at_a_time() -> void:
 	var save := _launched()
 	save.stamped.append_array(["survey_drone", "replication_clause"])
 	save.universe_owned = 1.0  # Every share met: STANDING ORDERS and ORBITAL ALLOTMENTS are both open.
@@ -2416,6 +2438,39 @@ func test_only_one_survey_card_lies_in_the_tray_at_a_time() -> void:
 	assert_array(dealt).not_contains(["extended_survey"])
 	save.stamped.append("allotments")
 	assert_array(_next(save.stamped, 99, save)).contains(["extended_survey"])
+
+
+func test_a_survey_card_short_of_its_share_never_keeps_a_stampable_one_off_the_desk() -> void:
+	var save := _launched()
+	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("file_incidents") + 1))
+	save.survey_tier = 1
+	save.walkouts = 1
+	save.battles_won = 8  # AGILE TRANSFORMATION is ready; PERFORMANCE-BASED TARGETING waits for 1e-21 %.
+	var dealt := _next(save.stamped, 99, save)
+	assert_array(dealt).contains(["agile", "targeting"])
+	assert_array(dealt).not_contains(["station_heart"])  # One waiting card at a time.
+
+
+func test_the_launch_files_the_survey_drone_stamped_so_no_free_form_waits_on_the_desk() -> void:
+	var save := _launched()
+	save.rocket_launched = false
+	UpgradeDesk.launch(save)
+	assert_bool(save.rocket_launched).is_true()
+	assert_array(Array(save.stamped)).contains(["survey_drone"])
+	assert_array(_next(save.stamped, 99, save)).not_contains(["survey_drone"])
+	assert_array(_next(save.stamped, 99, save)).contains(["replication_clause"])  # The survey's first form follows.
+	UpgradeDesk.launch(save)
+	assert_int(Array(save.stamped).count("survey_drone")).is_equal(1)  # Never twice.
+
+
+func test_an_old_launched_save_gets_its_survey_drone_stamped_but_never_before_the_launch() -> void:
+	var save := _launched()
+	UpgradeDesk.migrate(save)
+	assert_array(Array(save.stamped)).contains(["survey_drone"])
+	save = _launched()
+	save.rocket_launched = false
+	UpgradeDesk.migrate(save)
+	assert_array(Array(save.stamped)).not_contains(["survey_drone"])
 
 
 func test_every_survey_card_has_english_and_german_text_that_says_cabbage() -> void:
@@ -2492,10 +2547,11 @@ func test_standing_directive_waits_for_the_universe_and_a_tenth_of_a_percent() -
 	assert_array(_next(save.stamped, 99, save)).not_contains(["standing_directive"])  # GALAXY: no station yet.
 	save.survey_tier = 2
 	save.universe_owned = 0.05
-	assert_array(_next(save.stamped, 99, save)).not_contains(["standing_directive"])
+	assert_array(_next(save.stamped, 99, save)).contains(["standing_directive"])  # Dealt, short of its share.
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("standing_directive"), save)).is_false()
 	save.universe_owned = 0.1
-	assert_array(_next(save.stamped, 99, save)).contains(["standing_directive"])
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("standing_directive"), save)).is_true()
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("standing_directive"))).is_equal({coins = 30000000, findings = 75000})
 
 

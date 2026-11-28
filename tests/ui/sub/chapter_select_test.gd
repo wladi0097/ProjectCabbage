@@ -99,7 +99,7 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 	# itself, its paper due and DRONE SPECIFICATION open.
 	# 4c: UNIVERSE just after GALAXY files itself, its two papers due, the cards up to THE STALK stamped
 	# and STANDING DIRECTIVE waiting on the tape.
-	for at: Array in [[4, 0, "survey_drone"], [5, 1, "drone_spec"], [6, 2, ""]]:
+	for at: Array in [[4, 0, "replication_clause"], [5, 1, "drone_spec"], [6, 2, ""]]:
 		var save := _start(at[0])
 		var path: String = ChapterSelect.STARTS[at[0]]
 		assert_bool(save.rocket_launched).override_failure_message(path).is_true()

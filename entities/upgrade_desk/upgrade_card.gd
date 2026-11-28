@@ -45,6 +45,9 @@ const SHAKE := 0.012
 ## Off-white print on dark carbon stock.
 const INK := Color(0.9, 0.89, 0.84)
 const DENIED_RED := Color(0.9, 0.12, 0.08)
+## A card short of its universe share (show_share_wait) prints its prices in this faded ink, and the
+## share it needs bottom left (Look/ShareWait).
+const WAIT_INK := Color(0.9, 0.89, 0.84, 0.4)
 const TITLE_FONT := preload("res://assets/fonts/Oswald.ttf")
 ## Fine pixels and big font sizes keep the text crisp.
 const PIXEL := 0.0003
@@ -120,6 +123,8 @@ var _grip := Vector3.ZERO
 @onready var _price: Label3D = $Look/Price
 @onready var _price_icon: Sprite3D = $Look/PriceIcon
 @onready var _interactable: Interactable = $Interactable
+@onready var _share_wait: Label3D = $Look/ShareWait
+@onready var _prices: Array[Node3D] = [$Look/Price, $Look/PriceIcon, $Look/Also, $Look/Farms, $Look/FarmIcon]
 var _lifting: Tween
 var _flying: Tween
 var _blinking: Tween
@@ -390,9 +395,19 @@ func blink() -> void:
 			for label in labels:
 				label.set(&"modulate", colour))
 		_blinking.tween_interval(BLINK_TIME)
+	_blinking.tween_callback(func() -> void: show_share_wait(_share_wait.text if _share_wait.visible else ""))
 	var shake := create_tween()
 	for x in [SHAKE, -SHAKE, SHAKE * 0.5, 0.0]:
 		shake.tween_property(_look, "position:x", x, 0.04)
+
+
+## Waiting for its universe share (`line`: UpgradeDesk.share_wait), the card prints `line` bottom left
+## and fades its prices (WAIT_INK); "" (the share owned) clears both.
+func show_share_wait(line: String) -> void:
+	_share_wait.text = line
+	_share_wait.visible = line != ""
+	for price_part in _prices:
+		price_part.set(&"modulate", WAIT_INK if _share_wait.visible else INK)
 
 
 ## Plays the desk's sound `sound` (a SoundCue on the UpgradeDesk) at the card.

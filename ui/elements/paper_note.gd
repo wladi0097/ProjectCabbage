@@ -38,6 +38,8 @@ const BODY_SIZE := 30
 const PRICE_SIZE := 34
 const PRICE_PAD := Vector2(14, 6)
 const PRICE_RULE := Color(0.5, 0.5, 0.49)
+## The universe share a card still waits for, left of the price (set_card `wait`).
+const WAIT_SIZE := 28
 
 var _form := ""
 var _title := ""
@@ -48,14 +50,18 @@ var _tint := Color.WHITE
 ## The texture the paper is cut from: PAPER, SPACE_PAPER for a space card, WAR_PAPER for a war card
 ## (a priority form keeps PAPER, dyed).
 var _paper: Texture2D = PAPER
+## The universe share the card still waits for (UpgradeDesk.share_wait), left of the price; "" for none.
+var _wait := ""
 var _body := TextParagraph.new()
 ## Characters of _body that are the flavour line.
 var _flavour_len := 0
 static var _italics := {}
 
 
-## Shows card `card` (an UpgradeDesk.CARDS entry).
-func set_card(card: Dictionary) -> void:
+## Shows card `card` (an UpgradeDesk.CARDS entry); `wait` (UpgradeDesk.share_wait) stands left of
+## its price, which then prints faded like the card's (UpgradeCard.WAIT_INK).
+func set_card(card: Dictionary, wait := "") -> void:
+	_wait = wait
 	_form = tr(UpgradeCard.form_of(card))
 	_tint = UpgradeCard.paper_tint(card)
 	_paper = PAPER
@@ -120,8 +126,11 @@ func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, text + PRICE_PAD * 2.0)
 	box.position = Vector2(TEXT_RIGHT * SCALE - box.size.x, strip + (BLANK.size.y * SCALE - box.size.y) * 0.5)
 	draw_rect(box, PRICE_RULE, false, 2.0)
-	UpgradeCard.draw_bill(self, TITLE_FONT, Vector2(box.end.x - PRICE_PAD.x, box.position.y + PRICE_PAD.y + TITLE_FONT.get_ascent(PRICE_SIZE)),
-			_bill, PRICE_SIZE, INK)
+	var price_line := box.position.y + PRICE_PAD.y + TITLE_FONT.get_ascent(PRICE_SIZE)
+	UpgradeCard.draw_bill(self, TITLE_FONT, Vector2(box.end.x - PRICE_PAD.x, price_line), _bill, PRICE_SIZE,
+			UpgradeCard.WAIT_INK if _wait != "" else INK)
+	if _wait != "":
+		draw_string(TITLE_FONT, Vector2(x, price_line), _wait, HORIZONTAL_ALIGNMENT_LEFT, box.position.x - x - PRICE_PAD.x, WAIT_SIZE, INK)
 
 
 ## Draws texture piece `region` across the paper's width at height `y`; returns where it ends.
