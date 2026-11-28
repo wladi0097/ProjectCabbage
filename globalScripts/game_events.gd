@@ -75,6 +75,10 @@ const EVENTS := {
 		body = "The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The field workforce is to be expanded. The requisition is in your tray. Keep the paperwork for the fallen in order."}},
 	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
 	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached.
+	## The survey's instructions, once, as the telescope turns to the board (the rocket flown); stale
+	## once the survey is past SYSTEM (a chapter start further on never shows them).
+	survey_open = {flag = "rocket_launched", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS",
+		body = "The telescope has been reassigned to survey duty. Our drones start at Earth. Drag from Earth to a body to send them. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view. Double-click a body to look closer, double-click again to step back. The controls are printed at the bottom of the lens, for the record."}},
 	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET",
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
 	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET",

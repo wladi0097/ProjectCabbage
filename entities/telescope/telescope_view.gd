@@ -28,6 +28,13 @@ const TURN_TIME := 2.5
 ## seen (save.tooltips_seen) once a drag sends after SELF-REPLICATION CLAUSE.
 const HINT_DRAG := "DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST."
 const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
+## The action line at the bottom of the board (`Controls`): every gesture there is, per tier (SYSTEM
+## and GALAXY share one), and SWEEPING REFORMS' hold added on UNIVERSE once it is stamped.
+const CONTROLS: Array[String] = [
+	"CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · RIGHT CLICK OR ESC: CANCEL",
+	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG EMPTY SPACE: PAN · ESC: CANCEL",
+]
+const CONTROLS_SWEEP := "HOLD AND DRAG DURING A BEAM: SWEEP"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
 ## slip for this long.
 const TAPE_TIME := 4.0
@@ -70,6 +77,7 @@ var _slide: Tween
 @onready var _tab: Button = %SurveyTab
 @onready var _sheet: Control = %SurveySheet
 @onready var _beam_flash: ColorRect = $BeamFlash
+@onready var _controls: Label = %Controls
 
 
 func _ready() -> void:
@@ -102,6 +110,9 @@ func _process(delta: float) -> void:
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
+	_controls.visible = showing_universe() and not sheet_open() and not finale
+	if _controls.visible:
+		_controls.text = controls_text()
 	if showing_universe():
 		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered
@@ -261,6 +272,14 @@ func stage_text() -> String:
 	return " · ".join(parts)
 
 
+## The bottom action line for the survey's tier (CONTROLS), with the sweep once SWEEPING REFORMS is in.
+func controls_text() -> String:
+	var line := tr(CONTROLS[1 if survey.tier == 2 else 0])
+	if survey.tier == 2 and Survey.stamped(survey.save, Survey.CARD_SWEEP):
+		line += " · " + tr(CONTROLS_SWEEP)
+	return line
+
+
 ## The HEAD OFFICE's charge (0..1) on the stage line, in whole percent, never rounded up to ready.
 func charge_text(charge: float) -> String:
 	return tr("DIRECTIVE CHARGE %d%%") % floori(100.0 * clampf(charge, 0.0, 1.0))
@@ -309,7 +328,7 @@ func survey_tip(planet: Planet) -> String:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
 		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING
 		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(out))
-		lines.append(tr("RESISTANCE %s") % Num.big(ceilf(survey.resist[i])))
+		lines.append(tr("ACQUISITION EFFORT %s") % Num.big(ceilf(survey.resist[i])))
 		if survey.drones[i] >= 1.0:
 			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
 	var from := _mouse.dragging

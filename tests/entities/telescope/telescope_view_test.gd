@@ -193,7 +193,7 @@ func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
 	view._process(0.0)
 	var universe := _universe(view)
 	var tip := view.survey_tip(universe.get_node("Tiers/System/Mars") as Planet)
-	assert_str(tip).contains("MARS").contains("NOT YET CABBAGE").contains("RESISTANCE 15")
+	assert_str(tip).contains("MARS").contains("NOT YET CABBAGE").contains("ACQUISITION EFFORT 15")
 	tip = view.survey_tip(universe.get_node("Tiers/System/Pluto") as Planet)
 	assert_str(tip).contains("OUT OF SCOPE")
 	tip = view.survey_tip(universe.get_node("Tiers/System/Earth") as Planet)
@@ -241,7 +241,7 @@ func test_a_picketed_body_says_it_is_on_strike_not_its_resistance() -> void:
 	view.survey.drones[mars.index] = 12.0
 	var tip := view.survey_tip(mars)
 	assert_str(tip).contains("UNAFFILIATED · ON STRIKE").contains("PICKETS ON SITE 12")
-	assert_str(tip).not_contains("RESISTANCE")
+	assert_str(tip).not_contains("ACQUISITION EFFORT")
 
 
 func test_an_unreachable_target_shows_no_eta() -> void:
@@ -504,7 +504,7 @@ func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() ->
 	var tip := view.survey_tip(_universe(view).board(2)[2])
 	assert_str(tip).contains("AWAITING SIGN-OFF 0/2")
 	assert_str(tip).not_contains("COUNTERSIGNATURE")
-	assert_str(tip).not_contains("RESISTANCE")  # A holding has no resistance worth printing.
+	assert_str(tip).not_contains("ACQUISITION EFFORT")  # A holding has no resistance worth printing.
 	survey.signoffs[2] = 1
 	survey.signoff_at[2] = survey.time - (Survey.WAIT - 13.2)
 	var signed := view.survey_tip(_universe(view).board(2)[2])

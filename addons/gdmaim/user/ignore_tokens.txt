@@ -758,3 +758,4 @@ memo_5
 sky_horizon_color
 sky_top_color
 until
+survey_open

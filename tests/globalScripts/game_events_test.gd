@@ -517,3 +517,17 @@ func test_the_board_asks_for_bigger_armies_once_the_first_law_is_stamped_and_ten
 func test_the_bigger_armies_paper_comes_after_the_home_country_is_ours_and_before_the_last_farm() -> void:
 	assert_int(Events.BIGGER_ARMIES).is_greater(Events.HOME_SITES)
 	assert_int(Events.BIGGER_ARMIES).is_less(Events.FARMS)
+
+
+func test_the_survey_instructions_come_once_the_rocket_has_flown_and_not_past_the_system() -> void:
+	var save := SaveGame.new()
+	assert_bool(Events.due("survey_open", save)).is_false()
+	save.rocket_launched = true
+	assert_bool(Events.due("survey_open", save)).is_true()
+	assert_bool(Report.due(save).has("survey_open")).is_true()
+	save.reports.append("survey_open")  # Signed: never again.
+	assert_bool(Report.due(save).has("survey_open")).is_false()
+	var later := SaveGame.new()
+	later.rocket_launched = true
+	later.survey_tier = 1  # A save already on GALAXY never gets the SYSTEM instructions.
+	assert_bool(Events.due("survey_open", later)).is_false()

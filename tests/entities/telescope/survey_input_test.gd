@@ -342,3 +342,54 @@ func test_a_held_mouse_that_moves_past_a_click_sweeps_the_beam_and_letting_go_en
 	_button(_cluster(1), false)
 	assert_bool(survey.station_firing).is_false()
 	assert_array(Array(survey.station_queue)).is_empty()  # A sweep is never a click.
+
+
+func test_a_double_click_on_empty_space_eases_back_out_of_the_focused_body() -> void:
+	await _board()
+	_button(_at("Tiers/System/Jupiter"), true, true)
+	assert_object(_universe.focus).is_not_null()
+	_input.double_click(null)
+	assert_object(_universe.focus).is_null()
+
+
+func test_a_double_click_on_the_focused_body_again_eases_back_out() -> void:
+	await _board()
+	var jupiter := _universe.get_node("Tiers/System/Jupiter") as Planet
+	_input.double_click(jupiter)
+	assert_object(_universe.focus).is_same(jupiter)
+	_input.double_click(jupiter)
+	assert_object(_universe.focus).is_null()
+
+
+func test_a_drag_on_empty_space_pans_the_view_and_sends_nothing() -> void:
+	await _board(5.0)
+	var empty := Vector2(300, 600)
+	assert_object(_universe.pick(empty)).is_null()
+	_drag(empty, empty + Vector2(-120, 0))
+	assert_float(_universe.pan.x).is_greater(0.0)  # The board follows the mouse left: the view goes right.
+	assert_bool(_input.panning).is_false()
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+	_input.double_click(null)  # And a double-click on empty space brings it home again.
+	assert_vector(_universe.pan).is_equal(Vector3.ZERO)
+
+
+func test_a_drag_from_a_drone_in_flight_turns_it_toward_the_body_it_is_released_on() -> void:
+	await _board(5.0)
+	var survey := _input.survey
+	survey.send(0, 11)
+	survey.step(1.0)
+	var fleet := survey.fleets[0]
+	var drone := _universe.camera.unproject_position(_input.fleet_spot(fleet))
+	assert_object(_input.fleet_near(drone)).is_same(fleet)
+	_drag(drone, _at("Tiers/System/Earth"))  # Called back home.
+	assert_int(fleet.target).is_equal(0)
+	assert_object(_input.redirecting).is_null()
+
+
+func test_a_drag_from_a_grey_body_our_drones_are_stuck_on_sends_them_off_it() -> void:
+	await _board(0.0)
+	_input.survey.drones[7] = 2.0  # Venus.
+	_drag(_at("Tiers/System/Venus"), _at("Tiers/System/Earth"))
+	assert_int(_input.survey.fleets.size()).is_equal(1)
+	assert_int(_input.survey.fleets[0].source).is_equal(7)
+	assert_float(_input.survey.drones[7]).is_equal(0.0)

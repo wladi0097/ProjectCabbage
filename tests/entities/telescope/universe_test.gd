@@ -967,3 +967,24 @@ func test_picket_specks_are_cold_grey_sage_never_warm_and_never_our_green() -> v
 	for c: Color in tex.gradient.colors:
 		assert_float(c.r).is_less_equal(c.g)  # Cold: never pinkish beige.
 		assert_float(c.g - c.b).is_less(0.08)  # Grey-sage, not cabbage green.
+
+
+func test_a_pan_never_takes_the_view_further_than_a_quarter_of_the_board_off_its_aim() -> void:
+	var universe := _universe()
+	var limit := Survey.BOARD_WIDTH[0] * Universe.PAN_LIMIT
+	universe.pan_by(Vector3(500.0, 3.0, -500.0))
+	assert_vector(universe.pan).is_equal(Vector3(limit, 0.0, -limit))
+	universe.pan_by(Vector3(-5.0, 0.0, 0.0))
+	assert_vector(universe.pan).is_equal(Vector3(limit - 5.0, 0.0, -limit))
+
+
+func test_a_pan_moves_the_camera_with_it_and_backing_out_eases_to_the_unpanned_home() -> void:
+	var universe := _universe()
+	var home := universe.view_of(null)
+	var start := universe.camera.position
+	universe.pan_by(Vector3(4.0, 0.0, 2.0))
+	assert_vector(universe.camera.position).is_equal_approx(start + Vector3(4.0, 0.0, 2.0), Vector3.ONE * 0.001)
+	assert_vector(universe.view_of(null).origin).is_equal_approx(home.origin + Vector3(4.0, 0.0, 2.0), Vector3.ONE * 0.001)
+	assert_bool(universe.back_out()).is_true()
+	assert_vector(universe.pan).is_equal(Vector3.ZERO)
+	assert_bool(universe.back_out()).is_false()  # Nothing left to back out of: Esc may leave.
