@@ -208,6 +208,70 @@ func test_the_fleets_in_flight_are_drawn_between_the_bodies() -> void:
 	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)
 
 
+func test_every_fleet_in_flight_is_drawn_at_once() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.step(0.0)
+	survey.drones[0] = 400.0
+	assert_bool(survey.send(0, 11, Survey.SHARE)).is_true()  # 200 to Jupiter: a whole faction's worth.
+	assert_bool(survey.send(0, 3, Survey.SHARE)).is_true()  # 100 to Mars.
+	assert_bool(survey.send(0, 2)).is_true()  # 100 to Mercury.
+	survey.step(1.0)
+	universe.sync(survey)
+	var drawn := universe.fleets.multimesh.visible_instance_count
+	assert_int(drawn).is_less_equal(SurveyFleets.MAX_SPECKS)
+	var shown: Array[SurveyFleets.Speck] = []
+	for f in survey.fleets:
+		shown.append(Universe.fleet_speck(survey, f))
+	var shares := SurveyFleets.shares(shown, Survey.SPECK[0])
+	for n in shares:
+		assert_int(n).is_greater(0)
+	var px := SurveyInput.pixel_size(universe.camera, universe.to_global(Universe.dollied(universe.camera.transform, 0.0).origin))
+	var ships := SurveyFleets.transforms(shown, Survey.SPECK[0], px)  # What sync hands the MultiMesh.
+	assert_int(drawn).is_equal(ships.size())
+	for k in shown.size():  # A ship of each fleet near its own line.
+		var line_from := Vector3(shown[k].from.x, 0, shown[k].from.y)
+		var line_to := Vector3(shown[k].to.x, 0, shown[k].to.y)
+		var near := false
+		for ship in ships:
+			var at := ship.origin
+			var flat := Vector3(at.x, 0, at.z)
+			var closest := Geometry3D.get_closest_point_to_segment(flat, line_from, line_to)
+			near = near or flat.distance_to(closest) < 0.05
+		assert_bool(near).override_failure_message("fleet %d not drawn" % k).is_true()
+
+
+func test_a_body_being_converted_shows_its_progress_on_a_filling_ring() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.step(0.0)
+	survey.resist[3] = survey.r0(3) * 0.4  # Mars 60% converted.
+	universe.sync(survey)
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
+	var ring := mars.get_node("Body/Progress") as MeshInstance3D
+	assert_bool(ring.visible).is_true()
+	assert_float(ring.get_instance_shader_parameter(&"progress")).is_equal_approx(0.6, 1e-5)
+	assert_float(ring.scale.x).is_greater(mars.radius())  # Round the body, outside it.
+	assert_bool((universe.get_node("Tiers/System/Venus/Body/Progress") as Node3D).visible).is_false()  # Untouched.
+
+
+func test_a_converted_body_wears_the_done_tick_and_green_name_and_its_ring_comes_off() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.step(0.0)
+	survey.resist[3] = survey.r0(3) * 0.4
+	universe.sync(survey)
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
+	assert_bool(mars.is_done()).is_false()
+	survey._capture(3)
+	universe.sync(survey)
+	assert_bool(mars.is_done()).is_true()
+	assert_bool((mars.get_node("Body/Progress") as Node3D).visible).is_false()
+	assert_object((mars.get_node("Body/Name") as Label3D).modulate).is_equal(Planet.DONE_INK)
+	assert_bool((universe.get_node("Tiers/System/Earth") as Planet).is_done()).is_false()  # Home was never converted.
+	assert_bool((universe.get_node("Tiers/System/Venus") as Planet).is_done()).is_false()
+
+
 func test_extended_survey_moves_the_home_view_back_on_load() -> void:
 	var universe := _universe()
 	universe.sync(_survey(universe, ["extended_survey"]))
@@ -962,22 +1026,61 @@ func test_the_universe_caption_and_names_are_large_with_a_near_black_outline_und
 	assert_float(caption.offset.y).is_less(home.offset.y)  # The caption under the head office's name.
 
 
-func test_picket_specks_are_cold_grey_sage_never_warm_and_never_our_green() -> void:
-	var universe := _universe()
-	var pickets := universe.get_node("Pickets") as SurveyFleets
-	var tex := (pickets.multimesh.mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture as GradientTexture2D
-	for c: Color in tex.gradient.colors:
-		assert_float(c.r).is_less_equal(c.g)  # Cold: never pinkish beige.
-		assert_float(c.g - c.b).is_less(0.08)  # Grey-sage, not cabbage green.
+## Every opaque pixel of faction `node`'s ship sprite.
+func _ship_ink(node: String) -> Array[Color]:
+	var fleet := _universe().get_node(node) as SurveyFleets
+	var image := ((fleet.multimesh.mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture as Texture2D).get_image()
+	if image.is_compressed():
+		image.decompress()
+	var out: Array[Color] = []
+	for y in image.get_height():
+		for x in image.get_width():
+			var c := image.get_pixel(x, y)
+			if c.a > 0.9:
+				out.append(c)
+	return out
 
 
-func test_a_pan_never_takes_the_view_further_than_a_quarter_of_the_board_off_its_aim() -> void:
+func test_picket_ships_are_pale_rust_never_orange_and_never_our_green() -> void:
+	for c in _ship_ink("Pickets"):
+		assert_float(c.r - c.b).is_less(0.15)  # Rust-grey, never orange.
+		assert_float(c.g).is_less_equal(c.r + 0.01)  # Never cabbage green.
+
+
+func test_our_ships_are_cold_steel_with_a_green_core() -> void:
+	var ink := _ship_ink("Fleets")
+	assert_bool(ink.any(func(c: Color) -> bool: return c.g > c.r + 0.25 and c.g > c.b + 0.25)).is_true()  # The core.
+	var steel := ink.filter(func(c: Color) -> bool: return absf(c.r - c.g) < 0.05 and absf(c.g - c.b) < 0.05)
+	assert_float(float(steel.size())).is_greater(ink.size() * 0.5)  # Mostly grey steel.
+
+
+func test_a_pan_stops_at_the_edge_of_the_board() -> void:
 	var universe := _universe()
-	var limit := Survey.BOARD_WIDTH[0] * Universe.PAN_LIMIT
+	var bounds := universe.pan_bounds(0)
 	universe.pan_by(Vector3(500.0, 3.0, -500.0))
-	assert_vector(universe.pan).is_equal(Vector3(limit, 0.0, -limit))
+	assert_vector(universe.pan).is_equal(Vector3(bounds.end.x, 0.0, bounds.position.y))
 	universe.pan_by(Vector3(-5.0, 0.0, 0.0))
-	assert_vector(universe.pan).is_equal(Vector3(limit - 5.0, 0.0, -limit))
+	assert_vector(universe.pan).is_equal_approx(Vector3(bounds.end.x - 5.0, 0.0, bounds.position.y), Vector3.ONE * 1e-4)
+
+
+func test_a_pan_can_bring_every_body_of_every_board_to_the_middle_at_any_zoom() -> void:
+	var universe := _universe()
+	for tier in 3:
+		var survey := _survey(universe) if tier == 0 else (_galaxy_survey(universe) if tier == 1 else null)
+		if survey != null:
+			universe.sync(survey)
+		universe.set_home(universe.home_for(tier, tier == 0))
+		universe._home_key = Vector2i(tier, int(tier == 0))  # The board the pan clamps to.
+		for zoom: float in [Universe.ZOOM_MIN, 1.0, Universe.ZOOM_MAX]:
+			universe.zoom = zoom
+			for planet in universe.board(tier):
+				universe.pan = Vector3.ZERO
+				var aim := Universe.dollied(universe.view_of(null), 0.0).origin
+				var at := universe.to_local(planet.centre())
+				universe.pan_by(Vector3(at.x - aim.x, 0.0, at.z - aim.z))
+				var middle := Universe.dollied(universe.view_of(null), 0.0).origin
+				assert_float(Vector2(middle.x, middle.z).distance_to(Vector2(at.x, at.z))) \
+						.override_failure_message("%s on tier %d at zoom %s" % [planet.title, tier, zoom]).is_less(0.01)
 
 
 func test_a_pan_moves_the_camera_with_it_and_backing_out_eases_to_the_unpanned_home() -> void:
@@ -1045,7 +1148,7 @@ func test_each_body_on_the_board_shows_its_drones_and_those_flying_in() -> void:
 	var universe := _universe()
 	var survey := _survey(universe, ["survey_drone"])
 	survey.drones[0] = 10.0
-	survey.send(0, 3)  # Half of Earth's drones to Mars.
+	survey.send(0, 3, Survey.SHARE)  # Half of Earth's drones to Mars.
 	universe.sync(survey)
 	var count := func(body: String) -> Label3D: return universe.get_node("Tiers/System/%s/Body/Count" % body) as Label3D
 	assert_bool(count.call("Earth").visible).is_true()

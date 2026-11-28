@@ -34,7 +34,9 @@ const CONVERT := 0.25
 ## Board widths a drone flies per second at base (14.3 s across SYSTEM, 1.7 s a GALAXY hop): slow enough
 ## that EXPEDITED TRANSIT (×1.5 a step, every trip a third shorter, SurveyTree.STEP) is felt.
 const SPEED := 0.07
-## A hand send: half of the body's whole drones, never less than one.
+## A drag sends all of the body's whole drones (HAND), Shift+drag SHARE of them, never less than one.
+## SHARE is also what STANDING ORDERS sends at base.
+const HAND := 1.0
 const SHARE := 0.5
 ## STANDING ORDERS: every AUTO_PERIOD s (ROUTINE DISPATCH ×0.8 a step), each body without a hand order
 ## for AUTO_IDLE s sends SHARE (DELEGATED AUTHORITY ×1.25 a step).
@@ -757,12 +759,13 @@ func flight_time(a: int, b: int) -> float:
 
 # ---------------------------------------------------------------- sends
 
-## Sends from owned body `source` to `target`: floor(floor(drones) · share), never less than one.
+## Sends from owned body `source` to `target`: floor(floor(drones) · share), never less than one (a
+## drag: all of them, HAND; Shift+drag: SHARE).
 ## Refused (false) with under one drone (`refused` NO_STAFF), to a target not reachable (OUT_OF_SCOPE
 ## on SYSTEM, NO_STANDING on a lane board), or silently to itself or from a body not ours. Drone 1
 ## always goes with a send from where it waits. Drones parked on a grey body still converting it
 ## (recallable) can be called off it: all of them go, whatever the share.
-func send(source: int, target: int, share := SHARE, hand := true) -> bool:
+func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	refused = ""
 	if not started() or source == target or not (owner[source] == OURS or recallable(source)):
 		return false

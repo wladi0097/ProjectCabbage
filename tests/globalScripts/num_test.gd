@@ -147,3 +147,26 @@ func test_fixed_decimals_keep_every_place_with_the_locale_mark() -> void:
 	assert_str(Num.fixed(1.5, 2, "en")).is_equal("1.50")
 	assert_str(Num.fixed(1.5, 2, "de")).is_equal("1,50")
 	assert_str(Num.fixed(99.99999, 6, "de")).is_equal("99,999990")
+
+
+func test_a_universe_share_under_one_percent_reads_as_one_in_a_named_number() -> void:
+	assert_str(Num.share(1e-28, "en")).is_equal("1 IN 1 NONILLION")  # Earth alone, at the launch.
+	assert_str(Num.share(1.0e-22, "en")).is_equal("1 IN 1 SEPTILLION")
+	assert_str(Num.share(1.93e-21, "en")).is_equal("1 IN 51 SEXTILLION")  # Cut, never rounded down to a bigger share.
+	assert_str(Num.share(3.1e-11, "en")).is_equal("1 IN 3.2 TRILLION")
+	assert_str(Num.share(0.025, "en")).is_equal("1 IN 4,000")
+	assert_str(Num.share(0.5, "en")).is_equal("1 IN 200")
+
+
+func test_a_universe_share_from_one_percent_reads_as_a_plain_percent() -> void:
+	assert_str(Num.share(25.1, "en")).is_equal("25.1 %")
+	assert_str(Num.share(100.0, "en")).is_equal("100 %")
+
+
+func test_a_universe_share_reads_in_german_on_the_long_scale() -> void:
+	TranslationServer.set_locale("de")
+	assert_str(Num.share(1e-28, "de")).is_equal("1 VON 1 QUINTILLION")
+	assert_str(Num.share(1.93e-21, "de")).is_equal("1 VON 51 TRILLIARDEN")
+	assert_str(Num.share(3.1e-11, "de")).is_equal("1 VON 3,2 BILLIONEN")
+	assert_str(Num.share(0.025, "de")).is_equal("1 VON 4.000")
+	TranslationServer.set_locale("en")

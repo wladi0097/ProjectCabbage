@@ -91,3 +91,32 @@ static func _trimmed(whole: String, decimals: String, locale: String) -> String:
 	while decimals.ends_with("0"):
 		decimals = decimals.left(-1)
 	return whole if decimals.is_empty() else whole + point(locale) + decimals
+
+
+## The short scale's names past a million, each a thousand times the last (Num.share; game.csv gives
+## each in German's long scale: BILLION is MILLIARDE, TRILLION is BILLION, and so on).
+const SCALE: Array[String] = ["MILLION", "BILLION", "TRILLION", "QUADRILLION", "QUINTILLION", "SEXTILLION",
+		"SEPTILLION", "OCTILLION", "NONILLION", "DECILLION"]
+
+
+## A universe share `pct` (%) the way anyone reads it at a glance, everywhere a share is shown (the
+## slip, the cards, the tree): from 1% the percent ("25.1 %"); under it "1 IN" how many, cut to two
+## or three digits and named ("1 IN 4,000", "1 IN 52 SEXTILLION"; German "1 VON 52 TRILLIARDEN").
+## Earth alone at the launch (1e-28 %) is "1 IN 1 NONILLION". Never shows a smaller share than `pct`:
+## the count is cut, not rounded.
+static func share(pct: float, locale := TranslationServer.get_locale()) -> String:
+	if pct <= 0.0:
+		return "0 %"
+	if pct >= 1.0:
+		return percent(pct, locale) + " %"
+	var n := 100.0 / pct * (1.0 + 1e-9)  # 1e-28 % is a hair under one nonillion in floats.
+	if n < 1e6:
+		return String(TranslationServer.translate("1 IN %s")) % Survey.grouped(int(n), locale)
+	var group := mini(floori(log(n) / log(10.0) / 3.0 + 1e-9), SCALE.size() + 1)
+	var m := n / pow(10.0, group * 3)
+	var tenths := floori(m * 10.0)
+	var count := str(floori(m)) if m >= 10.0 or tenths % 10 == 0 else str(floori(m)) + point(locale) + str(tenths % 10)
+	var word := SCALE[group - 2]
+	var one := String(TranslationServer.translate("1 " + word))
+	var named := one if count == "1" else String(TranslationServer.translate("%s " + word)) % count
+	return String(TranslationServer.translate("1 IN %s")) % named

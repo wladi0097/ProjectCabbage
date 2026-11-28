@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="80" viewBox="0 0 16 40">
+  <!-- THE SURVEY: an UNAFFILIATED walker's drone, seen from above, nose down. Pale rust-grey (#8C7F76, never orange), a dark core. -->
+  <path d="M8 40 L12.6 27 L12.6 10 L15.6 4 L15.6 0 L11.5 3 L4.5 3 L0.4 0 L0.4 4 L3.4 10 L3.4 27 Z" fill="#8c7f76" stroke="#3b3532" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="7.1" y="6" width="1.8" height="26" fill="#4a423e"/>
+</svg>

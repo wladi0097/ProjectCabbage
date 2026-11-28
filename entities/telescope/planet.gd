@@ -8,6 +8,10 @@ extends Node3D
 
 ## Half the width of the orbit ring (scene units), the same at every distance.
 const RING_WIDTH := 0.05
+## The conversion gauge's outer radius, in body radii (`Progress`), and the ink of a converted body's
+## name (its `Done` tick is the same cabbage green).
+const PROGRESS_RING := 1.6
+const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 
 @export var title := ""
 @export var distance := 0.0
@@ -28,6 +32,9 @@ const RING_WIDTH := 0.05
 
 
 func _ready() -> void:
+	_name_ink = _name.modulate
+	_done.pixel_size = _name.pixel_size
+	_done.font_size = _name.font_size
 	_body.position.x = distance
 	_globe.scale = Vector3.ONE * size
 	_ring.visible = distance > 0.0 and orbit_ring
@@ -108,6 +115,11 @@ var driven := false
 
 @onready var _state: MeshInstance3D = $Body/Globe/State
 @onready var _warn: MeshInstance3D = $Body/Globe/Warn
+## The conversion gauge (a ring filling clockwise while a grey body is converted) and the tick a
+## converted body wears beside its name.
+@onready var _progress: MeshInstance3D = $Body/Progress
+@onready var _done: Label3D = $Body/Done
+var _name_ink := Color.WHITE
 
 
 ## The local orbit angle about the parent (Survey.angle).
@@ -122,10 +134,32 @@ func show_state(side: int, progress: float) -> void:
 	_state.set_instance_shader_parameter(&"owner", side)
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
+	_progress.visible = side == 0 and progress > 0.0 and progress < 1.0
+	if _progress.visible:
+		_progress.set_instance_shader_parameter(&"progress", progress)
+		_progress.scale = Vector3.ONE * radius() * PROGRESS_RING
 	# A UNIVERSE cluster's pale haze puffs (Dots) go once it is ours: only the cabbage green is left.
 	var dots := get_node_or_null(^"Body/Globe/Dots") as Node3D
 	if dots != null:
 		dots.visible = side != 1
+
+
+## A converted body's done state: its name in DONE_INK and the green tick beside it (where the name
+## would be while it is hidden).
+func show_done(on: bool) -> void:
+	_done.visible = on
+	_name.modulate = DONE_INK if on else _name_ink
+	if not on:
+		return
+	_done.offset = _name.offset
+	if _name.visible:
+		var font := _name.font if _name.font != null else ThemeDB.fallback_font
+		var width := font.get_string_size(tr(_name.text), HORIZONTAL_ALIGNMENT_LEFT, -1, _name.font_size).x
+		_done.offset.x += width / 2.0 + _name.font_size * 0.6
+
+
+func is_done() -> bool:
+	return _done.visible
 
 
 ## The rust warning ring round the body while a works council forms on it (Survey.walk_from).
