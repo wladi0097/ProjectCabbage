@@ -427,6 +427,12 @@ mass = 333450.0
 r0 = 100.0
 lanes = Array[int]([1, 4])
 
+[node name="Mesh" parent="Tiers/Galaxy/OrionSpur/Body/Globe" index="0"]
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.2, 0, 0, 0)
+
+[node name="State" parent="Tiers/Galaxy/OrionSpur/Body/Globe" index="1"]
+transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.2, 0, 0.02, 0)
+
 [node name="PerseusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.173296, 0, -0.984870, 0, 1, 0, 0.984870, 0, -0.173296, 0, 0, 0)
 title = "PERSEUS A"
