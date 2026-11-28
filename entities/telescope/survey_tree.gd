@@ -1,8 +1,8 @@
 class_name SurveyTree
 extends Control
 ## THE SURVEY's upgrade tree, on the SURVEY sheet in the telescope view (survey_sheet.tscn; the tree
-## takes the sheet's whole width until the DRONE SPECIFICATION panel or A MINUTE'S SILENCE stands in
-## its right third, tree_share): the shared UpgradeTree with these
+## takes the sheet's left two thirds, the drone panel (DroneSpec: a fact sheet, then the DRONE
+## SPECIFICATION) always stands in the right third): the shared UpgradeTree with these
 ## rules (research/chapter4-survey.md section 7). Every repeatable survey upgrade is a chain of steps
 ## (`fleet_1`..`fleet_4`); the save keeps each chain's level (save.survey_tree, "fleet": 2), which is
 ## what the survey reads (level). Each branch shows once its paper card (`card`) is stamped, and each
@@ -19,8 +19,8 @@ extends Control
 ## THE HEAD OFFICE, bottom right and biggest, a cabbage-leaf spiral round its heading (NOTICE on the
 ## inner arm, PIVOT on the outer, COUNTERSIGNATURE and OPEN DOOR POLICY at the cut stalk). The sheet
 ## opens at the largest zoom at which every node on show fits its share of the sheet, centred on them
-## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes (the side panel
-## arriving narrows it) or a card shows more. The sheet's Paper reaches 48 px past its right edge, under
+## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes or a card shows
+## more. The sheet's Paper reaches 48 px past its right edge, under
 ## the SURVEY tab (the telescope view stops the sheet 48 px short for it), so sheet and tab read as one. Zooming, not packing the positions closer, keeps the titles clear of each other.
 ## Beside the tree, under the DRONE SPECIFICATION panel: A MINUTE'S SILENCE (opened by its card), a
 ## repeatable button paid in Findings that grants commendations and silences the music for a minute.
@@ -39,14 +39,14 @@ const SILENCE_GROWTH := 1.25
 const SILENCE_MOST := 8000000
 const SILENCE_COMMENDATIONS := 1000
 const SILENCE_SECONDS := 60
-## The tree's share of the sheet's width once a panel stands beside it (the Side column's right third).
+## The tree's share of the sheet's width (the Side column takes the right third).
 const SIDE_SHARE := 0.667
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, DISPATCH: the standing orders' period, DELEGATE: their share, ALLOT: ORBITAL
 ## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
 ## the walkout drift k, NOTICE: the Head Office's charge, PIVOT: its turn rate, COUNTERSIGN: a
 ## holding's wait after a sign-off).
-const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.25, dispatch = 0.8, delegate = 1.25, allot = 1.6,
+const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, dispatch = 0.8, delegate = 1.25, allot = 1.6,
 		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8, pivot = 1.25, countersign = 0.75}
 
 const NODES := [
@@ -79,20 +79,20 @@ const NODES := [
 	{id = "onboard_4", parent = "onboard_3", at = Vector2(1.391, -1.612), icon = "hand", price = 4000000,
 		card = REPLICATION_CARD, place = 11.05, title = "HOSTILE ONBOARDING IV",
 		body = "Objections are logged, filed and lost, in that order.\nDrones convert grey bodies another 25% faster."},
-	# DISPATCH (clock face, right): TRANSIT along the minute hand, flight speed ×1.25 a step. It opens
+	# DISPATCH (clock face, right): TRANSIT along the minute hand, flight speed ×1.5 a step. It opens
 	# with the clause, not STANDING ORDERS: SYSTEM is played by hand, and faster drones help the hand.
 	{id = "transit_1", parent = "", at = Vector2(1.462, 0.238), icon = "belt", price = 500000,
 		card = REPLICATION_CARD, place = 0.70, title = "EXPEDITED TRANSIT I",
-		body = "Travel claims are now approved in advance.\nDrones fly 25% faster."},
+		body = "Travel claims are now approved in advance.\nDrones fly 50% faster. Every trip takes a third less time."},
 	{id = "transit_2", parent = "transit_1", at = Vector2(1.745, -0.045), icon = "belt", price = 1000000,
 		card = REPLICATION_CARD, place = 5.70, title = "EXPEDITED TRANSIT II",
-		body = "Rest stops have been reclassified as distractions.\nDrones fly another 25% faster."},
+		body = "Rest stops have been reclassified as distractions.\nDrones fly another 50% faster. Every trip takes a third less time."},
 	{id = "transit_3", parent = "transit_2", at = Vector2(2.028, -0.328), icon = "belt", price = 2000000,
 		card = REPLICATION_CARD, place = 6.44, title = "EXPEDITED TRANSIT III",
-		body = "Routes are planned by the shortest available form.\nDrones fly another 25% faster."},
+		body = "Routes are planned by the shortest available form.\nDrones fly another 50% faster. Every trip takes a third less time."},
 	{id = "transit_4", parent = "transit_3", at = Vector2(2.311, -0.611), icon = "belt", price = 4000000,
 		card = REPLICATION_CARD, place = 14.35, title = "EXPEDITED TRANSIT IV",
-		body = "The speed of light is under review.\nDrones fly another 25% faster."},
+		body = "The speed of light is under review.\nDrones fly another 50% faster. Every trip takes a third less time."},
 	# ROUTINE DISPATCH at 9 and 12: the standing orders' period ×0.8 a step (5 → 4 → 3.2 s).
 	{id = "dispatch_1", parent = "", at = Vector2(0.750, 0.450), icon = "clock", price = 750000,
 		card = ORDERS_CARD, place = 1.42, title = "ROUTINE DISPATCH I",
@@ -231,7 +231,6 @@ var _fitted := -1
 
 func _ready() -> void:
 	_tree.rules = SurveyTree
-	_tree.anchor_right = tree_share(SaveManager.save)
 	_tree.resized.connect(_refit.bind(0.0))
 	_refit(0.0)
 	_tree.bought.connect(_approved)
@@ -244,9 +243,6 @@ func _process(_delta: float) -> void:
 	var save: SaveGame = SaveManager.save
 	if shown_ids(save).size() != _fitted:
 		_refit(0.4)
-	var share := tree_share(save)
-	if not is_equal_approx(_tree.anchor_right, share):
-		_tree.anchor_right = share  # Resizes the tree, which refits it.
 	_silence.visible = save.stamped.has(SILENCE_CARD)
 	if _silence.visible:
 		var left := save.silence_until - save.play_seconds
@@ -282,12 +278,6 @@ func _play(stream: AudioStream) -> void:
 	if stream != null:
 		_sfx.stream = stream
 		_sfx.play()
-
-
-## The tree's share of the sheet's width: all of it until a panel stands beside it (the DRONE
-## SPECIFICATION panel or A MINUTE'S SILENCE, each once its card is stamped), then SIDE_SHARE.
-static func tree_share(save: SaveGame) -> float:
-	return SIDE_SHARE if DroneSpec.is_open(save) or save.stamped.has(SILENCE_CARD) else 1.0
 
 
 ## The share of the universe (%) at which the tape reaches `place`.

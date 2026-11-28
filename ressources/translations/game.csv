@@ -4853,21 +4853,21 @@ EXPEDITED TRANSIT II,EXPEDITED TRANSIT II,EILÜBERSTELLUNG II
 EXPEDITED TRANSIT III,EXPEDITED TRANSIT III,EILÜBERSTELLUNG III
 EXPEDITED TRANSIT IV,EXPEDITED TRANSIT IV,EILÜBERSTELLUNG IV
 "Travel claims are now approved in advance.
-Drones fly 25% faster.","Travel claims are now approved in advance.
-Drones fly 25% faster.","Reisekostenanträge werden jetzt im Voraus genehmigt.
-Drohnen fliegen 25% schneller."
+Drones fly 50% faster. Every trip takes a third less time.","Travel claims are now approved in advance.
+Drones fly 50% faster. Every trip takes a third less time.","Reisekostenanträge werden jetzt im Voraus genehmigt.
+Drohnen fliegen 50% schneller. Jede Reise dauert ein Drittel kürzer."
 "Rest stops have been reclassified as distractions.
-Drones fly another 25% faster.","Rest stops have been reclassified as distractions.
-Drones fly another 25% faster.","Rastplätze gelten jetzt als Ablenkung.
-Drohnen fliegen weitere 25% schneller."
+Drones fly another 50% faster. Every trip takes a third less time.","Rest stops have been reclassified as distractions.
+Drones fly another 50% faster. Every trip takes a third less time.","Rastplätze gelten jetzt als Ablenkung.
+Drohnen fliegen weitere 50% schneller. Jede Reise dauert ein Drittel kürzer."
 "Routes are planned by the shortest available form.
-Drones fly another 25% faster.","Routes are planned by the shortest available form.
-Drones fly another 25% faster.","Routen werden nach dem kürzesten verfügbaren Formular geplant.
-Drohnen fliegen weitere 25% schneller."
+Drones fly another 50% faster. Every trip takes a third less time.","Routes are planned by the shortest available form.
+Drones fly another 50% faster. Every trip takes a third less time.","Routen werden nach dem kürzesten verfügbaren Formular geplant.
+Drohnen fliegen weitere 50% schneller. Jede Reise dauert ein Drittel kürzer."
 "The speed of light is under review.
-Drones fly another 25% faster.","The speed of light is under review.
-Drones fly another 25% faster.","Die Lichtgeschwindigkeit wird derzeit überprüft.
-Drohnen fliegen weitere 25% schneller."
+Drones fly another 50% faster. Every trip takes a third less time.","The speed of light is under review.
+Drones fly another 50% faster. Every trip takes a third less time.","Die Lichtgeschwindigkeit wird derzeit überprüft.
+Drohnen fliegen weitere 50% schneller. Jede Reise dauert ein Drittel kürzer."
 ROUTINE DISPATCH I,ROUTINE DISPATCH I,ROUTINE-ENTSENDUNG I
 ROUTINE DISPATCH II,ROUTINE DISPATCH II,ROUTINE-ENTSENDUNG II
 "Initiative is now scheduled.
@@ -5075,6 +5075,19 @@ BODIES PER MINUTE (EST.),BODIES PER MINUTE (EST.),HIMMELSKÖRPER/MIN (GESCH.)
 CLASH STRENGTH,CLASH STRENGTH,KAMPFSTÄRKE
 Each point adds 25% to its stat. Reallocation is free of charge. The drones have been informed.,Each point adds 25% to its stat. Reallocation is free of charge. The drones have been informed.,Jeder Punkt erhöht seinen Wert um 25%. Umverteilen ist kostenlos. Die Drohnen wurden informiert.
 DRONE SPECIFICATION,DRONE SPECIFICATION,DROHNENSPEZIFIKATION
+Each point adds 25%. Reallocation is free of charge.,Each point adds 25%. Reallocation is free of charge.,Jeder Punkt bringt 25%. Umverteilen ist kostenlos.
+FORM SV-2 · DRONE FACT SHEET,FORM SV-2 · DRONE FACT SHEET,FORMULAR SV-2 · DROHNEN-DATENBLATT
+"What the drones do, for the record. Figures are current and not up for discussion.","What the drones do, for the record. Figures are current and not up for discussion.","Was die Drohnen tun, fürs Protokoll. Die Zahlen sind aktuell und nicht verhandelbar."
+DRONES IN SERVICE,DRONES IN SERVICE,DROHNEN IM DIENST
+"TRAVEL, ACROSS THE CHART","TRAVEL, ACROSS THE CHART","FLUGZEIT, QUER ÜBER DIE KARTE"
+"TRAVEL, PER LANE HOP","TRAVEL, PER LANE HOP","FLUGZEIT, JE ETAPPE"
+%s S,%s S,%s S
+NOT ISSUED,NOT ISSUED,NICHT ERTEILT
+SUSPENDED,SUSPENDED,AUSGESETZT
+EVERY %s S · %d%%,EVERY %s S · %d%%,ALLE %s S · %d%%
+STANDING ORDERS: IN FORCE,STANDING ORDERS: IN FORCE,DAUERAUFTRÄGE: IN KRAFT
+STANDING ORDERS: SUSPENDED,STANDING ORDERS: SUSPENDED,DAUERAUFTRÄGE: AUSGESETZT
+Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left.,Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left.,Replikation: FLOTTENAUSBAU. Umwandlung: FEINDLICHES ONBOARDING. Flugzeit: EILÜBERSTELLUNG. Daueraufträge: ROUTINE-ENTSENDUNG und DELEGIERTE BEFUGNIS. Jeder Schritt ist links auf der Karte abgelegt.
 "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet.","The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet.","Die Drohne hat eine Stellenbeschreibung erhalten. Sie hat angefangen, sie zu lesen.

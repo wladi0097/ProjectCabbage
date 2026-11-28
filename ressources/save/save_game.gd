@@ -446,6 +446,9 @@ extends Resource
 ## conversion} (each point +25%).
 @export var autonomy_bought := 0
 @export var spec := {}
+## The STANDING ORDERS switch on the DRONE SPECIFICATION panel: off, the survey's autopilot sends nothing
+## (hand orders only). On from the card's stamp.
+@export var survey_autopilot := true
 ## The current tier sealed and filed itself (the merger is done; the turn may still be pending).
 ## Per body: the sim time it turned UNAFFILIATED (-1: no grievance). The announced walkout's sim time
 ## (-1: none) and body, the last walkout's sim time, the next raid's sim time.

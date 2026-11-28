@@ -1,13 +1,17 @@
 class_name DroneSpec
 extends PanelContainer
-## The DRONE SPECIFICATION panel on the SURVEY sheet (survey_sheet.tscn, its right third), shown once
-## its desk card (drone_spec) is stamped (research/chapter4-survey.md section 7). AUTONOMY points are
-## bought with Findings (point n costs ¶200K + (n − 1)·¶250K) up to the cap (8, +4 per RAISE THE CAP
-## step on the SURVEY tree) and assigned to three stats, SPEED / REPLICATION / CONVERSION, with free
-## +/- (taking a point back costs nothing). Each point in a stat is +25%. The readout under the stats
-## shows what the points do: BODIES PER MINUTE in SYSTEM and GALAXY, the clash strength in UNIVERSE,
-## where the points feed battles, not the tape. Save: save.autonomy_bought and save.spec
-## ({speed, replication, conversion}).
+## The drone panel on the SURVEY sheet (survey_sheet.tscn, its right third), always on show. Before its
+## desk card (drone_spec) is stamped it is FORM SV-2 · DRONE FACT SHEET: what the drones do now (drones
+## in service, travel time, replication and conversion against standard issue, bodies per minute,
+## the standing orders) and which tree branch moves each figure. With the card it becomes the DRONE
+## SPECIFICATION (research/chapter4-survey.md section 7): the facts stay on top and the configurator
+## joins under them. AUTONOMY points are bought with Findings (point n costs ¶200K + (n − 1)·¶250K) up
+## to the cap (8, +4 per RAISE THE CAP step on the SURVEY tree) and assigned to three stats, SPEED /
+## REPLICATION / CONVERSION, with free +/- (taking a point back costs nothing). Each point in a stat is
+## +25%. The readout row shows what the points do: BODIES PER MINUTE in SYSTEM and GALAXY, the clash
+## strength in UNIVERSE, where the points feed battles, not the tape. Once STANDING ORDERS is stamped,
+## its switch suspends or reinstates the autopilot (save.survey_autopilot, Survey.autopilot_on).
+## Save: save.autonomy_bought and save.spec ({speed, replication, conversion}).
 
 signal point_bought(n: int)
 
@@ -30,6 +34,17 @@ const PIP_INK := Color(0.62, 0.68, 0.72, 0.45)
 const PIP_CYAN := Color(0.35, 0.85, 0.95)
 const ACTIVE := Color(0.42, 0.72, 0.24)
 
+@onready var _form: Label = %Form
+@onready var _flavour: Label = %Flavour
+@onready var _key: Label = %Key
+@onready var _config: Control = %Config
+@onready var _drones: Label = %Drones
+@onready var _travel_title: Label = %TravelTitle
+@onready var _travel: Label = %Travel
+@onready var _replication: Label = %Replication
+@onready var _conversion: Label = %Conversion
+@onready var _orders: Label = %Orders
+@onready var _autopilot: Button = %Autopilot
 @onready var _points: Label = %Points
 @onready var _free: Label = %Free
 @onready var _buy: Button = %Buy
@@ -39,6 +54,7 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 
 func _ready() -> void:
 	_buy.pressed.connect(_on_buy)
+	_autopilot.toggled.connect(func(on: bool) -> void: set_autopilot(SaveManager.save, on))
 	for stat in STATS:
 		var row := _row(stat)
 		(row.get_node("Bar/Minus") as Button).pressed.connect(func() -> void: lower(SaveManager.save, stat))
@@ -49,13 +65,37 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var save: SaveGame = SaveManager.save
-	visible = is_open(save)
-	if visible:
+	_facts(save)
+	var open := is_open(save)
+	_config.visible = open
+	_flavour.visible = not open
+	_key.visible = not open
+	_form.text = tr("FORM SV-2 · DRONE SPECIFICATION") if open else tr("FORM SV-2 · DRONE FACT SHEET")
+	if open:
 		_refresh(save)
 
 
 func _row(stat: String) -> Node:
-	return get_node("Rows/" + stat.capitalize())
+	return get_node("Rows/Config/" + stat.capitalize())
+
+
+## The fact rows and the STANDING ORDERS switch: always on show.
+func _facts(save: SaveGame) -> void:
+	_drones.text = Num.big(drones_total(save))
+	_travel_title.text = tr("TRAVEL, ACROSS THE CHART") if save.survey_tier == 0 else tr("TRAVEL, PER LANE HOP")
+	_travel.text = tr("%s S") % Num.fixed(travel_seconds(save), 1)
+	_replication.text = "×" + Num.fixed(replication_mult(save), 2)
+	_conversion.text = "×" + Num.fixed(conversion_mult(save), 2)
+	_orders.text = orders_text(save)
+	_autopilot.visible = Survey.stamped(save, Survey.CARD_ORDERS)
+	_autopilot.set_pressed_no_signal(save.survey_autopilot)
+	_autopilot.text = tr("STANDING ORDERS: IN FORCE") if save.survey_autopilot else tr("STANDING ORDERS: SUSPENDED")
+	if save.survey_tier >= UNIVERSE_TIER:
+		_readout_title.text = tr("CLASH STRENGTH")
+		_readout.text = "×" + Num.fixed(Survey.strength(save), 2)
+	else:
+		_readout_title.text = tr("BODIES PER MINUTE (EST.)")
+		_readout.text = Num.fixed(bodies_per_minute(save), 2)
 
 
 func _on_buy() -> void:
@@ -88,12 +128,6 @@ func _refresh(save: SaveGame) -> void:
 		(row.get_node("Bar/Minus") as Button).disabled = n == 0
 		(row.get_node("Bar/Plus") as Button).disabled = assigned(save) >= have
 		(row.get_node("Bar/Pips") as Control).queue_redraw()
-	if save.survey_tier >= UNIVERSE_TIER:
-		_readout_title.text = tr("CLASH STRENGTH")
-		_readout.text = "×" + Num.fixed(Survey.strength(save), 2)
-	else:
-		_readout_title.text = tr("BODIES PER MINUTE (EST.)")
-		_readout.text = Num.fixed(bodies_per_minute(save), 2)
 
 
 ## One pip per point the cap allows: research cyan where a point sits in `stat`, an empty frame
@@ -117,7 +151,7 @@ static func pip_cell(width: float, save: SaveGame) -> float:
 	return width / float(cap(save))
 
 
-## Whether the panel shows: its card is stamped.
+## Whether the configurator shows (the fact sheet always does): its card is stamped.
 static func is_open(save: SaveGame) -> bool:
 	return save.stamped.has(CARD)
 
@@ -194,3 +228,42 @@ static func bodies_per_minute(save: SaveGame) -> float:
 	var flight := Survey.HOP[1] / Survey.flight_speed(save)
 	var ratio: float = STEP_RATIO[mini(save.survey_tier, STEP_RATIO.size() - 1)]
 	return 60.0 / (sqrt(2.0 * ratio / (Survey.conversion_rate(save) * build)) + flight)
+
+
+## Our drones on the board: every garrison not UNAFFILIATED, plus those in flight (save.survey_away).
+static func drones_total(save: SaveGame) -> float:
+	var total := save.survey_away
+	for i in save.survey_drones.size():
+		if i >= save.survey_owner.size() or save.survey_owner[i] != Survey.UNAFFILIATED:
+			total += save.survey_drones[i]
+	return total
+
+
+## Seconds a drone takes across the SYSTEM chart, or per lane hop on GALAXY and UNIVERSE.
+static func travel_seconds(save: SaveGame) -> float:
+	var widths := 1.0 if save.survey_tier == 0 else Survey.HOP[mini(save.survey_tier, Survey.HOP.size() - 1)]
+	return widths / Survey.flight_speed(save)
+
+
+## Drones built and grey bodies converted against standard issue: the tree steps times the points.
+static func replication_mult(save: SaveGame) -> float:
+	return Survey.build_mult(save) * Survey.spec_mult(save, "replication")
+
+
+static func conversion_mult(save: SaveGame) -> float:
+	return Survey.conversion_mult(save) * Survey.spec_mult(save, "conversion")
+
+
+## The STANDING ORDERS row: NOT ISSUED before the card, SUSPENDED with the switch off, else its period
+## and share (EVERY 5 S · 50%).
+static func orders_text(save: SaveGame) -> String:
+	if not Survey.stamped(save, Survey.CARD_ORDERS):
+		return TranslationServer.translate("NOT ISSUED")
+	if not save.survey_autopilot:
+		return TranslationServer.translate("SUSPENDED")
+	return TranslationServer.translate("EVERY %s S · %d%%") % [Num.fixed(Survey.auto_period(save), 1), roundi(100.0 * Survey.auto_share(save))]
+
+
+## The STANDING ORDERS switch: off, the autopilot sends nothing (Survey.autopilot_on).
+static func set_autopilot(save: SaveGame, on: bool) -> void:
+	save.survey_autopilot = on

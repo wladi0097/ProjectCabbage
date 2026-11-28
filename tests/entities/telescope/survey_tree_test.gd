@@ -180,26 +180,13 @@ func test_every_survey_node_on_show_fits_inside_the_sheets_tree_at_its_home_zoom
 			assert_array(clipped).override_failure_message("%s clipped at %s" % [clipped, view]).is_empty()
 
 
-func test_the_survey_tree_takes_the_full_sheet_width_until_the_spec_panel_is_unlocked() -> void:
-	SaveManager.save = _save(30.0)
+func test_the_survey_tree_keeps_the_left_two_thirds_beside_the_drone_panel_from_the_start() -> void:
+	SaveManager.save = _save(30.0)  # No DRONE SPECIFICATION yet: the fact sheet stands there.
 	var tree := _tree_in(Vector2(1920, 1080))
 	var sheet := tree.get_parent() as SurveyTree
-	assert_float(tree.size.x).is_equal_approx(sheet.size.x, 1.0)
-	SaveManager.save.stamped.append(DroneSpec.CARD)
 	sheet._process(0.0)
 	assert_float(tree.size.x).is_equal_approx(sheet.size.x * SurveyTree.SIDE_SHARE, 1.0)
-	# Refitted at once: every node on show still inside the narrower tree.
-	var wheel := tree._wheel()
-	var inside := Rect2(Vector2.ZERO, tree.size).grow(-float(wheel[2]))
-	for id: String in SurveyTree.shown_ids(SaveManager.save):
-		assert_bool(inside.has_point(wheel[0] + SurveyTree.node_data(id).at * wheel[1])).override_failure_message(id).is_true()
-
-
-func test_a_minutes_silence_also_narrows_the_tree_to_make_room_beside_it() -> void:
-	var save := _save(30.0)
-	assert_float(SurveyTree.tree_share(save)).is_equal(1.0)
-	save.stamped.append(SurveyTree.SILENCE_CARD)
-	assert_float(SurveyTree.tree_share(save)).is_equal(SurveyTree.SIDE_SHARE)
+	assert_bool((sheet.get_node("Side/Spec") as Control).visible).is_true()
 
 
 func test_the_open_sheet_reaches_the_screen_edge_behind_the_survey_tab() -> void:
@@ -208,6 +195,17 @@ func test_the_open_sheet_reaches_the_screen_edge_behind_the_survey_tab() -> void
 	var paper := sheet.get_node("Paper") as Control
 	assert_float(sheet.offset_right).is_less(0.0)  # The sheet stops short for the tab...
 	assert_float(paper.offset_right + sheet.offset_right).is_equal(0.0)  # ...its paper doesn't.
+
+
+func test_the_survey_tab_fills_the_gap_the_sheet_leaves_and_reads_large() -> void:
+	var view: Node = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
+	var sheet := view.get_node("View/SurveySheet") as Control
+	var tab := view.get_node("View/SurveyTab") as Button
+	# Turned a quarter left, the tab's height is its width on screen: exactly the gap, flush with the edge.
+	assert_float(tab.offset_left).is_equal(sheet.offset_right)
+	assert_float(tab.offset_bottom - tab.offset_top).is_equal(-sheet.offset_right)
+	assert_float(tab.offset_right - tab.offset_left).is_greater_equal(200.0)
+	assert_int(tab.get_theme_font_size("font_size")).is_greater_equal(24)
 
 
 func test_the_survey_tree_zooms_out_as_its_cards_land() -> void:

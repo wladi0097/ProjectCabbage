@@ -759,3 +759,4 @@ until
 survey_open
 centred
 survey_taught
+survey_autopilot

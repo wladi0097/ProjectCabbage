@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://entities/telescope/drone_spec_panel.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_font"]
+[ext_resource type="Texture2D" uid="uid://dmjdn1v5x7pqc" path="res://assets/sprites/farm/switch_on.svg" id="3_on"]
+[ext_resource type="Texture2D" uid="uid://csdrc3gct1to7" path="res://assets/sprites/farm/switch_off.svg" id="4_off"]
 
 [sub_resource type="StyleBoxFlat" id="Sheet"]
 content_margin_left = 22.0
@@ -122,41 +124,223 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxTexture" id="SwitchOff"]
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+texture = ExtResource("4_off")
+texture_margin_left = 60.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="SwitchOffHover"]
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+texture = ExtResource("4_off")
+texture_margin_left = 60.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+modulate_color = Color(1.18, 1.18, 1.15, 1)
+
+[sub_resource type="StyleBoxTexture" id="SwitchOn"]
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+texture = ExtResource("3_on")
+texture_margin_left = 60.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="SwitchOnHover"]
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+texture = ExtResource("3_on")
+texture_margin_left = 60.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+modulate_color = Color(1.18, 1.18, 1.15, 1)
+
+
 [node name="DroneSpec" type="PanelContainer"]
 theme = SubResource("Form")
 script = ExtResource("1_script")
 
 [node name="Rows" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="Form" type="Label" parent="Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.55)
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("FormStamp")
-text = "FORM SV-2 · DRONE SPECIFICATION"
+text = "FORM SV-2 · DRONE FACT SHEET"
 
 [node name="Flavour" type="Label" parent="Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 17
-text = "The drone has been given a job description. It has started reading it."
+text = "What the drones do, for the record. Figures are current and not up for discussion."
 autowrap_mode = 3
 
 [node name="Rule1" type="HSeparator" parent="Rows"]
 layout_mode = 2
 
-[node name="Autonomy" type="HBoxContainer" parent="Rows"]
+[node name="Facts" type="GridContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="DronesTitle" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "DRONES IN SERVICE"
+
+[node name="Drones" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="TravelTitle" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "TRAVEL, ACROSS THE CHART"
+
+[node name="Travel" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "16.7 S"
+horizontal_alignment = 2
+
+[node name="ReplicationTitle" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "REPLICATION"
+
+[node name="Replication" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "×1.00"
+horizontal_alignment = 2
+
+[node name="ConversionTitle" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "CONVERSION"
+
+[node name="Conversion" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "×1.00"
+horizontal_alignment = 2
+
+[node name="ReadoutTitle" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "BODIES PER MINUTE (EST.)"
+
+[node name="Readout" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "0.00"
+horizontal_alignment = 2
+
+[node name="OrdersTitle" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "STANDING ORDERS"
+
+[node name="Orders" type="Label" parent="Rows/Facts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "NOT ISSUED"
+horizontal_alignment = 2
+
+[node name="Autopilot" type="Button" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.89, 1)
+theme_override_colors/font_hover_color = Color(0.88, 0.94, 0.89, 1)
+theme_override_colors/font_pressed_color = Color(0.88, 0.94, 0.89, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.88, 0.94, 0.89, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("SwitchOff")
+theme_override_styles/hover = SubResource("SwitchOffHover")
+theme_override_styles/pressed = SubResource("SwitchOn")
+theme_override_styles/hover_pressed = SubResource("SwitchOnHover")
+theme_override_styles/focus = SubResource("NoFocus")
+toggle_mode = true
+text = "STANDING ORDERS: IN FORCE"
+
+[node name="Key" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left."
+autowrap_mode = 3
+
+[node name="Config" type="VBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Rule2" type="HSeparator" parent="Rows/Config"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Rows/Autonomy"]
+[node name="Autonomy" type="HBoxContainer" parent="Rows/Config"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Rows/Config/Autonomy"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "AUTONOMY"
 
-[node name="Points" type="Label" parent="Rows/Autonomy"]
+[node name="Points" type="Label" parent="Rows/Config/Autonomy"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -164,7 +348,7 @@ theme_override_font_sizes/font_size = 26
 text = "0 / 8"
 horizontal_alignment = 2
 
-[node name="Free" type="Label" parent="Rows"]
+[node name="Free" type="Label" parent="Rows/Config"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
@@ -172,145 +356,126 @@ theme_override_font_sizes/font_size = 16
 text = "0 UNASSIGNED"
 horizontal_alignment = 2
 
-[node name="Buy" type="Button" parent="Rows"]
+[node name="Buy" type="Button" parent="Rows/Config"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "REQUISITION POINT 1 · ¶200K"
 
-[node name="Rule2" type="HSeparator" parent="Rows"]
-layout_mode = 2
-
-[node name="Speed" type="VBoxContainer" parent="Rows"]
+[node name="Speed" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Head" type="HBoxContainer" parent="Rows/Speed"]
+[node name="Head" type="HBoxContainer" parent="Rows/Config/Speed"]
 layout_mode = 2
 
-[node name="Name" type="Label" parent="Rows/Speed/Head"]
+[node name="Name" type="Label" parent="Rows/Config/Speed/Head"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SPEED"
 
-[node name="Bonus" type="Label" parent="Rows/Speed/Head"]
+[node name="Bonus" type="Label" parent="Rows/Config/Speed/Head"]
 layout_mode = 2
 text = "+0%"
 
-[node name="Bar" type="HBoxContainer" parent="Rows/Speed"]
+[node name="Bar" type="HBoxContainer" parent="Rows/Config/Speed"]
 layout_mode = 2
 
-[node name="Minus" type="Button" parent="Rows/Speed/Bar"]
+[node name="Minus" type="Button" parent="Rows/Config/Speed/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "−"
 
-[node name="Pips" type="Control" parent="Rows/Speed/Bar"]
-custom_minimum_size = Vector2(0, 26)
+[node name="Pips" type="Control" parent="Rows/Config/Speed/Bar"]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Plus" type="Button" parent="Rows/Speed/Bar"]
+[node name="Plus" type="Button" parent="Rows/Config/Speed/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "+"
 
-[node name="Replication" type="VBoxContainer" parent="Rows"]
+[node name="Replication" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Head" type="HBoxContainer" parent="Rows/Replication"]
+[node name="Head" type="HBoxContainer" parent="Rows/Config/Replication"]
 layout_mode = 2
 
-[node name="Name" type="Label" parent="Rows/Replication/Head"]
+[node name="Name" type="Label" parent="Rows/Config/Replication/Head"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "REPLICATION"
 
-[node name="Bonus" type="Label" parent="Rows/Replication/Head"]
+[node name="Bonus" type="Label" parent="Rows/Config/Replication/Head"]
 layout_mode = 2
 text = "+0%"
 
-[node name="Bar" type="HBoxContainer" parent="Rows/Replication"]
+[node name="Bar" type="HBoxContainer" parent="Rows/Config/Replication"]
 layout_mode = 2
 
-[node name="Minus" type="Button" parent="Rows/Replication/Bar"]
+[node name="Minus" type="Button" parent="Rows/Config/Replication/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "−"
 
-[node name="Pips" type="Control" parent="Rows/Replication/Bar"]
-custom_minimum_size = Vector2(0, 26)
+[node name="Pips" type="Control" parent="Rows/Config/Replication/Bar"]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Plus" type="Button" parent="Rows/Replication/Bar"]
+[node name="Plus" type="Button" parent="Rows/Config/Replication/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "+"
 
-[node name="Conversion" type="VBoxContainer" parent="Rows"]
+[node name="Conversion" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Head" type="HBoxContainer" parent="Rows/Conversion"]
+[node name="Head" type="HBoxContainer" parent="Rows/Config/Conversion"]
 layout_mode = 2
 
-[node name="Name" type="Label" parent="Rows/Conversion/Head"]
+[node name="Name" type="Label" parent="Rows/Config/Conversion/Head"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "CONVERSION"
 
-[node name="Bonus" type="Label" parent="Rows/Conversion/Head"]
+[node name="Bonus" type="Label" parent="Rows/Config/Conversion/Head"]
 layout_mode = 2
 text = "+0%"
 
-[node name="Bar" type="HBoxContainer" parent="Rows/Conversion"]
+[node name="Bar" type="HBoxContainer" parent="Rows/Config/Conversion"]
 layout_mode = 2
 
-[node name="Minus" type="Button" parent="Rows/Conversion/Bar"]
+[node name="Minus" type="Button" parent="Rows/Config/Conversion/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "−"
 
-[node name="Pips" type="Control" parent="Rows/Conversion/Bar"]
-custom_minimum_size = Vector2(0, 26)
+[node name="Pips" type="Control" parent="Rows/Config/Conversion/Bar"]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="Plus" type="Button" parent="Rows/Conversion/Bar"]
+[node name="Plus" type="Button" parent="Rows/Config/Conversion/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "+"
 
-[node name="Rule3" type="HSeparator" parent="Rows"]
-layout_mode = 2
-
-[node name="ReadoutTitle" type="Label" parent="Rows"]
-unique_name_in_owner = true
+[node name="Note" type="Label" parent="Rows/Config"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16
-text = "BODIES PER MINUTE (EST.)"
-
-[node name="Readout" type="Label" parent="Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "0.00"
-
-[node name="Note" type="Label" parent="Rows"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
-theme_override_font_sizes/font_size = 16
-text = "Each point adds 25% to its stat. Reallocation is free of charge. The drones have been informed."
+text = "Each point adds 25%. Reallocation is free of charge."
 autowrap_mode = 3

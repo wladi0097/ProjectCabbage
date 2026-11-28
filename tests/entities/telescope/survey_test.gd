@@ -246,6 +246,27 @@ func test_standing_orders_leave_a_body_alone_for_fifteen_seconds_after_a_hand_or
 	assert_int(s.fleets.size()).is_equal(1)
 
 
+func test_the_standing_orders_switch_off_stops_automatic_sends() -> void:
+	var s := survey(["standing_orders"])
+	s.drones[0] = 10.0
+	s.save.survey_autopilot = false
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets.size()).is_equal(0)
+	assert_bool(s.send(0, 1)).is_true()  # Hand orders still go.
+	s.save.survey_autopilot = true
+	s.step(Survey.AUTO_IDLE + Survey.AUTO_PERIOD)
+	assert_int(s.fleets.size()).is_greater(0)
+
+
+func test_each_expedited_transit_step_cuts_the_travel_time_by_at_least_a_quarter() -> void:
+	var save := SaveGame.new()
+	for step in 4:
+		save.survey_tree["transit"] = step
+		var was := 1.0 / Survey.flight_speed(save)
+		save.survey_tree["transit"] = step + 1
+		assert_float(1.0 / Survey.flight_speed(save)).is_less_equal(was * 0.75)
+
+
 func test_with_no_drones_and_no_building_a_free_drone_arrives() -> void:
 	var s := survey(["survey_drone"])
 	s.drones[0] = 0.0
@@ -509,8 +530,8 @@ func test_a_grey_target_with_no_owned_path_is_refused_with_no_standing() -> void
 func test_a_galaxy_flight_takes_its_hops_along_the_lanes() -> void:
 	var s := galaxy()
 	own(s, [1])
-	assert_float(s.flight_time(0, 1)).is_equal_approx(0.12 / 0.08, 1e-9)
-	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * 0.12 / 0.08, 1e-9)
+	assert_float(s.flight_time(0, 1)).is_equal_approx(0.12 / Survey.SPEED, 1e-9)
+	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * 0.12 / Survey.SPEED, 1e-9)
 
 
 func test_drift_grows_with_points_bought_not_points_allocated() -> void:
@@ -791,7 +812,7 @@ func test_an_even_split_of_replication_and_conversion_beats_putting_all_points_i
 func test_speed_points_make_drones_fly_faster() -> void:
 	var save := SaveGame.new()
 	save.spec = {speed = 2}
-	assert_float(Survey.flight_speed(save)).is_equal_approx(0.08 * 1.5, 1e-12)
+	assert_float(Survey.flight_speed(save)).is_equal_approx(Survey.SPEED * 1.5, 1e-12)
 
 
 func test_standing_orders_take_a_grievance_they_can_beat_before_any_grey_body() -> void:

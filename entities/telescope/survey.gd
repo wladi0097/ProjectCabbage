@@ -31,8 +31,9 @@ const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns 
 ## Drones/s an owned body builds per point of its r0, and resistance a drone takes off per second.
 const BUILD := 0.004
 const CONVERT := 0.25
-## Board widths a drone flies per second at base (12.5 s across).
-const SPEED := 0.08
+## Board widths a drone flies per second at base (14.3 s across SYSTEM, 1.7 s a GALAXY hop): slow enough
+## that EXPEDITED TRANSIT (×1.5 a step, every trip a third shorter, SurveyTree.STEP) is felt.
+const SPEED := 0.07
 ## A hand send: half of the body's whole drones, never less than one.
 const SHARE := 0.5
 ## STANDING ORDERS: every AUTO_PERIOD s (ROUTINE DISPATCH ×0.8 a step), each body without a hand order
@@ -325,6 +326,12 @@ static func conversion_mult(of: SaveGame) -> float:
 
 static func speed_mult(of: SaveGame) -> float:
 	return SurveyTree.mult(of, "transit")
+
+
+## STANDING ORDERS run: the card is stamped and its switch on the DRONE SPECIFICATION panel is on
+## (save.survey_autopilot).
+static func autopilot_on(of: SaveGame) -> bool:
+	return stamped(of, CARD_ORDERS) and of.survey_autopilot
 
 
 ## ROUTINE DISPATCH: the autopilot's period ×0.8 a step.
@@ -878,7 +885,7 @@ func step(dt: float) -> void:
 	if sealed and not _announced:  # Once per load: the listener turns the board (advance).
 		_announced = true
 		tier_sealed.emit(tier)
-	if stamped(save, CARD_ORDERS) and time >= auto_next:
+	if autopilot_on(save) and time >= auto_next:
 		auto_next = time + auto_period(save)
 		_autopilot()
 	write(save)

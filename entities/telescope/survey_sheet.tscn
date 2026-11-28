@@ -165,10 +165,9 @@ text = "FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE"
 
 [node name="Tree" parent="." instance=ExtResource("2_tree")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = -1
+anchor_right = 0.667
 anchor_bottom = 1.0
-grow_horizontal = 2
 grow_vertical = 2
 ink = Color(0.7, 0.76, 0.8, 1)
 beam = Color(0.07, 0.085, 0.1, 1)
@@ -186,10 +185,10 @@ offset_top = 64.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_override_constants/separation = 16
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="Spec" parent="Side" instance=ExtResource("7_spec")]
-visible = false
 layout_mode = 2
 
 [node name="Silence" type="PanelContainer" parent="Side"]

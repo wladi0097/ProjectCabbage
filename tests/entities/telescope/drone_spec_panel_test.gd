@@ -104,20 +104,66 @@ func test_in_the_universe_the_readout_shows_the_survey_clash_strength() -> void:
 	assert_str((panel.get_node("%Readout") as Label).text).is_equal("×%.2f" % (1.35 * 1.25))
 
 
-func test_the_spec_panel_shows_only_after_the_drone_specification_card() -> void:
+func test_the_drone_fact_sheet_shows_before_the_configurator_and_the_configurator_joins_it() -> void:
 	var save := _save()
 	save.stamped = PackedStringArray()
+	save.survey_drones = PackedFloat64Array([12.0, 3.0])
+	save.survey_owner = PackedByteArray([Survey.OURS, Survey.GREY])
+	save.survey_away = 5.0
 	SaveManager.save = save
 	var sheet: Node = auto_free(SHEET.instantiate())
 	add_child(sheet)
 	var panel := sheet.get_node("Side/Spec") as DroneSpec
 	panel._process(0.0)
-	assert_bool(panel.visible).is_false()
+	assert_bool(panel.visible).is_true()
+	assert_bool((panel.get_node("%Config") as Control).visible).is_false()
+	assert_str((panel.get_node("%Form") as Label).text).is_equal("FORM SV-2 · DRONE FACT SHEET")
+	assert_str((panel.get_node("%Drones") as Label).text).is_equal("20")
+	assert_str((panel.get_node("%Travel") as Label).text).is_equal("%.1f S" % (1.0 / Survey.SPEED))
+	assert_str((panel.get_node("%Orders") as Label).text).is_equal("NOT ISSUED")
 	assert_bool(DroneSpec.buy_point(save)).is_false()  # Nothing to buy without the card.
 	save.stamped.append(DroneSpec.CARD)
 	panel._process(0.0)
-	assert_bool(panel.visible).is_true()
+	assert_bool((panel.get_node("%Config") as Control).visible).is_true()
+	assert_bool((panel.get_node("%Drones") as Label).is_visible_in_tree()).is_true()  # The facts stay on top.
+	assert_str((panel.get_node("%Form") as Label).text).is_equal("FORM SV-2 · DRONE SPECIFICATION")
 	assert_str((panel.get_node("%Points") as Label).text).is_equal("0 / 8")
+
+
+func test_the_fact_sheet_counts_travel_per_lane_hop_on_the_galaxy() -> void:
+	var save := _save()
+	save.survey_tier = 1
+	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / Survey.SPEED, 1e-9)
+	save.survey_tree = {transit = 1}
+	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / Survey.SPEED / 1.5, 1e-9)
+
+
+func test_the_standing_orders_switch_shows_with_the_card_and_writes_the_save() -> void:
+	var save := _save()
+	SaveManager.save = save
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	var switch := panel.get_node("%Autopilot") as Button
+	panel._process(0.0)
+	assert_bool(switch.visible).is_false()
+	save.stamped.append(Survey.CARD_ORDERS)
+	panel._process(0.0)
+	assert_bool(switch.visible).is_true()
+	assert_bool(switch.button_pressed).is_true()  # On from the stamp.
+	switch.toggled.emit(false)
+	assert_bool(save.survey_autopilot).is_false()
+	assert_bool(Survey.autopilot_on(save)).is_false()
+	panel._process(0.0)
+	assert_str((panel.get_node("%Orders") as Label).text).is_equal("SUSPENDED")
+	assert_str(switch.text).is_equal("STANDING ORDERS: SUSPENDED")
+
+
+func test_nothing_invisible_on_the_sheet_blocks_clicks_on_the_tree() -> void:
+	var sheet: Control = auto_free(SHEET.instantiate())
+	assert_int((sheet.get_node("Side") as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	var tree := sheet.get_node("Tree") as Control
+	assert_float(tree.anchor_right).is_less_equal((sheet.get_node("Side") as Control).anchor_left)
 
 
 func test_the_spec_panel_sits_in_the_sheets_free_right_third() -> void:
@@ -130,6 +176,7 @@ func test_the_spec_panel_sits_in_the_sheets_free_right_third() -> void:
 func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlapping() -> void:
 	SaveManager.save = _save()
 	SaveManager.save.stamped.append(SurveyTree.SILENCE_CARD)
+	SaveManager.save.stamped.append(Survey.CARD_ORDERS)  # The tallest panel: the switch on show too.
 	var screen: SubViewport = auto_free(SubViewport.new())
 	screen.size = Vector2i(1872, 1080)  # 1152 × 648 stretches the 1920 × 1080 canvas (canvas_items), minus the tab.
 	add_child(screen)
@@ -141,7 +188,7 @@ func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlappin
 	assert_bool(spec.visible and silence.visible).is_true()
 	await await_idle_frame()
 	assert_bool(spec.get_global_rect().intersects(silence.get_global_rect())).is_false()
-	assert_float(silence.get_global_rect().end.y).is_less_equal(1080.0)
+	assert_float(silence.get_global_rect().end.y).is_less_equal(1080.0 - 24.0)  # Inside the Side column, clear of the screen edge.
 
 
 func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:
