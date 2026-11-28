@@ -1433,3 +1433,36 @@ func test_a_grey_body_with_no_drones_of_ours_on_it_sends_nothing() -> void:
 	var s := survey()
 	assert_bool(s.recallable(7)).is_false()
 	assert_bool(s.send(7, 0)).is_false()
+
+
+func test_the_first_open_teaches_until_drones_go_to_the_moon_by_hand() -> void:
+	var s := survey(["survey_drone"])
+	s.drones[0] = 5.0
+	assert_bool(s.teaching()).is_true()
+	assert_bool(s.send(0, 3)).is_true()  # Mars first: the lesson waits for the Moon.
+	assert_bool(s.teaching()).is_true()
+	assert_bool(s.send(0, Survey.MOON, Survey.SHARE, false)).is_true()  # Not by hand: still waits.
+	assert_bool(s.teaching()).is_true()
+	assert_bool(s.send(0, Survey.MOON)).is_true()
+	assert_bool(s.teaching()).is_false()
+	assert_bool(s.save.survey_taught).is_true()
+
+
+func test_the_lesson_never_shows_again_once_taught() -> void:
+	var s := survey(["survey_drone"])
+	s.send(0, Survey.MOON)
+	var again := SystemBoard.on(Survey.new())
+	again.load_from(s.save)
+	again.step(0.0)
+	assert_bool(again.teaching()).is_false()
+
+
+func test_the_lesson_never_shows_once_a_body_is_converted_or_past_the_system() -> void:
+	var s := survey(["survey_drone"])
+	s.save.bodies_converted = 1  # An older save, mid-SYSTEM.
+	assert_bool(s.teaching()).is_false()
+	for path in ["res://ressources/save/chapter_starts/4b_the_galaxy.tres", "res://ressources/save/chapter_starts/4c_the_universe.tres"]:
+		var start: SaveGame = (load(path) as SaveGame).duplicate(true)
+		var later := SystemBoard.on(Survey.new())
+		later.load_from(start)
+		assert_bool(later.teaching()).is_false()

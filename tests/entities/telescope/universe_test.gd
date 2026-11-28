@@ -165,10 +165,12 @@ func test_each_board_weighs_exactly_its_tier() -> void:
 			total += planet.mass
 		assert_float(total / TIER_MASS[tier]).is_equal_approx(1.0, 1e-9)
 
-## A launched survey on `universe`'s SYSTEM board, its board opened.
-func _survey(universe: Universe, cards: Array[String] = []) -> Survey:
+## A launched survey on `universe`'s SYSTEM board, its board opened, past the first open's lesson
+## unless `taught` is false.
+func _survey(universe: Universe, cards: Array[String] = [], taught := true) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
+	save.survey_taught = taught
 	save.stamped = PackedStringArray(cards)
 	var survey := Survey.new()
 	survey.load_from(save)
@@ -988,3 +990,52 @@ func test_a_pan_moves_the_camera_with_it_and_backing_out_eases_to_the_unpanned_h
 	assert_bool(universe.back_out()).is_true()
 	assert_vector(universe.pan).is_equal(Vector3.ZERO)
 	assert_bool(universe.back_out()).is_false()  # Nothing left to back out of: Esc may leave.
+
+
+func test_the_wheel_moves_the_home_view_closer_and_back_without_changing_its_pitch() -> void:
+	var universe := _universe()
+	var home := universe.view_of(null)
+	universe.zoom_by(-3)
+	var near := universe.view_of(null)
+	assert_bool(near.basis.is_equal_approx(home.basis)).is_true()
+	assert_float(near.origin.y).is_less(home.origin.y)
+	universe.zoom_by(-100)
+	assert_float(universe.zoom).is_equal(Universe.ZOOM_MIN)
+	universe.zoom_by(100)
+	assert_float(universe.zoom).is_equal(Universe.ZOOM_MAX)
+	assert_bool(universe.back_out()).is_true()  # Esc / a double-click on empty space: back to the home view.
+	assert_bool(universe.view_of(null).is_equal_approx(home)).is_true()
+
+
+func test_the_first_open_starts_zoomed_in_on_earth_with_a_ghost_drag_to_the_moon() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, [Survey.CARD_DRONE], false)
+	survey.step(0.0)
+	universe.sync(survey)
+	var earth := universe.board(0)[0]
+	assert_object(universe.lesson).is_same(earth)
+	assert_float(universe.camera.global_position.distance_to(earth.centre())).is_equal_approx(Universe.LESSON_DISTANCE, 0.5)
+	assert_bool((universe.get_node("Lesson/Tip") as Node3D).visible).is_true()
+
+
+func test_the_first_send_to_the_moon_eases_the_view_out_to_the_whole_system() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, [Survey.CARD_DRONE], false)
+	survey.step(0.0)
+	universe.sync(survey)
+	var close := universe.camera.transform
+	assert_bool(survey.send(0, Survey.MOON)).is_true()
+	universe.sync(survey)
+	assert_object(universe.lesson).is_null()
+	assert_bool((universe.get_node("Lesson/Tip") as Node3D).visible).is_false()
+	assert_bool(universe.view_of(null).is_equal_approx(universe.home_for(0))).is_true()
+	universe._process(0.1)  # Eased, not cut.
+	assert_bool(universe.camera.transform.is_equal_approx(close)).is_false()
+	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(0))).is_false()
+
+
+func test_the_ghost_drag_grows_from_earth_to_the_moon_and_starts_again() -> void:
+	assert_float(Universe.lesson_reach(0.0)).is_equal(0.0)
+	assert_float(Universe.lesson_reach(Universe.LESSON_GROW)).is_equal(1.0)
+	assert_float(Universe.lesson_reach(Universe.LESSON_GROW * 0.5)).is_between(0.0, 1.0)
+	assert_float(Universe.LESSON_LOOP).is_greater(Universe.LESSON_GROW)

@@ -22,6 +22,8 @@ signal tier_sealed(tier: int)
 ## A line for the survey tape (incidents, walkouts, the merger), shown under the slip (TelescopeView.show_tape).
 signal taped(line: String)
 
+## SYSTEM's Moon (index): the first open's lesson sends there (teaching).
+const MOON := 1
 const GREY := 0
 const OURS := 1
 const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns it on in SYSTEM.
@@ -775,7 +777,16 @@ func send(source: int, target: int, share := SHARE, hand := true) -> bool:
 	fleets.append(f)
 	if hand:
 		hand_at[source] = time
+		if tier == 0 and target == MOON:
+			save.survey_taught = true  # The first open's lesson is done (teaching).
 	return true
+
+
+## The first open's lesson is on (TelescopeView: the view starts close on Earth, a ghost drag runs to
+## the Moon): SYSTEM, until drones go to the Moon by hand (save.survey_taught). Never once a body is
+## converted (an older save, a chapter start further on).
+func teaching() -> bool:
+	return started() and tier == 0 and not save.survey_taught and save.bodies_converted == 0
 
 
 ## Whether grey body `i` has drones of ours on it, still converting, that a drag can call off (SYSTEM

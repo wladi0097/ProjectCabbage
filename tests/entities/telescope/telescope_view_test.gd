@@ -17,9 +17,11 @@ func after_test() -> void:
 	TranslationServer.set_locale(_locale)
 
 
-func _view(launched := false) -> TelescopeView:
+## The view on a fresh save, launched or not; past the first open's lesson unless `taught` is false.
+func _view(launched := false, taught := true) -> TelescopeView:
 	var save := SaveGame.new()
 	save.rocket_launched = launched
+	save.survey_taught = taught
 	SaveManager.save = save
 	var layer: CanvasLayer = auto_free(SCENE.instantiate())
 	add_child(layer)
@@ -204,6 +206,7 @@ func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
 func _tier_survey(view: TelescopeView, tier: int) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
+	save.survey_taught = true
 	save.survey_tier = tier
 	save.stamped.append(Survey.CARD_REPLICATION)
 	var survey := Survey.new()
@@ -215,15 +218,39 @@ func _tier_survey(view: TelescopeView, tier: int) -> Survey:
 	return survey
 
 
-func test_the_drag_hints_only_show_on_the_tiers_where_dragging_sends_drones() -> void:
+func test_the_send_hint_only_shows_on_the_tiers_where_dragging_sends_half() -> void:
 	var view := _view(true)
 	var tips: Array[String] = []
 	for tier in 3:
 		_tier_survey(view, tier)
 		tips.append(view.survey_tip(_universe(view).board(tier)[0]))
-	assert_str(tips[0]).contains(TelescopeView.HINT_DRAG)
-	assert_str(tips[1]).not_contains(TelescopeView.HINT_DRAG).contains(TelescopeView.HINT_SEND)
-	assert_str(tips[2]).not_contains(TelescopeView.HINT_DRAG).not_contains(TelescopeView.HINT_SEND)
+	assert_str(tips[0]).contains(TelescopeView.HINT_SEND)
+	assert_str(tips[1]).contains(TelescopeView.HINT_SEND)
+	assert_str(tips[2]).not_contains(TelescopeView.HINT_SEND)
+	for tip in tips:  # The first drag is taught by the lesson's line, never on the slip.
+		assert_str(tip).not_contains(TelescopeView.HINT_DRAG)
+
+
+func test_the_first_open_names_the_first_move_until_drones_go_to_the_moon() -> void:
+	var view := _view(true, false)
+	view.open()
+	view._process(0.0)
+	var lesson := view.get_node("%Lesson") as Label
+	assert_bool(lesson.visible).is_true()
+	assert_str(lesson.text).is_equal(TelescopeView.HINT_PAYLOAD)  # No drone before LAUNCH PAYLOAD.
+	view.survey.drones[0] = 1.0
+	view._process(0.0)
+	assert_str(lesson.text).is_equal(TelescopeView.HINT_DRAG)
+	assert_bool(view.survey.send(0, Survey.MOON)).is_true()
+	view._process(0.0)
+	assert_bool(lesson.visible).is_false()
+
+
+func test_the_bottom_line_names_the_wheel_zoom_on_every_tier() -> void:
+	var view := _view(true)
+	for tier in 3:
+		_tier_survey(view, tier)
+		assert_str(view.controls_text()).contains("WHEEL: ZOOM")
 
 
 func test_the_build_rate_has_its_own_line_on_the_slip() -> void:

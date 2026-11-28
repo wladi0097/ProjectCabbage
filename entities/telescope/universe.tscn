@@ -207,6 +207,22 @@ albedo_texture = SubResource("TrailTex")
 material = SubResource("TrailInk")
 size = Vector2(0.45, 1)
 
+[sub_resource type="StandardMaterial3D" id="LessonInk"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.94, 0.96, 0.95, 0.8)
+
+[sub_resource type="BoxMesh" id="LessonBox"]
+material = SubResource("LessonInk")
+size = Vector3(0.1, 0.1, 1)
+
+[sub_resource type="TorusMesh" id="LessonDot"]
+material = SubResource("LessonInk")
+inner_radius = 0.42
+outer_radius = 0.5
+rings = 32
+ring_segments = 6
+
 [sub_resource type="AudioStreamRandomizer" id="Collapses"]
 streams_count = 2
 stream_0/stream = ExtResource("14_collapse1")
@@ -1155,3 +1171,17 @@ visible = false
 gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("TrailStreak")
+
+[node name="Lesson" type="Node3D" parent="."]
+
+[node name="Line" type="MeshInstance3D" parent="Lesson"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("LessonBox")
+
+[node name="Tip" type="MeshInstance3D" parent="Lesson"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("LessonDot")

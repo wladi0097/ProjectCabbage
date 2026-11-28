@@ -7,7 +7,8 @@ extends Node3D
 ## are still converting: Survey.recallable) and dragging draws a line to the cursor, and releasing on a
 ## body (or within SNAP px of one) sends drones there (Survey.send). On SYSTEM a drag from a fleet in
 ## flight (within SNAP px of it) turns it toward the body it is released on (`redirecting`,
-## Survey.redirect), home included. A drag on empty space pans the view (`panning`, Universe.pan_by).
+## Survey.redirect), home included. A drag on empty space pans the view (`panning`, Universe.pan_by),
+## the wheel zooms it (Universe.zoom_by), on every tier.
 ## A release on empty space, a right click or Esc (cancel) drops the drag. A refused
 ## send leaves its reason (`refusal`, Survey.refused) for REFUSAL_TIME s, for the view's slip.
 ## On a lane tier (GALAXY) the drag shows its route along our lanes (`Route`, Survey.route) instead of
@@ -96,6 +97,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
+	if button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_universe.zoom_by(-1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		get_viewport().set_input_as_handled()
+		return
 	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and (cancel() or unqueue(snap(button.position))):
 		get_viewport().set_input_as_handled()
 	if button.button_index != MOUSE_BUTTON_LEFT:
@@ -175,7 +180,10 @@ func _release(screen: Vector2) -> void:
 	elif dragging != null:
 		var target := snap(screen)
 		if target != null and survey != null:
+			var teaching := survey.teaching()
 			if survey.send(dragging.index, target.index):
+				if teaching and not survey.teaching():  # The lesson's send: the instructions wait for the zoom out.
+					BossReport.hold = maxf(BossReport.hold, TelescopeView.LESSON_OUT)
 				var hint := TelescopeView.HINT_SEND
 				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
 					survey.save.tooltips_seen.append(hint)

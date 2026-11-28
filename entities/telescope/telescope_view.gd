@@ -24,15 +24,21 @@ const TICKS := 4
 const SHEET_TIME := 0.25
 ## The tier turn: the camera backs off for this long, the iris shutting over its last CLOSE_TIME.
 const TURN_TIME := 2.5
-## The two one-time hint slips (research/chapter4-survey.md §8), shown in the hover slip; the second is
-## seen (save.tooltips_seen) once a drag sends after SELF-REPLICATION CLAUSE.
-const HINT_DRAG := "DRAG FROM EARTH TO A BODY. THE DRONE WILL HANDLE THE REST."
+## The first open's lesson (Survey.teaching): the view starts close on Earth, a ghost drag runs to the
+## Moon (Universe) and HINT_DRAG stands over the controls (`Lesson`) until drones are sent there by hand;
+## then the camera eases out to the whole system, and the operating instructions wait LESSON_OUT s for it.
+## Until LAUNCH PAYLOAD is stamped there is no drone to drag: HINT_PAYLOAD stands there instead.
+const HINT_DRAG := "DRAG FROM EARTH TO THE MOON. THE DRONE WILL HANDLE THE REST."
+const HINT_PAYLOAD := "DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY."
+const LESSON_OUT := 1.5
+## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
+## once a drag sends.
 const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
 ## The action line at the bottom of the board (`Controls`): every gesture there is, per tier (SYSTEM
 ## and GALAXY share one), and SWEEPING REFORMS' hold added on UNIVERSE once it is stamped.
 const CONTROLS: Array[String] = [
-	"CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · RIGHT CLICK OR ESC: CANCEL",
-	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG EMPTY SPACE: PAN · ESC: CANCEL",
+	"CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL",
+	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL",
 ]
 const CONTROLS_SWEEP := "HOLD AND DRAG DURING A BEAM: SWEEP"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
@@ -78,6 +84,7 @@ var _slide: Tween
 @onready var _sheet: Control = %SurveySheet
 @onready var _beam_flash: ColorRect = $BeamFlash
 @onready var _controls: Label = %Controls
+@onready var _lesson: Label = %Lesson
 
 
 func _ready() -> void:
@@ -113,6 +120,9 @@ func _process(delta: float) -> void:
 	_controls.visible = showing_universe() and not sheet_open() and not finale
 	if _controls.visible:
 		_controls.text = controls_text()
+	_lesson.visible = _controls.visible and survey.teaching()
+	if _lesson.visible:
+		_lesson.text = HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():
 		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered
@@ -334,11 +344,9 @@ func survey_tip(planet: Planet) -> String:
 	var from := _mouse.dragging
 	if from != null and from != planet and from.index >= 0 and survey.reachable(from.index, i):
 		lines.append(tr("ETA %s s") % Num.dec(survey.flight_time(from.index, i), 1))
-	# The drag hints only where dragging sends drones: the first drag on tier 0, sending half until
-	# the head office takes over on tier 2.
-	if survey.tier == 0 and i == 0 and save.bodies_converted == 0 and survey.drones[0] >= 1.0:
-		lines.append(tr(HINT_DRAG))
-	elif survey.tier < 2 and survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) \
+	# The send hint only where dragging sends half, until the head office takes over on tier 2 (the
+	# first drag is taught by the lesson, `Lesson`).
+	if survey.tier < 2 and survey.owner[i] == Survey.OURS and Survey.stamped(save, Survey.CARD_REPLICATION) \
 			and not save.tooltips_seen.has(HINT_SEND):
 		lines.append(tr(HINT_SEND))
 	return "\n".join(lines)

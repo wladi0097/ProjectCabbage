@@ -17,11 +17,26 @@ const FOCUS_DISTANCE := 5.0
 ## How far the home view may pan off its aim, per axis, as a share of the board's width
 ## (Survey.BOARD_WIDTH): the middle of the board never leaves the screen.
 const PAN_LIMIT := 0.25
+## The wheel: one notch scales the home view's distance to the board by this, within ZOOM_MIN (closest)
+## and ZOOM_MAX (furthest out) of it.
+const ZOOM_STEP := 1.15
+const ZOOM_MIN := 0.3
+const ZOOM_MAX := 1.6
+## The first open's lesson (Survey.teaching): the home view sits this far (scene units) off Earth, Moon
+## in frame, and a ghost drag runs from Earth to the Moon every LESSON_LOOP s, growing over LESSON_GROW s.
+const LESSON_DISTANCE := 11.0
+const LESSON_LOOP := 2.4
+const LESSON_GROW := 1.4
 
 var hovered: Planet
 var focus: Planet
 ## The home view's pan on the board plane (this node's space, y always 0).
 var pan := Vector3.ZERO
+## The home view's distance to the board, × (the wheel: below 1 is closer).
+var zoom := 1.0
+## Earth while the first open's lesson is on (the home view sits close on it), else null.
+var lesson: Planet
+var _lesson_t := 0.0
 
 @onready var camera: Camera3D = $Camera
 @onready var _home := camera.transform
@@ -29,6 +44,7 @@ var pan := Vector3.ZERO
 
 func _process(delta: float) -> void:
 	camera.transform = camera.transform.interpolate_with(view_of(focus), 1.0 - exp(-FOCUS_EASE * delta))
+	_lesson_t += delta
 	_servo_left -= delta
 	_buzz_left -= delta
 	loop(_servo, _servo_left > 0.0)
@@ -36,10 +52,14 @@ func _process(delta: float) -> void:
 
 
 ## The camera's place (in this node's space) when `planet` is focused: FOCUS_DISTANCE radii off it on
-## the side of the camera's home; the home view itself for null.
+## the side of the camera's home; for null the home view (close on Earth during the lesson), zoomed
+## and panned.
 func view_of(planet: Planet) -> Transform3D:
 	if planet == null:
-		return _home.translated(pan)
+		var home := _home
+		if lesson != null:
+			home.origin = to_local(lesson.centre()) + _home.basis.z * LESSON_DISTANCE
+		return (home if zoom == 1.0 else dollied(home, zoom)).translated(pan)
 	var at := to_local(planet.centre())
 	var from := at + (_home.origin - at).normalized() * planet.size * FOCUS_DISTANCE
 	return Transform3D(Basis.looking_at(at - from), from)
@@ -60,12 +80,13 @@ func select(planet: Planet) -> void:
 	focused.emit(planet)
 
 
-## Eases back out of a focused body, else back to the unpanned home: false if neither was off.
+## Eases back out of a focused body, else back to the unpanned, unzoomed home: false if neither was off.
 func back_out() -> bool:
 	if focus == null:
-		if pan == Vector3.ZERO:
+		if pan == Vector3.ZERO and zoom == 1.0:
 			return false
 		pan = Vector3.ZERO
+		zoom = 1.0
 		return true
 	select(null)
 	return true
@@ -79,6 +100,17 @@ func pan_by(delta: Vector3) -> void:
 	var to := clamp_pan(pan + delta, Survey.BOARD_WIDTH[tier] * PAN_LIMIT)
 	camera.position += to - pan
 	pan = to
+
+
+## The wheel (SurveyInput): `notches` toward the board (negative) or away from it, ZOOM_STEP each, held
+## within ZOOM_MIN..ZOOM_MAX of the home's distance; a focused body is let go first. The camera eases there.
+func zoom_by(notches: int) -> void:
+	select(null)
+	zoom = clamp_zoom(zoom * pow(ZOOM_STEP, notches))
+
+
+static func clamp_zoom(factor: float) -> float:
+	return clampf(factor, ZOOM_MIN, ZOOM_MAX)
 
 
 ## `offset` flattened onto the board plane and held within `limit` on each axis.
@@ -126,6 +158,8 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 @onready var fleets: SurveyFleets = $Fleets
 @onready var _drone_tag: Label3D = $DroneTag
 @onready var _drone_trail: MeshInstance3D = $DroneTrail
+@onready var _lesson_line: MeshInstance3D = $Lesson/Line
+@onready var _lesson_tip: MeshInstance3D = $Lesson/Tip
 @onready var pickets: SurveyFleets = $Pickets
 @onready var head_office: HeadOffice = $Tiers/Galaxy/HeadOffice
 ## The commissioned HEAD OFFICE on LOCAL GROUP (UNIVERSE); GALAXY's scaffold stays behind on its board.
@@ -153,6 +187,7 @@ var _turning := false
 func set_home(t: Transform3D) -> void:
 	_home = t
 	pan = Vector3.ZERO
+	zoom = 1.0
 
 
 ## The camera's home for board `tier`, with EXTENDED SURVEY stamped or not (SYSTEM only).
@@ -164,11 +199,12 @@ func home_for(tier: int, extended := false) -> Transform3D:
 	return EXTENDED_HOME if extended else _base_home
 
 
-## `home` backed off TURN_DOLLY times further from the board point it looks at, the pitch unchanged.
-static func dollied(home: Transform3D) -> Transform3D:
+## `home` backed off `factor` (TURN_DOLLY) times further from the board point it looks at, the pitch
+## unchanged (below 1: closer, the wheel's zoom).
+static func dollied(home: Transform3D, factor := TURN_DOLLY) -> Transform3D:
 	var ahead := -home.basis.z
 	var aim := home.origin + ahead * (-home.origin.y / ahead.y)
-	return Transform3D(home.basis, aim + (home.origin - aim) * TURN_DOLLY)
+	return Transform3D(home.basis, aim + (home.origin - aim) * factor)
 
 
 ## The tier turn starts (TelescopeView, with the view open): the camera backs off ×20 and the old board
@@ -230,12 +266,17 @@ func board(tier: int) -> Array[Planet]:
 func sync(survey: Survey) -> void:
 	var save := survey.save
 	var key := Vector2i(survey.tier, int(Survey.stamped(save, "extended_survey")))
+	var teaching := survey.teaching() and not _turning
+	lesson = board(0)[0] if teaching else null
+	_lesson_line.visible = false
+	_lesson_tip.visible = false
+	var snap := false
 	if key != _home_key and not _turning:
-		var snap := key.x != _home_key.x  # A load or a new tier: no glide from the old board.
+		snap = key.x != _home_key.x and focus == null  # A load or a new tier: no glide from the old board.
 		_home_key = key
 		set_home(home_for(key.x, key.y == 1))
-		if snap and focus == null:
-			camera.transform = _home
+		if snap:
+			camera.transform = view_of(null)
 		show_tier(key.x)
 		var wide := key.y == 1 and key.x == 0
 		for planet in board(key.x):
@@ -264,6 +305,12 @@ func sync(survey: Survey) -> void:
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
 		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
 			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
+	if teaching:
+		if snap:  # Again, on Earth where it is now.
+			camera.transform = view_of(null)
+		if survey.drones[0] >= 1.0:  # Nothing to drag before LAUNCH PAYLOAD.
+			_lesson_tip.visible = true
+			_show_lesson(lesson.centre(), board(0)[Survey.MOON].centre())
 	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
 		_sync_station(survey)
 	pickets.show_fleets(picket_specks(survey), survey.tier)
@@ -304,6 +351,26 @@ static func fleet_speck(survey: Survey, f: Survey.Fleet) -> SurveyFleets.Speck:
 	var hops := f.path.size() - 1
 	var k := mini(floori(t * hops), hops - 1)
 	return SurveyFleets.Speck.new(survey.position(f.path[k]), survey.position(f.path[k + 1]), t * hops - k, f.count)
+
+
+## The lesson's ghost drag from `from` (Earth) to `to` (the Moon): a line grows out to a tip over
+## LESSON_GROW s, holds, and fades, every LESSON_LOOP s (lesson_reach).
+func _show_lesson(from: Vector3, to: Vector3) -> void:
+	var t := fmod(_lesson_t, LESSON_LOOP)
+	var tip := from.lerp(to, lesson_reach(t))
+	var fade := clampf((LESSON_LOOP - t) / (LESSON_LOOP - LESSON_GROW), 0.0, 1.0)
+	_lesson_tip.global_position = tip
+	_lesson_tip.transparency = 1.0 - fade
+	_lesson_line.transparency = 1.0 - fade * 0.8
+	_lesson_line.visible = from.distance_to(tip) > 0.05
+	if _lesson_line.visible:
+		_lesson_line.global_transform = Transform3D(Basis.looking_at(tip - from)
+				* Basis.from_scale(Vector3(1.0, 1.0, from.distance_to(tip))), (from + tip) / 2.0)
+
+
+## How far along the ghost drag is `t` s into its loop: eased from 0 at the start to 1 at LESSON_GROW.
+static func lesson_reach(t: float) -> float:
+	return ease(clampf(t / LESSON_GROW, 0.0, 1.0), 0.5)
 
 
 ## Drone 1's brighter streak: TRAIL units back along its arc, fading out behind it.

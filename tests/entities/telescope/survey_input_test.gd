@@ -6,12 +6,14 @@ var _universe: Universe
 var _input: SurveyInput
 
 
-## The SYSTEM board with a launched survey drawn on it (Earth ours, `drones` on it).
+## The SYSTEM board with a launched survey drawn on it (Earth ours, `drones` on it), past the
+## first open's lesson.
 func _board(drones := 5.0) -> void:
 	_universe = auto_free(SCENE.instantiate())
 	add_child(_universe)
 	var save := SaveGame.new()
 	save.rocket_launched = true
+	save.survey_taught = true
 	var survey := Survey.new()
 	survey.load_from(save)
 	survey.load_board(_universe.board(0))
@@ -393,3 +395,30 @@ func test_a_drag_from_a_grey_body_our_drones_are_stuck_on_sends_them_off_it() ->
 	assert_int(_input.survey.fleets.size()).is_equal(1)
 	assert_int(_input.survey.fleets[0].source).is_equal(7)
 	assert_float(_input.survey.drones[7]).is_equal(0.0)
+
+
+func _wheel(at: Vector2, up: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+	event.pressed = true
+	event.position = at
+	_input._unhandled_input(event)
+
+
+func test_the_wheel_zooms_the_universe_in_and_out_within_its_limits() -> void:
+	var survey := Survey.new()
+	await _cosmos(survey)
+	var aim := Vector3.ZERO
+	var home := _universe.view_of(null).origin.distance_to(aim)
+	_wheel(Vector2(400, 300), true)
+	assert_float(_universe.view_of(null).origin.distance_to(aim)).is_less(home)
+	for k in 40:
+		_wheel(Vector2(400, 300), true)
+	assert_float(_universe.zoom).is_equal(Universe.ZOOM_MIN)
+	for k in 80:
+		_wheel(Vector2(400, 300), false)
+	assert_float(_universe.zoom).is_equal(Universe.ZOOM_MAX)
+	assert_float(_universe.view_of(null).origin.distance_to(aim)).is_greater(home)
+	# The wheel takes nothing else: no directive, no sweep.
+	assert_array(Array(survey.station_queue)).is_empty()
+	assert_bool(_input.sweeping).is_false()

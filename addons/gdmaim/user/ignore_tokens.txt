@@ -757,3 +757,5 @@ sky_horizon_color
 sky_top_color
 until
 survey_open
+centred
+survey_taught
