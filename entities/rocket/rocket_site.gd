@@ -6,9 +6,10 @@ extends Node3D
 ## the next part in PARTS order snaps onto the stack and its id goes into save.rocket_assembled; any
 ## other part, or a drop away from the stack top, goes back to its spot with a notice. Held, a part
 ## moves on the upright plane through the pad that faces the camera (left/right, up/down, never
-## toward or away from it), so it is put on top of the stack where it is seen. With all six on, the
-## red launch button rises out of the ground; pressing it counts down, the rocket lifts off and flies
-## out of sight, then `launched` is emitted (the telescope sets save.rocket_launched).
+## toward or away from it), so it is put on top of the stack where it is seen. With all six on and the
+## desk card LAUNCH AUTHORISATION stamped (UpgradeDesk.LAUNCH_CARD, dealt once the six are on), the
+## red launch button rises out of the ground the next time the site is on screen; pressing it counts
+## down, the rocket lifts off and flies out of sight, then `launched` is emitted (the telescope sets save.rocket_launched).
 ## Front is +z: stencils and the launch post face that way.
 
 signal launched
@@ -100,9 +101,9 @@ static func loose_parts(game: SaveGame) -> PackedStringArray:
 	return loose
 
 
-## All six parts are on: the launch button is there.
+## All six parts are on and LAUNCH AUTHORISATION is stamped: the launch button is there.
 static func can_launch(game: SaveGame) -> bool:
-	return next_part(game) == ""
+	return next_part(game) == "" and game.stamped.has(UpgradeDesk.LAUNCH_CARD)
 
 
 ## Puts part `id` on the stack if it is loose and the next one up; returns whether it went on.
@@ -207,7 +208,8 @@ func _process(delta: float) -> void:
 	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
 
 
-## Drops in each part bought since the last look, once the site is on screen.
+## Drops in each part bought since the last look, once the site is on screen, and raises the launch
+## post once the launch is authorised (can_launch).
 func _deliver_new() -> void:
 	if not is_visible_in_tree() or save.rocket_launched:
 		return
@@ -216,6 +218,8 @@ func _deliver_new() -> void:
 		if not _present.has(i):
 			_present[i] = true
 			_drop_in(i)
+	if can_launch(save) and not _console.visible:  # Authorised since the last look: the post comes up.
+		_raise_console()
 
 
 func _drop_in(i: int) -> void:
@@ -389,9 +393,6 @@ func _snap(i: int) -> void:
 		_puff(Vector3(0, PAD_TOP, 0), 0.5))
 	tween.tween_property(part, "scale", Vector3(1.06, 0.92, 1.06), 0.05)
 	tween.tween_property(part, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	if can_launch(save):
-		tween.tween_interval(0.6)
-		tween.tween_callback(_raise_console)
 
 
 ## The launch post comes up out of the ground beside the pad.

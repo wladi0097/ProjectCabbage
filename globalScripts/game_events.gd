@@ -74,27 +74,28 @@ const EVENTS := {
 	bigger_armies_memo = {card = "no_taxes", farms = BIGGER_ARMIES, report = {re = "WE NEED BIGGER ARMIES",
 		body = "The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The field workforce is to be expanded. The requisition is in your tray. Keep the paperwork for the fallen in order."}},
 	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
-	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached.
+	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached. Every survey
+	## paper is a milestone and comes `centred` (user 2026-11-28), never docked in the corner.
 	## The survey's instructions, once, after the first open's lesson (save.survey_taught: the first drones
 	## sent to the Moon by hand), big in the middle (`centred`: BossReport never docks it over the board);
 	## stale once the survey is past SYSTEM (a chapter start further on never shows them).
 	survey_open = {flag = "survey_taught", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS", centred = true,
 		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record."}},
-	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET",
+	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET", centred = true,
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
-	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET",
+	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET", centred = true,
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
-	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)",
+	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)", centred = true,
 		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis."}},
 	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (with the turn, or
 	## later when THE STALK is stamped after it), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).
-	universe_open = {survey_tier = 2, report = {re = "THE KNOWN UNIVERSE (HOLDINGS)",
+	universe_open = {survey_tier = 2, report = {re = "THE KNOWN UNIVERSE (HOLDINGS)", centred = true,
 		body = "The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office."}},
-	head_office_operational = {survey_tier = 2, flag = "station_commissioned", report = {re = "THE HEAD OFFICE IS OPERATIONAL",
+	head_office_operational = {survey_tier = 2, flag = "station_commissioned", report = {re = "THE HEAD OFFICE IS OPERATIONAL", centred = true,
 		body = "All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one."}},
 	## `until`: a save flag that makes it stale (a later state says more): never due once it is set.
-	one_percent = {pct = 1.0, until = "survey_done", report = {re = "ONE PERCENT",
+	one_percent = {pct = 1.0, until = "survey_done", report = {re = "ONE PERCENT", centred = true,
 		body = "One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one."}},
 	## Once per save: a form in the tray has been affordable for PROGRESS_AFTER play seconds with none
 	## approved (progress_due; UpgradeDesk ticks save.progress_wait). Changes nothing but the paperwork.

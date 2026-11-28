@@ -211,11 +211,13 @@ func rocket_launched() -> void:
 
 
 ## A sealed tier files itself (Survey.sealed, no dial): the survey advances onto the next tier's
-## Planets (Survey.advance loads them and opens the board), open or closed. With the view open the
+## Planets (Survey.advance loads them and opens the board), open or closed; a sealed SYSTEM only once
+## its desk card is stamped (UpgradeDesk.tier_turns). With the view open the
 ## camera backs off ×20 (the old board shrinks to a dot) and the refocus turns it over to the new
 ## board; closed, the next open simply shows it (Universe.sync), as does a load.
 func _file_tier() -> void:
-	if survey.sealed and survey.tier == _board_tier and survey.tier + 1 < Survey.TIERS.size():
+	if survey.sealed and survey.tier == _board_tier and survey.tier + 1 < Survey.TIERS.size() \
+			and UpgradeDesk.tier_turns(SaveManager.save, survey.tier):  # SYSTEM waits for ACQUISITION: THE MILKY WAY.
 		var next := _universe.board(survey.tier + 1)
 		if not next.is_empty():
 			survey.advance(next)

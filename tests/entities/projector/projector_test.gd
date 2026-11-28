@@ -1964,7 +1964,7 @@ func test_the_nuclear_rows_have_their_own_heading_and_wait_for_nuclear_research(
 
 func test_each_nuclear_chain_waits_for_its_own_card() -> void:
 	for pair: Array in [["capital_1", "print_numbers"], ["chain_reaction_1", "half_life"], ["decay_archive_1", "half_life"],
-			["decay_lab_1", "half_life"], ["merge_top_5", "critical_mass"], ["merge_speed_4", "critical_mass"],
+			["decay_lab_1", "half_life"], ["merge_top_5", "half_life"], ["merge_speed_4", "half_life"],
 			["lead_lining_1", "lead_storage"], ["decay_sale_1", "lead_storage"], ["tongs_1", "reactor_machinery"],
 			["condense_10", "enrichment_cascade"]]:
 		assert_bool(Projector.is_shown(pair[0], _stamped_but([pair[1]]))).override_failure_message(pair[0]).is_false()

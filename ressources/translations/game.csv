@@ -3855,9 +3855,9 @@ One more tractor harvests ripe squares: 7 to 8 tractors.","Eight tractors. The g
 One more tractor harvests ripe squares: 7 to 8 tractors.","Acht Traktoren. Das Tor wurde von einem Traktor verbreitert.
 Ein Traktor mehr erntet reife Felder: 7 auf 8 Traktoren."
 "There is nothing left to buy down here.
-The field line counts the farms. Stamped, the board looks up, and the next forms on the desk are nuclear.","There is nothing left to buy down here.
-The field line counts the farms. Stamped, the board looks up, and the next forms on the desk are nuclear.","Hier unten gibt es nichts mehr zu kaufen.
-Die Feldleitung zählt die Höfe. Gestempelt, blickt der Vorstand nach oben, und die nächsten Formulare auf dem Schreibtisch sind nuklear."
+The field line counts the farms. Stamped, the board looks up: a telescope is clamped to the window, and the next forms on the desk are nuclear.","There is nothing left to buy down here.
+The field line counts the farms. Stamped, the board looks up: a telescope is clamped to the window, and the next forms on the desk are nuclear.","Hier unten gibt es nichts mehr zu kaufen.
+Die Feldleitung zählt die Höfe. Gestempelt, blickt der Vorstand nach oben: Am Fenster wird ein Teleskop festgeklemmt, und die nächsten Formulare auf dem Schreibtisch sind nuklear."
 PRINT LARGER NUMBERS,PRINT LARGER NUMBERS,GRÖSSERE ZAHLEN DRUCKEN
 "The drums have run out of digits. Accounts have asked for more digits.
 Every counter on the desk becomes a digital readout that prints large sums short (4.5B). You can hold up to $40M instead of $16M. More on the projector.","The drums have run out of digits. Accounts have asked for more digits.
@@ -3876,14 +3876,14 @@ Am Fenster wird ein Vermessungsteleskop festgeklemmt. Klicken Sie darauf, um den
 Survey telescope. Click to look at everything the company does not own yet.,Survey telescope. Click to look at everything the company does not own yet.,"Vermessungsteleskop. Klicken, um sich alles anzusehen, was der Firma noch nicht gehört."
 HALF-LIFE ACCOUNTING,HALF-LIFE ACCOUNTING,HALBWERTSZEIT-BUCHHALTUNG
 "Assets that decay slowly are booked as permanent.
-CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit) and DECAY PREMIUM: LAB (golden cabbages in the research lab) open on the projector.","Assets that decay slowly are booked as permanent.
-CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit) and DECAY PREMIUM: LAB (golden cabbages in the research lab) open on the projector.","Vermögen, das langsam zerfällt, wird als dauerhaft verbucht.
-Am Projektor öffnen KETTENREAKTION (Forschungskohlköpfe), das ZERFALLSARCHIV (Befundgrenze) und ZERFALLSPRÄMIE: LABOR (goldene Kohlköpfe im Forschungslabor)."
+CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector.","Assets that decay slowly are booked as permanent.
+CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector.","Vermögen, das langsam zerfällt, wird als dauerhaft verbucht.
+Am Projektor öffnen KETTENREAKTION (Forschungskohlköpfe), das ZERFALLSARCHIV (Befundgrenze), ZERFALLSPRÄMIE: LABOR (goldene Kohlköpfe im Forschungslabor) und Verschmelzungen über die $10K-Münze hinaus."
 CRITICAL MASS,CRITICAL MASS,KRITISCHE MASSE
 "Enough money in one place starts a reaction.
-Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. Merges past the $10K coin open on the projector.","Enough money in one place starts a reaction.
-Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. Merges past the $10K coin open on the projector.","Genug Geld an einem Ort löst eine Reaktion aus.
-Sieben größere Münzen werden geprägt, $50K bis $1B: Auszahlungen kommen in weniger, schwereren Münzen. Am Projektor öffnen Verschmelzungen über die $10K-Münze hinaus."
+Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. The reaction is filed as NUCLEAR RESEARCH, on the next form.","Enough money in one place starts a reaction.
+Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. The reaction is filed as NUCLEAR RESEARCH, on the next form.","Genug Geld an einem Ort löst eine Reaktion aus.
+Sieben größere Münzen werden geprägt, $50K bis $1B: Auszahlungen kommen in weniger, schwereren Münzen. Die Reaktion wird als NUKLEARFORSCHUNG abgelegt, auf dem nächsten Formular."
 ISOTOPE-ENRICHED SEED,ISOTOPE-ENRICHED SEED,ISOTOPENSAATGUT
 "The seed has been improved at the atomic level. The packet has not.
 FORCED RIPENING (squares ripen sooner) and MUTATION (more golden squares) open on the farm tree.","The seed has been improved at the atomic level. The packet has not.
@@ -4803,6 +4803,11 @@ Die Steuereinheit trifft am Startplatz ein. Sie gehört auf den oberen Tank."
 The nose cone arrives at the launch site. It goes on top, and the rocket is complete.","A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
 The nose cone arrives at the launch site. It goes on top, and the rocket is complete.","Ein Nasenkonus in Kohlform wurde beantragt und abgelehnt. Ein spitzer wurde genehmigt.
 Der Nasenkonus trifft am Startplatz ein. Er gehört ganz nach oben, und die Rakete ist fertig."
+LAUNCH AUTHORISATION,LAUNCH AUTHORISATION,STARTGENEHMIGUNG
+"Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
+Costs nothing. Once it is stamped, the launch post rises beside the pad: click the telescope and press the red button.","Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
+Costs nothing. Once it is stamped, the launch post rises beside the pad: click the telescope and press the red button.","Nichts verlässt das Firmengelände ohne Unterschrift. Die Rakete ist keine Ausnahme, und der Kohl darin auch nicht.
+Kostet nichts. Sobald es gestempelt ist, fährt neben der Startrampe die Startsäule hoch: Klicken Sie auf das Teleskop und drücken Sie den roten Knopf."
 "Recognised for showing up. Once.
 Drone 1 wears a name tag and leaves a brighter trail.","Recognised for showing up. Once.
 Drone 1 wears a name tag and leaves a brighter trail.","Ausgezeichnet für Anwesenheit. Einmalig.
@@ -4937,6 +4942,11 @@ REZONE THE SUN,REZONE THE SUN,DIE SONNE UMWIDMEN
 The Sun can now be turned into cabbage, twice as fast as anything else.","The Sun has been reclassified from celestial to commercial. It did not object.
 The Sun can now be turned into cabbage, twice as fast as anything else.","Die Sonne wurde von Himmels- zu Gewerbefläche umgewidmet. Sie hat nicht widersprochen.
 Die Sonne kann jetzt in Kohl verwandelt werden, doppelt so schnell wie alles andere."
+ACQUISITION: THE MILKY WAY,ACQUISITION: THE MILKY WAY,ÜBERNAHME: DIE MILCHSTRASSE
+"The solar system has been absorbed. The board has approved the acquisition of the surrounding galaxy, sight unseen.
+Costs nothing. Once it is stamped, the survey turns to the GALAXY, and the whole solar system becomes one cabbage node among billions.","The solar system has been absorbed. The board has approved the acquisition of the surrounding galaxy, sight unseen.
+Costs nothing. Once it is stamped, the survey turns to the GALAXY, and the whole solar system becomes one cabbage node among billions.","Das Sonnensystem ist übernommen. Der Vorstand hat die Übernahme der umliegenden Galaxie genehmigt, unbesehen.
+Kostet nichts. Sobald es gestempelt ist, wechselt die Vermessung zur GALAXIE, und das ganze Sonnensystem wird ein einziger Kohlknoten unter Milliarden."
 MASS %s EARTHS,MASS %s EARTHS,%s ERDMASSEN
 COMPANY PROPERTY,COMPANY PROPERTY,FIRMENEIGENTUM
 DRONES ON SITE %s,DRONES ON SITE %s,DROHNEN VOR ORT %s

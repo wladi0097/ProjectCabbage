@@ -361,11 +361,24 @@ func test_the_board_is_drawn_only_while_the_view_is_open() -> void:
 
 
 ## A launched view whose survey can file SYSTEM, with every body ours (it seals at the next step).
-func _sealing_view() -> TelescopeView:
+func _sealing_view(acquired := true) -> TelescopeView:
 	var view := _view(true)
+	if acquired:  # ACQUISITION: THE MILKY WAY stamped: a sealed SYSTEM may turn.
+		SaveManager.save.stamped.append(UpgradeDesk.GALAXY_CARD)
 	view.survey.step(0.0)
 	view.survey.owner.fill(Survey.OURS)
 	return view
+
+
+func test_a_sealed_system_waits_for_the_galaxy_card_before_it_turns() -> void:
+	var view := _sealing_view(false)
+	view._process(0.0)  # Seals.
+	view._process(0.0)
+	assert_bool(view.survey.sealed).is_true()
+	assert_int(view.survey.tier).is_equal(0)  # The tray holds ACQUISITION: THE MILKY WAY meanwhile.
+	SaveManager.save.stamped.append(UpgradeDesk.GALAXY_CARD)
+	view._process(0.0)
+	assert_int(view.survey.tier).is_equal(1)
 
 
 func test_the_view_turns_to_the_galaxy_when_the_system_files_itself() -> void:

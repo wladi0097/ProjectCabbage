@@ -386,42 +386,43 @@ Express couriers join the personnel depot. They ride fast, hop any fence and lea
 	# the sim holding it back it still comes last (176:36).
 	{id = "stars", price = 16000000, also = {findings = 900000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["market_intelligence", "big_ideas", "condense", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "There is nothing left to buy down here.
-The field line counts the farms. Stamped, the board looks up, and the next forms on the desk are nuclear."},
-	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19). The hour after
-	# `stars`: a small tree by `needs` (2026-11-20), each card opening projector and farm tree chains
-	# (needs = [this card] there). After NUCLEAR RESEARCH it branches (TELESCOPE | HALF-LIFE, then
-	# CRITICAL MASS | ISOTOPE SEED -> LEAD STORAGE), joins at REACTOR, branches again (CASCADE ->
-	# PRESSURE VESSEL | NUCLEAR FAMILY) and joins at DEGENERATE MATTER, so two or three forms are on
-	# offer at once. Chapter 4 goes on from the TELESCOPE (no end card for now). Paid in coins and
-	# Findings like the war phase's cards. Prices paced in tools/pace.py (`python tools/pace.py ch4`). ----
+The field line counts the farms. Stamped, the board looks up: a telescope is clamped to the window, and the next forms on the desk are nuclear."},
+	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
+	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains
+	# (needs = [this card] there). The stars card deals TELESCOPE (the rocket's branch) beside PRINT
+	# LARGER NUMBERS; then CRITICAL MASS (the money reaction) comes before NUCLEAR RESEARCH (user
+	# 2026-11-28), which branches (HALF-LIFE | ISOTOPE SEED -> LEAD STORAGE), joins at REACTOR, branches
+	# again (CASCADE -> PRESSURE VESSEL | NUCLEAR FAMILY) and joins at DEGENERATE MATTER, so two or three
+	# forms are on offer at once. Paid in coins and Findings like the war phase's cards. Prices paced in
+	# tools/pace.py (`python tools/pace.py ch4`). ----
 	# Every mechanical number display turns into a green digital readout (entities/tally_machine/ and
 	# the other counters read save.stamped), and the purse holds NUMBERS_RAISE times as much (apply).
-	{id = "print_numbers", price = 14000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
+	{id = "print_numbers", price = 10000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
 		body = "The drums have run out of digits. Accounts have asked for more digits.
 Every counter on the desk becomes a digital readout that prints large sums short (4.5B). You can hold up to $40M instead of $16M. More on the projector."},
-	{id = "nuclear_research", price = 15000000, also = {findings = 180000}, title = "NUCLEAR RESEARCH", needs = ["print_numbers"],
-		body = "Fission is a growth sector. The board has approved one.
-NUCLEAR opens on the projector: the street's price and the Findings per cabbage. ENRICHED SOIL opens on the farm tree."},
-	# A quick buy beside HALF-LIFE (about half a minute of income then). No effect here: the telescope
+	# A quick buy beside PRINT LARGER NUMBERS, straight from the stars card. No effect here: the telescope
 	# (entities/telescope/) appears in the window once it is stamped; its view is the launch site where
 	# the rocket's part cards (below the nuclear chain) arrive.
-	{id = "telescope", price = 6000000, title = "TELESCOPE", needs = ["nuclear_research"],
+	{id = "telescope", price = 4000000, title = "TELESCOPE", needs = ["stars"],
 		body = "The board would like to know what else is out there, and who owns it.
 A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up."},
+	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
+	{id = "critical_mass", price = 11000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["print_numbers"],
+		body = "Enough money in one place starts a reaction.
+Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. The reaction is filed as NUCLEAR RESEARCH, on the next form."},
+	{id = "nuclear_research", price = 12000000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass"],
+		body = "Fission is a growth sector. The board has approved one.
+NUCLEAR opens on the projector: the street's price and the Findings per cabbage. ENRICHED SOIL opens on the farm tree."},
 	{id = "half_life", price = 74000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
 		body = "Assets that decay slowly are booked as permanent.
-CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit) and DECAY PREMIUM: LAB (golden cabbages in the research lab) open on the projector."},
-	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
-	{id = "critical_mass", price = 120000000, also = {findings = 1900000}, title = "CRITICAL MASS", needs = ["half_life"],
-		body = "Enough money in one place starts a reaction.
-Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. Merges past the $10K coin open on the projector."},
-	{id = "isotope_seed", price = 190000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["half_life"],
+CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector."},
+	{id = "isotope_seed", price = 190000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
 		body = "The seed has been improved at the atomic level. The packet has not.
 FORCED RIPENING (squares ripen sooner) and MUTATION (more golden squares) open on the farm tree."},
 	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["isotope_seed"],
 		body = "The warehouses glow faintly. Stock levels are unaffected.
 LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector."},
-	{id = "reactor_machinery", price = 370000000, also = {findings = 5500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["critical_mass", "lead_storage"],
+	{id = "reactor_machinery", price = 370000000, also = {findings = 5500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
 		body = "Every tractor now has a reactor. Every reactor has a logbook.
 REACTOR DRIVES (faster farm hands and tractors) open on the farm tree, HANDLED WITH TONGS (your own sales and research) on the projector."},
 	{id = "enrichment_cascade", price = 490000000, also = {findings = 6200000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
@@ -444,29 +445,37 @@ CONDENSE XVI opens on the projector (384 to a cabbage), and ISOMER PREMIUM for g
 	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
 	# telescope's launch site until the player drags it onto the pad (save.stamped, save.rocket_assembled).
 	# The space stage runs beside the nuclear hour, which only scales the economy: each part needs the one
-	# before it, three also a nuclear card (telescope, half_life, critical_mass) so they arrive about every
-	# 5 min from the telescope on, and the rocket is complete about halfway through the hour, long before
-	# DEGENERATE MATTER. After the nuclear chain in the queue: one part is open at a time, in the tray's
-	# third slot (the nuclear tree never has more than two open). Coins, a minute or two of income each, and
-	# Findings on the one part between two nuclear cards. Paced in tools/pace.py (`python tools/pace.py ch4`).
-	{id = "rocket_engine", price = 4000000, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["telescope"],
+	# before it, three also a card of the hour (telescope, nuclear_research, half_life) so they arrive
+	# every few minutes from the telescope on, and the rocket is complete about halfway through the hour,
+	# long before DEGENERATE MATTER. After the nuclear chain in the queue: one part is open at a time, in
+	# the tray's third slot. Coins and cabbages from stock (user 2026-11-28: the rocket is built from the
+	# core loop's cabbages), a minute or two of income and of the farm's growth each; kept small, since a
+	# store hoarded for a card stops the chute. Paced in tools/pace.py (`python tools/pace.py ch4`).
+	{id = "rocket_engine", price = 3000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["telescope"],
 		body = "Propulsion has been outsourced to the cabbage. The cabbage was not consulted.
 The engine arrives at the launch site. Click the telescope and drag it onto the pad. The other five parts stack on top of it."},
-	{id = "rocket_fins", price = 30000000, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
+	{id = "rocket_fins", price = 10000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
 		body = "Pressed from surplus cabbage leaves. There are four, in case the rocket forms opinions about direction.
 The fins arrive at the launch site. They go on the engine."},
-	{id = "rocket_tank_lower", price = 35000000, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "half_life"],
+	{id = "rocket_tank_lower", price = 25000000, also = {stock = 20000}, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "nuclear_research"],
 		body = "Fuel: condensed cabbage. Accounts confirms it is the one thing we have enough of.
 The lower tank arrives at the launch site. It goes on the fins."},
-	{id = "rocket_tank_upper", price = 40000000, also = {findings = 700000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
+	{id = "rocket_tank_upper", price = 40000000, also = {stock = 30000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
 		body = "One tank was found insufficient. A second tank has been found sufficient, pending review.
 The upper tank arrives at the launch site, full of cabbages. It goes on the lower tank."},
-	{id = "rocket_guidance", price = 60000000, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "critical_mass"],
+	{id = "rocket_guidance", price = 60000000, also = {stock = 40000}, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "half_life"],
 		body = "A clerk with a slide rule will steer. He volunteered, and he is paid in cabbages.
 The guidance section arrives at the launch site. It goes on the upper tank."},
-	{id = "rocket_nose", price = 120000000, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
+	{id = "rocket_nose", price = 100000000, also = {stock = 60000}, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
 		body = "A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
 The nose cone arrives at the launch site. It goes on top, and the rocket is complete."},
+	# The launch's paperwork (user 2026-11-28: the tray is never empty while the next step is not a
+	# card). Dealt once all six parts are on the pad (`assembled`: save.rocket_assembled, due); free, the
+	# stamp is the price. The launch post (RocketSite.can_launch) only rises once it is stamped, and its
+	# red button plays the launch as before.
+	{id = "launch_authorisation", price = 0, assembled = true, title = "LAUNCH AUTHORISATION", needs = ["rocket_nose"],
+		body = "Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
+Costs nothing. Once it is stamped, the launch post rises beside the pad: click the telescope and press the red button."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
 	# at most one stampable and one short of its share lie in the tray at a time (next_cards). Each waits on the universe share, never on a
@@ -477,7 +486,7 @@ The nose cone arrives at the launch site. It goes on top, and the rocket is comp
 	# Prices from tools/survey_sim.py (passing `python tools/pace.py check`).
 	# The drone is never dealt: the launch files it stamped (launch_payload), so Drone 1 waits at Earth
 	# as the survey opens. The card stays for the order (`needs`) and the approved list.
-	{id = "survey_drone", price = 0, launch = true, survey = true, title = "LAUNCH PAYLOAD: ONE SURVEY DRONE", needs = ["rocket_nose"],
+	{id = "survey_drone", price = 0, launch = true, survey = true, title = "LAUNCH PAYLOAD: ONE SURVEY DRONE", needs = ["launch_authorisation"],
 		body = "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
 	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
@@ -495,7 +504,13 @@ The Sun can now be turned into cabbage, twice as fast as anything else."},
 	# GALAXY (section 7). Besides `pct`, three save gates, checked and never spent (due): `tier` (the
 	# survey's tier at least: 1 GALAXY), `walkouts` (FILE THE INCIDENTS: dealt by the first walkout) and
 	# `battles_won` (AGILE TRANSFORMATION: 8 battles won).
-	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["rezone_sun"],
+	# The galaxy's paperwork (user 2026-11-28): once SYSTEM has sealed (`sealed`: save.survey_sealed, the
+	# Sun and the share of bodies ours, due), the survey only turns to GALAXY when this is stamped
+	# (tier_turns; TelescopeView files the tier). Free, the stamp is the price.
+	{id = "acquire_galaxy", price = 0, sealed = true, survey = true, title = "ACQUISITION: THE MILKY WAY", needs = ["rezone_sun"],
+		body = "The solar system has been absorbed. The board has approved the acquisition of the surrounding galaxy, sight unseen.
+Costs nothing. Once it is stamped, the survey turns to the GALAXY, and the whole solar system becomes one cabbage node among billions."},
+	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["acquire_galaxy"],
 		body = "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet."},
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
@@ -945,12 +960,12 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
-## the rocket's launch (`launch`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
+## the rocket's launch (`launch`) or all its parts on the pad (`assembled`), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
 ## AUTONOMY cap (`stalled`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
-			or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled") \
+			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled") \
 			or card.has("done") or card.has("finale")
 
 
@@ -969,16 +984,27 @@ const LIMIT_RAISE := 5
 const NUMBERS_RAISE := 2.5
 ## Chapter 4's rocket part cards, bottom to top: the order they are dealt and stacked on the pad.
 const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
+## The launch's paperwork (RocketSite.can_launch) and the galaxy's (tier_turns).
+const LAUNCH_CARD := "launch_authorisation"
+const GALAXY_CARD := "acquire_galaxy"
+
+
+## Whether sealed survey tier `tier` may turn to the next (TelescopeView files it): SYSTEM only once
+## ACQUISITION: THE MILKY WAY is stamped, the later tiers at once.
+static func tier_turns(save: SaveGame, tier: int) -> bool:
+	return tier != 0 or save.stamped.has(GALAXY_CARD)
 
 
 ## Whether timed card `card` is due in `save` (dealt): its event has started, its projector node is bought,
-## the rocket has launched, the survey has reached
-## `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
+## the rocket has launched or stands complete on the pad (`assembled`), SYSTEM has sealed or the survey
+## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and (not card.has("launch") or save.rocket_launched) \
+			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size()) \
+			and (not card.has("sealed") or save.survey_sealed or save.survey_tier > 0) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
 			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save)) \
 			and (not card.has("done") or save.survey_done) and (not card.has("finale") or save.finale_done)
@@ -1129,6 +1155,10 @@ static func migrate(save: SaveGame) -> void:
 		save.miss_keep = maxf(save.miss_keep, 0.5)
 	if save.migration < 4:
 		migrate_farm(save)
+	if save.rocket_launched and not save.stamped.has(LAUNCH_CARD):
+		save.stamped.append(LAUNCH_CARD)  # Launched before the launch took a signature: filed.
+	if save.survey_tier > 0 and not save.stamped.has(GALAXY_CARD):
+		save.stamped.append(GALAXY_CARD)  # Past SYSTEM before the galaxy took a signature: filed.
 	launch_payload(save)  # A save launched before the payload filed itself: its free drone form is stamped.
 	if save.migration < 5 and save.stamped.has("market_intelligence") and not save.stamped.has("map_readout"):
 		save.stamped.append("map_readout")  # At the map table while its tally still came with it: the tally stays.
