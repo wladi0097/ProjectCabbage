@@ -141,7 +141,7 @@ func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> voi
 func _late_save() -> SaveGame:
 	var save := _save(30.0)
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, SurveyTree.ORDERS_CARD, SurveyTree.INCIDENTS_CARD,
-			SurveyTree.AGILE_CARD, SurveyTree.ALLOTMENTS_CARD, SurveyTree.STALK_CARD])
+			SurveyTree.AGILE_CARD, SurveyTree.ALLOTMENTS_CARD, SurveyTree.STALK_CARD, DroneSpec.CARD])
 	return save
 
 
@@ -173,13 +173,41 @@ func _clipped(view: Vector2) -> Array[String]:
 
 
 func test_every_survey_node_on_show_fits_inside_the_sheets_tree_at_its_home_zoom_and_stays_readable() -> void:
-	var sheet: Node = auto_free(SHEET.instantiate())
-	assert_float((sheet.get_node("Tree") as Control).anchor_right).is_equal_approx(0.667, 0.001)  # The right third stays free.
-	for save in [_save(30.0), _late_save()]:
+	for save in [_save(30.0), _late_save()]:  # The whole sheet, then two thirds beside the spec panel.
 		SaveManager.save = save
 		for view in [Vector2(1152, 648), Vector2(1920, 1080), Vector2(2520, 1080)]:
 			var clipped := _clipped(view)
 			assert_array(clipped).override_failure_message("%s clipped at %s" % [clipped, view]).is_empty()
+
+
+func test_the_survey_tree_takes_the_full_sheet_width_until_the_spec_panel_is_unlocked() -> void:
+	SaveManager.save = _save(30.0)
+	var tree := _tree_in(Vector2(1920, 1080))
+	var sheet := tree.get_parent() as SurveyTree
+	assert_float(tree.size.x).is_equal_approx(sheet.size.x, 1.0)
+	SaveManager.save.stamped.append(DroneSpec.CARD)
+	sheet._process(0.0)
+	assert_float(tree.size.x).is_equal_approx(sheet.size.x * SurveyTree.SIDE_SHARE, 1.0)
+	# Refitted at once: every node on show still inside the narrower tree.
+	var wheel := tree._wheel()
+	var inside := Rect2(Vector2.ZERO, tree.size).grow(-float(wheel[2]))
+	for id: String in SurveyTree.shown_ids(SaveManager.save):
+		assert_bool(inside.has_point(wheel[0] + SurveyTree.node_data(id).at * wheel[1])).override_failure_message(id).is_true()
+
+
+func test_a_minutes_silence_also_narrows_the_tree_to_make_room_beside_it() -> void:
+	var save := _save(30.0)
+	assert_float(SurveyTree.tree_share(save)).is_equal(1.0)
+	save.stamped.append(SurveyTree.SILENCE_CARD)
+	assert_float(SurveyTree.tree_share(save)).is_equal(SurveyTree.SIDE_SHARE)
+
+
+func test_the_open_sheet_reaches_the_screen_edge_behind_the_survey_tab() -> void:
+	var view: Node = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
+	var sheet := view.get_node("View/SurveySheet") as Control
+	var paper := sheet.get_node("Paper") as Control
+	assert_float(sheet.offset_right).is_less(0.0)  # The sheet stops short for the tab...
+	assert_float(paper.offset_right + sheet.offset_right).is_equal(0.0)  # ...its paper doesn't.
 
 
 func test_the_survey_tree_zooms_out_as_its_cards_land() -> void:
