@@ -415,9 +415,9 @@ func test_a_card_short_of_its_universe_share_prints_the_share_and_fades_its_pric
 	add_child(card)
 	var wait := card.get_node("Look/ShareWait") as Label3D
 	var price := card.get_node("Look/Price") as Label3D
-	card.show_share_wait("NEEDS 1.01e-28 % OF THE UNIVERSE")
+	card.show_share_wait("NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE")
 	assert_bool(wait.visible).is_true()
-	assert_str(wait.text).is_equal("NEEDS 1.01e-28 % OF THE UNIVERSE")
+	assert_str(wait.text).is_equal("NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE")
 	assert_that(price.modulate).is_equal(UpgradeCard.WAIT_INK)
 	card.show_share_wait("")
 	assert_bool(wait.visible).is_false()

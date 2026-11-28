@@ -4,6 +4,8 @@
 [ext_resource type="Shader" path="res://assets/shaders/telescope_rim.gdshader" id="2_rim"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_state.gdshader" id="3_state"]
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_progress.gdshader" id="5_progress"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="6_tick"]
 
 [sub_resource type="ShaderMaterial" id="Rim"]
 shader = ExtResource("2_rim")
@@ -37,6 +39,14 @@ ring_segments = 4
 
 [sub_resource type="SphereShape3D" id="Reach"]
 radius = 1.15
+
+[sub_resource type="ShaderMaterial" id="ProgressInk"]
+render_priority = 8
+shader = ExtResource("5_progress")
+
+[sub_resource type="QuadMesh" id="ProgressQuad"]
+material = SubResource("ProgressInk")
+size = Vector2(2, 2)
 
 [node name="Planet" type="Node3D"]
 script = ExtResource("1_script")
@@ -106,3 +116,28 @@ mesh = SubResource("WarnRing")
 
 [node name="Shape" type="CollisionShape3D" parent="Body/Globe"]
 shape = SubResource("Reach")
+
+[node name="Progress" type="MeshInstance3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("ProgressQuad")
+
+[node name="Done" type="Label3D" parent="Body"]
+visible = false
+auto_translate_mode = 2
+gi_mode = 0
+cast_shadow = 0
+offset = Vector2(0, -34)
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+modulate = Color(0.48, 0.75, 0.26, 1)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
+text = "✓"
+font = ExtResource("6_tick")
+font_size = 22
+outline_size = 6

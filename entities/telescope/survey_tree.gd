@@ -295,12 +295,10 @@ static func place_pct(place: float) -> float:
 	return pow(10.0, place - 28.0)
 
 
-## The tape at `place` as the popup writes it: 1.93e-28 % (two decimals from 1 %).
+## The tape at `place` as the popup writes it, the share in plain words (Num.share: "1 IN 52
+## SEXTILLION", from 1 % the percent).
 static func tape_text(place: float) -> String:
-	if place >= 28.0:
-		return Num.fixed(place_pct(place), 2) + " %"
-	var exponent := floori(place - 28.0 + 1e-9)
-	return "%se%d %%" % [Num.fixed(pow(10.0, place - 28.0 - exponent), 2), exponent]
+	return Num.share(place_pct(place))
 
 
 ## How many steps of chain `chain` ("fleet") the save has bought.

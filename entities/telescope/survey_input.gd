@@ -5,7 +5,9 @@ extends Node3D
 ## stays); a double-click focuses it (Universe.select), and a double-click on empty space or on the
 ## focused body eases back out (Universe.back_out). Pressing on a body we own (or a grey one our drones
 ## are still converting: Survey.recallable) and dragging draws a line to the cursor, and releasing on a
-## body (or within SNAP px of one) sends drones there (Survey.send). On SYSTEM a drag from a fleet in
+## body (or within SNAP px of one) sends drones there (Survey.send: all of them; with Shift held at the
+## release, half: Survey.SHARE). The line keeps LINE_PX on screen at any zoom and ends in an arrowhead
+## on the target's rim. On SYSTEM a drag from a fleet in
 ## flight (within SNAP px of it) turns it toward the body it is released on (`redirecting`,
 ## Survey.redirect), home included. A drag on empty space pans the view (`panning`, Universe.pan_by),
 ## the wheel zooms it (Universe.zoom_by), on every tier.
@@ -20,9 +22,12 @@ extends Node3D
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
 const CLICK := 8.0
 const SNAP := 40.0
-## The selection ring's radius in body radii, and the drag line's thickness (scene units).
+## The selection ring's radius in body radii; the drag line's thickness and its arrowhead's length and
+## width, in screen pixels (the same at any zoom: pixel_size).
 const RING := 1.7
-const LINE := 0.18
+const LINE_PX := 3.0
+const TIP_PX := 16.0
+const TIP_WIDTH_PX := 13.0
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
 var survey: Survey
@@ -47,6 +52,7 @@ var _cursor := Vector2.ZERO
 @onready var _universe: Universe = get_parent()
 @onready var _ring: MeshInstance3D = $Selection
 @onready var _line: MeshInstance3D = $DragLine
+@onready var _tip: MeshInstance3D = $DragTip
 @onready var _route: MeshInstance3D = $Route
 
 
@@ -58,6 +64,7 @@ func _process(delta: float) -> void:
 		_ring.global_position = selected.centre()
 		_ring.scale = Vector3.ONE * selected.radius() * RING
 	_line.visible = dragging != null or redirecting != null
+	_tip.visible = false
 	_route.visible = false
 	if _line.visible:
 		var from := dragging.centre() if dragging != null else fleet_spot(redirecting)
@@ -66,9 +73,37 @@ func _process(delta: float) -> void:
 			_line.visible = false
 			return
 		var to := target.centre() if target != null else _on_board(_cursor, from.y)
-		if from.distance_to(to) > 0.01:
-			_line.global_transform = Transform3D(Basis.looking_at(to - from)
-					* Basis.from_scale(Vector3(LINE, LINE, from.distance_to(to))), (from + to) / 2.0)
+		if target != null and from.distance_to(to) > target.radius() * 1.2:  # The point rests on its rim.
+			to -= (to - from).normalized() * target.radius() * 1.1
+		_line.visible = from.distance_to(to) > 0.01
+		if _line.visible:
+			var shapes := arrow(from, to, pixel_size(_universe.camera, to))
+			_line.global_transform = shapes[0]
+			_tip.global_transform = shapes[1]
+			_tip.visible = true
+
+
+## Scene units one screen pixel spans at `at` (global) seen through `camera` (perspective, its fov the
+## vertical one): sizes given in pixels read the same at any zoom.
+static func pixel_size(camera: Camera3D, at: Vector3) -> float:
+	var depth := maxf(0.01, -(camera.global_transform.affine_inverse() * at).z)
+	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+	return 2.0 * depth * tan(deg_to_rad(camera.fov) * 0.5) / height
+
+
+## The drag line from `from` to `to` (global), `px` scene units a pixel: the shaft (a unit box) LINE_PX
+## thick up to the arrowhead's base, and the arrowhead (a unit prism, its point up +Y) TIP_PX long and
+## TIP_WIDTH_PX wide with its point on `to`. A drag shorter than the arrowhead is all point.
+static func arrow(from: Vector3, to: Vector3, px: float) -> Array[Transform3D]:
+	var length := from.distance_to(to)
+	var look := Basis.looking_at(to - from)
+	var tip := minf(TIP_PX * px, length)
+	var base := to + (from - to) * tip / length
+	var shaft := Transform3D(look * Basis.from_scale(Vector3(LINE_PX * px, LINE_PX * px, maxf(length - tip, 0.001))),
+			(from + base) / 2.0)
+	var head := Transform3D(look * Basis(Vector3.RIGHT, -PI / 2.0) * Basis.from_scale(Vector3(TIP_WIDTH_PX * px, tip, LINE_PX * px)),
+			(base + to) / 2.0)
+	return [shaft, head]
 
 
 ## Re-hovers every frame (TelescopeView), not only on mouse motion: bodies orbit and the camera eases
@@ -122,7 +157,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		panning = false
 		_pressed = false
 	else:
-		_release(button.position)
+		_release(button.position, button.shift_pressed)
 	get_viewport().set_input_as_handled()
 
 
@@ -169,7 +204,9 @@ func fleet_spot(f: Survey.Fleet) -> Vector3:
 	return _universe.to_global(SurveyFleets.spot(speck.from, speck.to, speck.t))
 
 
-func _release(screen: Vector2) -> void:
+## A release at `screen`: a drag sends (all its drones; `half`, Shift held: Survey.SHARE), a redirect
+## turns, a press that never moved selects.
+func _release(screen: Vector2, half := false) -> void:
 	if redirecting != null:
 		var target := snap(screen)
 		if target != null and target.index >= 0 and not survey.redirect(redirecting, target.index) \
@@ -181,7 +218,7 @@ func _release(screen: Vector2) -> void:
 		var target := snap(screen)
 		if target != null and survey != null:
 			var teaching := survey.teaching()
-			if survey.send(dragging.index, target.index):
+			if survey.send(dragging.index, target.index, Survey.SHARE if half else Survey.HAND):
 				if teaching and not survey.teaching():  # The lesson's send: the instructions wait for the zoom out.
 					BossReport.hold = maxf(BossReport.hold, TelescopeView.LESSON_OUT)
 				var hint := TelescopeView.HINT_SEND
@@ -240,7 +277,7 @@ func _show_route(target: Planet) -> bool:
 		points.append(to_local(board[hops[k]].centre()))
 		if k > 0:
 			pairs.append(Vector2i(k - 1, k))
-	_route.mesh = SurveyLanes.ribbons(points, pairs, LINE)  # Rebuilt each frame: owners change mid-drag.
+	_route.mesh = SurveyLanes.ribbons(points, pairs, LINE_PX * pixel_size(_universe.camera, dragging.centre()))  # Rebuilt each frame: owners change mid-drag.
 	if _route.mesh == null:
 		refusal = Survey.NO_STANDING
 		refusal_left = REFUSAL_TIME

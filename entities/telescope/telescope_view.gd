@@ -33,12 +33,12 @@ const HINT_PAYLOAD := "DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY."
 const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
-const HINT_SEND := "GREEN BODIES BUILD STAFF. DRAG TO SEND HALF."
+const HINT_SEND := "GREEN BODIES BUILD STAFF. A DRAG SENDS ALL OF THEM. SHIFT+DRAG SENDS HALF."
 ## The action line at the bottom of the board (`Controls`): every gesture there is, per tier (SYSTEM
 ## and GALAXY share one), and SWEEPING REFORMS' hold added on UNIVERSE once it is stamped.
 const CONTROLS: Array[String] = [
-	"CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL",
-	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL",
+	"CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL",
+	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL",
 ]
 const CONTROLS_SWEEP := "HOLD AND DRAG DURING A BEAM: SWEEP"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
@@ -256,9 +256,11 @@ func _refocus_to(swap: Callable, delay := 0.0) -> void:
 const NBSP := "\u00a0"
 
 
-## The slip's line: the survey tape, the share owned with every leading zero (Num.percent).
+## The slip's line: the survey tape, the share owned with every leading zero (Num.percent), and under
+## 1 % the same share in plain words below it (Num.share: "= 1 IN 1 NONILLION").
 func owned_text(percent: float) -> String:
-	return tr("UNIVERSE OWNED %s") % (Num.percent(percent) + "%")
+	var line := tr("UNIVERSE OWNED %s") % (Num.percent(percent) + "%")
+	return line + ("\n= " + Num.share(percent) if percent > 0.0 and percent < 1.0 else "")
 
 
 ## The slip's second line: the stage (the tier, which files itself once sealed: no dial), its bodies

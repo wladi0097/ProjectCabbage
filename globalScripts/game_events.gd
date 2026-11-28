@@ -79,7 +79,7 @@ const EVENTS := {
 	## sent to the Moon by hand), big in the middle (`centred`: BossReport never docks it over the board);
 	## stale once the survey is past SYSTEM (a chapter start further on never shows them).
 	survey_open = {flag = "survey_taught", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS", centred = true,
-		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record."}},
+		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drag sends every drone on the body; hold Shift to send half. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record."}},
 	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET",
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
 	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET",

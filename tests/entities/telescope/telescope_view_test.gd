@@ -74,8 +74,9 @@ func test_the_slip_at_the_top_shows_the_universe_owned_to_thirty_decimals() -> v
 	view.open()
 	view._process(0.0)  # The board opens: Earth alone, the last digit of the tape.
 	assert_str((view.get_node("%OwnedLabel") as Label).text).is_equal(
-			"UNIVERSE OWNED 0." + "0".repeat(27) + "1%")
+			"UNIVERSE OWNED 0." + "0".repeat(27) + "1%\n= 1 IN 1 NONILLION")
 	assert_str(view.owned_text(12.5)).is_equal("UNIVERSE OWNED 12.5%")
+	assert_str(view.owned_text(1e-28)).is_equal("UNIVERSE OWNED 0." + "0".repeat(27) + "1%\n= 1 IN 1 NONILLION")
 	# The bar counts the board's bodies we own: Earth, 1 of 13.
 	assert_float((view.get_node("%OwnedBar") as ProgressBar).value).is_equal_approx(100.0 / 13.0, 0.0001)
 
@@ -545,3 +546,12 @@ func test_the_stage_line_shows_the_directive_charge_in_whole_percent_never_round
 	assert_str(view.charge_text(0.645)).is_equal("DIRECTIVE CHARGE 64%")
 	assert_str(view.charge_text(0.999)).is_equal("DIRECTIVE CHARGE 99%")
 	assert_str(view.charge_text(1.0)).is_equal("DIRECTIVE CHARGE 100%")
+
+
+func test_the_bottom_line_says_a_drag_sends_all_and_a_shift_drag_half() -> void:
+	var view := _view(true)
+	for tier in 3:
+		_tier_survey(view, tier)
+		assert_str(view.controls_text()).contains("SEND ALL DRONES")
+		assert_str(view.controls_text()).contains("SHIFT+DRAG: SEND HALF")
+	assert_str(TelescopeView.HINT_SEND).contains("SHIFT+DRAG SENDS HALF")

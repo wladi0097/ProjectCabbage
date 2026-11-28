@@ -4948,7 +4948,7 @@ ACQUISITION EFFORT %s,ACQUISITION EFFORT %s,ERSCHLIESSUNGSAUFWAND %s
 ETA %s s,ETA %s s,ANKUNFT IN %s s
 DRAG FROM EARTH TO THE MOON. THE DRONE WILL HANDLE THE REST.,DRAG FROM EARTH TO THE MOON. THE DRONE WILL HANDLE THE REST.,VON DER ERDE ZUM MOND ZIEHEN. DIE DROHNE ERLEDIGT DEN REST.
 DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY.,DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY.,DROHNE 1 WARTET AUF FREIGABE. DAS FORMULAR LIEGT IN IHRER ABLAGE.
-GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GREEN BODIES BUILD STAFF. DRAG TO SEND HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN: HÄLFTE LOSSCHICKEN.
+GREEN BODIES BUILD STAFF. A DRAG SENDS ALL OF THEM. SHIFT+DRAG SENDS HALF.,GREEN BODIES BUILD STAFF. A DRAG SENDS ALL OF THEM. SHIFT+DRAG SENDS HALF.,GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. ZIEHEN SCHICKT ALLE LOS. UMSCHALT+ZIEHEN SCHICKT DIE HÄLFTE.
 SURVEY,SURVEY,VERMESSUNG
 SYSTEM,SYSTEM,SYSTEM
 GALAXY,GALAXY,GALAXIE
@@ -5348,7 +5348,28 @@ MOOOORE.,MOOOORE.,MEEEEHR.
 ONE MORE THING IS NOT CABBAGE.,ONE MORE THING IS NOT CABBAGE.,EINE SACHE IST NOCH KEIN KOHL.
 EVERYTHING IS CABBAGE.,EVERYTHING IS CABBAGE.,ALLES IST KOHL.
 THE SURVEY: OPERATING INSTRUCTIONS,THE SURVEY: OPERATING INSTRUCTIONS,DIE VERMESSUNG: BEDIENUNGSANLEITUNG
-"The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record.","The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record.","Das Teleskop wurde dem Vermessungsdienst zugeteilt. Graue Himmelskörper sind noch kein Kohl. Drohnen auf einem grauen Himmelskörper wandeln ihn um, und ein umgewandelter Himmelskörper baut weitere Drohnen. Eine unklug entsandte Drohne lässt sich woandershin ziehen, auch zurück nach Hause. Ziehen Sie über leere Fläche, um die Ansicht zu verschieben, drehen Sie das Rad zum Zoomen. Ein Doppelklick auf einen Himmelskörper holt ihn heran. Die Bedienung steht unten im Okular, fürs Protokoll."
-CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL,CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL,KLICK: AUSWÄHLEN · DOPPELKLICK: HERANHOLEN / ZURÜCK · VON EIGENEM HIMMELSKÖRPER ZIEHEN: DROHNEN SENDEN · DROHNEN ZIEHEN: UMLEITEN · LEERE FLÄCHE ZIEHEN: VERSCHIEBEN · MAUSRAD: ZOOMEN · RECHTSKLICK ODER ESC: ABBRECHEN
-CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL,CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL,HAUFEN ANKLICKEN: WEISUNG ERTEILEN · RECHTSKLICK AUF SEINE MARKE: ZURÜCKZIEHEN · DOPPELKLICK: HERANHOLEN / ZURÜCK · VON EIGENEM HIMMELSKÖRPER ZIEHEN: DROHNEN SENDEN · LEERE FLÄCHE ZIEHEN: VERSCHIEBEN · MAUSRAD: ZOOMEN · ESC: ABBRECHEN
+"The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drag sends every drone on the body; hold Shift to send half. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record.","The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drag sends every drone on the body; hold Shift to send half. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record.","Das Teleskop wurde dem Vermessungsdienst zugeteilt. Graue Himmelskörper sind noch kein Kohl. Drohnen auf einem grauen Himmelskörper wandeln ihn um, und ein umgewandelter Himmelskörper baut weitere Drohnen. Ziehen schickt alle Drohnen des Himmelskörpers los, mit gedrückter Umschalttaste die Hälfte. Eine unklug entsandte Drohne lässt sich woandershin ziehen, auch zurück nach Hause. Ziehen Sie über leere Fläche, um die Ansicht zu verschieben, drehen Sie das Rad zum Zoomen. Ein Doppelklick auf einen Himmelskörper holt ihn heran. Die Bedienung steht unten im Okular, fürs Protokoll."
+CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL,CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL,KLICK: AUSWÄHLEN · DOPPELKLICK: HERANHOLEN / ZURÜCK · VON EIGENEM HIMMELSKÖRPER ZIEHEN: ALLE DROHNEN SENDEN · UMSCHALT+ZIEHEN: HÄLFTE SENDEN · DROHNEN ZIEHEN: UMLEITEN · LEERE FLÄCHE ZIEHEN: VERSCHIEBEN · MAUSRAD: ZOOMEN · RECHTSKLICK ODER ESC: ABBRECHEN
+CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL,CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL,HAUFEN ANKLICKEN: WEISUNG ERTEILEN · RECHTSKLICK AUF SEINE MARKE: ZURÜCKZIEHEN · DOPPELKLICK: HERANHOLEN / ZURÜCK · VON EIGENEM HIMMELSKÖRPER ZIEHEN: ALLE DROHNEN SENDEN · UMSCHALT+ZIEHEN: HÄLFTE SENDEN · LEERE FLÄCHE ZIEHEN: VERSCHIEBEN · MAUSRAD: ZOOMEN · ESC: ABBRECHEN
 HOLD AND DRAG DURING A BEAM: SWEEP,HOLD AND DRAG DURING A BEAM: SWEEP,WÄHREND DES STRAHLS HALTEN UND ZIEHEN: SCHWENKEN
+1 IN %s,1 IN %s,1 VON %s
+1 MILLION,1 MILLION,1 MILLION
+%s MILLION,%s MILLION,%s MILLIONEN
+1 BILLION,1 BILLION,1 MILLIARDE
+%s BILLION,%s BILLION,%s MILLIARDEN
+1 TRILLION,1 TRILLION,1 BILLION
+%s TRILLION,%s TRILLION,%s BILLIONEN
+1 QUADRILLION,1 QUADRILLION,1 BILLIARDE
+%s QUADRILLION,%s QUADRILLION,%s BILLIARDEN
+1 QUINTILLION,1 QUINTILLION,1 TRILLION
+%s QUINTILLION,%s QUINTILLION,%s TRILLIONEN
+1 SEXTILLION,1 SEXTILLION,1 TRILLIARDE
+%s SEXTILLION,%s SEXTILLION,%s TRILLIARDEN
+1 SEPTILLION,1 SEPTILLION,1 QUADRILLION
+%s SEPTILLION,%s SEPTILLION,%s QUADRILLIONEN
+1 OCTILLION,1 OCTILLION,1 QUADRILLIARDE
+%s OCTILLION,%s OCTILLION,%s QUADRILLIARDEN
+1 NONILLION,1 NONILLION,1 QUINTILLION
+%s NONILLION,%s NONILLION,%s QUINTILLIONEN
+1 DECILLION,1 DECILLION,1 QUINTILLIARDE
+%s DECILLION,%s DECILLION,%s QUINTILLIARDEN

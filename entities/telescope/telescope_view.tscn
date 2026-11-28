@@ -151,7 +151,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_fonts/font = ExtResource("9_mono")
 theme_override_font_sizes/font_size = 19
-text = "UNIVERSE OWNED 0.000000000000000000000000000100%"
+text = "UNIVERSE OWNED 0.0000000000000000000000000001%
+= 1 IN 1 NONILLION"
 horizontal_alignment = 1
 
 [node name="Stage" type="Label" parent="View/Owned/Lines"]

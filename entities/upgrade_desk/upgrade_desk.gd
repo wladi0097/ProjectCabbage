@@ -1021,7 +1021,7 @@ static func share_reached(card: Dictionary, save: SaveGame) -> bool:
 	return save.universe_owned >= card.get("pct", 0.0)
 
 
-## What card `card` prints while its share is not owned yet ("NEEDS 1.01e-28 % OF THE UNIVERSE");
+## What card `card` prints while its share is not owned yet ("NEEDS 1 IN 990 OCTILLION OF THE UNIVERSE");
 ## "" once it is, or for a card with no `pct`.
 static func share_wait(card: Dictionary, save: SaveGame) -> String:
 	if share_reached(card, save):
@@ -1029,12 +1029,9 @@ static func share_wait(card: Dictionary, save: SaveGame) -> String:
 	return TranslationServer.translate(SHARE_WAIT) % share_text(card.pct)
 
 
-## A universe share (%) as the survey writes it: the tape's "1.01e-28 %" (SurveyTree.tape_text) under
-## a thousandth of a percent, else Num.percent's digits ("0.1 %", "25.118 %").
+## A universe share (%) as the survey writes it everywhere: Num.share ("1 IN 990 OCTILLION", "25.118 %").
 static func share_text(pct: float) -> String:
-	if pct >= 0.001:
-		return Num.percent(pct) + " %"
-	return SurveyTree.tape_text(Survey.tape_places(pct))
+	return Num.share(pct)
 
 
 ## The rocket is up (TelescopeView.rocket_launched): the survey opens with its payload, LAUNCH PAYLOAD

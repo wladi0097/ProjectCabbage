@@ -2401,15 +2401,15 @@ func test_a_share_gated_card_shows_the_share_it_needs_until_it_is_owned() -> voi
 	var locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
 	var save := SaveGame.new()
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("NEEDS 1.01e-28 % OF THE UNIVERSE")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("targeting"), save)).is_equal("NEEDS 1.00e-21 % OF THE UNIVERSE")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("NEEDS 0.1 % OF THE UNIVERSE")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("targeting"), save)).is_equal("NEEDS 1 IN 100 SEXTILLION OF THE UNIVERSE")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("NEEDS 1 IN 1,000 OF THE UNIVERSE")
 	save.universe_owned = 0.1
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_empty()
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("drone_spec"), SaveGame.new())).is_empty()  # No `pct`.
 	TranslationServer.set_locale("de")
 	save.universe_owned = 0.0
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("BENÖTIGT 1,01e-28 % DES UNIVERSUMS")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("BENÖTIGT 1 VON 988 QUADRILLIARDEN DES UNIVERSUMS")
 	TranslationServer.set_locale(locale)
 
 

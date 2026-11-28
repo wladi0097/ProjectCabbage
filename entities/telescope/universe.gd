@@ -4,7 +4,7 @@ extends Node3D
 ## bodies (Planet) on slow orbits round a pale sun. Hovering a body rings it and names it (the view
 ## shows the name in the Hand's tooltip slip); `select` focuses it and the camera eases toward it;
 ## back_out (Esc, or a double-click on empty space or the focused body) eases back. A drag on empty
-## space pans the home view (`pan`, clamped to PAN_LIMIT of the board). The mouse goes through
+## space pans the home view (`pan`, clamped to the board's bodies: pan_bounds). The mouse goes through
 ## `SurveyInput` (click selects, double-click focuses, drag sends drones). `focused` is the hook for
 ## what exploring a body will do.
 
@@ -14,9 +14,9 @@ const RAY_LENGTH := 400.0
 ## The camera eases toward its target at this rate (1/s), and stops FOCUS_DISTANCE body radii off it.
 const FOCUS_EASE := 2.5
 const FOCUS_DISTANCE := 5.0
-## How far the home view may pan off its aim, per axis, as a share of the board's width
-## (Survey.BOARD_WIDTH): the middle of the board never leaves the screen.
-const PAN_LIMIT := 0.25
+## The home view pans as far as it takes to bring the board's outermost body (orbits: their whole
+## round) to the middle of the screen, plus this margin (scene units), and no further (pan_bounds).
+const PAN_MARGIN := 2.0
 ## The wheel: one notch scales the home view's distance to the board by this, within ZOOM_MIN (closest)
 ## and ZOOM_MAX (furthest out) of it.
 const ZOOM_STEP := 1.15
@@ -92,14 +92,31 @@ func back_out() -> bool:
 	return true
 
 
-## Pans the home view by `delta` on the board plane (a drag on empty space), clamped (clamp_pan); a
+## Pans the home view by `delta` on the board plane (a drag on empty space), clamped to pan_bounds; a
 ## focused body is let go first. The camera moves with the pan at once, so the board follows the mouse.
 func pan_by(delta: Vector3) -> void:
 	select(null)
-	var tier := maxi(_home_key.x, 0)
-	var to := clamp_pan(pan + delta, Survey.BOARD_WIDTH[tier] * PAN_LIMIT)
+	var to := clamp_pan(pan + delta, pan_bounds(maxi(_home_key.x, 0)))
 	camera.position += to - pan
 	pan = to
+
+
+## How far the home view may pan off its aim on board `tier` (x, z on the board plane): from the aim to
+## the board's bodies on each side, so every one of them can be brought to the middle of the screen, at
+## any zoom (the wheel dollies toward the same aim). SYSTEM's bodies orbit: their whole round counts.
+func pan_bounds(tier: int) -> Rect2:
+	var aim := dollied(_home, 0.0).origin
+	var box := Rect2(Vector2(aim.x, aim.z), Vector2.ZERO)
+	for planet in board(tier):
+		var at := to_local(planet.centre())
+		var reach := planet.radius() + PAN_MARGIN
+		if tier == 0:  # The round about the Sun (the origin), moons riding their planet's.
+			reach += Vector2(at.x, at.z).length()
+			box = box.expand(Vector2(reach, reach)).expand(-Vector2(reach, reach))
+		else:
+			box = box.expand(Vector2(at.x, at.z) + Vector2(reach, reach)).expand(Vector2(at.x, at.z) - Vector2(reach, reach))
+	box.position -= Vector2(aim.x, aim.z)
+	return box
 
 
 ## The wheel (SurveyInput): `notches` toward the board (negative) or away from it, ZOOM_STEP each, held
@@ -113,9 +130,9 @@ static func clamp_zoom(factor: float) -> float:
 	return clampf(factor, ZOOM_MIN, ZOOM_MAX)
 
 
-## `offset` flattened onto the board plane and held within `limit` on each axis.
-static func clamp_pan(offset: Vector3, limit: float) -> Vector3:
-	return Vector3(clampf(offset.x, -limit, limit), 0.0, clampf(offset.z, -limit, limit))
+## `offset` flattened onto the board plane and held within `bounds` (x, z).
+static func clamp_pan(offset: Vector3, bounds: Rect2) -> Vector3:
+	return Vector3(clampf(offset.x, bounds.position.x, bounds.end.x), 0.0, clampf(offset.z, bounds.position.y, bounds.end.y))
 
 
 func hover(planet: Planet) -> void:
@@ -303,6 +320,8 @@ func sync(survey: Survey) -> void:
 		var i := planet.index
 		planet.set_angle(survey.angle(i))
 		planet.show_state(survey.owner[i], survey.progress(i))
+		# Converted (home aside): the done tick. UNIVERSE: only the tagged ones (37 ticks would be a blot).
+		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
 		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i], arriving[i])
 		planet.show_count(tag)
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
@@ -316,7 +335,8 @@ func sync(survey: Survey) -> void:
 			_show_lesson(lesson.centre(), board(0)[Survey.MOON].centre())
 	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
 		_sync_station(survey)
-	pickets.show_fleets(picket_specks(survey), survey.tier)
+	var px := SurveyInput.pixel_size(camera, to_global(dollied(camera.transform, 0.0).origin))
+	pickets.show_fleets(picket_specks(survey, board(survey.tier)), survey.tier, px)
 	var shown: Array[SurveyFleets.Speck] = []
 	var drone_1 := Vector3.INF
 	for f in survey.fleets:
@@ -326,7 +346,7 @@ func sync(survey: Survey) -> void:
 			drone_1 = SurveyFleets.spot(speck.from, speck.to, speck.t)
 			if tagged:
 				_trail(speck)
-	fleets.show_fleets(shown, survey.tier)
+	fleets.show_fleets(shown, survey.tier, px)
 	# EMPLOYEE OF THE MONTH: Drone 1 wears its name tag, in flight or where it waits.
 	if drone_1 == Vector3.INF and survey.drone_1 >= 0:
 		drone_1 = to_local(board(survey.tier)[survey.drone_1].centre())
@@ -335,25 +355,33 @@ func sync(survey: Survey) -> void:
 		_drone_tag.position = drone_1
 
 
-## The walkers picketing each UNAFFILIATED body, as clusters hanging over it (the top of a speck arc).
-static func picket_specks(survey: Survey) -> Array[SurveyFleets.Speck]:
+## The walkers picketing each UNAFFILIATED body, circling it (PICKET_RING of its radius on `bodies`, the
+## board's Planets, else of one unit), turning with the sim's clock.
+static func picket_specks(survey: Survey, bodies: Array[Planet] = []) -> Array[SurveyFleets.Speck]:
 	var out: Array[SurveyFleets.Speck] = []
 	for i in survey.owner.size():
 		if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0:
-			out.append(SurveyFleets.Speck.new(survey.position(i), survey.position(i), 0.5, survey.drones[i]))
+			var picket := SurveyFleets.Speck.new(survey.position(i), survey.position(i), 0.5, survey.drones[i])
+			picket.ring = SurveyFleets.PICKET_RING * (bodies[i].radius() if i < bodies.size() else 1.0)
+			picket.spin = survey.time * SurveyFleets.PICKET_SPIN
+			out.append(picket)
 	return out
 
 
 ## Fleet `f` as drawn now. SYSTEM: one arc from where it left toward the target's live position. Lane
-## boards: along its path, one arc per lane hop (the hop it is on, equal time each).
+## boards: along its path, one arc per lane hop (the hop it is on, equal time each); the stream's route
+## is the whole path.
 static func fleet_speck(survey: Survey, f: Survey.Fleet) -> SurveyFleets.Speck:
 	var t := inverse_lerp(f.sent, f.arrive, survey.time) if f.arrive > f.sent else 1.0
 	t = clampf(t, 0.0, 1.0)
 	if survey.tier == 0 or f.path.size() < 2:
 		return SurveyFleets.Speck.new(f.start_at, survey.position(f.target), t, f.count)
+	var route := PackedVector2Array()
+	for i in f.path:
+		route.append(survey.position(i))
 	var hops := f.path.size() - 1
 	var k := mini(floori(t * hops), hops - 1)
-	return SurveyFleets.Speck.new(survey.position(f.path[k]), survey.position(f.path[k + 1]), t * hops - k, f.count)
+	return SurveyFleets.Speck.new(route[k], route[k + 1], t * hops - k, f.count, route, t)
 
 
 ## The lesson's ghost drag from `from` (Earth) to `to` (the Moon): a line grows out to a tip over

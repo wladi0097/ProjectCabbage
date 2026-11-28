@@ -111,8 +111,25 @@ func test_a_drag_from_an_owned_body_releases_drones_onto_the_target() -> void:
 	assert_int(survey.fleets.size()).is_equal(1)
 	assert_int(survey.fleets[0].source).is_equal(0)
 	assert_int(survey.fleets[0].target).is_equal(11)
-	assert_float(survey.fleets[0].count).is_equal(2.0)
+	assert_float(survey.fleets[0].count).is_equal(5.0)  # A drag sends them all.
 	assert_object(_input.dragging).is_null()
+
+
+func test_a_shift_drag_sends_half_the_drones() -> void:
+	await _board(5.0)
+	var from := _at("Tiers/System/Earth")
+	var to := _at("Tiers/System/Jupiter")
+	_button(from, true)
+	_move(from.lerp(to, 0.5))
+	_move(to)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.position = to
+	release.shift_pressed = true
+	_input._unhandled_input(release)
+	assert_int(_input.survey.fleets.size()).is_equal(1)
+	assert_float(_input.survey.fleets[0].count).is_equal(2.0)
+	assert_float(_input.survey.drones[0]).is_equal(3.0)
 
 
 func test_a_drag_from_a_body_we_do_not_own_sends_nothing() -> void:
@@ -160,14 +177,48 @@ func test_a_drag_with_no_drone_on_site_says_so() -> void:
 	assert_str(_input.refusal).is_equal(Survey.NO_STAFF)
 
 
-func test_the_drag_line_keeps_its_thickness_whichever_way_it_points() -> void:
+## The drag line's thickness and its arrowhead's length, in screen pixels at the line's point.
+func _drag_px() -> Vector2:
+	_input._process(0.0)
+	var line := _universe.get_node("SurveyInput/DragLine") as MeshInstance3D
+	var tip := _universe.get_node("SurveyInput/DragTip") as MeshInstance3D
+	var px := SurveyInput.pixel_size(_universe.camera, tip.global_position)
+	assert_float(line.global_basis.x.length()).is_equal_approx(line.global_basis.y.length(), 1e-5)  # Round, whichever way.
+	return Vector2(line.global_basis.x.length(), tip.global_basis.y.length()) / px
+
+
+func test_the_drag_line_and_its_arrowhead_keep_their_size_on_screen_at_any_zoom() -> void:
 	await _board(5.0)
 	_input.dragging = _universe.get_node("Tiers/System/Earth") as Planet
 	_input._cursor = _at("Tiers/System/Jupiter")
+	var home := _drag_px()
+	var near_width := (_universe.get_node("SurveyInput/DragLine") as Node3D).global_basis.x.length()
+	_universe.zoom_by(5)  # Out.
+	_universe.camera.transform = _universe.view_of(null)
+	_input._cursor = _at("Tiers/System/Jupiter")
+	var out := _drag_px()
+	assert_float(home.x).is_equal_approx(SurveyInput.LINE_PX, 0.3)
+	assert_float(out.x).is_equal_approx(SurveyInput.LINE_PX, 0.3)
+	assert_float(out.y).is_equal_approx(home.y, 0.5)
+	assert_float((_universe.get_node("SurveyInput/DragLine") as Node3D).global_basis.x.length()).is_greater(near_width)
+
+
+func test_the_drag_line_ends_in_an_arrowhead_pointing_at_the_target_rim() -> void:
+	await _board(5.0)
+	var earth := _universe.get_node("Tiers/System/Earth") as Planet
+	var jupiter := _universe.get_node("Tiers/System/Jupiter") as Planet
+	_input.dragging = earth
+	_input._cursor = _at("Tiers/System/Jupiter")
 	_input._process(0.0)
-	var line := _universe.get_node("SurveyInput/DragLine") as MeshInstance3D
-	assert_float(line.global_basis.x.length()).is_equal_approx(SurveyInput.LINE, 1e-4)
-	assert_float(line.global_basis.y.length()).is_equal_approx(SurveyInput.LINE, 1e-4)
+	var tip := _universe.get_node("SurveyInput/DragTip") as MeshInstance3D
+	assert_bool(tip.visible).is_true()
+	var point := tip.global_transform * Vector3(0.0, 0.5, 0.0)  # The prism's apex.
+	assert_float(point.distance_to(jupiter.centre())).is_equal_approx(jupiter.radius() * 1.1, 0.05)
+	var pointing := (tip.global_basis.y).normalized()
+	assert_float(pointing.dot((jupiter.centre() - earth.centre()).normalized())).is_greater(0.99)
+	_input.cancel()
+	_input._process(0.0)
+	assert_bool(tip.visible).is_false()
 
 
 ## The GALAXY board drawn with a launched survey on it (ORION SPUR ours, with drones).

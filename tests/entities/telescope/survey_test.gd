@@ -90,17 +90,25 @@ func test_the_system_board_weighs_exactly_its_tier() -> void:
 	assert_float(total).is_equal_approx(SystemBoard.TOTAL, 1e-6)
 
 
-func test_sending_takes_half_the_drones_by_default_and_never_less_than_one() -> void:
+func test_a_hand_send_takes_every_whole_drone_and_never_less_than_one() -> void:
 	var s := survey()
 	s.drones[0] = 9.6
 	assert_bool(s.send(0, 2)).is_true()
+	assert_float(s.fleets[0].count).is_equal(9.0)
+	assert_float(s.drones[0]).is_equal_approx(0.6, 1e-9)
+	s.drones[0] = 0.7
+	assert_bool(s.send(0, 2)).is_false()
+
+
+func test_a_half_send_takes_half_the_whole_drones_and_never_less_than_one() -> void:
+	var s := survey()
+	s.drones[0] = 9.6
+	assert_bool(s.send(0, 2, Survey.SHARE)).is_true()
 	assert_float(s.fleets[0].count).is_equal(4.0)
 	assert_float(s.drones[0]).is_equal_approx(5.6, 1e-9)
 	s.drones[0] = 1.7
-	s.send(0, 2)
+	s.send(0, 2, Survey.SHARE)
 	assert_float(s.fleets[1].count).is_equal(1.0)
-	s.drones[0] = 0.7
-	assert_bool(s.send(0, 2)).is_false()
 
 
 func test_sending_to_a_body_we_own_adds_to_its_garrison() -> void:
@@ -108,7 +116,7 @@ func test_sending_to_a_body_we_own_adds_to_its_garrison() -> void:
 	s.owner[1] = Survey.OURS
 	s.resist[1] = 0.0
 	s.drones[0] = 10.0
-	s.send(0, 1)
+	s.send(0, 1, Survey.SHARE)
 	run_until(s, func() -> bool: return s.fleets.is_empty())
 	assert_float(s.drones[1]).is_equal(5.0)
 	assert_int(s.owner[1]).is_equal(Survey.OURS)
@@ -127,7 +135,7 @@ func test_the_outer_planets_and_the_sun_are_targets_only_with_their_cards() -> v
 	assert_bool(s.send(0, 4)).is_false()
 	assert_bool(s.send(0, SystemBoard.SUN)).is_false()
 	s.save.stamped = PackedStringArray(["extended_survey", "rezone_sun"])
-	assert_bool(s.send(0, 4)).is_true()
+	assert_bool(s.send(0, 4, Survey.SHARE)).is_true()
 	assert_bool(s.send(0, SystemBoard.SUN)).is_true()
 
 
@@ -696,7 +704,7 @@ func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
 	s.drones[0] = 40.0
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 5.0
-	s.send(0, 2)
+	s.send(0, 2, Survey.SHARE)
 	run_until(s, func() -> bool: return s.fleets.is_empty())
 	assert_int(s.owner[2]).is_equal(Survey.GREY)
 	assert_float(s.drones[2]).is_equal_approx(20.0 - 5.0 * 1.75, 1e-9)
@@ -1387,7 +1395,7 @@ func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:
 func test_a_fleet_in_flight_can_be_turned_toward_another_body_from_where_it_is() -> void:
 	var s := survey()
 	s.drones[0] = 10.0
-	s.send(0, 11)  # Jupiter: far too strong for five drones.
+	s.send(0, 11, Survey.SHARE)  # Jupiter: far too strong for five drones.
 	s.step(2.0)
 	var f := s.fleets[0]
 	var at := s.fleet_at(f)
@@ -1439,7 +1447,7 @@ func test_the_first_open_teaches_until_drones_go_to_the_moon_by_hand() -> void:
 	var s := survey(["survey_drone"])
 	s.drones[0] = 5.0
 	assert_bool(s.teaching()).is_true()
-	assert_bool(s.send(0, 3)).is_true()  # Mars first: the lesson waits for the Moon.
+	assert_bool(s.send(0, 3, Survey.SHARE)).is_true()  # Mars first: the lesson waits for the Moon.
 	assert_bool(s.teaching()).is_true()
 	assert_bool(s.send(0, Survey.MOON, Survey.SHARE, false)).is_true()  # Not by hand: still waits.
 	assert_bool(s.teaching()).is_true()
@@ -1471,9 +1479,9 @@ func test_the_lesson_never_shows_once_a_body_is_converted_or_past_the_system() -
 func test_a_body_counts_our_drones_flying_in_to_it() -> void:
 	var s := survey(["survey_drone", "replication_clause"])
 	s.drones[0] = 10.0
-	s.send(0, 3)
+	s.send(0, 3, Survey.SHARE)
 	s.drones[0] = 9.0
-	s.send(0, 3)
+	s.send(0, 3, Survey.SHARE)
 	var arriving := s.arriving()
 	assert_float(arriving[3]).is_equal(5.0 + 4.0)
 	assert_float(arriving[0]).is_equal(0.0)
