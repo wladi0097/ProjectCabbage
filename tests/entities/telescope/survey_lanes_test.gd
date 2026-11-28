@@ -32,7 +32,7 @@ func test_the_galaxy_ink_draws_every_authored_lane_between_its_nodes() -> void:
 	for planet in board:
 		authored.append(planet.lanes)
 	var count := SurveyLanes.pairs(authored).size()
-	assert_int(count).is_equal(23)
+	assert_int(count).is_equal(86)
 	var verts: PackedVector3Array = lanes.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	assert_int(verts.size()).is_equal(6 * count)
 	var home := SurveyLanes.spot(board[0])

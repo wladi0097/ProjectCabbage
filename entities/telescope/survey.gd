@@ -31,7 +31,7 @@ const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns 
 ## Drones/s an owned body builds per point of its r0, and resistance a drone takes off per second.
 const BUILD := 0.004
 const CONVERT := 0.25
-## Board widths a drone flies per second at base (14.3 s across SYSTEM, 1.7 s a GALAXY hop): slow enough
+## Board widths a drone flies per second at base (14.3 s across SYSTEM, 3 s a lane hop: HOP): slow enough
 ## that EXPEDITED TRANSIT (×1.5 a step, every trip a third shorter, SurveyTree.STEP) is felt.
 const SPEED := 0.07
 ## A drag sends all of the body's whole drones (HAND), Shift+drag SHARE of them, never less than one.
@@ -39,7 +39,8 @@ const SPEED := 0.07
 const HAND := 1.0
 const SHARE := 0.5
 ## STANDING ORDERS: every AUTO_PERIOD s (ROUTINE DISPATCH ×0.8 a step), each body without a hand order
-## for AUTO_IDLE s sends SHARE (DELEGATED AUTHORITY ×1.25 a step).
+## for AUTO_IDLE s sends SHARE (DELEGATED AUTHORITY ×1.25 a step) along its drawn route (`standing`);
+## a body with no route holds its staff, until PERFORMANCE-BASED TARGETING sends it next door.
 const AUTO_PERIOD := 5.0
 const AUTO_IDLE := 15.0
 ## With under one drone and nothing building for this long, one drone leaves home free.
@@ -49,8 +50,8 @@ const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
 ## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8,
-## UNIVERSE: the outer holdings' 49.32). Flights are measured in it.
-const BOARD_WIDTH: Array[float] = [94.0, 89.6, 98.64]
+## UNIVERSE: the outer holdings' 49.32; GALAXY: PERSEUS H's 60.07). SYSTEM flights are measured in it.
+const BOARD_WIDTH: Array[float] = [94.0, 120.1309, 98.64]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
@@ -75,9 +76,23 @@ const NO_STANDING := "NO STANDING"
 ## A drag onto a grey holding a route reaches: only the station signs it off.
 const HEAD_OFFICE_ONLY := "HEAD OFFICE ONLY"
 
-## Per tier: board widths one lane hop takes to fly (GALAXY lanes average 0.12, UNIVERSE filaments 0.1).
-## SYSTEM flies the straight line instead.
-const HOP: Array[float] = [0.0, 0.12, 0.1]
+## Per tier: board widths one lane hop costs in flight, 3 s at base on GALAXY and UNIVERSE (user
+## 2026-11-28: lanes cost time, so EXPEDITED TRANSIT and the routes count; it was 1.7 and 1.4 s). More than
+## the drawn length (GALAXY lanes average 0.09 board widths): a lane is red tape, not distance. SYSTEM
+## flies the straight line instead.
+const HOP: Array[float] = [0.0, 0.21, 0.21]
+## GALAXY's headcount: only the drones that would convert a grey body in SIEGE s (at the HOSTILE
+## ONBOARDING level) work on it at once (headcount); the rest idle on site, OVERSTAFFED, so a surplus
+## opens a second siege instead of piling on (research/survey_fun_review.md change 2).
+const SIEGE := 8.0
+const OVERSTAFFED := "OVERSTAFFED"
+## UNDER REVIEW (GALAXY): every REVIEW_EVERY to REVIEW_EVERY + REVIEW_SPREAD s one frontier grey body is
+## flagged for REVIEW_TIME s; while flagged its acquisition effort counts ×REVIEW_EFFORT (it converts ×4).
+## The autopilot's fallback never picks it: landing staff in time is a hand skill.
+const REVIEW_EVERY := 35.0
+const REVIEW_SPREAD := 10.0
+const REVIEW_TIME := 20.0
+const REVIEW_EFFORT := 0.25
 ## Each AUTONOMY point in a stat (save.spec) multiplies it by 1 + POINT.
 const POINT := 0.25
 ## Walkouts (GALAXY on, from the DRIFT_POINTS-th AUTONOMY point bought): the bank grows by
@@ -174,6 +189,15 @@ var owner := PackedByteArray()
 var resist := PackedFloat64Array()
 var drones := PackedFloat64Array()
 var hand_at := PackedFloat64Array()
+## STANDING ORDERS' drawn routes (lane boards), per node: the body it forwards its staff to (-1: none,
+## it holds). Set by a right-drag (set_standing), cleared by a right click (clear_standing).
+var standing := PackedInt32Array()
+## UNDER REVIEW: the flagged body (-1: none), until when, the next flag's time, flags so far (they pick
+## the body in turn, so the sim and the game agree).
+var review := -1
+var review_until := 0.0
+var review_next := REVIEW_EVERY
+var reviews := 0
 var fleets: Array[Fleet] = []
 var auto_next := AUTO_PERIOD
 ## Seconds with under one drone and nothing building (the free drone's clock).
@@ -268,6 +292,14 @@ func load_from(data: SaveGame) -> void:
 	station_charge = data.station_charge
 	station_target = data.station_target
 	station_queue = data.station_queue.duplicate()
+	standing = data.survey_standing.duplicate()
+	if standing.size() != owner.size():  # A save from before the drawn routes.
+		standing.resize(owner.size())
+		standing.fill(-1)
+	review = data.survey_review
+	review_until = data.survey_review_until
+	review_next = data.survey_review_next
+	reviews = data.survey_reviews
 	_beam = 0.0
 	_sweeping = false
 	fleets.clear()
@@ -299,6 +331,11 @@ func write(to: SaveGame) -> void:
 	to.station_charge = station_charge
 	to.station_target = station_target
 	to.station_queue = station_queue
+	to.survey_standing = standing
+	to.survey_review = review
+	to.survey_review_until = review_until
+	to.survey_review_next = review_next
+	to.survey_reviews = reviews
 	var away := 0.0
 	for f in fleets:
 		away += f.count
@@ -467,6 +504,24 @@ func load_board(planets: Array) -> void:
 		titles.append(p.title)
 	set_board(mass_of, r0_of, lanes, titles)
 	load_orbits(planets)
+	fit_board()
+
+
+## A save whose board has another size than the scene's (the 16-node GALAXY before 2026-11-28): the tier
+## opens again on the new board with the whole fleet (garrisons, pickets aside) at home, the share and
+## everything bought kept. A sealed tier stays sealed, so its turn still comes.
+func fit_board() -> void:
+	if not started() or owner.size() == size() or size() == 0:
+		return
+	var carried := 0.0
+	for i in owner.size():
+		if owner[i] != UNAFFILIATED:
+			carried += drones[i]
+	var was_sealed := sealed
+	_start(tier, carried)
+	sealed = was_sealed
+	if save != null:
+		write(save)
 
 
 ## The board as plain numbers (tests, and load_board).
@@ -657,6 +712,11 @@ func _start(new_tier: int, carried := 0.0) -> void:
 	_announced = false
 	hand_at.resize(n)
 	hand_at.fill(-AUTO_IDLE)
+	standing.resize(n)
+	standing.fill(-1)
+	review = -1
+	review_until = 0.0
+	review_next = REVIEW_EVERY
 	since.resize(n)
 	since.fill(-1.0)
 	fleets.clear()
@@ -864,6 +924,8 @@ func step(dt: float) -> void:
 	if tier >= 1 and not sealed:
 		_drift(dt)
 		_raid()
+	if tier == 1 and not sealed:
+		_review()
 	_free_drone(dt)
 	_suggest(dt)
 	var quiet := SurveyTree.is_silent(save)
@@ -934,7 +996,10 @@ func _build_and_convert(dt: float) -> void:
 			drones[i] += built
 			save.drones_built += built
 		elif owner[i] == GREY and drones[i] > 0.0 and not is_holding(i):
-			resist[i] -= drones[i] * rate * (SUN_CONVERT if tier == 0 and i == boss() and stamped(save, CARD_SUN) else 1.0) * dt
+			var boost := SUN_CONVERT if tier == 0 and i == boss() and stamped(save, CARD_SUN) else 1.0
+			if i == review:
+				boost /= REVIEW_EFFORT
+			resist[i] -= working(i) * rate * boost * dt
 			if resist[i] <= 0.0:  # The drones are not used up: they stay as its garrison.
 				_capture(i)
 
@@ -957,17 +1022,27 @@ func _free_drone(dt: float) -> void:
 		idle = 0.0
 
 
-## STANDING ORDERS: each owned body idle for AUTO_IDLE s sends its share first to the nearest grievance
-## its send outfights, else to the nearest reachable grey body (the weakest one after
-## PERFORMANCE-BASED TARGETING).
+## STANDING ORDERS: each owned body idle for AUTO_IDLE s forwards its share along its drawn route
+## (`standing`; to a grievance only when its send outfights it, never off a route it no longer has).
+## A body with no route holds its staff; after PERFORMANCE-BASED TARGETING it takes the nearest grievance
+## its send outfights, else the weakest grey body next door with headcount to spare, never one UNDER
+## REVIEW (the lazy fallback: the interior holds, so routes are how the staff reach the front).
 func _autopilot() -> void:
 	var share := auto_share(save)
-	var weakest := stamped(save, CARD_TARGETING)
+	var fallback := stamped(save, CARD_TARGETING)
 	var s := strength(save)
+	var coming := arriving()
 	for i in owner.size():
 		if owner[i] != OURS or drones[i] < 1.0 or time - hand_at[i] < AUTO_IDLE:
 			continue
 		var count := maxf(1.0, floorf(floorf(drones[i]) * share))
+		var to := standing[i] if i < standing.size() else -1
+		if to >= 0 and to != i:
+			if reachable(i, to) and (owner[to] != UNAFFILIATED or count * s > drones[to] * THEIRS):
+				send(i, to, share, false)
+			continue
+		if not fallback:
+			continue
 		var hops := hops_from(i)
 		var best := -1
 		for j in owner.size():
@@ -975,22 +1050,100 @@ func _autopilot() -> void:
 					and (best < 0 or _flight(i, j, hops) < _flight(i, best, hops)):
 				best = j
 		if best < 0:
-			for j in owner.size():
-				if owner[j] != GREY or not _reaches(i, j, hops):
+			for j in _next_door(i):
+				if owner[j] != GREY or j == review or is_holding(j) or not _reaches(i, j, hops) \
+						or headcount(save, r0(j)) - drones[j] - coming[j] < 1.0:
 					continue
-				if best < 0 or _better(i, j, best, weakest, hops):
+				if best < 0 or resist[j] < resist[best]:
 					best = j
-		if best >= 0:
-			send(i, best, share, false)
+		if best >= 0 and send(i, best, share, false):
+			coming[best] += count
 
 
-## Whether target j beats target k for a send from i: least resistance, or nearest (then least resistance).
-func _better(i: int, j: int, k: int, weakest: bool, hops: PackedInt32Array) -> bool:
-	if weakest:
-		return resist[j] < resist[k]
-	var tj := _flight(i, j, hops)
-	var tk := _flight(i, k, hops)
-	return tj < tk or (tj == tk and resist[j] < resist[k])
+## The bodies next door to i: its lane neighbours (SYSTEM, no lanes: every other body).
+func _next_door(i: int) -> PackedInt32Array:
+	if tier > 0:
+		return board_lanes[i]
+	var out := PackedInt32Array()
+	for j in owner.size():
+		if j != i:
+			out.append(j)
+	return out
+
+
+## Draws owned body `source`'s standing route to `target` (a right-drag): STANDING ORDERS forwards its
+## staff there. Refused (false; `refused` NO_STANDING or HEAD_OFFICE_ONLY) off a lane board, from a body
+## not ours, or to a body no route of ours reaches; a drag onto itself clears it.
+func set_standing(source: int, target: int) -> bool:
+	refused = ""
+	if not started() or tier == 0 or source < 0 or source >= owner.size() or owner[source] != OURS \
+			or target < 0 or target >= owner.size():
+		return false
+	if target == source:
+		clear_standing(source)
+		return true
+	if not reachable(source, target):
+		refused = HEAD_OFFICE_ONLY if owner[target] == GREY and is_holding(target) else NO_STANDING
+		return false
+	standing[source] = target
+	return true
+
+
+## Takes body `source`'s standing route off (a right click on it, or a right-drag onto empty space): false
+## if it had none.
+func clear_standing(source: int) -> bool:
+	if source < 0 or source >= standing.size() or standing[source] < 0:
+		return false
+	standing[source] = -1
+	return true
+
+
+## GALAXY's headcount on a grey body with authored resistance `resistance`: the drones that convert it in
+## SIEGE s at the HOSTILE ONBOARDING level (spec points still speed them up). Others on site idle.
+static func headcount(of: SaveGame, resistance: float) -> float:
+	return resistance / (CONVERT * conversion_mult(of) * SIEGE)
+
+
+## The drones converting body i now: all of them, but on GALAXY at most its headcount.
+func working(i: int) -> float:
+	return minf(drones[i], headcount(save, r0(i))) if tier == 1 else drones[i]
+
+
+## A grey GALAXY body has a whole drone or more past its headcount on site (the OVERSTAFFED tag).
+func overstaffed(i: int) -> bool:
+	return tier == 1 and owner[i] == GREY and not is_holding(i) and drones[i] - headcount(save, r0(i)) >= 1.0
+
+
+## The grey bodies next to one of ours (not the boss, not a holding): where an UNDER REVIEW flag lands.
+func frontier() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for j in owner.size():
+		if owner[j] == GREY and j != boss() and not is_holding(j) \
+				and Array(board_lanes[j]).any(func(x: int) -> bool: return owner[x] == OURS):
+			out.append(j)
+	return out
+
+
+## Seconds body i stays UNDER REVIEW (0: not flagged).
+func review_left(i: int) -> float:
+	return maxf(0.0, review_until - time) if i == review and review >= 0 else 0.0
+
+
+## UNDER REVIEW: a flag runs out after REVIEW_TIME s (or once its body is no longer grey); every
+## REVIEW_EVERY..+REVIEW_SPREAD s the next frontier body is flagged, in turn, with one tape line.
+func _review() -> void:
+	if review >= 0 and (time >= review_until or owner[review] != GREY):
+		review = -1
+	if time < review_next:
+		return
+	reviews += 1
+	review_next = time + REVIEW_EVERY + REVIEW_SPREAD * fposmod(reviews * 0.618034, 1.0)
+	var front := frontier()
+	if front.is_empty():
+		return
+	review = front[(reviews * 7) % front.size()]
+	review_until = time + REVIEW_TIME
+	_tape(tr("%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.") % [tr(title_of(review)), roundi(REVIEW_TIME)])
 
 
 # ---------------------------------------------------------------- GALAXY: walkouts, raids, clashes

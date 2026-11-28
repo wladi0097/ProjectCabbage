@@ -422,15 +422,15 @@ FORCED RIPENING (squares ripen sooner) and MUTATION (more golden squares) open o
 	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["isotope_seed"],
 		body = "The warehouses glow faintly. Stock levels are unaffected.
 LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector."},
-	{id = "reactor_machinery", price = 370000000, also = {findings = 5500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
+	{id = "reactor_machinery", price = 370000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
 		body = "Every tractor now has a reactor. Every reactor has a logbook.
 REACTOR DRIVES (faster farm hands and tractors) open on the farm tree, HANDLED WITH TONGS (your own sales and research) on the projector."},
-	{id = "enrichment_cascade", price = 490000000, also = {findings = 6200000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
+	{id = "enrichment_cascade", price = 490000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
 		body = "The compactor is now fed through a cascade of centrifuges. The cabbages spin.
 CONDENSE X, XI and XII open on the projector: 48, 64 and 96 to a cabbage."},
 	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
-	{id = "pressure_vessel", price = 560000000, also = {findings = 6700000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
+	{id = "pressure_vessel", price = 560000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
 		body = "The compactor now runs at a pressure the vessel was not rated for. The vessel has been re-rated.
 CONDENSE XIII, XIV and XV open on the projector (128, 192 and 256 to a cabbage), with denser research and golden cabbages and CRITICAL PRICING."},
 	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 800000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
@@ -438,7 +438,7 @@ CONDENSE XIII, XIV and XV open on the projector (128, 192 and 256 to a cabbage),
 A sixth, seventh and eighth farm hand and tractor open on the farm tree, with a hut and a parking bay each in the yard."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
-	{id = "degenerate_matter", price = 1600000000, also = {findings = 7800000, stock = 1500000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
+	{id = "degenerate_matter", price = 1300000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
 		body = "The atoms in the compactor no longer have room for their own electrons. Facilities has been informed.
 CONDENSE XVI opens on the projector (384 to a cabbage), and ISOMER PREMIUM for golden cabbages."},
 	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
@@ -515,14 +515,14 @@ Costs nothing. Once it is stamped, the survey turns to the GALAXY, and the whole
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet."},
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
-		body = "Initiative has been formalised. A drone left idle is deemed to have volunteered.
-Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet."},
+		body = "Initiative has been formalised. An intern left idle is deemed to have volunteered.
+Right-drag from a body of ours to the next body that should be cabbage: that is its standing route, and every 5 s an idle body sends half its interns along it. A body with no route holds its staff. DISPATCH opens on the SURVEY sheet."},
 	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
 		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},
 	{id = "targeting", price = 10000000, pct = 1e-21, survey = true, title = "PERFORMANCE-BASED TARGETING", needs = ["standing_orders", "drone_spec"],
 		body = "Targets are now chosen on merit. The weakest have been notified.
-Standing orders send drones to the weakest body they can reach that is not cabbage yet."},
+A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review."},
 	{id = "station_heart", price = 10000000, pct = 1e-20, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
 		body = "The core runs on a reactor and a reporting line. The reactor is the quieter one.
 The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale."},

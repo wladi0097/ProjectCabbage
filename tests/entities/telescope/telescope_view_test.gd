@@ -389,7 +389,7 @@ func test_the_view_turns_to_the_galaxy_when_the_system_files_itself() -> void:
 	view._process(0.0)  # Files itself: the turn starts.
 	var universe := _universe(view)
 	assert_int(view.survey.tier).is_equal(1)
-	assert_int(view.survey.size()).is_equal(16)
+	assert_int(view.survey.size()).is_equal(48)
 	assert_bool(universe.view_of(null).is_equal_approx(Universe.dollied(universe.home_for(0, false)))).is_true()
 	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_true()  # Shrinks to a dot first.
 	view._refocus.custom_step(TelescopeView.TURN_TIME + TelescopeView.HOLD_TIME)
@@ -397,7 +397,7 @@ func test_the_view_turns_to_the_galaxy_when_the_system_files_itself() -> void:
 	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_true()
 	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_false()
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
-	assert_str((view.get_node("%Stage") as Label).text).starts_with("GALAXY · 1/16 BODIES")
+	assert_str((view.get_node("%Stage") as Label).text).starts_with("GALAXY · 1/48 BODIES")
 
 
 func test_a_tier_filed_with_the_view_closed_or_loaded_opens_on_the_new_board() -> void:
@@ -418,7 +418,7 @@ func test_a_tier_filed_with_the_view_closed_or_loaded_opens_on_the_new_board() -
 	add_child(layer)
 	var loaded := layer.get_node("View") as TelescopeView
 	loaded.open()
-	assert_int(loaded.survey.size()).is_equal(16)
+	assert_int(loaded.survey.size()).is_equal(48)
 	assert_bool((_universe(loaded).get_node("Tiers/Galaxy") as Node3D).visible).is_true()
 
 
@@ -436,10 +436,17 @@ func _galaxy_view() -> TelescopeView:
 	return view
 
 
+func test_the_standing_route_gesture_joins_the_controls_once_standing_orders_is_stamped() -> void:
+	var view := _galaxy_view()
+	assert_str(view.controls_text()).not_contains("STANDING ROUTE")
+	view.survey.save.stamped.append(Survey.CARD_ORDERS)
+	assert_str(view.controls_text()).contains("RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE")
+
+
 func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void:
 	var view := _galaxy_view()
-	view.survey.owner[1] = Survey.OURS
-	view.survey.walk_from = 1
+	view.survey.owner[33] = Survey.OURS
+	view.survey.walk_from = 33
 	view.survey.walk_at = view.survey.time + 6.5
 	assert_str(view.stage_text().replace(TelescopeView.NBSP, " ")).ends_with("WORKS COUNCIL FORMING AT PERSEUS A · 7 S")
 	assert_str(view.stage_text()).contains("PERSEUS A" + TelescopeView.NBSP + "·" + TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S")  # Never wraps apart.

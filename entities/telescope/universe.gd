@@ -150,11 +150,11 @@ func hover(planet: Planet) -> void:
 ## 0, 0, 21).
 const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 43.35, 64.35))
-## GALAXY's home: the same pitch, aimed at the middle of the board (CENTRAL FILING at the origin, the
-## arms fanning out toward the camera to the BRANCH OFFICE), the HEAD OFFICE's scaffold moored beside it
-## in the lower-left foreground, its boom reaching ORION SPUR.
+## GALAXY's home: the same pitch, aimed at ORION SPUR in the middle of the board (three rings of nodes
+## round it, CENTRAL FILING at the far, core-side edge), the HEAD OFFICE's scaffold moored off the
+## board in the lower-left foreground.
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(-3, 29, 60))
+		Vector3(0, 52, 82))
 ## UNIVERSE's home: the same pitch, 1.4 times closer than a full frame of the board would sit, aimed
 ## 14 units in front of LOCAL GROUP so the near and far holdings share the frame and the far ones stay
 ## clear of the slip (the HEAD OFFICE on LOCAL GROUP sits a little above the middle).
@@ -164,6 +164,8 @@ const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0
 const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "station_stalk"]
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.
 const EXTENDED_MIN_RADIUS := 0.8
+## GALAXY names every body once the wheel has zoomed in this far (galaxy_named).
+const GALAXY_NAMES_ZOOM := 0.75
 ## Drone 1's trail: how long its streak is behind the speck (scene units).
 const TRAIL := 4.0
 ## The tier turn: the camera's home backs off this many times further from the board, and the stars
@@ -298,7 +300,7 @@ func sync(survey: Survey) -> void:
 		var wide := key.y == 1 and key.x == 0
 		for planet in board(key.x):
 			planet.show_min_radius(EXTENDED_MIN_RADIUS if wide else 0.0)
-			planet.show_name(wide or key.x == 1 or (key.x == 2 and tagged_in_universe(planet)))  # GALAXY's always.
+			planet.show_name(wide or (key.x == 2 and tagged_in_universe(planet)))  # GALAXY's: each frame (galaxy_named).
 	var built := 0
 	for card in STATION_CARDS:
 		built += int(Survey.stamped(save, card))
@@ -325,6 +327,9 @@ func sync(survey: Survey) -> void:
 		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i], arriving[i])
 		planet.show_count(tag)
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
+		planet.show_tag(status_tag(survey, i))
+		if survey.tier == 1:
+			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss()))
 		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
 			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
 	if teaching:
@@ -353,6 +358,25 @@ func sync(survey: Survey) -> void:
 	_drone_tag.visible = tagged and drone_1 != Vector3.INF and survey.tier < 2  # UNIVERSE: one drone is lost in 25-drone specks.
 	if _drone_tag.visible:
 		_drone_tag.position = drone_1
+
+
+## GALAXY's 48 names would pile up: a body is named while hovered or focused, at all once the wheel has
+## zoomed in to GALAXY_NAMES_ZOOM, and home and the boss (`always`) always.
+func galaxy_named(planet: Planet, always: bool) -> bool:
+	return always or planet == hovered or planet == focus or zoom <= GALAXY_NAMES_ZOOM
+
+
+## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED (more staff on site than
+## convert it at once); "" for none.
+static func status_tag(survey: Survey, i: int) -> String:
+	var lines: Array[String] = []
+	var left := survey.review_left(i)
+	if left > 0.0:
+		lines.append(TranslationServer.translate("UNDER REVIEW · %d S") % ceili(left))
+	if survey.overstaffed(i):
+		lines.append(TranslationServer.translate(Survey.OVERSTAFFED))
+	return "
+".join(lines)
 
 
 ## The walkers picketing each UNAFFILIATED body, circling it (PICKET_RING of its radius on `bodies`, the

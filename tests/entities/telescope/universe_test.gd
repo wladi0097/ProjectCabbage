@@ -388,14 +388,14 @@ func test_the_scene_galaxy_is_the_board_the_survey_tests_run_on() -> void:
 	assert_float(board[0].mass).is_equal(TIER_MASS[0])  # Home: the whole solar system, filed.
 
 
-func test_galaxy_lanes_run_both_ways_with_two_to_four_neighbours_each() -> void:
+func test_galaxy_lanes_run_both_ways_with_two_to_six_neighbours_each() -> void:
 	for planet in _universe().board(1):
-		assert_int(planet.lanes.size()).is_between(2, 4)
+		assert_int(planet.lanes.size()).is_between(2, 6)
 		for j in planet.lanes:
 			assert_bool(GalaxyBoard.LANES[j].has(planet.index)).is_true()
 
 
-func test_galaxy_lanes_average_about_twelve_hundredths_of_the_board_width() -> void:
+func test_galaxy_lanes_are_drawn_about_nine_hundredths_of_the_board_width_long() -> void:
 	var board := _universe().board(1)
 	var width := 0.0
 	for planet in board:
@@ -405,7 +405,8 @@ func test_galaxy_lanes_average_about_twelve_hundredths_of_the_board_width() -> v
 	var pairs := SurveyLanes.pairs(GalaxyBoard.LANES)
 	for pair in pairs:
 		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
-	assert_float(total / pairs.size() / width).is_between(0.11, 0.13)
+	assert_float(total / pairs.size() / width).is_between(0.08, 0.1)
+	assert_float(Survey.HOP[1]).is_greater(total / pairs.size() / width)  # A hop costs more than it looks: red tape.
 
 
 func test_the_galaxy_fits_the_home_view_with_its_name_tags() -> void:
@@ -452,9 +453,24 @@ func test_only_the_current_tier_is_shown_and_can_be_picked() -> void:
 	universe.sync(_galaxy_survey(universe))
 	assert_bool(galaxy.visible and galaxy.can_process()).is_true()
 	assert_bool(system.visible or system.can_process()).is_false()
-	for planet in universe.board(1):
-		assert_bool((planet.get_node("Body/Name") as Label3D).visible).is_true()
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
+
+
+func test_galaxy_names_home_and_the_boss_always_the_rest_on_hover_or_once_zoomed_in() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	universe.sync(survey)
+	var named := func(i: int) -> bool: return (universe.board(1)[i].get_node("Body/Name") as Label3D).visible
+	assert_bool(named.call(0) and named.call(GalaxyBoard.BOSS)).is_true()
+	assert_bool(named.call(5)).is_false()  # 48 names would pile up.
+	universe.hover(universe.board(1)[5])
+	universe.sync(survey)
+	assert_bool(named.call(5)).is_true()
+	universe.hover(null)
+	universe.zoom = Universe.GALAXY_NAMES_ZOOM
+	universe.sync(survey)
+	for i in universe.board(1).size():
+		assert_bool(named.call(i)).is_true()
 
 
 func test_the_stars_thicken_and_dim_as_the_view_backs_out_a_tier() -> void:
@@ -484,17 +500,31 @@ func test_during_a_tier_turn_the_old_board_stays_shown_until_the_turn_ends() -> 
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
 
 
+func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_on_its_tag() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.review = 33
+	survey.review_until = survey.time + 13.2
+	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S")
+	survey.drones[33] = Survey.headcount(survey.save, survey.r0(33)) + 5.0
+	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S\nOVERSTAFFED")
+	assert_str(Universe.status_tag(survey, 34)).is_empty()
+	universe.sync(survey)
+	assert_str(universe.board(1)[33].tag_text()).is_equal("UNDER REVIEW · 14 S\nOVERSTAFFED")
+	assert_str(universe.board(1)[34].tag_text()).is_empty()
+
+
 func test_a_galaxy_fleet_flies_along_its_lanes_hop_by_hop() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
-	survey.owner[1] = Survey.OURS  # PERSEUS A: the way through to PERSEUS B.
+	survey.owner[33] = Survey.OURS  # PERSEUS A: the way through to PERSEUS C.
 	survey.drones[0] = 10.0
-	assert_bool(survey.send(0, 2)).is_true()
+	assert_bool(survey.send(0, 35)).is_true()
 	var f := survey.fleets[0]
 	survey.time = lerpf(f.sent, f.arrive, 0.75)  # Halfway down the second hop.
 	var speck := Universe.fleet_speck(survey, f)
-	assert_vector(speck.from).is_equal_approx(survey.position(1), Vector2.ONE * 1e-4)
-	assert_vector(speck.to).is_equal_approx(survey.position(2), Vector2.ONE * 1e-4)
+	assert_vector(speck.from).is_equal_approx(survey.position(33), Vector2.ONE * 1e-4)
+	assert_vector(speck.to).is_equal_approx(survey.position(35), Vector2.ONE * 1e-4)
 	assert_float(speck.t).is_equal_approx(0.5, 1e-6)
 
 
@@ -557,15 +587,6 @@ func test_the_head_office_hangs_in_the_lower_left_foreground_clear_of_every_node
 		assert_float(camera_at.distance_to(office.global_position)).is_less(camera_at.distance_to(planet.centre()))
 		var node := universe.camera.unproject_position(universe.to_local(planet.centre()))
 		assert_float(node.distance_to(spot)).override_failure_message(planet.title).is_greater(120.0)
-
-
-func test_the_head_office_scaffold_is_moored_to_orion_spur_by_its_boom() -> void:
-	var frame := _galaxy_frame()
-	var universe: Universe = frame[0]
-	var office := universe.get_node("Tiers/Galaxy/HeadOffice") as Node3D
-	var orion := universe.board(1)[0]
-	var tip := office.global_transform * Vector3(-1.6, -1.4, 2.4)  # The boom's foot (head_office_geo.py).
-	assert_float(tip.distance_to(orion.centre())).is_less(orion.size * 1.29 + 1.5)  # At the ring's edge.
 
 
 func test_the_universe_has_a_home_of_its_own() -> void:

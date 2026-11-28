@@ -458,6 +458,14 @@ extends Resource
 @export var survey_walk_from := -1
 @export var survey_last_walk := -45.0
 @export var survey_raid_next := 20.0
+## STANDING ORDERS' drawn routes, per body: the body it forwards its staff to (-1: none, it holds).
+## UNDER REVIEW (GALAXY): the flagged body (-1: none), the sim time its flag runs out, the next flag's
+## sim time, and flags so far (they pick the body in turn).
+@export var survey_standing := PackedInt32Array()
+@export var survey_review := -1
+@export var survey_review_until := 0.0
+@export var survey_review_next := 35.0
+@export var survey_reviews := 0
 ## The walkout drift bank (drones), walkouts so far, drones that walked off the board for good.
 @export var drift_bank := 0.0
 @export var walkouts := 0

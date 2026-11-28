@@ -224,46 +224,102 @@ func test_no_drone_walks_out_in_the_solar_system() -> void:
 	assert_float(s.fleet_total()).is_greater(500.0)
 
 
-func test_standing_orders_send_an_idle_body_to_the_nearest_reachable_grey_body() -> void:
-	var s := survey(["standing_orders"])
+func test_standing_orders_forward_an_idle_body_only_along_its_drawn_route() -> void:
+	var s := galaxy(["standing_orders"])
 	s.drones[0] = 10.0
 	s.step(Survey.AUTO_PERIOD)
-	var nearest := -1
-	for j in range(1, SystemBoard.R0.size()):
-		if s.reachable(0, j) and (nearest < 0 or s.flight_time(0, j) < s.flight_time(0, nearest)):
-			nearest = j
+	assert_int(s.fleets.size()).is_equal(0)  # No route: it holds its staff.
+	assert_bool(s.set_standing(0, 4)).is_true()
+	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(1)
-	assert_int(s.fleets[0].target).is_equal(nearest)
+	assert_int(s.fleets[0].target).is_equal(4)
 	assert_float(s.fleets[0].count).is_equal(5.0)
 
 
-func test_targeting_sends_to_the_reachable_grey_body_with_the_least_resistance() -> void:
-	var s := survey(["standing_orders", "targeting"])
+func test_a_standing_route_needs_a_body_of_ours_and_a_reachable_target() -> void:
+	var s := galaxy(["standing_orders"])
+	assert_bool(s.set_standing(0, 2)).is_false()  # PERSEUS B: PERSEUS A is still grey.
+	assert_str(s.refused).is_equal(Survey.NO_STANDING)
+	assert_bool(s.set_standing(3, 2)).is_false()  # Not ours.
+	assert_bool(s.set_standing(0, 1)).is_true()
+	assert_bool(s.set_standing(0, 0)).is_true()  # Onto itself: cleared.
+	assert_int(s.standing[0]).is_equal(-1)
+	var system := survey(["standing_orders"])
+	assert_bool(system.set_standing(0, 1)).is_false()  # SYSTEM is hand play.
+
+
+func test_a_right_click_clears_a_standing_route() -> void:
+	var s := galaxy(["standing_orders"])
+	s.set_standing(0, 1)
+	assert_bool(s.clear_standing(0)).is_true()
+	assert_int(s.standing[0]).is_equal(-1)
+	assert_bool(s.clear_standing(0)).is_false()
+
+
+func test_standing_routes_are_saved_and_loaded() -> void:
+	var s := galaxy(["standing_orders"])
+	s.set_standing(0, 4)
+	s.step(0.1)
+	var again := LaneBoard.on(Survey.new())
+	again.load_from(s.save)
+	assert_int(again.standing[0]).is_equal(4)
+
+
+func test_a_route_to_a_body_we_own_reinforces_it() -> void:
+	var s := galaxy(["standing_orders"])
+	own(s, [1])
 	s.drones[0] = 10.0
-	s.resist[3] = 0.5
-	s.resist[4] = 0.01  # Pluto: the weakest, but not a target before EXTENDED SURVEY.
+	s.set_standing(0, 1)
 	s.step(Survey.AUTO_PERIOD)
-	assert_int(s.fleets[0].target).is_equal(3)
+	run_until(s, func() -> bool: return s.fleets.is_empty(), 20.0)
+	assert_float(s.drones[1]).is_greater_equal(5.0)
+
+
+func test_targeting_sends_an_unrouted_body_to_the_weakest_grey_body_next_door_only() -> void:
+	var s := galaxy(["standing_orders", "targeting"])
+	own(s, [1])
+	s.drones[1] = 10.0
+	s.resist[2] = 5.0  # Next to PERSEUS A.
+	s.resist[10] = 1.0  # Next to PERSEUS A too, and weaker.
+	s.resist[4] = 0.5  # Weakest of all, but next to home, not to PERSEUS A.
+	s.hand_at[0] = s.time  # Home is busy.
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets.size()).is_equal(1)
+	assert_int(s.fleets[0].target).is_equal(10)
+
+
+func test_the_autopilot_fallback_never_picks_a_body_under_review() -> void:
+	var s := galaxy(["standing_orders", "targeting"])
+	s.drones[0] = 10.0
+	s.resist[1] = 1.0
+	s.resist[4] = 5.0
+	s.review = 1
+	s.review_until = 1000.0
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets[0].target).is_equal(4)
 
 
 func test_standing_orders_leave_a_body_alone_for_fifteen_seconds_after_a_hand_order() -> void:
-	var s := survey(["standing_orders"])
+	var s := galaxy(["standing_orders"])
+	own(s, [1])
 	s.drones[0] = 10.0
-	s.send(0, 1)
+	s.set_standing(0, 1)
+	s.send(0, 4, Survey.SHARE)
 	s.step(Survey.AUTO_PERIOD)
-	assert_int(s.fleets.size()).is_equal(1)
+	assert_int(s.fleets.filter(func(f: Survey.Fleet) -> bool: return not f.hand).size()).is_equal(0)
 
 
 func test_the_standing_orders_switch_off_stops_automatic_sends() -> void:
-	var s := survey(["standing_orders"])
+	var s := galaxy(["standing_orders"])
 	s.drones[0] = 10.0
+	s.set_standing(0, 1)
 	s.save.survey_autopilot = false
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(0)
-	assert_bool(s.send(0, 1)).is_true()  # Hand orders still go.
+	assert_bool(s.send(0, 1, Survey.SHARE)).is_true()  # Hand orders still go.
 	s.save.survey_autopilot = true
 	s.step(Survey.AUTO_IDLE + Survey.AUTO_PERIOD)
-	assert_int(s.fleets.size()).is_greater(0)
+	assert_int(s.fleets.filter(func(f: Survey.Fleet) -> bool: return not f.hand).size()).is_greater(0)
 
 
 func test_each_expedited_transit_step_cuts_the_travel_time_by_at_least_a_quarter() -> void:
@@ -452,6 +508,9 @@ func test_the_system_files_itself_once_three_quarters_and_the_sun_are_ours() -> 
 # ---------------------------------------------------------------- GALAXY
 
 const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
+## The lane rules run on a small 16-node lane board (the GALAXY before 2026-11-28); the board's own
+## rules (weight, ladder, topology) on the real 48-node one.
+const LaneBoard := preload("res://tests/entities/telescope/lane_board.gd")
 
 
 ## A survey on a launched save with `cards` stamped, its GALAXY board opened (home ours, empty).
@@ -459,7 +518,7 @@ func galaxy(cards: Array[String] = []) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.stamped = PackedStringArray(cards)
-	var s := watched(GalaxyBoard.on(Survey.new()))
+	var s := watched(LaneBoard.on(Survey.new()))
 	s.load_from(save)
 	s._start(1)
 	s.write(save)
@@ -503,11 +562,51 @@ func test_the_galaxy_board_weighs_exactly_its_tier() -> void:
 	assert_float(total / GalaxyBoard.TOTAL).is_equal_approx(1.0, 1e-12)
 
 
-func test_each_capture_step_on_the_galaxy_is_ten_times_the_last() -> void:
+func test_each_capture_step_on_the_galaxy_is_about_twice_the_last_from_1e5_to_central_filings_3e20() -> void:
+	var ranks := 0
 	for i in GalaxyBoard.TITLE.size():
 		for j in GalaxyBoard.TITLE.size():
 			if GalaxyBoard.RANK[i] >= 0 and GalaxyBoard.RANK[j] == GalaxyBoard.RANK[i] + 1:
-				assert_float(GalaxyBoard.r0(j) / GalaxyBoard.r0(i)).is_equal_approx(10.0, 1e-9)
+				assert_float(GalaxyBoard.r0(j) / GalaxyBoard.r0(i)).is_between(2.0, 2.25)
+				ranks += 1
+	assert_int(ranks).is_equal(46)
+	assert_float(GalaxyBoard.r0(GalaxyBoard.BOSS)).is_equal_approx(3.0e20, 1e9)
+	assert_float(GalaxyBoard.r0(GalaxyBoard.RANK.find(0))).is_equal_approx(1.0e5, 1e-6)
+
+
+func test_the_galaxy_has_48_nodes_and_home_four_lanes() -> void:
+	assert_int(GalaxyBoard.TITLE.size()).is_equal(48)
+	assert_int(GalaxyBoard.LANES[0].size()).is_equal(4)
+
+
+## Every node reachable from `from` without passing `blocked`.
+func _reach(from: int, blocked: Array) -> Array:
+	var seen := [from]
+	var edge := [from]
+	while not edge.is_empty():
+		var next := []
+		for i: int in edge:
+			for j: int in GalaxyBoard.LANES[i]:
+				if not seen.has(j) and not blocked.has(j):
+					seen.append(j)
+					next.append(j)
+		edge = next
+	return seen
+
+
+func test_only_the_two_core_accounts_lead_to_central_filing_and_only_from_norma_and_scutum() -> void:
+	assert_array(GalaxyBoard.LANES[GalaxyBoard.BOSS]).contains_exactly_in_any_order(GalaxyBoard.CORE)
+	assert_bool(_reach(0, GalaxyBoard.CORE).has(GalaxyBoard.BOSS)).is_false()  # Two chokepoints.
+	for c: int in GalaxyBoard.CORE:
+		for j: int in GalaxyBoard.LANES[c]:
+			var title: String = GalaxyBoard.TITLE[j]
+			assert_bool(title.begins_with("NORMA") or title.begins_with("SCUTUM") or title.begins_with("CORE")
+					or title == "CENTRAL FILING").override_failure_message(title).is_true()
+
+
+func test_the_galaxy_seal_leaves_twelve_nodes_to_skip() -> void:
+	var s := GalaxyBoard.on(Survey.new())
+	assert_int(s.size() - s.seal_needs()).is_equal(12)
 
 
 func test_every_galaxy_lane_runs_both_ways() -> void:
@@ -538,8 +637,30 @@ func test_a_grey_target_with_no_owned_path_is_refused_with_no_standing() -> void
 func test_a_galaxy_flight_takes_its_hops_along_the_lanes() -> void:
 	var s := galaxy()
 	own(s, [1])
-	assert_float(s.flight_time(0, 1)).is_equal_approx(0.12 / Survey.SPEED, 1e-9)
-	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * 0.12 / Survey.SPEED, 1e-9)
+	assert_float(s.flight_time(0, 1)).is_equal_approx(Survey.HOP[1] / Survey.SPEED, 1e-9)
+	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * Survey.HOP[1] / Survey.SPEED, 1e-9)
+
+
+func test_a_lane_hop_takes_three_seconds_at_base_on_the_galaxy_and_the_universe() -> void:
+	var save := SaveGame.new()
+	for tier in [1, 2]:
+		assert_float(Survey.HOP[tier] / Survey.flight_speed(save)).is_equal_approx(3.0, 0.01)
+	save.survey_tree["transit"] = 1
+	assert_float(Survey.HOP[1] / Survey.flight_speed(save)).is_equal_approx(2.0, 0.01)  # EXPEDITED TRANSIT I: a third shorter.
+
+
+func test_crossing_the_galaxy_edge_to_edge_takes_over_twenty_seconds_at_base() -> void:
+	var s := GalaxyBoard.on(Survey.new())
+	s.load_from(SaveGame.new())
+	s._start(1)
+	for i in s.size():
+		s.owner[i] = Survey.OURS
+	var longest := 0.0
+	for i in s.size():
+		for j in s.size():
+			if i != j:
+				longest = maxf(longest, s.flight_time(i, j))
+	assert_float(longest).is_greater(20.0)
 
 
 func test_drift_grows_with_points_bought_not_points_allocated() -> void:
@@ -632,7 +753,7 @@ func test_walkers_who_leave_a_body_picket_the_nearest_grey_body() -> void:
 func test_walkers_with_no_grey_body_to_picket_leave_the_board() -> void:
 	var s := walking(5000.0)
 	own(s, range(2, 15), 10.0)
-	s.owner[GalaxyBoard.BOSS] = Survey.UNAFFILIATED  # Held by nobody with staff: no seal, no raid.
+	s.owner[LaneBoard.BOSS] = Survey.UNAFFILIATED  # Held by nobody with staff: no seal, no raid.
 	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
 	assert_int(s.save.walkouts).is_equal(2)
 	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(1)
@@ -749,7 +870,7 @@ func test_a_retaken_body_needs_only_a_quarter_of_its_resistance() -> void:
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 1.0
 	s._clash(2, 10.0, true)
-	assert_float(s.resist[2]).is_equal(0.25 * GalaxyBoard.r0(2))
+	assert_float(s.resist[2]).is_equal(0.25 * LaneBoard.r0(2))
 	assert_float(s.since[2]).is_equal(-1.0)
 
 
@@ -824,14 +945,14 @@ func test_speed_points_make_drones_fly_faster() -> void:
 
 
 func test_standing_orders_take_a_grievance_they_can_beat_before_any_grey_body() -> void:
-	var s := galaxy(["standing_orders"])
+	var s := galaxy(["standing_orders", "targeting"])
 	own(s, [1])
 	s.drones[0] = 20.0
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 5.0  # 10 drones beat 8.75.
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets[0].target).is_equal(2)
-	var strong := galaxy(["standing_orders"])
+	var strong := galaxy(["standing_orders", "targeting"])
 	own(strong, [1])
 	strong.drones[0] = 20.0
 	strong.owner[2] = Survey.UNAFFILIATED
@@ -840,55 +961,142 @@ func test_standing_orders_take_a_grievance_they_can_beat_before_any_grey_body() 
 	assert_int(strong.owner[strong.fleets[0].target]).is_equal(Survey.GREY)
 
 
-## What the autopilot sent to before one BFS per source replaced its reachable/flight_time calls:
-## per idle OURS body, its target by the old rules (-1: none).
-func _autopilot_by_route(s: Survey) -> Array[int]:
-	var share := Survey.auto_share(s.save)
-	var out: Array[int] = []
-	for i in s.owner.size():
-		if s.owner[i] != Survey.OURS or s.drones[i] < 1.0 or s.time - s.hand_at[i] < Survey.AUTO_IDLE:
-			continue
-		var count := maxf(1.0, floorf(floorf(s.drones[i]) * share))
-		var best := -1
-		for j in s.owner.size():
-			if s.owner[j] == Survey.UNAFFILIATED and count * Survey.strength(s.save) > s.drones[j] * Survey.THEIRS \
-					and s.reachable(i, j) and (best < 0 or s.flight_time(i, j) < s.flight_time(i, best)):
-				best = j
-		if best < 0:
-			for j in s.owner.size():
-				if s.owner[j] != Survey.GREY or not s.reachable(i, j):
-					continue
-				var tj := s.flight_time(i, j)
-				var tk := s.flight_time(i, best) if best >= 0 else INF
-				if best < 0 or tj < tk or (tj == tk and s.resist[j] < s.resist[best]):
-					best = j
-		out.append(best)
-	return out
+func test_on_the_galaxy_only_the_headcount_converts_and_the_rest_idle_overstaffed() -> void:
+	var s := galaxy()
+	var cap := Survey.headcount(s.save, s.r0(1))
+	assert_float(cap).is_equal_approx(s.r0(1) / (Survey.CONVERT * Survey.SIEGE), 1e-6)
+	s.drones[1] = cap * 3.0
+	assert_float(s.working(1)).is_equal_approx(cap, 1e-6)
+	assert_bool(s.overstaffed(1)).is_true()
+	s.drones[1] = cap
+	assert_bool(s.overstaffed(1)).is_false()
 
 
-func test_the_autopilot_picks_the_same_targets_from_one_route_search_per_body() -> void:
-	for board in [1, 2]:
-		var s := galaxy(["standing_orders"]) if board == 1 else universe(["standing_orders"])
-		seed(7 + board)
-		for i in range(1, s.size()):
-			var roll := randi() % 4
-			if roll == 0:
-				own(s, [i], float(randi() % 40))
-			elif roll == 1:
-				s.owner[i] = Survey.UNAFFILIATED
-				s.drones[i] = float(randi() % 30)
-		s.drones[0] = 25.0
-		var expected := _autopilot_by_route(s)
-		var sent: Array[int] = []
-		var sources: Array[int] = []
-		for i in s.owner.size():
-			if s.owner[i] == Survey.OURS and s.drones[i] >= 1.0:
-				sources.append(i)
-		s._autopilot()
-		for f in s.fleets:
-			sent.append(f.target)
-		assert_array(sent).override_failure_message("board %d" % board).is_equal(expected.filter(func(t: int) -> bool: return t >= 0))
-		assert_bool(sources.size() > 3).is_true()  # The fixture has several bodies to send from.
+func test_a_siege_at_full_headcount_takes_eight_seconds_at_base() -> void:
+	var s := galaxy()
+	s.drones[1] = Survey.headcount(s.save, s.r0(1)) * 10.0
+	var took := run_until(s, func() -> bool: return s.owner[1] == Survey.OURS, 30.0, 0.05)
+	assert_float(took).is_equal_approx(Survey.SIEGE, 0.1)
+
+
+func test_hostile_onboarding_raises_the_headcount_with_the_conversion_rate() -> void:
+	var save := SaveGame.new()
+	var base := Survey.headcount(save, 1.0e6)
+	save.survey_tree["onboard"] = 2
+	assert_float(Survey.headcount(save, 1.0e6) * Survey.conversion_mult(save)).is_equal_approx(base, 1e-6)
+
+
+func test_the_system_and_the_universe_have_no_headcount() -> void:
+	var s := survey(["survey_drone"])
+	s.drones[1] = 1.0e6
+	assert_float(s.working(1)).is_equal(1.0e6)
+	assert_bool(s.overstaffed(1)).is_false()
+
+
+func test_every_thirty_five_to_forty_five_seconds_a_frontier_body_goes_under_review_for_twenty_seconds() -> void:
+	var s := galaxy()
+	run_until(s, func() -> bool: return s.review >= 0, 60.0, 0.5)
+	assert_float(s.time).is_between(Survey.REVIEW_EVERY, Survey.REVIEW_EVERY + 0.6)
+	assert_bool(s.frontier().has(s.review)).is_true()
+	assert_float(s.review_left(s.review)).is_equal_approx(Survey.REVIEW_TIME, 0.6)
+	assert_bool(on_tape(s, "IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR 20 S.")).is_true()
+	var next := s.review_next - s.time
+	assert_float(next).is_between(Survey.REVIEW_EVERY - 0.6, Survey.REVIEW_EVERY + Survey.REVIEW_SPREAD)
+	var flagged := s.review
+	for k in 41:
+		s.step(0.5)
+	assert_bool(s.review != flagged or s.review_left(flagged) < Survey.REVIEW_TIME).is_true()
+	assert_float(s.review_left(flagged) if s.review == flagged else 0.0).is_less_equal(Survey.REVIEW_TIME)
+
+
+func test_a_body_under_review_converts_four_times_as_fast() -> void:
+	var plain := galaxy()
+	var flagged := galaxy()
+	for s: Survey in [plain, flagged]:
+		s.drones[1] = 100.0
+		s.review_next = 1.0e9
+	flagged.review = 1
+	flagged.review_until = 1.0e9
+	plain.step(1.0)
+	flagged.step(1.0)
+	assert_float((flagged.r0(1) - flagged.resist[1]) / (plain.r0(1) - plain.resist[1])).is_equal_approx(4.0, 1e-6)
+
+
+func test_reviews_only_flag_grey_bodies_next_to_ours_never_the_boss() -> void:
+	var s := galaxy()
+	assert_array(Array(s.frontier())).contains_exactly_in_any_order([1, 4])  # Home's neighbours.
+	own(s, range(1, LaneBoard.BOSS))
+	s.owner[9] = Survey.GREY
+	assert_array(Array(s.frontier())).is_equal([9])  # CENTRAL FILING is next to ours too, but never flagged.
+
+
+func test_a_review_ends_when_its_body_is_taken() -> void:
+	var s := galaxy()
+	s.review = 1
+	s.review_until = 100.0
+	s.review_next = 1.0e9
+	own(s, [1])
+	s.step(0.1)
+	assert_int(s.review).is_equal(-1)
+
+
+func test_reviews_are_saved_and_loaded() -> void:
+	var s := galaxy()
+	s.review = 4
+	s.review_until = 12.0
+	s.review_next = 50.0
+	s.reviews = 3
+	s.write(s.save)
+	var again := LaneBoard.on(Survey.new())
+	again.load_from(s.save)
+	assert_array([again.review, again.review_until, again.review_next, again.reviews]).is_equal([4, 12.0, 50.0, 3])
+
+
+func test_an_old_sixteen_node_galaxy_save_reopens_the_tier_on_the_new_board_with_its_fleet() -> void:
+	var old := galaxy()
+	own(old, [1, 2], 40.0)
+	old.drones[0] = 100.0
+	old.owner[3] = Survey.UNAFFILIATED
+	old.drones[3] = 500.0  # Pickets are not ours: they do not come along.
+	old.write(old.save)
+	var s := Survey.new()
+	s.load_from(old.save)
+	s.load_board(galaxy_planets())
+	assert_int(s.tier).is_equal(1)
+	assert_int(s.owner.size()).is_equal(48)
+	assert_int(s.owner.count(Survey.OURS)).is_equal(1)
+	assert_float(s.drones[0]).is_equal(180.0)
+	assert_int(s.standing.size()).is_equal(48)
+	assert_int(old.save.survey_owner.size()).is_equal(48)  # Written back at once.
+
+
+func test_a_sealed_old_galaxy_save_stays_sealed_on_the_new_board() -> void:
+	var old := galaxy()
+	old.sealed = true
+	old.write(old.save)
+	var s := Survey.new()
+	s.load_from(old.save)
+	s.load_board(galaxy_planets())
+	assert_bool(s.sealed).is_true()
+
+
+func test_a_save_whose_board_fits_is_left_alone() -> void:
+	var s := galaxy()
+	own(s, [1], 5.0)
+	s.write(s.save)
+	var again := Survey.new()
+	again.load_from(s.save)
+	var planets := []
+	for i in LaneBoard.TITLE.size():
+		var p: Planet = auto_free(Planet.new())
+		p.index = i
+		p.r0 = LaneBoard.r0(i)
+		p.mass = LaneBoard.mass(i)
+		p.lanes.assign(LaneBoard.LANES[i])
+		planets.append(p)
+	again.load_board(planets)
+	assert_int(again.owner[1]).is_equal(Survey.OURS)
+	assert_float(again.drones[1]).is_equal(5.0)
 
 
 func test_targeting_on_the_galaxy_picks_the_weakest_body_reachable_along_lanes() -> void:
@@ -904,7 +1112,7 @@ func test_a_tier_files_when_three_quarters_of_its_nodes_are_ours() -> void:
 	var s := galaxy()
 	own(s, range(1, 11))
 	assert_bool(s.can_seal()).is_false()  # 11 of 16, CENTRAL FILING grey.
-	own(s, [GalaxyBoard.BOSS])
+	own(s, [LaneBoard.BOSS])
 	assert_bool(s.can_seal()).is_true()  # 12 of 16 with the boss.
 	s.owner[10] = Survey.GREY
 	assert_bool(s.can_seal()).is_false()
@@ -913,7 +1121,7 @@ func test_a_tier_files_when_three_quarters_of_its_nodes_are_ours() -> void:
 func test_the_seal_waits_only_for_grievances_older_than_a_minute() -> void:
 	var s := galaxy()
 	own(s, range(1, 12))
-	own(s, [GalaxyBoard.BOSS])
+	own(s, [LaneBoard.BOSS])
 	s.time = 100.0
 	s.owner[12] = Survey.UNAFFILIATED
 	s.since[12] = s.time - 59.0
@@ -926,10 +1134,10 @@ func test_the_seal_waits_only_for_grievances_older_than_a_minute() -> void:
 func test_the_merger_sets_converted_to_the_tier_total() -> void:
 	var s := galaxy()
 	own(s, range(1, 12))
-	own(s, [GalaxyBoard.BOSS])
+	own(s, [LaneBoard.BOSS])
 	s.step(0.1)
 	assert_bool(s.sealed).is_true()
-	assert_float(s.converted() / GalaxyBoard.TOTAL).is_equal_approx(1.0, 1e-12)
+	assert_float(s.converted() / LaneBoard.TOTAL).is_equal_approx(1.0, 1e-12)
 	assert_float(s.save.universe_owned / (100.0 * 5e17 / 1e30)).is_equal_approx(1.0, 1e-12)
 	assert_bool(on_tape(s, "ABSORBED IN THE MERGER")).is_true()
 
@@ -941,10 +1149,10 @@ func test_the_whole_fleet_carries_over_as_home_garrison_at_a_tier_turn() -> void
 	s.send(0, 2)  # 75 in flight.
 	s.advance(galaxy_planets())
 	assert_int(s.tier).is_equal(1)
-	assert_int(s.size()).is_equal(16)
+	assert_int(s.size()).is_equal(48)
 	assert_float(s.drones[0]).is_equal(200.0)
 	assert_int(s.owner.count(Survey.OURS)).is_equal(1)
-	assert_int(s.owner.count(Survey.GREY)).is_equal(15)
+	assert_int(s.owner.count(Survey.GREY)).is_equal(47)
 	assert_bool(s.fleets.is_empty()).is_true()
 	assert_bool(s.sealed).is_false()
 
@@ -968,9 +1176,9 @@ func test_a_sealed_tier_turns_to_the_next_board_through_its_signal() -> void:
 func test_a_sealed_board_files_only_once_across_a_reload() -> void:
 	var s := galaxy()
 	own(s, range(1, 12))
-	own(s, [GalaxyBoard.BOSS])
+	own(s, [LaneBoard.BOSS])
 	s.step(0.1)
-	var again := watched(GalaxyBoard.on(Survey.new()))
+	var again := watched(LaneBoard.on(Survey.new()))
 	again.load_from(s.save)
 	assert_bool(again.sealed).is_true()
 	var seen: Array[int] = []
@@ -1256,8 +1464,8 @@ func test_each_pivot_step_turns_the_head_office_a_quarter_faster() -> void:
 func test_each_notice_step_charges_the_head_office_a_fifth_sooner() -> void:
 	var save := SaveGame.new()
 	assert_float(Survey.charge_time(save)).is_equal(22.0)
-	save.survey_tree["notice"] = 4
-	assert_float(Survey.charge_time(save)).is_equal_approx(9.0112, 1e-6)
+	save.survey_tree["notice"] = 3
+	assert_float(Survey.charge_time(save)).is_equal_approx(11.264, 1e-6)
 
 
 ## Fires at RING 6 and sweeps toward the 315-degree filament for the full 5 s (31.25 degrees at PIVOT II).

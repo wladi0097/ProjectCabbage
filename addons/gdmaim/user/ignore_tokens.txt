@@ -762,3 +762,8 @@ survey_taught
 survey_autopilot
 assembled
 sealed
+survey_review
+survey_review_next
+survey_review_until
+survey_reviews
+survey_standing

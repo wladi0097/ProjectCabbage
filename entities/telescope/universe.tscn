@@ -121,6 +121,13 @@ shading_mode = 0
 no_depth_test = true
 albedo_color = Color(0.82, 0.86, 0.84, 0.85)
 
+[sub_resource type="StandardMaterial3D" id="StandingInk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.82, 0.86, 0.84, 0.32)
+
 [sub_resource type="StandardMaterial3D" id="SpeckInk"]
 transparency = 1
 cull_mode = 2
@@ -418,180 +425,488 @@ light_bake_mode = 0
 light_color = Color(0.9, 0.92, 0.9, 1)
 light_energy = 1.1
 
-[node name="OrionSpur" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.052336, 0, -0.998630, 0, 1, 0, 0.998630, 0, -0.052336, 0, 0, 0)
+[node name="OrionSpurBranch" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 0, 0, 0)
 title = "ORION SPUR (BRANCH OFFICE)"
-distance = 44.8000
-size = 1.8
+distance = 34.0000
+size = 1.5
 index = 0
 mass = 333450.0
 r0 = 100.0
-lanes = Array[int]([1, 4])
-
-[node name="Mesh" parent="Tiers/Galaxy/OrionSpur/Body/Globe" index="0"]
-transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.2, 0, 0, 0)
-
-[node name="State" parent="Tiers/Galaxy/OrionSpur/Body/Globe" index="1"]
-transform = Transform3D(1.2, 0, 0, 0, 1, 0, 0, 0, 1.2, 0, 0.02, 0)
-
-[node name="PerseusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.173296, 0, -0.984870, 0, 1, 0, 0.984870, 0, -0.173296, 0, 0, 0)
-title = "PERSEUS A"
-distance = 34.5393
-size = 1.3
-index = 1
-mass = 3162277.6601683795
-r0 = 3000000.0
-lanes = Array[int]([0, 2, 10])
-
-[node name="PerseusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.309684, 0, -0.950840, 0, 1, 0, 0.950840, 0, -0.309684, 0, 0, 0)
-title = "PERSEUS B"
-distance = 27.5507
-size = 1.5
-index = 2
-mass = 794328234.7242821
-r0 = 30000000000.0
-lanes = Array[int]([1, 3, 11])
-
-[node name="PerseusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.341212, 0, -0.939986, 0, 1, 0, 0.939986, 0, -0.341212, 0, 0, 0)
-title = "PERSEUS C"
-distance = 19.0830
-size = 1.7
-index = 3
-mass = 199526231496.88828
-r0 = 300000000000000.0
-lanes = Array[int]([2, 12, 13])
+lanes = Array[int]([13, 24, 33, 34])
 
 [node name="SagittariusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.289123, 0, -0.957292, 0, 1, 0, 0.957292, 0, 0.289123, 0, 0, 0)
+transform = Transform3D(0.292892, 0, -0.956145, 0, 1, 0, 0.956145, 0, 0.292892, 0, 0, 0)
 title = "SAGITTARIUS A"
-distance = 34.5393
-size = 1.35
-index = 4
-mass = 12589254.117941663
-r0 = 30000000.0
-lanes = Array[int]([0, 5, 7])
+distance = 39.0953
+size = 1.13
+index = 1
+mass = 1734324801.7724674
+r0 = 11140055786.309298
+lanes = Array[int]([2, 3, 4, 34])
 
 [node name="SagittariusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.553418, 0, -0.832904, 0, 1, 0, 0.832904, 0, 0.553418, 0, 0, 0)
+transform = Transform3D(0.394019, 0, -0.919102, 0, 1, 0, 0.919102, 0, 0.394019, 0, 0, 0)
 title = "SAGITTARIUS B"
-distance = 27.5507
-size = 1.55
-index = 5
-mass = 3162277660.1683793
-r0 = 300000000000.0
-lanes = Array[int]([4, 6, 8])
+distance = 33.5750
+size = 1.0
+index = 2
+mass = 16999446.561767757
+r0 = 2217362.154713868
+lanes = Array[int]([1, 5, 6, 13])
 
 [node name="SagittariusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.720515, 0, -0.693439, 0, 1, 0, 0.693439, 0, 0.720515, 0, 0, 0)
+transform = Transform3D(0.427774, 0, -0.903886, 0, 1, 0, 0.903886, 0, 0.427774, 0, 0, 0)
 title = "SAGITTARIUS C"
-distance = 19.0830
-size = 1.75
+distance = 47.0836
+size = 1.32
+index = 3
+mass = 951175969121.8733
+r0 = 1241008429220832.8
+lanes = Array[int]([1, 4, 7, 38])
+
+[node name="SagittariusD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.569339, 0, -0.822103, 0, 1, 0, 0.822103, 0, 0.569339, 0, 0, 0)
+title = "SAGITTARIUS D"
+distance = 45.9576
+size = 1.23
+index = 4
+mass = 50118723362.72715
+r0 = 5477225575051.6455
+lanes = Array[int]([1, 3, 5, 8])
+
+[node name="SagittariusE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.595205, 0, -0.803574, 0, 1, 0, 0.803574, 0, 0.595205, 0, 0, 0)
+title = "SAGITTARIUS E"
+distance = 39.5139
+size = 1.19
+index = 5
+mass = 14196258964.747492
+r0 = 536022665721.78564
+lanes = Array[int]([2, 4, 6, 9, 11])
+
+[node name="SagittariusF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.680097, 0, -0.733122, 0, 1, 0, 0.733122, 0, 0.680097, 0, 0, 0)
+title = "SAGITTARIUS F"
+distance = 34.7286
+size = 1.37
 index = 6
-mass = 794328234724.2789
-r0 = 3000000000000000.0
-lanes = Array[int]([5, 9, 14])
+mass = 5113233812954.895
+r0 = 2.7517651246351788e+16
+lanes = Array[int]([2, 5, 10, 12, 15])
+
+[node name="SagittariusG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.511985, 0, -0.858994, 0, 1, 0, 0.858994, 0, 0.511985, 0, 0, 0)
+title = "SAGITTARIUS G"
+distance = 55.2514
+size = 1.35
+index = 7
+mass = 3358048439667.9927
+r0 = 1.2680962097433096e+16
+lanes = Array[int]([3, 8])
+
+[node name="SagittariusH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.637005, 0, -0.770860, 0, 1, 0, 0.770860, 0, 0.637005, 0, 0, 0)
+title = "SAGITTARIUS H"
+distance = 56.8460
+size = 1.43
+index = 8
+mass = 41854208209342.33
+r0 = 1.3240584300842724e+18
+lanes = Array[int]([4, 7, 9])
+
+[node name="SagittariusI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.674627, 0, -0.738159, 0, 1, 0, 0.738159, 0, 0.674627, 0, 0, 0)
+title = "SAGITTARIUS I"
+distance = 50.8119
+size = 1.44
+index = 9
+mass = 63730573419489.87
+r0 = 2.873202981674892e+18
+lanes = Array[int]([5, 8, 10])
+
+[node name="SagittariusJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.773772, 0, -0.633464, 0, 1, 0, 0.633464, 0, 0.773772, 0, 0, 0)
+title = "SAGITTARIUS J"
+distance = 50.3062
+size = 1.34
+index = 10
+mass = 2205353742006.9604
+r0 = 5843769087590792.0
+lanes = Array[int]([6, 9, 11])
+
+[node name="SagittariusK" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.775963, 0, -0.630778, 0, 1, 0, 0.630778, 0, 0.775963, 0, 0, 0)
+title = "SAGITTARIUS K"
+distance = 42.4993
+size = 1.46
+index = 11
+mass = 147762835830131.78
+r0 = 1.3529589623518706e+19
+lanes = Array[int]([5, 10, 12])
+
+[node name="SagittariusL" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.853490, 0, -0.521109, 0, 1, 0, 0.521109, 0, 0.853490, 0, 0, 0)
+title = "SAGITTARIUS L"
+distance = 39.0855
+size = 1.4
+index = 12
+mass = 18051850955720.3
+r0 = 2.8118285440209146e+17
+lanes = Array[int]([6, 11])
 
 [node name="ScutumCentaurusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.578350, 0, -0.815789, 0, 1, 0, 0.815789, 0, 0.578350, 0, 0, 0)
+transform = Transform3D(0.270924, 0, -0.962601, 0, 1, 0, 0.962601, 0, 0.270924, 0, 0, 0)
 title = "SCUTUM-CENTAURUS A"
-distance = 33.7520
-size = 1.4
-index = 7
-mass = 50118723.36272725
-r0 = 300000000.0
-lanes = Array[int]([4, 8])
+distance = 27.9078
+size = 0.97
+index = 13
+mass = 7331914.490602316
+r0 = 470888.7506315975
+lanes = Array[int]([0, 2, 14, 15])
 
 [node name="ScutumCentaurusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.830469, 0, -0.557064, 0, 1, 0, 0.557064, 0, 0.830469, 0, 0, 0)
+transform = Transform3D(0.131117, 0, -0.991367, 0, 1, 0, 0.991367, 0, 0.131117, 0, 0, 0)
 title = "SCUTUM-CENTAURUS B"
-distance = 27.7705
-size = 1.6
-index = 8
-mass = 12589254117.941662
-r0 = 3000000000000.0
-lanes = Array[int]([7, 5, 9])
+distance = 24.3155
+size = 1.15
+index = 14
+mass = 2640822006.7087784
+r0 = 24173888987.06783
+lanes = Array[int]([13, 16, 17])
 
 [node name="ScutumCentaurusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.986010, 0, -0.166687, 0, 1, 0, 0.166687, 0, 0.986010, 0, 0, 0)
+transform = Transform3D(0.584896, 0, -0.811108, 0, 1, 0, 0.811108, 0, 0.584896, 0, 0, 0)
 title = "SCUTUM-CENTAURUS C"
-distance = 15.0306
-size = 1.8
-index = 9
-mass = 3162277660168.3794
-r0 = 3e+16
-lanes = Array[int]([8, 6, 15])
+distance = 27.0825
+size = 1.01
+index = 15
+mass = 25884720.403182987
+r0 = 4811669.492540037
+lanes = Array[int]([6, 13, 16, 18])
 
-[node name="Name" parent="Tiers/Galaxy/ScutumCentaurusC/Body" index="0"]
-offset = Vector2(0, 36)
+[node name="ScutumCentaurusD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.547925, 0, -0.836528, 0, 1, 0, 0.836528, 0, 0.547925, 0, 0, 0)
+title = "SCUTUM-CENTAURUS D"
+distance = 21.0178
+size = 1.3
+index = 16
+mass = 624672192941.1525
+r0 = 571894044032219.4
+lanes = Array[int]([14, 15, 17, 19, 22])
 
-[node name="Count" parent="Tiers/Galaxy/ScutumCentaurusC/Body" index="1"]
-offset = Vector2(0, 60)
+[node name="ScutumCentaurusE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.205088, 0, -0.978744, 0, 1, 0, 0.978744, 0, 0.205088, 0, 0, 0)
+title = "SCUTUM-CENTAURUS E"
+distance = 18.4484
+size = 1.26
+index = 17
+mass = 116203013638.6261
+r0 = 25791639079635.027
+lanes = Array[int]([14, 16, 20, 21, 25])
+
+[node name="ScutumCentaurusF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.813314, 0, -0.581825, 0, 1, 0, 0.581825, 0, 0.813314, 0, 0, 0)
+title = "SCUTUM-CENTAURUS F"
+distance = 30.1995
+size = 1.18
+index = 18
+mass = 9323204650.824247
+r0 = 247015381019.6348
+lanes = Array[int]([15, 19])
+
+[node name="ScutumCentaurusG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.873054, 0, -0.487624, 0, 1, 0, 0.487624, 0, 0.873054, 0, 0, 0)
+title = "SCUTUM-CENTAURUS G"
+distance = 25.8498
+size = 1.48
+index = 19
+mass = 224995541916434.1
+r0 = 2.935917053498724e+19
+lanes = Array[int]([16, 18, 20])
+
+[node name="ScutumCentaurusH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.754318, 0, -0.656509, 0, 1, 0, 0.656509, 0, 0.754318, 0, 0, 0)
+title = "SCUTUM-CENTAURUS H"
+distance = 19.7900
+size = 1.39
+index = 20
+mass = 11855313516348.723
+r0 = 1.2957752415710616e+17
+lanes = Array[int]([17, 19, 21])
+
+[node name="ScutumCentaurusI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.769791, 0, -0.638296, 0, 1, 0, 0.638296, 0, 0.769791, 0, 0, 0)
+title = "SCUTUM-CENTAURUS I"
+distance = 13.7288
+size = 1.41
+index = 21
+mass = 27487195718456.492
+r0 = 6.101659846027537e+17
+lanes = Array[int]([17, 20, 22, 46])
+
+[node name="ScutumCentaurusJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.312145, 0, -0.950035, 0, 1, 0, 0.950035, 0, 0.312145, 0, 0, 0)
+title = "SCUTUM-CENTAURUS J"
+distance = 11.4188
+size = 1.45
+index = 22
+mass = 97041281203126.34
+r0 = 6.234842199056173e+18
+lanes = Array[int]([16, 21, 46])
 
 [node name="NormaA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.462129, 0, -0.886813, 0, 1, 0, 0.886813, 0, -0.462129, 0, 0, 0)
+transform = Transform3D(-0.111558, 0, -0.993758, 0, 1, 0, 0.993758, 0, -0.111558, 0, 0, 0)
 title = "NORMA ACCOUNTS A"
-distance = 33.7520
-size = 1.45
-index = 10
-mass = 199526231.49688828
-r0 = 3000000000.0
-lanes = Array[int]([1, 11])
+distance = 25.3736
+size = 1.02
+index = 23
+mass = 39414150.80287675
+r0 = 10441308.947310004
+lanes = Array[int]([24, 25, 26])
 
 [node name="NormaB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.654214, 0, -0.756309, 0, 1, 0, 0.756309, 0, -0.654214, 0, 0, 0)
+transform = Transform3D(-0.311670, 0, -0.950191, 0, 1, 0, 0.950191, 0, -0.311670, 0, 0, 0)
 title = "NORMA ACCOUNTS B"
-distance = 27.7705
-size = 1.65
-index = 11
-mass = 50118723362.72715
-r0 = 30000000000000.0
-lanes = Array[int]([10, 2, 12])
+distance = 27.3236
+size = 1.04
+index = 24
+mass = 60015146.361051
+r0 = 22657610.357943512
+lanes = Array[int]([0, 23, 26, 27])
 
 [node name="NormaC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.756915, 0, -0.653513, 0, 1, 0, 0.653513, 0, -0.756915, 0, 0, 0)
+transform = Transform3D(-0.205088, 0, -0.978744, 0, 1, 0, 0.978744, 0, -0.205088, 0, 0, 0)
 title = "NORMA ACCOUNTS C"
-distance = 15.0306
-size = 1.85
-index = 12
-mass = 12589254117941.662
-r0 = 3e+17
-lanes = Array[int]([11, 3, 15])
+distance = 18.4484
+size = 1.22
+index = 25
+mass = 32914806352.087624
+r0 = 2524070433719.501
+lanes = Array[int]([17, 23, 26, 28])
+
+[node name="NormaD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.547925, 0, -0.836528, 0, 1, 0, 0.836528, 0, -0.547925, 0, 0, 0)
+title = "NORMA ACCOUNTS D"
+distance = 21.0178
+size = 1.06
+index = 26
+mass = 139148414.06961712
+r0 = 106692138.33749564
+lanes = Array[int]([23, 24, 25, 27, 30])
+
+[node name="NormaE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.584896, 0, -0.811108, 0, 1, 0, 0.811108, 0, -0.584896, 0, 0, 0)
+title = "NORMA ACCOUNTS E"
+distance = 27.0825
+size = 1.16
+index = 27
+mass = 4021127336.6961217
+r0 = 52457269511.814835
+lanes = Array[int]([24, 26, 29, 31, 32, 35])
+
+[node name="NormaF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.312145, 0, -0.950035, 0, 1, 0, 0.950035, 0, -0.312145, 0, 0, 0)
+title = "NORMA ACCOUNTS F"
+distance = 11.4188
+size = 1.33
+index = 28
+mass = 1448336798817.8757
+r0 = 2692984718879835.5
+lanes = Array[int]([25, 29, 45])
+
+[node name="NormaG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.769791, 0, -0.638296, 0, 1, 0, 0.638296, 0, -0.769791, 0, 0, 0)
+title = "NORMA ACCOUNTS G"
+distance = 13.7288
+size = 1.29
+index = 29
+mass = 410245171557.64105
+r0 = 263545992032360.7
+lanes = Array[int]([27, 28, 30, 45])
+
+[node name="NormaH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.754318, 0, -0.656509, 0, 1, 0, 0.656509, 0, -0.754318, 0, 0, 0)
+title = "NORMA ACCOUNTS H"
+distance = 19.7900
+size = 1.27
+index = 30
+mass = 176940026083.4324
+r0 = 55967782555618.41
+lanes = Array[int]([26, 29, 31])
+
+[node name="NormaI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.873054, 0, -0.487624, 0, 1, 0, 0.487624, 0, -0.873054, 0, 0, 0)
+title = "NORMA ACCOUNTS I"
+distance = 25.8498
+size = 1.17
+index = 31
+mass = 6122890909.288013
+r0 = 113832123830.27303
+lanes = Array[int]([27, 30, 32])
+
+[node name="NormaJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.813314, 0, -0.581825, 0, 1, 0, 0.581825, 0, -0.813314, 0, 0, 0)
+title = "NORMA ACCOUNTS J"
+distance = 30.1995
+size = 1.38
+index = 32
+mass = 7785819798516.755
+r0 = 5.971322398866913e+16
+lanes = Array[int]([27, 31])
+
+[node name="PerseusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.331605, 0, -0.943418, 0, 1, 0, 0.943418, 0, -0.331605, 0, 0, 0)
+title = "PERSEUS A"
+distance = 37.0391
+size = 0.95
+index = 33
+mass = 3162277.6601683795
+r0 = 100000.0
+lanes = Array[int]([0, 34, 35, 36])
+
+[node name="PerseusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.021977, 0, -0.999758, 0, 1, 0, 0.999758, 0, 0.021977, 0, 0, 0)
+title = "PERSEUS B"
+distance = 44.1509
+size = 0.96
+index = 34
+mass = 4815137.526581829
+r0 = 216999.71212690524
+lanes = Array[int]([0, 1, 33, 37, 38])
+
+[node name="PerseusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.611398, 0, -0.791323, 0, 1, 0, 0.791323, 0, -0.611398, 0, 0, 0)
+title = "PERSEUS C"
+distance = 37.3406
+size = 1.08
+index = 35
+mass = 322623242.83283585
+r0 = 502401277.2395688
+lanes = Array[int]([27, 33, 36, 39])
+
+[node name="PerseusD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.485418, 0, -0.874282, 0, 1, 0, 0.874282, 0, -0.485418, 0, 0, 0)
+title = "PERSEUS D"
+distance = 48.6567
+size = 0.99
+index = 36
+mass = 11164160.898985859
+r0 = 1021827.2333085473
+lanes = Array[int]([33, 35, 37, 40])
+
+[node name="PerseusE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.147071, 0, -0.989126, 0, 1, 0, 0.989126, 0, -0.147071, 0, 0, 0)
+title = "PERSEUS E"
+distance = 49.9022
+size = 1.07
+index = 37
+mass = 211878532.6128768
+r0 = 231521633.05440503
+lanes = Array[int]([34, 36, 38, 41, 43])
+
+[node name="PerseusF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.226832, 0, -0.973934, 0, 1, 0, 0.973934, 0, 0.226832, 0, 0, 0)
+title = "PERSEUS F"
+distance = 51.6966
+size = 1.05
+index = 38
+mass = 91383874.04950723
+r0 = 49166949.25157328
+lanes = Array[int]([3, 34, 37, 42, 44])
+
+[node name="PerseusG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.789142, 0, -0.614210, 0, 1, 0, 0.614210, 0, -0.789142, 0, 0, 0)
+title = "PERSEUS G"
+distance = 40.3465
+size = 1.12
+index = 39
+mass = 1138994794.1973538
+r0 = 5133673071.323891
+lanes = Array[int]([35, 40])
+
+[node name="PerseusH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.726481, 0, -0.687187, 0, 1, 0, 0.687187, 0, -0.726481, 0, 0, 0)
+title = "PERSEUS H"
+distance = 53.4647
+size = 1.28
+index = 40
+mass = 269423071313.5221
+r0 = 121449927029504.23
+lanes = Array[int]([36, 39, 41])
+
+[node name="PerseusI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.511985, 0, -0.858994, 0, 1, 0, 0.858994, 0, -0.511985, 0, 0, 0)
+title = "PERSEUS I"
+distance = 55.2514
+size = 1.11
+index = 41
+mass = 748019713.4255545
+r0 = 2365751097.5505943
+lanes = Array[int]([37, 40, 42])
+
+[node name="PerseusJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(-0.278213, 0, -0.960519, 0, 1, 0, 0.960519, 0, -0.278213, 0, 0, 0)
+title = "PERSEUS J"
+distance = 60.0654
+size = 1.21
+index = 42
+mass = 21616362199.70311
+r0 = 1163167641551.2385
+lanes = Array[int]([38, 41, 43])
+
+[node name="PerseusK" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.042236, 0, -0.999108, 0, 1, 0, 0.999108, 0, 0.042236, 0, 0, 0)
+title = "PERSEUS K"
+distance = 57.2694
+size = 1.24
+index = 43
+mass = 76314786866.43573
+r0 = 11885563730403.303
+lanes = Array[int]([37, 42, 44])
+
+[node name="PerseusL" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
+transform = Transform3D(0.358400, 0, -0.933568, 0, 1, 0, 0.933568, 0, 0.358400, 0, 0, 0)
+title = "PERSEUS L"
+distance = 59.8803
+size = 1.1
+index = 44
+mass = 491252018.46734524
+r0 = 1090209325.3317595
+lanes = Array[int]([38, 43])
 
 [node name="CoreA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(-0.171507, 0, -0.985183, 0, 1, 0, 0.985183, 0, -0.171507, 0, 0, 0)
+transform = Transform3D(-0.986394, 0, -0.164399, 0, 1, 0, 0.164399, 0, -0.986394, 0, 0, 0)
 title = "CORE ACCOUNTS A"
-distance = 10.0240
-size = 2.1
-index = 13
-mass = 50118723362727.15
-r0 = 3e+18
-lanes = Array[int]([3, 14, 15])
+distance = 9.1241
+size = 1.8
+index = 45
+mass = 342596252960831.44
+r0 = 6.370931554376949e+19
+lanes = Array[int]([28, 29, 46, 47])
 
 [node name="CoreB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(0.735453, 0, -0.677576, 0, 1, 0, 0.677576, 0, 0.735453, 0, 0, 0)
+transform = Transform3D(0.986394, 0, -0.164399, 0, 1, 0, 0.164399, 0, 0.986394, 0, 0, 0)
 title = "CORE ACCOUNTS B"
-distance = 10.0240
-size = 2.1
-index = 14
-mass = 199526231496888.28
-r0 = 3e+19
-lanes = Array[int]([6, 13, 15])
+distance = 9.1241
+size = 1.8
+index = 46
+mass = 521664525185996.2
+r0 = 1.382490313280015e+20
+lanes = Array[int]([21, 22, 45, 47])
 
 [node name="CentralFiling" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
 title = "CENTRAL FILING"
-distance = 0.0000
-size = 3.2
-index = 15
-mass = 4.997335427285827e+17
-r0 = 3e+20
-lanes = Array[int]([9, 12, 13, 14])
+distance = 6.5000
+size = 2.6
+index = 47
+mass = 4.9848027865331904e+17
+r0 = 2.999999999999983e+20
+lanes = Array[int]([45, 46])
 
 [node name="HeadOffice" parent="Tiers/Galaxy" instance=ExtResource("9_office")]
-transform = Transform3D(-0.4860, 0, 1.0423, 0, 1.15, 0, -1.0423, 0, -0.4860, -8.5, 1.61, 43.8)
+transform = Transform3D(-0.4860, 0, 1.0423, 0, 1.15, 0, -1.0423, 0, -0.4860, -27, 1.61, 81)
 stage = 0
 
 [node name="Lanes" type="MeshInstance3D" parent="Tiers/Galaxy"]
@@ -1141,6 +1456,12 @@ visible = false
 gi_mode = 0
 cast_shadow = 0
 material_override = SubResource("RouteInk")
+
+[node name="Standing" type="MeshInstance3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+material_override = SubResource("StandingInk")
 
 [node name="DroneTag" type="Label3D" parent="."]
 visible = false
