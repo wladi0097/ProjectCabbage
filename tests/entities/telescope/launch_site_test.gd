@@ -33,13 +33,52 @@ func test_the_grass_thins_out_right_under_the_eyepiece() -> void:
 	assert_float(float(near)).is_less(far * 0.85)
 
 
-func test_the_gulls_keep_wheeling_off_the_cliff() -> void:
+func test_the_turf_rolls_in_low_swells_but_lies_flat_under_the_pad_and_the_props() -> void:
+	var lo := 1.0
+	var hi := -1.0
+	for x in range(-28, 29):
+		for z in range(-6, 19):
+			var h := LaunchSite.ground_height(x, z)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	assert_float(hi - lo).is_greater(0.3)
+	assert_float(maxf(-lo, hi)).is_less_equal(LaunchSite.SWELL)
+	for flat in LaunchSite.FLATS:
+		assert_float(LaunchSite.ground_height(flat.x, flat.y)).is_equal(0.0)
+	assert_float(LaunchSite.ground_height(3.0, LaunchSite.TURF_FLAT_Z - 3.0)).is_equal(0.0)
+
+
+func test_the_grass_and_the_rocks_sit_on_the_rolling_turf() -> void:
 	var site: LaunchSite = auto_free(SCENE.instantiate())
 	add_child(site)
-	var wheel: Node3D = site.get_node("Gulls").get_child(0)
-	var start := wheel.rotation.y
-	site._process(1.0)
-	assert_float(absf(wheel.rotation.y - start)).is_greater(0.01)
+	var mm: MultiMesh = (site.get_node("Grass") as MultiMeshInstance3D).multimesh
+	for i in range(0, mm.instance_count, 97):
+		var at := mm.get_instance_transform(i).origin
+		assert_float(at.y).is_equal_approx(LaunchSite.ground_height(at.x, at.z), 0.001)
+	for child in site.get_children():
+		if RegEx.create_from_string("^(Rock|Pebble)\\d+$").search(child.name):
+			var at: Vector3 = (child as Node3D).position
+			var sunk := LaunchSite.ground_height(at.x, at.z) - at.y
+			assert_float(sunk).override_failure_message(child.name).is_between(0.02, 0.1)
+
+
+func test_the_windsock_never_swings_into_its_mast() -> void:
+	var site: LaunchSite = auto_free(SCENE.instantiate())
+	var mesh: Mesh = (site.get_node("Windsock/Sock/Fabric") as MeshInstance3D).mesh
+	var points := PackedVector3Array()
+	for k in mesh.get_surface_count():
+		for v: Vector3 in mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+			if v.x > 0.15:  # past the swivel collar and the root of the arm
+				points.append(v)
+	assert_int(points.size()).is_greater(100)
+	var closest := INF
+	for step in 600:
+		var turn := Basis.from_euler(LaunchSite.sock_pose(step * 0.37))
+		for v in points:
+			var p := turn * v
+			if p.y < 0.22:  # beside the mast or its top ring
+				closest = minf(closest, Vector2(p.x, p.z).length())
+	assert_float(closest).is_greater(0.09)
 
 
 func test_the_sign_lettering_fits_inside_its_border_in_english_and_german() -> void:
