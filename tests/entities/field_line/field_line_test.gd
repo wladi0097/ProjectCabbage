@@ -84,24 +84,25 @@ func test_the_line_opens_when_the_handset_is_up_not_at_the_click() -> void:
 	assert_int(opened[0]).is_equal(0)
 
 
-func test_a_click_on_the_handset_lifts_it() -> void:
+func test_the_phone_is_one_grab_zone_and_a_click_anywhere_on_it_lifts_the_handset() -> void:
 	var machine := _machine()
-	(machine.get_node(HANDSET + "/Interactable") as Interactable).grabbed.emit()
-	assert_bool(machine.is_open()).is_true()
-
-
-func test_a_click_anywhere_on_the_phones_box_lifts_the_handset_too() -> void:
-	var machine := _machine()
+	var grips := machine.find_children("*", "Node", true, false).filter(func(n: Node) -> bool: return n is Interactable)
+	assert_int(grips.size()).is_equal(1)
+	assert_int(machine.find_children("*", "CollisionShape3D", true, false).size()).is_equal(1)
 	var box := machine.get_node("Body/Interactable") as Interactable
 	assert_object(Interactable.of(machine.get_node("Body"))).is_same(box)
 	box.grabbed.emit()
 	assert_bool(machine.is_open()).is_true()
 
 
-func test_the_handsets_hitbox_is_wider_and_deeper_than_the_handset_itself() -> void:
-	var shape := _shape(_machine(), HANDSET + "/Shape")
+func test_the_phones_one_hitbox_takes_in_the_handset_in_its_cradle() -> void:
+	var machine := _machine()
+	var shape := _shape(machine, "Body/Shape")
+	var hitbox := AABB((machine.get_node("Body") as Node3D).position - shape.size / 2.0, shape.size)
+	var handset := _handset_at(machine)
+	assert_bool(hitbox.has_point(handset)).is_true()
+	assert_float(hitbox.end.y).is_greater(handset.y + 0.02)  # Its top too, not just its middle.
 	assert_float(shape.size.x).is_greater_equal(0.32)  # The handset with its cups: 0.25 m.
-	assert_float(shape.size.z).is_greater_equal(0.12)  # Its cups: 0.07 m.
 
 
 func test_the_farm_sign_sits_in_the_count_window_left_of_the_numbers() -> void:
@@ -161,7 +162,7 @@ func test_hanging_up_puts_the_handset_back_in_its_cradle() -> void:
 func test_a_hovering_hand_stirs_the_handset_but_does_not_open_the_line() -> void:
 	var machine := _machine()
 	var cradle := _handset_at(machine)
-	(machine.get_node(HANDSET + "/Interactable") as Interactable).hovered.emit()
+	(machine.get_node("Body/Interactable") as Interactable).hovered.emit()
 	await _wait(0.3)
 	assert_float(_handset_at(machine).y - cradle.y).is_between(0.005, 0.03)
 	assert_bool(machine.is_open()).is_false()

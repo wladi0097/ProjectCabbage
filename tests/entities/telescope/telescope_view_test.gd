@@ -125,6 +125,17 @@ func test_the_to_desk_button_leaves_the_telescope_view() -> void:
 	assert_bool(view.visible).is_false()
 
 
+func test_leaving_the_telescope_puts_the_survey_sheet_away_so_the_next_look_opens_on_the_board() -> void:
+	var view := _view(true)
+	view.open()
+	view.open_sheet(true)
+	(view.get_node("%Back") as Button).pressed.emit()
+	assert_bool(view.sheet_open()).is_false()
+	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	view.open()
+	assert_bool(view.sheet_open()).is_false()
+
+
 func test_the_view_hides_the_desk_hand_while_open() -> void:
 	assert_bool(_view().is_in_group(&"blocks_hand")).is_true()
 

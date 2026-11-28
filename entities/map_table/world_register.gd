@@ -331,10 +331,9 @@ func hint(spot: StringName) -> String:
 	return hint_text(SaveManager.save, spot, tr(_sites[spot].title)) if _sites.has(spot) and _deed_camp == 0 else ""
 
 
-## The hint slip on the camp's marker: its level, what it is, and what a click does. Never its country.
-static func camp_hint(save: SaveGame) -> String:
-	return "%s. %s. %s" % [TranslationServer.translate(BanditCamp.LEVEL_TEXT) % BanditCamp.level(save),
-			TranslationServer.translate(BanditCamp.NAME).capitalize(), TranslationServer.translate("Click for the recovery operation.")]
+## The hint slip on the camp's marker: only the camp's name (its level is on the deed a click opens). Never its country.
+static func camp_hint(_save: SaveGame) -> String:
+	return TranslationServer.translate(BanditCamp.NAME).capitalize()
 
 
 func hover(spot: StringName) -> void:

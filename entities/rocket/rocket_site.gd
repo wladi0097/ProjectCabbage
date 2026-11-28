@@ -73,7 +73,14 @@ var _notice_left := 0.0
 @onready var _lamps: Array[MeshInstance3D] = [$Console/Lamp1, $Console/Lamp2, $Console/Lamp3]
 @onready var _dust: CPUParticles3D = $Dust
 @onready var _smoke: CPUParticles3D = $Smoke
-@onready var _notice: Label3D = $Notice
+## The notice is a paper slip in the game's own type (main theme), pinned over its spot on screen.
+@onready var _notice: Control = $Notice
+@onready var _notice_text: Label = $Notice/Text
+## Where the notice stands (local), under the slip's bottom edge.
+var _notice_at := Vector3.ZERO
+## The desk's glove, scaled up to the site (HandRig tips it toward the camera as the desk camera sees
+## it): it carries the held part by its top.
+@onready var _hand: HandModel = $HandRig/Hand
 
 
 ## The id of the part that goes on next, "" once all six are on.
@@ -196,6 +203,7 @@ func _process(delta: float) -> void:
 	if _notice_left > 0.0:
 		_notice_left -= delta
 		_notice.visible = _notice_left > 0.0
+		_pin_notice()
 	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
 
 
@@ -280,6 +288,9 @@ func _pick() -> Node3D:
 func _grab(i: int) -> void:
 	_dragging = i
 	_grab_offset = Vector3.ZERO
+	_hand.pose = HandModel.Pose.GRAB
+	_hand.visible = true
+	_hold(i, 0.0)
 	var ray := _mouse_ray()
 	if ray.is_empty():
 		return
@@ -312,12 +323,14 @@ func _carry(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	part.position = part.position.lerp(target, 1.0 - exp(-FOLLOW * delta))
 	part.rotation = Vector3(sin(t * 2.3) * SWAY, 0, cos(t * 1.7) * SWAY)
+	_hold(_dragging, delta)
 
 
 ## Lets go of part `i` where it is: on the stack if its bottom is at the stack top and it is the
 ## next one up, back to its spot with a notice otherwise.
 func drop(i: int) -> void:
 	_dragging = -1
+	_hand.visible = false
 	var part := _part(i)
 	create_tween().tween_property(part, "rotation", Vector3.ZERO, 0.12)
 	var on_top := over_stack(part.position, save.rocket_assembled.size())
@@ -336,10 +349,30 @@ func drop(i: int) -> void:
 
 ## Shows `text` over `at` (local) for NOTICE_TIME.
 func _say(text: String, at: Vector3) -> void:
-	_notice.text = tr(text)
-	_notice.position = at
+	_notice_text.text = tr(text)
+	_notice_at = at
+	_notice.reset_size()
 	_notice.visible = true
 	_notice_left = NOTICE_TIME
+	_pin_notice()
+
+
+## Puts the notice slip on screen centred over its spot, its bottom edge there.
+func _pin_notice() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var at := to_global(_notice_at)
+	_notice.visible = _notice.visible and not camera.is_position_behind(at)
+	_notice.position = camera.unproject_position(at) - Vector2(_notice.size.x / 2.0, _notice.size.y)
+
+
+## The glove holds part `i` by its top, knuckles over it.
+func _hold(i: int, delta: float) -> void:
+	var top := _part(i).global_transform * Vector3(0, HEIGHTS[i], 0)
+	# HandModel offsets its anchor in its parent's space: undo HandRig's tip on that offset.
+	var anchor := HandModel.ANCHORS[_hand.pose] as Vector3
+	_hand.move_to(top + _hand.basis * anchor - _hand.global_basis * anchor, delta)
 
 
 ## Part `i` (already recorded) clicks onto the stack: down onto the studs, a small bounce.

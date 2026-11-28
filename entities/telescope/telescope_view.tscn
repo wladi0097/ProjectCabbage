@@ -70,6 +70,51 @@ corner_radius_top_right = 6
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 3
 
+[sub_resource type="StyleBoxFlat" id="Plaque"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 1
+border_width_top = 4
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 4
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="PlaqueHover"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.8, 0.8, 0.76, 1)
+border_width_left = 1
+border_width_top = 4
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 1)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 5
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="PlaquePressed"]
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.13, 0.15, 0.14, 1)
+border_width_left = 1
+border_width_top = 4
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 1)
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
 [node name="TelescopeView" type="CanvasLayer"]
 layer = 2
 
@@ -231,9 +276,15 @@ offset_bottom = -32.0
 grow_vertical = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.78, 0.8, 0.76, 1)
-theme_override_colors/font_hover_color = Color(0.13, 0.14, 0.14, 1)
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.72, 0.73, 0.69, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.72, 0.73, 0.69, 1)
 theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Plaque")
+theme_override_styles/hover = SubResource("PlaqueHover")
+theme_override_styles/pressed = SubResource("PlaquePressed")
+theme_override_styles/hover_pressed = SubResource("PlaquePressed")
 text = "TO DESK"
 
 [node name="Controls" type="Label" parent="View"]
