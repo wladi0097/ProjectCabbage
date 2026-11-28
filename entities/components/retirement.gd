@@ -2,15 +2,15 @@ class_name Retirement
 extends Node
 ## DESK RATIONALISATION (research/chapter4-survey.md §9a): the desk compacts in phases. A prop that
 ## goes, or the merged console that takes its place (`arrives`), carries one of these as a child
-## (retirement.tscn), set to its `phase` (phase_of: 1 at the rocket launch, 2 once UNIVERSE opens).
+## (retirement.tscn), set to its `phase` (phase_of: 1 at the rocket launch, 2 once UNIVERSE opens;
+## only phase 2 retires anything, the archive drawer taking the ledger binder and the memo folder).
 ## Loaded past its phase, a retiring prop is simply gone and the merged console simply there.
 ## Live, the merged console conducts: once the phase is reached and the desk is in view (not
 ## looking through `telescope`), it posts MEMO 4-R on `memo` (MilestoneMemo.post), the retiring
 ## props of its phase lift straight up and away GAP s apart in their `order` (a steel scrape,
 ## `Lift`), and after the last one it drops onto the desk with a thud (`Thud`) and a squash.
 ## A retired prop is hidden and none of its Interactables answer any more; `reveal` (a blanking
-## plate where it stood) comes up in its place. A retired prop keeps its position and its script
-## running (the Findings counter's Intake still takes the lab's slips, now into the merged console).
+## plate where it stood) comes up in its place. A retired prop keeps its position and its script running.
 
 const GROUP := &"retirement"
 ## Seconds between two props lifting off, how high they go (m) and how long the lift and the

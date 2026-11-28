@@ -463,12 +463,6 @@ extends Resource
 @export var battles_lost := 0
 @export var commendations_earned := 0
 @export var incident_number := 4117
-## The survey tape on the CONSOLIDATED READOUT (entities/consolidated_readout/, ConsolidatedReadout):
-## its last ConsolidatedReadout.TAPE_KEEP lines, oldest first, appended only through
-## ConsolidatedReadout.tape (a line per new decimal place, incident lines from the survey), and the
-## last whole tape place it has printed a line for.
-@export var survey_tape := PackedStringArray()
-@export var survey_tape_place := 0
 ## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
 @export var suggestions_filed := 0
 ## THE SURVEY, UNIVERSE (Survey). Per body: THE HOLDINGS' sign-offs taken and the sim time of the last

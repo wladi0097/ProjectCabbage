@@ -75,6 +75,25 @@ squeeze_left = 20.0
 	assert_float(SupplyConsole.crate_share(loaded.supply_shock, SupplyConsole.squeezing(loaded))).is_equal(SupplyConsole.SQUEEZE_SHARE)
 
 
+func test_a_save_holding_the_cut_survey_tape_still_loads() -> void:
+	var text := '[gd_resource type="Resource" script_class="SaveGame" format=3]
+
+' 			+ '[ext_resource type="Script" path="res://ressources/save/save_game.gd" id="1"]
+
+' 			+ '[resource]
+script = ExtResource("1")
+coins = 30
+rocket_launched = true
+' 			+ 'survey_tape = PackedStringArray("INCIDENT 4,117: TOWN HALL. LOST.")
+survey_tape_place = 5
+'
+	FileAccess.open(ROUND_TRIP_PATH, FileAccess.WRITE).store_string(text)
+	var loaded := SafeResourceLoader.load(ROUND_TRIP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	assert_object(loaded).is_not_null()
+	assert_int(loaded.coins).is_equal(30)
+	assert_bool(loaded.rocket_launched).is_true()
+
+
 func test_a_log_line_records_what_happened_and_the_state_right_after_it() -> void:
 	var save := SaveGame.new()
 	save.coins = 42

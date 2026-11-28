@@ -955,14 +955,6 @@ const TAX_FREE := 1.19
 const LIMIT_RAISE := 5
 ## Card print_numbers: what the coin limit is multiplied by ($16M to $40M).
 const NUMBERS_RAISE := 2.5
-## The line each memo of the finale prints on the survey tape as it is stamped (apply).
-const MEMO_TAPE := {
-	memo_1 = "LETTER FROM FORMER STAFF. FILED.",
-	memo_2 = "INVENTORY QUERY. REMAINDER NOTED.",
-	memo_3 = "WINDOW SIGHTED BY FORMER STAFF. NOTED.",
-	memo_4 = "EARLY RETIREMENT OFFERED. FORWARDED TO THE BOARD.",
-	memo_5 = "THE BOARD DECLINES. FILED UNDER DECLINED.",
-}
 ## Chapter 4's rocket part cards, bottom to top: the order they are dealt and stacked on the pad.
 const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper", "rocket_guidance", "rocket_nose"]
 
@@ -1181,8 +1173,6 @@ static func meter_logged(entries: Array[Dictionary]) -> bool:
 ## the mini and research-unit cards and the research directives (performance_review aside) only need
 ## to be in `stamped`.
 static func apply(id: String, save: SaveGame) -> void:
-	if MEMO_TAPE.has(id):  # The memo chain's closing lines on the survey tape (CONSOLIDATED READOUT).
-		ConsolidatedReadout.tape(save, TranslationServer.translate(MEMO_TAPE[id]))
 	match id:
 		"price_slate":
 			save.slate_unlocked = true

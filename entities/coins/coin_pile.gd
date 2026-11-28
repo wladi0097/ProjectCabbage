@@ -175,8 +175,7 @@ var _held := 0
 ## Value of payouts set to arrive by throw_in_after and not thrown yet.
 var _scheduled := 0
 ## Patches of grid cells no coin lands on, added by what claims the desk once it is in: the QA bay
-## and the patch its slips lie on (coins never end up under the bay or bury the slips), the
-## CONSOLIDATED READOUT's tape paper.
+## and the patch its slips lie on (coins never end up under the bay or bury the slips).
 var keep_clear: Array[Rect2i] = []
 ## Value of the coins held back while MAX_ON_DESK are out, where they come in from, and the seconds
 ## until the next try.

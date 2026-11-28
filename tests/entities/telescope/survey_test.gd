@@ -9,10 +9,13 @@ const PHASE: Array[float] = [2.3, 0.8, 1.1, -1.08, 1.75, 3.5, 5.2, -2.4, 2.97, -
 const PARENT: Array[int] = [-1, 0, -1, -1, -1, 11, 10, -1, -1, -1, -1, -1, -1]
 
 var _locale: String
+## The tape lines each save's surveys sent out (taped), by save.
+var _taped := {}
 
 
 ## The tape speaks the player's language: the suite reads it in English.
 func before_test() -> void:
+	_taped.clear()
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
 
@@ -21,12 +24,25 @@ func after_test() -> void:
 	TranslationServer.set_locale(_locale)
 
 
+## `s`, its tape lines kept under its save (tape_lines).
+func watched(s: Survey) -> Survey:
+	s.taped.connect(func(line: String) -> void: tape_lines(s).append(line))
+	return s
+
+
+## The tape lines the surveys on `s`'s save have sent out, oldest first.
+func tape_lines(s: Survey) -> Array:
+	if not _taped.has(s.save):
+		_taped[s.save] = []
+	return _taped[s.save]
+
+
 ## A survey on a launched save with `cards` stamped, its board opened.
 func survey(cards: Array[String] = [], launched := true) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = launched
 	save.stamped = PackedStringArray(cards)
-	var s := SystemBoard.on(Survey.new())
+	var s := watched(SystemBoard.on(Survey.new()))
 	s.load_from(save)
 	s.set_orbits(PackedFloat64Array(DISTANCE), PackedFloat64Array(SPEED), PackedFloat64Array(PHASE),
 			PackedInt32Array(PARENT))
@@ -413,7 +429,7 @@ func galaxy(cards: Array[String] = []) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.stamped = PackedStringArray(cards)
-	var s := GalaxyBoard.on(Survey.new())
+	var s := watched(GalaxyBoard.on(Survey.new()))
 	s.load_from(save)
 	s._start(1)
 	s.write(save)
@@ -433,7 +449,7 @@ func on_tape(s: Survey, text: String) -> bool:
 
 
 func tape_count(s: Survey, text: String) -> int:
-	return Array(s.save.survey_tape).filter(func(line: String) -> bool: return line.contains(text)).size()
+	return tape_lines(s).filter(func(line: String) -> bool: return line.contains(text)).size()
 
 
 ## The GALAXY board's Planets, as the scene authors them.
@@ -749,7 +765,7 @@ func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen
 	assert_bool(on_tape(s, "INCIDENT 4,117: ")).is_true()
 	assert_bool(on_tape(s, "INCIDENT 4,118: ")).is_true()
 	assert_int(s.save.incident_number).is_equal(4119)
-	var line := s.save.survey_tape[-1]
+	var line: String = tape_lines(s)[-1]
 	assert_bool(Survey.INCIDENT_NAMES.any(func(n: String) -> bool: return line.contains(n))).is_true()
 
 
@@ -924,7 +940,7 @@ func test_a_sealed_board_files_only_once_across_a_reload() -> void:
 	own(s, range(1, 12))
 	own(s, [GalaxyBoard.BOSS])
 	s.step(0.1)
-	var again := GalaxyBoard.on(Survey.new())
+	var again := watched(GalaxyBoard.on(Survey.new()))
 	again.load_from(s.save)
 	assert_bool(again.sealed).is_true()
 	var seen: Array[int] = []
@@ -935,25 +951,24 @@ func test_a_sealed_board_files_only_once_across_a_reload() -> void:
 	assert_int(tape_count(again, "ABSORBED IN THE MERGER")).is_equal(1)  # The merger is not filed twice.
 
 
-func test_survey_lines_go_on_the_saved_tape_and_the_places_are_left_to_the_readout() -> void:
+func test_a_new_decimal_place_puts_no_line_on_the_tape() -> void:
 	var s := galaxy()
 	s.step(0.0)
 	own(s, [1])  # PERSEUS A: 3.2 million Earths, a new place.
 	var lines: Array[String] = []
 	s.taped.connect(func(line: String) -> void: lines.append(line))
 	s.step(0.0)
-	assert_array(lines).is_empty()  # ConsolidatedReadout.print_places prints each place once.
+	assert_array(lines).is_empty()
 	s._tape("INCIDENT")
 	assert_array(lines).is_equal(["INCIDENT"])
-	assert_str(s.save.survey_tape[-1]).is_equal("INCIDENT")
 
 
 func test_a_raid_on_an_empty_garrison_is_no_battle_and_prints_nothing() -> void:
 	var s := raided(0.5)
-	var lines := s.save.survey_tape.size()
+	var lines := tape_lines(s).size()
 	s.step(20.0)
 	assert_int(s.save.battles_lost + s.save.battles_won).is_equal(0)
-	assert_int(s.save.survey_tape.size()).is_equal(lines)
+	assert_int(tape_lines(s).size()).is_equal(lines)
 	assert_float(s.drones[2]).is_equal(100.0)  # The raiders never left.
 
 
@@ -984,9 +999,9 @@ func test_the_suggestion_box_files_a_numbered_suggestion_on_the_tape_every_minut
 	s.step(30.0)
 	assert_bool(on_tape(s, "SUGGESTION")).is_false()
 	s.step(30.5)
-	assert_str(s.save.survey_tape[-1]).is_equal("SUGGESTION 0001: %s. FILED." % Survey.SUGGESTIONS[0])
+	assert_str(tape_lines(s)[-1]).is_equal("SUGGESTION 0001: %s. FILED." % Survey.SUGGESTIONS[0])
 	s.step(60.0)
-	assert_str(s.save.survey_tape[-1]).is_equal("SUGGESTION 0002: %s. FILED." % Survey.SUGGESTIONS[1])
+	assert_str(tape_lines(s)[-1]).is_equal("SUGGESTION 0002: %s. FILED." % Survey.SUGGESTIONS[1])
 	assert_int(s.save.suggestions_filed).is_equal(2)
 	assert_int(Survey.SUGGESTIONS.size()).is_between(6, 10)
 	for text in Survey.SUGGESTIONS:
@@ -1009,7 +1024,7 @@ func universe(cards: Array[String] = ["station_stalk"]) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.stamped = PackedStringArray(cards)
-	var s := UniverseBoard.on(Survey.new())
+	var s := watched(UniverseBoard.on(Survey.new()))
 	s.load_from(save)
 	s._start(2)
 	s.write(save)

@@ -5,8 +5,8 @@ extends Node3D
 ## firing (TelescopeView.final_directive), the view cuts to the desk, and a green beam falls from the
 ## sky past the window into the street (`Beam`, shining `Flash` as it lands). Where it lands the
 ## street, its crates and the building across it take the cabbage-leaf skin (the Convertibles of
-## group STREET, rippling out from here) and the sky turns cabbage green. The tape prints the
-## closing lines (CLOSING), save.finale_done is set and the hand is free: the gun card is dealt
+## group STREET, rippling out from here) and the sky turns cabbage green. save.finale_done is set
+## and the hand is free: the gun card is dealt
 ## (UpgradeDesk `finale`) and chapter 5's ending takes it from there. Deadpan: no shake, no fire, one
 ## clean beam and a slow green spread. Loaded after it played, the street and sky are cabbage already.
 
@@ -36,9 +36,6 @@ const LOOK_ABOVE := 0.35
 ## The pause after the spread before the camera glides home and the hand is free (s): held a beat
 ## longer on the converted street so the payoff reads.
 const SETTLE := 2.5
-## The survey tape's closing lines, after the directive's own (TelescopeView.FINALE_TAPE).
-const CLOSING: Array[String] = ["HOME MARKET CONVERTED.", "THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.",
-		"ALL INCIDENTS CLOSED. FILE RETURNED TO THE BOARD."]
 
 @export var telescope: Telescope
 @export var environment: WorldEnvironment
@@ -102,14 +99,10 @@ func play() -> void:
 	running = false
 
 
-## The directive has played out for `save`: it is counted (directives_issued) and taped with the
-## closing lines, all at once with the finale done (the gun card is dealt from here), so a run quit
-## mid-sequence and played again counts it once.
+## The directive has played out for `save`: it is counted (directives_issued), all at once with the
+## finale done (the gun card is dealt from here), so a run quit mid-sequence and played again counts it once.
 static func close_file(save: SaveGame) -> void:
-	ConsolidatedReadout.tape(save, TelescopeView.finale_line(save))
 	save.directives_issued += 1
-	for line in CLOSING:
-		ConsolidatedReadout.tape(save, TranslationServer.translate(line))
 	save.finale_done = true
 
 

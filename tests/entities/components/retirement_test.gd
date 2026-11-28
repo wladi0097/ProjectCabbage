@@ -109,9 +109,10 @@ func test_a_phase_two_prop_stays_through_the_launch() -> void:
 	assert_bool(Retirement.gone(prop)).is_false()
 
 
-func test_the_findings_counter_and_the_chute_stock_readout_retire_at_the_launch_into_the_consolidated_readout() -> void:
+func test_the_findings_counter_and_the_chute_stock_readout_stay_on_the_desk_after_the_launch() -> void:
 	var state := (load(WORLD) as PackedScene).get_state()
 	var paths := []
 	for k in state.get_node_count():
 		paths.append(str(state.get_node_path(k)))
-	assert_array(paths).contains(["./FindingsCounter/Retirement", "./CabbageFeeder/Readout/Retirement", "./ConsolidatedReadout"])
+	assert_array(paths).contains(["./FindingsCounter", "./CabbageFeeder/Readout"])
+	assert_array(paths).not_contains(["./FindingsCounter/Retirement", "./CabbageFeeder/Readout/Retirement"])

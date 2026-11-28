@@ -185,5 +185,3 @@ battles_won = 10
 battles_lost = 3
 commendations_earned = 1025
 incident_number = 4130
-survey_tape = PackedStringArray()
-survey_tape_place = 17

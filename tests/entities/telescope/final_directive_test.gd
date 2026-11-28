@@ -52,10 +52,9 @@ func test_the_final_directive_plays_once_its_card_is_stamped_and_never_again() -
 	assert_bool(FinalDirective.due(save)).is_false()
 
 
-func test_the_closing_lines_go_on_the_tape_and_the_gun_card_is_dealt_after_them() -> void:
+func test_the_gun_card_is_dealt_once_the_file_closes() -> void:
 	var save := SaveGame.new()
 	FinalDirective.close_file(save)
-	assert_array(Array(save.survey_tape)).is_equal([TelescopeView.FINALE_TAPE % 1] + Array(FinalDirective.CLOSING))
 	assert_bool(save.finale_done).is_true()
 	assert_bool(UpgradeDesk.due(UpgradeDesk.card_data(UpgradeDesk.Events.GUN_CARD), save)).is_true()
 
@@ -70,7 +69,6 @@ func test_a_finale_quit_halfway_and_played_again_counts_the_final_directive_once
 	assert_bool(FinalDirective.due(save)).is_true()  # So it plays again...
 	FinalDirective.close_file(save)  # ...and closes once.
 	assert_int(save.directives_issued).is_equal(42)
-	assert_int(Array(save.survey_tape).count(TelescopeView.FINALE_TAPE % 42)).is_equal(1)
 	assert_bool(FinalDirective.due(save)).is_false()
 
 
@@ -82,10 +80,6 @@ func test_a_directive_freed_mid_sequence_leaves_the_hand_free() -> void:
 	directive.get_parent().remove_child(directive)
 	assert_bool(Hand.locked).is_false()
 	directive.free()
-
-
-func test_the_tape_states_the_policy_line() -> void:
-	assert_array(FinalDirective.CLOSING).contains(["THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE."])
 
 
 func test_the_beam_turns_the_street_and_the_sky_to_cabbage() -> void:

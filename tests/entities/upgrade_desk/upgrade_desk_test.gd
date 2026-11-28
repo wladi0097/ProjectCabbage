@@ -2617,14 +2617,6 @@ func test_a_full_tray_makes_room_for_the_finale_papers() -> void:
 	assert_bool(UpgradeDesk.pushes_in(save)).is_false()  # Nothing of the finale due.
 
 
-func test_each_memo_prints_its_closing_line_on_the_survey_tape() -> void:
-	var save := SaveGame.new()
-	for id: String in FINALE.slice(0, 5):
-		UpgradeDesk.apply(id, save)
-		assert_str(save.survey_tape[-1]).override_failure_message(id).is_equal(TranslationServer.translate(UpgradeDesk.MEMO_TAPE[id]))
-	assert_int(save.survey_tape.size()).is_equal(5)
-
-
 func test_the_former_staffs_memos_are_typed_crooked_on_plain_dyed_stock_and_the_boards_is_not() -> void:
 	for id: String in FINALE:
 		var card := UpgradeDesk.card_data(id)
@@ -2637,7 +2629,7 @@ func test_the_boards_memo_states_the_policy_line() -> void:
 	assert_str(UpgradeDesk.card_data("memo_5").body).contains("THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE.")
 
 
-func test_every_finale_paper_and_tape_line_reads_in_english_and_german() -> void:
+func test_every_finale_paper_reads_in_english_and_german() -> void:
 	var german := _german()
 	for id: String in FINALE:
 		var card := UpgradeDesk.card_data(id)
@@ -2647,5 +2639,3 @@ func test_every_finale_paper_and_tape_line_reads_in_english_and_german() -> void
 		for text: String in texts:
 			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
 			assert_bool(text.to_lower().contains("unit")).override_failure_message(id + " says units").is_false()
-	for line: String in UpgradeDesk.MEMO_TAPE.values():
-		assert_bool(german.has(line)).override_failure_message("no German for " + line).is_true()

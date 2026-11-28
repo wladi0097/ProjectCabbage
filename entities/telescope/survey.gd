@@ -19,7 +19,7 @@ signal holding_signed(index: int, signed: int, needed: int)
 ## The tier sealed (can_seal): it files itself, no dial. The listener loads the next tier's Planets
 ## and calls advance(planets). After a reload a sealed board that never turned sends it once more.
 signal tier_sealed(tier: int)
-## A line for the survey tape (incidents, walkouts, the merger; already on save.survey_tape).
+## A line for the survey tape (incidents, walkouts, the merger), shown under the slip (TelescopeView.show_tape).
 signal taped(line: String)
 
 const GREY := 0
@@ -823,10 +823,8 @@ func step(dt: float) -> void:
 	write(save)
 
 
-## Puts `line` on the survey tape (save.survey_tape, printed by the CONSOLIDATED READOUT, which also
-## prints the decimal-place lines itself) and sends it out (taped).
+## Sends `line` out on the survey tape (taped).
 func _tape(line: String) -> void:
-	ConsolidatedReadout.tape(save, line)
 	taped.emit(line)
 
 

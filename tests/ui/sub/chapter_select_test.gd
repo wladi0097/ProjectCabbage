@@ -132,10 +132,9 @@ func test_the_universe_start_opens_with_the_galaxys_fleet_as_home_garrison() -> 
 	assert_float(save.survey_away).is_equal(0.0)
 
 
-func test_the_universe_start_holds_the_sims_share_tape_place_and_battles_at_the_turn() -> void:
+func test_the_universe_start_holds_the_sims_share_and_battles_at_the_turn() -> void:
 	var save := _start(6)
 	assert_float(save.universe_owned).is_equal(5e-11)  # GALAXY filed whole: 5e17 Earths.
-	assert_int(save.survey_tape_place).is_equal(floori(Survey.tape_places(save.universe_owned)))
 	assert_int(SurveyTree.level(save, "fleet")).is_equal(4)
 	assert_int(save.autonomy_bought).is_equal(2)
 	assert_int(save.battles_lost).is_greater(0)
@@ -155,11 +154,9 @@ func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office
 	assert_int(survey.hand_at.size()).is_equal(survey.size())
 
 
-func test_the_galaxy_start_holds_the_sims_share_tape_place_and_tree_at_the_galaxy_opening() -> void:
+func test_the_galaxy_start_holds_the_sims_share_and_tree_at_the_galaxy_opening() -> void:
 	var save := _start(5)
 	assert_float(save.universe_owned).is_equal(3.3345e-23)  # SYSTEM filed whole: 333,450 Earths.
-	assert_int(save.survey_tape_place).is_equal(floori(Survey.tape_places(save.universe_owned)))
-	assert_int(save.survey_tape_place).is_equal(5)
 	assert_int(SurveyTree.level(save, "delegate")).is_equal(1)
 	assert_int(SurveyTree.level(save, "onboard")).is_equal(2)
 
