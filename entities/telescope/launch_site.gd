@@ -4,8 +4,9 @@ extends Node3D
 ## the sea behind it, seen from a little height. The rocket stands on `RocketSite` (RocketSite, the
 ## rocket stage, is instanced under it) and its `launched` is passed on as this scene's own.
 ## Motion: grass sways (telescope_grass shader), the sea rolls (telescope_ocean), the overcast drifts
-## (telescope_sky), gulls wheel off the cliff, the windsock turns in the wind. The grass clumps are
-## scattered here, kept off the pad.
+## (telescope_sky), the windsock turns in the wind. The turf rolls in low swells (ground_height, shared
+## with the telescope_ground shader), flat under the pad and the props. The grass clumps are scattered
+## here on it, kept off the pad.
 
 signal launched
 
@@ -14,23 +15,33 @@ const TUFTS := 5000
 const FIELD := Rect2(-28.0, -12.5, 56.0, 32.0)
 const PAD_CLEAR := 3.2
 const SEED := 4417
-## Gulls wheel round their Wheel node at this rate (rad/s on a 9 m circle, wider circles slower).
-const GULL_TURN := 0.32
+## The turf's swell (m, peak) and the spots kept flat for what stands on it (x, z, radius in m): the
+## rocket stage, blockhouse, cable trough, floodlight tower, sign and windsock. Behind TURF_FLAT_Z the
+## turf flattens out to meet the fence and the plateau lip.
+const SWELL := 0.32
+const FLATS: PackedVector3Array = [
+	Vector3(0.8, 0.5, 6.2), Vector3(-10.0, -3.0, 3.6), Vector3(-6.5, -1.8, 1.8),
+	Vector3(8.5, -5.0, 2.2), Vector3(-5.5, 7.5, 2.0), Vector3(-6.6, -8.6, 1.2),
+]
+const TURF_FLAT_Z := -7.5
+## The windsock's arm (to the hoop, m) and hoop radius, as built in tools/launch_props_geo.py.
+const SOCK_HOOP := Vector2(0.6, 0.42)
 ## The lettering area inside the sign's black border (m, local to SignText): every language must fit.
 const SIGN_TEXT := Vector2(2.1, 0.66)
 
 @onready var camera: Camera3D = $Camera
 @onready var _grass: MultiMeshInstance3D = $Grass
-@onready var _gulls: Node3D = $Gulls
 @onready var _sock: Node3D = $Windsock/Sock
 @onready var _fabric: GeometryInstance3D = $Windsock/Sock/Fabric
 @onready var _pad: Marker3D = $RocketSite
+@onready var _ground: MeshInstance3D = $Ground
 
 
 func _ready() -> void:
 	for child in _pad.get_children():
 		if child.has_signal(&"launched"):
 			child.connect(&"launched", launched.emit)
+	(_ground.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter(&"flats", FLATS)
 	var spots := tuft_spots(TUFTS, _pad.position, SEED)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
@@ -38,12 +49,12 @@ func _ready() -> void:
 	mm.instance_count = spots.size()
 	for i in spots.size():
 		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 1.0))
-		mm.set_instance_transform(i, Transform3D(turn, spots[i]))
+		var spot := spots[i]
+		spot.y = ground_height(spot.x, spot.z)
+		mm.set_instance_transform(i, Transform3D(turn, spot))
 
 
-func _process(delta: float) -> void:
-	for wheel: Node3D in _gulls.get_children():
-		wheel.rotate_y(GULL_TURN * delta * 9.0 / wheel.get_child(0).position.x)
+func _process(_delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	_sock.rotation = sock_pose(t)
 	_fabric.set_instance_shader_parameter(&"wind", wind_at(t))
@@ -55,12 +66,24 @@ static func wind_at(t: float) -> float:
 
 
 ## The windsock's rotation at time t: it swings round the pole, rolls a little, and droops when the
-## wind drops (it points along +x, so a negative z turn hangs it down).
+## wind drops (it points along +x, so a negative z turn hangs it down). The droop stops short of
+## swinging the hoop's lower rim back into the mast (about 0.8 rad on the 0.6 m arm).
 static func sock_pose(t: float) -> Vector3:
 	var wind := wind_at(t)
 	var swing := sin(t * 0.37) * 0.45 + sin(t * 1.3) * 0.1 * wind
-	var droop := -(1.0 - wind) * 1.0 + sin(t * 6.0) * 0.05 * wind
+	var droop := -(1.0 - wind) * 0.75 + sin(t * 6.0) * 0.04 * wind
 	return Vector3(sin(t * 4.1) * 0.08 * wind, swing, droop)
+
+
+## Height (m) of the turf at (x, z): low swells from four crossing waves, flattened at FLATS and
+## behind TURF_FLAT_Z. telescope_ground.gdshader builds the same surface, so keep the two in step.
+static func ground_height(x: float, z: float) -> float:
+	var h := sin(0.19 * x + 0.11 * z) * 0.5 + sin(-0.13 * x + 0.27 * z + 1.7) * 0.3 \
+			+ sin(0.47 * x + 0.31 * z + 0.6) * 0.14 + sin(-0.83 * x + 0.71 * z + 2.1) * 0.06
+	var keep := smoothstep(TURF_FLAT_Z - 3.0, TURF_FLAT_Z, z)
+	for flat in FLATS:
+		keep *= smoothstep(flat.z, flat.z + 2.5, Vector2(x - flat.x, z - flat.y).length())
+	return h * SWELL * keep
 
 
 ## Size (m) the label's text takes in the current language, unwrapped, at its pixel size.

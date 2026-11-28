@@ -6,7 +6,7 @@ render_mode cull_disabled;
 instance uniform float wind = 1.0;
 
 void vertex() {
-	float d = max(VERTEX.x - 0.18, 0.0);
+	float d = max(VERTEX.x - 0.62, 0.0);
 	float k = d * d * (0.012 + 0.022 * wind);
 	VERTEX.y += sin(TIME * 7.0 - d * 5.0) * k;
 	VERTEX.z += sin(TIME * 5.3 - d * 4.0 + 1.3) * k * 0.8;

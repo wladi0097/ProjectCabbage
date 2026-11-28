@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://entities/rocket/rocket_site.tscn" id="4_rocket"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_sky.gdshader" id="5_sky"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_ground.gdshader" id="6_ground"]
-[ext_resource type="Shader" path="res://assets/shaders/telescope_gull.gdshader" id="7_gull"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_plateau.res" id="m_plateau"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_stack.res" id="m_stack"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_headland_west.res" id="m_headland_west"]
@@ -17,7 +16,6 @@
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_rock_b.res" id="m_rock_b"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_rock_c.res" id="m_rock_c"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_grass_clump.res" id="m_grass_clump"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_gull.res" id="m_gull"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_blockhouse.res" id="p_blockhouse"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_conduits.res" id="p_conduits"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_flood_tower.res" id="p_flood_tower"]
@@ -64,9 +62,6 @@ vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 roughness = 0.95
 
-[sub_resource type="ShaderMaterial" id="GullMat"]
-shader = ExtResource("7_gull")
-
 [sub_resource type="ShaderMaterial" id="Sea"]
 shader = ExtResource("2_ocean")
 
@@ -82,7 +77,10 @@ shader = ExtResource("3_grass")
 transform_format = 1
 mesh = ExtResource("m_grass_clump")
 
-[sub_resource type="BoxMesh" id="Box"]
+[sub_resource type="PlaneMesh" id="Field"]
+size = Vector2(120, 32)
+subdivide_width = 239
+subdivide_depth = 63
 
 [sub_resource type="ShaderMaterial" id="Windy"]
 shader = ExtResource("8_sock")
@@ -125,9 +123,9 @@ material_override = SubResource("Blades")
 multimesh = SubResource("Tufts")
 
 [node name="Ground" type="MeshInstance3D" parent="."]
-transform = Transform3D(120, 0, 0, 0, 12, 0, 0, 0, 32, 0, -6, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 gi_mode = 0
-mesh = SubResource("Box")
+mesh = SubResource("Field")
 surface_material_override/0 = SubResource("Turf")
 
 [node name="Plateau" type="MeshInstance3D" parent="."]
@@ -163,49 +161,49 @@ surface_material_override/0 = SubResource("Land")
 cast_shadow = 0
 
 [node name="Rock0" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.6447, 0, -0.6280, 0, 0.9000, 0, 0.6280, 0, -0.6447, 13.200, -0.080, -5.100)
+transform = Transform3D(-0.6447, 0, -0.6280, 0, 0.9000, 0, 0.6280, 0, -0.6447, 13.200, -0.063, -5.100)
 gi_mode = 0
 mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock1" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.0361, 0, -0.6991, 0, 0.7000, 0, 0.6991, 0, -0.0361, 19.100, -0.080, -7.900)
+transform = Transform3D(-0.0361, 0, -0.6991, 0, 0.7000, 0, 0.6991, 0, -0.0361, 19.100, -0.021, -7.900)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock2" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.4483, 0, -1.5359, 0, 1.6000, 0, 1.5359, 0, 0.4483, -16.700, -0.080, 6.400)
+transform = Transform3D(0.4483, 0, -1.5359, 0, 1.6000, 0, 1.5359, 0, 0.4483, -16.700, -0.183, 6.400)
 gi_mode = 0
 mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0289, 0, -0.3891, 0, 1.1000, 0, 0.3891, 0, 1.0289, -16.800, -0.080, -6.000)
+transform = Transform3D(1.0289, 0, -0.3891, 0, 1.1000, 0, 0.3891, 0, 1.0289, -16.800, 0.073, -6.000)
 gi_mode = 0
 mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock4" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.1078, 0, -1.6966, 0, 1.7000, 0, 1.6966, 0, -0.1078, 15.800, -0.080, 0.700)
+transform = Transform3D(-0.1078, 0, -1.6966, 0, 1.7000, 0, 1.6966, 0, -0.1078, 15.800, -0.027, 0.700)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock5" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.7949, 0, -0.4220, 0, 0.9000, 0, 0.4220, 0, 0.7949, -18.900, -0.080, 3.100)
+transform = Transform3D(0.7949, 0, -0.4220, 0, 0.9000, 0, 0.4220, 0, 0.7949, -18.900, -0.176, 3.100)
 gi_mode = 0
 mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock6" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.1801, 0, 0.2175, 0, 1.2000, 0, -0.2175, 0, 1.1801, -21.800, -0.080, 4.000)
+transform = Transform3D(1.1801, 0, 0.2175, 0, 1.2000, 0, -0.2175, 0, 1.1801, -21.800, -0.109, 4.000)
 gi_mode = 0
 mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock7" type="MeshInstance3D" parent="."]
-transform = Transform3D(-1.9535, 0, 0.4286, 0, 2.0000, 0, -0.4286, 0, -1.9535, 12.600, -0.080, 6.800)
+transform = Transform3D(-1.9535, 0, 0.4286, 0, 2.0000, 0, -0.4286, 0, -1.9535, 12.600, 0.050, 6.800)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
@@ -217,7 +215,7 @@ mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock9" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.8302, 0, -1.1273, 0, 1.4000, 0, 1.1273, 0, -0.8302, -14.500, -0.080, -10.200)
+transform = Transform3D(-0.8302, 0, -1.1273, 0, 1.4000, 0, 1.1273, 0, -0.8302, -14.500, -0.075, -10.200)
 gi_mode = 0
 mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
@@ -229,49 +227,49 @@ mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock11" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.5303, 0, 0.4570, 0, 0.7000, 0, -0.4570, 0, 0.5303, 6.200, -0.080, -10.000)
+transform = Transform3D(0.5303, 0, 0.4570, 0, 0.7000, 0, -0.4570, 0, 0.5303, 6.200, -0.084, -10.000)
 gi_mode = 0
 mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock12" type="MeshInstance3D" parent="."]
-transform = Transform3D(-2.1586, 0, 0.4249, 0, 2.2000, 0, -0.4249, 0, -2.1586, -24.000, -0.080, -9.800)
+transform = Transform3D(-2.1586, 0, 0.4249, 0, 2.2000, 0, -0.4249, 0, -2.1586, -24.000, -0.060, -9.800)
 gi_mode = 0
 mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Rock13" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.0151, 0, 0.6998, 0, 0.7000, 0, -0.6998, 0, 0.0151, -13.200, -0.080, -9.900)
+transform = Transform3D(0.0151, 0, 0.6998, 0, 0.7000, 0, -0.6998, 0, 0.0151, -13.200, -0.070, -9.900)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.1857, 0, -0.2065, 0, 0.2777, 0, 0.2065, 0, 0.1857, 11.742, -0.040, -4.755)
+transform = Transform3D(0.1857, 0, -0.2065, 0, 0.2777, 0, 0.2065, 0, 0.1857, 11.742, -0.022, -4.755)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble1" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.3754, 0, 0.2089, 0, 0.4297, 0, -0.2089, 0, 0.3754, -15.099, -0.040, 6.465)
+transform = Transform3D(0.3754, 0, 0.2089, 0, 0.4297, 0, -0.2089, 0, 0.3754, -15.099, -0.196, 6.465)
 gi_mode = 0
 mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble2" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.1871, 0, 0.1779, 0, 0.2582, 0, -0.1779, 0, -0.1871, 14.204, -0.040, 0.134)
+transform = Transform3D(-0.1871, 0, 0.1779, 0, 0.2582, 0, -0.1779, 0, -0.1871, 14.204, 0.058, 0.134)
 gi_mode = 0
 mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble3" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.2176, 0, 0.3297, 0, 0.3950, 0, -0.3297, 0, 0.2176, 12.150, -0.040, 5.305)
+transform = Transform3D(0.2176, 0, 0.3297, 0, 0.3950, 0, -0.3297, 0, 0.2176, 12.150, 0.157, 5.305)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble4" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.3118, 0, -0.1618, 0, 0.3513, 0, 0.1618, 0, 0.3118, -14.403, -0.040, -8.915)
+transform = Transform3D(0.3118, 0, -0.1618, 0, 0.3513, 0, 0.1618, 0, 0.3118, -14.403, 0.054, -8.915)
 gi_mode = 0
 mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
@@ -283,58 +281,16 @@ mesh = ExtResource("m_rock_a")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble6" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.0585, 0, -0.3804, 0, 0.3848, 0, 0.3804, 0, -0.0585, -22.850, -0.040, -8.946)
+transform = Transform3D(-0.0585, 0, -0.3804, 0, 0.3848, 0, 0.3804, 0, -0.0585, -22.850, 0.069, -8.946)
 gi_mode = 0
 mesh = ExtResource("m_rock_b")
 surface_material_override/0 = SubResource("Land")
 
 [node name="Pebble7" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.0756, 0, 0.2938, 0, 0.3033, 0, -0.2938, 0, 0.0756, -20.020, -0.040, 3.700)
+transform = Transform3D(0.0756, 0, 0.2938, 0, 0.3033, 0, -0.2938, 0, 0.0756, -20.020, -0.112, 3.700)
 gi_mode = 0
 mesh = ExtResource("m_rock_c")
 surface_material_override/0 = SubResource("Land")
-
-[node name="Gulls" type="Node3D" parent="."]
-
-[node name="Wheel0" type="Node3D" parent="Gulls"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12.0, 7.0, -26.0)
-
-[node name="Gull" type="MeshInstance3D" parent="Gulls/Wheel0"]
-transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 9.0, 0, 0)
-gi_mode = 0
-cast_shadow = 0
-mesh = ExtResource("m_gull")
-surface_material_override/0 = SubResource("GullMat")
-
-[node name="Wheel1" type="Node3D" parent="Gulls"]
-transform = Transform3D(-0.4161, 0, 0.9093, 0, 1, 0, -0.9093, 0, -0.4161, -4.0, 10.0, -38.0)
-
-[node name="Gull" type="MeshInstance3D" parent="Gulls/Wheel1"]
-transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 13.0, 0, 0)
-gi_mode = 0
-cast_shadow = 0
-mesh = ExtResource("m_gull")
-surface_material_override/0 = SubResource("GullMat")
-
-[node name="Wheel2" type="Node3D" parent="Gulls"]
-transform = Transform3D(-0.6536, 0, -0.7568, 0, 1, 0, 0.7568, 0, -0.6536, 16.0, 6.0, -24.0)
-
-[node name="Gull" type="MeshInstance3D" parent="Gulls/Wheel2"]
-transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 7.0, 0, 0)
-gi_mode = 0
-cast_shadow = 0
-mesh = ExtResource("m_gull")
-surface_material_override/0 = SubResource("GullMat")
-
-[node name="Wheel3" type="Node3D" parent="Gulls"]
-transform = Transform3D(0.5403, 0, 0.8415, 0, 1, 0, -0.8415, 0, 0.5403, 28.0, 11.0, -46.0)
-
-[node name="Gull" type="MeshInstance3D" parent="Gulls/Wheel3"]
-transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 11.0, 0, 0)
-gi_mode = 0
-cast_shadow = 0
-mesh = ExtResource("m_gull")
-surface_material_override/0 = SubResource("GullMat")
 
 [node name="Blockhouse" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.9397, 0, 0.3420, 0, 1.0000, 0, -0.3420, 0, 0.9397, -10.000, 0.000, -3.000)
