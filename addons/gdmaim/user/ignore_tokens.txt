@@ -762,3 +762,5 @@ survey_taught
 survey_autopilot
 assembled
 sealed
+first_opposition
+opposition
