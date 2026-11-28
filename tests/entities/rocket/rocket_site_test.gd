@@ -193,8 +193,9 @@ func test_a_held_part_is_carried_by_the_desks_glove_scaled_up_to_the_site() -> v
 	assert_bool(hand.visible).is_false()
 	site._grab(0)
 	assert_bool(hand.visible).is_true()
-	assert_int(hand.pose).is_equal(HandModel.Pose.GRAB)
-	assert_float(hand.size).is_greater_equal(5.0)  # A desk glove is a fist across: at the site it must read.
+	assert_int(hand.pose).is_equal(HandModel.Pose.REACH)  # Fingers out and hooked over the part, not a fist.
+	assert_float(hand.size).is_between(6.0, 10.0)  # Large next to the part, never hiding it.
+	assert_float(hand.sleeve).is_less(0.5)  # The cuff stays small: the glove reads, not a black sleeve.
 	site.drop(0)
 	assert_bool(hand.visible).is_false()
 

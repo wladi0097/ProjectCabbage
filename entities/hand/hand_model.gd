@@ -55,6 +55,8 @@ var pose := Pose.POINT:
 		pose = value
 ## Uniform scale about the anchor (the hired hands are half size).
 @export var size := 1.0
+## The cuff's scale (the sleeve bone): below 1 where a long dark sleeve would hide the glove.
+@export var sleeve := 1.0
 var _punch := 0.0
 var _angles: Array = POSES[Pose.POINT].duplicate(true)
 var _anchor: Vector3 = ANCHORS[Pose.POINT]
@@ -143,6 +145,7 @@ static func blend(from: Array, to: Array, t: float) -> Array:
 func _apply_angles() -> void:
 	# the sleeve stays level while the glove pitches
 	_skeleton.set_bone_pose_rotation(_sleeve, Quaternion(Vector3.RIGHT, -_pitch))
+	_skeleton.set_bone_pose_scale(_sleeve, Vector3.ONE * sleeve)
 	for f in FINGERS.size():
 		for s in 3:
 			var bone := _bones[f][s]

@@ -48,6 +48,8 @@ const DROP_HEIGHT := 9.0
 ## How long the notice over the pad stays up (s).
 const NOTICE_TIME := 2.6
 const LAMP_LIT := 3.5
+## Where the glove's knuckles sit on a held part (see _hold).
+const GRIP := Vector3(-0.6, 0.95, 0.5)
 
 ## Seconds per countdown lamp and of the climb out of sight; how high it climbs.
 @export var countdown_step := 0.9
@@ -292,7 +294,7 @@ func _pick() -> Node3D:
 func _grab(i: int) -> void:
 	_dragging = i
 	_grab_offset = Vector3.ZERO
-	_hand.pose = HandModel.Pose.GRAB
+	_hand.pose = HandModel.Pose.REACH
 	_hand.visible = true
 	_hold(i, 0.0)
 	var ray := _mouse_ray()
@@ -371,9 +373,10 @@ func _pin_notice() -> void:
 	_notice.position = camera.unproject_position(at) - Vector2(_notice.size.x / 2.0, _notice.size.y)
 
 
-## The glove holds part `i` by its top, knuckles over it.
+## The glove holds part `i` by its top edge on the upper left, knuckles there (GRIP, in the part's
+## size: x and z of its reach, y of its height).
 func _hold(i: int, delta: float) -> void:
-	var top := _part(i).global_transform * Vector3(0, HEIGHTS[i], 0)
+	var top := _part(i).global_transform * Vector3(GRIP.x * REACH[i], GRIP.y * HEIGHTS[i], GRIP.z * REACH[i])
 	# HandModel offsets its anchor in its parent's space: undo HandRig's tip on that offset.
 	var anchor := HandModel.ANCHORS[_hand.pose] as Vector3
 	_hand.move_to(top + _hand.basis * anchor - _hand.global_basis * anchor, delta)
