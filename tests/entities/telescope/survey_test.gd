@@ -1369,12 +1369,12 @@ func test_the_beam_wipes_the_pickets_on_its_line_nearer_than_its_target_without_
 
 func test_a_lost_battle_names_the_incident_the_silence_is_held_for() -> void:
 	var s := universe([])
-	s._battle(ABELL_262, true, 10.0, true)
+	s._battle(ABELL_262, true, true, [10.0, 10.0, 10.0, 0.0])
 	assert_str(s.save.last_lost_incident).is_empty()  # A win is no loss.
-	s._battle(ABELL_262, false, 0.0, true)
+	s._battle(ABELL_262, false, true, [10.0, 0.0, 10.0, 5.0])
 	assert_str(s.save.last_lost_incident).is_equal("ABELL 262")  # Unfiled: where it happened.
 	s.save.stamped.append(Survey.CARD_INCIDENTS)
-	s._battle(ABELL_262, false, 0.0, true)
+	s._battle(ABELL_262, false, true, [10.0, 0.0, 10.0, 5.0])
 	assert_bool(Survey.INCIDENT_NAMES.has(s.save.last_lost_incident)).is_true()
 
 
@@ -1714,3 +1714,33 @@ func test_a_body_counts_our_drones_flying_in_to_it() -> void:
 	var arriving := s.arriving()
 	assert_float(arriving[3]).is_equal(5.0 + 4.0)
 	assert_float(arriving[0]).is_equal(0.0)
+
+
+func test_a_raid_is_sent_to_the_view_with_the_sims_result_and_hits_the_warned_body() -> void:
+	var s := raided(100.0)
+	var got: Array[Survey.Fight] = []
+	s.fought.connect(func(f: Survey.Fight) -> void: got.append(f))
+	assert_array(Array(s.raid_targets())).is_equal([1])
+	s.step(20.0)
+	assert_int(got.size()).is_equal(1)
+	assert_int(got[0].body).is_equal(1)
+	assert_bool(got[0].won).is_true()
+	assert_float(got[0].theirs_in).is_equal(50.0)
+	assert_float(got[0].theirs_out).is_equal(0.0)
+	assert_float(got[0].ours_out).is_equal(s.drones[1])
+	assert_float(got[0].ours_in - got[0].ours_out).is_equal_approx(50.0 * Survey.THEIRS / Survey.strength(s.save), 1e-6)
+
+
+func test_a_lost_clash_is_sent_to_the_view_with_the_pickets_left() -> void:
+	var s := galaxy()
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 10.0
+	var got: Array[Survey.Fight] = []
+	s.fought.connect(func(f: Survey.Fight) -> void: got.append(f))
+	s._clash(2, 17.0, true)
+	assert_bool(got[0].won).is_false()
+	assert_int(got[0].paid).is_equal(0)
+	assert_float(got[0].ours_in).is_equal(17.0)
+	assert_float(got[0].ours_out).is_equal(0.0)
+	assert_float(got[0].theirs_in).is_equal(10.0)
+	assert_float(got[0].theirs_out).is_equal(s.drones[2])

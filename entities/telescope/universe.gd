@@ -279,7 +279,7 @@ func board(tier: int) -> Array[Planet]:
 
 ## Draws `survey` on the board: the current tier's Planets take their angles and states (the body where a
 ## works council forms wears the rust warning ring), the fleets in flight their specks, the pickets theirs
-## (cold grey-sage, a dark core: never our green), Drone 1 its tag and trail, the HEAD OFFICE scaffold one layer per section card stamped. The
+## (muted rust-red, a dark core: never our green), fights play out at their bodies (_show_fights), Drone 1 its tag and trail, the HEAD OFFICE scaffold one layer per section card stamped. The
 ## home moves only when the tier or EXTENDED SURVEY changes (snapped there on the first sync: a load), and
 ## the wide home names and enlarges the bodies. While a tier turn dollies out, the old board stands still.
 func sync(survey: Survey) -> void:
@@ -315,9 +315,12 @@ func sync(survey: Survey) -> void:
 	if not survey.started() or _turning:  # Turning: the survey is on the next board, the old one is shown.
 		fleets.show_fleets([])
 		pickets.show_fleets([])
+		_flashes.multimesh.visible_instance_count = 0
 		_drone_tag.visible = false
 		return
 	var arriving := survey.arriving()
+	var warned := survey.raid_targets() if raid_soon(survey) else PackedInt32Array()
+	var blink := fmod(survey.time * RAID_BLINK, 1.0) < 0.5
 	for planet in board(survey.tier):
 		var i := planet.index
 		planet.set_angle(survey.angle(i))
@@ -327,6 +330,9 @@ func sync(survey: Survey) -> void:
 		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i], arriving[i])
 		planet.show_count(tag)
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
+		# Contested (rivals hold it: a fight to be had) wears the warning; a raid's target flashes it.
+		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED or (blink and warned.has(i)))
+		planet.show_stamp("", WON_INK, 0.0)
 		planet.show_tag(status_tag(survey, i))
 		if survey.tier == 1:
 			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss()))
@@ -341,7 +347,12 @@ func sync(survey: Survey) -> void:
 	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
 		_sync_station(survey)
 	var px := SurveyInput.pixel_size(camera, to_global(dollied(camera.transform, 0.0).origin))
-	pickets.show_fleets(picket_specks(survey, board(survey.tier)), survey.tier, px)
+	_fights.assign(_fights.filter(func(f: Survey.Fight) -> bool: return f.tier == survey.tier and live(f, survey.time)))
+	var busy := {}  # Bodies mid-fight: their pickets are in the fight's ring.
+	for f in _fights:
+		if fight_k(f, survey.time) < 1.0:
+			busy[f.body] = true
+	var theirs := picket_specks(survey, board(survey.tier), busy)
 	var shown: Array[SurveyFleets.Speck] = []
 	var drone_1 := Vector3.INF
 	for f in survey.fleets:
@@ -351,6 +362,8 @@ func sync(survey: Survey) -> void:
 			drone_1 = SurveyFleets.spot(speck.from, speck.to, speck.t)
 			if tagged:
 				_trail(speck)
+	_show_fights(survey, px, shown, theirs)
+	pickets.show_fleets(theirs, survey.tier, px)
 	fleets.show_fleets(shown, survey.tier, px)
 	# EMPLOYEE OF THE MONTH: Drone 1 wears its name tag, in flight or where it waits.
 	if drone_1 == Vector3.INF and survey.drone_1 >= 0:
@@ -381,10 +394,10 @@ static func status_tag(survey: Survey, i: int) -> String:
 
 ## The walkers picketing each UNAFFILIATED body, circling it (PICKET_RING of its radius on `bodies`, the
 ## board's Planets, else of one unit), turning with the sim's clock.
-static func picket_specks(survey: Survey, bodies: Array[Planet] = []) -> Array[SurveyFleets.Speck]:
+static func picket_specks(survey: Survey, bodies: Array[Planet] = [], busy := {}) -> Array[SurveyFleets.Speck]:
 	var out: Array[SurveyFleets.Speck] = []
 	for i in survey.owner.size():
-		if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0:
+		if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0 and not busy.has(i):
 			var picket := SurveyFleets.Speck.new(survey.position(i), survey.position(i), 0.5, survey.drones[i])
 			picket.ring = SurveyFleets.PICKET_RING * (bodies[i].radius() if i < bodies.size() else 1.0)
 			picket.spin = survey.time * SurveyFleets.PICKET_SPIN
@@ -440,6 +453,130 @@ func _trail(speck: SurveyFleets.Speck) -> void:
 	_drone_trail.visible = true
 	_drone_trail.transform = Transform3D(Basis.looking_at(head - tail) * Basis.from_scale(Vector3(1.0, 1.0, head.distance_to(tail))),
 			(head + tail) / 2.0)
+
+
+# ---------------------------------------------------------------- fights (research/chapter4-survey.md)
+## The sim settles a clash or raid at once (Survey.fought); the board plays it at its body over
+## FIGHT_TIME s: both sides' ships close in from FIGHT_RING to CLOSE_RING body radii (clear of the
+## conversion gauge, Planet.PROGRESS_RING, and the body's own glow) in two rings turning
+## against each other, blinking out in small flashes as each side's losses come in (at most FIGHT_SHIPS
+## a side), the count tag ticking down to the sim's result; then the stamp (WON +n green, LOST rust)
+## fades over STAMP_TIME s. Fights run on sim time: one fought while the view was shut has played out
+## by the time it opens (no backlog). Only the view: nothing here touches the Survey.
+const FIGHT_TIME := 2.0
+const STAMP_TIME := 1.6
+const FIGHT_SHIPS := 24
+const FIGHT_RING := 4.6
+const CLOSE_RING := 2.7
+const FIGHT_SPIN := 1.1
+## A flash lasts FLASH_TIME s and grows to FLASH_PX pixels across.
+const FLASH_TIME := 0.3
+const FLASH_PX := 18.0
+## A raid's target flashes the warning for RAID_WARN s before the raid, blinking RAID_BLINK times a second.
+const RAID_WARN := 3.0
+const RAID_BLINK := 4.0
+const WON_INK := Planet.DONE_INK
+const LOST_INK := Color(0.62, 0.45, 0.41, 1.0)
+const FLASH_OURS := Color(0.86, 0.92, 0.9, 1.0)
+const FLASH_THEIRS := Color(0.76, 0.56, 0.5, 1.0)
+
+@onready var _flashes: MultiMeshInstance3D = $Flashes
+## The fights still playing or stamped, at most one a body (Survey.fought, by way of fight).
+var _fights: Array[Survey.Fight] = []
+
+
+## A fight to play (Survey.fought): it replaces one still on the same body; played-out ones go.
+func fight(f: Survey.Fight) -> void:
+	_fights.assign(_fights.filter(func(o: Survey.Fight) -> bool: return o.body != f.body and o.tier == f.tier and live(o, f.at)))
+	_fights.append(f)
+
+
+func fights() -> Array[Survey.Fight]:
+	return _fights
+
+
+## The next raid comes within RAID_WARN s (GALAXY on, the tier not sealed).
+static func raid_soon(survey: Survey) -> bool:
+	return survey.tier >= 1 and not survey.sealed and survey.raid_next - survey.time <= RAID_WARN
+
+
+## Fight `f` is still on the board at sim time `time` (playing or stamped).
+static func live(f: Survey.Fight, time: float) -> bool:
+	return time - f.at < FIGHT_TIME + STAMP_TIME
+
+
+## How far through its FIGHT_TIME fight `f` is at `time` (0..1).
+static func fight_k(f: Survey.Fight, time: float) -> float:
+	return clampf((time - f.at) / FIGHT_TIME, 0.0, 1.0)
+
+
+## Our drones the count tag shows during fight `f`: from those that went in down to the sim's result.
+static func fight_count(f: Survey.Fight, time: float) -> float:
+	return lerpf(f.ours_in, f.ours_out, fight_k(f, time))
+
+
+## One side's ships in a fight: x at the start (its drones at `per` a ship, at most FIGHT_SHIPS), y at
+## the end (the same share of them as survives).
+static func fight_ships(drones: float, left: float, per: int) -> Vector2i:
+	var start := mini(FIGHT_SHIPS, SurveyFleets.specks(drones, per))
+	return Vector2i(start, roundi(start * clampf(left / drones, 0.0, 1.0)) if drones > 0.0 else 0)
+
+
+## The stamp fight `f` ends with: WON +n (n commendations; WON with none) or LOST.
+func stamp_text(f: Survey.Fight) -> String:
+	if not f.won:
+		return tr("LOST")
+	return tr("WON +%s") % Num.big(f.paid) if f.paid > 0 else tr("WON")
+
+
+## Draws every live fight: their rings into `ours` / `theirs` (the fleets' and pickets' specks), the
+## count tags while they play, the stamps after, and the flashes.
+func _show_fights(survey: Survey, px: float, ours: Array[SurveyFleets.Speck], theirs: Array[SurveyFleets.Speck]) -> void:
+	var bodies := board(survey.tier)
+	var per := Survey.SPECK[survey.tier]
+	var flashes := _flashes.multimesh
+	var lit := 0
+	for f in _fights:
+		if f.body >= bodies.size():
+			continue
+		var planet := bodies[f.body]
+		var k := fight_k(f, survey.time)
+		if k >= 1.0:
+			var fade := 1.0 - (survey.time - f.at - FIGHT_TIME) / STAMP_TIME
+			planet.show_stamp(stamp_text(f), WON_INK if f.won else LOST_INK, fade)
+			continue
+		planet.show_count(Num.big(floorf(fight_count(f, survey.time))))
+		var at := survey.position(f.body)
+		var reach := planet.radius() * lerpf(FIGHT_RING, CLOSE_RING, ease(k, 0.4))
+		for side in 2:
+			var ships := fight_ships(f.theirs_in if side == 1 else f.ours_in, f.theirs_out if side == 1 else f.ours_out, per)
+			var lost := ships.x - ships.y
+			var ring := SurveyFleets.Speck.new(at, at, 0.5, (ships.x - floori(lost * k)) * per)
+			ring.ring = reach
+			ring.spin = _fight_spin(f, side, survey.time, ships.x)
+			ring.slots = ships.x
+			(theirs if side == 1 else ours).append(ring)
+			for m in range(1, lost + 1):  # Loss m blinks out at m / lost of the fight, from the ring's last place.
+				var when := f.at + FIGHT_TIME * m / lost
+				var age := survey.time - when
+				if age < 0.0 or age >= FLASH_TIME or lit >= flashes.instance_count:
+					continue
+				var r := planet.radius() * lerpf(FIGHT_RING, CLOSE_RING, ease(fight_k(f, when), 0.4))
+				var a := _fight_spin(f, side, when, ships.x) + TAU * (ships.x - m) / ships.x
+				var grow := age / FLASH_TIME
+				var size := FLASH_PX * px * (0.35 + 0.65 * grow)
+				flashes.set_instance_transform(lit, Transform3D(Basis.from_scale(Vector3.ONE * size),
+						Vector3(at.x + cos(a) * r, SurveyFleets.LIFT, at.y + sin(a) * r)))
+				var ink := FLASH_THEIRS if side == 1 else FLASH_OURS
+				flashes.set_instance_color(lit, Color(ink, 1.0 - grow))
+				lit += 1
+	flashes.visible_instance_count = lit
+
+
+## A fight ring's turn at `time`: ours one way, theirs the other, half a place apart.
+static func _fight_spin(f: Survey.Fight, side: int, time: float, places: int) -> float:
+	var turned := FIGHT_SPIN * (time - f.at)
+	return -turned + PI / places if side == 1 else turned
 
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)

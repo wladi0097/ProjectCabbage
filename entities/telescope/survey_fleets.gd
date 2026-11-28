@@ -40,6 +40,8 @@ class Speck:
 	var along: float
 	var ring := 0.0
 	var spin := 0.0
+	## A ring's places (0: one per ship): a fight's rings keep their spacing as ships blink out.
+	var slots := 0
 
 	func _init(from_at: Vector2, to_at: Vector2, at: float, drones: float, route := PackedVector2Array(), whole := -1.0) -> void:
 		from = from_at
@@ -141,7 +143,8 @@ static func _stream(fleet: Speck, n: int, px: float, out: Array[Transform3D]) ->
 
 ## Picket `fleet`'s `n` ships circling its body (`ring` units out, turned `spin`), noses along the turn.
 static func _circle(fleet: Speck, n: int, px: float, out: Array[Transform3D]) -> void:
+	var places := maxi(n, fleet.slots)
 	for k in n:
-		var a := fleet.spin + TAU * k / n
+		var a := fleet.spin + TAU * k / places
 		var at := Vector3(fleet.from.x + cos(a) * fleet.ring, LIFT, fleet.from.y + sin(a) * fleet.ring)
 		out.append(ship(at, Vector3(-sin(a), 0.0, cos(a)), px))

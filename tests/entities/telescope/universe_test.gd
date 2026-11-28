@@ -505,6 +505,8 @@ func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_on_i
 	var survey := _galaxy_survey(universe)
 	survey.review = 33
 	survey.review_until = survey.time + 13.2
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")  # The English text: the machine's own locale may be German.
 	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S")
 	survey.drones[33] = Survey.headcount(survey.save, survey.r0(33)) + 5.0
 	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S\nOVERSTAFFED")
@@ -512,6 +514,7 @@ func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_on_i
 	universe.sync(survey)
 	assert_str(universe.board(1)[33].tag_text()).is_equal("UNDER REVIEW · 14 S\nOVERSTAFFED")
 	assert_str(universe.board(1)[34].tag_text()).is_empty()
+	TranslationServer.set_locale(was)
 
 
 func test_a_galaxy_fleet_flies_along_its_lanes_hop_by_hop() -> void:
@@ -1056,7 +1059,7 @@ func _ship_ink(node: String) -> Array[Color]:
 	var out: Array[Color] = []
 	for y in image.get_height():
 		for x in image.get_width():
-			var c := image.get_pixel(x, y)
+			var c := image.get_pixel(x, y) * (fleet.multimesh.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color
 			if c.a > 0.9:
 				out.append(c)
 	return out
@@ -1176,3 +1179,151 @@ func test_each_body_on_the_board_shows_its_drones_and_those_flying_in() -> void:
 	assert_str(count.call("Earth").text).is_equal("5")
 	assert_str(count.call("Mars").text).is_equal("+5")
 	assert_bool(count.call("Venus").visible).is_false()  # Grey, nobody on it or on the way.
+
+
+# ---------------------------------------------------------------- fights on the board
+
+## A GALAXY survey on `universe`: body 1 ours with `garrison` interns, body 2 held by rivals with
+## `pickets`; its fights play on the board unless `shown` is false.
+func _contested(universe: Universe, garrison: float, pickets: float, shown := true) -> Survey:
+	var survey := _galaxy_survey(universe)
+	survey.owner[1] = Survey.OURS
+	survey.resist[1] = 0.0
+	survey.drones[1] = garrison
+	survey.owner[2] = Survey.UNAFFILIATED
+	survey.drones[2] = pickets
+	if shown:
+		survey.fought.connect(universe.fight)
+	return survey
+
+
+func test_a_fight_plays_at_its_body_for_two_seconds_and_ends_with_its_stamp() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.step(20.0)  # The raid: 20 raiders on our 200.
+	assert_int(universe.fights().size()).is_equal(1)
+	var f := universe.fights()[0]
+	assert_int(f.body).is_equal(1)
+	assert_bool(f.won).is_true()
+	var body := universe.board(1)[1]
+	survey.time = f.at + Universe.FIGHT_TIME * 0.5
+	universe.sync(survey)
+	assert_str(body.stamp_text()).is_empty()  # Mid-fight: no stamp yet.
+	var ours := Universe.fight_ships(f.ours_in, f.ours_out, Survey.SPECK[1])
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_between(ours.y + 1, ours.x - 1)  # Some blinked out.
+	assert_int(universe.pickets.multimesh.visible_instance_count).is_greater(4)  # The 20 still picketing, plus the raiders.
+	assert_int((universe.get_node("Flashes") as MultiMeshInstance3D).multimesh.visible_instance_count).is_greater(0)
+	survey.time = f.at + Universe.FIGHT_TIME + 0.2
+	universe.sync(survey)
+	assert_str(body.stamp_text()).is_equal(universe.stamp_text(f))
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)  # The rings are gone.
+	survey.time = f.at + Universe.FIGHT_TIME + Universe.STAMP_TIME + 0.1
+	universe.sync(survey)
+	assert_str(body.stamp_text()).is_empty()
+	assert_array(universe.fights()).is_empty()
+
+
+func test_a_lost_fight_is_stamped_lost_and_a_won_one_with_its_commendations() -> void:
+	var universe := _universe()
+	var f := Survey.Fight.new()
+	f.won = true
+	f.paid = 12
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("WON +%s") % "12")
+	f.paid = 0
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("WON"))
+	f.won = false
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("LOST"))
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("de")
+	var lost := universe.stamp_text(f)
+	f.won = true
+	f.paid = 12
+	var won := universe.stamp_text(f)
+	TranslationServer.set_locale(was)
+	assert_str(lost).is_equal("VERLOREN")
+	assert_str(won).is_equal("GEWONNEN +12")
+
+
+func test_the_count_tag_ticks_down_through_a_fight_to_the_sims_result() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.step(20.0)
+	var f := universe.fights()[0]
+	var left := survey.drones[1]
+	assert_float(f.ours_out).is_equal(left)
+	var label := universe.board(1)[1].get_node("Body/Count") as Label3D
+	survey.time = f.at + Universe.FIGHT_TIME * 0.5
+	universe.sync(survey)
+	var mid := Universe.fight_count(f, survey.time)
+	assert_float(mid).is_greater(left + 1.0)
+	assert_float(mid).is_less(f.ours_in - 1.0)
+	assert_str(label.text).is_equal(Num.big(floorf(mid)))
+	assert_float(Universe.fight_count(f, f.at + Universe.FIGHT_TIME)).is_equal(left)
+	survey.time = f.at + Universe.FIGHT_TIME + 0.1
+	universe.sync(survey)
+	assert_str(label.text).is_equal(Planet.count_text(true, left, 0.0))
+
+
+func test_a_body_held_by_rivals_wears_the_warning_sign_on_every_tier() -> void:
+	var universe := _universe()
+	for survey: Survey in [_survey(universe), _galaxy_survey(universe), _universe_survey(universe, Survey.new())]:
+		survey.owner[3] = Survey.UNAFFILIATED
+		survey.drones[3] = 100.0
+		universe.end_turn()  # Each survey brings its own board.
+		universe.sync(survey)
+		var bodies := universe.board(survey.tier)
+		assert_bool(bodies[3].is_alerted()).is_true()
+		assert_bool(bodies[4].is_alerted()).is_false()
+		assert_int(universe.pickets.multimesh.visible_instance_count).is_greater(0)  # Its rivals circle it.
+
+
+func test_a_raids_target_flashes_its_warning_a_moment_before_the_raid_hits_it() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	var ours := universe.board(1)[1]
+	survey.step(16.0)  # 4 s to the raid: nothing yet.
+	universe.sync(survey)
+	assert_bool(ours.is_alerted()).is_false()
+	survey.step(2.0)  # 2 s to the raid.
+	universe.sync(survey)
+	assert_bool(ours.is_alerted()).is_true()
+	assert_array(universe.fights()).is_empty()  # Not hit yet.
+	survey.step(2.0)
+	assert_int(universe.fights()[0].body).is_equal(1)  # The warned body is the one hit.
+
+
+func test_a_fight_fought_while_the_view_was_shut_is_over_when_it_opens() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.step(20.0)
+	survey.step(10.0)  # The view stays shut: no sync.
+	universe.sync(survey)
+	assert_array(universe.fights()).is_empty()
+	assert_str(universe.board(1)[1].stamp_text()).is_empty()
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)
+	assert_int((universe.get_node("Flashes") as MultiMeshInstance3D).multimesh.visible_instance_count).is_equal(0)
+
+
+func test_playing_fights_on_the_board_never_changes_their_outcome() -> void:
+	var universe := _universe()
+	var watched := _contested(universe, 30.0, 400.0)
+	var unwatched := _contested(universe, 30.0, 400.0, false)
+	for k in 100:
+		watched.step(0.5)
+		unwatched.step(0.5)
+		universe.sync(watched)
+	assert_int(watched.save.battles_won + watched.save.battles_lost).is_greater(0)
+	assert_array(Array(watched.owner)).is_equal(Array(unwatched.owner))
+	assert_array(Array(watched.drones)).is_equal(Array(unwatched.drones))
+	assert_int(watched.save.commendations).is_equal(unwatched.save.commendations)
+
+
+func test_rival_ships_are_a_muted_rust_red() -> void:
+	var ink := _ship_ink("Pickets")
+	var sum := Color(0, 0, 0, 0)
+	for c in ink:
+		sum += c
+	var mean := sum / ink.size()
+	assert_float(mean.r).is_greater(mean.g + 0.05)  # Redder than the plain rust-grey.
+	assert_float(mean.g).is_greater_equal(mean.b)
+	assert_float(mean.s).is_less(0.4)  # Muted: never a bright red.

@@ -149,6 +149,7 @@ mesh = SubResource("Speck")
 transparency = 1
 cull_mode = 2
 shading_mode = 0
+albedo_color = Color(1, 0.9, 0.88, 1)
 albedo_texture = ExtResource("25_ship_rust")
 texture_filter = 3
 
@@ -161,6 +162,27 @@ transform_format = 1
 instance_count = 200
 visible_instance_count = 0
 mesh = SubResource("Picket")
+
+[sub_resource type="StandardMaterial3D" id="FlashInk"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+no_depth_test = true
+
+[sub_resource type="SphereMesh" id="Flash"]
+material = SubResource("FlashInk")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="MultiMesh" id="FlashDots"]
+transform_format = 1
+use_colors = true
+instance_count = 64
+visible_instance_count = 0
+mesh = SubResource("Flash")
 
 [sub_resource type="StandardMaterial3D" id="SelectInk"]
 transparency = 1
@@ -1429,6 +1451,11 @@ gi_mode = 0
 cast_shadow = 0
 multimesh = SubResource("PicketSpecks")
 script = ExtResource("4_fleets")
+
+[node name="Flashes" type="MultiMeshInstance3D" parent="."]
+gi_mode = 0
+cast_shadow = 0
+multimesh = SubResource("FlashDots")
 
 [node name="SurveyInput" type="Node3D" parent="."]
 script = ExtResource("5_input")

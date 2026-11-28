@@ -21,6 +21,8 @@ signal holding_signed(index: int, signed: int, needed: int)
 signal tier_sealed(tier: int)
 ## A line for the survey tape (incidents, walkouts, the merger), shown under the slip (TelescopeView.show_tape).
 signal taped(line: String)
+## A clash or raid was fought (Universe.fight plays it on the board; the outcome is already settled).
+signal fought(fight: Fight)
 
 ## SYSTEM's Moon (index): the first open's lesson sends there (teaching).
 const MOON := 1
@@ -177,6 +179,20 @@ class Fleet:
 	var drone_1: bool
 	## The bodies it flies through, source to target (lane boards; [source, target] on SYSTEM).
 	var path: PackedInt32Array
+
+
+## A battle as the view plays it: at which body, on which tier, when (sim s), won or lost, the
+## commendations paid, and each side's drones going in and left after (the sim's result).
+class Fight:
+	var body: int
+	var tier: int
+	var at: float
+	var won: bool
+	var paid: int
+	var ours_in: float
+	var ours_out: float
+	var theirs_in: float
+	var theirs_out: float
 
 
 var save: SaveGame
@@ -1242,27 +1258,46 @@ func _raid() -> void:
 	for i in owner.size():
 		if owner[i] != UNAFFILIATED or drones[i] < 1.0:
 			continue
-		var j := -1
-		var j_hops := 0
-		var dist := hops_from(i)
-		for k in range(1, owner.size()):
-			if owner[k] != OURS:
-				continue
-			var hops := dist[k] + 1 if dist[k] > 0 else owner.size() + 1  # route(i, k)'s size
-			if j < 0 or hops < j_hops:
-				j = k
-				j_hops = hops
+		var j := raid_target(i)
 		if j < 0 or drones[j] < 1.0:  # Nobody home: no battle, nothing lost, nothing minuted.
 			continue
 		var half := drones[i] / 2.0
 		drones[i] -= half
+		var ours := drones[j]
 		if drones[j] * s >= half * THEIRS:
 			drones[j] -= half * THEIRS / s
-			_battle(j, true, half, false)
+			_battle(j, true, false, [ours, drones[j], half, 0.0])
 		else:
-			drones[i] += (half * THEIRS - drones[j] * s) / THEIRS
+			var back := (half * THEIRS - drones[j] * s) / THEIRS
+			drones[i] += back
 			drones[j] = 0.0
-			_battle(j, false, 0.0, false)
+			_battle(j, false, false, [ours, 0.0, half, back])
+
+
+## The body grievance i raids: the nearest we own along the lanes, home aside (-1: none).
+func raid_target(i: int) -> int:
+	var j := -1
+	var j_hops := 0
+	var dist := hops_from(i)
+	for k in range(1, owner.size()):
+		if owner[k] != OURS:
+			continue
+		var hops := dist[k] + 1 if dist[k] > 0 else owner.size() + 1  # route(i, k)'s size
+		if j < 0 or hops < j_hops:
+			j = k
+			j_hops = hops
+	return j
+
+
+## The bodies of ours the next raid will hit (Universe flashes a warning on them before it does).
+func raid_targets() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in owner.size():
+		if owner[i] == UNAFFILIATED and drones[i] >= 1.0:
+			var j := raid_target(i)
+			if j >= 0 and drones[j] >= 1.0 and not out.has(j):
+				out.append(j)
+	return out
 
 
 ## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the larger
@@ -1276,22 +1311,35 @@ func _clash(i: int, n: float, hand: bool) -> void:
 		if not is_holding(i):  # A holding won back keeps its resistance and sign-offs, as the sim does.
 			resist[i] = RETAKE * r0(i)
 		since[i] = -1.0
-		_battle(i, true, u, hand)
+		_battle(i, true, hand, [n, drones[i], u, 0.0])
 	else:
 		drones[i] = (u * THEIRS - n * s) / THEIRS
-		_battle(i, false, 0.0, hand)
+		_battle(i, false, hand, [n, 0.0, u, drones[i]])
 
 
-## A battle at body i is on record: won or lost, commendations for `destroyed` enemy drones, and its
-## line on the tape (an UNSCHEDULED MEETING until FILE THE INCIDENTS, then a numbered, named incident).
-func _battle(i: int, won: bool, destroyed: float, hand: bool) -> void:
-	var paid := commendations_for(save, destroyed, tier, hand) if won else 0
+## A battle at body i is on record: won or lost, commendations for the enemy drones destroyed (all that
+## went in, when won), the fight sent out to the view (`sides`: ours in, ours left, theirs in, theirs
+## left), and its line on the tape (an UNSCHEDULED MEETING until FILE THE INCIDENTS, then a numbered,
+## named incident).
+func _battle(i: int, won: bool, hand: bool, sides: Array[float]) -> void:
+	var paid := commendations_for(save, sides[2], tier, hand) if won else 0
 	if won:
 		save.battles_won += 1
 	else:
 		save.battles_lost += 1
 	save.commendations += paid
 	save.commendations_earned += paid
+	var f := Fight.new()
+	f.body = i
+	f.tier = tier
+	f.at = time
+	f.won = won
+	f.paid = paid
+	f.ours_in = sides[0]
+	f.ours_out = sides[1]
+	f.theirs_in = sides[2]
+	f.theirs_out = sides[3]
+	fought.emit(f)
 	if not stamped(save, CARD_INCIDENTS):
 		if not won:  # An unfiled loss is remembered by where it happened.
 			save.last_lost_incident = title_of(i)

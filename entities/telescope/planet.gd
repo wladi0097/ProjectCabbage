@@ -182,3 +182,31 @@ func warn(on: bool) -> void:
 
 func is_warned() -> bool:
 	return _warn.visible
+
+
+@onready var _alert: Label3D = $Body/Alert
+@onready var _stamp: Label3D = $Body/Stamp
+
+
+## The small rust warning sign over the body: rivals hold it, or a raid is about to hit it (Universe).
+func show_alert(on: bool) -> void:
+	_alert.visible = on
+
+
+func is_alerted() -> bool:
+	return _alert.visible
+
+
+## The stamp a fight leaves on the body (Universe): `text` in `ink`, `alpha` 0..1 as it fades (0 hides it).
+func show_stamp(text: String, ink: Color, alpha: float) -> void:
+	_stamp.visible = alpha > 0.0 and text != ""
+	if not _stamp.visible:
+		return
+	if _stamp.text != text:
+		_stamp.text = text
+	_stamp.modulate = Color(ink, clampf(alpha, 0.0, 1.0))
+	_stamp.outline_modulate.a = clampf(alpha, 0.0, 1.0)
+
+
+func stamp_text() -> String:
+	return _stamp.text if _stamp.visible else ""

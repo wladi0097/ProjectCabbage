@@ -100,6 +100,7 @@ func _ready() -> void:
 	_board_tier = survey.tier
 	_mouse.survey = survey
 	survey.taped.connect(show_tape)
+	survey.fought.connect(_universe.fight)
 	_show_universe(SaveManager.save.rocket_launched)
 
 
