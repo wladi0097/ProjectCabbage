@@ -1039,3 +1039,16 @@ func test_the_ghost_drag_grows_from_earth_to_the_moon_and_starts_again() -> void
 	assert_float(Universe.lesson_reach(Universe.LESSON_GROW)).is_equal(1.0)
 	assert_float(Universe.lesson_reach(Universe.LESSON_GROW * 0.5)).is_between(0.0, 1.0)
 	assert_float(Universe.LESSON_LOOP).is_greater(Universe.LESSON_GROW)
+
+
+func test_each_body_on_the_board_shows_its_drones_and_those_flying_in() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.drones[0] = 10.0
+	survey.send(0, 3)  # Half of Earth's drones to Mars.
+	universe.sync(survey)
+	var count := func(body: String) -> Label3D: return universe.get_node("Tiers/System/%s/Body/Count" % body) as Label3D
+	assert_bool(count.call("Earth").visible).is_true()
+	assert_str(count.call("Earth").text).is_equal("5")
+	assert_str(count.call("Mars").text).is_equal("+5")
+	assert_bool(count.call("Venus").visible).is_false()  # Grey, nobody on it or on the way.

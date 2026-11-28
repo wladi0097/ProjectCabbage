@@ -51,11 +51,11 @@ const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.25, dispatch = 0.8, del
 
 const NODES := [
 	{id = "employee_month", parent = "", at = Vector2(0.0, -0.42), icon = "chair", price = 1, currency = "findings",
-		card = REPLICATION_CARD, place = 0.08, title = "EMPLOYEE OF THE MONTH",
+		card = REPLICATION_CARD, place = 0.06, title = "EMPLOYEE OF THE MONTH",
 		body = "Recognised for showing up. Once.\nDrone 1 wears a name tag and leaves a brighter trail."},
 	# FLEET (cell division, up-left): build ×1.25 a step.
 	{id = "fleet_1", parent = "", at = Vector2(-0.635, -0.615), icon = "puck", price = 500000,
-		card = REPLICATION_CARD, place = 0.29, title = "FLEET EXPANSION I",
+		card = REPLICATION_CARD, place = 0.08, title = "FLEET EXPANSION I",
 		body = "The clause has been read aloud at every site.\nEvery body we own builds 25% more drones."},
 	{id = "fleet_2", parent = "fleet_1", at = Vector2(-0.526, -1.020), icon = "puck", price = 1000000,
 		card = REPLICATION_CARD, place = 2.50, title = "FLEET EXPANSION II",
@@ -68,7 +68,7 @@ const NODES := [
 		body = "Growth is no longer a goal. It is a reporting requirement.\nEvery body we own builds another 25% more drones."},
 	# ACQUISITIONS (leaf vein, up-right): conversion ×1.25 a step.
 	{id = "onboard_1", parent = "", at = Vector2(0.783, -0.523), icon = "hand", price = 500000,
-		card = REPLICATION_CARD, place = 0.49, title = "HOSTILE ONBOARDING I",
+		card = REPLICATION_CARD, place = 0.29, title = "HOSTILE ONBOARDING I",
 		body = "Resistance is now met with a welcome pack.\nDrones convert grey bodies 25% faster."},
 	{id = "onboard_2", parent = "onboard_1", at = Vector2(0.825, -1.046), icon = "hand", price = 1000000,
 		card = REPLICATION_CARD, place = 4.50, title = "HOSTILE ONBOARDING II",
@@ -79,18 +79,19 @@ const NODES := [
 	{id = "onboard_4", parent = "onboard_3", at = Vector2(1.391, -1.612), icon = "hand", price = 4000000,
 		card = REPLICATION_CARD, place = 11.05, title = "HOSTILE ONBOARDING IV",
 		body = "Objections are logged, filed and lost, in that order.\nDrones convert grey bodies another 25% faster."},
-	# DISPATCH (clock face, right): TRANSIT along the minute hand, flight speed ×1.25 a step.
+	# DISPATCH (clock face, right): TRANSIT along the minute hand, flight speed ×1.25 a step. It opens
+	# with the clause, not STANDING ORDERS: SYSTEM is played by hand, and faster drones help the hand.
 	{id = "transit_1", parent = "", at = Vector2(1.462, 0.238), icon = "belt", price = 500000,
-		card = ORDERS_CARD, place = 0.70, title = "EXPEDITED TRANSIT I",
+		card = REPLICATION_CARD, place = 0.70, title = "EXPEDITED TRANSIT I",
 		body = "Travel claims are now approved in advance.\nDrones fly 25% faster."},
 	{id = "transit_2", parent = "transit_1", at = Vector2(1.745, -0.045), icon = "belt", price = 1000000,
-		card = ORDERS_CARD, place = 5.70, title = "EXPEDITED TRANSIT II",
+		card = REPLICATION_CARD, place = 5.70, title = "EXPEDITED TRANSIT II",
 		body = "Rest stops have been reclassified as distractions.\nDrones fly another 25% faster."},
 	{id = "transit_3", parent = "transit_2", at = Vector2(2.028, -0.328), icon = "belt", price = 2000000,
-		card = ORDERS_CARD, place = 6.44, title = "EXPEDITED TRANSIT III",
+		card = REPLICATION_CARD, place = 6.44, title = "EXPEDITED TRANSIT III",
 		body = "Routes are planned by the shortest available form.\nDrones fly another 25% faster."},
 	{id = "transit_4", parent = "transit_3", at = Vector2(2.311, -0.611), icon = "belt", price = 4000000,
-		card = ORDERS_CARD, place = 14.35, title = "EXPEDITED TRANSIT IV",
+		card = REPLICATION_CARD, place = 14.35, title = "EXPEDITED TRANSIT IV",
 		body = "The speed of light is under review.\nDrones fly another 25% faster."},
 	# ROUTINE DISPATCH at 9 and 12: the standing orders' period ×0.8 a step (5 → 4 → 3.2 s).
 	{id = "dispatch_1", parent = "", at = Vector2(0.750, 0.450), icon = "clock", price = 750000,

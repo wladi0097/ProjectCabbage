@@ -23,6 +23,8 @@ const RING_WIDTH := 0.05
 @onready var _mesh: MeshInstance3D = $Body/Globe/Mesh
 @onready var _ring: MeshInstance3D = $Ring
 @onready var _name: Label3D = $Body/Name
+## The drone count tag, above the body (the name sits below): Universe fills it while the survey runs.
+@onready var _count: Label3D = $Body/Count
 
 
 func _ready() -> void:
@@ -64,6 +66,21 @@ func show_min_radius(min_radius: float) -> void:
 ## Shows or hides the body's name tag.
 func show_name(on: bool) -> void:
 	_name.visible = on
+
+
+## Shows `text` on the drone count tag ("" hides it).
+func show_count(text: String) -> void:
+	_count.visible = text != ""
+	if _count.text != text:
+		_count.text = text
+
+
+## The count tag's text: whole drones on site, then "+n" for ours flying in. A body we own shows its
+## count even at 0 (where to drag from); any other only while drones are on it or on their way.
+static func count_text(ours: bool, on_site: float, arriving: float) -> String:
+	var here := Num.big(floorf(on_site)) if ours or on_site >= 1.0 else ""
+	var coming := "+" + Num.big(floorf(arriving)) if arriving >= 1.0 else ""
+	return here + (" " if here != "" and coming != "" else "") + coming
 
 
 func highlight(on: bool) -> void:

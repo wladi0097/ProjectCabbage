@@ -1466,3 +1466,14 @@ func test_the_lesson_never_shows_once_a_body_is_converted_or_past_the_system() -
 		var later := SystemBoard.on(Survey.new())
 		later.load_from(start)
 		assert_bool(later.teaching()).is_false()
+
+
+func test_a_body_counts_our_drones_flying_in_to_it() -> void:
+	var s := survey(["survey_drone", "replication_clause"])
+	s.drones[0] = 10.0
+	s.send(0, 3)
+	s.drones[0] = 9.0
+	s.send(0, 3)
+	var arriving := s.arriving()
+	assert_float(arriving[3]).is_equal(5.0 + 4.0)
+	assert_float(arriving[0]).is_equal(0.0)

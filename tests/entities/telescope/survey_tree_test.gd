@@ -37,12 +37,12 @@ func test_each_survey_branch_opens_only_with_its_paper_card() -> void:
 		assert_bool(SurveyTree.is_shown(node.id, save)).override_failure_message(node.id).is_false()
 		assert_bool(SurveyTree.can_buy(node.id, save)).override_failure_message(node.id).is_false()
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD])
-	for id: String in ["employee_month", "fleet_1", "onboard_1"]:
+	for id: String in ["employee_month", "fleet_1", "onboard_1", "transit_1"]:  # Faster drones help the hand.
 		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
-	for id: String in ["transit_1", "dispatch_1", "delegate_1"]:
+	for id: String in ["dispatch_1", "delegate_1"]:
 		assert_bool(SurveyTree.is_shown(id, save)).override_failure_message(id).is_false()
 	save.stamped.append(SurveyTree.ORDERS_CARD)
-	for id: String in ["transit_1", "dispatch_1", "delegate_1"]:
+	for id: String in ["dispatch_1", "delegate_1"]:
 		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
 
 
@@ -218,7 +218,8 @@ func test_the_survey_tree_zooms_out_as_its_cards_land() -> void:
 	var first := tree.zoom_home
 	SaveManager.save = _late_save()
 	(tree.get_parent() as SurveyTree)._process(0.0)
-	assert_float(tree.zoom_home).is_less(first - 0.2)
+	# (EXPEDITED TRANSIT opens with the clause, so the first sheet already reaches out to the clock face.)
+	assert_float(tree.zoom_home).is_less(first - 0.03)
 
 
 func test_the_head_office_opens_with_the_stalk_and_the_supply_line_with_orbital_allotments() -> void:

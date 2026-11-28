@@ -483,10 +483,7 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
 		body = "Staff will now be produced on site. Each new drone signs the clause on arrival.
 Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope."},
-	{id = "standing_orders", price = 1500000, pct = 1.0471e-28, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
-		body = "Initiative has been formalised. A drone left idle is deemed to have volunteered.
-Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet."},
-	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["standing_orders"],
+	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "The frame has been widened. The planets past Saturn were always ours on paper.
 The telescope pulls back: Uranus, Neptune and Pluto can now be turned into cabbage."},
 	{id = "allotments", price = 3000000, also = {findings = 50000}, pct = 1e-27, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
@@ -501,6 +498,10 @@ The Sun can now be turned into cabbage, twice as fast as anything else."},
 	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["rezone_sun"],
 		body = "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet."},
+	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
+	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
+		body = "Initiative has been formalised. A drone left idle is deemed to have volunteered.
+Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet."},
 	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
 		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},

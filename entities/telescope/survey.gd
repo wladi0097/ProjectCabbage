@@ -495,6 +495,15 @@ func owned_percent() -> float:
 	return 100.0 * converted() / UNIVERSE_TOTAL
 
 
+## Our drones in flight to each body, by index (the board's count tags: Planet.count_text).
+func arriving() -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	out.resize(owner.size())
+	for f in fleets:
+		out[f.target] += f.count
+	return out
+
+
 ## Our drones: garrisons plus flights.
 func fleet_total() -> float:
 	var total := 0.0

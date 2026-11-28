@@ -2415,7 +2415,7 @@ func test_a_share_gated_card_shows_the_share_it_needs_until_it_is_owned() -> voi
 
 func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
 	# Section 7's column (tools/survey_sim.py): the place p as the percent 10^(p - 28).
-	var places := {replication_clause = 0.005, standing_orders = 0.02, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0,
+	var places := {replication_clause = 0.005, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0,
 			targeting = 7.0, station_heart = 8.0, station_leaves = 10.0, station_stalk = 13.8, standing_directive = 27.0,
 			sweeping_reforms = 29.4}
 	for id: String in places:
@@ -2426,13 +2426,12 @@ func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
 func test_only_one_stampable_survey_card_lies_in_the_tray_at_a_time() -> void:
 	var save := _launched()
 	save.stamped.append_array(["survey_drone", "replication_clause"])
-	save.universe_owned = 1.0  # Every share met: STANDING ORDERS and ORBITAL ALLOTMENTS are both open.
+	save.universe_owned = 1.0  # Every share met: EXTENDED SURVEY and ORBITAL ALLOTMENTS are both open.
 	var dealt := _next(save.stamped, 99, save)
 	assert_int(dealt.filter(func(id: String) -> bool: return id in SURVEY).size()).is_equal(1)
-	assert_array(dealt).contains(["standing_orders"])
+	assert_array(dealt).contains(["extended_survey"])
 	# The one on offer keeps its place when one earlier in the queue opens beside it.
 	save.offered = PackedStringArray(["allotments"])
-	save.stamped.append("standing_orders")
 	dealt = _next(save.stamped, 99, save)
 	assert_array(dealt).contains(["allotments"])
 	assert_array(dealt).not_contains(["extended_survey"])
@@ -2471,6 +2470,19 @@ func test_an_old_launched_save_gets_its_survey_drone_stamped_but_never_before_th
 	save.rocket_launched = false
 	UpgradeDesk.migrate(save)
 	assert_array(Array(save.stamped)).not_contains(["survey_drone"])
+
+
+func test_standing_orders_are_not_dealt_before_the_survey_reaches_galaxy() -> void:
+	# SYSTEM is played by hand: the autopilot's card waits for the dial to turn, however far the tape is.
+	var save := _launched()
+	save.stamped.append_array(["survey_drone", "replication_clause", "extended_survey", "allotments", "rezone_sun"])
+	save.universe_owned = 1.0
+	save.survey_tier = 0
+	assert_array(_next(save.stamped, 99, save)).not_contains(["standing_orders"])
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # The telescope nods: something is coming.
+	save.survey_tier = 1
+	save.stamped.append("drone_spec")
+	assert_array(_next(save.stamped, 99, save)).contains(["standing_orders"])
 
 
 func test_every_survey_card_has_english_and_german_text_that_says_cabbage() -> void:
