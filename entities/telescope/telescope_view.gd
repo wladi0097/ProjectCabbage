@@ -148,9 +148,11 @@ func open() -> void:
 	_fade_to(1.0)
 
 
+## Leaves for the desk; an open SURVEY sheet is put away, so the next look opens on the board.
 func close() -> void:
 	if not visible:
 		return
+	open_sheet(false)
 	_fade_to(0.0).tween_callback(hide)
 	visible = modulate.a > 0.0  # Shut at once if it never faded in (a test, a frame-zero close).
 

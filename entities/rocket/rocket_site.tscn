@@ -20,6 +20,20 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_tick_1.wav" id="18_tick"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_cannon_1.wav" id="19_ignite"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_pick_up_1.wav" id="20_lift"]
+[ext_resource type="Theme" path="res://ressources/theme/main_theme.tres" id="21_theme"]
+[ext_resource type="PackedScene" path="res://entities/hand/hand_model.tscn" id="22_hand"]
+
+[sub_resource type="StyleBoxFlat" id="NoticePaper"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_top = 4
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 4
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="CylinderShape3D" id="Shape_engine"]
 height = 0.98
@@ -377,18 +391,28 @@ damping_max = 1.2
 scale_amount_curve = SubResource("Grow")
 color_ramp = SubResource("Ramp_smoke")
 
-[node name="Notice" type="Label3D" parent="."]
+[node name="HandRig" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.34, 0.94, 0, 0.94, -0.34, 0, 0, 0)
+
+[node name="Hand" parent="HandRig" instance=ExtResource("22_hand")]
 visible = false
-billboard = 1
-pixel_size = 0.011
-modulate = Color(0.86, 0.86, 0.82, 1)
-outline_modulate = Color(0.06, 0.07, 0.065, 1)
-outline_size = 22
-font = ExtResource("12_font")
-font_size = 48
-autowrap_mode = 3
-width = 700.0
+size = 12.0
+
+[node name="Notice" type="PanelContainer" parent="."]
+visible = false
+offset_right = 460.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme = ExtResource("21_theme")
+theme_override_styles/panel = SubResource("NoticePaper")
+
+[node name="Text" type="Label" parent="Notice"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
 text = "Out of sequence."
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Thump" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("13_thump")

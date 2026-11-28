@@ -222,13 +222,13 @@ func test_the_camp_card_is_optional_and_no_card_needs_it() -> void:
 		assert_array(card.get("needs", [])).override_failure_message(card.id).not_contains([BanditCamp.CARD])
 
 
-func test_the_camp_hint_names_its_level_and_never_its_country() -> void:
+func test_hovering_the_camps_pin_shows_only_the_camps_name_and_never_its_country() -> void:
 	var save := _save()
 	save.camps_recovered = 4
 	for n in 20:
 		save.bandit_camp = (n * 7907) | 1
 		var hint := WorldSheet.camp_hint(save)
-		assert_str(hint).contains("5")
+		assert_str(hint).is_equal(TranslationServer.translate(BanditCamp.NAME).capitalize())
 		for country: StringName in WorldSheet.COUNTRIES:
 			assert_str(hint.to_lower()).not_contains(String(country).replace("_", " "))
 

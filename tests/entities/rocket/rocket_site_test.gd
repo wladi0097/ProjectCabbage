@@ -167,3 +167,27 @@ func test_over_nothing_the_rocket_site_has_no_tooltip_to_lend() -> void:
 	var site: RocketSite = auto_free(load("res://entities/rocket/rocket_site.tscn").instantiate())
 	add_child(site)
 	assert_str(site.hovered_tip()).is_equal("")
+
+
+func test_a_held_part_is_carried_by_the_desks_glove_scaled_up_to_the_site() -> void:
+	var site := _site(_save(["rocket_engine"]))
+	var hand := site.get_node("HandRig/Hand") as HandModel
+	assert_str(hand.scene_file_path).is_equal("res://entities/hand/hand_model.tscn")
+	assert_bool(hand.visible).is_false()
+	site._grab(0)
+	assert_bool(hand.visible).is_true()
+	assert_int(hand.pose).is_equal(HandModel.Pose.GRAB)
+	assert_float(hand.size).is_greater_equal(5.0)  # A desk glove is a fist across: at the site it must read.
+	site.drop(0)
+	assert_bool(hand.visible).is_false()
+
+
+func test_a_refused_part_is_explained_on_a_paper_slip_in_the_games_own_type() -> void:
+	var site := _site(_save(["rocket_engine", "rocket_fins"]))
+	var notice := site.get_node("Notice") as Control
+	assert_object(notice.theme).is_same(load("res://ressources/theme/main_theme.tres"))
+	var fins := site.get_node("Parts/Fins") as Node3D
+	fins.position = Vector3(0.3, 0.8, 0.2)
+	site.drop(1)
+	assert_bool(notice.visible).is_true()
+	assert_str((site.get_node("Notice/Text") as Label).text).is_equal(site.tr("Out of sequence. Parts are fitted from the bottom up."))

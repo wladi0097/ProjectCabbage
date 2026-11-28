@@ -65,8 +65,7 @@ var _relay: Tween
 @onready var _receiver := _skeleton.find_bone("Receiver")
 @onready var _lamps: MeshInstance3D = $Model/Lamps
 @onready var _count: Label3D = $Count
-@onready var _handset: Interactable = $Model/Armature/Skeleton3D/ReceiverMount/Handset/Interactable
-## The whole box answers the hand as the handset does: a click anywhere on the phone lifts it.
+## The phone is one grab zone: the box with the handset in its cradle (Body), a click anywhere on it lifts the handset.
 @onready var _box: Interactable = $Body/Interactable
 @onready var _rest := position
 @onready var _lift_sound: SoundCue = $Lift
@@ -77,10 +76,9 @@ var _relay: Tween
 
 
 func _ready() -> void:
-	for grip: Interactable in [_handset, _box]:
-		grip.grabbed.connect(lift)
-		grip.hovered.connect(_stir.bind(HOVER))
-		grip.unhovered.connect(_stir.bind(0.0))
+	_box.grabbed.connect(lift)
+	_box.hovered.connect(_stir.bind(HOVER))
+	_box.unhovered.connect(_stir.bind(0.0))
 	_pose()
 	_light(_lit)
 

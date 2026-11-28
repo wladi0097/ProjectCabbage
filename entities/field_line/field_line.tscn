@@ -45,10 +45,7 @@ streams_count = 1
 stream_0/stream = ExtResource("sfx_console_drop")
 
 [sub_resource type="BoxShape3D" id="BodyShape"]
-size = Vector3(0.47, 0.1, 0.23)
-
-[sub_resource type="BoxShape3D" id="HandsetShape"]
-size = Vector3(0.34, 0.08, 0.15)
+size = Vector3(0.48, 0.17, 0.24)
 
 [node name="FieldLine" type="Node3D"]
 script = ExtResource("1_script")
@@ -58,22 +55,11 @@ script = ExtResource("1_script")
 [node name="ReceiverMount" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
 bone_name = "Receiver"
 
-[node name="Handset" type="StaticBody3D" parent="Model/Armature/Skeleton3D/ReceiverMount"]
+[node name="Handset" type="Node3D" parent="Model/Armature/Skeleton3D/ReceiverMount"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Model/Armature/Skeleton3D/ReceiverMount/Handset"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.013, 0)
-shape = SubResource("HandsetShape")
-
-[node name="Interactable" type="Node" parent="Model/Armature/Skeleton3D/ReceiverMount/Handset"]
-script = ExtResource("2_interactable")
-tooltip = "Field line.
-Lift the handset to be put through to the maps. One lamp for every farm the company holds."
-grip_height = 0.03
-reach = true
-
 [node name="Body" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
 shape = SubResource("BodyShape")
@@ -82,7 +68,7 @@ shape = SubResource("BodyShape")
 script = ExtResource("2_interactable")
 tooltip = "Field line.
 Lift the handset to be put through to the maps. One lamp for every farm the company holds."
-grip_height = 0.08
+grip_height = 0.05
 reach = true
 
 [node name="Count" type="Label3D" parent="."]
