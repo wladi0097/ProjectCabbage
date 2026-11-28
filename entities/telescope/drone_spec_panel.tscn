@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://entities/telescope/drone_spec_panel.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_font"]
-[ext_resource type="Texture2D" uid="uid://dmjdn1v5x7pqc" path="res://assets/sprites/farm/switch_on.svg" id="3_on"]
-[ext_resource type="Texture2D" uid="uid://csdrc3gct1to7" path="res://assets/sprites/farm/switch_off.svg" id="4_off"]
 
 [sub_resource type="StyleBoxFlat" id="Sheet"]
 content_margin_left = 22.0
@@ -124,52 +122,71 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="SwitchOff"]
-content_margin_left = 72.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
-texture = ExtResource("4_off")
-texture_margin_left = 60.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
+[sub_resource type="StyleBoxFlat" id="Seg"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.08, 0.095, 0.105, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.35)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxTexture" id="SwitchOffHover"]
-content_margin_left = 72.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
-texture = ExtResource("4_off")
-texture_margin_left = 60.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(1.18, 1.18, 1.15, 1)
+[sub_resource type="StyleBoxFlat" id="SegHover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.13, 0.15, 0.165, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 0.8, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxTexture" id="SwitchOn"]
-content_margin_left = 72.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
-texture = ExtResource("3_on")
-texture_margin_left = 60.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
+[sub_resource type="StyleBoxFlat" id="SegInForce"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.35, 0.85, 0.95, 0.14)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.85, 0.95, 0.9)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxTexture" id="SwitchOnHover"]
-content_margin_left = 72.0
-content_margin_top = 12.0
-content_margin_right = 26.0
-content_margin_bottom = 12.0
-texture = ExtResource("3_on")
-texture_margin_left = 60.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(1.18, 1.18, 1.15, 1)
+[sub_resource type="StyleBoxFlat" id="SegSuspended"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.62, 0.68, 0.72, 0.16)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 0.8, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
+[sub_resource type="ButtonGroup" id="OrdersGroup"]
 
 [node name="DroneSpec" type="PanelContainer"]
 theme = SubResource("Form")
@@ -295,25 +312,47 @@ theme_override_font_sizes/font_size = 22
 text = "NOT ISSUED"
 horizontal_alignment = 2
 
-[node name="Autopilot" type="Button" parent="Rows"]
+[node name="Autopilot" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(320, 60)
 layout_mode = 2
-size_flags_horizontal = 0
+theme_override_constants/separation = -1
+
+[node name="InForce" type="Button" parent="Rows/Autopilot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.88, 0.94, 0.89, 1)
-theme_override_colors/font_hover_color = Color(0.88, 0.94, 0.89, 1)
-theme_override_colors/font_pressed_color = Color(0.88, 0.94, 0.89, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.88, 0.94, 0.89, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("SwitchOff")
-theme_override_styles/hover = SubResource("SwitchOffHover")
-theme_override_styles/pressed = SubResource("SwitchOn")
-theme_override_styles/hover_pressed = SubResource("SwitchOnHover")
-theme_override_styles/focus = SubResource("NoFocus")
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_colors/font_hover_color = Color(0.82, 0.87, 0.9, 1)
+theme_override_colors/font_pressed_color = Color(0.35, 0.85, 0.95, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.35, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Seg")
+theme_override_styles/hover = SubResource("SegHover")
+theme_override_styles/pressed = SubResource("SegInForce")
+theme_override_styles/hover_pressed = SubResource("SegInForce")
 toggle_mode = true
-text = "STANDING ORDERS: IN FORCE"
+button_group = SubResource("OrdersGroup")
+text = "IN FORCE"
+
+[node name="Suspended" type="Button" parent="Rows/Autopilot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_colors/font_hover_color = Color(0.82, 0.87, 0.9, 1)
+theme_override_colors/font_pressed_color = Color(0.82, 0.87, 0.9, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.82, 0.87, 0.9, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Seg")
+theme_override_styles/hover = SubResource("SegHover")
+theme_override_styles/pressed = SubResource("SegSuspended")
+theme_override_styles/hover_pressed = SubResource("SegSuspended")
+toggle_mode = true
+button_group = SubResource("OrdersGroup")
+text = "SUSPENDED"
 
 [node name="Key" type="Label" parent="Rows"]
 unique_name_in_owner = true

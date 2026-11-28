@@ -5094,8 +5094,7 @@ DRONES IN SERVICE,DRONES IN SERVICE,DROHNEN IM DIENST
 NOT ISSUED,NOT ISSUED,NICHT ERTEILT
 SUSPENDED,SUSPENDED,AUSGESETZT
 EVERY %s S · %d%%,EVERY %s S · %d%%,ALLE %s S · %d%%
-STANDING ORDERS: IN FORCE,STANDING ORDERS: IN FORCE,DAUERAUFTRÄGE: IN KRAFT
-STANDING ORDERS: SUSPENDED,STANDING ORDERS: SUSPENDED,DAUERAUFTRÄGE: AUSGESETZT
+IN FORCE,IN FORCE,IN KRAFT
 Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left.,Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left.,Replikation: FLOTTENAUSBAU. Umwandlung: FEINDLICHES ONBOARDING. Flugzeit: EILÜBERSTELLUNG. Daueraufträge: ROUTINE-ENTSENDUNG und DELEGIERTE BEFUGNIS. Jeder Schritt ist links auf der Karte abgelegt.
 "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet.","The drone has been given a job description. It has started reading it.

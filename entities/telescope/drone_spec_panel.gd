@@ -44,7 +44,9 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 @onready var _replication: Label = %Replication
 @onready var _conversion: Label = %Conversion
 @onready var _orders: Label = %Orders
-@onready var _autopilot: Button = %Autopilot
+@onready var _autopilot: Control = %Autopilot
+@onready var _in_force: Button = %InForce
+@onready var _suspended: Button = %Suspended
 @onready var _points: Label = %Points
 @onready var _free: Label = %Free
 @onready var _buy: Button = %Buy
@@ -54,7 +56,7 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 
 func _ready() -> void:
 	_buy.pressed.connect(_on_buy)
-	_autopilot.toggled.connect(func(on: bool) -> void: set_autopilot(SaveManager.save, on))
+	_in_force.toggled.connect(func(on: bool) -> void: set_autopilot(SaveManager.save, on))
 	for stat in STATS:
 		var row := _row(stat)
 		(row.get_node("Bar/Minus") as Button).pressed.connect(func() -> void: lower(SaveManager.save, stat))
@@ -88,8 +90,8 @@ func _facts(save: SaveGame) -> void:
 	_conversion.text = "×" + Num.fixed(conversion_mult(save), 2)
 	_orders.text = orders_text(save)
 	_autopilot.visible = Survey.stamped(save, Survey.CARD_ORDERS)
-	_autopilot.set_pressed_no_signal(save.survey_autopilot)
-	_autopilot.text = tr("STANDING ORDERS: IN FORCE") if save.survey_autopilot else tr("STANDING ORDERS: SUSPENDED")
+	_in_force.set_pressed_no_signal(save.survey_autopilot)
+	_suspended.set_pressed_no_signal(not save.survey_autopilot)
 	if save.survey_tier >= UNIVERSE_TIER:
 		_readout_title.text = tr("CLASH STRENGTH")
 		_readout.text = "×" + Num.fixed(Survey.strength(save), 2)

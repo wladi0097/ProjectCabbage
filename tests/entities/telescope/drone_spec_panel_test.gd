@@ -144,19 +144,25 @@ func test_the_standing_orders_switch_shows_with_the_card_and_writes_the_save() -
 	var sheet: Node = auto_free(SHEET.instantiate())
 	add_child(sheet)
 	var panel := sheet.get_node("Side/Spec") as DroneSpec
-	var switch := panel.get_node("%Autopilot") as Button
+	var switch := panel.get_node("%Autopilot") as Control
+	var in_force := panel.get_node("%InForce") as Button
+	var suspended := panel.get_node("%Suspended") as Button
 	panel._process(0.0)
 	assert_bool(switch.visible).is_false()
 	save.stamped.append(Survey.CARD_ORDERS)
 	panel._process(0.0)
 	assert_bool(switch.visible).is_true()
-	assert_bool(switch.button_pressed).is_true()  # On from the stamp.
-	switch.toggled.emit(false)
+	assert_bool(in_force.button_pressed).is_true()  # On from the stamp.
+	assert_bool(suspended.button_pressed).is_false()
+	suspended.button_pressed = true  # A click on SUSPENDED: the group lets IN FORCE go.
 	assert_bool(save.survey_autopilot).is_false()
 	assert_bool(Survey.autopilot_on(save)).is_false()
 	panel._process(0.0)
 	assert_str((panel.get_node("%Orders") as Label).text).is_equal("SUSPENDED")
-	assert_str(switch.text).is_equal("STANDING ORDERS: SUSPENDED")
+	assert_bool(in_force.button_pressed).is_false()
+	in_force.button_pressed = true
+	assert_bool(save.survey_autopilot).is_true()
+	assert_bool(suspended.button_pressed).is_false()
 
 
 func test_nothing_invisible_on_the_sheet_blocks_clicks_on_the_tree() -> void:
