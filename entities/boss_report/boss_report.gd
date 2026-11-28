@@ -6,7 +6,7 @@ extends CanvasLayer
 ## and draws ink there; once SIGN_INK px are drawn an OK button shows, and clicked the report flies
 ## into the FILES folder (the memo's) and the next one, if any, comes. The game keeps running, but
 ## only the paper takes the mouse: a grey Backdrop under it blocks the rest of the screen (not over the survey: there it docks
-## in a corner, rest_at). A paper a later state made stale (Events `until`) is dropped (stale). Signed ids go into save.reports (one up or queued at quit comes again).
+## in a corner, rest_at, unless the report is `centred`: instructions are read big, docks). A paper a later state made stale (Events `until`) is dropped (stale). Signed ids go into save.reports (one up or queued at quit comes again).
 ## In a save from before the reports, what had already happened is filed without the paper.
 
 const Events := preload("res://globalScripts/game_events.gd")
@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 		$Land.play()
 	_t += delta
 	var view := get_viewport().get_visible_rect().size
-	var docked := telescope != null and telescope.is_looking()
+	var docked := telescope != null and telescope.is_looking() and docks(_id)
 	blocks_mouse = not docked
 	var rest := rest_at(view, docked)
 	var zoom := DOCK_ZOOM if docked else ZOOM
@@ -195,6 +195,12 @@ static func rest_at(view: Vector2, docked: bool) -> Vector2:
 	if not docked:
 		return view * 0.5
 	return view - SIZE * DOCK_ZOOM * 0.5 - Vector2(DOCK_MARGIN, DOCK_MARGIN)
+
+
+## Whether report `id` docks in the corner over the open survey: not one marked `centred` (THE SURVEY's
+## operating instructions), which comes big, in the middle, over the veil like any other.
+static func docks(id: String) -> bool:
+	return not report(id).get("centred", false)
 
 
 ## The report with id `id`: the welcome, the demo's end or an event's.

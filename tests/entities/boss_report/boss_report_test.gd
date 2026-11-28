@@ -255,3 +255,10 @@ func test_over_the_survey_the_report_docks_in_the_bottom_right_corner_inside_the
 	assert_bool(Rect2(Vector2.ZERO, view).encloses(rect)).is_true()
 	assert_float(rect.position.x).is_greater(view.x * 0.5)  # Clear of the board's middle.
 	assert_float(rect.position.y).is_greater(view.y * 0.4)
+
+
+func test_the_survey_instructions_show_centred_and_big_even_over_the_open_survey() -> void:
+	assert_bool(Report.docks("survey_open")).is_false()
+	var view := Vector2(1920, 1080)
+	assert_vector(Report.rest_at(view, Report.docks("survey_open"))).is_equal(view * 0.5)
+	assert_bool(Report.docks("moon_acquired")).is_true()  # The other survey papers still dock in the corner.

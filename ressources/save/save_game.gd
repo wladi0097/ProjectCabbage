@@ -432,6 +432,9 @@ extends Resource
 ## Drones ever built, bodies ever converted, free replacement drones sent.
 @export var drones_built := 0.0
 @export var bodies_converted := 0
+## THE SURVEY's first move has been made by hand: drones sent from Earth to the Moon (the first open's
+## lesson, Survey.teaching, is over; the operating instructions come after it).
+@export var survey_taught := false
 @export var replacements := 0
 ## THE SURVEY's upgrade tree in the telescope (entities/telescope/survey_tree.gd, SurveyTree): each
 ## chain's level, by chain id ("fleet": 2 = FLEET EXPANSION I and II bought).
