@@ -87,6 +87,10 @@ const EVENTS := {
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
 	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)", centred = true,
 		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis."}},
+	## GALAXY's first opposition (`opposition`): the first works council announced (save.survey_walk_at,
+	## WALK_WARN s before the walkout) or any walkout on record, so it comes before the first clash.
+	first_opposition = {survey_tier = 1, opposition = true, report = {re = "COMPETING CLAIMS", centred = true,
+		body = "A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line."}},
 	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (with the turn, or
 	## later when THE STALK is stamped after it), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).
@@ -150,12 +154,13 @@ static func home_farms(save: SaveGame) -> int:
 
 ## Whether event `id` has started for `save`: its flag set, its card stamped, its `farms` owned and
 ## its `home_farms` of them at home, the survey body `survey_owns` ours, the survey at `survey_tier`,
-## `pct` percent of the universe owned, whichever it has.
+## `pct` percent of the universe owned, the survey's first `opposition` seen, whichever it has.
 static func due(id: String, save: SaveGame) -> bool:
 	var event: Dictionary = EVENTS[id]
 	return (not event.has("flag") or save.get(event.flag)) and (not event.has("card") or save.stamped.has(event.card)) 			and save.farms_owned.size() >= event.get("farms", 0) and home_farms(save) >= event.get("home_farms", 0) \
 			and save.survey_tier >= event.get("survey_tier", 0) and (not event.has("survey_owns") or survey_owns(save, event.survey_owns)) \
-			and save.universe_owned >= event.get("pct", 0.0) and not (event.has("until") and save.get(event.until))
+			and save.universe_owned >= event.get("pct", 0.0) and not (event.has("until") and save.get(event.until)) \
+			and (not event.has("opposition") or save.walkouts > 0 or save.survey_walk_at >= 0.0)
 
 
 ## Whether SYSTEM body `index` (Survey's order: 1 THE MOON, 12 THE SUN) is ours in `save`. Every one

@@ -188,6 +188,33 @@ func _galaxy_signed() -> SaveGame:
 	return save
 
 
+func test_the_competing_claims_note_comes_with_the_first_works_council_before_any_walkout() -> void:
+	var save := _galaxy_signed()
+	assert_array(Report.due(save)).is_empty()
+	save.survey_walk_at = 12.0  # WORKS COUNCIL FORMING: announced, nobody has walked yet.
+	assert_array(Report.due(save)).is_equal(["first_opposition"])
+	assert_str(Report.report("first_opposition").body).contains("outnumber").contains("HAZARD PAY")
+
+
+func test_the_competing_claims_note_also_comes_for_a_save_already_past_the_first_walkout() -> void:
+	var save := _galaxy_signed()
+	save.walkouts = 1
+	assert_array(Report.due(save)).is_equal(["first_opposition"])
+
+
+func test_the_competing_claims_note_comes_only_once() -> void:
+	var save := _galaxy_signed()
+	save.walkouts = 3
+	save.reports.append("first_opposition")
+	assert_array(Report.due(save)).is_empty()
+
+
+func test_no_chapter_start_brings_the_competing_claims_note_back() -> void:
+	for path: String in ChapterSelect.STARTS.slice(1):  # The first is a new game, no file.
+		var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+		assert_bool(Report.due(save).has("first_opposition")).override_failure_message(path).is_false()
+
+
 func test_the_universe_and_head_office_reports_come_when_the_galaxy_files_itself() -> void:
 	var save := _galaxy_signed()
 	assert_array(Report.due(save)).is_empty()
@@ -265,5 +292,5 @@ func test_the_survey_instructions_show_centred_and_big_even_over_the_open_survey
 
 
 func test_the_chapter_4_milestone_papers_show_centred_over_the_open_survey() -> void:
-	for id: String in ["moon_acquired", "sun_asset", "galaxy_open", "universe_open", "head_office_operational", "one_percent"]:
+	for id: String in ["moon_acquired", "sun_asset", "galaxy_open", "first_opposition", "universe_open", "head_office_operational", "one_percent"]:
 		assert_bool(Report.docks(id)).override_failure_message(id).is_false()
