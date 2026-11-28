@@ -117,7 +117,7 @@ func test_the_drone_fact_sheet_shows_before_the_configurator_and_the_configurato
 	panel._process(0.0)
 	assert_bool(panel.visible).is_true()
 	assert_bool((panel.get_node("%Config") as Control).visible).is_false()
-	assert_str((panel.get_node("%Form") as Label).text).is_equal("FORM SV-2 · DRONE FACT SHEET")
+	assert_str((panel.get_node("%Form") as Label).text).is_equal("FORM SV-2 · INTERN FACT SHEET")
 	assert_str((panel.get_node("%Drones") as Label).text).is_equal("20")
 	assert_str((panel.get_node("%Travel") as Label).text).is_equal("%.1f S" % (1.0 / Survey.SPEED))
 	assert_str((panel.get_node("%Orders") as Label).text).is_equal("NOT ISSUED")
@@ -126,7 +126,7 @@ func test_the_drone_fact_sheet_shows_before_the_configurator_and_the_configurato
 	panel._process(0.0)
 	assert_bool((panel.get_node("%Config") as Control).visible).is_true()
 	assert_bool((panel.get_node("%Drones") as Label).is_visible_in_tree()).is_true()  # The facts stay on top.
-	assert_str((panel.get_node("%Form") as Label).text).is_equal("FORM SV-2 · DRONE SPECIFICATION")
+	assert_str((panel.get_node("%Form") as Label).text).is_equal("FORM SV-2 · JOB DESCRIPTION")
 	assert_str((panel.get_node("%Points") as Label).text).is_equal("0 / 8")
 
 

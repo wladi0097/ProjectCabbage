@@ -211,7 +211,7 @@ func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
 	tip = view.survey_tip(universe.get_node("Tiers/System/Pluto") as Planet)
 	assert_str(tip).contains("OUT OF SCOPE")
 	tip = view.survey_tip(universe.get_node("Tiers/System/Earth") as Planet)
-	assert_str(tip).contains("COMPANY PROPERTY").contains("DRONES ON SITE 0")
+	assert_str(tip).contains("COMPANY PROPERTY").contains("INTERNS ON SITE 0")
 
 
 ## A survey on board `tier` for `view`, with drones at home and replication stamped.
@@ -296,9 +296,9 @@ func test_the_slip_names_the_stage_its_bodies_and_what_a_speck_stands_for() -> v
 	var view := _view(true)
 	view.open()
 	view._process(0.0)
-	assert_str((view.get_node("%Stage") as Label).text).is_equal("SYSTEM · 1/13 BODIES · 1 SPECK = 1 DRONE")
-	assert_str(view.speck_text(1)).is_equal("1 SPECK = 5 DRONES")
-	assert_str(view.speck_text(2)).is_equal("1 SPECK = 25 DRONES")
+	assert_str((view.get_node("%Stage") as Label).text).is_equal("SYSTEM · 1/13 BODIES · 1 SPECK = 1 INTERN")
+	assert_str(view.speck_text(1)).is_equal("1 SPECK = 5 INTERNS")
+	assert_str(view.speck_text(2)).is_equal("1 SPECK = 25 INTERNS")
 	assert_object(view.get_node_or_null("%Dial")).is_null()  # The tiers file themselves: no dial.
 
 
@@ -576,6 +576,6 @@ func test_the_bottom_line_says_a_drag_sends_all_and_a_shift_drag_half() -> void:
 	var view := _view(true)
 	for tier in 3:
 		_tier_survey(view, tier)
-		assert_str(view.controls_text()).contains("SEND ALL DRONES")
+		assert_str(view.controls_text()).contains("SEND ALL INTERNS")
 		assert_str(view.controls_text()).contains("SHIFT+DRAG: SEND HALF")
 	assert_str(TelescopeView.HINT_SEND).contains("SHIFT+DRAG SENDS HALF")
