@@ -10,7 +10,7 @@ extends Control
 ## share of it the company owns (save.universe_owned) on a slip at the top. TO DESK or Esc leaves
 ## (Esc first drops a drag, closes the SURVEY sheet, eases back out of a focused body); the game keeps
 ## running behind it. The slip's second line names the stage. It holds THE SURVEY (`survey`), stepped every frame after the launch, open or
-## closed, and drawn by the Universe while the view is open; the SURVEY tab at the right edge slides
+## closed, and drawn by the Universe while the view is open; the SURVEY tab in the tab row along the bottom edge (SURVEY, TO DESK, HELP) slides
 ## its tree sheet in.
 
 const FADE_TIME := 0.35
@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 		# The HELP tab pulses while a gesture is new.
 		var pulse := 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
 		_help_button.modulate = Color(1.0, 1.0, 1.0, pulse) if not _new_left.is_empty() else Color.WHITE
-	_help_button.visible = board_on  # The HELP tab, under TO DESK, while the board shows.
+	_help_button.visible = board_on  # The HELP tab, beside TO DESK on the bottom edge, while the board shows.
 	_help.visible = _help.visible and board_on
 	if _help.visible:
 		_fill_help()
@@ -611,7 +611,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var click := event as InputEventMouseButton
 	if help_open() and click != null and click.pressed and not _help.get_global_rect().has_point(click.position) \
-			and not (_help_button.get_global_transform() * Rect2(Vector2.ZERO, _help_button.size)).has_point(click.position):
+			and not _help_button.get_global_rect().has_point(click.position):
 		_help.visible = false
 	if visible and event.is_action_pressed("ui_cancel"):
 		if help_open():

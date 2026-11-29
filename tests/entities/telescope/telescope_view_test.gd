@@ -189,59 +189,48 @@ func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
 	assert_bool(view.visible).is_true()
 
 
-func test_help_is_a_third_tab_under_to_desk_and_its_panel_opens_beside_it_from_the_right_edge() -> void:
+func test_survey_to_desk_and_help_are_upright_tabs_in_a_row_on_the_bottom_edge() -> void:
+	var view := _view(true)
+	var tabs: Array[Button] = [view.get_node("%SurveyTab"), view.get_node("%Back"), view.get_node("%Help")]
+	for tab in tabs:
+		assert_float(tab.rotation).is_equal(0.0)
+		assert_float(tab.anchor_top).is_equal(1.0)
+		assert_float(tab.anchor_bottom).is_equal(1.0)
+		assert_float(tab.offset_bottom).is_equal(0.0)  # Sitting on the bottom edge.
+		assert_float(tab.offset_bottom - tab.offset_top).is_equal(48.0)
+		assert_float(tab.offset_right - tab.offset_left).is_equal(220.0)
+		assert_object(tab.get_theme_stylebox("normal")).is_same(tabs[0].get_theme_stylebox("normal"))
+		assert_object(tab.get_theme_stylebox("hover")).is_same(tabs[0].get_theme_stylebox("hover"))
+		assert_int(tab.get_theme_font_size("font_size")).is_equal(tabs[0].get_theme_font_size("font_size"))
+		assert_object(tab.icon).is_not_null()
+	# SURVEY, TO DESK, HELP from left to right, one gap apart, the row ending clear of the right edge.
+	assert_float(tabs[1].offset_left - tabs[0].offset_right).is_equal(16.0)
+	assert_float(tabs[2].offset_left - tabs[1].offset_right).is_equal(16.0)
+	assert_float(tabs[2].offset_right).is_equal(-24.0)
+	assert_float(tabs[0].offset_left).is_greater_equal(-1920.0 / 2.0)  # The right half: clear of the HEAD OFFICE lower left.
+
+
+func test_the_help_panel_opens_above_its_tab_and_a_click_elsewhere_closes_it() -> void:
 	var view := _view(true)
 	view.open()
 	view._process(0.0)
-	var back := view.get_node("%Back") as Button
 	var help := view.get_node("%Help") as Button
 	var panel := view.get_node("%HelpPanel") as Control
 	assert_bool(help.visible).is_true()  # On the board from the first look.
-	assert_float(help.anchor_left).is_equal(1.0)
-	assert_float(help.offset_left).is_equal(back.offset_left)
-	assert_float(help.rotation).is_equal(back.rotation)
-	assert_float(help.offset_right - help.offset_left).is_equal(back.offset_right - back.offset_left)
-	var gap := (help.offset_top - (help.offset_right - help.offset_left)) - back.offset_top
-	assert_float(gap).is_between(8.0, 24.0)
-	assert_object(help.get_theme_stylebox("normal")).is_same(back.get_theme_stylebox("normal"))
-	assert_object(help.icon).is_not_null()
-	assert_float(panel.anchor_right).is_equal(1.0)
-	assert_float(panel.offset_right).is_between(help.offset_left - 24.0, help.offset_left)  # Right beside the tab.
-	assert_float(panel.offset_top + panel.offset_bottom).is_equal(0.0)  # Centred on the screen, beside the tab stack.
-	assert_int(panel.grow_vertical).is_equal(Control.GROW_DIRECTION_BOTH)
-	# The whole stack fits on a 1080-high screen: SURVEY's top to HELP's foot.
-	var tab := view.get_node("%SurveyTab") as Button
-	assert_float(help.offset_top - (tab.offset_top - (tab.offset_right - tab.offset_left))).is_less_equal(1080.0 - 2.0 * 24.0)
-	assert_float(help.offset_top).is_less_equal(540.0 - 24.0)
-	# Open, a click on the turned tab is the tab's own (it closes it by toggling); one elsewhere closes it.
+	assert_float(panel.anchor_bottom).is_equal(1.0)
+	assert_float(panel.offset_right).is_equal(help.offset_right)  # Flush with the tab's right side...
+	assert_float(panel.offset_bottom).is_less(help.offset_top)  # ...standing above it.
+	assert_int(panel.grow_vertical).is_equal(Control.GROW_DIRECTION_BEGIN)
 	help.pressed.emit()
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = help.get_global_transform() * (help.size / 2.0)
+	click.position = help.get_global_rect().get_center()
 	view._input(click)
-	assert_bool(panel.visible).is_true()
+	assert_bool(panel.visible).is_true()  # A click on the tab is the tab's own (it toggles).
 	click.position = Vector2(10.0, 10.0)
 	view._input(click)
 	assert_bool(panel.visible).is_false()
-
-
-func test_to_desk_is_a_tab_like_survey_stacked_under_it_on_the_right_edge_with_an_icon() -> void:
-	var view := _view(true)
-	var back := view.get_node("%Back") as Button
-	var tab := view.get_node("%SurveyTab") as Button
-	assert_float(back.anchor_left).is_equal(1.0)
-	assert_float(back.offset_left).is_equal(tab.offset_left)
-	assert_float(back.rotation).is_equal(tab.rotation)
-	assert_float(back.offset_right - back.offset_left).is_equal(tab.offset_right - tab.offset_left)
-	# Turned a quarter left, the tab reaches up from its offset_top: TO DESK starts below SURVEY's end, with a gap.
-	var gap := (back.offset_top - (back.offset_right - back.offset_left)) - tab.offset_top
-	assert_float(gap).is_between(8.0, 24.0)
-	assert_object(back.get_theme_stylebox("normal")).is_same(tab.get_theme_stylebox("normal"))
-	assert_object(back.get_theme_stylebox("hover")).is_same(tab.get_theme_stylebox("hover"))
-	assert_int(back.get_theme_font_size("font_size")).is_equal(tab.get_theme_font_size("font_size"))
-	assert_object(back.icon).is_not_null()
-	assert_object(tab.icon).is_not_null()
 
 
 func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> void:
@@ -420,7 +409,7 @@ func test_the_help_panel_with_everything_unlocked_fits_a_1080_high_screen_and_re
 		view._fill_help()
 		await await_idle_frame()
 		await await_idle_frame()
-		assert_float(panel.get_combined_minimum_size().y).override_failure_message(locale).is_less_equal(1080.0 - 2.0 * 24.0)
+		assert_float(panel.get_combined_minimum_size().y).override_failure_message(locale).is_less_equal(1080.0 + panel.offset_bottom - 24.0)  # Above the tabs, clear of the top.
 	var row := view.get_node("%HelpControls").get_child(0)
 	assert_int((row.get_node("Effect") as Label).get_theme_font_size("font_size")).is_greater_equal(20)
 	assert_int((row.get_node("Gesture") as Label).get_theme_font_size("font_size")).is_greater_equal(20)

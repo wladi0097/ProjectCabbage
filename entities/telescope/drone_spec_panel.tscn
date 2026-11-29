@@ -101,7 +101,7 @@ Button/styles/focus = SubResource("NoFocus")
 Button/styles/hover = SubResource("KeyHover")
 Button/styles/normal = SubResource("Key")
 Button/styles/pressed = SubResource("KeyDown")
-HSeparator/constants/separation = 8
+HSeparator/constants/separation = 4
 HSeparator/styles/separator = SubResource("Rule")
 Label/colors/font_color = Color(0.7, 0.76, 0.8, 1)
 PanelContainer/styles/panel = SubResource("Sheet")
@@ -178,7 +178,7 @@ script = ExtResource("1_script")
 
 [node name="Rows" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 3
 
 [node name="Form" type="Label" parent="Rows"]
 unique_name_in_owner = true
