@@ -469,3 +469,25 @@ func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera
 	set_scene._dip_tween.custom_step(10.0)
 	assert_bool(set_scene.telescope.is_looking()).is_true()
 	assert_bool(FarmTv.away).is_false()
+
+
+func test_to_space_is_exactly_the_size_of_the_to_desk_key_plate_rim_arrow_and_stencil() -> void:
+	const RIM := 0.005  # The chrome rim round a key's plate (table.blend: 4 mm rim, 1 mm bevel).
+	var set_scene: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
+	var plate := (set_scene.get_node("Corner/Tv/Space/Plate") as MeshInstance3D).mesh as BoxMesh
+	var rim := (set_scene.get_node("Corner/Tv/Space/Rim") as MeshInstance3D).mesh as BoxMesh
+	var desk_plate := Vector2(FarmTv.SPLIT_HALF.x - RIM, FarmTv.SPLIT_HALF.y - RIM / 2.0) * 2.0  # TO DESK's half of the BACK plate.
+	assert_vector(Vector2(plate.size.x, plate.size.y)).is_equal_approx(desk_plate, Vector2(0.001, 0.001))
+	assert_vector(Vector2(rim.size.x, rim.size.y)).is_equal_approx(Vector2(plate.size.x, plate.size.y) + Vector2(0.008, 0.008), Vector2(0.0001, 0.0001))
+	assert_vector(FarmTv.SPACE_HALF).is_equal(FarmTv.SPLIT_HALF)
+	var arrow := set_scene.get_node("Corner/Tv/Space/Arrow") as MeshInstance3D
+	var map_arrow := set_scene.get_node("Corner/Tv/Split/MapArrow") as MeshInstance3D
+	assert_object(arrow.mesh).is_same(map_arrow.mesh)
+	assert_vector(arrow.scale).is_equal(map_arrow.scale)
+	var stencil := set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D
+	var map_stencil := set_scene.get_node("Corner/Tv/Split/MapStencil") as Label3D
+	assert_int(stencil.font_size).is_equal(map_stencil.font_size)
+	assert_float(stencil.pixel_size).is_equal(map_stencil.pixel_size)
+	# Arrow and stencil sit on its plate as TO MAP's sit on its half (the arrow mesh's centre: MAP_CENTRE - 0.0065).
+	assert_float(stencil.position.y - FarmTv.SPACE_CENTRE.y).is_equal_approx(map_stencil.position.y - FarmTv.MAP_CENTRE.y, 0.0005)
+	assert_float(arrow.position.y - map_arrow.position.y).is_equal_approx(FarmTv.SPACE_CENTRE.y - FarmTv.MAP_CENTRE.y, 0.0005)

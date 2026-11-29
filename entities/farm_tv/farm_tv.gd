@@ -44,9 +44,10 @@ const MAP_HOVER_INK := Color(0.6, 0.1, 0.08)
 const CHANNEL_CENTRES: Array[Vector3] = [Vector3(0.404063, 0.47, 0.263), Vector3(0.404063, 0.385, 0.263)]
 const CHANNEL_HALF := Vector2(0.023, 0.039)
 ## TO SPACE: its face right above BACK, where the power lamp sat (a hair prouder than the other keys,
-## over the lamp's bezel), and its click target's half size, rim included.
-const SPACE_CENTRE := Vector3(0.404063, 0.298, 0.2655)
-const SPACE_HALF := Vector2(0.024, 0.039)
+## centred on the lamp's bezel, which it hides), and its click target's half size, rim included: the size of
+## the TO DESK / TO MAP halves of the BACK key, its arrow and stencil set as on TO MAP.
+const SPACE_CENTRE := Vector3(0.404063, 0.3, 0.2655)
+const SPACE_HALF := SPLIT_HALF
 ## The power lamp's glow at full power; dark (0) with the set off, i.e. while the camera is on the desk.
 const LAMP_GLOW := 1.1
 ## The TV view: the set's case (CASE_HALF_W either side of the glass's centre + VIEW_SHIFT) fills
