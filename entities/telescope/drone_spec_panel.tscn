@@ -101,7 +101,7 @@ Button/styles/focus = SubResource("NoFocus")
 Button/styles/hover = SubResource("KeyHover")
 Button/styles/normal = SubResource("Key")
 Button/styles/pressed = SubResource("KeyDown")
-HSeparator/constants/separation = 14
+HSeparator/constants/separation = 8
 HSeparator/styles/separator = SubResource("Rule")
 Label/colors/font_color = Color(0.7, 0.76, 0.8, 1)
 PanelContainer/styles/panel = SubResource("Sheet")
@@ -491,6 +491,44 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Plus" type="Button" parent="Rows/Config/Conversion/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "+"
+
+[node name="Combat" type="VBoxContainer" parent="Rows/Config"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Rows/Config/Combat"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Rows/Config/Combat/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+text = "ASSERTIVENESS"
+
+[node name="Bonus" type="Label" parent="Rows/Config/Combat/Head"]
+layout_mode = 2
+text = "+0%"
+
+[node name="Bar" type="HBoxContainer" parent="Rows/Config/Combat"]
+layout_mode = 2
+
+[node name="Minus" type="Button" parent="Rows/Config/Combat/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "−"
+
+[node name="Pips" type="Control" parent="Rows/Config/Combat/Bar"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Plus" type="Button" parent="Rows/Config/Combat/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2

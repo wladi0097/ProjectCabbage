@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26">
+  <g fill="none" stroke="#212624" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Back to the desk: a return arrow over a desk top on two legs. -->
+    <path d="M18 4 L8 4"/>
+    <path d="M11 1.5 L8 4 L11 6.5"/>
+    <path d="M2 12 L24 12"/>
+    <path d="M2 12 L2 15 L24 15 L24 12"/>
+    <path d="M5 15 L5 24"/>
+    <path d="M21 15 L21 24"/>
+  </g>
+</svg>
