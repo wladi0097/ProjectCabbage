@@ -34,7 +34,7 @@ font_size = 17
 offset = Vector2(0, 42)
 font_size = 17
 
-[node name="Tag" parent="Body" index="2"]
+[node name="Tag" parent="Body" index="3"]
 offset = Vector2(0, 62)
 
 [node name="Mesh" parent="Body/Globe" index="0"]

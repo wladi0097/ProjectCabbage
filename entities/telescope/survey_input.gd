@@ -17,10 +17,16 @@ extends Node3D
 ## the straight line, and a target with no route of ours says NO STANDING while the cursor is on it.
 ## On UNIVERSE a click on a cluster issues a directive (`directive`), a right click on a queued one
 ## takes it back, and holding the mouse during a beam sweeps it (`sweep`, after SWEEPING REFORMS).
-## On a lane tier a right-drag from a body we own onto another body draws its standing route
-## (`routing`, Survey.set_standing: STANDING ORDERS forwards its staff there); a right click on the body
-## or a right-drag onto empty space takes it off (Survey.clear_standing). The routes show as dim arrows
-## (`Standing`, SurveyLanes.arrows) in the drag line's shape.
+## Once STANDING ORDERS is stamped, on a lane tier, the tabs of a pressed body of ours get a fourth one,
+## STANDING ORDER (`StandingTab`): a drag from it onto another body draws the body's standing route
+## (`routing`, Survey.set_standing: STANDING ORDERS forwards a trickle of its staff there); dragged back
+## onto the body itself or onto empty space it takes the route off (Survey.clear_standing). The routes
+## show as dim arrows (`Standing`, SurveyLanes.arrows) in the drag line's shape.
+## Pressing a body of ours with staff on it puts three share tabs beside it (`Share100`, `Share50`,
+## `Share25`: Survey.SHARES); a drag that starts on a tab sends that share (`drag_share`), while a drag from
+## the body itself still sends all (half with Shift). While a drag hovers a body rivals hold, the board
+## shows the chance to win it with the drones the release would send (Universe.attack).
+## Standing routes that wait on rivals (Survey.route_paused) show greyed (`StandingPaused`).
 ## TelescopeView hands it the one Survey (`survey`).
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
@@ -34,6 +40,13 @@ const TIP_PX := 16.0
 const TIP_WIDTH_PX := 13.0
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
+## The share tabs stand this many px right of the pressed body's rim, TAB_GAP px apart, and take a
+## press within TAB_REACH px.
+const TAB_OFF := 34.0
+const TAB_GAP := 26.0
+const TAB_REACH := 14.0
+## The tab that draws a standing route (after the three share tabs, Survey.SHARES).
+const ROUTE_TAB := 3
 var survey: Survey
 ## A held mouse is dragging the beam (SWEEPING REFORMS): its release ends the sweep, not a click.
 var sweeping := false
@@ -42,7 +55,7 @@ var selected: Planet
 var dragging: Planet
 ## The fleet a live drag turns (SYSTEM; null: none).
 var redirecting: Survey.Fleet
-## The body a live right-drag draws a standing route from (null: none).
+## The body a live drag from the STANDING ORDER tab draws a standing route from (null: none).
 var routing: Planet
 ## A held mouse that pressed on empty space and moved is panning the view.
 var panning := false
@@ -54,8 +67,12 @@ var _press_at := Vector2.ZERO
 var _press_on: Planet
 var _press_fleet: Survey.Fleet
 var _cursor := Vector2.ZERO
-var _right_on: Planet
-var _right_at := Vector2.ZERO
+## The body of ours whose share tabs are out (null: none), the share a press on a tab picked (-1: the
+## press was not on a tab), and the share the live drag sends (-1: all, or half with Shift).
+var tabs_on: Planet
+var _press_share := -1.0
+var _press_route := false
+var drag_share := -1.0
 
 @onready var _universe: Universe = get_parent()
 @onready var _ring: MeshInstance3D = $Selection
@@ -63,6 +80,8 @@ var _right_at := Vector2.ZERO
 @onready var _tip: MeshInstance3D = $DragTip
 @onready var _route: MeshInstance3D = $Route
 @onready var _standing: MeshInstance3D = $Standing
+@onready var _paused: MeshInstance3D = $StandingPaused
+@onready var _tabs: Array[Label3D] = [$Share100, $Share50, $Share25, $StandingTab]
 
 
 func _process(delta: float) -> void:
@@ -73,6 +92,8 @@ func _process(delta: float) -> void:
 		_ring.global_position = selected.centre()
 		_ring.scale = Vector3.ONE * selected.radius() * RING
 	_show_standing()
+	_show_tabs()
+	_universe.attack = attack_preview()
 	_line.visible = dragging != null or redirecting != null or routing != null
 	_tip.visible = false
 	_route.visible = false
@@ -149,12 +170,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if button.button_index == MOUSE_BUTTON_RIGHT:
 		if button.pressed and (cancel() or unqueue(snap(button.position))):
 			get_viewport().set_input_as_handled()
-		elif button.pressed:
-			_right_on = _universe.pick(button.position)
-			_right_at = button.position
-		elif _right_on != null or routing != null:
-			standing_release(button.position)
-			get_viewport().set_input_as_handled()
 		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -164,7 +179,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif button.pressed:
 		_pressed = true
 		_press_at = button.position
-		_press_on = _universe.pick(button.position)
+		var tab := tab_at(button.position)
+		_press_share = Survey.SHARES[tab] if tab >= 0 and tab < ROUTE_TAB else -1.0
+		_press_route = tab == ROUTE_TAB
+		_press_on = tabs_on if tab >= 0 else _universe.pick(button.position)
+		tabs_on = _press_on if _has_staff(_press_on) else null
 		_press_fleet = fleet_near(button.position) if _press_on == null else null
 		_cursor = button.position
 	elif sweeping:
@@ -181,11 +200,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _move(screen: Vector2) -> void:
 	_cursor = screen
-	if _right_on != null and routing == null and screen.distance_to(_right_at) >= CLICK and _routes_from(_right_on):
-		routing = _right_on
-	if _pressed and dragging == null and redirecting == null and screen.distance_to(_press_at) >= CLICK:
-		if _owns(_press_on):
+	if _pressed and dragging == null and redirecting == null and routing == null and screen.distance_to(_press_at) >= CLICK:
+		if _press_route and _routes_from(_press_on):
+			routing = _press_on
+		elif _owns(_press_on):
 			dragging = _press_on
+			drag_share = _press_share
 		elif _press_fleet != null:
 			redirecting = _press_fleet
 	_universe.hover(snap(screen) if dragging != null or redirecting != null or routing != null else _universe.pick(screen))
@@ -227,7 +247,11 @@ func fleet_spot(f: Survey.Fleet) -> Vector3:
 ## A release at `screen`: a drag sends (all its drones; `half`, Shift held: Survey.SHARE), a redirect
 ## turns, a press that never moved selects.
 func _release(screen: Vector2, half := false) -> void:
-	if redirecting != null:
+	_press_route = false
+	if routing != null:
+		standing_release(screen)
+		tabs_on = null
+	elif redirecting != null:
 		var target := snap(screen)
 		if target != null and target.index >= 0 and not survey.redirect(redirecting, target.index) \
 				and survey.refused != "":
@@ -238,7 +262,7 @@ func _release(screen: Vector2, half := false) -> void:
 		var target := snap(screen)
 		if target != null and survey != null:
 			var teaching := survey.teaching()
-			if survey.send(dragging.index, target.index, Survey.SHARE if half else Survey.HAND):
+			if survey.send(dragging.index, target.index, share_of_drag(half)):
 				if teaching and not survey.teaching():  # The lesson's send: the instructions wait for the zoom out.
 					BossReport.hold = maxf(BossReport.hold, TelescopeView.LESSON_OUT)
 				var hint := TelescopeView.HINT_SEND
@@ -248,36 +272,38 @@ func _release(screen: Vector2, half := false) -> void:
 				refusal = survey.refused
 				refusal_left = REFUSAL_TIME
 		dragging = null
+		drag_share = -1.0
+		tabs_on = null
 	elif _pressed:
 		selected = _press_on
 		directive(_press_on)
 	_pressed = false
 
 
-## Drops a live drag (a right-drag's route too): false if there was none.
+## Drops a live drag (a standing route's too): false if there was none.
 func cancel() -> bool:
 	_pressed = false
 	panning = false
-	_right_on = null
+	_press_route = false
 	if dragging == null and redirecting == null and routing == null:
 		return false
 	dragging = null
+	drag_share = -1.0
+	tabs_on = null
 	redirecting = null
 	routing = null
 	return true
 
 
-## A right release at `screen`: a right-drag from a body of ours draws its standing route onto the body
-## it lands on (Survey.set_standing; a refusal goes on the slip) or takes it off over empty space; a
-## right click on a body of ours that has a route takes it off.
+## The release of a drag from the STANDING ORDER tab at `screen`: draws the body's standing route onto
+## the body it lands on (Survey.set_standing; a refusal goes on the slip), or takes it off back on the
+## body itself or over empty space.
 func standing_release(screen: Vector2) -> void:
-	var from := routing if routing != null else _right_on
-	var dragged := routing != null
+	var from := routing
 	routing = null
-	_right_on = null
 	if not _routes_from(from):
 		return
-	var target := snap(screen) if dragged else null
+	var target := snap(screen)
 	if target == null or target.index < 0:
 		survey.clear_standing(from.index)
 	elif not survey.set_standing(from.index, target.index) and survey.refused != "":
@@ -285,19 +311,23 @@ func standing_release(screen: Vector2) -> void:
 		refusal_left = REFUSAL_TIME
 
 
-## Whether a right-drag from `planet` draws a standing route: a lane tier, a body of ours.
+## Whether `planet` can draw a standing route (its STANDING ORDER tab): STANDING ORDERS stamped, a lane
+## tier, a body of ours.
 func _routes_from(planet: Planet) -> bool:
 	return planet != null and survey != null and survey.started() and survey.tier > 0 and planet.index >= 0 \
-			and survey.owner[planet.index] == Survey.OURS
+			and survey.owner[planet.index] == Survey.OURS and Survey.stamped(survey.save, Survey.CARD_ORDERS)
 
 
-## The standing routes as dim arrows, body rim to body rim (rebuilt each frame: owners and routes change).
+## The standing routes as dim arrows, body rim to body rim (rebuilt each frame: owners and routes change);
+## a route waiting on rivals (Survey.route_paused) greyed in `StandingPaused`.
 func _show_standing() -> void:
 	_standing.visible = false
+	_paused.visible = false
 	if survey == null or not survey.started() or survey.tier == 0 or survey.save.survey_done:
 		return
 	var board := _universe.board(survey.tier)
 	var ends := PackedVector3Array()
+	var waiting := PackedVector3Array()
 	var px := 0.0
 	for i in mini(survey.standing.size(), board.size()):
 		var j := survey.standing[i]
@@ -308,11 +338,90 @@ func _show_standing() -> void:
 		var along := (b - a).normalized()
 		if px == 0.0:
 			px = pixel_size(_universe.camera, board[i].centre())
-		ends.append_array([a + along * board[i].radius() * 1.1, b - along * board[j].radius() * 1.1])
-	if ends.is_empty():
-		return
-	_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
-	_standing.visible = _standing.mesh != null
+		var rims := [a + along * board[i].radius() * 1.1, b - along * board[j].radius() * 1.1]
+		if survey.route_paused(i):
+			waiting.append_array(rims)
+		else:
+			ends.append_array(rims)
+	if not ends.is_empty():
+		_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
+		_standing.visible = _standing.mesh != null
+	if not waiting.is_empty():
+		_paused.mesh = SurveyLanes.arrows(waiting, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
+		_paused.visible = _paused.mesh != null
+
+
+## Whether `planet` is a body of ours with a whole drone on it (its share tabs come out on a press).
+func _has_staff(planet: Planet) -> bool:
+	return _owns(planet) and survey.owner[planet.index] == Survey.OURS and survey.drones[planet.index] >= 1.0
+
+
+## The share the live drag sends at its release: its tab's, else all (half with Shift, `half`).
+func share_of_drag(half: bool) -> float:
+	if drag_share > 0.0:
+		return drag_share
+	return Survey.SHARE if half else Survey.HAND
+
+
+## Where tab `k` stands on screen beside `planet`: right of its rim, stacked upward from its middle (the
+## name hangs below the body).
+func tab_spot(planet: Planet, k: int) -> Vector2:
+	var camera := _universe.camera
+	var rim := planet.radius() / pixel_size(camera, planet.centre())
+	return camera.unproject_position(planet.centre()) + Vector2(rim + TAB_OFF, (k - 3) * TAB_GAP)
+
+
+## The tab under screen point `screen` (an index into Survey.SHARES, or ROUTE_TAB), or -1. A tab's text
+## starts at its spot (tab_spot) and runs right: it takes a press along its whole width.
+func tab_at(screen: Vector2) -> int:
+	if not _tabs_shown():
+		return -1
+	for k in _tabs.size():
+		if k == ROUTE_TAB and not _routes_from(tabs_on):
+			continue
+		var at := screen - tab_spot(tabs_on, k)
+		if absf(at.y) <= TAB_REACH and at.x >= -TAB_REACH and at.x <= tab_width(k) + TAB_REACH * 0.5:
+			return k
+	return -1
+
+
+## Tab `k`'s text width on screen (px): a fixed-size label is the same size at any distance.
+func tab_width(k: int) -> float:
+	var tab := _tabs[k]
+	var font := tab.font if tab.font != null else ThemeDB.fallback_font
+	var camera := _universe.camera
+	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+	var to_screen := tab.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+	return font.get_string_size(tab.tr(tab.text), HORIZONTAL_ALIGNMENT_LEFT, -1, tab.font_size).x * to_screen
+
+
+func _tabs_shown() -> bool:
+	return dragging == null and routing == null and _has_staff(tabs_on) \
+			and not _universe.camera.is_position_behind(tabs_on.centre())
+
+
+## Puts the share tabs beside the body they are out for (the one under the cursor a little brighter).
+func _show_tabs() -> void:
+	var on := _tabs_shown()
+	var over := tab_at(_cursor) if on else -1
+	var camera := _universe.camera
+	for k in _tabs.size():
+		_tabs[k].visible = on and (k != ROUTE_TAB or _routes_from(tabs_on))
+		if _tabs[k].visible:
+			var depth := -(camera.global_transform.affine_inverse() * tabs_on.centre()).z
+			_tabs[k].global_position = camera.project_position(tab_spot(tabs_on, k), depth)
+			_tabs[k].modulate.a = 1.0 if k == over else 0.75
+
+
+## The fight a live drag would start: Vector2(target index, drones the release sends) while it hovers a
+## body rivals hold; Vector2(-1, 0) for none.
+func attack_preview() -> Vector2:
+	if dragging == null or survey == null or not survey.started() or dragging.index < 0:
+		return Vector2(-1, 0)
+	var target := snap(_cursor)
+	if target == null or target.index < 0 or survey.owner[target.index] != Survey.UNAFFILIATED:
+		return Vector2(-1, 0)
+	return Vector2(target.index, survey.send_count(dragging.index, share_of_drag(Input.is_key_pressed(KEY_SHIFT))))
 
 
 ## The body a release at `screen` lands on: the one under it, else the nearest board body whose

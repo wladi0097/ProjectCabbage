@@ -36,13 +36,18 @@ const CONVERT := 0.25
 ## Board widths a drone flies per second at base (14.3 s across SYSTEM, 3 s a lane hop: HOP): slow enough
 ## that EXPEDITED TRANSIT (×1.5 a step, every trip a third shorter, SurveyTree.STEP) is felt.
 const SPEED := 0.07
-## A drag sends all of the body's whole drones (HAND), Shift+drag SHARE of them, never less than one.
-## SHARE is also what STANDING ORDERS sends at base.
+## A drag sends all of the body's whole drones (HAND), Shift+drag SHARE of them, never less than one;
+## a drag from one of the share tabs beside a pressed body sends its share (SHARES).
 const HAND := 1.0
 const SHARE := 0.5
+const SHARES: Array[float] = [1.0, 0.5, 0.25]
 ## STANDING ORDERS: every AUTO_PERIOD s (ROUTINE DISPATCH ×0.8 a step), each body without a hand order
-## for AUTO_IDLE s sends SHARE (DELEGATED AUTHORITY ×1.25 a step) along its drawn route (`standing`);
-## a body with no route holds its staff, until PERFORMANCE-BASED TARGETING sends it next door.
+## for AUTO_IDLE s sends AUTO_SHARE of its drones (DELEGATED AUTHORITY ×2 a step: 2 → 4 → 8 %) along
+## its drawn route (`standing`): a trickle, the player's drags stay the main act. A body with no route
+## holds its staff, until PERFORMANCE-BASED TARGETING sends it next door. Standing orders never start a
+## fight: a route to (or through) a body rivals hold pauses (route_paused) until it is theirs no more,
+## and a body a raid is about to hit (RAID_WARN) keeps its garrison.
+const AUTO_SHARE := 0.02
 const AUTO_PERIOD := 5.0
 const AUTO_IDLE := 15.0
 ## With under one drone and nothing building for this long, one drone leaves home free.
@@ -112,6 +117,9 @@ const GRIEVANCES := 3
 ## each. A body won back goes GREY at RETAKE of its r0. The seal waits for grievances older than
 ## GRIEVANCE_OLD s.
 const RAID_EVERY := 20.0
+## The board warns of a raid this many seconds before it hits (long enough to send staff in or pull
+## them out); standing orders hold the target's garrison meanwhile.
+const RAID_WARN := 8.0
 const THEIRS := 1.75
 const RETAKE := 0.25
 const GRIEVANCE_OLD := 60.0
@@ -206,7 +214,7 @@ var resist := PackedFloat64Array()
 var drones := PackedFloat64Array()
 var hand_at := PackedFloat64Array()
 ## STANDING ORDERS' drawn routes (lane boards), per node: the body it forwards its staff to (-1: none,
-## it holds). Set by a right-drag (set_standing), cleared by a right click (clear_standing).
+## it holds). Set by a drag from the STANDING ORDER tab (set_standing), cleared by dragging it back (clear_standing).
 var standing := PackedInt32Array()
 ## UNDER REVIEW: the flagged body (-1: none), until when, the next flag's time, flags so far (they pick
 ## the body in turn, so the sim and the game agree).
@@ -394,13 +402,14 @@ static func auto_period(of: SaveGame) -> float:
 	return AUTO_PERIOD * SurveyTree.mult(of, "dispatch")
 
 
-## DELEGATED AUTHORITY: the share the autopilot sends (50 → 62.5 → 78%).
+## DELEGATED AUTHORITY: the share the autopilot sends (2 → 4 → 8 %).
 static func auto_share(of: SaveGame) -> float:
-	return SHARE * SurveyTree.mult(of, "delegate")
+	return AUTO_SHARE * SurveyTree.mult(of, "delegate")
 
 
-## AUTONOMY points allocated to `stat` ("speed", "replication", "conversion"; the DRONE SPECIFICATION
-## panel writes save.spec) and what they multiply it by (+25% a point).
+## AUTONOMY points allocated to `stat` ("speed", "replication", "conversion", "combat"; the DRONE
+## SPECIFICATION panel writes save.spec) and what they multiply it by (+25% a point; "combat" adds clash
+## strength instead: strength).
 static func spec_points(of: SaveGame, stat: String) -> int:
 	return int(of.spec.get(stat, 0))
 
@@ -431,13 +440,18 @@ static func flight_speed(of: SaveGame) -> float:
 	return SPEED * speed_mult(of) * spec_mult(of, "speed")
 
 
-## Our drones' clash strength (theirs is THEIRS): 1 + 0.1 per CONVERSION point, plus 0.1 per SPEED
-## point after AGILE TRANSFORMATION (0.25 after CROSS-FUNCTIONAL), × HAZARD PAY.
+## Our drones' clash strength (theirs is THEIRS): 1 + combat_point per ASSERTIVENESS point (the
+## "combat" stat: fighting and tempo are separate, so CONVERSION and SPEED never add to it), × HAZARD PAY.
 static func strength(of: SaveGame) -> float:
-	var s := 1.0 + 0.1 * spec_points(of, "conversion")
-	if stamped(of, CARD_AGILE):
-		s += (0.25 if SurveyTree.level(of, "crossfunc") > 0 else 0.1) * spec_points(of, "speed")
-	return s * hr_mult(of, "hazard")
+	return (1.0 + combat_point(of) * spec_points(of, "combat")) * hr_mult(of, "hazard")
+
+
+## What one ASSERTIVENESS point adds to clash strength: 0.1, 0.15 after AGILE TRANSFORMATION, 0.25 after
+## CROSS-FUNCTIONAL.
+static func combat_point(of: SaveGame) -> float:
+	if SurveyTree.level(of, "crossfunc") > 0:
+		return 0.25
+	return 0.15 if stamped(of, CARD_AGILE) else 0.1
 
 
 ## Commendations a won battle on board `on_tier` pays for `destroyed` enemy drones: one per speck, at
@@ -855,7 +869,7 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	if drones[source] < 1.0:
 		refused = NO_STAFF
 		return false
-	var count := maxf(1.0, floorf(floorf(drones[source]) * share))
+	var count := send_count(source, share)
 	drones[source] -= count
 	var f := Fleet.new()
 	f.source = source
@@ -875,6 +889,11 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 		if tier == 0 and target == MOON:
 			save.survey_taught = true  # The first open's lesson is done (teaching).
 	return true
+
+
+## The drones a send of `share` from body `source` takes: floor(floor(drones) · share), never under one.
+func send_count(source: int, share: float) -> float:
+	return maxf(1.0, floorf(floorf(drones[source]) * share))
 
 
 ## The first open's lesson is on (TelescopeView: the view starts close on Earth, a ghost drag runs to
@@ -1046,34 +1065,60 @@ func _free_drone(dt: float) -> void:
 func _autopilot() -> void:
 	var share := auto_share(save)
 	var fallback := stamped(save, CARD_TARGETING)
-	var s := strength(save)
 	var coming := arriving()
+	var held := raid_targets() if raid_soon() else PackedInt32Array()
 	for i in owner.size():
-		if owner[i] != OURS or drones[i] < 1.0 or time - hand_at[i] < AUTO_IDLE:
+		if owner[i] != OURS or drones[i] < 1.0 or time - hand_at[i] < AUTO_IDLE or held.has(i):
 			continue
 		var count := maxf(1.0, floorf(floorf(drones[i]) * share))
 		var to := standing[i] if i < standing.size() else -1
 		if to >= 0 and to != i:
-			if reachable(i, to) and (owner[to] != UNAFFILIATED or count * s > drones[to] * THEIRS):
+			if reachable(i, to) and not route_paused(i):
 				send(i, to, share, false)
 			continue
 		if not fallback:
 			continue
 		var hops := hops_from(i)
 		var best := -1
-		for j in owner.size():
-			if owner[j] == UNAFFILIATED and count * s > drones[j] * THEIRS and _reaches(i, j, hops) \
-					and (best < 0 or _flight(i, j, hops) < _flight(i, best, hops)):
+		for j in _next_door(i):
+			if owner[j] != GREY or j == review or is_holding(j) or not _reaches(i, j, hops) \
+					or headcount(save, r0(j)) - drones[j] - coming[j] < 1.0 or _crosses_rivals(i, j):
+				continue
+			if best < 0 or resist[j] < resist[best]:
 				best = j
-		if best < 0:
-			for j in _next_door(i):
-				if owner[j] != GREY or j == review or is_holding(j) or not _reaches(i, j, hops) \
-						or headcount(save, r0(j)) - drones[j] - coming[j] < 1.0:
-					continue
-				if best < 0 or resist[j] < resist[best]:
-					best = j
 		if best >= 0 and send(i, best, share, false):
 			coming[best] += count
+
+
+## Body i's standing route waits: its target, or a body on the way, is held by rivals (standing orders
+## never start a fight; the route runs again once the body is won back).
+func route_paused(i: int) -> bool:
+	var to := standing[i] if i < standing.size() else -1
+	return to >= 0 and _crosses_rivals(i, to)
+
+
+## Whether a send from i to j would meet rivals: j, or a body on its route, is UNAFFILIATED.
+func _crosses_rivals(i: int, j: int) -> bool:
+	if owner[j] == UNAFFILIATED:
+		return true
+	for k in route(i, j):
+		if owner[k] == UNAFFILIATED:
+			return true
+	return false
+
+
+## The next raid comes within RAID_WARN s (GALAXY on, the tier not sealed).
+func raid_soon() -> bool:
+	return tier >= 1 and not sealed and raid_next - time <= RAID_WARN
+
+
+## Whether `ours` of our drones beat `theirs` rival drones in a battle, as _clash and _raid settle it
+## (ours at strength, theirs at THEIRS; a raid is held on a draw, an attack is not won on one): 1.0 a
+## sure win, 0.0 a sure loss. The rule has no dice, so the chance is all or nothing.
+static func win_chance(of: SaveGame, ours: float, theirs: float, defending := false) -> float:
+	var power := ours * strength(of)
+	var against := theirs * THEIRS
+	return 1.0 if power > against or (defending and power >= against) else 0.0
 
 
 ## The bodies next door to i: its lane neighbours (SYSTEM, no lanes: every other body).
@@ -1087,7 +1132,7 @@ func _next_door(i: int) -> PackedInt32Array:
 	return out
 
 
-## Draws owned body `source`'s standing route to `target` (a right-drag): STANDING ORDERS forwards its
+## Draws owned body `source`'s standing route to `target` (the STANDING ORDER tab): STANDING ORDERS forwards its
 ## staff there. Refused (false; `refused` NO_STANDING or HEAD_OFFICE_ONLY) off a lane board, from a body
 ## not ours, or to a body no route of ours reaches; a drag onto itself clears it.
 func set_standing(source: int, target: int) -> bool:
@@ -1105,7 +1150,7 @@ func set_standing(source: int, target: int) -> bool:
 	return true
 
 
-## Takes body `source`'s standing route off (a right click on it, or a right-drag onto empty space): false
+## Takes body `source`'s standing route off (its STANDING ORDER tab dragged back or onto empty space): false
 ## if it had none.
 func clear_standing(source: int) -> bool:
 	if source < 0 or source >= standing.size() or standing[source] < 0:
@@ -1298,6 +1343,22 @@ func raid_targets() -> PackedInt32Array:
 			if j >= 0 and drones[j] >= 1.0 and not out.has(j):
 				out.append(j)
 	return out
+
+
+## The rival drones the next raid sends at body j of ours: half the garrison of each grievance raiding
+## it (0: none), as _raid will.
+func raid_incoming(j: int) -> float:
+	var n := 0.0
+	for i in owner.size():
+		if owner[i] == UNAFFILIATED and drones[i] >= 1.0 and drones[j] >= 1.0 and raid_target(i) == j:
+			n += drones[i] / 2.0
+	return n
+
+
+## The fewest of our drones that win at UNAFFILIATED body i now (its pickets fight at THEIRS each,
+## ours at strength): the next whole drone past a draw.
+func to_win(i: int) -> float:
+	return floorf(drones[i] * THEIRS / strength(save)) + 1.0
 
 
 ## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the larger

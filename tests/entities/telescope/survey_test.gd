@@ -226,14 +226,14 @@ func test_no_drone_walks_out_in_the_solar_system() -> void:
 
 func test_standing_orders_forward_an_idle_body_only_along_its_drawn_route() -> void:
 	var s := galaxy(["standing_orders"])
-	s.drones[0] = 10.0
+	s.drones[0] = 1000.0
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(0)  # No route: it holds its staff.
 	assert_bool(s.set_standing(0, 4)).is_true()
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(1)
 	assert_int(s.fleets[0].target).is_equal(4)
-	assert_float(s.fleets[0].count).is_equal(5.0)
+	assert_float(s.fleets[0].count).is_equal(20.0)  # 2 % of the body: the player's drags stay the main act.
 
 
 func test_a_standing_route_needs_a_body_of_ours_and_a_reachable_target() -> void:
@@ -268,11 +268,11 @@ func test_standing_routes_are_saved_and_loaded() -> void:
 func test_a_route_to_a_body_we_own_reinforces_it() -> void:
 	var s := galaxy(["standing_orders"])
 	own(s, [1])
-	s.drones[0] = 10.0
+	s.drones[0] = 1000.0
 	s.set_standing(0, 1)
 	s.step(Survey.AUTO_PERIOD)
 	run_until(s, func() -> bool: return s.fleets.is_empty(), 20.0)
-	assert_float(s.drones[1]).is_greater_equal(5.0)
+	assert_float(s.drones[1]).is_greater_equal(20.0)
 
 
 func test_targeting_sends_an_unrouted_body_to_the_weakest_grey_body_next_door_only() -> void:
@@ -411,11 +411,13 @@ func test_a_bought_fleet_step_speeds_building_in_the_sim() -> void:
 	assert_float((fleet.drones[0] - start) / (plain.drones[0] - start)).is_equal_approx(1.25, 1e-6)
 
 
-func test_the_standing_orders_share_grows_a_quarter_per_delegated_step() -> void:
+func test_a_standing_order_moves_a_trickle_of_two_percent_doubled_per_delegated_step() -> void:
 	var save := SaveGame.new()
-	assert_float(Survey.auto_share(save)).is_equal(0.5)
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.02, 1e-9)
+	save.survey_tree["delegate"] = 1
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.04, 1e-9)
 	save.survey_tree["delegate"] = 2
-	assert_float(Survey.auto_share(save)).is_equal_approx(0.78, 0.002)
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.08, 1e-9)
 
 
 func test_one_speck_stands_for_one_five_and_twenty_five_drones_by_tier() -> void:
@@ -853,16 +855,26 @@ func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
 	assert_int(s.save.battles_won).is_equal(1)
 
 
-func test_speed_defends_drones_only_after_agile_transformation() -> void:
+func test_only_assertiveness_points_make_interns_fight_harder_never_speed_or_conversion() -> void:
 	var save := SaveGame.new()
 	save.spec = {speed = 4, conversion = 2}
-	assert_float(Survey.strength(save)).is_equal_approx(1.2, 1e-9)
+	assert_float(Survey.strength(save)).is_equal(1.0)
+	save.stamped = PackedStringArray(["agile"])
+	save.survey_tree["crossfunc"] = 1
+	assert_float(Survey.strength(save)).is_equal(1.0)
+	assert_int(Survey.spec_points(save, "combat")).is_equal(0)
+
+
+func test_each_assertiveness_point_adds_a_tenth_then_more_after_agile_and_cross_functional() -> void:
+	var save := SaveGame.new()
+	save.spec = {combat = 4}
+	assert_float(Survey.strength(save)).is_equal_approx(1.4, 1e-9)
 	save.stamped = PackedStringArray(["agile"])
 	assert_float(Survey.strength(save)).is_equal_approx(1.6, 1e-9)
 	save.survey_tree["crossfunc"] = 1
-	assert_float(Survey.strength(save)).is_equal_approx(2.2, 1e-9)
+	assert_float(Survey.strength(save)).is_equal_approx(2.0, 1e-9)
 	save.survey_tree["hazard"] = 1
-	assert_float(Survey.strength(save)).is_equal_approx(2.75, 1e-9)
+	assert_float(Survey.strength(save)).is_equal_approx(2.5, 1e-9)
 
 
 func test_a_retaken_body_needs_only_a_quarter_of_its_resistance() -> void:
@@ -944,21 +956,61 @@ func test_speed_points_make_drones_fly_faster() -> void:
 	assert_float(Survey.flight_speed(save)).is_equal_approx(Survey.SPEED * 1.5, 1e-12)
 
 
-func test_standing_orders_take_a_grievance_they_can_beat_before_any_grey_body() -> void:
+func test_standing_orders_never_start_a_fight_only_the_players_drags_do() -> void:
 	var s := galaxy(["standing_orders", "targeting"])
 	own(s, [1])
-	s.drones[0] = 20.0
+	s.drones[0] = 20000.0
+	s.drones[1] = 20000.0
 	s.owner[2] = Survey.UNAFFILIATED
-	s.drones[2] = 5.0  # 10 drones beat 8.75.
+	s.drones[2] = 1.0  # A sure win: still not the autopilot's to start.
+	s.raid_next = 1.0e9
+	for k in 4:
+		s.step(Survey.AUTO_PERIOD)
+	for f in s.fleets:
+		assert_int(s.owner[f.target]).is_not_equal(Survey.UNAFFILIATED)
+	assert_int(s.save.battles_won + s.save.battles_lost).is_equal(0)
+
+
+func test_a_route_to_a_body_rivals_hold_pauses_and_runs_again_once_it_is_won_back() -> void:
+	var s := galaxy(["standing_orders"])
+	own(s, [1])
+	s.drones[0] = 1000.0
+	s.raid_next = 1.0e9
+	s.set_standing(0, 2)  # PERSEUS B, through PERSEUS A.
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 5.0
+	assert_bool(s.route_paused(0)).is_true()
 	s.step(Survey.AUTO_PERIOD)
-	assert_int(s.fleets[0].target).is_equal(2)
-	var strong := galaxy(["standing_orders", "targeting"])
-	own(strong, [1])
-	strong.drones[0] = 20.0
-	strong.owner[2] = Survey.UNAFFILIATED
-	strong.drones[2] = 50.0
-	strong.step(Survey.AUTO_PERIOD)
-	assert_int(strong.owner[strong.fleets[0].target]).is_equal(Survey.GREY)
+	assert_int(s.fleets.size()).is_equal(0)
+	assert_int(s.standing[0]).is_equal(2)  # The route stays drawn.
+	s.owner[2] = Survey.GREY
+	s.drones[2] = 0.0
+	assert_bool(s.route_paused(0)).is_false()
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets.size()).is_equal(1)
+
+
+func test_a_body_about_to_be_raided_keeps_its_garrison_from_standing_orders() -> void:
+	var s := galaxy(["standing_orders"])
+	own(s, [1])
+	s.drones[1] = 1000.0
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 40.0
+	s.set_standing(1, 0)
+	s.raid_next = s.time + Survey.AUTO_PERIOD + 1.0  # The raid on PERSEUS A is a second off.
+	s.step(Survey.AUTO_PERIOD)
+	assert_bool(s.raid_targets().has(1)).is_true()
+	assert_int(s.fleets.filter(func(f: Survey.Fleet) -> bool: return f.source == 1).size()).is_equal(0)
+
+
+func test_the_win_chance_follows_the_fight_rule() -> void:
+	var save := SaveGame.new()
+	assert_float(Survey.win_chance(save, 18.0, 10.0)).is_equal(1.0)  # 18 against 17.5.
+	assert_float(Survey.win_chance(save, 17.0, 10.0)).is_equal(0.0)
+	assert_float(Survey.win_chance(save, 17.5, 10.0)).is_equal(0.0)  # An attack is not won on a draw...
+	assert_float(Survey.win_chance(save, 17.5, 10.0, true)).is_equal(1.0)  # ...a raid is held on one.
+	save.spec = {combat = 1}
+	assert_float(Survey.win_chance(save, 16.0, 10.0)).is_equal(1.0)  # 17.6 against 17.5.
 
 
 func test_on_the_galaxy_only_the_headcount_converts_and_the_rest_idle_overstaffed() -> void:

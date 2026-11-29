@@ -29,6 +29,8 @@ const LESSON_LOOP := 2.4
 const LESSON_GROW := 1.4
 
 var hovered: Planet
+## The fight a live drag would start (SurveyInput.attack_preview): x the target, y the drones sent.
+var attack := Vector2(-1, 0)
 var focus: Planet
 ## The home view's pan on the board plane (this node's space, y always 0).
 var pan := Vector3.ZERO
@@ -312,6 +314,9 @@ func sync(survey: Survey) -> void:
 		station.show_stage(station_stage)
 	var tagged := SurveyTree.level(save, "employee_month") > 0
 	_drone_trail.visible = false
+	if not _turning:
+		for planet in board(key.x):
+			planet.keep_name_on_screen(camera)
 	if not survey.started() or _turning:  # Turning: the survey is on the next board, the old one is shown.
 		fleets.show_fleets([])
 		pickets.show_fleets([])
@@ -327,17 +332,21 @@ func sync(survey: Survey) -> void:
 		planet.show_state(survey.owner[i], survey.progress(i))
 		# Converted (home aside): the done tick. UNIVERSE: only the tagged ones (37 ticks would be a blot).
 		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
-		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i], arriving[i])
-		planet.show_count(tag)
+		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i])
+		planet.show_count(tag, Planet.coming_text(arriving[i]))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
-		# Contested (rivals hold it: a fight to be had) wears the warning; a raid's target flashes it.
-		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED or (blink and warned.has(i)))
+		# Contested (rivals hold it: a fight to be had) wears the warning; a raid's target flashes it. The
+		# rival count stands beside it, steady (threat_text).
+		var sending := attack.y if int(attack.x) == i else 0.0
+		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED or (blink and warned.has(i)), threat_text(survey, i, warned.has(i), sending))
 		planet.show_stamp("", WON_INK, 0.0)
 		planet.show_tag(status_tag(survey, i))
 		if survey.tier == 1:
 			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss()))
 		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
 			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
+	if survey.tier == 1:
+		declutter_names(board(1), [board(1)[0], board(1)[survey.boss()], hovered, focus])
 	if teaching:
 		if snap:  # Again, on Earth where it is now.
 			camera.transform = view_of(null)
@@ -373,10 +382,65 @@ func sync(survey: Survey) -> void:
 		_drone_tag.position = drone_1
 
 
+## What stands beside body i's warning sign, in its rust: the rival drones holding it, or, on a raid's
+## target (`warned`), the raiders coming and the seconds until they hit ("1.2K INBOUND · 6 S"); "" for
+## neither. Whenever a fight is coming, the chance to win it follows (Survey.win_chance, the fight rule):
+## a drag hovering the body with `sending` drones, our next fleet on its way there, or the garrison
+## against the raid.
+static func threat_text(survey: Survey, i: int, warned: bool, sending := 0.0) -> String:
+	if survey.owner[i] == Survey.UNAFFILIATED:
+		if survey.drones[i] < 1.0:
+			return ""
+		var held := Num.big(floorf(survey.drones[i]))
+		var ours := sending if sending > 0.0 else next_fleet_count(survey, i)
+		return win_line(held, Survey.win_chance(survey.save, ours, survey.drones[i])) if ours > 0.0 else held
+	if not warned:
+		return ""
+	var left := ceili(maxf(0.0, survey.raid_next - survey.time))
+	var raid := TranslationServer.translate("%s INBOUND · %d S") % [Num.big(ceilf(survey.raid_incoming(i))), left]
+	return win_line(raid, Survey.win_chance(survey.save, survey.drones[i], survey.raid_incoming(i), true))
+
+
+## `line` and the chance to win after it ("2.1K · WIN 100%").
+static func win_line(line: String, chance: float) -> String:
+	return TranslationServer.translate("%s · WIN %d%%") % [line, roundi(100.0 * chance)]
+
+
+## The drones of our next fleet to land on body i (each fleet fights alone as it lands); 0 for none.
+static func next_fleet_count(survey: Survey, i: int) -> float:
+	var next: Survey.Fleet = null
+	for f in survey.fleets:
+		if f.target == i and (next == null or f.arrive < next.arrive):
+			next = f
+	return next.count if next != null else 0.0
+
+
 ## GALAXY's 48 names would pile up: a body is named while hovered or focused, at all once the wheel has
 ## zoomed in to GALAXY_NAMES_ZOOM, and home and the boss (`always`) always.
 func galaxy_named(planet: Planet, always: bool) -> bool:
 	return always or planet == hovered or planet == focus or zoom <= GALAXY_NAMES_ZOOM
+
+
+## GALAXY's names never pile into one another: going through `bodies` with the ones in `first` (home,
+## the boss, the hovered and the focused body) ahead, a name whose box overlaps one already shown is
+## hidden (the hover slip and the wheel bring it back).
+func declutter_names(bodies: Array[Planet], first: Array) -> void:
+	var order: Array[Planet] = []
+	for planet in first:
+		if planet != null and not order.has(planet):
+			order.append(planet)
+	for planet in bodies:
+		if not order.has(planet):
+			order.append(planet)
+	var placed: Array[Rect2] = []
+	for planet in order:
+		if not planet.name_shown():
+			continue
+		var box := planet.name_rect(camera).grow(2.0)
+		if placed.any(func(other: Rect2) -> bool: return other.intersects(box)):
+			planet.show_name(false)
+		else:
+			placed.append(box)
 
 
 ## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED (more staff on site than
@@ -472,8 +536,9 @@ const FIGHT_SPIN := 1.1
 ## A flash lasts FLASH_TIME s and grows to FLASH_PX pixels across.
 const FLASH_TIME := 0.3
 const FLASH_PX := 18.0
-## A raid's target flashes the warning for RAID_WARN s before the raid, blinking RAID_BLINK times a second.
-const RAID_WARN := 3.0
+## A raid's target flashes the warning for RAID_WARN s before the raid (Survey.RAID_WARN), blinking
+## RAID_BLINK times a second.
+const RAID_WARN := Survey.RAID_WARN
 const RAID_BLINK := 4.0
 const WON_INK := Planet.DONE_INK
 const LOST_INK := Color(0.62, 0.45, 0.41, 1.0)
@@ -497,7 +562,7 @@ func fights() -> Array[Survey.Fight]:
 
 ## The next raid comes within RAID_WARN s (GALAXY on, the tier not sealed).
 static func raid_soon(survey: Survey) -> bool:
-	return survey.tier >= 1 and not survey.sealed and survey.raid_next - survey.time <= RAID_WARN
+	return survey.raid_soon()
 
 
 ## Fight `f` is still on the board at sim time `time` (playing or stamped).

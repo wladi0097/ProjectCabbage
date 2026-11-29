@@ -46,7 +46,7 @@ const SIDE_SHARE := 0.667
 ## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
 ## the walkout drift k, NOTICE: the Head Office's charge, PIVOT: its turn rate, COUNTERSIGN: a
 ## holding's wait after a sign-off).
-const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, dispatch = 0.8, delegate = 1.25, allot = 1.6,
+const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, dispatch = 0.8, delegate = 2.0, allot = 1.6,
 		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8, pivot = 1.25, countersign = 0.75}
 
 const NODES := [
@@ -100,13 +100,13 @@ const NODES := [
 	{id = "dispatch_2", parent = "dispatch_1", at = Vector2(1.250, -0.050), icon = "clock", price = 2250000,
 		card = ORDERS_CARD, place = 6.55, title = "ROUTINE DISPATCH II",
 		body = "The schedule was tightened. Initiative is now compulsory.\nStanding orders go out every 3.2 s, not every 4 s."},
-	# DELEGATED AUTHORITY at 6 and 3: the standing orders' share ×1.25 a step (50 → 62.5 → 78%).
+	# DELEGATED AUTHORITY at 6 and 3: the standing orders' share ×2 a step (2 → 4 → 8%).
 	{id = "delegate_1", parent = "", at = Vector2(1.250, 0.950), icon = "megaphone", price = 1000000,
 		card = ORDERS_CARD, place = 5.50, title = "DELEGATED AUTHORITY I",
-		body = "Authority has been delegated. Accountability has not.\nA standing order sends 62.5% of a body's drones, not 50%."},
+		body = "Authority has been delegated. Accountability has not.\nA standing order sends 4% of a body's drones, not 2%."},
 	{id = "delegate_2", parent = "delegate_1", at = Vector2(1.750, 0.450), icon = "megaphone", price = 3000000,
 		card = ORDERS_CARD, place = 8.75, title = "DELEGATED AUTHORITY II",
-		body = "Sign-off now happens at the lowest level available.\nA standing order sends 78% of a body's drones, not 62.5%."},
+		body = "Sign-off now happens at the lowest level available.\nA standing order sends 8% of a body's drones, not 4%."},
 	# RAISE THE CAP I–II: two rivets above the root plate, paid in commendations (cap 8 → 12 → 16).
 	{id = "raise_cap_1", parent = "employee_month", at = Vector2(0.0, -0.72), icon = "desk", price = 1000,
 		currency = "commendations", card = INCIDENTS_CARD, place = 29.22, title = "RAISE THE CAP I",
@@ -136,7 +136,7 @@ const NODES := [
 		body = "The manager is on leave until further notice.\nWalkouts brew another 20% slower."},
 	{id = "crossfunc", parent = "hazard_1", at = Vector2(-1.03, 0.80), icon = "belt", price = 10000000,
 		card = AGILE_CARD, place = 11.60, title = "CROSS-FUNCTIONAL",
-		body = "Speed now also counts as fighting. The course had a second module.\nEach SPEED point adds 0.25 clash strength, not 0.1."},
+		body = "Assertiveness now also counts as teamwork. The course had a second module.\nEach ASSERTIVENESS point adds 0.25 clash strength, not 0.15."},
 	{id = "full_credit", parent = "commend_2", at = Vector2(-1.27, 1.10), icon = "lens", price = 975000000,
 		card = INCIDENTS_CARD, place = 29.78, title = "FULL CREDIT",
 		body = "Standing orders are now eligible for recognition.\nBattles won by the autopilot pay full commendations, not half."},

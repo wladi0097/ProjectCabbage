@@ -377,3 +377,11 @@ func test_the_survey_sheet_is_a_dark_star_chart_drawn_in_pale_ink() -> void:
 	assert_float(tree.ground.get_luminance()).is_less(0.15)
 	assert_float(tree.ink.get_luminance()).is_greater(tree.ground.get_luminance() + 0.4)
 	assert_float(tree.ink.s).is_less(0.2)  # Cold and pale: the cabbage green stays the only colour.
+
+
+func test_each_delegated_authority_step_doubles_the_standing_orders_share() -> void:
+	assert_float(SurveyTree.STEP.delegate).is_equal(2.0)
+	for id: String in ["delegate_1", "delegate_2"]:
+		assert_str(SurveyTree.node_data(id).body).contains("%")
+	assert_str(SurveyTree.node_data("delegate_1").body).contains("4%").contains("2%")
+	assert_str(SurveyTree.node_data("delegate_2").body).contains("8%").contains("4%")

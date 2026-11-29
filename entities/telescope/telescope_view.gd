@@ -33,7 +33,7 @@ const HINT_PAYLOAD := "DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY."
 const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
-const HINT_SEND := "GREEN BODIES BUILD STAFF. A DRAG SENDS ALL OF THEM. SHIFT+DRAG SENDS HALF."
+const HINT_SEND := "GREEN BODIES BUILD STAFF. CLICK ONE: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
 ## The action line at the bottom of the board (`Controls`, on its dark strip): the three core gestures
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its
@@ -70,6 +70,13 @@ const TAG_INK := "#212624"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
 ## slip for this long.
 const TAPE_TIME := 4.0
+## The first time each status word shows on the board, its one-line memo stands under the tape
+## (`Note`) for NOTE_TIME s, once per save (save.tooltips_seen holds the memo).
+const NOTE_TIME := 10.0
+const NOTE_OVERSTAFFED := "MEMO: OVERSTAFFED. MORE DRONES ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE."
+const NOTE_REVIEW := "MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW."
+const NOTE_CHARGE := "MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT."
+const NOTE_EMPLOYEE := "MEMO: DRONE 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING."
 
 ## FINAL DIRECTIVE: HOME MARKET (final_directive): the charge before the shot, the beam's hold on
 ## the camera before the hard cut to the desk (s), and the longest the turn may take before the shot
@@ -90,6 +97,12 @@ var finale := false
 var _board_tier := 0
 ## Seconds the newest tape line has left under the slip.
 var _tape_left := 0.0
+## Seconds the status memo has left under the tape.
+var _note_left := 0.0
+## A battle's tape line waits for its fight to play out on the board (Universe.FIGHT_TIME): the next line
+## taped after a `fought` is held until `_hold_until` (sim s; -1: none), then [line, sim time] in `_held`.
+var _hold_until := -1.0
+var _held: Array = []
 ## Gestures new on the bottom line: key -> seconds left of their NEW_TIME.
 var _new_left := {}
 ## The gestures the open ? panel lists (its rows are rebuilt when they change).
@@ -108,6 +121,7 @@ var _slide: Tween
 @onready var _stage: Label = %Stage
 @onready var _owned_bar: ProgressBar = %OwnedBar
 @onready var _tape_line: Label = %TapeLine
+@onready var _note: Label = %Note
 @onready var _tick: AudioStreamPlayer = $Tick
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
 @onready var _tab: Button = %SurveyTab
@@ -133,7 +147,7 @@ func _ready() -> void:
 	_board_tier = survey.tier
 	_mouse.survey = survey
 	survey.taped.connect(show_tape)
-	survey.fought.connect(_universe.fight)
+	survey.fought.connect(_on_fought)
 	_show_universe(SaveManager.save.rocket_launched)
 
 
@@ -141,6 +155,8 @@ func _process(delta: float) -> void:
 	if SaveManager.save.rocket_launched:
 		_file_tier()
 		survey.step(delta)
+	while not _held.is_empty() and survey.time >= float(_held[0][1]):
+		_tape_now(_held.pop_front()[0])
 	if not visible:
 		return
 	if SaveManager.save.rocket_launched:
@@ -150,6 +166,14 @@ func _process(delta: float) -> void:
 	_stage.text = stage_text()
 	_tape_left -= delta
 	_tape_line.visible = _tape_left > 0.0
+	_note_left -= delta
+	if _note_left <= 0.0 and showing_universe() and not sheet_open() and not finale:
+		var memo := status_note(survey)
+		if memo != "":
+			survey.save.tooltips_seen.append(memo)
+			_note.text = tr(memo)
+			_note_left = NOTE_TIME
+	_note.visible = _note_left > 0.0
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
@@ -274,6 +298,9 @@ func _file_tier() -> void:
 	if survey.tier == _board_tier:
 		return
 	_board_tier = survey.tier
+	for held: Array in _held:  # The new board's clock starts again: nothing waits on the old one's fights.
+		_tape_now(held[0])
+	_held.clear()
 	if visible and showing_universe():
 		_mouse.cancel()
 		_universe.dolly_out()
@@ -425,10 +452,50 @@ func charge_text(charge: float) -> String:
 	return tr("DIRECTIVE CHARGE %d%%") % floori(100.0 * clampf(charge, 0.0, 1.0))
 
 
-## Puts the newest survey tape line under the slip for TAPE_TIME s.
+## Puts the newest survey tape line under the slip for `seconds` s (TAPE_TIME); a battle's line (the one
+## right after a `fought`) waits until its fight has played out on the board.
 func show_tape(line: String, seconds := TAPE_TIME) -> void:
+	if _hold_until >= 0.0:
+		_held.append([line, _hold_until])
+		_hold_until = -1.0
+		return
+	_tape_now(line, seconds)
+
+
+func _tape_now(line: String, seconds := TAPE_TIME) -> void:
 	_tape_line.text = line
 	_tape_left = seconds
+
+
+## A fight (Survey.fought) plays on the board, and its WON / LOST line is held until it ends.
+func _on_fought(f: Survey.Fight) -> void:
+	_universe.fight(f)
+	_hold_until = f.at + Universe.FIGHT_TIME
+
+
+## The memo for the first status word now on `of`'s board not yet explained on this save (""
+## for none): OVERSTAFFED and UNDER REVIEW on GALAXY, EMPLOYEE OF THE MONTH's tag below UNIVERSE, the
+## DIRECTIVE CHARGE once the HEAD OFFICE is up.
+static func status_note(of: Survey) -> String:
+	if not of.started():
+		return ""
+	var seen := of.save.tooltips_seen
+	var on := {}
+	if of.tier == 1:
+		for i in of.size():
+			if of.overstaffed(i):
+				on[NOTE_OVERSTAFFED] = true
+				break
+		if of.review >= 0 and of.review_left(of.review) > 0.0:
+			on[NOTE_REVIEW] = true
+	if of.tier < 2 and SurveyTree.level(of.save, "employee_month") > 0:
+		on[NOTE_EMPLOYEE] = true
+	if of.station_on() and not of.sealed:
+		on[NOTE_CHARGE] = true
+	for memo: String in [NOTE_REVIEW, NOTE_OVERSTAFFED, NOTE_CHARGE, NOTE_EMPLOYEE]:
+		if on.has(memo) and not seen.has(memo):
+			return memo
+	return ""
 
 
 ## How many drones one speck on board `tier` stands for (Survey.SPECK).
@@ -456,6 +523,10 @@ func survey_tip(planet: Planet) -> String:
 	if survey.owner[i] == Survey.OURS:
 		lines.append(tr("COMPANY PROPERTY"))
 		lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
+		if survey.route_paused(i):
+			lines.append(tr("ROUTE PAUSED: RIVALS ON IT"))
+		if Universe.raid_soon(survey) and survey.raid_incoming(i) > 0.0:
+			lines.append(tr("RAID: %s") % Universe.threat_text(survey, i, true))
 		var rate := Survey.build_rate(save, survey.r0(i))
 		if rate > 0.0:  # Its own line: the slip never wraps "/s" alone.
 			lines.append(tr("BUILDING %s/s") % rate_text(rate))
@@ -464,6 +535,8 @@ func survey_tip(planet: Planet) -> String:
 	elif survey.owner[i] == Survey.UNAFFILIATED:
 		lines.append(tr("UNAFFILIATED · ON STRIKE"))
 		lines.append(tr("PICKETS ON SITE %s") % Num.big(survey.drones[i]))
+		if survey.drones[i] >= 1.0:
+			lines.append(tr("TO WIN, SEND %s OR MORE") % Num.big(survey.to_win(i)))
 	else:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
 		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING
@@ -471,6 +544,9 @@ func survey_tip(planet: Planet) -> String:
 		lines.append(tr("ACQUISITION EFFORT %s") % Num.big(ceilf(survey.resist[i])))
 		if survey.drones[i] >= 1.0:
 			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
+	var coming := survey.arriving()[i]
+	if coming >= 1.0:
+		lines.append(tr("DRONES EN ROUTE %s") % Num.big(floorf(coming)))
 	var from := _mouse.dragging
 	if from != null and from != planet and from.index >= 0 and survey.reachable(from.index, i):
 		lines.append(tr("ETA %s s") % Num.dec(survey.flight_time(from.index, i), 1))

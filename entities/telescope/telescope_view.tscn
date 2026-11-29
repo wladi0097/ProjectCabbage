@@ -220,6 +220,18 @@ text = "INCIDENT 4,117: Q3 ALIGNMENT. WON. +12 COMMENDATIONS."
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="Note" type="Label" parent="View/Owned/Lines"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.32, 0.3, 0.95)
+theme_override_fonts/font = ExtResource("9_mono")
+theme_override_font_sizes/font_size = 13
+text = "MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW."
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="SurveySheet" parent="View" instance=ExtResource("10_sheet")]
 unique_name_in_owner = true
 visible = false

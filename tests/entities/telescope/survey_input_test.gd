@@ -228,6 +228,7 @@ func _galaxy() -> void:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 1
+	save.stamped.append(Survey.CARD_ORDERS)
 	var survey := Survey.new()
 	survey.load_from(save)
 	survey.load_board(_universe.board(1))
@@ -270,21 +271,63 @@ func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
 	assert_float(_input.refusal_left).is_equal(0.0)
 
 
-func test_a_right_drag_from_a_body_of_ours_draws_its_standing_route_and_a_right_click_clears_it() -> void:
+func _galaxy_at(i: int) -> Vector2:
+	return _universe.camera.unproject_position(_universe.board(1)[i].centre())
+
+
+func test_a_drag_from_the_standing_order_tab_draws_the_route_and_dragging_it_back_onto_the_body_clears_it() -> void:
 	await _galaxy()
-	_input.routing = _universe.board(1)[0]
-	_input.standing_release(_universe.camera.unproject_position(_universe.board(1)[33].centre()))
+	var home := _universe.board(1)[0]
+	_button(_galaxy_at(0), true)
+	_button(_galaxy_at(0), false)
+	_input._process(0.0)
+	var tab := _input.get_node("StandingTab") as Label3D
+	assert_bool(tab.visible).is_true()
+	_drag(_input.tab_spot(home, SurveyInput.ROUTE_TAB) + Vector2(6, 0), _galaxy_at(33))
 	assert_int(_input.survey.standing[0]).is_equal(33)
+	assert_int(_input.survey.fleets.size()).is_equal(0)  # A route, not a send.
 	_input._process(0.0)
 	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_true()  # A dim arrow.
-	_input._right_on = _universe.board(1)[0]  # A right click, no drag.
-	_input.standing_release(Vector2.ZERO)
+	_button(_galaxy_at(0), true)
+	_button(_galaxy_at(0), false)
+	_drag(_input.tab_spot(home, SurveyInput.ROUTE_TAB) + Vector2(6, 0), _galaxy_at(0))
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 	_input._process(0.0)
 	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_false()
 
 
-func test_a_right_drag_onto_empty_space_clears_the_standing_route() -> void:
+func test_the_standing_order_tab_waits_for_the_standing_orders_card_and_a_right_drag_draws_nothing() -> void:
+	await _galaxy()
+	_input.survey.save.stamped = PackedStringArray()
+	_button(_galaxy_at(0), true)
+	_button(_galaxy_at(0), false)
+	_input._process(0.0)
+	assert_bool((_input.get_node("Share100") as Label3D).visible).is_true()
+	assert_bool((_input.get_node("StandingTab") as Label3D).visible).is_false()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_RIGHT
+	press.pressed = true
+	press.position = _galaxy_at(0)
+	_input._unhandled_input(press)
+	_move(_galaxy_at(33))
+	press = press.duplicate()
+	press.pressed = false
+	press.position = _galaxy_at(33)
+	_input._unhandled_input(press)
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+
+
+func test_a_route_waiting_on_rivals_shows_greyed() -> void:
+	await _galaxy()
+	_input.survey.set_standing(0, 33)
+	_input.survey.owner[33] = Survey.UNAFFILIATED
+	_input.survey.drones[33] = 5.0
+	_input._process(0.0)
+	assert_bool((_universe.get_node("SurveyInput/StandingPaused") as Node3D).visible).is_true()
+	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_false()
+
+
+func test_dragging_the_standing_order_tab_onto_empty_space_clears_the_standing_route() -> void:
 	await _galaxy()
 	_input.survey.set_standing(0, 33)
 	_input.routing = _universe.board(1)[0]
@@ -503,3 +546,27 @@ func test_the_wheel_zooms_the_universe_in_and_out_within_its_limits() -> void:
 	# The wheel takes nothing else: no directive, no sweep.
 	assert_array(Array(survey.station_queue)).is_empty()
 	assert_bool(_input.sweeping).is_false()
+
+
+func test_pressing_a_body_of_ours_puts_out_share_tabs_and_a_drag_from_one_sends_its_share() -> void:
+	await _board(100.0)
+	var tabs: Array[Label3D] = [_input.get_node("Share100"), _input.get_node("Share50"), _input.get_node("Share25")]
+	assert_bool(tabs[0].visible).is_false()
+	_button(_at("Tiers/System/Earth"), true)
+	_button(_at("Tiers/System/Earth"), false)
+	_input._process(0.0)
+	for tab in tabs:
+		assert_bool(tab.visible).is_true()
+	var earth := _universe.get_node("Tiers/System/Earth") as Planet
+	assert_int(_input.tab_at(_input.tab_spot(earth, 2))).is_equal(2)
+	_drag(_input.tab_spot(earth, 2), _at("Tiers/System/Mars"))
+	assert_int(_input.survey.fleets.size()).is_equal(1)
+	assert_float(_input.survey.fleets[0].count).is_equal(25.0)
+	_input._process(0.0)
+	assert_bool(tabs[0].visible).is_false()  # The tabs go once the drag is sent.
+
+
+func test_a_plain_drag_from_the_body_still_sends_every_drone() -> void:
+	await _board(100.0)
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Mars"))
+	assert_float(_input.survey.fleets[0].count).is_equal(100.0)

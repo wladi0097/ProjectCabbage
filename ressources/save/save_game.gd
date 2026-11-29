@@ -443,7 +443,7 @@ extends Resource
 @export var commendations := 0
 ## THE SURVEY, GALAXY on (Survey). AUTONOMY points bought (the DRONE SPECIFICATION panel; drift and
 ## the scripted first walkout count these) and their allocation, by stat: {speed, replication,
-## conversion} (each point +25%).
+## conversion} (each point +25%) and combat (ASSERTIVENESS: clash strength, Survey.strength).
 @export var autonomy_bought := 0
 @export var spec := {}
 ## The STANDING ORDERS switch on the DRONE SPECIFICATION panel: off, the survey's autopilot sends nothing
