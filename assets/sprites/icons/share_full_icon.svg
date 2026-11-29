@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Send all: a full pie. Pale board ink on a dark backing disc. -->
+  <circle cx="32" cy="32" r="29" fill="#0b0e0e" fill-opacity="0.75"/>
+  <circle cx="32" cy="32" r="22" fill="#c9d1cc" fill-opacity="0.85"/>
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#dfe6e2" stroke-width="3"/>
+</svg>

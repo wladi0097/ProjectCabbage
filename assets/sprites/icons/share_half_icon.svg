@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Send half: a half-filled pie. -->
+  <circle cx="32" cy="32" r="29" fill="#0b0e0e" fill-opacity="0.75"/>
+  <path d="M32 10 A22 22 0 0 1 32 54 Z" fill="#c9d1cc" fill-opacity="0.85"/>
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#dfe6e2" stroke-width="3"/>
+</svg>

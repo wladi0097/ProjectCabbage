@@ -22,9 +22,13 @@ extends Node3D
 ## (`routing`, Survey.set_standing: STANDING ORDERS forwards a trickle of its staff there); dragged back
 ## onto the body itself or onto empty space it takes the route off (Survey.clear_standing). The routes
 ## show as dim arrows (`Standing`, SurveyLanes.arrows) in the drag line's shape.
-## Pressing a body of ours with staff on it puts three share tabs beside it (`Share100`, `Share50`,
-## `Share25`: Survey.SHARES); a drag that starts on a tab sends that share (`drag_share`), while a drag from
-## the body itself still sends all (half with Shift). While a drag hovers a body rivals hold, the board
+## Pressing a body of ours with staff on it puts three share handles round it (`Share100`, `Share50`,
+## `Share25`: Survey.SHARES), each a grab icon (`Dot100` ...: a full, half and quarter pie, the standing
+## order's looping arrows) on an arc just outside the selection ring with its label beyond it: on the
+## right, from a little above the body down past its name (mirrored to the left near the right edge), clear
+## of the count above and the name. A drag that starts on a handle's icon or label sends that share
+## (`drag_share`), while a drag from the body itself still sends all (half with Shift). While a drag
+## hovers a body rivals hold, the board
 ## shows the chance to win it with the drones the release would send (Universe.attack).
 ## Standing routes that wait on rivals (Survey.route_paused) show greyed (`StandingPaused`).
 ## TelescopeView hands it the one Survey (`survey`).
@@ -40,11 +44,17 @@ const TIP_PX := 16.0
 const TIP_WIDTH_PX := 13.0
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
-## The share tabs stand this many px right of the pressed body's rim, TAB_GAP px apart, and take a
-## press within TAB_REACH px.
-const TAB_OFF := 34.0
-const TAB_GAP := 26.0
-const TAB_REACH := 14.0
+## The handles' dots sit TAB_OFF px outside the selection ring (at least TAB_ARC px from the body's
+## centre, so a speck-sized body still spreads them), at TAB_ANGLES (degrees, screen space: 0 right,
+## negative up); a label starts TAB_LABEL px past its dot. A press within TAB_REACH px of a dot, or on
+## its label, takes the handle; a label is kept TAB_EDGE px inside the frame (else the arc flips). All of
+## them are px at a 1080-high view and grow with it, as the fixed-size labels do (ui_scale).
+const TAB_OFF := 18.0
+const TAB_ARC := 96.0
+const TAB_ANGLES: Array[float] = [-30.0, 0.0, 30.0, 60.0]
+const TAB_LABEL := 22.0
+const TAB_REACH := 16.0
+const TAB_EDGE := 16.0
 ## The tab that draws a standing route (after the three share tabs, Survey.SHARES).
 const ROUTE_TAB := 3
 var survey: Survey
@@ -82,6 +92,7 @@ var drag_share := -1.0
 @onready var _standing: MeshInstance3D = $Standing
 @onready var _paused: MeshInstance3D = $StandingPaused
 @onready var _tabs: Array[Label3D] = [$Share100, $Share50, $Share25, $StandingTab]
+@onready var _dots: Array[Sprite3D] = [$Dot100, $Dot50, $Dot25, $DotRoute]
 
 
 func _process(delta: float) -> void:
@@ -363,24 +374,48 @@ func share_of_drag(half: bool) -> float:
 	return Survey.SHARE if half else Survey.HAND
 
 
-## Where tab `k` stands on screen beside `planet`: right of its rim, stacked upward from its middle (the
-## name hangs below the body).
-func tab_spot(planet: Planet, k: int) -> Vector2:
+## How much bigger than at a 1080-high view the board's fixed-size labels (and so the handles) are.
+func ui_scale() -> float:
+	return maxf(1.0, _universe.camera.get_viewport().get_visible_rect().size.y) / 1080.0
+
+
+## The handles' arc round `planet` mirrors to the left when a label on the right-hand arc would
+## run past the right edge of the frame.
+func tabs_flipped(planet: Planet) -> bool:
+	var right := _universe.camera.get_viewport().get_visible_rect().size.x - TAB_EDGE
+	for k in _tabs.size():
+		if label_spot(planet, k, false).x + tab_width(k) > right:
+			return true
+	return false
+
+
+## Where handle `k`'s grab dot stands on screen round `planet` (`flipped`: on the mirrored arc).
+func tab_spot(planet: Planet, k: int, flipped := false) -> Vector2:
 	var camera := _universe.camera
-	var rim := planet.radius() / pixel_size(camera, planet.centre())
-	return camera.unproject_position(planet.centre()) + Vector2(rim + TAB_OFF, (k - 3) * TAB_GAP)
+	var ring := planet.radius() * RING / pixel_size(camera, planet.centre())
+	var angle := deg_to_rad(180.0 - TAB_ANGLES[k] if flipped else TAB_ANGLES[k])
+	return camera.unproject_position(planet.centre()) + Vector2.from_angle(angle) * maxf(ring + TAB_OFF * ui_scale(), TAB_ARC * ui_scale())
 
 
-## The tab under screen point `screen` (an index into Survey.SHARES, or ROUTE_TAB), or -1. A tab's text
-## starts at its spot (tab_spot) and runs right: it takes a press along its whole width.
+## Where handle `k`'s label starts (it runs outward from there: right, or left on the mirrored arc).
+func label_spot(planet: Planet, k: int, flipped := false) -> Vector2:
+	return tab_spot(planet, k, flipped) + Vector2((-TAB_LABEL if flipped else TAB_LABEL) * ui_scale(), 0.0)
+
+
+## The handle under screen point `screen` (an index into Survey.SHARES, or ROUTE_TAB), or -1: its dot,
+## or anywhere along its label.
 func tab_at(screen: Vector2) -> int:
 	if not _tabs_shown():
 		return -1
+	var flipped := tabs_flipped(tabs_on)
 	for k in _tabs.size():
 		if k == ROUTE_TAB and not _routes_from(tabs_on):
 			continue
-		var at := screen - tab_spot(tabs_on, k)
-		if absf(at.y) <= TAB_REACH and at.x >= -TAB_REACH and at.x <= tab_width(k) + TAB_REACH * 0.5:
+		if tab_spot(tabs_on, k, flipped).distance_to(screen) <= TAB_REACH * ui_scale():
+			return k
+		var at := screen - label_spot(tabs_on, k, flipped)
+		var along := -at.x if flipped else at.x
+		if absf(at.y) <= TAB_REACH * 0.8 * ui_scale() and along >= 0.0 and along <= tab_width(k):
 			return k
 	return -1
 
@@ -400,17 +435,27 @@ func _tabs_shown() -> bool:
 			and not _universe.camera.is_position_behind(tabs_on.centre())
 
 
-## Puts the share tabs beside the body they are out for (the one under the cursor a little brighter).
+## Puts the handles round the body they are out for: each dot on the arc, its label outward from it (the
+## one under the cursor a little brighter).
 func _show_tabs() -> void:
 	var on := _tabs_shown()
 	var over := tab_at(_cursor) if on else -1
+	var flipped := tabs_flipped(tabs_on) if on else false
 	var camera := _universe.camera
+	var depth := -(camera.global_transform.affine_inverse() * tabs_on.centre()).z if on else 0.0
+	if on:  # EMPLOYEE OF THE MONTH's tag would sit under the handles (Universe.sync shows it again next frame).
+		(_universe.get_node(^"DroneTag") as Node3D).visible = false
 	for k in _tabs.size():
-		_tabs[k].visible = on and (k != ROUTE_TAB or _routes_from(tabs_on))
-		if _tabs[k].visible:
-			var depth := -(camera.global_transform.affine_inverse() * tabs_on.centre()).z
-			_tabs[k].global_position = camera.project_position(tab_spot(tabs_on, k), depth)
-			_tabs[k].modulate.a = 1.0 if k == over else 0.75
+		var shown := on and (k != ROUTE_TAB or _routes_from(tabs_on))
+		_tabs[k].visible = shown
+		_dots[k].visible = shown
+		if not shown:
+			continue
+		_dots[k].global_position = camera.project_position(tab_spot(tabs_on, k, flipped), depth)
+		_tabs[k].global_position = camera.project_position(label_spot(tabs_on, k, flipped), depth)
+		_tabs[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if flipped else HORIZONTAL_ALIGNMENT_LEFT
+		_tabs[k].modulate.a = 1.0 if k == over else 0.75
+		_dots[k].modulate = Color(1.15, 1.2, 1.15, 1.0) if k == over else Color(1.0, 1.0, 1.0, 0.8)  # The hovered handle lights up.
 
 
 ## The fight a live drag would start: Vector2(target index, drones the release sends) while it hovers a

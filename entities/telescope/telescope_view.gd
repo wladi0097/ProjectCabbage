@@ -34,14 +34,14 @@ const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
 const HINT_SEND := "GREEN BODIES BUILD STAFF. CLICK ONE: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
-## The action line at the bottom of the board (`Controls`, on its dark strip): the three core gestures
+## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its
 ## handle on a pressed body) on a lane tier with STANDING ORDERS, the directive once the HEAD OFFICE is up,
 ## the sweep with SWEEPING REFORMS. Each says in plain words which button, from where, to where, and what
-## it does. A gesture joining the line stands inverted (a paper tag) for NEW_TIME s, blinking at first,
-## and the tape announces it (CONTROL_TAPE, in its long form when it has one: CONTROLS_LONG) for
-## ANNOUNCE_TIME s; seen once (save.tooltips_seen), it never does again.
+## it does. A new gesture is announced on the tape (CONTROL_TAPE, in its long form when it has one:
+## CONTROLS_LONG) for ANNOUNCE_TIME s while the HELP tab pulses for NEW_TIME s; seen once
+## (save.tooltips_seen), it never is again.
 const CONTROLS_CORE: Array[String] = ["CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY",
 		"DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT", "DRAG EMPTY SPACE: MOVE THE VIEW"]
 const CONTROLS_SHIFT := "HOLD SHIFT WHILE DRAGGING: SEND HALF"
@@ -61,12 +61,6 @@ const CONTROLS_LONG := {
 const CONTROL_TAPE := "NEW CONTROL ON FILE: %s"
 const ANNOUNCE_TIME := 9.0
 const NEW_TIME := 6.0
-## The first part of NEW_TIME the new gesture blinks (BLINK times a second).
-const BLINK_TIME := 2.0
-const BLINK := 3.0
-## The new gesture's tag: the slip's paper under the board's ink.
-const TAG_PAPER := "#b8bab0"
-const TAG_INK := "#212624"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
 ## slip for this long.
 const TAPE_TIME := 4.0
@@ -127,8 +121,6 @@ var _slide: Tween
 @onready var _tab: Button = %SurveyTab
 @onready var _sheet: Control = %SurveySheet
 @onready var _beam_flash: ColorRect = $BeamFlash
-@onready var _controls: Control = %Controls
-@onready var _controls_text: RichTextLabel = %ControlsText
 @onready var _help_button: Button = %Help
 @onready var _help: Control = %HelpPanel
 @onready var _help_rows: VBoxContainer = %HelpControls
@@ -177,22 +169,21 @@ func _process(delta: float) -> void:
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
-	_controls.visible = showing_universe() and not sheet_open() and not finale and survey.started()
-	if _controls.visible:
+	var board_on := showing_universe() and not sheet_open() and not finale and survey.started()
+	if board_on:
 		_announce_controls()
 		for key: String in _new_left.keys():
 			_new_left[key] -= delta
 			if _new_left[key] <= 0.0:
 				_new_left.erase(key)
-		_controls_text.text = _controls_bbcode()
 		# The HELP tab pulses while a gesture is new.
 		var pulse := 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
 		_help_button.modulate = Color(1.0, 1.0, 1.0, pulse) if not _new_left.is_empty() else Color.WHITE
-	_help_button.visible = _controls.visible  # The HELP tab, under TO DESK, while the board shows.
-	_help.visible = _help.visible and _controls.visible
+	_help_button.visible = board_on  # The HELP tab, under TO DESK, while the board shows.
+	_help.visible = _help.visible and board_on
 	if _help.visible:
 		_fill_help()
-	_lesson.visible = _controls.visible and survey.teaching()
+	_lesson.visible = board_on and survey.teaching()
 	if _lesson.visible:
 		_lesson.text = HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():
@@ -389,16 +380,6 @@ func controls_text() -> String:
 	return " · ".join(controls(survey).map(func(key: String) -> String: return tr(key)))
 
 
-## What the short bottom line shows: the newest gestures while they are new (NEW_TIME), else CONTROLS_CORE.
-func line_keys() -> Array[String]:
-	var fresh := controls(survey).filter(func(key: String) -> bool: return _new_left.has(key))
-	if fresh.is_empty():
-		return CONTROLS_CORE
-	var out: Array[String] = []
-	out.assign(fresh)
-	return out
-
-
 ## The ? panel's rows: one per gesture the player has, the long form where there is one (CONTROLS_LONG).
 func _fill_help() -> void:
 	var keys := controls(survey)
@@ -422,7 +403,7 @@ func help_open() -> bool:
 	return _help.visible
 
 
-## Gestures on the line that are new to the player (not core, not in save.tooltips_seen) are marked
+## Gestures that are new to the player (not core, not in save.tooltips_seen) are marked
 ## seen, start their NEW_TIME and go on the tape.
 func _announce_controls() -> void:
 	var save := survey.save
@@ -434,17 +415,6 @@ func _announce_controls() -> void:
 			fresh.append(tr(CONTROLS_LONG.get(key, key)))
 	if not fresh.is_empty():
 		show_tape(tr(CONTROL_TAPE) % " · ".join(fresh), ANNOUNCE_TIME)
-
-
-## The line as BBCode: a gesture still in its NEW_TIME stands as a paper tag, blinking for BLINK_TIME.
-func _controls_bbcode() -> String:
-	var parts: Array[String] = []
-	for key in line_keys():
-		var text := tr(key).replace("[", "[lb]")
-		var left: float = _new_left.get(key, 0.0)
-		var lit := left > 0.0 and (NEW_TIME - left > BLINK_TIME or fmod((NEW_TIME - left) * BLINK, 1.0) < 0.6)
-		parts.append("[bgcolor=%s][color=%s] %s [/color][/bgcolor]" % [TAG_PAPER, TAG_INK, text] if lit else text)
-	return "[center]" + "  ·  ".join(parts) + "[/center]"
 
 
 ## The HEAD OFFICE's charge (0..1) on the stage line, in whole percent, never rounded up to ready.

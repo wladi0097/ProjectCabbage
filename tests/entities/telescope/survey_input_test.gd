@@ -283,14 +283,14 @@ func test_a_drag_from_the_standing_order_tab_draws_the_route_and_dragging_it_bac
 	_input._process(0.0)
 	var tab := _input.get_node("StandingTab") as Label3D
 	assert_bool(tab.visible).is_true()
-	_drag(_input.tab_spot(home, SurveyInput.ROUTE_TAB) + Vector2(6, 0), _galaxy_at(33))
+	_drag(_input.tab_spot(home, SurveyInput.ROUTE_TAB, _input.tabs_flipped(home)), _galaxy_at(33))
 	assert_int(_input.survey.standing[0]).is_equal(33)
 	assert_int(_input.survey.fleets.size()).is_equal(0)  # A route, not a send.
 	_input._process(0.0)
 	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_true()  # A dim arrow.
 	_button(_galaxy_at(0), true)
 	_button(_galaxy_at(0), false)
-	_drag(_input.tab_spot(home, SurveyInput.ROUTE_TAB) + Vector2(6, 0), _galaxy_at(0))
+	_drag(_input.tab_spot(home, SurveyInput.ROUTE_TAB, _input.tabs_flipped(home)), _galaxy_at(0))
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 	_input._process(0.0)
 	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_false()
@@ -558,8 +558,8 @@ func test_pressing_a_body_of_ours_puts_out_share_tabs_and_a_drag_from_one_sends_
 	for tab in tabs:
 		assert_bool(tab.visible).is_true()
 	var earth := _universe.get_node("Tiers/System/Earth") as Planet
-	assert_int(_input.tab_at(_input.tab_spot(earth, 2))).is_equal(2)
-	_drag(_input.tab_spot(earth, 2), _at("Tiers/System/Mars"))
+	assert_int(_input.tab_at(_input.tab_spot(earth, 2, _input.tabs_flipped(earth)))).is_equal(2)
+	_drag(_input.tab_spot(earth, 2, _input.tabs_flipped(earth)), _at("Tiers/System/Mars"))
 	assert_int(_input.survey.fleets.size()).is_equal(1)
 	assert_float(_input.survey.fleets[0].count).is_equal(25.0)
 	_input._process(0.0)
@@ -570,3 +570,98 @@ func test_a_plain_drag_from_the_body_still_sends_every_drone() -> void:
 	await _board(100.0)
 	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Mars"))
 	assert_float(_input.survey.fleets[0].count).is_equal(100.0)
+
+
+func test_each_share_handle_has_a_grab_icon_on_an_arc_round_the_ring_with_its_label_outside() -> void:
+	await _galaxy()
+	var home := _universe.board(1)[0]
+	_button(_galaxy_at(0), true)
+	_button(_galaxy_at(0), false)
+	_input._process(0.0)
+	var centre := _galaxy_at(0)
+	var flipped := _input.tabs_flipped(home)
+	var radius := _input.tab_spot(home, 0, flipped).distance_to(centre)
+	var ring := home.radius() * SurveyInput.RING / SurveyInput.pixel_size(_universe.camera, home.centre())
+	assert_float(radius).is_greater(ring)  # Outside the selection ring.
+	for k in 4:
+		var dot := _input.get_node(["Dot100", "Dot50", "Dot25", "DotRoute"][k]) as Sprite3D
+		assert_bool(dot.visible).is_true()
+		assert_object(dot.texture).is_not_null()  # An icon: a pie for the share, looping arrows for the route.
+		var spot := _input.tab_spot(home, k, flipped)
+		assert_float(spot.distance_to(centre)).is_equal_approx(radius, 0.5)  # One arc, evenly spaced.
+		var name_box := home.name_rect(_universe.camera)
+		var start := _input.label_spot(home, k, flipped)
+		var box := Rect2(start - Vector2(_input.tab_width(k) if flipped else 0.0, 8.0), Vector2(_input.tab_width(k), 16.0))
+		assert_bool(box.intersects(name_box)).override_failure_message("handle %d on the name: %s %s view %s" % [k, box, name_box, _universe.camera.get_viewport().get_visible_rect().size]).is_false()
+		assert_float(spot.distance_to(centre - Vector2(0, 30))).is_greater(20.0)  # Clear of the count above.
+		var label := _input.label_spot(home, k, flipped)
+		assert_float(absf(label.x - centre.x)).is_greater(absf(spot.x - centre.x))  # The label beyond its dot.
+		assert_int(_input.tab_at(spot)).is_equal(k)  # The dot takes the press.
+	for k in 3:
+		var a := _input.tab_spot(home, k, flipped) - centre
+		var b := _input.tab_spot(home, k + 1, flipped) - centre
+		assert_float(absf(a.angle_to(b))).is_equal_approx(deg_to_rad(SurveyInput.TAB_ANGLES[1] - SurveyInput.TAB_ANGLES[0]), 0.01)
+
+
+func test_the_handles_arc_flips_to_the_left_near_the_right_edge_and_stays_on_screen() -> void:
+	await _galaxy()
+	var width := _universe.camera.get_viewport().get_visible_rect().size.x
+	var right := _universe.board(1)[0]
+	_universe.pan_by(Vector3(-1000, 0, 0))  # The board as far left as it goes: home towards the right edge.
+	_universe._process(10.0)
+	var flipped := _input.tabs_flipped(right)
+	for k in 4:
+		var end := _input.label_spot(right, k, flipped).x + (-_input.tab_width(k) if flipped else _input.tab_width(k))
+		if not flipped:
+			assert_float(end).is_less_equal(width - SurveyInput.TAB_EDGE)
+	if flipped:
+		assert_float(_input.tab_spot(right, 0, true).x).is_less(_universe.camera.unproject_position(right.centre()).x)
+
+
+func test_a_universe_cluster_of_ours_gets_the_share_handles_too() -> void:
+	_universe = auto_free(SCENE.instantiate())
+	add_child(_universe)
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	var survey := Survey.new()
+	survey.load_from(save)
+	survey.load_board(_universe.board(2))
+	survey.step(0.0)
+	survey.drones[0] = 1.0e20
+	_universe.sync(survey)
+	_input = _universe.get_node("SurveyInput")
+	_input.survey = survey
+	await await_idle_frame()
+	await get_tree().physics_frame
+	var home := _universe.camera.unproject_position(_universe.board(2)[0].centre())
+	_input.tabs_on = _universe.board(2)[0]
+	_input._process(0.0)
+	assert_bool((_input.get_node("Dot25") as Sprite3D).visible).is_true()
+	assert_int(_input.tab_at(_input.tab_spot(_universe.board(2)[0], 2, _input.tabs_flipped(_universe.board(2)[0])))).is_equal(2)
+	assert_vector(home).is_not_equal(Vector2.ZERO)
+
+
+func test_each_handle_icon_reads_as_its_share_and_lights_up_under_the_cursor() -> void:
+	await _galaxy()
+	var icons := ["Dot100", "Dot50", "Dot25", "DotRoute"].map(func(n: String) -> Sprite3D: return _input.get_node(n) as Sprite3D)
+	var paths := icons.map(func(i: Sprite3D) -> String: return i.texture.resource_path.get_file())
+	assert_array(paths).is_equal(["share_full_icon.svg", "share_half_icon.svg", "share_quarter_icon.svg", "standing_order_icon.svg"])
+	var home := _universe.board(1)[0]
+	_input.tabs_on = home
+	_input._cursor = _input.tab_spot(home, 1, _input.tabs_flipped(home))
+	_input._process(0.0)
+	assert_float(icons[1].modulate.a).is_equal(1.0)
+	assert_float(icons[0].modulate.a).is_less(1.0)
+	var size: float = icons[0].texture.get_width() * icons[0].pixel_size * _universe.camera.get_viewport().get_visible_rect().size.y \
+			/ (2.0 * tan(deg_to_rad(_universe.camera.fov) * 0.5))
+	assert_float(size / _universe.camera.get_viewport().get_visible_rect().size.y * 1080.0).is_between(26.0, 34.0)  # About 30 px at 1080p.
+
+
+func test_the_employee_of_the_month_tag_steps_aside_while_the_handles_are_out() -> void:
+	await _galaxy()
+	var tag := _universe.get_node("DroneTag") as Label3D
+	tag.visible = true
+	_input.tabs_on = _universe.board(1)[0]
+	_input._process(0.0)
+	assert_bool(tag.visible).is_false()

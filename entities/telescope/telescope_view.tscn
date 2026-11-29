@@ -43,20 +43,6 @@ bg_color = Color(0.13, 0.15, 0.14, 0.15)
 [sub_resource type="StyleBoxFlat" id="BarInk"]
 bg_color = Color(0.13, 0.15, 0.14, 1)
 
-[sub_resource type="StyleBoxFlat" id="Strip"]
-content_margin_left = 18.0
-content_margin_top = 7.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(0.05, 0.06, 0.065, 0.86)
-border_width_top = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.68, 0.72, 0.35)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [sub_resource type="StyleBoxFlat" id="HelpSheet"]
 content_margin_left = 22.0
 content_margin_top = 16.0
@@ -290,42 +276,6 @@ theme_override_styles/hover = SubResource("BuffHover")
 theme_override_styles/pressed = SubResource("BuffHover")
 text = "TO DESK"
 icon = ExtResource("13_desk")
-
-[node name="Controls" type="PanelContainer" parent="View"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 220.0
-offset_top = -64.0
-offset_right = -220.0
-offset_bottom = -24.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Strip")
-
-[node name="Line" type="HBoxContainer" parent="View/Controls"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="ControlsText" type="RichTextLabel" parent="View/Controls/Line"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-auto_translate_mode = 2
-theme_override_colors/default_color = Color(0.86, 0.88, 0.86, 1)
-theme_override_font_sizes/normal_font_size = 21
-bbcode_enabled = true
-text = "[center]CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY  ·  DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT  ·  DRAG EMPTY SPACE: MOVE THE VIEW[/center]"
-fit_content = true
-scroll_active = false
 
 [node name="Help" type="Button" parent="View"]
 unique_name_in_owner = true
