@@ -62,13 +62,13 @@ const SILVER := Color(0.8, 0.82, 0.86)
 const GOLD := Color(1.0, 0.72, 0.32)
 ## The $10 coin: dark bronze, wider and thicker.
 const BRONZE := Color(0.62, 0.42, 0.26)
-const BIG_SCALE := Vector3(1.2, 1.5, 1.2)
+const BIG_SCALE := Vector3(1.04, 1.09, 1.04)
 ## The $50 coin: dark blue-grey gunmetal with an octagon stamped inside its rim, wider again.
 const STEEL := Color(0.42, 0.48, 0.56)
-const FIFTY_SCALE := Vector3(1.32, 1.7, 1.32)
+const FIFTY_SCALE := Vector3(1.05, 1.14, 1.05)
 ## The $100 coin: pale platinum with a dark inlaid centre and a reeded rim.
 const PLATINUM := Color(0.92, 0.88, 0.78)
-const HUNDRED_SCALE := Vector3(1.5, 1.9, 1.5)
+const HUNDRED_SCALE := Vector3(1.07, 1.18, 1.07)
 ## The $500 coin: grey steel, a pale centre inside a near-black band broken by 8 bars.
 const PEWTER := Color(0.68, 0.7, 0.72)
 ## The $1K coin: pale cold gold (desaturated), a scalloped seal on a dark field.
@@ -91,10 +91,12 @@ const TEMPERED := Color(0.64, 0.6, 0.72)
 const URANIUM := Color(0.86, 0.9, 0.72)
 const COLOURS: Array[Color] = [SILVER, GOLD, BRONZE, STEEL, PLATINUM, PEWTER, PALE_GOLD, OXIDE, BLACK_STEEL,
 		BLUED, GUNMETAL, LEAD, TITANIUM, BLACK_IRON, TEMPERED, URANIUM]
+## Coins stay near the $1 coin's size (user 2026-11-29: big coins looked bad): each step up is a
+## little wider (+1.8%) and thicker (+4.5%), the top coin about 1.27 wide and 1.68 thick.
 const SCALES: Array[Vector3] = [Vector3.ONE, Vector3.ONE, BIG_SCALE, FIFTY_SCALE, HUNDRED_SCALE,
-		Vector3(1.58, 2.0, 1.58), Vector3(1.66, 2.1, 1.66), Vector3(1.74, 2.2, 1.74), Vector3(1.82, 2.3, 1.82),
-		Vector3(1.9, 2.4, 1.9), Vector3(1.98, 2.5, 1.98), Vector3(2.06, 2.6, 2.06), Vector3(2.14, 2.7, 2.14),
-		Vector3(2.22, 2.8, 2.22), Vector3(2.3, 2.9, 2.3), Vector3(2.4, 3.0, 2.4)]
+		Vector3(1.09, 1.23, 1.09), Vector3(1.11, 1.27, 1.11), Vector3(1.13, 1.31, 1.13), Vector3(1.14, 1.36, 1.14),
+		Vector3(1.16, 1.41, 1.16), Vector3(1.18, 1.45, 1.18), Vector3(1.2, 1.5, 1.2), Vector3(1.22, 1.54, 1.22),
+		Vector3(1.23, 1.58, 1.23), Vector3(1.25, 1.63, 1.25), Vector3(1.27, 1.67, 1.27)]
 ## How far (in cells) a payout's coins scatter around its spot, and sit off a stack's centre.
 const AIM_JITTER := 0.25
 const STACK_JITTER := 0.12

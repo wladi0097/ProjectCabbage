@@ -130,7 +130,7 @@ func test_each_denomination_looks_different_and_huge_ones_look_like_the_ten_thou
 func test_coins_from_ten_dollars_up_get_thicker_with_their_value() -> void:
 	assert_float(CoinPile.thickness(1)).is_equal(CoinPile.THICKNESS)
 	assert_float(CoinPile.thickness(5)).is_equal(CoinPile.THICKNESS)
-	assert_float(CoinPile.thickness(10)).is_equal_approx(CoinPile.THICKNESS * 1.5, 0.00001)
+	assert_float(CoinPile.thickness(10)).is_equal_approx(CoinPile.THICKNESS * CoinPile.BIG_SCALE.y, 0.00001)
 	assert_float(CoinPile.thickness(50)).is_greater(CoinPile.thickness(10))
 	assert_float(CoinPile.thickness(100)).is_greater(CoinPile.thickness(50))
 	var all := CoinPile.DENOMINATIONS.size()
@@ -138,6 +138,12 @@ func test_coins_from_ten_dollars_up_get_thicker_with_their_value() -> void:
 		assert_float(CoinPile.thickness(CoinPile.DENOMINATIONS[i], all)).is_greater(CoinPile.thickness(CoinPile.DENOMINATIONS[i - 1], all))
 		assert_float(CoinPile.SCALES[i].x).is_greater(CoinPile.SCALES[i - 1].x)
 	assert_float(CoinPile.thickness(100000)).is_equal(CoinPile.thickness(10000))
+
+
+func test_even_the_most_valuable_coin_stays_close_to_the_size_of_a_dollar() -> void:
+	for scale: Vector3 in CoinPile.SCALES:
+		assert_float(scale.x).is_less_equal(1.3)
+		assert_float(scale.y).is_less_equal(1.7)
 
 
 func test_a_point_falls_in_the_grid_cell_whose_centre_is_within_half_a_cell() -> void:
