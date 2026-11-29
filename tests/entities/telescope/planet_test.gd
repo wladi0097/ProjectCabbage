@@ -110,6 +110,27 @@ func test_interns_en_route_have_their_own_ink_beside_the_count() -> void:
 	assert_bool(font.has_char("→".unicode_at(0)) or font.fallbacks.any(func(f: Font) -> bool: return f.has_char("→".unicode_at(0)))).is_true()
 
 
+func test_our_interns_count_wears_our_pale_green_and_the_rivals_count_rust() -> void:
+	# The white number on a grey body read as its defence (review 2026-11-29): the count is always ours.
+	var planet := _planet()
+	for path in ["Body/Count", "Body/Coming"]:
+		var ink := (planet.get_node(path) as Label3D).modulate
+		assert_float(ink.g).override_failure_message(path).is_greater(ink.r + 0.1)
+		assert_float(ink.g).override_failure_message(path).is_greater(ink.b + 0.1)
+		assert_float(ink.s).override_failure_message(path).is_less(0.4)  # Pale: the cabbage stays the only saturated green.
+	var rival := (planet.get_node("Body/Threat") as Label3D).modulate
+	assert_float(rival.r).is_greater(rival.g + 0.1)
+
+
+func test_every_board_figure_can_print_a_power_of_ten() -> void:
+	var planet := _planet()
+	for path in ["Body/Count", "Body/Coming", "Body/Threat", "Body/Tag", "Body/Stamp"]:
+		var font := (planet.get_node(path) as Label3D).font
+		for c in Num.SUPERSCRIPT + "×":
+			var found := font.has_char(c.unicode_at(0)) or font.fallbacks.any(func(f: Font) -> bool: return f.has_char(c.unicode_at(0)))
+			assert_bool(found).override_failure_message("%s lacks %s" % [path, c]).is_true()
+
+
 func test_the_count_label_hides_when_it_has_nothing_to_say() -> void:
 	var planet := _planet()
 	var count := planet.get_node("Body/Count") as Label3D

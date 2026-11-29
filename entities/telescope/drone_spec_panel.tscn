@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://entities/telescope/drone_spec_panel.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="3_sup"]
 
 [sub_resource type="StyleBoxFlat" id="Sheet"]
 content_margin_left = 22.0
@@ -89,8 +90,12 @@ corner_radius_bottom_left = 2
 color = Color(0.62, 0.68, 0.72, 0.2)
 thickness = 1
 
+[sub_resource type="FontVariation" id="FormFont"]
+fallbacks = Array[Font]([ExtResource("3_sup")])
+base_font = ExtResource("2_font")
+
 [sub_resource type="Theme" id="Form"]
-default_font = ExtResource("2_font")
+default_font = SubResource("FormFont")
 default_font_size = 20
 Button/colors/font_color = Color(0.7, 0.76, 0.8, 1)
 Button/colors/font_disabled_color = Color(0.62, 0.68, 0.72, 0.3)

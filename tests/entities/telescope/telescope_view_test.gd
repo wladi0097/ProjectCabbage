@@ -503,7 +503,7 @@ func test_the_universe_slip_drops_the_speck_scale_and_fits_the_paper_on_one_line
 func test_a_large_build_rate_is_written_short() -> void:
 	assert_str(TelescopeView.rate_text(0.4)).is_equal("0.4")
 	assert_str(TelescopeView.rate_text(2500000.0)).is_equal("2.5M")
-	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("13Sd")
+	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("1.3×10⁵²")
 
 
 func test_a_refused_drag_puts_its_reason_on_the_slip() -> void:

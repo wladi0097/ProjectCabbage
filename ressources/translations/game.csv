@@ -5470,10 +5470,8 @@ THE SURVEY: OPERATING INSTRUCTIONS,THE SURVEY: OPERATING INSTRUCTIONS,DIE VERMES
 %s DECILLION,%s DECILLION,%s QUINTILLIARDEN
 COMPETING CLAIMS,COMPETING CLAIMS,KONKURRIERENDE ANSPRÜCHE
 "A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige unserer Vermögenswerte werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Vermögenswerte gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Holen Sie sie zurück. Schicken Sie so viele Praktikanten, dass sie den Streikposten zahlenmäßig überlegen sind, dann lässt sich der Himmelskörper wieder umwandeln. Die GEFAHRENZULAGE in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt lässt jeden Praktikanten härter zuschlagen. Solidarität ist kein Budgetposten."
-ACQUIRED +%s,ACQUIRED +%s,ERWORBEN +%s
 RETAINED +%s,RETAINED +%s,GEHALTEN +%s
 RETAINED,RETAINED,GEHALTEN
-"%s INBOUND · %d S","%s INBOUND · %d S","%s IM ANMARSCH · %d S"
 "RAID: %s","RAID: %s","ÜBERFALL: %s"
 "FOR 90%%: SEND %s","FOR 90%%: SEND %s","FÜR 90 %%: %s SCHICKEN"
 "DRONES EN ROUTE %s","INTERNS EN ROUTE %s","PRAKTIKANTEN UNTERWEGS %s"
@@ -5481,7 +5479,6 @@ RETAINED,RETAINED,GEHALTEN
 "MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","VERMERK: UNTER PRÜFUNG. BIS SEINE UHR ABLÄUFT, KOSTET DIESER HIMMELSKÖRPER EIN VIERTEL DES ÜBLICHEN AUFWANDS. JETZT BESETZEN."
 "MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT.","MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT.","VERMERK: DIE WEISUNG LÄDT VON SELBST. BEI 100% FEUERT DIE ZENTRALE AUF DEN NÄCHSTEN HAUFEN IN IHRER ABLAGE. HAUFEN ANKLICKEN, UM IHN EINZUREIHEN."
 "MEMO: DRONE 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING.","MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING.","VERMERK: PRAKTIKANT 1 IST MITARBEITER DES MONATS. DAS NAMENSSCHILD IST DIE GESAMTE BELOHNUNG. ES ÄNDERT NICHTS."
-"%s · WIN %d%%","%s · WIN %d%%","%s · SIEG %d%%"
 "ROUTE PAUSED: RIVALS ON IT","ROUTE PAUSED: RIVALS ON IT","AUFTRAG RUHT: RIVALEN AUF DEM WEG"
 "STANDING ORDER","STANDING ORDER","DAUERAUFTRAG"
 ACCEPTED TENDER:,ACCEPTED TENDER:,ZUGELASSENE ZAHLUNGSMITTEL:
@@ -5538,3 +5535,11 @@ Clash strength of every intern in a fight.,Clash strength of every intern in a f
 "STANDING ORDER · %d%% EVERY %s S","STANDING ORDER · %d%% EVERY %s S","DAUERAUFTRAG · %d%% ALLE %s S"
 TO SPACE,TO SPACE,INS ALL
 Straight to the telescope,Straight to the telescope,Direkt zum Teleskop
+"%s VS %s · YOU WIN %d%%","%s VS %s · YOU WIN %d%%","%s GEGEN %s · SIE GEWINNEN %d%%"
+"%s · YOU WIN %d%%","%s · YOU WIN %d%%","%s · SIE GEWINNEN %d%%"
+"RAID %s · %d S · YOU HOLD %d%%","RAID %s · %d S · YOU HOLD %d%%","ÜBERFALL %s · %d S · SIE HALTEN %d%%"
+"RAID %s","RAID %s","ÜBERFALL %s"
+"PICKETS CLEARED","PICKETS CLEARED","STREIKPOSTEN GERÄUMT"
+"PICKETS CLEARED +%s","PICKETS CLEARED +%s","STREIKPOSTEN GERÄUMT +%s"
+"OVERSTAFFED · %s AT WORK","OVERSTAFFED · %s AT WORK","ÜBERBESETZT · %s ARBEITEN"
+"UNDERSTAFFED · NEEDS %s","UNDERSTAFFED · NEEDS %s","UNTERBESETZT · BRAUCHT %s"

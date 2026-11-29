@@ -261,6 +261,13 @@ var last_walk := -WALK_GAP
 var raid_next := RAID_EVERY
 ## Seconds to the next suggestion (not saved: a load waits a full SUGGESTION_EVERY).
 var suggest_in := SUGGESTION_EVERY
+## The body the last tape line named (-1: none) and when (_tape; Universe pulses it for a few seconds).
+## Not saved.
+var flagged := -1
+var flagged_at := NEVER
+## Per body of ours: the sim time its standing route last sent a trickle (Universe pulses the route's
+## arrow). Not saved.
+var standing_fired := {}
 ## UNIVERSE, per node: the sign-offs a holding has taken, and the sim time of its last one (NEVER).
 var signoffs := PackedByteArray()
 var signoff_at := PackedFloat64Array()
@@ -1028,8 +1035,12 @@ func step(dt: float) -> void:
 	write(save)
 
 
-## Sends `line` out on the survey tape (taped).
-func _tape(line: String) -> void:
+## Sends `line` out on the survey tape (taped). A line that names a body (`body`) flags it for the board
+## (flagged: Universe pulses it and shows its name, so the player can find the place the tape names).
+func _tape(line: String, body := -1) -> void:
+	if body >= 0:
+		flagged = body
+		flagged_at = time
 	taped.emit(line)
 
 
@@ -1110,8 +1121,8 @@ func _autopilot() -> void:
 		var count := maxf(1.0, floorf(floorf(drones[i]) * share))
 		var to := standing[i] if i < standing.size() else -1
 		if to >= 0 and to != i:
-			if reachable(i, to) and not route_paused(i):
-				send(i, to, share, false)
+			if reachable(i, to) and not route_paused(i) and send(i, to, share, false):
+				standing_fired[i] = time
 			continue
 		if not fallback:
 			continue
@@ -1241,6 +1252,18 @@ func overstaffed(i: int) -> bool:
 	return tier == 1 and owner[i] == GREY and not is_holding(i) and drones[i] - headcount(save, r0(i)) >= 1.0
 
 
+## A grey GALAXY body our drones are on would take over UNDERSTAFFED_ETA s to convert at this headcount
+## (the UNDERSTAFFED tag: a "600" that seems never to change says why and what it needs).
+const UNDERSTAFFED_ETA := 30.0
+
+
+func understaffed(i: int) -> bool:
+	if tier != 1 or owner[i] != GREY or is_holding(i) or drones[i] < 1.0 or overstaffed(i):
+		return false
+	var rate := working(i) * conversion_rate(save) / (REVIEW_EFFORT if i == review else 1.0)
+	return resist[i] > rate * UNDERSTAFFED_ETA
+
+
 ## The grey bodies next to one of ours (not the boss, not a holding): where an UNDER REVIEW flag lands.
 func frontier() -> PackedInt32Array:
 	var out := PackedInt32Array()
@@ -1270,7 +1293,7 @@ func _review() -> void:
 		return
 	review = front[(reviews * 7) % front.size()]
 	review_until = time + REVIEW_TIME
-	_tape(tr("%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.") % [tr(title_of(review)), roundi(REVIEW_TIME)])
+	_tape(tr("%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.") % [tr(title_of(review)), roundi(REVIEW_TIME)], review)
 
 
 # ---------------------------------------------------------------- GALAXY: walkouts, raids, clashes
@@ -1299,7 +1322,7 @@ func _drift(dt: float) -> void:
 		if from >= 0:
 			walk_from = from
 			walk_at = time + WALK_WARN
-			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(title_of(from)))
+			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(title_of(from)), from)
 	if walk_at >= 0.0 and time >= walk_at:
 		_walkout(fleet)
 
@@ -1338,7 +1361,7 @@ func _walkout(fleet: float) -> void:
 	owner[g] = UNAFFILIATED
 	drones[g] = k
 	since[g] = time
-	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(title_of(src)), tr(title_of(g))])
+	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(title_of(src)), tr(title_of(g))], g)
 	if ours >= 1.0:
 		_clash(g, ours, false, src)
 
@@ -1477,7 +1500,7 @@ func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, rai
 	if not stamped(save, CARD_INCIDENTS):
 		if not won:  # An unfiled loss is remembered by where it happened.
 			save.last_lost_incident = title_of(i)
-		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(title_of(i)))
+		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(title_of(i)), i)
 		return
 	var number := grouped(save.incident_number)
 	save.incident_number += 1
@@ -1486,9 +1509,9 @@ func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, rai
 	if not won:
 		save.last_lost_incident = name_key  # Untranslated: the silence panel translates it.
 	if won:
-		_tape(tr("INCIDENT %s: %s. WON. +%s COMMENDATIONS.") % [number, called, paid])
+		_tape(tr("INCIDENT %s: %s. WON. +%s COMMENDATIONS.") % [number, called, paid], i)
 	else:
-		_tape(tr("INCIDENT %s: %s. LOST.") % [number, called])
+		_tape(tr("INCIDENT %s: %s. LOST.") % [number, called], i)
 
 
 # ---------------------------------------------------------------- UNIVERSE: THE HEAD OFFICE

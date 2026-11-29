@@ -28,8 +28,10 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 @onready var _ring: MeshInstance3D = $Ring
 @onready var _name: Label3D = $Body/Name
 ## The drone count tag, above the body (the name sits below): Universe fills it while the survey runs.
+## Always OUR interns, in our pale green ink on every body (grey ones too: never the body's defence); a
+## rival count only ever shows in rust beside the ⚠ (show_alert).
 @onready var _count: Label3D = $Body/Count
-## Ours flying in, right of the count in its own cold ink with an arrow ("→200"): never read as a cost.
+## Ours flying in, right of the count in a dimmer shade of our ink with an arrow ("→200"): never read as a cost.
 @onready var _coming: Label3D = $Body/Coming
 ## The status tag above the count, in rust (GALAXY: UNDER REVIEW · 14 S, OVERSTAFFED): Universe fills it.
 @onready var _tag: Label3D = $Body/Tag
@@ -59,6 +61,8 @@ func _process(delta: float) -> void:
 	if not driven:
 		rotate_y(orbit_speed * delta)
 	_globe.rotate_y(spin * delta)
+	if _threat.visible:  # The zoom changes the ring's size on screen.
+		pin_alert(get_viewport().get_camera_3d())
 
 
 func centre() -> Vector3:
@@ -327,13 +331,40 @@ func is_warned() -> bool:
 @onready var _threat: Label3D = $Body/Threat
 
 
-## The small rust warning sign over the body: rivals hold it, or a raid is about to hit it (Universe);
-## `threat` beside it in the same rust (rival drones there, or a raid's count and countdown; "" for none).
+## The rust warning sign on the body itself: rivals hold it (Universe); `threat` pinned just right of its
+## ring in the same rust (the pickets and the odds, or on a body of ours a RAID's count, countdown and
+## odds; "" for none). Pinned to its own body (pin_alert), never above it where it would sit next to a
+## neighbour (the review of 2026-11-29: Sagittarius A and B).
 func show_alert(on: bool, threat := "") -> void:
 	_alert.visible = on
 	_threat.visible = threat != ""
 	if _threat.text != threat:
 		_threat.text = threat
+
+
+## Gap between the ring and the rival number, in label units (about px at 1080).
+const PIN_GAP := 4.0
+
+
+## Puts the rival number just right of the conversion ring (PROGRESS_RING), level with the body, as big
+## as the ring is on `camera`'s screen now (the sign stays centred on the body: the scene's offset).
+func pin_alert(camera: Camera3D) -> void:
+	if camera == null or not _threat.visible or camera.is_position_behind(centre()):
+		return
+	_set_offset_x(_threat, ring_units(camera, _threat) + PIN_GAP)
+
+
+## The conversion ring's radius on `camera`'s screen in `label`'s units (a fixed-size label's offsets).
+func ring_units(camera: Camera3D, label: Label3D) -> float:
+	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+	var per_unit := label.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+	return radius() * PROGRESS_RING / SurveyInput.pixel_size(camera, centre()) / per_unit
+
+
+## A Label3D rebuilds its mesh on every offset change: only a move of half a unit or more is applied.
+static func _set_offset_x(label: Label3D, x: float) -> void:
+	if absf(label.offset.x - x) >= 0.5:
+		label.offset.x = x
 
 
 func is_alerted() -> bool:

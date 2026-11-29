@@ -503,7 +503,7 @@ func test_during_a_tier_turn_the_old_board_stays_shown_until_the_turn_ends() -> 
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
 
 
-func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_on_its_tag() -> void:
+func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_with_the_headcount_at_work() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
 	survey.review = 33
@@ -511,12 +511,28 @@ func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_on_i
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")  # The English text: the machine's own locale may be German.
 	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S")
-	survey.drones[33] = Survey.headcount(survey.save, survey.r0(33)) + 5.0
-	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S\nOVERSTAFFED")
+	var cap := Survey.headcount(survey.save, survey.r0(33))
+	survey.drones[33] = cap + 5.0
+	var over := "UNDER REVIEW · 14 S\nOVERSTAFFED · %s AT WORK" % Num.big(floorf(cap))
+	assert_str(Universe.status_tag(survey, 33)).is_equal(over)
 	assert_str(Universe.status_tag(survey, 34)).is_empty()
 	universe.sync(survey)
-	assert_str(universe.board(1)[33].tag_text()).is_equal("UNDER REVIEW · 14 S\nOVERSTAFFED")
+	assert_str(universe.board(1)[33].tag_text()).is_equal(over)
 	assert_str(universe.board(1)[34].tag_text()).is_empty()
+	TranslationServer.set_locale(was)
+
+
+func test_a_grey_body_whose_count_seems_stuck_says_it_is_understaffed_and_what_it_needs() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.review_next = 1.0e9
+	var cap := Survey.headcount(survey.save, survey.r0(34))
+	survey.drones[34] = 600.0 if cap > 1.0e5 else cap / 100.0  # Far too few: hours to convert.
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_str(Universe.status_tag(survey, 34)).is_equal("UNDERSTAFFED · NEEDS %s" % Num.big(ceilf(cap)))
+	survey.drones[34] = cap
+	assert_str(Universe.status_tag(survey, 34)).is_empty()  # Staffed: it converts in seconds, nothing to explain.
 	TranslationServer.set_locale(was)
 
 
@@ -1277,8 +1293,8 @@ func test_a_fight_plays_at_its_body_for_fight_time_and_ends_with_its_stamp_where
 	var body := universe.board(1)[1]
 	survey.time = f.at + Universe.FIGHT_TIME * 0.5
 	universe.sync(survey)
-	assert_str(body.stamp_text()).is_empty()  # Mid-fight: no stamp yet, the warning up.
-	assert_bool(body.is_alerted()).is_true()
+	assert_str(body.stamp_text()).is_empty()  # Mid-fight: no stamp yet, the raid's rival count up (no ⚠: still ours).
+	assert_str(body.threat_text()).is_equal(TranslationServer.translate("RAID %s") % Num.big(ceilf(Universe.rival_count(f, survey.time))))
 	var ours := Universe.fight_ships(f.ours_in, f.ours_out, Survey.SPECK[1])
 	assert_int(universe.fleets.multimesh.visible_instance_count).is_between(ours.y + 1, ours.x - 1)  # Some popped.
 	assert_int(universe.pickets.multimesh.visible_instance_count).is_greater(4)  # The 20 still picketing, plus the raiders.
@@ -1289,9 +1305,9 @@ func test_a_fight_plays_at_its_body_for_fight_time_and_ends_with_its_stamp_where
 	survey.time = f.at + Universe.FIGHT_TIME + 0.2
 	universe.sync(survey)
 	assert_str(body.stamp_text()).is_equal(universe.stamp_text(f))
-	assert_bool(body.is_alerted()).is_false()  # The ⚠ turned into the stamp.
+	assert_str(body.threat_text()).is_empty()  # The warning turned into the stamp.
 	var stamp := body.get_node("Body/Stamp") as Label3D
-	assert_float(stamp.offset.y).is_equal_approx((body.get_node("Body/Alert") as Label3D).offset.y, 4.0)
+	assert_vector(stamp.offset).is_equal(Vector2.ZERO)  # Stamped on the body itself, never above it by a neighbour.
 	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)  # The fleets are gone.
 	survey.time = f.at + Universe.FIGHT_TIME + Universe.STAMP_TIME + 0.1
 	universe.sync(survey)
@@ -1299,14 +1315,15 @@ func test_a_fight_plays_at_its_body_for_fight_time_and_ends_with_its_stamp_where
 	assert_array(universe.fights()).is_empty()
 
 
-func test_a_won_attack_is_stamped_acquired_a_beaten_raid_retained_and_a_lost_fight_lost() -> void:
+func test_a_won_attack_is_stamped_pickets_cleared_a_beaten_raid_retained_and_a_lost_fight_lost() -> void:
+	# A won attack leaves the body grey, still ours to convert: never "acquired" while its ring fills.
 	var universe := _universe()
 	var f := Survey.Fight.new()
 	f.won = true
 	f.paid = 12
-	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("ACQUIRED +%s") % "12")
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("PICKETS CLEARED +%s") % "12")
 	f.paid = 0
-	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("ACQUIRED"))
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("PICKETS CLEARED"))
 	f.raid = true
 	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("RETAINED"))
 	f.paid = 12
@@ -1321,7 +1338,7 @@ func test_a_won_attack_is_stamped_acquired_a_beaten_raid_retained_and_a_lost_fig
 	var won := universe.stamp_text(f)
 	TranslationServer.set_locale(was)
 	assert_str(lost).is_equal("VERLOREN")
-	assert_str(won).is_equal("ERWORBEN +12")
+	assert_str(won).is_equal("STREIKPOSTEN GERÄUMT +12")
 
 
 func test_each_side_loses_exactly_the_ships_its_fight_record_lost_by_the_end_of_the_playback() -> void:
@@ -1459,17 +1476,22 @@ func test_a_body_held_by_rivals_wears_the_warning_sign_on_every_tier() -> void:
 		assert_int(universe.pickets.multimesh.visible_instance_count).is_greater(0)  # Its rivals circle it.
 
 
-func test_a_raids_target_flashes_its_warning_a_moment_before_the_raid_hits_it() -> void:
+func test_a_raids_target_shows_the_raid_and_the_raiders_arrows_a_moment_before_it_hits() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
 	var ours := universe.board(1)[1]
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 	survey.step(10.0)  # 10 s to the raid: nothing yet.
 	universe.sync(survey)
-	assert_bool(ours.is_alerted()).is_false()
 	assert_str(ours.threat_text()).is_empty()
+	assert_bool(universe.raids_shown()).is_false()
 	survey.step(4.0)  # 6 s to the raid.
 	universe.sync(survey)
-	assert_bool(ours.is_alerted()).is_true()
+	assert_str(ours.threat_text()).starts_with("RAID ")
+	assert_bool(ours.is_alerted()).is_false()  # Still ours: no ⚠, that sign means rivals hold a body.
+	assert_bool(universe.raids_shown()).is_true()  # Rust arrows from the raiders into it.
+	TranslationServer.set_locale(was)
 	assert_array(universe.fights()).is_empty()  # Not hit yet.
 	survey.step(6.0)
 	assert_int(universe.fights()[0].body).is_equal(1)  # The warned body is the one hit.
@@ -1481,10 +1503,14 @@ func test_a_raid_warning_says_how_many_raiders_come_and_in_how_many_seconds() ->
 	survey.step(14.0)  # 6 s to the raid.
 	assert_float(survey.raid_incoming(1)).is_equal(20.0)  # Half the 40 pickets.
 	assert_float(survey.raid_incoming(2)).is_equal(0.0)
-	var raid := TranslationServer.translate("%s INBOUND · %d S") % ["20", 6]
-	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, 1.0))  # 200 hold against 20.
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_str(Universe.threat_text(survey, 1, true)).is_equal("RAID 20 · 6 S · YOU HOLD 100%")  # 200 hold against 20.
 	survey.drones[1] = 30.0
-	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, Survey.odds(30.0, 35.0)))  # 30 against 20 at 1.75 each: 37 %.
+	assert_str(Universe.threat_text(survey, 1, true)).is_equal("RAID 20 · 6 S · YOU HOLD %d%%" % roundi(100.0 * Survey.odds(30.0, 35.0)))  # 30 against 20 at 1.75 each.
+	TranslationServer.set_locale("de")
+	assert_str(Universe.threat_text(survey, 1, true)).starts_with("ÜBERFALL 20 · 6 S · SIE HALTEN ")
+	TranslationServer.set_locale(was)
 	assert_str(Universe.threat_text(survey, 1, false)).is_empty()
 	assert_float(Universe.RAID_WARN).is_greater_equal(6.0)  # Time to send staff in or pull them out.
 
@@ -1499,7 +1525,35 @@ func test_a_contested_body_shows_its_rival_count_beside_the_warning() -> void:
 	var threat := held.get_node("Body/Threat") as Label3D
 	var alert := held.get_node("Body/Alert") as Label3D
 	assert_bool(threat.modulate.is_equal_approx(alert.modulate)).is_true()  # The same muted rust.
-	assert_float(threat.offset.x).is_greater(0.0)  # Beside the sign, not on it.
+	held.pin_alert(universe.camera)
+	assert_vector(alert.offset).is_equal(Vector2.ZERO)  # The sign on the body itself,
+	assert_float(threat.offset.x).is_greater(held.ring_units(universe.camera, threat))  # the number just right of its ring,
+	assert_float(threat.offset.y).is_equal(0.0)  # level with the body.
+
+
+func test_on_the_galaxy_overview_a_warning_sits_nearer_its_own_body_than_any_neighbour() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	var bodies := universe.board(1)
+	for i in range(1, bodies.size() - 1):  # Every body held by rivals at once: the worst crowd.
+		survey.owner[i] = Survey.UNAFFILIATED
+		survey.drones[i] = 8900.0
+	universe._process(10.0)
+	universe.sync(survey)
+	var cam := universe.camera
+	for planet in bodies:
+		if not planet.is_alerted():
+			continue
+		planet.pin_alert(cam)
+		var own := cam.unproject_position(planet.centre())
+		for path in ["Body/Alert", "Body/Threat"]:
+			var label := planet.get_node(path) as Label3D
+			var per := label.pixel_size * cam.get_viewport().get_visible_rect().size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+			var edge := cam.unproject_position(label.global_position) + Vector2(label.offset.x, -label.offset.y) * per
+			for other in bodies:
+				if other != planet:
+					assert_float(edge.distance_to(own)).override_failure_message("%s %s" % [planet.title, path]) \
+							.is_less(edge.distance_to(cam.unproject_position(other.centre())))
 
 
 func test_a_fight_fought_while_the_view_was_shut_is_over_when_it_opens() -> void:
@@ -1545,12 +1599,38 @@ func test_a_drag_over_a_body_rivals_hold_shows_the_chance_to_win_it_before_the_r
 	var held := universe.board(1)[2]
 	universe.sync(survey)
 	assert_str(held.threat_text()).is_equal("40")  # No fight coming: the count alone.
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 	universe.attack = Vector2(2, 60)  # 60 against 70: worse than even.
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal(Universe.win_line("40", Survey.odds(60.0, 70.0)))
+	assert_str(held.threat_text()).is_equal("60 VS 40 · YOU WIN %d%%" % roundi(100.0 * Survey.odds(60.0, 70.0)))
 	universe.attack = Vector2(2, 80)
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal(Universe.win_line("40", Survey.odds(80.0, 70.0)))
+	assert_str(held.threat_text()).is_equal("80 VS 40 · YOU WIN %d%%" % roundi(100.0 * Survey.odds(80.0, 70.0)))
+	TranslationServer.set_locale("de")
+	universe.sync(survey)
+	assert_str(held.threat_text()).starts_with("80 GEGEN 40 · SIE GEWINNEN ")
+	TranslationServer.set_locale(was)
+
+
+func test_the_body_a_tape_line_names_pulses_its_rim_and_shows_its_name_for_a_few_seconds() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.time = 100.0
+	var named := universe.board(1)[24]
+	universe.sync(survey)
+	assert_bool(named.name_shown()).is_false()  # The overview names only home and the boss.
+	survey.flagged = 24
+	survey.flagged_at = survey.time
+	universe.sync(survey)
+	assert_bool(named.name_shown()).is_true()
+	assert_object(universe.pulsed()).is_same(named)
+	assert_bool(named.is_highlighted()).is_true()
+	survey.time += Universe.FLAG_TIME + 0.1
+	universe.sync(survey)
+	assert_object(universe.pulsed()).is_null()
+	assert_bool(named.is_highlighted()).is_false()
+	assert_bool(named.name_shown()).is_false()
 
 
 func test_our_fleet_on_its_way_to_a_body_rivals_hold_shows_its_chance_to_win() -> void:
