@@ -4,7 +4,7 @@
 #   Station (empty, the yaw pivot at the head centre)
 #     Heart     inner leaves (cabbage atlas, inner cell) on a dark core, reactor slots in the gaps
 #     Armature  -> Leaves: the 5 wrapper leaves, one skinned mesh, bones Leaf1..Leaf5 at the stalk
-#     Stalk     hex barrel, gunmetal collars, pale lens
+#     Stalk     the directive emitter: stalk core in ribbed collars, octagonal lens housing, ticker tape
 #   Scaffold   grey lattice + gantry arm (not under Station: it never turns)
 # Surfaces: cabbage (cabbage.tres), machine_paint (vertex colours), head_office_lights (atlas).
 # Env: SAVE=1 saves the .blend, SHOTS=1 renders check shots.
@@ -35,7 +35,7 @@ MATS = [cab, paint, lights]
 OUTER = (0.0, 0.42, 2 / 3, 1.0)        # cabbage outer leaf, tint row a
 INNER = (0.42, 0.84, 1 / 3, 2 / 3)     # cabbage inner leaf, tint row b (deeper green)
 GIRDER = (0.0, 0.5, 0.0, 1.0)
-BAND = (0.5, 1.0, 0.875, 1.0)
+TICKER = (0.5, 1.0, 0.875, 1.0)        # ticker tape paper: sprocket holes and punched dashes, no lettering
 LENS = (0.5, 0.75, 0.0, 0.25)
 PLAIN = (0.5, 1.0, 0.25, 0.5)
 EDGE = (0.5, 1.0, 0.5, 0.75)           # soft cold glow under the wrapper tips (shows on the crack)
@@ -220,10 +220,6 @@ def wrapper(k, lf):
             pts = [lf.P(u, v, 0.010) for u, v in uvs if v < 0.9]   # stay on the blade (round tip)
             if len(pts) > 1:
                 tube_uv(pt, pts, 0.027, 4, LIGHT, GIRDER, VREF)
-    if k == 0:   # hazard band + HO-1 plate, painted in the atlas, so turning reads
-        # offset 0.065 just clears the midrib (no girder crosses the plate) without standing off like a ribbon
-        slab(pt, lambda u, v, o: lf.P(u, v, 0.065 + o), -0.86, 0.86, 0.60, 0.70, 12, 1, 0.02, LIGHT,
-             lambda u, v: rect_uv(BAND, (u + 0.86) / 1.72, (v - 0.60) / 0.10))   # reads "HO-1" down the band (spine-wise) at the board heading
     return pt
 
 
@@ -270,13 +266,112 @@ def leaves(parent):
 
 
 # ---------------------------------------------------------------- stalk (directive emitter)
+def lathe_x(pt, prof, sides, ci, rect=None, uvf=None, twist=0.0, knurl=0.0, centre=(0.0, 0.0)):
+    """Closed solid of revolution round the X axis (through (y, z) = centre); prof = [(x, r)], both ends capped.
+    UVs: uvf(x, angle) if given, else u round / v along across `rect` (paint faces are box-projected later).
+    knurl > 0 ridges every other vertex outward by that fraction (a knurled ring)."""
+    bm = pt.bm; cy, cz = centre
+    rings = []
+    for x, r in prof:
+        ring = []
+        for k in range(sides):
+            a = k * math.tau / sides + twist
+            rr = r * (1.0 + knurl * (k % 2))
+            ring.append((bm.verts.new((x, cy + rr * math.cos(a), cz + rr * math.sin(a))), a))
+        rings.append(ring)
+
+    def uv(i, k):
+        x, a = prof[i][0], rings[i][k % sides][1]
+        if uvf:
+            return uvf(x, a)
+        return rect_uv(rect, k / sides, i / max(1, len(prof) - 1)) if rect else (0.0, 0.0)
+    for i in range(len(rings) - 1):
+        for k in range(sides):
+            pt.face((rings[i][k][0], rings[i][(k + 1) % sides][0], rings[i + 1][(k + 1) % sides][0], rings[i + 1][k][0]),
+                    ci, (uv(i, k), uv(i, k + 1), uv(i + 1, k + 1), uv(i + 1, k)))
+    for i in (0, len(rings) - 1):
+        c = uv(i, 0) if rect is None or uvf else rect_uv(rect, 0.5, 0.5)
+        pt.face([v for v, _a in (rings[i] if i else reversed(rings[i]))], ci, [c] * sides)
+
+
+def ribbon(pt, pts, w, thick, ci, rect):
+    """A paper strip along `pts` (width across, sideways to the path, lying flat-ish), u along the rect by arc length."""
+    bm = pt.bm; pts = [Vector(p) for p in pts]
+    arc = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        arc.append(arc[-1] + (b - a).length)
+    top, bot = [], []
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        side = t.cross(Vector((0, 0, 1))).normalized()
+        n = side.cross(t).normalized()
+        top.append([bm.verts.new(p + side * s * w / 2) for s in (-1, 1)])
+        bot.append([bm.verts.new(p + side * s * w / 2 - n * thick) for s in (-1, 1)])
+    uvs = lambda i, s: rect_uv(rect, arc[i] / arc[-1], s)
+    for i in range(len(pts) - 1):
+        pt.face((top[i][0], top[i][1], top[i + 1][1], top[i + 1][0]), ci, (uvs(i, 0), uvs(i, 1), uvs(i + 1, 1), uvs(i + 1, 0)))
+        pt.face((bot[i + 1][0], bot[i + 1][1], bot[i][1], bot[i][0]), ci, (uvs(i + 1, 0), uvs(i + 1, 1), uvs(i, 1), uvs(i, 0)))
+        for s in (0, 1):
+            pt.face((top[i][s], top[i + 1][s], bot[i + 1][s], bot[i][s]), ci, [uvs(i, 0.02)] * 4)
+    for i in (0, len(pts) - 1):
+        pt.face((top[i][0], top[i][1], bot[i][1], bot[i][0]), ci, [uvs(i, 0.02)] * 4)
+
+
+def block(pt, lo, hi, ci):
+    """Axis-aligned box (paint faces: box-projected UVs later)."""
+    bm = pt.bm
+    vs = [bm.verts.new((hi[0] if i & 1 else lo[0], hi[1] if i & 2 else lo[1], hi[2] if i & 4 else lo[2])) for i in range(8)]
+    for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+        pt.face([vs[i] for i in q], ci, [(0.0, 0.0)] * 4)
+
+
+# THE DIRECTIVE EMITTER: the cabbage's own stalk, tapered and pale green, held by a riveted root flange and
+# one riveted steel strap, ending in a square lens housing like a rubber-stamp head (flat face up for the
+# board camera) with a knurled focus ring, a lit ring (the heading from any angle) and a pale projector lens.
+# A ticker on the housing feeds a strip of punched tape back over the stalk. Lens face at x LENS_X = Godot
+# z -LENS_X: head_office.tscn's Muzzle.
+LENS_X = 2.47
+
+
+def studs(pt, x, r, n, phase=0.5):
+    """n rivet heads standing out of a cylinder of radius r at x."""
+    for k in range(n):
+        a = math.tau * (k + phase) / n
+        d = Vector((0, math.cos(a), math.sin(a)))
+        tube_uv(pt, [Vector((x, 0, 0)) + d * (r - 0.01), Vector((x, 0, 0)) + d * (r + 0.025)], 0.026, 6, STEEL)
+
+
 def stalk():
     pt = Part()
-    tube_uv(pt, [(0.75, 0, 0), (2.08, 0, 0)], 0.26, 6, STEEL, twist=D(30))
-    tube_uv(pt, [(1.32, 0, 0), (1.50, 0, 0)], 0.33, 16, GUN)
-    tube_uv(pt, [(1.96, 0, 0), (2.01, 0, 0)], 0.275, 16, LIGHT, LENS)   # lit ring: the heading from any angle
-    tube_uv(pt, [(2.06, 0, 0), (2.14, 0, 0)], 0.30, 16, GUN)
-    tube_uv(pt, [(2.13, 0, 0), (2.17, 0, 0)], 0.20, 16, LIGHT, LENS)
+    core_r = lambda x: 0.255 - 0.08 * max(0.0, x - 1.06) / 0.94
+    stalk_uv = lambda x, a: rect_uv(INNER, 0.5 + 0.4 * math.sin(a), 0.1 + 0.8 * (x - 0.7) / 1.4)
+    lathe_x(pt, [(0.70, 0.27)] + [(x, core_r(x)) for x in (1.06, 1.40, 1.75, 2.10)], 12, LEAF, uvf=stalk_uv)
+    # root flange where the stalk leaves the head, riveted
+    lathe_x(pt, [(1.07, 0.36), (1.09, 0.40), (1.13, 0.40), (1.16, 0.36)], 16, GUN)
+    for k in range(8):
+        a = math.tau * (k + 0.5) / 8
+        lathe_x(pt, [(1.15, 0.026), (1.175, 0.022), (1.185, 0.012)], 6, STEEL, centre=(0.30 * math.cos(a), 0.30 * math.sin(a)))
+    # one riveted strap round the stalk, mid-way
+    rc = core_r(1.57)
+    lathe_x(pt, [(1.48, rc - 0.01), (1.48, rc + 0.05), (1.50, rc + 0.07), (1.64, rc + 0.07), (1.66, rc + 0.05), (1.66, rc - 0.01)], 16, GUN)
+    studs(pt, 1.57, rc + 0.07, 6)
+    lathe_x(pt, [(1.92, 0.16), (1.94, 0.23), (2.00, 0.26)], 16, GUN)   # neck
+    # lens housing: a square stamp head, chamfered back and front
+    lathe_x(pt, [(1.98, 0.36), (2.02, 0.56), (2.05, 0.60), (2.26, 0.60), (2.29, 0.54), (2.30, 0.42)], 4, SCAF, twist=D(45))
+    for k in range(4):   # corner rivets on the front face
+        a = D(45 + 90 * k)
+        lathe_x(pt, [(2.29, 0.03), (2.315, 0.026), (2.325, 0.014)], 6, STEEL, centre=(0.36 * math.cos(a), 0.36 * math.sin(a)))
+    lathe_x(pt, [(2.29, 0.31), (2.40, 0.31)], 28, GUN, knurl=0.06)   # knurled focus ring
+    lathe_x(pt, [(2.395, 0.315), (2.425, 0.315)], 24, LIGHT, LENS)    # lit ring
+    lathe_x(pt, [(2.42, 0.30), (2.44, 0.28), (2.445, 0.24)], 24, STEEL)  # bezel
+    lathe_x(pt, [(2.43, 0.245), (2.455, 0.20), (2.467, 0.12), (LENS_X, 0.02)], 24, LIGHT, LENS)
+    # the ticker: a dark box on the head's top face, its punched tape fed back over the stalk and off the side
+    top = 0.60 * math.cos(D(45))
+    block(pt, (2.08, -0.15, top - 0.01), (2.22, 0.15, top + 0.11), GUN)
+    block(pt, (2.07, -0.09, top + 0.06), (2.085, 0.09, top + 0.095), STEEL)   # feed slot lip
+    tape = [(2.10, 0.0, top + 0.078), (2.00, 0.0, top + 0.11), (1.90, 0.02, top + 0.08), (1.81, 0.08, top + 0.0),
+            (1.74, 0.17, top - 0.10), (1.70, 0.25, top - 0.22), (1.68, 0.30, top - 0.36)]
+    ribbon(pt, tape, 0.14, 0.008, LIGHT, TICKER)
     return to_mesh("Stalk", pt)
 
 
