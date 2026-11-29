@@ -771,3 +771,5 @@ survey_reviews
 survey_standing
 combat
 fight_seed
+custom
+disc

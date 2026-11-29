@@ -6,30 +6,53 @@
 ## first) carry r0 1e300 (resistance only) and SHARE of 1e30; the largest takes the rest. LANES are the
 ## filaments (both ways). ANGLE (degrees, the Planet's rotation.y) and DEPTH (hops from home; the
 ## orbit distance is 10 per hop) place each node.
+## Doubled 2026-11-29 (tools/make_universe_board.py): 36 cheap clusters appended at index 37 on (the old
+## 37 keep their indices, so old saves keep their owners): HICKSON (37-52) an inner belt 2 hops out at
+## ranks 0-3, ABELL (53-72) an outer belt at ranks 6-17, both far below the holdings. 73 nodes.
 
-const TITLE: Array[String] = ["LOCAL GROUP (HEAD OFFICE)", "ABELL 262", "VIRGO HOLDINGS", "ABELL 347",
-		"FORNAX HOLDINGS", "ABELL 400", "COMA HOLDINGS", "ABELL 426", "ABELL 496", "ABELL 3558 (SUBSIDIARY)",
+const TITLE: Array[String] = ["LOCAL GROUP (HEAD OFFICE)", "ABELL 262", "VIRGO HOLDINGS", "ABELL 347", "FORNAX HOLDINGS",
+		"ABELL 400", "COMA HOLDINGS", "ABELL 426", "ABELL 496", "ABELL 3558 (SUBSIDIARY)",
 		"PERSEUS-PISCES HOLDINGS", "ABELL 539", "ABELL 1060", "ABELL 3571 (SUBSIDIARY)",
 		"HYDRA-CENTAURUS HOLDINGS", "ABELL 1367", "ABELL 1644", "ABELL 3627 (SUBSIDIARY)", "HERCULES HOLDINGS",
 		"ABELL 1795", "ABELL 2063", "ABELL 3667 (SUBSIDIARY)", "ABELL 2147", "SHAPLEY HOLDINGS", "ABELL 2199",
 		"ABELL 2634", "ABELL 4038 (SUBSIDIARY)", "ABELL 3526", "LANIAKEA HOLDINGS (PARENT COMPANY)",
 		"NGC 5044 GROUP", "NGC 4636 GROUP", "NGC 1399 GROUP", "NGC 5846 GROUP", "NGC 7619 GROUP",
-		"NGC 2563 GROUP", "NGC 4325 GROUP", "NGC 533 GROUP"]
+		"NGC 2563 GROUP", "NGC 4325 GROUP", "NGC 533 GROUP", "HICKSON 7", "HICKSON 16", "HICKSON 31",
+		"HICKSON 40", "HICKSON 44", "HICKSON 51", "HICKSON 62", "HICKSON 68", "HICKSON 79 (DORMANT ACCOUNT)",
+		"HICKSON 87", "HICKSON 90", "HICKSON 92 (PETTY CASH)", "HICKSON 95", "HICKSON 97", "HICKSON 98",
+		"HICKSON 100 (SHELL COMPANY)", "ABELL 85", "ABELL 119", "ABELL 133", "ABELL 194", "ABELL 223 (BRANCH)",
+		"ABELL 370", "ABELL 478", "ABELL 520", "ABELL 754", "ABELL 851 (UNDER AUDIT)", "ABELL 1185",
+		"ABELL 1314", "ABELL 1656 (BRANCH)", "ABELL 1689", "ABELL 1835", "ABELL 2029",
+		"ABELL 2142 (UNDER AUDIT)", "ABELL 2218", "ABELL 2256", "ABELL 2319 (BRANCH)"]
 ## -1: home or a holding.
-const RANK: Array[int] = [-1, 0, -1, 1, -1, 2, -1, 3, 16, 21, -1, 4, 17, 22, -1, 5, 18, 23, -1, 6, 19, 24,
-		26, -1, 7, 20, 25, 27, -1, 8, 9, 10, 11, 12, 13, 14, 15]
+const RANK: Array[int] = [-1, 0, -1, 1, -1, 2, -1, 3, 16, 21, -1, 4, 17, 22, -1, 5, 18, 23, -1, 6, 19, 24, 26, -1, 7, 20, 25, 27,
+		-1, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 6, 13, 8, 15, 10, 17,
+		12, 7, 14, 9, 16, 11, 6, 13, 8, 15, 10, 17, 12, 7]
 const HOLDING: Array[int] = [2, 4, 6, 10, 14, 18, 23, 28]
 const SHARE: Array[float] = [0.002, 0.006, 0.015, 0.03, 0.06, 0.12, 0.27]
-const LANES := [[1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36], [0, 2, 29, 36], [1],
-		[0, 4, 31, 32], [3], [0, 6, 34, 35], [5], [0, 8, 29, 30], [7, 9, 10], [8], [8], [0, 12, 32, 33],
-		[11, 13, 14], [12], [12], [0, 16, 35, 36], [15, 17, 18], [16], [16], [0, 20, 30, 31], [19, 21, 22],
-		[20], [20, 23], [22], [0, 25, 33, 34], [24, 26, 27], [25], [25, 28], [27], [0, 1, 7], [0, 7, 19],
-		[0, 3, 19], [0, 3, 11], [0, 11, 24], [0, 5, 24], [0, 5, 15], [0, 1, 15]]
-const ANGLE: Array[float] = [0.0, 0.0, 0.0, 135.0, 135.0, 270.0, 270.0, 45.0, 45.0, 57.0, 45.0, 180.0,
-		180.0, 192.0, 180.0, 315.0, 315.0, 327.0, 315.0, 90.0, 90.0, 102.0, 90.0, 90.0, 225.0, 225.0, 237.0,
-		225.0, 225.0, 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+const LANES := [[1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36], [0, 2, 29, 36, 37, 52], [1],
+		[0, 4, 31, 32, 42, 43], [3], [0, 6, 34, 35, 48, 49], [5], [0, 8, 29, 30, 38, 39], [7, 9, 10, 55],
+		[8, 56, 57], [8], [0, 12, 32, 33, 44, 45], [11, 13, 14, 63], [12, 63, 64], [12],
+		[0, 16, 35, 36, 50, 51], [15, 17, 18, 69, 70], [16, 70, 71], [16], [0, 20, 30, 31, 40, 41],
+		[19, 21, 22], [20, 58, 59], [20, 23, 57, 58], [22], [0, 25, 33, 34, 46, 47], [24, 26, 27],
+		[25, 66, 67], [25, 28, 65, 66], [27], [0, 1, 7, 37, 38], [0, 7, 19, 39, 40], [0, 3, 19, 41, 42],
+		[0, 3, 11, 43, 44], [0, 11, 24, 45, 46], [0, 5, 24, 47, 48], [0, 5, 15, 49, 50], [0, 1, 15, 51, 52],
+		[1, 29], [7, 29], [7, 30], [19, 30], [19, 31], [3, 31], [3, 32, 61], [11, 32], [11, 33], [24, 33],
+		[24, 34, 67], [5, 34], [5, 35], [15, 35, 69], [15, 36], [1, 36], [54, 72], [53, 55], [8, 54], [9, 57],
+		[9, 22, 56], [21, 22, 59], [21, 58, 60], [59, 61], [43, 60, 62], [61], [12, 13], [13, 65], [27, 64],
+		[26, 27], [26, 47, 68], [67, 69], [16, 50, 68], [16, 17], [17, 72], [53, 71]]
+const ANGLE: Array[float] = [0.0, 0.0, 0.0, 135.0, 135.0, 270.0, 270.0, 45.0, 45.0, 57.0, 45.0, 180.0, 180.0, 192.0, 180.0, 315.0,
+		315.0, 327.0, 315.0, 90.0, 90.0, 102.0, 90.0, 90.0, 225.0, 225.0, 237.0, 225.0, 225.0, 22.5, 67.5,
+		112.5, 157.5, 202.5, 247.5, 292.5, 337.5, 13.0, 32.0, 58.0, 77.0, 103.0, 122.0, 148.0, 167.0, 193.0,
+		212.0, 238.0, 257.0, 283.0, 302.0, 328.0, 347.0, 3.6, 20.0, 37.1, 55.2, 74.5, 94.4, 114.2, 133.0,
+		150.6, 167.4, 182.9, 196.2, 211.1, 229.0, 250.9, 275.5, 299.3, 319.4, 335.8, 349.8]
 const DEPTH: Array[int] = [0, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 3, 3, 1, 2, 3, 3, 1, 2, 3, 3, 4, 1, 2, 3,
 		3, 4, 1, 1, 1, 1, 1, 1, 1, 1]
+## The appended clusters (index 37 on) sit at their own distance (10 a hop, as DEPTH), not HOP · DEPTH.
+const DISTANCE: Array[float] = [14.3263, 16.2481, 16.2481, 14.3263, 14.3263, 16.2481, 16.2481, 14.3263, 14.3263, 16.2481, 16.2481,
+		14.3263, 14.3263, 16.2481, 16.2481, 14.3263, 34.9260, 37.0586, 30.1883, 38.1489, 28.4967, 33.8258,
+		31.9613, 35.4069, 30.5975, 40.8281, 31.4110, 36.2713, 31.2730, 30.3688, 23.2499, 29.6278, 24.0732,
+		31.8152, 32.4935, 37.0296]
 const HOP := 10.0
 const TOTAL := 1.0e30
 const HOME_MASS := 5.0e17
@@ -69,7 +92,7 @@ static func on(survey: Survey) -> Survey:
 		masses.append(mass(i))
 		r0s.append(r0(i))
 		lanes.append(PackedInt32Array(LANES[i]))
-		distance.append(HOP * DEPTH[i])
+		distance.append(HOP * DEPTH[i] if i < DEPTH.size() else DISTANCE[i - DEPTH.size()])
 		phase.append(deg_to_rad(ANGLE[i]))
 		still.append(0.0)
 		parent.append(-1)

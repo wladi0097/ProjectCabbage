@@ -684,19 +684,21 @@ func test_the_scene_universe_is_the_board_the_survey_tests_run_on() -> void:
 
 func test_the_scene_universe_is_the_board_the_survey_sim_authors() -> void:
 	var board := _universe().board(2)
-	assert_int(board.size()).is_equal(37)  # LOCAL GROUP, 28 normal clusters, 8 holdings.
+	assert_int(board.size()).is_equal(73)  # LOCAL GROUP, 28 filament clusters, 8 holdings, 36 cheap ones.
 	assert_str(board[0].title).is_equal("LOCAL GROUP (HEAD OFFICE)")
 	assert_float(board[0].r0).is_equal(100.0)
 	assert_float(board[0].mass).is_equal(TIER_MASS[1])  # Home: the whole galaxy, filed.
-	var normal: Array[Planet] = []
+	var ranks := {}
 	for planet in board:
-		if planet.index > 0 and not HOLDING_AT.has(planet.index):
-			normal.append(planet)
-	normal.sort_custom(func(a: Planet, b: Planet) -> bool: return a.r0 < b.r0)
-	assert_int(normal.size()).is_equal(28)
-	for rank in normal.size():
-		assert_float(normal[rank].r0 / (1e17 * pow(20.0, rank))).is_equal_approx(1.0, 1e-9)
-		assert_float(normal[rank].mass / pow(10.0, 18.0 + 8.0 * rank / 27.0)).is_equal_approx(1.0, 1e-9)
+		if planet.index == 0 or HOLDING_AT.has(planet.index):
+			continue
+		var rank := roundi(log(planet.r0 / 1e17) / log(20.0))
+		assert_int(rank).is_between(0, 27)
+		assert_float(planet.r0 / (1e17 * pow(20.0, rank))).is_equal_approx(1.0, 1e-9)
+		assert_float(planet.mass / pow(10.0, 18.0 + 8.0 * rank / 27.0)).is_equal_approx(1.0, 1e-9)
+		if planet.index < 37:
+			ranks[rank] = true
+	assert_int(ranks.size()).is_equal(28)  # The 28 filament clusters: one at each rank.
 	for h in HOLDING_AT.size():
 		var holding := board[HOLDING_AT[h]]
 		assert_float(holding.r0).override_failure_message(holding.title).is_equal(1e300)
@@ -723,6 +725,34 @@ func test_universe_filaments_run_both_ways_and_reach_every_holding_from_local_gr
 	assert_int(seen.size()).is_equal(board.size())
 
 
+func test_the_doubled_universe_has_about_twice_the_old_37_nodes() -> void:
+	var board := _universe().board(2)
+	assert_int(board.size()).is_between(70, 76)
+	for i in board.size():
+		assert_int(board[i].index).is_equal(i)
+
+
+func test_cheap_clusters_wait_within_two_hops_of_local_group() -> void:
+	var board := _universe().board(2)
+	var near := 0
+	for planet in board:
+		if planet.index == 0 or planet.r0 > 1e17 * pow(20.0, 3):
+			continue  # Only the cheapest four ranks count.
+		var hops := 1 if planet.lanes.has(0) else 2 if planet.lanes.any(func(j: int) -> bool: return board[j].lanes.has(0)) else 99
+		near += int(hops <= 2)
+	assert_int(near).is_greater_equal(16)  # The inner belt: something easy on every side of home.
+
+
+func test_the_new_clusters_never_touch_a_holding_and_every_holding_keeps_its_one_filament() -> void:
+	var board := _universe().board(2)
+	for i in HOLDING_AT:
+		assert_int(board[i].lanes.size()).is_equal(1)
+	for planet in board.slice(37):
+		assert_float(planet.r0).is_less(Survey.TOP_R0 * 1.000001)
+		for j in planet.lanes:
+			assert_bool(HOLDING_AT.has(j)).override_failure_message(planet.title).is_false()
+
+
 func test_universe_filaments_average_about_a_tenth_of_the_board_width() -> void:
 	var board := _universe().board(2)
 	var width := 0.0
@@ -735,7 +765,7 @@ func test_universe_filaments_average_about_a_tenth_of_the_board_width() -> void:
 	var pairs := SurveyLanes.pairs(lanes)
 	for pair in pairs:
 		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
-	assert_float(total / pairs.size() / width).is_between(0.095, 0.105)
+	assert_float(total / pairs.size() / width).is_between(0.09, 0.105)  # The doubled board's inner belt: short hops.
 
 
 func test_every_universe_cluster_sits_inside_ninety_five_percent_of_the_home_frame() -> void:
@@ -789,8 +819,8 @@ func test_the_universe_station_shows_commissioned_only_once_commissioned_else_th
 
 func test_the_head_office_is_drawn_at_half_its_first_size_on_both_boards() -> void:
 	var universe := _universe()
-	# First drawn at 4.4 (UNIVERSE) and 1.3 (GALAXY's scaffold, after it moved back into the frame); the user asked for it 50% smaller.
-	assert_vector(universe.station.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 2.2, Vector3.ONE * 1e-3)
+	# First drawn at 4.4 (UNIVERSE; 5.72 once the board was drawn 1.3x wider) and 1.3 (GALAXY's scaffold, after it moved back into the frame); the user asked for it 50% smaller.
+	assert_vector(universe.station.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 2.86, Vector3.ONE * 1e-3)
 	assert_vector(universe.head_office.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 0.65, Vector3.ONE * 1e-3)
 
 
@@ -816,9 +846,34 @@ func test_the_holdings_are_drawn_bigger_than_every_normal_cluster() -> void:
 	assert_float(smallest_holding).is_greater(largest_cluster)
 
 
-func test_a_universe_cluster_is_a_clump_of_five_to_nine_dots() -> void:
-	for planet in _universe().board(2):
-		assert_int(planet.get_node("Body/Globe/Dots").get_child_count()).is_between(5, 9)
+func test_every_universe_node_is_a_cluster_of_galaxies_with_more_of_them_the_bigger_it_is() -> void:
+	var board := _universe().board(2)
+	for planet in board:
+		var galaxies := (planet.get_node("Body/Globe/Galaxies") as MultiMeshInstance3D).multimesh
+		assert_int(galaxies.instance_count).is_equal(GalaxyCluster.count_for(planet.size))
+		assert_int(galaxies.instance_count).is_greater_equal(GalaxyCluster.BASE)
+		var bulges := (planet.get_node("Body/Globe/Bulges") as MultiMeshInstance3D).multimesh
+		assert_int(bulges.instance_count).is_equal(galaxies.instance_count)
+	assert_int(GalaxyCluster.count_for(2.0)).is_greater(GalaxyCluster.count_for(1.0))  # A holding is denser.
+	assert_int(GalaxyCluster.count_for(3.5)).is_greater(GalaxyCluster.count_for(2.0))  # HEAD OFFICE more so.
+
+
+func test_a_clusters_galaxies_stand_at_different_heights_and_tilts_not_flat_on_the_board() -> void:
+	var placed := GalaxyCluster.layout(7, 1.0)
+	var low := INF
+	var high := -INF
+	var tilts := {}
+	for g: Dictionary in placed:
+		var disc: Transform3D = g.disc
+		low = minf(low, disc.origin.y)
+		high = maxf(high, disc.origin.y)
+		var normal := disc.basis.y.normalized()
+		assert_float(normal.dot(Vector3.UP)).is_less(0.98)  # Every disc is tilted off the board plane.
+		assert_float(normal.dot(Vector3.UP)).is_greater(0.5)  # But never edge-on: it still reads from above.
+		tilts[snappedf(normal.dot(Vector3.UP), 0.05)] = true
+	assert_float(high - low).is_greater(0.3)
+	assert_int(tilts.size()).is_greater(2)
+	assert_float((placed[0].disc as Transform3D).basis.get_scale().x).is_greater((placed[1].disc as Transform3D).basis.get_scale().x)
 
 
 func test_a_holding_awaiting_countersignature_wears_the_grey_hatch_ring() -> void:

@@ -1415,7 +1415,7 @@ func test_universe_clusters_step_twenty_times_per_rank() -> void:
 		for j in UniverseBoard.TITLE.size():
 			if UniverseBoard.RANK[j] == UniverseBoard.RANK[i] + 1:
 				assert_float(UniverseBoard.r0(j) / UniverseBoard.r0(i)).is_equal_approx(20.0, 1e-9)
-	assert_int(normal).is_equal(28)
+	assert_int(normal).is_equal(64)  # 28 on the filaments, 36 cheap ones round them.
 	assert_int(UniverseBoard.HOLDING.size()).is_equal(8)
 	assert_float(UniverseBoard.r0(27)).is_equal_approx(Survey.TOP_R0, Survey.TOP_R0 * 1e-9)
 
@@ -1697,6 +1697,36 @@ func test_the_station_survives_a_reload() -> void:
 	assert_int(again.signoffs[SMALLEST]).is_equal(1)
 	assert_bool(again.awaiting(SMALLEST)).is_true()
 	assert_bool(again.station_on()).is_true()
+
+
+func test_an_old_37_node_universe_save_keeps_its_owners_and_the_new_clusters_open_grey() -> void:
+	var s := universe([])
+	own(s, [1, 3, 29])
+	s.drones[29] = 500.0
+	s.signoffs[SMALLEST] = 1
+	s.standing[29] = 1
+	s.write(s.save)
+	for key: String in ["survey_owner", "survey_resist", "survey_drones", "survey_hand_at", "survey_since",
+			"survey_signoffs", "survey_signoff_at", "survey_standing"]:
+		var cut: Variant = s.save.get(key)
+		cut.resize(37)  # The board as it was saved before the doubled UNIVERSE.
+		s.save.set(key, cut)
+	var again := UniverseBoard.on(Survey.new())
+	again.load_from(s.save)
+	again.fit_board()
+	assert_int(again.tier).is_equal(2)
+	assert_int(again.owner.size()).is_equal(UniverseBoard.TITLE.size())
+	for i in [0, 1, 3, 29]:
+		assert_int(again.owner[i]).is_equal(Survey.OURS)
+	assert_float(again.drones[29]).is_equal(500.0)
+	assert_int(again.signoffs[SMALLEST]).is_equal(1)
+	assert_int(again.standing[29]).is_equal(1)
+	for i in range(37, again.size()):
+		assert_int(again.owner[i]).is_equal(Survey.GREY)
+		assert_float(again.resist[i]).is_equal(UniverseBoard.r0(i))
+		assert_float(again.drones[i]).is_equal(0.0)
+		assert_int(again.standing[i]).is_equal(-1)
+	assert_int(again.save.survey_owner.size()).is_equal(again.size())  # Written back at the new size.
 
 
 func test_one_percent_goes_on_the_tape_once() -> void:

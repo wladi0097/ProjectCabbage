@@ -57,8 +57,9 @@ const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
 ## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8,
-## UNIVERSE: the outer holdings' 49.32; GALAXY: PERSEUS H's 60.07). SYSTEM flights are measured in it.
-const BOARD_WIDTH: Array[float] = [94.0, 120.1309, 98.64]
+## UNIVERSE: LANIAKEA's 64.1177 on the doubled board, drawn 1.3 times wider; GALAXY: PERSEUS H's 60.07).
+## SYSTEM flights are measured in it.
+const BOARD_WIDTH: Array[float] = [94.0, 120.1309, 128.2354]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
@@ -547,6 +548,11 @@ func load_board(planets: Array) -> void:
 func fit_board() -> void:
 	if not started() or owner.size() == size() or size() == 0:
 		return
+	if tier == 2 and owner.size() < size():
+		_grow()
+		if save != null:
+			write(save)
+		return
 	var carried := 0.0
 	for i in owner.size():
 		if owner[i] != UNAFFILIATED:
@@ -556,6 +562,22 @@ func fit_board() -> void:
 	sealed = was_sealed
 	if save != null:
 		write(save)
+
+
+## A UNIVERSE save from before the doubled board (37 nodes, 2026-11-29): the board only grew at the end
+## (tools/make_universe_board.py keeps every old index), so each old node keeps its owner, drones,
+## resistance, sign-offs and routes, and the new clusters open grey and untouched.
+func _grow() -> void:
+	var n := size()
+	for i in range(owner.size(), n):
+		owner.append(GREY)
+		resist.append(board_r0[i])
+		drones.append(0.0)
+		hand_at.append(-AUTO_IDLE)
+		standing.append(-1)
+		since.append(-1.0)
+		signoffs.append(0)
+		signoff_at.append(NEVER)
 
 
 ## The board as plain numbers (tests, and load_board).

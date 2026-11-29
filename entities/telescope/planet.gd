@@ -222,10 +222,12 @@ func show_state(side: int, progress: float) -> void:
 	if _progress.visible:
 		_progress.set_instance_shader_parameter(&"progress", progress)
 		_progress.scale = Vector3.ONE * radius() * PROGRESS_RING
-	# A UNIVERSE cluster's pale haze puffs (Dots) go once it is ours: only the cabbage green is left.
-	var dots := get_node_or_null(^"Body/Globe/Dots") as Node3D
-	if dots != null:
-		dots.visible = side != 1
+	# A UNIVERSE cluster's galaxies and their bulges take the same tint (universe_node, GalaxyCluster).
+	for path: NodePath in [^"Body/Globe/Galaxies", ^"Body/Globe/Bulges"]:
+		var swarm := get_node_or_null(path) as GeometryInstance3D
+		if swarm != null:
+			swarm.set_instance_shader_parameter(&"owner", side)
+			swarm.set_instance_shader_parameter(&"progress", progress)
 
 
 ## A converted body's done state: its name in DONE_INK and the green tick beside it (where the name

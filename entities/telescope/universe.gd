@@ -158,10 +158,11 @@ const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 52, 82))
 ## UNIVERSE's home: the same pitch, 1.4 times closer than a full frame of the board would sit, aimed
-## 14 units in front of LOCAL GROUP so the near and far holdings share the frame and the far ones stay
-## clear of the slip (the HEAD OFFICE on LOCAL GROUP sits a little above the middle).
+## 18.2 units in front of LOCAL GROUP so the near and far holdings share the frame and the far ones stay
+## clear of the slip (the HEAD OFFICE on LOCAL GROUP sits a little above the middle). The doubled board
+## (tools/make_universe_board.py) is drawn 1.3 times wider, so is this home: the outer belt pans in.
 const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(0, 47.479, 61.479))
+		Vector3(0, 61.723, 79.923))
 ## The HEAD OFFICE section cards, in build order: each one stamped adds its layer to the scaffold.
 const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "station_stalk"]
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.

@@ -664,7 +664,7 @@ func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commis
 	view._process(0.0)  # Files itself: the turn starts.
 	var universe := _universe(view)
 	assert_int(view.survey.tier).is_equal(2)
-	assert_int(view.survey.size()).is_equal(37)
+	assert_int(view.survey.size()).is_equal(73)
 	assert_bool(universe.commissioning()).is_false()  # Not before the landing.
 	view._refocus.custom_step(TelescopeView.TURN_TIME + TelescopeView.HOLD_TIME)
 	view._process(0.0)
@@ -673,7 +673,7 @@ func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commis
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(2))).is_true()
 	assert_bool(universe.commissioning()).is_true()
 	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
-	assert_str((view.get_node("%Stage") as Label).text).starts_with("UNIVERSE · 1/37 BODIES")
+	assert_str((view.get_node("%Stage") as Label).text).starts_with("UNIVERSE · 1/73 BODIES")
 
 
 func test_a_universe_turn_filed_with_the_view_closed_commissions_at_the_next_open_and_only_once() -> void:
@@ -713,7 +713,7 @@ func _universe_load(commissioned: bool, revealed: bool) -> TelescopeView:
 
 func test_a_reveal_not_yet_seen_plays_at_the_next_open_after_a_load() -> void:
 	var loaded := _universe_load(true, false)  # Chapter start 4c, or a quit before the view was opened.
-	assert_int(loaded.survey.size()).is_equal(37)
+	assert_int(loaded.survey.size()).is_equal(73)
 	assert_bool(_universe(loaded).commissioning()).is_true()
 	assert_bool(SaveManager.save.station_revealed).is_true()
 
