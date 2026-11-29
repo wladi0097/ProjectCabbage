@@ -140,7 +140,7 @@ func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> voi
 ## A late save: every card that opens a survey branch stamped.
 func test_the_sheet_corner_shows_the_balance_of_each_currency_its_nodes_on_show_cost() -> void:
 	var save := _save(30.0)  # Cash and Findings nodes only.
-	assert_str(SurveyTree.balance_text(save)).is_equal("ON HAND: $%s · ¶%s" % [Num.text(save.coins), Num.text(save.findings)])
+	assert_str(SurveyTree.balance_text(save)).is_equal("ON HAND: $%s · ¶%s FINDINGS" % [Num.text(save.coins), Num.text(save.findings)])  # The ¶ is named.
 	save = _late_save()
 	save.commendations = 1500
 	assert_str(SurveyTree.balance_text(save)).contains(Num.text(1500) + " COMMENDATIONS")

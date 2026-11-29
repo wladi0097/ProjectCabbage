@@ -336,7 +336,7 @@ func test_directives_join_the_bottom_line_only_once_the_head_office_is_up() -> v
 	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_DIRECTIVE])
 
 
-func test_a_new_control_is_taped_once_and_the_help_tab_pulses_while_it_is_new() -> void:
+func test_a_new_control_is_taped_by_its_short_name_once_and_the_help_tab_pulses_while_it_is_new() -> void:
 	var view := _view(true)
 	view.open()
 	view._process(0.0)
@@ -346,12 +346,13 @@ func test_a_new_control_is_taped_once_and_the_help_tab_pulses_while_it_is_new() 
 	view._process(0.1)
 	view._process(0.0)  # The tape line shows from the next frame.
 	assert_bool(line.visible).is_true()
-	assert_str(line.text).contains("NEW CONTROL ON FILE: HOLD SHIFT WHILE DRAGGING: SEND HALF · RIGHT-CLICK OR ESC: CANCEL A DRAG")
+	assert_str(line.text).is_equal("NEW CONTROL: SHIFT + DRAG, ESC / RIGHT-CLICK · SEE HELP")  # The rule itself is in HELP.
 	var help := view.get_node("%Help") as Button
 	view._process(0.37)
-	assert_float(help.modulate.a).is_less(1.0)  # It pulses.
+	assert_float(help.modulate.r).is_greater(1.0)  # It pulses brighter...
+	assert_float(help.modulate.a).is_equal(1.0)  # ...never fainter: a clickable tab never looks greyed out.
 	view._process(TelescopeView.NEW_TIME)
-	assert_float(help.modulate.a).is_equal(1.0)
+	assert_object(help.modulate).is_equal(Color.WHITE)
 	view._process(TelescopeView.TAPE_TIME)
 	view._process(0.1)
 	assert_bool(line.visible).is_false()  # Seen (save.tooltips_seen): never announced again.
@@ -441,6 +442,51 @@ func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> voi
 	view._input(_esc())
 	assert_bool(help.visible).is_false()  # Esc closes it first, the view stays.
 	assert_bool(view.visible).is_true()
+
+
+func test_help_explains_the_ring_the_tick_our_count_the_pickets_and_the_number_suffixes() -> void:
+	var legend := _view(true).get_node("%HelpPanel/Rows/Legend")
+	assert_str((legend.get_node("Progress") as Label).text).contains("ring")
+	assert_str((legend.get_node("TickChip/Tick") as Label).text).is_equal("0 ✓")
+	assert_str((legend.get_node("Done") as Label).text).contains("A 0 means")
+	assert_str((legend.get_node("Headcount") as Label).text).is_equal("Our interns on it.")
+	assert_str((legend.get_node("Suffixes") as Label).text).contains("Thousand, million, billion")
+	var odds := (legend.get_node("Pickets") as Label).text
+	assert_str(odds).contains("Even numbers are a coin toss").contains("3×")
+	assert_str(odds).not_contains("more interns than that")  # 2.4× still loses one fight in five.
+
+
+func test_the_tape_is_one_line_of_news_and_at_most_one_memo_line_in_every_language() -> void:
+	var view := _view(true)
+	var tape := view.get_node("%TapeLine") as Label
+	var note := view.get_node("%Note") as Label
+	for label: Label in [tape, note]:
+		assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_OFF)
+		assert_int(label.text_overrun_behavior).is_equal(TextServer.OVERRUN_TRIM_ELLIPSIS)  # Never a second line.
+	var width := (view.get_node("%Owned") as Control).custom_minimum_size.x - 36.0  # The paper's margins.
+	var all_new := Array(TelescopeView.CONTROLS_HELP.keys()).filter(func(key: String) -> bool: return not TelescopeView.CONTROLS_CORE.has(key))
+	for locale in ["en", "de"]:
+		TranslationServer.set_locale(locale)
+		for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_REVIEW, TelescopeView.NOTE_CHARGE, TelescopeView.NOTE_EMPLOYEE]:
+			var size := note.get_theme_font_size("font_size")
+			assert_float(note.get_theme_font("font").get_string_size(TranslationServer.translate(memo), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) \
+					.override_failure_message(locale + " " + memo).is_less_equal(width)
+		var names := all_new.slice(0, 2).map(func(key: String) -> String: return TranslationServer.translate(TelescopeView.CONTROLS_HELP[key][0]))
+		var line := TranslationServer.translate(TelescopeView.CONTROL_TAPE) % ", ".join(names)  # Two at once, as the clause brings them.
+		assert_float(tape.get_theme_font("font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, tape.get_theme_font_size("font_size")).x) \
+				.override_failure_message(locale + " " + line).is_less_equal(width)
+
+
+func test_no_player_text_points_at_the_bottom_of_the_lens_the_right_edge_or_a_right_drag() -> void:
+	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
+	table.get_csv_line()
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		for column in range(1, row.size()):
+			var text := row[column].to_lower()
+			for stale: String in ["bottom of the lens", "right edge of the telescope", "right-drag", "hold shift to send",
+					"unten im okular", "rechten rand des teleskops", "rechts von einem unserer"]:
+				assert_bool(text.contains(stale)).override_failure_message("%s: %s" % [stale, row[0]]).is_false()
 
 
 func test_the_build_rate_has_its_own_line_on_the_slip() -> void:

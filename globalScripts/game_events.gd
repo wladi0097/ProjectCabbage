@@ -80,7 +80,7 @@ const EVENTS := {
 	## sent to the Moon by hand), big in the middle (`centred`: BossReport never docks it over the board);
 	## stale once the survey is past SYSTEM (a chapter start further on never shows them).
 	survey_open = {flag = "survey_taught", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS", centred = true,
-		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drag sends every drone on the body; hold Shift to send half. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record."}},
+		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet; interns on a grey body convert it. Click a body of ours and three handles fan out: 100, 50 and 25 %. Drag one onto another body and that share of its interns goes there. An intern sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom, double-click a body to look closer. For now, the interns you have are all you get. The controls are on file under the HELP tab, bottom right."}},
 	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET", centred = true,
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
 	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET", centred = true,
@@ -90,7 +90,7 @@ const EVENTS := {
 	## GALAXY's first opposition (`opposition`): the first works council announced (save.survey_walk_at,
 	## WALK_WARN s before the walkout) or any walkout on record, so it comes before the first clash.
 	first_opposition = {survey_tier = 1, opposition = true, report = {re = "COMPETING CLAIMS", centred = true,
-		body = "A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line."}},
+		body = "A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will be filed under HUMAN RESOURCES on the SURVEY sheet once FILE THE INCIDENTS is stamped. Solidarity is not a budget line."}},
 	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (with the turn, or
 	## later when THE STALK is stamped after it), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).

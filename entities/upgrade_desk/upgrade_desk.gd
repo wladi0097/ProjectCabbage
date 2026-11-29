@@ -492,7 +492,7 @@ Costs nothing. Once it is stamped, the launch post rises beside the pad: click t
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
 	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
 		body = "Staff will now be produced on site. Each new intern signs the clause on arrival.
-Every planet turned to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the right edge of the telescope."},
+Every planet turned to cabbage builds its own rockets and hires its own interns. Until now it only kept the ones sent there. The SURVEY tab opens at the bottom, beside HELP."},
 	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "The frame has been widened. The planets past Saturn were always ours on paper.
 The telescope pulls back: Uranus, Neptune and Pluto can now be turned into cabbage."},
@@ -517,7 +517,7 @@ The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points wit
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
 		body = "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Right-drag from a body of ours to the next body that should be cabbage: that is its standing route, and every 5 s an idle body sends half its interns along it. A body with no route holds its staff. DISPATCH opens on the SURVEY sheet."},
+Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. DISPATCH opens on the SURVEY sheet."},
 	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
 		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},

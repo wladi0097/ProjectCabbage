@@ -214,7 +214,8 @@ static func price_tag(currency: String, amount: int) -> String:
 	return TranslationServer.translate(PRICE_TAG.get(currency, PRICE_TAG.coins)) % Num.text(amount)
 
 
-const COST_LINE := {coins = "COST $%s", findings = "COST ¶%s", stock = "COST %s CABBAGES", commendations = "COST %s COMMENDATIONS"}
+## A popup's cost line; the ¶ is named, as nowhere else on a tree says what it is.
+const COST_LINE := {coins = "COST $%s", findings = "COST ¶%s FINDINGS", stock = "COST %s CABBAGES", commendations = "COST %s COMMENDATIONS"}
 
 
 ## A popup's cost line for node `node` at `price`, in its currency.

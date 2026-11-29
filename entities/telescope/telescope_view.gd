@@ -39,9 +39,9 @@ const HINT_SEND := "GREEN BODIES BUILD STAFF. CLICK ONE: PICK 100 / 50 / 25 % AN
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its
 ## handle on a pressed body) on a lane tier with STANDING ORDERS, the directive once the HEAD OFFICE is up,
 ## the sweep with SWEEPING REFORMS. Each says in plain words which button, from where, to where, and what
-## it does. A new gesture is announced on the tape (CONTROL_TAPE, in its long form when it has one:
-## CONTROLS_LONG) for ANNOUNCE_TIME s while the HELP tab pulses for NEW_TIME s; seen once
-## (save.tooltips_seen), it never is again.
+## it does. A new gesture is announced on the tape by its short HELP name only (CONTROL_TAPE: one line,
+## the rule itself is the HELP row marked NEW) for ANNOUNCE_TIME s while the HELP tab pulses for NEW_TIME
+## s; seen once (save.tooltips_seen), it never is again.
 const CONTROLS_CORE: Array[String] = ["CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY",
 		"DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT", "DRAG EMPTY SPACE: MOVE THE VIEW"]
 const CONTROLS_SHIFT := "HOLD SHIFT WHILE DRAGGING: SEND HALF"
@@ -56,7 +56,7 @@ const CONTROLS_HELP := {
 	CONTROLS_CANCEL: ["ESC / RIGHT-CLICK", "Cancel a drag."],
 	CONTROLS_REDIRECT: ["DRAG A FLIGHT", "Turn interns in flight toward another body."],
 	CONTROLS_ROUTE:
-			["STANDING ORDER HANDLE", "Drag it onto another body. A few interns go there on repeat."],
+			["STANDING ORDER HANDLE", "Click your body, drag it onto another. A few interns go there on repeat."],
 	CONTROLS_DIRECTIVE:
 			["CLICK A CLUSTER", "Queue it for the Head Office's beam. Right-click its number to take it back."],
 	CONTROLS_SWEEP: ["HOLD + DRAG IN A BEAM", "Swing the beam while it fires."],
@@ -70,23 +70,22 @@ const CONTROLS_REDIRECT := "DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TAR
 const CONTROLS_ROUTE := "STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE"
 const CONTROLS_DIRECTIVE := "CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT"
 const CONTROLS_SWEEP := "WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM"
-## The announcement's full explanation of a gesture whose line is short.
-const CONTROLS_LONG := {
-	CONTROLS_ROUTE: "STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE TO ANOTHER BODY. IT SENDS A FEW INTERNS THERE ON REPEAT.",
-}
-const CONTROL_TAPE := "NEW CONTROL ON FILE: %s"
+const CONTROL_TAPE := "NEW CONTROL: %s · SEE HELP"
 const ANNOUNCE_TIME := 9.0
 const NEW_TIME := 6.0
+## How much brighter the pulsing HELP tab gets at its peak.
+const PULSE_GLOW := 0.35
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
-## slip for this long.
+## slip for this long. The tape is one line of news (`TapeLine`) and at most one memo line (`Note`):
+## neither wraps, a longer line ends in an ellipsis, and every memo is written to fit.
 const TAPE_TIME := 4.0
 ## The first time each status word shows on the board, its one-line memo stands under the tape
 ## (`Note`) for NOTE_TIME s, once per save (save.tooltips_seen holds the memo).
 const NOTE_TIME := 10.0
-const NOTE_OVERSTAFFED := "MEMO: OVERSTAFFED. MORE DRONES ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE."
-const NOTE_REVIEW := "MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW."
-const NOTE_CHARGE := "MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT."
-const NOTE_EMPLOYEE := "MEMO: DRONE 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING."
+const NOTE_OVERSTAFFED := "MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSEWHERE."
+const NOTE_REVIEW := "MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT."
+const NOTE_CHARGE := "MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER."
+const NOTE_EMPLOYEE := "MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD."
 
 ## FINAL DIRECTIVE: HOME MARKET (final_directive): the charge before the shot, the beam's hold on
 ## the camera before the hard cut to the desk (s), and the longest the turn may take before the shot
@@ -207,9 +206,9 @@ func _process(delta: float) -> void:
 			_help_new[key] -= delta
 			if _help_new[key] <= 0.0:
 				_help_new.erase(key)
-		# The HELP tab pulses while a gesture is new.
-		var pulse := 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
-		_help_button.modulate = Color(1.0, 1.0, 1.0, pulse) if not _new_left.is_empty() else Color.WHITE
+		# The HELP tab pulses brighter while a gesture is new; never fainter, so it never looks disabled.
+		var pulse := 1.0 + PULSE_GLOW * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
+		_help_button.modulate = Color(pulse, pulse, pulse * 0.9) if not _new_left.is_empty() else Color.WHITE
 	_help_button.visible = board_on  # The HELP tab, beside TO DESK on the bottom edge, while the board shows.
 	_help.visible = _help.visible and board_on
 	if _help.visible:
@@ -446,9 +445,9 @@ func _announce_controls() -> void:
 			save.tooltips_seen.append(key)
 			_new_left[key] = NEW_TIME
 			_help_new[key] = HELP_NEW_TIME
-			fresh.append(tr(CONTROLS_LONG.get(key, key)))
+			fresh.append(tr(CONTROLS_HELP[key][0]))
 	if not fresh.is_empty():
-		show_tape(tr(CONTROL_TAPE) % " · ".join(fresh), ANNOUNCE_TIME)
+		show_tape(tr(CONTROL_TAPE) % ", ".join(fresh), ANNOUNCE_TIME)
 
 
 ## The HEAD OFFICE's charge (0..1) on the stage line, in whole percent, never rounded up to ready.

@@ -102,6 +102,18 @@ corner_radius_top_right = 9
 corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 
+[sub_resource type="StyleBoxFlat" id="RingOurs"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.42, 0.72, 0.24, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
 [sub_resource type="FontVariation" id="ArrowFace"]
 fallbacks = Array[Font]([ExtResource("16_noto")])
 base_font = ExtResource("15_oswald")
@@ -251,7 +263,7 @@ theme_override_fonts/font = ExtResource("9_mono")
 theme_override_font_sizes/font_size = 14
 text = "INCIDENT 4,117: Q3 ALIGNMENT. WON. +12 COMMENDATIONS."
 horizontal_alignment = 1
-autowrap_mode = 3
+text_overrun_behavior = 3
 
 [node name="Note" type="Label" parent="View/Owned/Lines"]
 unique_name_in_owner = true
@@ -261,9 +273,9 @@ auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.32, 0.3, 0.95)
 theme_override_fonts/font = ExtResource("9_mono")
 theme_override_font_sizes/font_size = 13
-text = "MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW."
+text = "MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT."
 horizontal_alignment = 1
-autowrap_mode = 3
+text_overrun_behavior = 3
 
 [node name="SurveySheet" parent="View" instance=ExtResource("10_sheet")]
 unique_name_in_owner = true
@@ -363,7 +375,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -944.0
+offset_left = -1044.0
 offset_top = -60.0
 offset_right = -24.0
 offset_bottom = -60.0
@@ -414,7 +426,7 @@ theme_override_constants/v_separation = 8
 columns = 2
 
 [node name="OursChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(250, 32)
+custom_minimum_size = Vector2(180, 32)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -433,11 +445,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
-text = "Ours. Builds interns."
+text = "Ours. Hires interns, once the clause allows it."
 autowrap_mode = 3
 
 [node name="GreyChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(250, 32)
+custom_minimum_size = Vector2(180, 32)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -459,8 +471,76 @@ theme_override_font_sizes/font_size = 20
 text = "Not yet cabbage. Send interns to take it."
 autowrap_mode = 3
 
+[node name="RingChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Ring" type="Panel" parent="View/HelpPanel/Rows/Legend/RingChip"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("RingOurs")
+
+[node name="Progress" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Conversion progress. When the ring closes, it is ours."
+autowrap_mode = 3
+
+[node name="TickChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tick" type="Label" parent="View/HelpPanel/Rows/Legend/TickChip"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 0.45, 1)
+theme_override_fonts/font = SubResource("ArrowFace")
+theme_override_font_sizes/font_size = 18
+text = "0 ✓"
+
+[node name="Done" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Converted. A 0 means everyone moved on. It keeps hiring."
+autowrap_mode = 3
+
+[node name="CountChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Count" type="Label" parent="View/HelpPanel/Rows/Legend/CountChip"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+text = "420"
+
+[node name="Headcount" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Our interns on it."
+autowrap_mode = 3
+
 [node name="PicketChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(250, 32)
+custom_minimum_size = Vector2(180, 32)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -493,11 +573,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
-text = "A works council holds it with this many pickets. Send more interns than that."
+text = "Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure."
 autowrap_mode = 3
 
 [node name="ComingChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(250, 32)
+custom_minimum_size = Vector2(180, 32)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -520,7 +600,7 @@ text = "Our interns on their way there."
 autowrap_mode = 3
 
 [node name="ReviewChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(250, 32)
+custom_minimum_size = Vector2(180, 32)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -537,11 +617,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
-text = "Its effort is quartered for a while. Send interns now."
+text = "A quarter of the usual effort until its clock runs out."
 autowrap_mode = 3
 
 [node name="StaffChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(250, 32)
+custom_minimum_size = Vector2(180, 32)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
@@ -559,6 +639,28 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "More interns there than can work. The rest wait."
+autowrap_mode = 3
+
+[node name="SuffixChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/SuffixChip"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.8, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "K · M · B · T"
+
+[node name="Suffixes" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Thousand, million, billion, trillion, and on up the short scale."
 autowrap_mode = 3
 
 [node name="Lesson" type="Label" parent="View"]

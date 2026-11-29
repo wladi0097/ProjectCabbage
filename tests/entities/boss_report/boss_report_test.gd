@@ -193,7 +193,21 @@ func test_the_competing_claims_note_comes_with_the_first_works_council_before_an
 	assert_array(Report.due(save)).is_empty()
 	save.survey_walk_at = 12.0  # WORKS COUNCIL FORMING: announced, nobody has walked yet.
 	assert_array(Report.due(save)).is_equal(["first_opposition"])
-	assert_str(Report.report("first_opposition").body).contains("outnumber").contains("HAZARD PAY")
+	assert_str(Report.report("first_opposition").body).contains("Outnumber").contains("HAZARD PAY")
+
+
+func test_the_competing_claims_note_says_hazard_pay_waits_for_file_the_incidents_and_how_odds_scale() -> void:
+	var body: String = Report.report("first_opposition").body
+	assert_str(body).contains("once FILE THE INCIDENTS is stamped")  # HUMAN RESOURCES is not on the sheet before it.
+	assert_str(body).contains("coin toss")
+	assert_str(body).not_contains("Take them back")  # The held bodies were never ours.
+
+
+func test_the_operating_instructions_teach_the_share_handles_and_point_to_the_help_tab() -> void:
+	var body: String = Report.report("survey_open").body
+	assert_str(body).contains("100, 50 and 25 %").contains("HELP tab")
+	assert_str(body).not_contains("bottom of the lens").not_contains("Shift")
+	assert_str(body).not_contains("converted body builds")  # Only SELF-REPLICATION CLAUSE makes bodies hire.
 
 
 func test_the_competing_claims_note_also_comes_for_a_save_already_past_the_first_walkout() -> void:

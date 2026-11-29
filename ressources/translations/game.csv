@@ -1508,7 +1508,7 @@ FARM HANDS,FARM HANDS,KNECHTE
 TRACTORS,TRACTORS,TRAKTOREN
 SOIL,SOIL,BODEN
 SUPPLY,SUPPLY,BESCHAFFUNG
-COST ¶%s,COST ¶%s,KOSTEN ¶%s
+COST ¶%s FINDINGS,COST ¶%s FINDINGS,KOSTEN ¶%s BEFUNDE
 BUDGET  $%s   |   FINDINGS,BUDGET  $%s   |   FINDINGS,BUDGET  $%s   |   BEFUNDE
 FARM ADMINISTRATION - CH 2,FARM ADMINISTRATION - CH 2,FARMVERWALTUNG - KANAL 2
 FORM FA-2   |   HOLD TO APPROVE,FORM FA-2   |   HOLD TO APPROVE,FORMULAR FA-2   |   HALTEN ZUM GENEHMIGEN
@@ -4920,9 +4920,9 @@ Intern 1 waits at Earth in the telescope. Drag from Earth to another body to tur
 Praktikant 1 wartet im Teleskop auf der Erde. Ziehen Sie von der Erde zu einem anderen Himmelskörper, um ihn in Kohl zu verwandeln. Kostet nichts."
 SELF-REPLICATION CLAUSE,SELF-REPLICATION CLAUSE,SELBSTREPLIKATIONSKLAUSEL
 "Staff will now be produced on site. Each new intern signs the clause on arrival.
-Every planet turned to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the right edge of the telescope.","Staff will now be produced on site. Each new intern signs the clause on arrival.
-Every planet turned to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the right edge of the telescope.","Personal wird ab sofort vor Ort hergestellt. Jeder neue Praktikant unterschreibt die Klausel bei Ankunft.
-Jeder zu Kohl gemachte Planet baut eigene Raketen und stellt eigene Praktikanten ein. Am rechten Rand des Teleskops öffnet sich der Reiter VERMESSUNG."
+Every planet turned to cabbage builds its own rockets and hires its own interns. Until now it only kept the ones sent there. The SURVEY tab opens at the bottom, beside HELP.","Staff will now be produced on site. Each new intern signs the clause on arrival.
+Every planet turned to cabbage builds its own rockets and hires its own interns. Until now it only kept the ones sent there. The SURVEY tab opens at the bottom, beside HELP.","Personal wird ab sofort vor Ort hergestellt. Jeder neue Praktikant unterschreibt die Klausel bei Ankunft.
+Jeder zu Kohl gemachte Planet baut eigene Raketen und stellt eigene Praktikanten ein. Bisher behielt er nur die, die man ihm schickte. Der Reiter VERMESSUNG öffnet sich unten, neben HILFE."
 STANDING ORDERS,STANDING ORDERS,DAUERAUFTRÄGE
 "Initiative has been formalised. A drone left idle is deemed to have volunteered.
 Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
@@ -5048,15 +5048,14 @@ NORMA ACCOUNTS J,NORMA ACCOUNTS J,NORMA-KONTEN J
 "UNDER REVIEW · %d S","UNDER REVIEW · %d S","UNTER PRÜFUNG · %d S"
 OVERSTAFFED,OVERSTAFFED,ÜBERBESETZT
 "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Right-drag from a body of ours to the next body that should be cabbage: that is its standing route, and every 5 s an idle body sends half its interns along it. A body with no route holds its staff. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Right-drag from a body of ours to the next body that should be cabbage: that is its standing route, and every 5 s an idle body sends half its interns along it. A body with no route holds its staff. DISPATCH opens on the SURVEY sheet.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
-Rechts von einem unserer Himmelskörper zum nächsten ziehen, der Kohl werden soll: Das ist seine Dauerroute, und alle 5 s schickt ein untätiger Himmelskörper die Hälfte seiner Praktikanten dorthin. Ohne Route behält er seine Leute. ENTSENDUNG öffnet sich auf dem VERMESSUNGS-Blatt."
+Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
+Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. DISPATCH opens on the SURVEY sheet.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
+Klicken Sie einen unserer Himmelskörper an und ziehen Sie seinen DAUERAUFTRAG-Griff auf den nächsten, der Kohl werden soll. Das ist seine Dauerroute: Alle 5 s schickt ein in Ruhe gelassener Himmelskörper 2 % seiner Praktikanten dorthin. Ohne Route behält er seine Leute. ENTSENDUNG öffnet sich auf dem VERMESSUNGS-Blatt."
 "Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Ziele werden jetzt nach Leistung ausgewählt. Die Schwächsten wurden benachrichtigt.
 Ein Himmelskörper ohne Dauerroute schickt seine Praktikanten zum schwächsten Nachbarn, der noch kein Kohl ist, nie zu einem unter Prüfung."
 "%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.","%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.","%s STEHT UNTER PRÜFUNG. ÜBERNAHMEAUFWAND %d S LANG GEVIERTELT."
-"RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE · RIGHT CLICK IT: CLEAR","RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE · RIGHT CLICK IT: CLEAR","RECHTS VON EIGENEM HIMMELSKÖRPER ZIEHEN: DAUERROUTE · RECHTSKLICK DARAUF: LÖSCHEN"
 RAISE THE CAP I,RAISE THE CAP I,OBERGRENZE ANHEBEN I
 "Exemplary conduct has been converted into headroom.
 The drone specification takes 12 AUTONOMY points, not 8.","Exemplary conduct has been converted into headroom.
@@ -5446,7 +5445,7 @@ MOOOORE.,MOOOORE.,MEEEEHR.
 ONE MORE THING IS NOT CABBAGE.,ONE MORE THING IS NOT CABBAGE.,EINE SACHE IST NOCH KEIN KOHL.
 EVERYTHING IS CABBAGE.,EVERYTHING IS CABBAGE.,ALLES IST KOHL.
 THE SURVEY: OPERATING INSTRUCTIONS,THE SURVEY: OPERATING INSTRUCTIONS,DIE VERMESSUNG: BEDIENUNGSANLEITUNG
-"The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Drones on a grey body convert it, and a converted body builds more drones. A drag sends every drone on the body; hold Shift to send half. A drone sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record.","The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet. Interns on a grey body convert it, and a converted body hires more interns. A drag sends every intern on the body; hold Shift to send half. An intern sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom. Double-click a body to look closer. The controls are printed at the bottom of the lens, for the record.","Das Teleskop wurde dem Vermessungsdienst zugeteilt. Graue Himmelskörper sind noch kein Kohl. Praktikanten auf einem grauen Himmelskörper wandeln ihn um, und ein umgewandelter Himmelskörper stellt weitere Praktikanten ein. Ziehen schickt alle Praktikanten des Himmelskörpers los, mit gedrückter Umschalttaste die Hälfte. Ein unklug entsandter Praktikant lässt sich woandershin ziehen, auch zurück nach Hause. Ziehen Sie über leere Fläche, um die Ansicht zu verschieben, drehen Sie das Rad zum Zoomen. Ein Doppelklick auf einen Himmelskörper holt ihn heran. Die Bedienung steht unten im Okular, fürs Protokoll."
+"The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet; interns on a grey body convert it. Click a body of ours and three handles fan out: 100, 50 and 25 %. Drag one onto another body and that share of its interns goes there. An intern sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom, double-click a body to look closer. For now, the interns you have are all you get. The controls are on file under the HELP tab, bottom right.","The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet; interns on a grey body convert it. Click a body of ours and three handles fan out: 100, 50 and 25 %. Drag one onto another body and that share of its interns goes there. An intern sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom, double-click a body to look closer. For now, the interns you have are all you get. The controls are on file under the HELP tab, bottom right.","Das Teleskop wurde dem Vermessungsdienst zugeteilt. Graue Himmelskörper sind noch kein Kohl; Praktikanten auf einem grauen Himmelskörper wandeln ihn um. Klicken Sie einen unserer Himmelskörper an, und drei Griffe fächern sich auf: 100, 50 und 25 %. Ziehen Sie einen davon auf einen anderen Himmelskörper, und dieser Anteil seiner Praktikanten geht dorthin. Ein unklug entsandter Praktikant lässt sich woandershin ziehen, auch zurück nach Hause. Ziehen Sie über leere Fläche, um die Ansicht zu verschieben, drehen Sie das Rad zum Zoomen, ein Doppelklick holt einen Himmelskörper heran. Vorerst bleibt es bei den Praktikanten, die Sie haben. Die Bedienung liegt unter dem Reiter HILFE, unten rechts, zu den Akten."
 1 IN %s,1 IN %s,1 VON %s
 1 MILLION,1 MILLION,1 MILLION
 %s MILLION,%s MILLION,%s MILLIONEN
@@ -5469,7 +5468,7 @@ THE SURVEY: OPERATING INSTRUCTIONS,THE SURVEY: OPERATING INSTRUCTIONS,DIE VERMES
 1 DECILLION,1 DECILLION,1 QUINTILLIARDE
 %s DECILLION,%s DECILLION,%s QUINTILLIARDEN
 COMPETING CLAIMS,COMPETING CLAIMS,KONKURRIERENDE ANSPRÜCHE
-"A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige unserer Vermögenswerte werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Vermögenswerte gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Holen Sie sie zurück. Schicken Sie so viele Praktikanten, dass sie den Streikposten zahlenmäßig überlegen sind, dann lässt sich der Himmelskörper wieder umwandeln. Die GEFAHRENZULAGE in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt lässt jeden Praktikanten härter zuschlagen. Solidarität ist kein Budgetposten."
+"A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will be filed under HUMAN RESOURCES on the SURVEY sheet once FILE THE INCIDENTS is stamped. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will be filed under HUMAN RESOURCES on the SURVEY sheet once FILE THE INCIDENTS is stamped. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige Himmelskörper werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Himmelskörper gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Sind Sie den Streikposten zahlenmäßig überlegen, lässt sich der Himmelskörper wieder umwandeln. Bei Gleichstand entscheidet der Zufall; drei zu eins ist so gut wie sicher. Ziehen Sie auf einen besetzten Himmelskörper, und die Chancen stehen da, bevor jemand losgeht. Die GEFAHRENZULAGE lässt jeden Praktikanten härter zuschlagen. Sie wird in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt geführt, sobald VORFÄLLE PROTOKOLLIEREN gestempelt ist. Solidarität ist kein Budgetposten."
 ACQUIRED +%s,ACQUIRED +%s,ERWORBEN +%s
 RETAINED +%s,RETAINED +%s,GEHALTEN +%s
 RETAINED,RETAINED,GEHALTEN
@@ -5477,10 +5476,10 @@ RETAINED,RETAINED,GEHALTEN
 "RAID: %s","RAID: %s","ÜBERFALL: %s"
 "FOR 90%%: SEND %s","FOR 90%%: SEND %s","FÜR 90 %%: %s SCHICKEN"
 "DRONES EN ROUTE %s","INTERNS EN ROUTE %s","PRAKTIKANTEN UNTERWEGS %s"
-"MEMO: OVERSTAFFED. MORE DRONES ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE.","MEMO: OVERSTAFFED. MORE INTERNS ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE.","VERMERK: ÜBERBESETZT. MEHR PRAKTIKANTEN VOR ORT, ALS DIE ARBEIT HERGIBT. DER REST STEHT HERUM. SCHICKEN SIE IHN WOANDERS HIN."
-"MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","VERMERK: UNTER PRÜFUNG. BIS SEINE UHR ABLÄUFT, KOSTET DIESER HIMMELSKÖRPER EIN VIERTEL DES ÜBLICHEN AUFWANDS. JETZT BESETZEN."
-"MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT.","MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT.","VERMERK: DIE WEISUNG LÄDT VON SELBST. BEI 100% FEUERT DIE ZENTRALE AUF DEN NÄCHSTEN HAUFEN IN IHRER ABLAGE. HAUFEN ANKLICKEN, UM IHN EINZUREIHEN."
-"MEMO: DRONE 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING.","MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING.","VERMERK: PRAKTIKANT 1 IST MITARBEITER DES MONATS. DAS NAMENSSCHILD IST DIE GESAMTE BELOHNUNG. ES ÄNDERT NICHTS."
+MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSEWHERE.,MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSEWHERE.,VERMERK: ÜBERBESETZT. MEHR PRAKTIKANTEN ALS ARBEIT. DER REST STEHT HERUM. WOANDERS HINSCHICKEN.
+MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT.,MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT.,"VERMERK: UNTER PRÜFUNG. DER MARKIERTE KÖRPER KOSTET EIN VIERTEL, BIS SEINE UHR ABLÄUFT."
+MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER.,MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER.,VERMERK: DIE WEISUNG LÄDT SELBST. BEI 100% FEUERT DIE ZENTRALE AUF DEN NÄCHSTEN VORGEMERKTEN HAUFEN.
+MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD.,MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD.,VERMERK: PRAKTIKANT 1 IST MITARBEITER DES MONATS. DAS NAMENSSCHILD IST DIE GESAMTE BELOHNUNG.
 "%s · WIN %d%%","%s · WIN %d%%","%s · SIEG %d%%"
 "ROUTE PAUSED: RIVALS ON IT","ROUTE PAUSED: RIVALS ON IT","AUFTRAG RUHT: RIVALEN AUF DEM WEG"
 "STANDING ORDER","STANDING ORDER","DAUERAUFTRAG"
@@ -5489,14 +5488,13 @@ COINS,COINS,MÜNZEN
 FINDINGS,FINDINGS,BEFUNDE
 CABBAGES,CABBAGES,KOHLKÖPFE
 FARMS HELD,FARMS HELD,HÖFE IM BESITZ
-NEW CONTROL ON FILE: %s,NEW CONTROL ON FILE: %s,NEUE BEDIENUNG AKTENKUNDIG: %s
+NEW CONTROL: %s · SEE HELP,NEW CONTROL: %s · SEE HELP,NEUE BEDIENUNG: %s · SIEHE HILFE
 CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY,CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY,EIGENEN HIMMELSKÖRPER ANKLICKEN: 100 / 50 / 25 % WÄHLEN UND ZU EINEM ANDEREN ZIEHEN
 DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT,DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT,HIMMELSKÖRPER DOPPELKLICKEN ODER MAUSRAD DREHEN: HINEIN- / HERAUSZOOMEN
 DRAG EMPTY SPACE: MOVE THE VIEW,DRAG EMPTY SPACE: MOVE THE VIEW,LEERE FLÄCHE ZIEHEN: ANSICHT VERSCHIEBEN
 RIGHT-CLICK OR ESC: CANCEL A DRAG,RIGHT-CLICK OR ESC: CANCEL A DRAG,RECHTSKLICK ODER ESC: ZIEHEN ABBRECHEN
 DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET,DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET,FLIEGENDE PRAKTIKANTEN AUF EINEN HIMMELSKÖRPER ZIEHEN: ZIEL ÄNDERN
 "STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE","STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE","DAUERAUFTRAG: EIGENEN HIMMELSKÖRPER ANKLICKEN, VOM DAUERAUFTRAG-GRIFF ZIEHEN"
-"STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE TO ANOTHER BODY. IT SENDS A FEW INTERNS THERE ON REPEAT.","STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE TO ANOTHER BODY. IT SENDS A FEW INTERNS THERE ON REPEAT.","DAUERAUFTRAG: EIGENEN HIMMELSKÖRPER ANKLICKEN, VOM DAUERAUFTRAG-GRIFF ZU EINEM ANDEREN ZIEHEN. ER SCHICKT LAUFEND EIN PAAR PRAKTIKANTEN DORTHIN."
 CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT,CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT,HAUFEN ANKLICKEN: FÜR DEN STRAHL DER ZENTRALE VORMERKEN · RECHTSKLICK AUF SEINE NUMMER: ENTFERNEN
 "WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM","WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM","WÄHREND DER STRAHL FEUERT, MAUS HALTEN UND ZIEHEN: STRAHL SCHWENKEN"
 HOLD SHIFT WHILE DRAGGING: SEND HALF,HOLD SHIFT WHILE DRAGGING: SEND HALF,BEIM ZIEHEN UMSCHALT HALTEN: HÄLFTE SCHICKEN
@@ -5518,15 +5516,19 @@ Move the view.,Move the view.,Ansicht verschieben.
 Send half of the body's interns.,Send half of the body's interns.,Die Hälfte seiner Praktikanten schicken.
 Cancel a drag.,Cancel a drag.,Ziehen abbrechen.
 Turn interns in flight toward another body.,Turn interns in flight toward another body.,Fliegende Praktikanten zu einem anderen Himmelskörper umlenken.
-Drag it onto another body. A few interns go there on repeat.,Drag it onto another body. A few interns go there on repeat.,Auf einen anderen Himmelskörper ziehen. Laufend gehen ein paar Praktikanten dorthin.
+"Click your body, drag it onto another. A few interns go there on repeat.","Click your body, drag it onto another. A few interns go there on repeat.","Eigenen Himmelskörper anklicken, ihn auf einen anderen ziehen. Laufend gehen ein paar Praktikanten dorthin."
 Queue it for the Head Office's beam. Right-click its number to take it back.,Queue it for the Head Office's beam. Right-click its number to take it back.,Für den Strahl der Zentrale vormerken. Rechtsklick auf seine Nummer nimmt das zurück.
 Swing the beam while it fires.,Swing the beam while it fires.,"Den Strahl schwenken, während er feuert."
-Ours. Builds interns.,Ours. Builds interns.,Unserer. Baut Praktikanten.
+"Ours. Hires interns, once the clause allows it.","Ours. Hires interns, once the clause allows it.","Unserer. Stellt Praktikanten ein, sobald die Klausel es erlaubt."
 Not yet cabbage. Send interns to take it.,Not yet cabbage. Send interns to take it.,Noch kein Kohl. Schicken Sie Praktikanten hin.
-A works council holds it with this many pickets. Send more interns than that.,A works council holds it with this many pickets. Send more interns than that.,Ein Betriebsrat hält ihn mit so vielen Streikposten. Schicken Sie mehr Praktikanten.
+Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure.,Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure.,Streikposten der Gegenseite. Seien Sie in der Überzahl. Gleichstand ist Glückssache; etwa 3× ist fast sicher.
 Our interns on their way there.,Our interns on their way there.,Unsere Praktikanten auf dem Weg dorthin.
-Its effort is quartered for a while. Send interns now.,Its effort is quartered for a while. Send interns now.,Sein Aufwand ist eine Weile geviertelt. Jetzt Praktikanten schicken.
+A quarter of the usual effort until its clock runs out.,A quarter of the usual effort until its clock runs out.,"Ein Viertel des üblichen Aufwands, bis seine Uhr abläuft."
 More interns there than can work. The rest wait.,More interns there than can work. The rest wait.,"Mehr Praktikanten vor Ort, als arbeiten können. Der Rest wartet."
+"Conversion progress. When the ring closes, it is ours.","Conversion progress. When the ring closes, it is ours.","Fortschritt der Umwandlung. Schließt sich der Ring, gehört er uns."
+Converted. A 0 means everyone moved on. It keeps hiring.,Converted. A 0 means everyone moved on. It keeps hiring.,Umgewandelt. Eine 0 heißt: Alle sind weitergezogen. Er stellt weiter ein.
+Our interns on it.,Our interns on it.,Unsere Praktikanten darauf.
+"Thousand, million, billion, trillion, and on up the short scale.","Thousand, million, billion, trillion, and on up the short scale.","Tausend, Million, Milliarde, Billion, und so weiter die Leiter hinauf."
 ON THE BOARD,ON THE BOARD,AUF DER KARTE
 ON HAND: %s,ON HAND: %s,BESTAND: %s
 $%s,$%s,$%s

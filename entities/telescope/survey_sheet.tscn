@@ -211,7 +211,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.8, 1)
 theme_override_fonts/font = ExtResource("6_font")
 theme_override_font_sizes/font_size = 22
-text = "ON HAND: $1.2M · ¶150K"
+text = "ON HAND: $1.2M · ¶150K FINDINGS"
 
 [node name="Side" type="VBoxContainer" parent="."]
 layout_mode = 1
