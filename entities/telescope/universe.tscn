@@ -26,6 +26,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_ours.svg" id="24_ship"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_theirs.svg" id="25_ship_rust"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="26_glyphs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/share_full_icon.svg" id="27_share_full"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/share_half_icon.svg" id="28_share_half"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/share_quarter_icon.svg" id="29_share_quarter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/standing_order_icon.svg" id="30_standing_order"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -1517,7 +1521,7 @@ modulate = Color(0.78, 0.82, 0.8, 0.75)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
 text = "100%"
 font = SubResource("TabFont")
-font_size = 22
+font_size = 18
 outline_size = 8
 horizontal_alignment = 0
 
@@ -1536,7 +1540,7 @@ modulate = Color(0.78, 0.82, 0.8, 0.75)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
 text = "50%"
 font = SubResource("TabFont")
-font_size = 22
+font_size = 18
 outline_size = 8
 horizontal_alignment = 0
 
@@ -1555,7 +1559,7 @@ modulate = Color(0.78, 0.82, 0.8, 0.75)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
 text = "25%"
 font = SubResource("TabFont")
-font_size = 22
+font_size = 18
 outline_size = 8
 horizontal_alignment = 0
 
@@ -1571,11 +1575,63 @@ render_priority = 12
 outline_render_priority = 11
 modulate = Color(0.78, 0.82, 0.8, 0.75)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
-text = "⇄ STANDING ORDER"
+text = "STANDING ORDER"
 font = SubResource("TabFont")
-font_size = 22
+font_size = 18
 outline_size = 8
 horizontal_alignment = 0
+
+[node name="Dot100" type="Sprite3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.8)
+pixel_size = 0.00042
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 13
+texture_filter = 4
+texture = ExtResource("27_share_full")
+
+[node name="Dot50" type="Sprite3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.8)
+pixel_size = 0.00042
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 13
+texture_filter = 4
+texture = ExtResource("28_share_half")
+
+[node name="Dot25" type="Sprite3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.8)
+pixel_size = 0.00042
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 13
+texture_filter = 4
+texture = ExtResource("29_share_quarter")
+
+[node name="DotRoute" type="Sprite3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.8)
+pixel_size = 0.00042
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 13
+texture_filter = 4
+texture = ExtResource("30_standing_order")
 
 [node name="StandingPaused" type="MeshInstance3D" parent="SurveyInput"]
 visible = false

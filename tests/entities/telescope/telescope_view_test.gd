@@ -346,7 +346,7 @@ func test_directives_join_the_bottom_line_only_once_the_head_office_is_up() -> v
 	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_DIRECTIVE])
 
 
-func test_a_new_control_stands_out_and_is_taped_once_then_settles() -> void:
+func test_a_new_control_is_taped_once_and_the_help_tab_pulses_while_it_is_new() -> void:
 	var view := _view(true)
 	view.open()
 	view._process(0.0)
@@ -357,25 +357,26 @@ func test_a_new_control_stands_out_and_is_taped_once_then_settles() -> void:
 	view._process(0.0)  # The tape line shows from the next frame.
 	assert_bool(line.visible).is_true()
 	assert_str(line.text).contains("NEW CONTROL ON FILE: HOLD SHIFT WHILE DRAGGING: SEND HALF · RIGHT-CLICK OR ESC: CANCEL A DRAG")
-	assert_str(view._controls_bbcode()).contains("[bgcolor")
+	var help := view.get_node("%Help") as Button
+	view._process(0.37)
+	assert_float(help.modulate.a).is_less(1.0)  # It pulses.
 	view._process(TelescopeView.NEW_TIME)
-	assert_str(view._controls_bbcode()).not_contains("[bgcolor")
+	assert_float(help.modulate.a).is_equal(1.0)
 	view._process(TelescopeView.TAPE_TIME)
 	view._process(0.1)
 	assert_bool(line.visible).is_false()  # Seen (save.tooltips_seen): never announced again.
 	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.CONTROLS_CANCEL)).is_true()
 
 
-func test_the_bottom_line_stays_short_the_core_controls_or_only_the_new_ones_while_fresh() -> void:
+func test_the_board_has_no_controls_line_the_help_tab_carries_the_controls() -> void:
 	var view := _view(true)
 	view.open()
 	view._process(0.0)
-	assert_array(view.line_keys()).is_equal(TelescopeView.CONTROLS_CORE)
-	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
-	view._process(0.1)
-	assert_array(view.line_keys()).is_equal([TelescopeView.CONTROLS_SHIFT, TelescopeView.CONTROLS_CANCEL])
-	view._process(TelescopeView.NEW_TIME)
-	assert_array(view.line_keys()).is_equal(TelescopeView.CONTROLS_CORE)
+	assert_object(view.get_node_or_null("Controls")).is_null()
+	assert_object(view.find_child("ControlsText", true, false)).is_null()
+	for node in view.find_children("*", "RichTextLabel", true, false):
+		assert_str((node as RichTextLabel).text).not_contains(TelescopeView.CONTROLS_CORE[0])
+	assert_bool((view.get_node("%Help") as Button).visible).is_true()
 
 
 func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> void:
