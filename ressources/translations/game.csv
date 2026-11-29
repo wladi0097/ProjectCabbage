@@ -5469,10 +5469,8 @@ THE SURVEY: OPERATING INSTRUCTIONS,THE SURVEY: OPERATING INSTRUCTIONS,DIE VERMES
 %s DECILLION,%s DECILLION,%s QUINTILLIARDEN
 COMPETING CLAIMS,COMPETING CLAIMS,KONKURRIERENDE ANSPRÜCHE
 "A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will be filed under HUMAN RESOURCES on the SURVEY sheet once FILE THE INCIDENTS is stamped. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will be filed under HUMAN RESOURCES on the SURVEY sheet once FILE THE INCIDENTS is stamped. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige Himmelskörper werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Himmelskörper gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Sind Sie den Streikposten zahlenmäßig überlegen, lässt sich der Himmelskörper wieder umwandeln. Bei Gleichstand entscheidet der Zufall; drei zu eins ist so gut wie sicher. Ziehen Sie auf einen besetzten Himmelskörper, und die Chancen stehen da, bevor jemand losgeht. Die GEFAHRENZULAGE lässt jeden Praktikanten härter zuschlagen. Sie wird in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt geführt, sobald VORFÄLLE PROTOKOLLIEREN gestempelt ist. Solidarität ist kein Budgetposten."
-ACQUIRED +%s,ACQUIRED +%s,ERWORBEN +%s
 RETAINED +%s,RETAINED +%s,GEHALTEN +%s
 RETAINED,RETAINED,GEHALTEN
-"%s INBOUND · %d S","%s INBOUND · %d S","%s IM ANMARSCH · %d S"
 "RAID: %s","RAID: %s","ÜBERFALL: %s"
 "FOR 90%%: SEND %s","FOR 90%%: SEND %s","FÜR 90 %%: %s SCHICKEN"
 "DRONES EN ROUTE %s","INTERNS EN ROUTE %s","PRAKTIKANTEN UNTERWEGS %s"
@@ -5480,7 +5478,6 @@ MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSE
 MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT.,MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT.,"VERMERK: UNTER PRÜFUNG. DER MARKIERTE KÖRPER KOSTET EIN VIERTEL, BIS SEINE UHR ABLÄUFT."
 MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER.,MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER.,VERMERK: DIE WEISUNG LÄDT SELBST. BEI 100% FEUERT DIE ZENTRALE AUF DEN NÄCHSTEN VORGEMERKTEN HAUFEN.
 MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD.,MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD.,VERMERK: PRAKTIKANT 1 IST MITARBEITER DES MONATS. DAS NAMENSSCHILD IST DIE GESAMTE BELOHNUNG.
-"%s · WIN %d%%","%s · WIN %d%%","%s · SIEG %d%%"
 "ROUTE PAUSED: RIVALS ON IT","ROUTE PAUSED: RIVALS ON IT","AUFTRAG RUHT: RIVALEN AUF DEM WEG"
 "STANDING ORDER","STANDING ORDER","DAUERAUFTRAG"
 ACCEPTED TENDER:,ACCEPTED TENDER:,ZUGELASSENE ZAHLUNGSMITTEL:
@@ -5524,11 +5521,14 @@ Not yet cabbage. Send interns to take it.,Not yet cabbage. Send interns to take 
 Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure.,Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure.,Streikposten der Gegenseite. Seien Sie in der Überzahl. Gleichstand ist Glückssache; etwa 3× ist fast sicher.
 Our interns on their way there.,Our interns on their way there.,Unsere Praktikanten auf dem Weg dorthin.
 A quarter of the usual effort until its clock runs out.,A quarter of the usual effort until its clock runs out.,"Ein Viertel des üblichen Aufwands, bis seine Uhr abläuft."
-More interns there than can work. The rest wait.,More interns there than can work. The rest wait.,"Mehr Praktikanten vor Ort, als arbeiten können. Der Rest wartet."
+More interns there than can work. AT WORK counts the ones working; the rest wait.,More interns there than can work. AT WORK counts the ones working; the rest wait.,"Mehr Praktikanten vor Ort, als arbeiten können. ARBEITEN zählt die, die arbeiten; der Rest wartet."
+UNDERSTAFFED,UNDERSTAFFED,UNTERBESETZT
+Fewer interns than the work could use. NEEDS says how many more would help.,Fewer interns than the work could use. NEEDS says how many more would help.,"Weniger Praktikanten, als die Arbeit vertrüge. BRAUCHT sagt, wie viele mehr helfen würden."
+We won the fight. The body is grey again; the interns left standing convert it.,We won the fight. The body is grey again; the interns left standing convert it.,Der Kampf ist gewonnen. Der Himmelskörper ist wieder grau; die übrigen Praktikanten wandeln ihn um.
 "Conversion progress. When the ring closes, it is ours.","Conversion progress. When the ring closes, it is ours.","Fortschritt der Umwandlung. Schließt sich der Ring, gehört er uns."
 Converted. A 0 means everyone moved on. It keeps hiring.,Converted. A 0 means everyone moved on. It keeps hiring.,Umgewandelt. Eine 0 heißt: Alle sind weitergezogen. Er stellt weiter ein.
-Our interns on it.,Our interns on it.,Unsere Praktikanten darauf.
-"Thousand, million, billion, trillion, and on up the short scale.","Thousand, million, billion, trillion, and on up the short scale.","Tausend, Million, Milliarde, Billion, und so weiter die Leiter hinauf."
+Pale green number: your interns on that body (grey bodies too). ⚠ on a body with a rust number beside it: a works council holds it with that many pickets. RAID with rust arrows: rivals are coming for one of yours.,Pale green number: your interns on that body (grey bodies too). ⚠ on a body with a rust number beside it: a works council holds it with that many pickets. RAID with rust arrows: rivals are coming for one of yours.,"Hellgrüne Zahl: Ihre Praktikanten auf diesem Himmelskörper (auch auf grauen). ⚠ auf einem Himmelskörper, daneben eine rostrote Zahl: Ein Betriebsrat hält ihn mit so vielen Streikposten. ÜBERFALL mit rostroten Pfeilen: Rivalen greifen einen Ihrer Himmelskörper an."
+"Counts go K thousand, M million, B billion, T trillion. Past that they are powers of ten: 4.5×10¹⁹ is 45 followed by 18 zeros, so the bigger raised number is the bigger count.","Counts go K thousand, M million, B billion, T trillion. Past that they are powers of ten: 4.5×10¹⁹ is 45 followed by 18 zeros, so the bigger raised number is the bigger count.","Zahlen: K Tausend, M Million, B Milliarde, T Billion. Darüber stehen Zehnerpotenzen: 4,5×10¹⁹ ist eine 45 mit 18 Nullen. Die größere hochgestellte Zahl ist die größere Zahl."
 ON THE BOARD,ON THE BOARD,AUF DER KARTE
 ON HAND: %s,ON HAND: %s,BESTAND: %s
 $%s,$%s,$%s
@@ -5540,3 +5540,11 @@ Clash strength of every intern in a fight.,Clash strength of every intern in a f
 "STANDING ORDER · %d%% EVERY %s S","STANDING ORDER · %d%% EVERY %s S","DAUERAUFTRAG · %d%% ALLE %s S"
 TO SPACE,TO SPACE,INS ALL
 Straight to the telescope,Straight to the telescope,Direkt zum Teleskop
+"%s VS %s · YOU WIN %d%%","%s VS %s · YOU WIN %d%%","%s GEGEN %s · SIE GEWINNEN %d%%"
+"%s · YOU WIN %d%%","%s · YOU WIN %d%%","%s · SIE GEWINNEN %d%%"
+"RAID %s · %d S · YOU HOLD %d%%","RAID %s · %d S · YOU HOLD %d%%","ÜBERFALL %s · %d S · SIE HALTEN %d%%"
+"RAID %s","RAID %s","ÜBERFALL %s"
+"PICKETS CLEARED","PICKETS CLEARED","STREIKPOSTEN GERÄUMT"
+"PICKETS CLEARED +%s","PICKETS CLEARED +%s","STREIKPOSTEN GERÄUMT +%s"
+"OVERSTAFFED · %s AT WORK","OVERSTAFFED · %s AT WORK","ÜBERBESETZT · %s ARBEITEN"
+"UNDERSTAFFED · NEEDS %s","UNDERSTAFFED · NEEDS %s","UNTERBESETZT · BRAUCHT %s"

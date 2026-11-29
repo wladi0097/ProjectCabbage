@@ -108,3 +108,10 @@ func test_a_view_that_blocks_the_hand_lends_it_tooltip_text_only_while_it_keeps_
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(Hand.lent_tip_live()).is_false()  # Stopped lending: the hand's own tooltip again.
+
+
+func test_the_tooltip_slip_draws_the_raised_digits_of_a_power_of_ten() -> void:
+	var face: Font = HandScript.TIP_FONT
+	for digit in "⁰¹²³⁴⁵⁶⁷⁸⁹":
+		var drawn := face.has_char(digit.unicode_at(0)) or face.fallbacks.any(func(f: Font) -> bool: return f.has_char(digit.unicode_at(0)))
+		assert_bool(drawn).override_failure_message(digit).is_true()

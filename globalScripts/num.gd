@@ -32,17 +32,16 @@ static func text(n: int, locale := TranslationServer.get_locale()) -> String:
 	return minus + digits
 
 
-## The short scale past Q, for the float counts `text` cannot hold: quintillions Qi (1e18), then Sx, Sp,
-## Oc, No, Dc, Ud, Dd, Td, Qt, Qd, Sd (1e51), St (1e54), each a thousand times the last.
-const BIG_SUFFIXES: Array[String] = ["Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "Qt", "Qd", "Sd", "St"]
+## The raised digits a power of ten is written with (OswaldSuperscripts.ttf fills in what Oswald lacks).
+const SUPERSCRIPT := "⁰¹²³⁴⁵⁶⁷⁸⁹"
 
 
-## A float count (drones, resistance: up to 1e300) in the same short scale as `text`, everywhere one
-## shows (the board never jumps from "300Q" to a power of ten): under 1e18 `text` (whole drones: the
-## fraction is dropped), then BIG_SUFFIXES with one decimal, cut not rounded ("45Qi", "13.4Sd"). Past
-## the last suffix (1e57, only the holdings' untouchable 1e300 resistance) a power of ten ("1e300").
+## A float count (THE SURVEY's drones and resistance, up to 1e300), one ladder on every board (the review
+## of 2026-11-29: "Qi", "Q" and "Dc" side by side could not be compared): under a quadrillion `text`'s
+## K, M, B, T (whole drones: the fraction is dropped), from 1e15 a power of ten with one decimal, cut not
+## rounded ("4.5×10¹⁹", "1×10¹⁵"): the raised number alone says which count is bigger.
 static func big(x: float, locale := TranslationServer.get_locale()) -> String:
-	if absf(x) < 1e18:
+	if absf(x) < 1e15:
 		return text(int(x), locale)
 	var e := floori(log(absf(x)) / log(10.0))
 	var m := absf(x) / pow(10.0, e) * (1.0 + 1e-12)
@@ -53,15 +52,11 @@ static func big(x: float, locale := TranslationServer.get_locale()) -> String:
 		m *= 10.0
 		e -= 1
 	var minus := "-" if x < 0.0 else ""
-	@warning_ignore("integer_division")
-	var group := e / 3 - 6  # 1e18 is BIG_SUFFIXES[0].
-	if group < BIG_SUFFIXES.size():
-		var shown := m * pow(10.0, e % 3)
-		var tenths := floori(shown * 10.0)
-		var cut := str(floori(shown)) + ("" if tenths % 10 == 0 else point(locale) + str(tenths % 10))
-		return minus + cut + BIG_SUFFIXES[group]
 	var t := floori(m * 10.0)
-	return minus + str(floori(m)) + ("" if t % 10 == 0 else point(locale) + str(t % 10)) + "e" + str(e)
+	var raised := ""
+	for digit in str(e):
+		raised += SUPERSCRIPT[int(digit)]
+	return minus + str(floori(m)) + ("" if t % 10 == 0 else point(locale) + str(t % 10)) + "×10" + raised
 
 
 ## `x` with up to `places` decimals, rounded, trailing zeros dropped (String.num: "2.5", "3.0").

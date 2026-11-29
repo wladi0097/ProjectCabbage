@@ -98,6 +98,7 @@ var drag_share := -1.0
 @onready var _route: MeshInstance3D = $Route
 @onready var _standing: MeshInstance3D = $Standing
 @onready var _paused: MeshInstance3D = $StandingPaused
+@onready var _pulse: MeshInstance3D = $StandingPulse
 @onready var _tabs: Array[Label3D] = [$Share100, $Share50, $Share25, $StandingTab]
 @onready var _dots: Array[Sprite3D] = [$Dot100, $Dot50, $Dot25, $DotRoute]
 ## Each handle's resting label (the scene's) and icon size, and how far each icon has grown (1..HOVER_GROW).
@@ -347,11 +348,13 @@ func _routes_from(planet: Planet) -> bool:
 func _show_standing() -> void:
 	_standing.visible = false
 	_paused.visible = false
+	_pulse.visible = false
 	if survey == null or not survey.started() or survey.tier == 0 or survey.save.survey_done:
 		return
 	var board := _universe.board(survey.tier)
 	var ends := PackedVector3Array()
 	var waiting := PackedVector3Array()
+	var firing := PackedVector3Array()
 	var px := 0.0
 	for i in mini(survey.standing.size(), board.size()):
 		var j := survey.standing[i]
@@ -365,14 +368,32 @@ func _show_standing() -> void:
 		var rims := [a + along * board[i].radius() * 1.1, b - along * board[j].radius() * 1.1]
 		if survey.route_paused(i):
 			waiting.append_array(rims)
+		elif pulsing(survey, i):
+			firing.append_array(rims)
 		else:
 			ends.append_array(rims)
+	if not firing.is_empty():
+		_pulse.mesh = SurveyLanes.arrows(firing, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
+		_pulse.visible = _pulse.mesh != null
 	if not ends.is_empty():
 		_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
 		_standing.visible = _standing.mesh != null
 	if not waiting.is_empty():
 		_paused.mesh = SurveyLanes.arrows(waiting, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
 		_paused.visible = _paused.mesh != null
+
+
+## A standing route lights up in our ink for PULSE s each time it sends its trickle (Survey.standing_fired),
+## so the outflow that drains a body is seen leaving it.
+const PULSE := 0.6
+
+
+static func pulsing(of: Survey, i: int) -> bool:
+	return of.time - float(of.standing_fired.get(i, Survey.NEVER)) < PULSE
+
+
+func pulse_shown() -> bool:
+	return _pulse.visible
 
 
 ## Whether `planet` is a body of ours with a whole drone on it (its share tabs come out on a press).

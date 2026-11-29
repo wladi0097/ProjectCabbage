@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/help_tab_icon.svg" id="14_help"]
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="15_oswald"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="16_noto"]
+[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="17_sup"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -115,7 +116,7 @@ corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 
 [sub_resource type="FontVariation" id="ArrowFace"]
-fallbacks = Array[Font]([ExtResource("16_noto")])
+fallbacks = Array[Font]([ExtResource("17_sup"), ExtResource("16_noto")])
 base_font = ExtResource("15_oswald")
 
 [sub_resource type="StyleBoxFlat" id="Buff"]
@@ -257,6 +258,8 @@ show_percentage = false
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.9)
 theme_override_fonts/font = ExtResource("9_mono")
@@ -375,7 +378,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -1044.0
+offset_left = -1724.0
 offset_top = -60.0
 offset_right = -24.0
 offset_bottom = -60.0
@@ -423,7 +426,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 8
-columns = 2
+columns = 4
 
 [node name="OursChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -535,8 +538,9 @@ text = "420"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 20
-text = "Our interns on it."
+text = "Pale green number: your interns on that body (grey bodies too). ⚠ on a body with a rust number beside it: a works council holds it with that many pickets. RAID with rust arrows: rivals are coming for one of yours."
 autowrap_mode = 3
 
 [node name="PicketChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
@@ -638,7 +642,49 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
-text = "More interns there than can work. The rest wait."
+text = "More interns there than can work. AT WORK counts the ones working; the rest wait."
+autowrap_mode = 3
+
+[node name="UnderChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/UnderChip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.64, 0.56, 1)
+theme_override_font_sizes/font_size = 18
+text = "UNDERSTAFFED"
+
+[node name="Under" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Fewer interns than the work could use. NEEDS says how many more would help."
+autowrap_mode = 3
+
+[node name="ClearedChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/ClearedChip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+text = "PICKETS CLEARED"
+
+[node name="Cleared" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "We won the fight. The body is grey again; the interns left standing convert it."
 autowrap_mode = 3
 
 [node name="SuffixChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
@@ -652,15 +698,17 @@ theme_override_styles/panel = SubResource("Chip")
 layout_mode = 2
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.8, 0.78, 1)
+theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 18
-text = "K · M · B · T"
+text = "K · M · B · T · ×10¹⁹"
 
 [node name="Suffixes" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 20
-text = "Thousand, million, billion, trillion, and on up the short scale."
+text = "Counts go K thousand, M million, B billion, T trillion. Past that they are powers of ten: 4.5×10¹⁹ is 45 followed by 18 zeros, so the bigger raised number is the bigger count."
 autowrap_mode = 3
 
 [node name="Lesson" type="Label" parent="View"]

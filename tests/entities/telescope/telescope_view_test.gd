@@ -449,11 +449,31 @@ func test_help_explains_the_ring_the_tick_our_count_the_pickets_and_the_number_s
 	assert_str((legend.get_node("Progress") as Label).text).contains("ring")
 	assert_str((legend.get_node("TickChip/Tick") as Label).text).is_equal("0 ✓")
 	assert_str((legend.get_node("Done") as Label).text).contains("A 0 means")
-	assert_str((legend.get_node("Headcount") as Label).text).is_equal("Our interns on it.")
-	assert_str((legend.get_node("Suffixes") as Label).text).contains("Thousand, million, billion")
+	assert_str((legend.get_node("Headcount") as Label).text).starts_with("Pale green number: your interns on that body")
+	assert_str((legend.get_node("Suffixes") as Label).text).contains("K thousand, M million, B billion, T trillion")
+	assert_str((legend.get_node("UnderChip/Tag") as Label).text).is_equal("UNDERSTAFFED")
+	assert_str((legend.get_node("ClearedChip/Tag") as Label).text).is_equal("PICKETS CLEARED")
 	var odds := (legend.get_node("Pickets") as Label).text
 	assert_str(odds).contains("Even numbers are a coin toss").contains("3×")
 	assert_str(odds).not_contains("more interns than that")  # 2.4× still loses one fight in five.
+
+
+func test_a_click_on_the_tape_line_takes_the_camera_to_the_body_it_names() -> void:
+	var view := _galaxy_view()
+	var universe := _universe(view)
+	var line := view.get_node("%TapeLine") as Label
+	assert_int(line.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+	assert_bool(view.follow_tape()).is_false()  # Nothing named yet: the camera stays.
+	view.survey._tape("8.9K INTERNS WALKED OUT OF PERSEUS A TO PICKET SAGITTARIUS A", 33)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	line.gui_input.emit(click)
+	assert_object(universe.focus).is_same(universe.board(1)[33])
+	universe.select(null)
+	view.survey.time += Universe.FLAG_TIME + 1.0
+	assert_bool(view.follow_tape()).is_false()  # An old line no longer leads anywhere.
+	assert_object(universe.focus).is_null()
 
 
 func test_the_tape_is_one_line_of_news_and_at_most_one_memo_line_in_every_language() -> void:
@@ -549,7 +569,7 @@ func test_the_universe_slip_drops_the_speck_scale_and_fits_the_paper_on_one_line
 func test_a_large_build_rate_is_written_short() -> void:
 	assert_str(TelescopeView.rate_text(0.4)).is_equal("0.4")
 	assert_str(TelescopeView.rate_text(2500000.0)).is_equal("2.5M")
-	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("13Sd")
+	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("1.3×10⁵²")
 
 
 func test_a_refused_drag_puts_its_reason_on_the_slip() -> void:

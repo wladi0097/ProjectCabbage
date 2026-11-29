@@ -1115,6 +1115,42 @@ func test_the_system_and_the_universe_have_no_headcount() -> void:
 	assert_bool(s.overstaffed(1)).is_false()
 
 
+func test_a_grey_galaxy_body_too_thinly_staffed_to_convert_in_thirty_seconds_is_understaffed() -> void:
+	var s := galaxy()
+	s.review_next = 1.0e9
+	var cap := Survey.headcount(s.save, s.r0(1))
+	s.drones[1] = cap  # The full headcount converts it in SIEGE s.
+	assert_bool(s.understaffed(1)).is_false()
+	s.drones[1] = cap * Survey.SIEGE / (Survey.UNDERSTAFFED_ETA * 2.0)  # A minute's work.
+	assert_bool(s.understaffed(1)).is_true()
+	s.drones[1] = 0.0
+	assert_bool(s.understaffed(1)).is_false()  # Nobody on it: nothing to explain.
+	var system := survey(["survey_drone"])
+	system.drones[1] = 1.0
+	assert_bool(system.understaffed(1)).is_false()  # No headcount outside the galaxy.
+
+
+func test_a_tape_line_that_names_a_body_flags_that_body_for_the_board() -> void:
+	var s := galaxy()
+	assert_int(s.flagged).is_equal(-1)
+	run_until(s, func() -> bool: return s.review >= 0, 60.0, 0.5)
+	assert_int(s.flagged).is_equal(s.review)  # "... IS UNDER REVIEW": that body.
+	assert_float(s.flagged_at).is_equal(s.time)
+	s.owner[4] = Survey.UNAFFILIATED
+	s.drones[4] = 10.0
+	s._clash(4, 100.0, true, 0)  # "UNSCHEDULED MEETING AT ...": the body fought over.
+	assert_int(s.flagged).is_equal(4)
+
+
+func test_a_standing_route_records_each_trickle_it_sends() -> void:
+	var s := galaxy(["standing_orders"])
+	s.drones[0] = 1000.0
+	assert_bool(s.set_standing(0, 4)).is_true()
+	assert_bool(s.standing_fired.has(0)).is_false()
+	s.step(Survey.AUTO_PERIOD)
+	assert_float(float(s.standing_fired[0])).is_equal(s.time)
+
+
 func test_every_thirty_five_to_forty_five_seconds_a_frontier_body_goes_under_review_for_twenty_seconds() -> void:
 	var s := galaxy()
 	run_until(s, func() -> bool: return s.review >= 0, 60.0, 0.5)

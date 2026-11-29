@@ -183,6 +183,8 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 @onready var _lesson_line: MeshInstance3D = $Lesson/Line
 @onready var _lesson_tip: MeshInstance3D = $Lesson/Tip
 @onready var pickets: SurveyFleets = $Pickets
+## A coming raid's rust arrows, raiders to our body (_show_raids).
+@onready var _raids: MeshInstance3D = $Raids
 @onready var head_office: HeadOffice = $Tiers/Galaxy/HeadOffice
 ## The commissioned HEAD OFFICE on LOCAL GROUP (UNIVERSE); GALAXY's scaffold stays behind on its board.
 @onready var station: HeadOffice = $Tiers/Universe/HeadOffice
@@ -319,6 +321,7 @@ func sync(survey: Survey) -> void:
 		for planet in board(key.x):
 			planet.keep_name_on_screen(camera)
 	if not survey.started() or _turning:  # Turning: the survey is on the next board, the old one is shown.
+		_raids.visible = false
 		fleets.show_fleets([])
 		pickets.show_fleets([])
 		_flashes.multimesh.visible_instance_count = 0
@@ -327,6 +330,7 @@ func sync(survey: Survey) -> void:
 	var arriving := survey.arriving()
 	var warned := survey.raid_targets() if raid_soon(survey) else PackedInt32Array()
 	var blink := fmod(survey.time * RAID_BLINK, 1.0) < 0.5
+	var flag := flagged(survey)
 	for planet in board(survey.tier):
 		var i := planet.index
 		planet.set_angle(survey.angle(i))
@@ -336,18 +340,25 @@ func sync(survey: Survey) -> void:
 		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i])
 		planet.show_count(tag, Planet.coming_text(arriving[i]))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
-		# Contested (rivals hold it: a fight to be had) wears the warning; a raid's target flashes it. The
-		# rival count stands beside it, steady (threat_text).
+		# Contested (rivals hold it: a fight to be had) wears the ⚠ left of its ring, the pickets and odds
+		# right of it; a raid's target carries the RAID line there instead (no ⚠: it is still ours), the
+		# rust arrows from the raiders blinking into it (_show_raids).
 		var sending := attack.y if int(attack.x) == i else 0.0
-		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED or (blink and warned.has(i)), threat_text(survey, i, warned.has(i), sending))
+		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0,
+				threat_text(survey, i, warned.has(i), sending))
 		planet.show_stamp("", WON_INK, 0.0)
 		planet.show_tag(status_tag(survey, i))
 		if survey.tier == 1:
-			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss()))
+			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss() or i == flag))
 		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
 			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
+			if not finale:
+				planet.show_name(tagged_in_universe(planet) or i == flag)
+	_pulse(board(survey.tier)[flag] if flag >= 0 and flag < board(survey.tier).size() else null, survey.time)
+	_show_raids(survey, warned, blink)
 	if survey.tier == 1:
-		declutter_names(board(1), [board(1)[0], board(1)[survey.boss()], hovered, focus])
+		var named := board(1)[flag] if flag >= 0 and flag < board(1).size() else null
+		declutter_names(board(1), [board(1)[0], board(1)[survey.boss()], named, hovered, focus])
 	if survey.tier == 2 and focus == null and zoom >= 1.0:  # Zoomed in, every count fits.
 		var keep: Array = [board(2)[0], hovered]
 		for i in warned:
@@ -402,28 +413,92 @@ func sync(survey: Survey) -> void:
 		_drone_tag.position = drone_1
 
 
-## What stands beside body i's warning sign, in its rust: the rival drones holding it, or, on a raid's
-## target (`warned`), the raiders coming and the seconds until they hit ("1.2K INBOUND · 6 S"); "" for
-## neither. Whenever a fight is coming, the chance to win it follows (Survey.win_chance, the fight rule):
-## a drag hovering the body with `sending` drones, our next fleet on its way there, or the garrison
-## against the raid.
+## What stands right of body i's ring, in rust: the rival drones holding it, or, on a raid's target of
+## ours (`warned`), the RAID: the raiders coming, the seconds until they hit and the chance our garrison
+## holds ("RAID 4.4K · 6 S · YOU HOLD 91%"); "" for neither. On a held body the chance to win follows
+## whenever a fight is coming (Survey.win_chance, the fight rule): a drag hovering it with `sending` drones
+## says what goes against what ("21.6K VS 8.9K · YOU WIN 78%"), our next fleet on its way just the odds.
 static func threat_text(survey: Survey, i: int, warned: bool, sending := 0.0) -> String:
 	if survey.owner[i] == Survey.UNAFFILIATED:
 		if survey.drones[i] < 1.0:
 			return ""
 		var held := Num.big(floorf(survey.drones[i]))
-		var ours := sending if sending > 0.0 else next_fleet_count(survey, i)
+		if sending > 0.0:
+			return TranslationServer.translate("%s VS %s · YOU WIN %d%%") % [Num.big(floorf(sending)), held,
+					percent(Survey.win_chance(survey.save, sending, survey.drones[i]))]
+		var ours := next_fleet_count(survey, i)
 		return win_line(held, Survey.win_chance(survey.save, ours, survey.drones[i])) if ours > 0.0 else held
 	if not warned:
 		return ""
 	var left := ceili(maxf(0.0, survey.raid_next - survey.time))
-	var raid := TranslationServer.translate("%s INBOUND · %d S") % [Num.big(ceilf(survey.raid_incoming(i))), left]
-	return win_line(raid, Survey.win_chance(survey.save, survey.drones[i], survey.raid_incoming(i)))
+	return TranslationServer.translate("RAID %s · %d S · YOU HOLD %d%%") % [Num.big(ceilf(survey.raid_incoming(i))),
+			left, percent(Survey.win_chance(survey.save, survey.drones[i], survey.raid_incoming(i)))]
 
 
-## `line` and the chance to win after it ("2.1K · WIN 100%").
+## `line` and our chance to win after it ("2.1K · YOU WIN 100%").
 static func win_line(line: String, chance: float) -> String:
-	return TranslationServer.translate("%s · WIN %d%%") % [line, roundi(100.0 * chance)]
+	return TranslationServer.translate("%s · YOU WIN %d%%") % [line, percent(chance)]
+
+
+## A chance 0..1 as a whole percent.
+static func percent(chance: float) -> int:
+	return roundi(100.0 * chance)
+
+
+## The body the tape last named (Survey.flagged) while its FLAG_TIME s run, else -1.
+const FLAG_TIME := 5.0
+const FLAG_BLINK := 2.0
+
+
+static func flagged(survey: Survey) -> int:
+	return survey.flagged if survey.time - survey.flagged_at < FLAG_TIME else -1
+
+
+## The body the tape names pulses its rim (FLAG_BLINK times a second) and shows its name (sync); the one
+## pulsed before gets its hover rim back.
+var _pulsed: Planet
+
+
+func _pulse(planet: Planet, time: float) -> void:
+	if _pulsed != null and _pulsed != planet:
+		_pulsed.highlight(_pulsed == hovered)
+	_pulsed = planet
+	if planet != null:
+		planet.highlight(planet == hovered or fmod(time * FLAG_BLINK, 1.0) < 0.5)
+
+
+func pulsed() -> Planet:
+	return _pulsed
+
+
+## A coming raid: one rust arrow from each raiding grievance to the body of ours it hits (rim to rim),
+## blinking with the RAID line (`blink`), so a raid never reads as "rivals hold this body".
+func _show_raids(survey: Survey, warned: PackedInt32Array, blink: bool) -> void:
+	_raids.visible = false
+	if warned.is_empty() or not blink:
+		return
+	var bodies := board(survey.tier)
+	var ends := PackedVector3Array()
+	var px := 0.0
+	for i in survey.owner.size():
+		var j := survey.raid_target(i) if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0 else -1
+		if j < 0 or not warned.has(j) or i >= bodies.size() or j >= bodies.size():
+			continue
+		var a := to_local(bodies[i].centre())
+		var b := to_local(bodies[j].centre())
+		var along := (b - a).normalized()
+		if px == 0.0:
+			px = SurveyInput.pixel_size(camera, bodies[j].centre())
+		ends.append_array([a + along * bodies[i].radius() * Planet.PROGRESS_RING,
+				b - along * bodies[j].radius() * Planet.PROGRESS_RING])
+	if ends.is_empty():
+		return
+	_raids.mesh = SurveyLanes.arrows(ends, SurveyInput.LINE_PX * px, SurveyInput.TIP_PX * px, SurveyInput.TIP_WIDTH_PX * px)
+	_raids.visible = _raids.mesh != null
+
+
+func raids_shown() -> bool:
+	return _raids.visible
 
 
 ## The drones of our next fleet to land on body i (each fleet fights alone as it lands); 0 for none.
@@ -512,17 +587,24 @@ func station_rect() -> Rect2:
 	return box
 
 
-## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED (more staff on site than
-## convert it at once); "" for none.
+## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED with the headcount that
+## works (more staff on site than convert it at once: the rest wait), or UNDERSTAFFED with the headcount it
+## needs (so few on site it would take over Survey.UNDERSTAFFED_ETA s: a count that seems stuck says why);
+## "" for none.
 static func status_tag(survey: Survey, i: int) -> String:
-	if i != survey.review and not survey.overstaffed(i):  # Most bodies, every frame: nothing to say.
+	var over := survey.overstaffed(i)
+	var under := not over and survey.understaffed(i)
+	if i != survey.review and not over and not under:  # Most bodies, every frame: nothing to say.
 		return ""
 	var lines: Array[String] = []
 	var left := survey.review_left(i)
 	if left > 0.0:
 		lines.append(TranslationServer.translate("UNDER REVIEW · %d S") % ceili(left))
-	if survey.overstaffed(i):
-		lines.append(TranslationServer.translate(Survey.OVERSTAFFED))
+	var cap := Survey.headcount(survey.save, survey.r0(i))
+	if over:
+		lines.append(TranslationServer.translate("OVERSTAFFED · %s AT WORK") % Num.big(floorf(cap)))
+	elif under:
+		lines.append(TranslationServer.translate("UNDERSTAFFED · NEEDS %s") % Num.big(ceilf(cap)))
 	return "
 ".join(lines)
 
@@ -599,7 +681,7 @@ func _trail(speck: SurveyFleets.Speck) -> void:
 ## off (fight_ships: at most FIGHT_SHIPS a side, the share the sim lost), the count tags ticking down
 ## with them. After CLASH_END the loser's last ships break and flee, raiders that won go home, our
 ## survivors settle onto the body. The body keeps its old ownership tint and the ⚠ until the playback
-## ends; then the ⚠ turns into the stamp (ACQUIRED / RETAINED +n in green, LOST in rust), which fades
+## ends; then the ⚠ turns into the stamp (PICKETS CLEARED / RETAINED +n in green, LOST in rust), which fades
 ## over STAMP_TIME s. Fights run on sim time: one fought while the view was shut has played out by the
 ## time it opens (no backlog). Only the view: nothing here touches the Survey.
 const FIGHT_TIME := 3.0
@@ -713,14 +795,15 @@ static func ships_down(ships: Vector2i, loser: bool, k: float) -> int:
 	return floori(pops * loss_k(k) + 1e-6) + (flee if k >= 1.0 else 0)
 
 
-## The stamp fight `f` ends with: ACQUIRED +n (an attack won; n commendations), RETAINED +n (a raid
-## beaten off), or LOST.
+## The stamp fight `f` ends with: PICKETS CLEARED +n (an attack won; n commendations: the body is grey
+## again, ours to convert, never "acquired" while its ring still fills), RETAINED +n (a raid beaten
+## off), or LOST.
 func stamp_text(f: Survey.Fight) -> String:
 	if not f.won:
 		return tr("LOST")
 	if f.paid > 0:
-		return (tr("RETAINED +%s") if f.raid else tr("ACQUIRED +%s")) % Num.big(f.paid)
-	return tr("RETAINED") if f.raid else tr("ACQUIRED")
+		return (tr("RETAINED +%s") if f.raid else tr("PICKETS CLEARED +%s")) % Num.big(f.paid)
+	return tr("RETAINED") if f.raid else tr("PICKETS CLEARED")
 
 
 ## The ownership tint body `f.body` wears while fight `f` plays: what it was before (ours on a raid,
@@ -823,7 +906,8 @@ func _show_fights(survey: Survey, px: float, ours: Array[SurveyFleets.Speck], th
 		planet.show_state(owner_before(f), 0.0)
 		planet.show_done(false)
 		planet.show_count(Num.big(floorf(fight_count(f, survey.time))))
-		planet.show_alert(true, Num.big(ceilf(rival_count(f, survey.time))))
+		var rivals := Num.big(ceilf(rival_count(f, survey.time)))
+		planet.show_alert(not f.raid, tr("RAID %s") % rivals if f.raid else rivals)
 		var alive: Array[int] = []
 		for side in 2:
 			var ships := c.ships[side]

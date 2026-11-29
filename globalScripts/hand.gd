@@ -7,6 +7,8 @@ extends Node
 ## at once the first time that text is hovered (save.tooltips_seen), after TOOLTIP_DELAY from then on.
 
 const MODEL := preload("res://entities/hand/hand_model.tscn")
+## The tooltip slip's face: the theme's Oswald with OswaldSuperscripts first among its fallbacks (powers of ten).
+const TIP_FONT := preload("res://assets/fonts/tip_font.tres")
 const RAY_LENGTH := 20.0
 const PLAY_AREA_LAYER := 2
 ## The empty hand floats here, above the cabbages on the mat.
@@ -79,6 +81,7 @@ func _ready() -> void:
 	_tip_label.custom_minimum_size.x = TOOLTIP_WIDTH
 	_tip_label.add_theme_color_override(&"font_color", TOOLTIP_INK)
 	_tip_label.add_theme_font_size_override(&"font_size", 17)
+	_tip_label.add_theme_font_override(&"font", TIP_FONT)  # The theme's face, plus raised digits (×10¹⁹).
 	_tip_slip.add_child(_tip_label)
 	layer.add_child(_tip_slip)
 

@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_ours.svg" id="24_ship"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_theirs.svg" id="25_ship_rust"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="26_glyphs"]
+[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="41_sup"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/share_full_icon.svg" id="27_share_full"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/share_half_icon.svg" id="28_share_half"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/share_quarter_icon.svg" id="29_share_quarter"]
@@ -132,7 +133,7 @@ no_depth_test = true
 albedo_color = Color(0.82, 0.86, 0.84, 0.32)
 
 [sub_resource type="FontVariation" id="TabFont"]
-fallbacks = Array[Font]([ExtResource("26_glyphs")])
+fallbacks = Array[Font]([ExtResource("26_glyphs"), ExtResource("41_sup")])
 base_font = ExtResource("6_font")
 
 [sub_resource type="StandardMaterial3D" id="StandingPausedInk"]
@@ -141,6 +142,20 @@ cull_mode = 2
 shading_mode = 0
 no_depth_test = true
 albedo_color = Color(0.5, 0.52, 0.51, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandingPulseInk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.76, 0.9, 0.68, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="RaidInk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.86, 0.6, 0.52, 0.9)
 
 [sub_resource type="StandardMaterial3D" id="SpeckInk"]
 transparency = 1
@@ -1996,6 +2011,18 @@ visible = false
 gi_mode = 0
 cast_shadow = 0
 material_override = SubResource("StandingPausedInk")
+
+[node name="StandingPulse" type="MeshInstance3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+material_override = SubResource("StandingPulseInk")
+
+[node name="Raids" type="MeshInstance3D" parent="."]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+material_override = SubResource("RaidInk")
 
 [node name="DroneTag" type="Label3D" parent="."]
 visible = false

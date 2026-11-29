@@ -6,9 +6,10 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_progress.gdshader" id="5_progress"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="6_tick"]
+[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="7_sup"]
 
 [sub_resource type="FontVariation" id="ArrowFont"]
-fallbacks = Array[Font]([ExtResource("6_tick")])
+fallbacks = Array[Font]([ExtResource("6_tick"), ExtResource("7_sup")])
 base_font = ExtResource("4_font")
 
 [sub_resource type="ShaderMaterial" id="Rim"]
@@ -92,9 +93,9 @@ billboard = 1
 no_depth_test = true
 render_priority = 10
 outline_render_priority = 9
-modulate = Color(0.88, 0.91, 0.91, 1)
+modulate = Color(0.74, 0.88, 0.64, 1)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
-font = ExtResource("4_font")
+font = SubResource("ArrowFont")
 font_size = 19
 outline_size = 6
 
@@ -110,7 +111,7 @@ billboard = 1
 no_depth_test = true
 render_priority = 10
 outline_render_priority = 9
-modulate = Color(0.6, 0.72, 0.78, 1)
+modulate = Color(0.62, 0.76, 0.58, 0.95)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
 font = SubResource("ArrowFont")
 font_size = 19
@@ -130,7 +131,7 @@ render_priority = 10
 outline_render_priority = 9
 modulate = Color(0.78, 0.64, 0.56, 1)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
-font = ExtResource("4_font")
+font = SubResource("ArrowFont")
 font_size = 16
 outline_size = 6
 
@@ -187,7 +188,7 @@ visible = false
 auto_translate_mode = 2
 gi_mode = 0
 cast_shadow = 0
-offset = Vector2(0, 78)
+offset = Vector2(0, 0)
 pixel_size = 0.0007
 fixed_size = true
 billboard = 1
@@ -198,7 +199,7 @@ modulate = Color(0.88, 0.62, 0.52, 1)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
 text = "⚠"
 font = ExtResource("6_tick")
-font_size = 40
+font_size = 32
 outline_size = 9
 
 [node name="Threat" type="Label3D" parent="Body"]
@@ -206,7 +207,7 @@ visible = false
 auto_translate_mode = 2
 gi_mode = 0
 cast_shadow = 0
-offset = Vector2(26, 76)
+offset = Vector2(0, 0)
 pixel_size = 0.0007
 fixed_size = true
 billboard = 1
@@ -215,7 +216,7 @@ render_priority = 11
 outline_render_priority = 9
 modulate = Color(0.88, 0.62, 0.52, 1)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
-font = ExtResource("4_font")
+font = SubResource("ArrowFont")
 font_size = 19
 outline_size = 7
 horizontal_alignment = 0
@@ -225,7 +226,7 @@ visible = false
 auto_translate_mode = 2
 gi_mode = 0
 cast_shadow = 0
-offset = Vector2(0, 78)
+offset = Vector2(0, 0)
 pixel_size = 0.0007
 fixed_size = true
 billboard = 1
@@ -233,6 +234,6 @@ no_depth_test = true
 render_priority = 12
 outline_render_priority = 9
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
-font = ExtResource("4_font")
+font = SubResource("ArrowFont")
 font_size = 30
 outline_size = 8

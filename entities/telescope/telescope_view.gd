@@ -164,6 +164,7 @@ func _ready() -> void:
 	_board_tier = survey.tier
 	_mouse.survey = survey
 	survey.taped.connect(show_tape)
+	_tape_line.gui_input.connect(_on_tape_input)
 	survey.fought.connect(_on_fought)
 	_show_universe(SaveManager.save.rocket_launched)
 
@@ -468,6 +469,22 @@ func show_tape(line: String, seconds := TAPE_TIME) -> void:
 func _tape_now(line: String, seconds := TAPE_TIME) -> void:
 	_tape_line.text = line
 	_tape_left = seconds
+
+
+func _on_tape_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		follow_tape()
+
+
+## A click on the tape line: the camera goes to the body the line names (Universe.flagged, while its
+## pulse runs); false when the line names none.
+func follow_tape() -> bool:
+	var body := Universe.flagged(survey)
+	if body < 0 or not showing_universe():
+		return false
+	_universe.select(_universe.board(survey.tier)[body])
+	return true
 
 
 ## A fight (Survey.fought) plays on the board, and its WON / LOST line is held until it ends.

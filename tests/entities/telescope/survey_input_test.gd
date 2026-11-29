@@ -718,3 +718,13 @@ func test_the_standing_order_handle_says_its_share_and_period_on_hover() -> void
 	_input._process(1.0)
 	assert_str((_input.get_node("StandingTab") as Label3D).text).is_equal(
 			TranslationServer.translate(SurveyInput.ROUTE_HOVER) % [2, Num.dec(Survey.AUTO_PERIOD, 1)])
+
+
+func test_a_standing_route_lights_up_for_a_moment_each_time_it_sends() -> void:
+	var s := Survey.new()
+	s.time = 10.0
+	assert_bool(SurveyInput.pulsing(s, 0)).is_false()  # Never sent.
+	s.standing_fired[0] = 9.8
+	assert_bool(SurveyInput.pulsing(s, 0)).is_true()
+	s.time = 9.8 + SurveyInput.PULSE + 0.01
+	assert_bool(SurveyInput.pulsing(s, 0)).is_false()
