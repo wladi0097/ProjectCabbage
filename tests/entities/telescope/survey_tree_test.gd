@@ -176,15 +176,15 @@ func _late_save() -> SaveGame:
 	return save
 
 
-## The sheet's Tree laid out in a view `view` px big (the sheet stops 48 px short of the view's right
-## edge, for the SURVEY tab), at its home view.
+## The sheet's Tree laid out in a view `view` px big (the sheet stops 48 px short of the view's bottom
+## edge, for the tab row), at its home view.
 func _tree_in(view: Vector2) -> UpgradeTree:
 	var host: Control = auto_free(Control.new())
 	add_child(host)
 	host.size = view
 	var sheet: SurveyTree = SHEET.instantiate()
 	host.add_child(sheet)
-	sheet.size = view - Vector2(48.0, 0.0)
+	sheet.size = view - Vector2(0.0, 48.0)
 	return sheet.get_node("Tree")
 
 
@@ -224,17 +224,18 @@ func test_the_open_sheet_reaches_the_screen_edge_behind_the_survey_tab() -> void
 	var view: Node = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
 	var sheet := view.get_node("View/SurveySheet") as Control
 	var paper := sheet.get_node("Paper") as Control
-	assert_float(sheet.offset_right).is_less(0.0)  # The sheet stops short for the tab...
-	assert_float(paper.offset_right + sheet.offset_right).is_equal(0.0)  # ...its paper doesn't.
+	assert_float(sheet.offset_bottom).is_less(0.0)  # The sheet stops short for the tab row...
+	assert_float(paper.offset_bottom + sheet.offset_bottom).is_equal(0.0)  # ...its paper doesn't.
 
 
 func test_the_survey_tab_fills_the_gap_the_sheet_leaves_and_reads_large() -> void:
 	var view: Node = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
 	var sheet := view.get_node("View/SurveySheet") as Control
 	var tab := view.get_node("View/SurveyTab") as Button
-	# Turned a quarter left, the tab's height is its width on screen: exactly the gap, flush with the edge.
-	assert_float(tab.offset_left).is_equal(sheet.offset_right)
-	assert_float(tab.offset_bottom - tab.offset_top).is_equal(-sheet.offset_right)
+	# Upright on the bottom edge, the tab is exactly as tall as the gap, flush with the edge.
+	assert_float(tab.offset_top).is_equal(sheet.offset_bottom)
+	assert_float(tab.offset_bottom).is_equal(0.0)
+	assert_float(tab.offset_bottom - tab.offset_top).is_equal(-sheet.offset_bottom)
 	assert_float(tab.offset_right - tab.offset_left).is_greater_equal(200.0)
 	assert_int(tab.get_theme_font_size("font_size")).is_greater_equal(24)
 

@@ -185,7 +185,7 @@ func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlappin
 	SaveManager.save.stamped.append(SurveyTree.SILENCE_CARD)
 	SaveManager.save.stamped.append(Survey.CARD_ORDERS)  # The tallest panel: the switch on show too.
 	var screen: SubViewport = auto_free(SubViewport.new())
-	screen.size = Vector2i(1872, 1080)  # 1152 × 648 stretches the 1920 × 1080 canvas (canvas_items), minus the tab.
+	screen.size = Vector2i(1920, 1032)  # 1152 × 648 stretches the 1920 × 1080 canvas (canvas_items), minus the tab row.
 	add_child(screen)
 	var sheet: Control = SHEET.instantiate()
 	screen.add_child(sheet)
@@ -195,7 +195,7 @@ func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlappin
 	assert_bool(spec.visible and silence.visible).is_true()
 	await await_idle_frame()
 	assert_bool(spec.get_global_rect().intersects(silence.get_global_rect())).is_false()
-	assert_float(silence.get_global_rect().end.y).is_less_equal(1080.0 - 24.0)  # Inside the Side column, clear of the screen edge.
+	assert_float(silence.get_global_rect().end.y).is_less_equal(1032.0 - 24.0)  # Inside the Side column, clear of the screen edge.
 
 
 func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:

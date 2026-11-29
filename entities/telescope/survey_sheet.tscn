@@ -29,9 +29,9 @@ corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="Tag"]
 content_margin_left = 22.0
-content_margin_top = 16.0
+content_margin_top = 12.0
 content_margin_right = 22.0
-content_margin_bottom = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.1, 0.118, 0.13, 0.94)
 border_width_left = 5
 border_width_top = 5
@@ -146,7 +146,7 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 48.0
+offset_bottom = 48.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.08, 0.095, 0.105, 1)
@@ -182,7 +182,7 @@ anchors_preset = -1
 anchor_left = 0.667
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 48.0
+offset_bottom = 48.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -195,6 +195,7 @@ anchor_left = 0.667
 anchor_right = 0.667
 anchor_bottom = 1.0
 offset_right = 2.0
+offset_bottom = 48.0
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.62, 0.68, 0.72, 0.6)
@@ -218,12 +219,12 @@ anchors_preset = -1
 anchor_left = 0.69
 anchor_right = 0.985
 anchor_bottom = 1.0
-offset_top = 36.0
+offset_top = 16.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Spec" parent="Side" instance=ExtResource("7_spec")]
 layout_mode = 2
@@ -235,7 +236,7 @@ theme = SubResource("TagForm")
 
 [node name="Rows" type="VBoxContainer" parent="Side/Silence"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Form" type="Label" parent="Side/Silence/Rows"]
 layout_mode = 2
