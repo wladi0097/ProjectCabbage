@@ -138,6 +138,37 @@ func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> voi
 
 
 ## A late save: every card that opens a survey branch stamped.
+func test_the_sheet_corner_shows_the_balance_of_each_currency_its_nodes_on_show_cost() -> void:
+	var save := _save(30.0)  # Cash and Findings nodes only.
+	assert_str(SurveyTree.balance_text(save)).is_equal("ON HAND: $%s · ¶%s" % [Num.text(save.coins), Num.text(save.findings)])
+	save = _late_save()
+	save.commendations = 1500
+	assert_str(SurveyTree.balance_text(save)).contains(Num.text(1500) + " COMMENDATIONS")
+	assert_str(SurveyTree.balance_text(save)).contains("%s CABBAGES" % Num.text(save.stock))
+
+
+func test_every_survey_node_not_yet_bought_carries_its_price_in_its_currency() -> void:
+	var tree := _tree_in(Vector2(1920, 1080))
+	assert_bool(tree.show_prices).is_true()
+	assert_str(UpgradeTree.price_tag("coins", 500000)).is_equal("$" + Num.text(500000))
+	assert_str(UpgradeTree.price_tag("findings", 1)).is_equal("¶1")
+	assert_str(UpgradeTree.price_tag("stock", 400000)).is_equal(Num.text(400000) + " CABBAGES")
+
+
+func test_a_rule_and_a_darker_column_part_the_tree_from_the_side_panel() -> void:
+	SaveManager.save = _save(30.0)
+	var tree := _tree_in(Vector2(1920, 1080))
+	var sheet := tree.get_parent() as SurveyTree
+	var rule := sheet.get_node("Rule") as ColorRect
+	var side := sheet.get_node("SideBacking") as ColorRect
+	var paper := sheet.get_node("Paper") as ColorRect
+	assert_float(rule.anchor_left).is_equal(tree.anchor_right)
+	assert_float(side.anchor_left).is_equal(tree.anchor_right)
+	assert_float(rule.size.x).is_greater_equal(2.0)
+	assert_float(side.color.get_luminance()).is_less(paper.color.get_luminance())
+	assert_bool(tree.clip_contents).is_true()  # Nothing on the tree runs under the rule.
+
+
 func _late_save() -> SaveGame:
 	var save := _save(30.0)
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, SurveyTree.ORDERS_CARD, SurveyTree.INCIDENTS_CARD,

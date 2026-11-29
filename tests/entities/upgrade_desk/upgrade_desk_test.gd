@@ -2368,9 +2368,14 @@ func _on_the_pad(on: int) -> SaveGame:
 	return save
 
 
-func test_launch_authorisation_is_dealt_once_all_six_parts_are_on_the_pad() -> void:
-	var save := _on_the_pad(5)
-	assert_array(_next(save.stamped, 99, save)).not_contains([UpgradeDesk.LAUNCH_CARD])
+func test_launch_authorisation_is_dealt_once_the_nose_cone_is_stamped_but_stamped_only_once_all_six_parts_are_on_the_pad() -> void:
+	var save := _on_the_pad(0)
+	var unstamped := Array(save.stamped).filter(func(id: String) -> bool: return id != "rocket_nose")
+	assert_array(_next(unstamped, 99, save)).not_contains([UpgradeDesk.LAUNCH_CARD])
+	assert_array(_next(save.stamped, 99, save)).contains([UpgradeDesk.LAUNCH_CARD])
+	var launch := UpgradeDesk.card_data(UpgradeDesk.LAUNCH_CARD)
+	assert_bool(UpgradeDesk.share_reached(launch, _on_the_pad(5))).is_false()
+	assert_bool(UpgradeDesk.share_reached(launch, _on_the_pad(6))).is_true()
 	save = _on_the_pad(6)
 	assert_array(_next(save.stamped, 99, save)).contains([UpgradeDesk.LAUNCH_CARD])
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data(UpgradeDesk.LAUNCH_CARD))).is_empty()  # The stamp is the price.
@@ -2379,6 +2384,24 @@ func test_launch_authorisation_is_dealt_once_all_six_parts_are_on_the_pad() -> v
 	var card := UpgradeDesk.card_data(UpgradeDesk.LAUNCH_CARD)
 	for text: String in [card.title, card.body]:
 		assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
+
+
+func test_launch_authorisation_prints_that_it_needs_the_rocket_built_until_all_six_parts_are_on_the_pad() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var launch := UpgradeDesk.card_data(UpgradeDesk.LAUNCH_CARD)
+	assert_str(UpgradeDesk.share_wait(launch, _on_the_pad(5))).is_equal("NEEDS THE ROCKET BUILT ON THE PAD")
+	assert_str(UpgradeDesk.share_wait(launch, _on_the_pad(6))).is_empty()
+	TranslationServer.set_locale("de")
+	assert_str(UpgradeDesk.share_wait(launch, _on_the_pad(2))).is_equal("BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE")
+	TranslationServer.set_locale(locale)
+
+
+func test_the_self_replication_clause_says_every_planet_builds_its_own_rockets_and_hires_its_own_interns() -> void:
+	var body: String = UpgradeDesk.card_data("replication_clause").body
+	assert_str(body).contains("builds its own rockets").contains("hires its own interns").not_contains("drone")
+	var german: String = _german()[body]
+	assert_str(german).contains("Raketen").contains("Praktikanten")
 
 
 func test_an_old_launched_save_has_its_launch_authorisation_filed() -> void:

@@ -213,3 +213,52 @@ func test_the_pips_fill_the_row_for_the_cap_in_force() -> void:
 	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / DroneSpec.CAP)
 	save.survey_tree = {raise_cap = 2}
 	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / (DroneSpec.CAP + 2 * DroneSpec.CAP_STEP))
+
+
+func test_assertiveness_is_a_fourth_stat_row_taking_points_like_the_others() -> void:
+	var save := _save()
+	SaveManager.save = save
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	assert_array(DroneSpec.STATS).contains(["combat"])
+	assert_str((panel._row("combat").get_node("Head/Name") as Label).text).is_equal("ASSERTIVENESS")
+	DroneSpec.buy_point(save)
+	assert_bool(DroneSpec.raise(save, "combat")).is_true()
+	assert_int(Survey.spec_points(save, "combat")).is_equal(1)
+	assert_int(DroneSpec.assigned(save)).is_equal(1)
+	assert_bool(DroneSpec.raise(save, "speed")).is_false()  # The point is spent on it.
+	assert_bool(DroneSpec.lower(save, "combat")).is_true()
+
+
+func test_hovering_plus_previews_the_stat_and_what_it_drives_by_the_real_rules_and_changes_nothing() -> void:
+	var save := _save()
+	DroneSpec.buy_point(save)
+	var travel := Num.fixed(DroneSpec.travel_seconds(save), 1)
+	var spec := save.spec
+	var tip := DroneSpec.preview(save, "speed", 1)
+	assert_object(save.spec).is_same(spec)  # Worked out on a copy: nothing moved.
+	DroneSpec.raise(save, "speed")
+	assert_str(tip).is_equal("SPEED +0%% → +25%%\nTRAVEL, ACROSS THE CHART %s S → %s S" % [travel, Num.fixed(DroneSpec.travel_seconds(save), 1)])
+	assert_str(DroneSpec.preview(save, "speed", 1)).is_empty()  # No point left to assign.
+
+
+func test_hovering_minus_on_assertiveness_previews_the_clash_strength_by_the_real_rule() -> void:
+	var save := _save()
+	DroneSpec.buy_point(save)
+	DroneSpec.raise(save, "combat")
+	var now := Survey.strength(save)
+	var tip := DroneSpec.preview(save, "combat", -1)
+	DroneSpec.lower(save, "combat")
+	assert_str(tip).is_equal("ASSERTIVENESS +25%% → +0%%\nCLASH STRENGTH ×%s → ×%s" % [Num.fixed(now, 2), Num.fixed(Survey.strength(save), 2)])
+	assert_str(DroneSpec.preview(save, "combat", -1)).is_empty()  # Nothing to take back.
+
+
+func test_hovering_the_standing_orders_switch_previews_the_orders_before_and_after() -> void:
+	var save := _save()
+	save.stamped.append(Survey.CARD_ORDERS)
+	save.survey_autopilot = true
+	var running := DroneSpec.orders_text(save)
+	assert_str(DroneSpec.orders_preview(save, false)).is_equal("STANDING ORDERS %s → SUSPENDED" % running)
+	assert_bool(save.survey_autopilot).is_true()  # A preview only.
+	assert_str(DroneSpec.orders_preview(save, true)).is_empty()  # Already in force.

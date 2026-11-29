@@ -429,7 +429,9 @@ func test_every_farm_of_the_world_can_be_owned_and_the_last_card_is_reachable_un
 		save.coins = save.coin_limit
 		save.findings = save.findings_limit
 		save.stock = save.storage_cap
-		for id: String in UpgradeDesk.next_cards(save.stamped, 1, save):
+		# The head of the queue, passing over a card the press would refuse (LAUNCH AUTHORISATION without a rocket).
+		for id: String in UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save).filter(func(next: String) -> bool:
+				return UpgradeDesk.share_reached(UpgradeDesk.card_data(next), save)).slice(0, 1):
 			var bill := UpgradeDesk.costs(UpgradeDesk.card_data(id))
 			if not moved and UpgradeDesk.affords(save, bill, out):
 				for paid_in: String in bill:

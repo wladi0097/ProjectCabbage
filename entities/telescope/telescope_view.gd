@@ -33,16 +33,40 @@ const HINT_PAYLOAD := "DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY."
 const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
-const HINT_SEND := "GREEN BODIES BUILD STAFF. A DRAG SENDS ALL OF THEM. SHIFT+DRAG SENDS HALF."
-## The action line at the bottom of the board (`Controls`): every gesture there is, per tier (SYSTEM
-## and GALAXY share one), and SWEEPING REFORMS' hold added on UNIVERSE once it is stamped.
-const CONTROLS: Array[String] = [
-	"CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL",
-	"CLICK A CLUSTER: ISSUE A DIRECTIVE · RIGHT CLICK ITS TAG: WITHDRAW · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND ALL DRONES · SHIFT+DRAG: SEND HALF · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · ESC: CANCEL",
-]
-const CONTROLS_SWEEP := "HOLD AND DRAG DURING A BEAM: SWEEP"
-## STANDING ORDERS on a lane tier: the right-drag that draws a body's standing route (SurveyInput).
-const CONTROLS_ROUTE := "RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE · RIGHT CLICK IT: CLEAR"
+const HINT_SEND := "GREEN BODIES BUILD STAFF. CLICK ONE: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
+## The action line at the bottom of the board (`Controls`, on its dark strip): the three core gestures
+## from the first look, then each further one only once it works (controls): the cancel with
+## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its
+## handle on a pressed body) on a lane tier with STANDING ORDERS, the directive once the HEAD OFFICE is up,
+## the sweep with SWEEPING REFORMS. Each says in plain words which button, from where, to where, and what
+## it does. A gesture joining the line stands inverted (a paper tag) for NEW_TIME s, blinking at first,
+## and the tape announces it (CONTROL_TAPE, in its long form when it has one: CONTROLS_LONG) for
+## ANNOUNCE_TIME s; seen once (save.tooltips_seen), it never does again.
+const CONTROLS_CORE: Array[String] = ["CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY",
+		"DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT", "DRAG EMPTY SPACE: MOVE THE VIEW"]
+const CONTROLS_SHIFT := "HOLD SHIFT WHILE DRAGGING: SEND HALF"
+const CONTROLS_CANCEL := "RIGHT-CLICK OR ESC: CANCEL A DRAG"
+## The ? panel's row text.
+const HELP_INK := Color(0.86, 0.88, 0.86)
+const CONTROLS_REDIRECT := "DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET"
+## STANDING ORDERS on a lane tier: the pressed body's STANDING ORDER handle dragged onto another body
+## draws its standing route (SurveyInput).
+const CONTROLS_ROUTE := "STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE"
+const CONTROLS_DIRECTIVE := "CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT"
+const CONTROLS_SWEEP := "WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM"
+## The announcement's full explanation of a gesture whose line is short.
+const CONTROLS_LONG := {
+	CONTROLS_ROUTE: "STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE TO ANOTHER BODY. IT SENDS A FEW INTERNS THERE ON REPEAT.",
+}
+const CONTROL_TAPE := "NEW CONTROL ON FILE: %s"
+const ANNOUNCE_TIME := 9.0
+const NEW_TIME := 6.0
+## The first part of NEW_TIME the new gesture blinks (BLINK times a second).
+const BLINK_TIME := 2.0
+const BLINK := 3.0
+## The new gesture's tag: the slip's paper under the board's ink.
+const TAG_PAPER := "#b8bab0"
+const TAG_INK := "#212624"
 ## The newest survey tape line (Survey.taped: walkouts, battles, raids, suggestions) shows under the
 ## slip for this long.
 const TAPE_TIME := 4.0
@@ -79,6 +103,10 @@ var _note_left := 0.0
 ## taped after a `fought` is held until `_hold_until` (sim s; -1: none), then [line, sim time] in `_held`.
 var _hold_until := -1.0
 var _held: Array = []
+## Gestures new on the bottom line: key -> seconds left of their NEW_TIME.
+var _new_left := {}
+## The gestures the open ? panel lists (its rows are rebuilt when they change).
+var _help_keys: Array[String] = []
 
 var _fade: Tween
 var _refocus: Tween
@@ -99,7 +127,11 @@ var _slide: Tween
 @onready var _tab: Button = %SurveyTab
 @onready var _sheet: Control = %SurveySheet
 @onready var _beam_flash: ColorRect = $BeamFlash
-@onready var _controls: Label = %Controls
+@onready var _controls: Control = %Controls
+@onready var _controls_text: RichTextLabel = %ControlsText
+@onready var _help_button: Button = %Help
+@onready var _help: Control = %HelpPanel
+@onready var _help_rows: VBoxContainer = %HelpControls
 @onready var _lesson: Label = %Lesson
 
 
@@ -109,6 +141,7 @@ func _ready() -> void:
 	_back.pressed.connect(close)
 	_site.launched.connect(rocket_launched)
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
+	_help_button.pressed.connect(func() -> void: _help.visible = not _help.visible)
 	survey.load_from(SaveManager.save)
 	survey.load_board(_universe.board(survey.tier))
 	_board_tier = survey.tier
@@ -144,9 +177,20 @@ func _process(delta: float) -> void:
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
-	_controls.visible = showing_universe() and not sheet_open() and not finale
+	_controls.visible = showing_universe() and not sheet_open() and not finale and survey.started()
 	if _controls.visible:
-		_controls.text = controls_text()
+		_announce_controls()
+		for key: String in _new_left.keys():
+			_new_left[key] -= delta
+			if _new_left[key] <= 0.0:
+				_new_left.erase(key)
+		_controls_text.text = _controls_bbcode()
+		# The ? pulses while a gesture is new.
+		var pulse := 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
+		_help_button.modulate = Color(1.0, 1.0, 1.0, pulse) if not _new_left.is_empty() else Color.WHITE
+	_help.visible = _help.visible and _controls.visible
+	if _help.visible:
+		_fill_help()
 	_lesson.visible = _controls.visible and survey.teaching()
 	if _lesson.visible:
 		_lesson.text = HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
@@ -155,6 +199,8 @@ func _process(delta: float) -> void:
 	var hovered := _universe.hovered
 	if showing_universe():
 		var tip := survey_tip(hovered) if hovered != null and not sheet_open() else ""
+		if sheet_open():
+			tip = (_sheet as SurveyTree).hover_tip()
 		if _mouse.refusal_left > 0.0 and not sheet_open() and not tip.contains(tr(_mouse.refusal)):  # OUT OF SCOPE may already be its line.
 			tip = tr(_mouse.refusal) + ("\n" + tip if tip != "" else "")
 		Hand.show_tip(tip)
@@ -318,15 +364,86 @@ func stage_text() -> String:
 	return " · ".join(parts)
 
 
-## The bottom action line for the survey's tier (CONTROLS), with the standing route once STANDING ORDERS
-## is in (lane tiers) and the sweep once SWEEPING REFORMS is.
+## Every gesture the player has (keys, in order; the ? panel lists them): CONTROLS_CORE, then each one
+## that works now.
+static func controls(of: Survey) -> Array[String]:
+	var save := of.save
+	var out := CONTROLS_CORE.duplicate()
+	if Survey.stamped(save, Survey.CARD_REPLICATION):
+		out.append(CONTROLS_SHIFT)
+		out.append(CONTROLS_CANCEL)
+	if of.tier == 0 and save.bodies_converted >= 1:
+		out.append(CONTROLS_REDIRECT)
+	if of.tier > 0 and Survey.stamped(save, Survey.CARD_ORDERS):
+		out.append(CONTROLS_ROUTE)
+	if of.station_on():
+		out.append(CONTROLS_DIRECTIVE)
+	if of.tier == 2 and Survey.stamped(save, Survey.CARD_SWEEP):
+		out.append(CONTROLS_SWEEP)
+	return out
+
+
+## Every gesture the player has as plain text (controls, translated).
 func controls_text() -> String:
-	var line := tr(CONTROLS[1 if survey.tier == 2 else 0])
-	if survey.tier > 0 and Survey.stamped(survey.save, Survey.CARD_ORDERS):
-		line += " · " + tr(CONTROLS_ROUTE)
-	if survey.tier == 2 and Survey.stamped(survey.save, Survey.CARD_SWEEP):
-		line += " · " + tr(CONTROLS_SWEEP)
-	return line
+	return " · ".join(controls(survey).map(func(key: String) -> String: return tr(key)))
+
+
+## What the short bottom line shows: the newest gestures while they are new (NEW_TIME), else CONTROLS_CORE.
+func line_keys() -> Array[String]:
+	var fresh := controls(survey).filter(func(key: String) -> bool: return _new_left.has(key))
+	if fresh.is_empty():
+		return CONTROLS_CORE
+	var out: Array[String] = []
+	out.assign(fresh)
+	return out
+
+
+## The ? panel's rows: one per gesture the player has, the long form where there is one (CONTROLS_LONG).
+func _fill_help() -> void:
+	var keys := controls(survey)
+	if keys == _help_keys:
+		return
+	_help_keys = keys
+	for row in _help_rows.get_children():
+		row.free()
+	for key in keys:
+		var row := Label.new()
+		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		row.text = tr(CONTROLS_LONG.get(key, key))
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_theme_font_size_override("font_size", 19)
+		row.add_theme_color_override("font_color", HELP_INK)
+		_help_rows.add_child(row)
+
+
+## The ? panel is open.
+func help_open() -> bool:
+	return _help.visible
+
+
+## Gestures on the line that are new to the player (not core, not in save.tooltips_seen) are marked
+## seen, start their NEW_TIME and go on the tape.
+func _announce_controls() -> void:
+	var save := survey.save
+	var fresh: Array[String] = []
+	for key in controls(survey):
+		if not CONTROLS_CORE.has(key) and not save.tooltips_seen.has(key):
+			save.tooltips_seen.append(key)
+			_new_left[key] = NEW_TIME
+			fresh.append(tr(CONTROLS_LONG.get(key, key)))
+	if not fresh.is_empty():
+		show_tape(tr(CONTROL_TAPE) % " · ".join(fresh), ANNOUNCE_TIME)
+
+
+## The line as BBCode: a gesture still in its NEW_TIME stands as a paper tag, blinking for BLINK_TIME.
+func _controls_bbcode() -> String:
+	var parts: Array[String] = []
+	for key in line_keys():
+		var text := tr(key).replace("[", "[lb]")
+		var left: float = _new_left.get(key, 0.0)
+		var lit := left > 0.0 and (NEW_TIME - left > BLINK_TIME or fmod((NEW_TIME - left) * BLINK, 1.0) < 0.6)
+		parts.append("[bgcolor=%s][color=%s] %s [/color][/bgcolor]" % [TAG_PAPER, TAG_INK, text] if lit else text)
+	return "[center]" + "  ·  ".join(parts) + "[/center]"
 
 
 ## The HEAD OFFICE's charge (0..1) on the stage line, in whole percent, never rounded up to ready.
@@ -334,19 +451,19 @@ func charge_text(charge: float) -> String:
 	return tr("DIRECTIVE CHARGE %d%%") % floori(100.0 * clampf(charge, 0.0, 1.0))
 
 
-## Puts the newest survey tape line under the slip for TAPE_TIME s; a battle's line (the one right after
-## a `fought`) waits until its fight has played out on the board.
-func show_tape(line: String) -> void:
+## Puts the newest survey tape line under the slip for `seconds` s (TAPE_TIME); a battle's line (the one
+## right after a `fought`) waits until its fight has played out on the board.
+func show_tape(line: String, seconds := TAPE_TIME) -> void:
 	if _hold_until >= 0.0:
 		_held.append([line, _hold_until])
 		_hold_until = -1.0
 		return
-	_tape_now(line)
+	_tape_now(line, seconds)
 
 
-func _tape_now(line: String) -> void:
+func _tape_now(line: String, seconds := TAPE_TIME) -> void:
 	_tape_line.text = line
-	_tape_left = TAPE_TIME
+	_tape_left = seconds
 
 
 ## A fight (Survey.fought) plays on the board, and its WON / LOST line is held until it ends.
@@ -490,14 +607,21 @@ func _fade_to(alpha: float) -> Tween:
 	return _fade
 
 
-## Esc drops a live drag, else closes the SURVEY sheet, else eases back out of a focused body, else
-## leaves; in _input so it gets Esc before the in-game menu (unhandled) opens.
+## Esc closes the ? panel, else drops a live drag, else closes the SURVEY sheet, else eases back out of a
+## focused body, else leaves; in _input so it gets Esc before the in-game menu (unhandled) opens. A click
+## outside the open ? panel (and off its button) closes it too, and still does what it does.
 func _input(event: InputEvent) -> void:
 	if visible and finale and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()  # The directive is not interrupted.
 		return
+	var click := event as InputEventMouseButton
+	if help_open() and click != null and click.pressed and not _help.get_global_rect().has_point(click.position) \
+			and not _help_button.get_global_rect().has_point(click.position):
+		_help.visible = false
 	if visible and event.is_action_pressed("ui_cancel"):
-		if _mouse.cancel():
+		if help_open():
+			_help.visible = false
+		elif _mouse.cancel():
 			pass
 		elif sheet_open():
 			open_sheet(false)

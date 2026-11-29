@@ -48,6 +48,13 @@ const DENIED_RED := Color(0.9, 0.12, 0.08)
 ## A card short of its universe share (show_share_wait) prints its prices in this faded ink, and the
 ## share it needs bottom left (Look/ShareWait).
 const WAIT_INK := Color(0.9, 0.89, 0.84, 0.4)
+## The share line (Look/ShareWait) wraps from WAIT_LEFT to WAIT_GAP before the prices on its line
+## (wait_box), WAIT_HEIGHT high, in WAIT_SIZE print or smaller to fit: big enough to read from the
+## chair. A card that can wait (gated) keeps its heading in WIDE_HEADING_BOX, above the line's two rows.
+const WAIT_LEFT := -0.158
+const WAIT_GAP := 0.008
+const WAIT_HEIGHT := 0.068
+const WAIT_SIZE := 84
 const TITLE_FONT := preload("res://assets/fonts/Oswald.ttf")
 ## Fine pixels and big font sizes keep the text crisp.
 const PIXEL := 0.0003
@@ -151,10 +158,11 @@ func _fill(card: Dictionary) -> void:
 	form.font_size = fit_size(tr(form.text), FORM_SIZE, FORM_BOX)
 	# Long titles (German ones above all) print smaller so they stay between the form line and the price box.
 	var heading := $Look/Heading as Label3D
-	var heading_box := WIDE_HEADING_BOX if is_wide else HEADING_BOX
+	var raised := is_wide or gated(card)
+	var heading_box := WIDE_HEADING_BOX if raised else HEADING_BOX
 	heading.text = heading_text(tr(card.title), heading_box)
 	heading.font_size = fit_size(heading.text, HEADING_SIZE, heading_box)
-	if is_wide:
+	if raised:
 		heading.position.z -= WIDE_HEADING_UP
 	if card.get("crooked", false):  # Typed slightly crooked (the former staff's memos).
 		heading.rotate_y(CROOKED)
@@ -404,6 +412,9 @@ func blink() -> void:
 ## Waiting for its universe share (`line`: UpgradeDesk.share_wait), the card prints `line` bottom left
 ## and fades its prices (WAIT_INK); "" (the share owned) clears both.
 func show_share_wait(line: String) -> void:
+	var box := wait_box(_prices_left())
+	_share_wait.width = box.x / PIXEL
+	_share_wait.font_size = fit_size(line, WAIT_SIZE, box)
 	_share_wait.text = line
 	_share_wait.visible = line != ""
 	for price_part in _prices:
@@ -411,6 +422,33 @@ func show_share_wait(line: String) -> void:
 
 
 ## Plays the desk's sound `sound` (a SoundCue on the UpgradeDesk) at the card.
+## Whether `card` (a CARDS entry) can lie in the tray short of what it needs (UpgradeDesk.share_wait):
+## a universe share (`pct`) or the rocket built (`assembled`).
+static func gated(card: Dictionary) -> bool:
+	return card.has("pct") or card.has("assembled")
+
+
+## The box (metres) the share line wraps in when the prices on its line start at x `prices_left`.
+static func wait_box(prices_left: float) -> Vector2:
+	return Vector2(prices_left - WAIT_GAP - WAIT_LEFT, WAIT_HEIGHT)
+
+
+## Where the leftmost price print on the bottom line starts (x, metres in look space).
+func _prices_left() -> float:
+	var left := PRICE_AT.x - PRICE_WIDTH * 0.5
+	for part: Node3D in _prices:
+		if not part.visible:
+			continue
+		if part is Label3D:
+			var label := part as Label3D
+			var w := TITLE_FONT.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x * PIXEL
+			left = minf(left, label.position.x - (w if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else w * 0.5))
+		elif part is Sprite3D:
+			var icon := part as Sprite3D
+			left = minf(left, icon.position.x - icon.texture.get_width() * icon.pixel_size * 0.5)
+	return left
+
+
 func _cue(sound: StringName) -> void:
 	var cue := get_parent().get_node_or_null(NodePath(sound)) as SoundCue
 	if cue != null:
