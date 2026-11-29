@@ -1581,3 +1581,59 @@ func test_galaxy_names_never_overlap_on_screen_even_zoomed_out_in_german() -> vo
 		for b in range(a + 1, boxes.size()):
 			assert_bool(boxes[a].intersects(boxes[b])).override_failure_message("%s / %s" % [boxes[a], boxes[b]]).is_false()
 	assert_bool(universe.board(1)[0].name_shown()).is_true()  # Home always keeps its name.
+
+
+func _crowded_universe(universe: Universe) -> Survey:
+	var survey := _universe_survey(universe, Survey.new())
+	for i in [1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36, 37, 40, 41, 44, 45, 48, 49, 52]:
+		survey.owner[i] = Survey.OURS
+		survey.resist[i] = 0.0
+		survey.drones[i] = 1.0e18 * (i + 1)
+	universe._process(10.0)  # The camera settles at the home view.
+	return survey
+
+
+func test_at_the_universe_home_owned_counts_never_overlap_each_other_the_names_or_the_head_office() -> void:
+	var universe := _universe()
+	var survey := _crowded_universe(universe)
+	universe.sync(survey)
+	var office := universe.station_rect()
+	var boxes: Array[Rect2] = []
+	var hidden := 0
+	for planet in universe.board(2):
+		if survey.owner[planet.index] != Survey.OURS:
+			continue
+		if planet.count_shown() == "":
+			hidden += 1
+			continue
+		var box := planet.count_rect(universe.camera)
+		if planet.index > 0:
+			assert_bool(box.intersects(office)).override_failure_message(planet.title).is_false()
+			for other in universe.board(2):
+				if other.name_shown():
+					assert_bool(box.intersects(other.name_rect(universe.camera))).override_failure_message(planet.title + " on " + other.title).is_false()
+			assert_bool(box.intersects(Universe.label_rect(universe.camera, universe.get_node("Tiers/Universe/Caption") as Label3D))).is_false()
+		boxes.append(box)
+	assert_int(hidden).is_greater(0)  # 25 counts round LOCAL GROUP would be one blot.
+	assert_int(boxes.size()).is_greater_equal(3)
+	assert_str(universe.board(2)[0].count_shown()).is_not_empty()  # Home's count stays: where to drag from.
+	for a in boxes.size():
+		for b in range(a + 1, boxes.size()):
+			assert_bool(boxes[a].intersects(boxes[b])).override_failure_message("%s / %s" % [boxes[a], boxes[b]]).is_false()
+
+
+func test_a_hidden_universe_count_shows_on_hover_and_every_count_shows_once_zoomed_in() -> void:
+	var universe := _universe()
+	var survey := _crowded_universe(universe)
+	universe.sync(survey)
+	var hidden := universe.board(2).filter(func(p: Planet) -> bool: return survey.owner[p.index] == Survey.OURS and p.count_shown() == "")
+	assert_bool(hidden.is_empty()).is_false()
+	universe.hover(hidden[0])
+	universe.sync(survey)
+	assert_str((hidden[0] as Planet).count_shown()).is_not_empty()
+	universe.hover(null)
+	universe.zoom = 0.6
+	universe.sync(survey)
+	for planet in universe.board(2):
+		if survey.owner[planet.index] == Survey.OURS:
+			assert_str(planet.count_shown()).override_failure_message(planet.title).is_not_empty()

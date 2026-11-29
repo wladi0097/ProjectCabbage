@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_font"]
 [ext_resource type="PackedScene" path="res://entities/telescope/galaxy_node.tscn" id="7_galaxy"]
 [ext_resource type="Script" path="res://entities/telescope/survey_lanes.gd" id="8_lanes"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_lane_dots.gdshader" id="40_lanedots"]
 [ext_resource type="PackedScene" path="res://entities/telescope/head_office/head_office.tscn" id="9_office"]
 [ext_resource type="PackedScene" path="res://entities/telescope/universe_node.tscn" id="10_cluster"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_start.wav" id="11_reveal"]
@@ -113,11 +114,8 @@ roughness = 0.95
 albedo_color = Color(0.58, 0.53, 0.43, 1)
 roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="LaneInk"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0.55, 0.6, 0.6, 0.16)
+[sub_resource type="ShaderMaterial" id="LaneInk"]
+shader = ExtResource("40_lanedots")
 
 [sub_resource type="StandardMaterial3D" id="RouteInk"]
 transparency = 1

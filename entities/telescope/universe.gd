@@ -348,6 +348,25 @@ func sync(survey: Survey) -> void:
 			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
 	if survey.tier == 1:
 		declutter_names(board(1), [board(1)[0], board(1)[survey.boss()], hovered, focus])
+	if survey.tier == 2 and focus == null and zoom >= 1.0:  # Zoomed in, every count fits.
+		var keep: Array = [board(2)[0], hovered]
+		for i in warned:
+			keep.append(board(2)[i])
+		for f in _fights:
+			if f.tier == 2 and f.body < board(2).size():
+				keep.append(board(2)[f.body])
+		if survey.walk_at >= 0.0 and survey.walk_from >= 0:
+			keep.append(board(2)[survey.walk_from])
+		var order := board(2).duplicate()
+		order.sort_custom(func(a: Planet, b: Planet) -> bool: return survey.drones[a.index] > survey.drones[b.index])
+		var blocked: Array = [station_rect()] if station.is_visible_in_tree() else []
+		var caption := $Tiers/Universe/Caption as Label3D
+		if caption.is_visible_in_tree():
+			blocked.append(label_rect(camera, caption))
+		for planet in board(2):
+			if planet.name_shown():
+				blocked.append(planet.name_rect(camera))
+		declutter_counts(order, keep, blocked)
 	if teaching:
 		if snap:  # Again, on Earth where it is now.
 			camera.transform = view_of(null)
@@ -442,6 +461,55 @@ func declutter_names(bodies: Array[Planet], first: Array) -> void:
 			planet.show_name(false)
 		else:
 			placed.append(box)
+
+
+## UNIVERSE's home view: owned clusters crowd round LOCAL GROUP, so a count that would overlap one
+## already placed (in `order`: the biggest garrisons first) or a `blocked` box (the HEAD OFFICE, the names
+## and the NOT TO SCALE caption) is hidden.
+## The `keep` ones (home, the hovered, a raid's target, a fight's or a walkout's body) always show.
+func declutter_counts(order: Array[Planet], keep: Array, blocked: Array) -> void:
+	var placed: Array[Rect2] = []
+	placed.assign(blocked)
+	var kept: Array[Planet] = []
+	for planet in keep:
+		if planet != null and not kept.has(planet):
+			kept.append(planet)
+	var all: Array[Planet] = kept.duplicate()
+	for planet in order:
+		if not kept.has(planet):
+			all.append(planet)
+	for planet in all:
+		var box: Rect2 = planet.count_rect(camera)
+		if box.size == Vector2.ZERO:
+			continue
+		box = box.grow(2.0)
+		if not kept.has(planet) and placed.any(func(other: Rect2) -> bool: return other.intersects(box)):
+			planet.hide_count()
+		else:
+			placed.append(box)
+
+
+## A fixed-size, billboarded `label`'s box on `eye`'s screen (px): pixel_size · height / (2 · tan(fov / 2))
+## px a point, as Planet.name_rect.
+static func label_rect(eye: Camera3D, label: Label3D) -> Rect2:
+	var height := maxf(1.0, eye.get_viewport().get_visible_rect().size.y)
+	var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(eye.fov) * 0.5))
+	var font := label.font if label.font != null else ThemeDB.fallback_font
+	var extent := Vector2(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x, label.font_size) * px
+	var mid := eye.unproject_position(label.global_position) + Vector2(label.offset.x, -label.offset.y) * px
+	return Rect2(mid - extent / 2.0, extent)
+
+
+## The HEAD OFFICE on `camera`'s screen (px): a ball as wide as its barrel reaches (it turns to any side),
+## so no count is drawn over the model.
+func station_rect() -> Rect2:
+	var at := station.global_position
+	var muzzle := station.get_node(^"Model/Station/Muzzle") as Node3D
+	var reach := Vector2(muzzle.global_position.x - at.x, muzzle.global_position.z - at.z).length()
+	var box := Rect2(camera.unproject_position(at), Vector2.ZERO)
+	for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK, Vector3.UP, Vector3.DOWN]:
+		box = box.expand(camera.unproject_position(at + edge * reach))
+	return box
 
 
 ## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED (more staff on site than
