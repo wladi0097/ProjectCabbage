@@ -222,6 +222,7 @@ const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
 @onready var _silence: Control = $Side/Silence
 @onready var _observe: Button = %Observe
 @onready var _staff: Label = %Staff
+@onready var _balance: Label = %Balance
 
 ## Nodes on show when the view was last fitted (a card that shows more refits it).
 var _fitted := -1
@@ -241,6 +242,7 @@ func _process(_delta: float) -> void:
 	var save: SaveGame = SaveManager.save
 	if shown_ids(save).size() != _fitted:
 		_refit(0.4)
+	_balance.text = balance_text(save)
 	_silence.visible = save.stamped.has(SILENCE_CARD)
 	if _silence.visible:
 		var left := save.silence_until - save.play_seconds
@@ -249,6 +251,11 @@ func _process(_delta: float) -> void:
 		_observe.disabled = not can_observe(save)
 		_staff.text = dedication(save)
 		_staff.visible = _staff.text != ""
+
+
+## The hover slip for what the mouse is over on the sheet (the DRONE SPECIFICATION panel's previews).
+func hover_tip() -> String:
+	return _spec.hover_tip()
 
 
 ## The view's start: every node on show fits, centred (zoomed out as cards land), eased over `time` s.
@@ -318,6 +325,19 @@ static func node_data(id: String) -> Dictionary:
 ## The ids of the nodes on show in `save` (is_shown), in NODES order.
 static func shown_ids(save: SaveGame) -> Array:
 	return NODES.map(func(node: Dictionary) -> String: return node.id).filter(func(id: String) -> bool: return is_shown(id, save))
+
+
+## The sheet's corner: what the player holds of each currency a node on show is paid in, in a fixed
+## order (cash, Findings, commendations, cabbages): "ON HAND: $1.2M · ¶150K".
+static func balance_text(save: SaveGame) -> String:
+	var used := {}
+	for id: String in shown_ids(save):
+		used[UpgradeTree.currency_of(node_data(id))] = true
+	var parts: Array[String] = []
+	for currency: String in ["coins", "findings", "commendations", "stock"]:
+		if used.has(currency):
+			parts.append(UpgradeTree.price_tag(currency, save.get(currency)))
+	return TranslationServer.translate("ON HAND: %s") % " · ".join(parts) if not parts.is_empty() else ""
 
 
 ## Who the silence is held for: FOR THE STAFF OF the last incident lost (save.last_lost_incident; ""

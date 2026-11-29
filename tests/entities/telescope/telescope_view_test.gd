@@ -189,6 +189,24 @@ func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
 	assert_bool(view.visible).is_true()
 
 
+func test_to_desk_is_a_tab_like_survey_stacked_under_it_on_the_right_edge_with_an_icon() -> void:
+	var view := _view(true)
+	var back := view.get_node("%Back") as Button
+	var tab := view.get_node("%SurveyTab") as Button
+	assert_float(back.anchor_left).is_equal(1.0)
+	assert_float(back.offset_left).is_equal(tab.offset_left)
+	assert_float(back.rotation).is_equal(tab.rotation)
+	assert_float(back.offset_right - back.offset_left).is_equal(tab.offset_right - tab.offset_left)
+	# Turned a quarter left, the tab reaches up from its offset_top: TO DESK starts below SURVEY's end, with a gap.
+	var gap := (back.offset_top - (back.offset_right - back.offset_left)) - tab.offset_top
+	assert_float(gap).is_between(8.0, 24.0)
+	assert_object(back.get_theme_stylebox("normal")).is_same(tab.get_theme_stylebox("normal"))
+	assert_object(back.get_theme_stylebox("hover")).is_same(tab.get_theme_stylebox("hover"))
+	assert_int(back.get_theme_font_size("font_size")).is_equal(tab.get_theme_font_size("font_size"))
+	assert_object(back.icon).is_not_null()
+	assert_object(tab.icon).is_not_null()
+
+
 func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> void:
 	var view := _view(true)
 	view.open()
@@ -258,11 +276,92 @@ func test_the_first_open_names_the_first_move_until_drones_go_to_the_moon() -> v
 	assert_bool(lesson.visible).is_false()
 
 
-func test_the_bottom_line_names_the_wheel_zoom_on_every_tier() -> void:
+func test_the_bottom_line_names_the_wheel_to_look_closer_on_every_tier() -> void:
 	var view := _view(true)
 	for tier in 3:
 		_tier_survey(view, tier)
-		assert_str(view.controls_text()).contains("WHEEL: ZOOM")
+		assert_str(view.controls_text()).contains("DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT")
+
+
+func test_the_bottom_line_starts_with_only_the_three_core_controls() -> void:
+	var view := _view(true)
+	_tier_survey(view, 0)
+	view.survey.save.stamped.clear()
+	assert_array(TelescopeView.controls(view.survey)).is_equal(TelescopeView.CONTROLS_CORE)
+	assert_int(TelescopeView.CONTROLS_CORE.size()).is_equal(3)
+
+
+func test_send_half_and_cancel_join_with_the_replication_clause_and_redirect_after_the_first_conversion() -> void:
+	var view := _view(true)
+	var survey := _tier_survey(view, 0)
+	survey.save.stamped.clear()
+	survey.save.stamped.append(Survey.CARD_REPLICATION)
+	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_CANCEL])
+	assert_array(TelescopeView.controls(survey)).not_contains([TelescopeView.CONTROLS_REDIRECT])
+	survey.save.bodies_converted = 1
+	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_REDIRECT])
+
+
+func test_directives_join_the_bottom_line_only_once_the_head_office_is_up() -> void:
+	var view := _view(true)
+	var survey := _tier_survey(view, 2)
+	assert_array(TelescopeView.controls(survey)).not_contains([TelescopeView.CONTROLS_DIRECTIVE])
+	survey.save.station_commissioned = true
+	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_DIRECTIVE])
+
+
+func test_a_new_control_stands_out_and_is_taped_once_then_settles() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	var line := view.get_node("%TapeLine") as Label
+	assert_bool(line.visible).is_false()  # The three core controls are never announced.
+	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
+	view._process(0.1)
+	view._process(0.0)  # The tape line shows from the next frame.
+	assert_bool(line.visible).is_true()
+	assert_str(line.text).contains("NEW CONTROL ON FILE: HOLD SHIFT WHILE DRAGGING: SEND HALF · RIGHT-CLICK OR ESC: CANCEL A DRAG")
+	assert_str(view._controls_bbcode()).contains("[bgcolor")
+	view._process(TelescopeView.NEW_TIME)
+	assert_str(view._controls_bbcode()).not_contains("[bgcolor")
+	view._process(TelescopeView.TAPE_TIME)
+	view._process(0.1)
+	assert_bool(line.visible).is_false()  # Seen (save.tooltips_seen): never announced again.
+	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.CONTROLS_CANCEL)).is_true()
+
+
+func test_the_bottom_line_stays_short_the_core_controls_or_only_the_new_ones_while_fresh() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	assert_array(view.line_keys()).is_equal(TelescopeView.CONTROLS_CORE)
+	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
+	view._process(0.1)
+	assert_array(view.line_keys()).is_equal([TelescopeView.CONTROLS_SHIFT, TelescopeView.CONTROLS_CANCEL])
+	view._process(TelescopeView.NEW_TIME)
+	assert_array(view.line_keys()).is_equal(TelescopeView.CONTROLS_CORE)
+
+
+func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	var help := view.get_node("%HelpPanel") as Control
+	assert_bool(help.visible).is_false()
+	(view.get_node("%Help") as Button).pressed.emit()
+	view._process(0.0)
+	assert_bool(help.visible).is_true()
+	var rows := view.get_node("%HelpControls").get_children().map(func(row: Label) -> String: return row.text)
+	assert_array(rows).is_equal(TelescopeView.CONTROLS_CORE)  # Nothing unlocked yet.
+	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
+	view.survey.save.bodies_converted = 1
+	view._process(0.0)
+	rows = view.get_node("%HelpControls").get_children().map(func(row: Label) -> String: return row.text)
+	assert_array(rows).contains([TelescopeView.CONTROLS_SHIFT, TelescopeView.CONTROLS_REDIRECT])
+	assert_array(rows).not_contains([TelescopeView.CONTROLS_SWEEP, TelescopeView.CONTROLS_DIRECTIVE])
+	view._input(_esc())
+	assert_bool(help.visible).is_false()  # Esc closes it first, the view stays.
+	assert_bool(view.visible).is_true()
 
 
 func test_the_build_rate_has_its_own_line_on_the_slip() -> void:
@@ -438,9 +537,9 @@ func _galaxy_view() -> TelescopeView:
 
 func test_the_standing_route_gesture_joins_the_controls_once_standing_orders_is_stamped() -> void:
 	var view := _galaxy_view()
-	assert_str(view.controls_text()).not_contains("STANDING ROUTE")
+	assert_str(view.controls_text()).not_contains(TelescopeView.CONTROLS_ROUTE)
 	view.survey.save.stamped.append(Survey.CARD_ORDERS)
-	assert_str(view.controls_text()).contains("RIGHT-DRAG FROM A BODY OF OURS: STANDING ROUTE")
+	assert_str(view.controls_text()).contains("STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE")
 
 
 func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void:
@@ -579,10 +678,10 @@ func test_the_stage_line_shows_the_directive_charge_in_whole_percent_never_round
 	assert_str(view.charge_text(1.0)).is_equal("DIRECTIVE CHARGE 100%")
 
 
-func test_the_bottom_line_says_a_drag_sends_all_and_a_shift_drag_half() -> void:
+func test_the_controls_say_a_click_on_your_body_picks_a_share_and_shift_sends_half() -> void:
 	var view := _view(true)
 	for tier in 3:
 		_tier_survey(view, tier)
-		assert_str(view.controls_text()).contains("SEND ALL INTERNS")
-		assert_str(view.controls_text()).contains("SHIFT+DRAG: SEND HALF")
+		assert_str(view.controls_text()).contains("CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY")
+		assert_str(view.controls_text()).contains("HOLD SHIFT WHILE DRAGGING: SEND HALF")
 	assert_str(TelescopeView.HINT_SEND).contains("SHIFT+DRAG SENDS HALF")

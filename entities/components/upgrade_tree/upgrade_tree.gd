@@ -71,6 +71,10 @@ const OFF := Vector2(-1e9, -1e9)
 @export var popup_scale := 1.0
 ## Where the hub sits in the view, as a fraction of its size (the depot's org chart: at the top).
 @export var hub_at := Vector2(0.5, 0.5)
+## Each node not yet bought carries its price as a tag on its right (price_tag; the SURVEY sheet).
+@export var show_prices := false
+## The faintest a price tag is drawn (a greyed node's own ink can go to 0.16).
+const TAG_ALPHA := 0.5
 
 ## The tree's script (see above), set by the host.
 var rules: Variant
@@ -198,6 +202,16 @@ static func pulse(time: float) -> float:
 ## "commendations".
 static func currency_of(node: Dictionary) -> String:
 	return node.get("currency", "coins")
+
+
+## A node's price tag beside it (show_prices), and the same short form for a balance.
+const PRICE_TAG := {coins = "$%s", findings = "¶%s", stock = "%s CABBAGES", commendations = "%s COMMENDATIONS"}
+
+
+## `amount` of currency `currency` ("coins", "findings", "stock", "commendations") in its short form
+## (PRICE_TAG): "$500K", "¶1".
+static func price_tag(currency: String, amount: int) -> String:
+	return TranslationServer.translate(PRICE_TAG.get(currency, PRICE_TAG.coins)) % Num.text(amount)
 
 
 const COST_LINE := {coins = "COST $%s", findings = "COST ¶%s", stock = "COST %s CABBAGES", commendations = "COST %s COMMENDATIONS"}
@@ -335,11 +349,13 @@ func fit(ids: Array, most := 1.0) -> Array:
 	var box := Rect2()
 	for id: String in ids:
 		box = box.expand(rules.node_data(id).at)
-	var span := box.size * unit + Vector2(6.0, 4.0) * r
+	# Price tags (show_prices) reach about one and a half radii further right than a title's half.
+	var tags := 1.5 if show_prices else 0.0
+	var span := box.size * unit + Vector2(6.0 + tags, 4.0) * r
 	var zoom := clampf(minf(minf(size.x / span.x, size.y / span.y), most), zoom_min, most)
 	# The titles stand over their nodes (two and a half radii) and the rims under them (one, and half
-	# for air): the middle sits half a radius above the box's.
-	var middle: Vector2 = wheel[0] - _pan + (box.get_center() * unit - Vector2(0.0, 0.5 * r)) * zoom
+	# for air): the middle sits half a radius above the box's (and half the tags' reach right of it).
+	var middle: Vector2 = wheel[0] - _pan + (box.get_center() * unit + Vector2(tags * 0.5 * r, -0.5 * r)) * zoom
 	return [zoom, size / 2.0 - middle]
 
 
@@ -594,6 +610,12 @@ func _draw_node(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void
 	# the next node's title in the vertical chains.
 	var font_size := int(clampf(r * 0.6, 9.0, 34.0))
 	_layer.draw_string(font, at + Vector2(-200.0, -r - 8.0), tr(node.title), HORIZONTAL_ALIGNMENT_CENTER, 400.0, font_size, line)
+	# The price on its right at the node's middle, in the node's ink: greyed with it while it can't be
+	# paid or waits, but never past reading (TAG_ALPHA).
+	if show_prices and not is_bought:
+		var tag_size := int(clampf(r * 0.55, 9.0, 30.0))
+		_layer.draw_string(font, at + Vector2(r + 6.0, tag_size * 0.36), price_tag(currency_of(node), rules.price_of(node.id, save)),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, Color(ink, maxf(alpha, TAG_ALPHA)))
 
 
 ## A department: info only, so a rounded plate in the hub's green with its glyph and name, never

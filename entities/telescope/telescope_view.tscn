@@ -10,6 +10,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_3.wav" id="8_tick3"]
 [ext_resource type="SystemFont" path="res://assets/fonts/terminal_font.tres" id="9_mono"]
 [ext_resource type="PackedScene" path="res://entities/telescope/survey_sheet.tscn" id="10_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/survey_tab_icon.svg" id="12_survey"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/desk_tab_icon.svg" id="13_desk"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -40,6 +42,36 @@ bg_color = Color(0.13, 0.15, 0.14, 0.15)
 [sub_resource type="StyleBoxFlat" id="BarInk"]
 bg_color = Color(0.13, 0.15, 0.14, 1)
 
+[sub_resource type="StyleBoxFlat" id="Strip"]
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.05, 0.06, 0.065, 0.86)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.35)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="HelpSheet"]
+content_margin_left = 22.0
+content_margin_top = 16.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.05, 0.06, 0.065, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.68, 0.72, 0.35)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [sub_resource type="StyleBoxFlat" id="Buff"]
 content_margin_left = 12.0
 content_margin_top = 4.0
@@ -69,51 +101,6 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 3
-
-[sub_resource type="StyleBoxFlat" id="Plaque"]
-content_margin_left = 18.0
-content_margin_top = 6.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.72, 0.73, 0.69, 1)
-border_width_left = 1
-border_width_top = 4
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.13, 0.15, 0.14, 0.85)
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 4
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="PlaqueHover"]
-content_margin_left = 18.0
-content_margin_top = 6.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.8, 0.8, 0.76, 1)
-border_width_left = 1
-border_width_top = 4
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.13, 0.15, 0.14, 1)
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 5
-shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="PlaquePressed"]
-content_margin_left = 18.0
-content_margin_top = 7.0
-content_margin_right = 18.0
-content_margin_bottom = 7.0
-bg_color = Color(0.13, 0.15, 0.14, 1)
-border_width_left = 1
-border_width_top = 4
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.13, 0.15, 0.14, 1)
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 2
-shadow_offset = Vector2(0, 1)
 
 [node name="TelescopeView" type="CanvasLayer"]
 layer = 2
@@ -203,9 +190,9 @@ horizontal_alignment = 1
 [node name="Stage" type="Label" parent="View/Owned/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.7)
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_fonts/font = ExtResource("9_mono")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "SYSTEM · 1/13 BODIES · 1 SPECK = 1 DRONE"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -261,34 +248,37 @@ theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("Buff")
 theme_override_styles/hover = SubResource("BuffHover")
 theme_override_styles/pressed = SubResource("BuffHover")
+theme_override_constants/h_separation = 10
 text = "SURVEY"
+icon = ExtResource("12_survey")
 
 [node name="Back" type="Button" parent="View"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 48)
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -80.0
-offset_right = 192.0
-offset_bottom = -32.0
-grow_vertical = 0
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -48.0
+offset_top = 346.0
+offset_right = 172.0
+offset_bottom = 394.0
+rotation = -1.5708
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
-theme_override_colors/font_pressed_color = Color(0.72, 0.73, 0.69, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.72, 0.73, 0.69, 1)
-theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("Plaque")
-theme_override_styles/hover = SubResource("PlaqueHover")
-theme_override_styles/pressed = SubResource("PlaquePressed")
-theme_override_styles/hover_pressed = SubResource("PlaquePressed")
+theme_override_colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_constants/h_separation = 10
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("Buff")
+theme_override_styles/hover = SubResource("BuffHover")
+theme_override_styles/pressed = SubResource("BuffHover")
 text = "TO DESK"
+icon = ExtResource("13_desk")
 
-[node name="Controls" type="Label" parent="View"]
+[node name="Controls" type="PanelContainer" parent="View"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -297,19 +287,117 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 220.0
-offset_top = -72.0
+offset_top = -64.0
 offset_right = -220.0
-offset_bottom = -18.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Strip")
+
+[node name="Line" type="HBoxContainer" parent="View/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsText" type="RichTextLabel" parent="View/Controls/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
 auto_translate_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.94, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.03, 0.035, 0.035, 1)
-theme_override_constants/outline_size = 5
+theme_override_colors/default_color = Color(0.86, 0.88, 0.86, 1)
+theme_override_font_sizes/normal_font_size = 21
+bbcode_enabled = true
+text = "[center]CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY  ·  DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT  ·  DRAG EMPTY SPACE: MOVE THE VIEW[/center]"
+fit_content = true
+scroll_active = false
+
+[node name="Help" type="Button" parent="View/Controls/Line"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Buff")
+theme_override_styles/hover = SubResource("BuffHover")
+theme_override_styles/pressed = SubResource("BuffHover")
+text = "?"
+
+[node name="HelpPanel" type="PanelContainer" parent="View"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -900.0
+offset_top = -76.0
+offset_right = -220.0
+offset_bottom = -76.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("HelpSheet")
+
+[node name="Rows" type="VBoxContainer" parent="View/HelpPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.8)
 theme_override_font_sizes/font_size = 17
-text = "CLICK: SELECT · DOUBLE-CLICK: FOCUS / BACK OUT · DRAG FROM A BODY OF OURS: SEND DRONES · DRAG DRONES: REDIRECT · DRAG EMPTY SPACE: PAN · WHEEL: ZOOM · RIGHT CLICK OR ESC: CANCEL"
-horizontal_alignment = 1
-vertical_alignment = 2
+text = "CONTROLS ON FILE"
+
+[node name="HelpControls" type="VBoxContainer" parent="View/HelpPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Rule" type="HSeparator" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+
+[node name="LegendTitle" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.8)
+theme_override_font_sizes/font_size = 17
+text = "ON THE BOARD"
+
+[node name="Green" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
+theme_override_font_sizes/font_size = 19
+text = "GREEN: OURS. BUILDING INTERNS. GREY: NOT YET CABBAGE."
+autowrap_mode = 3
+
+[node name="Contested" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
+theme_override_font_sizes/font_size = 19
+text = "TRIANGLE: A WORKS COUNCIL HOLDS OR THREATENS THE BODY. OUTNUMBER ITS PICKETS."
+autowrap_mode = 3
+
+[node name="Review" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
+theme_override_font_sizes/font_size = 19
+text = "UNDER REVIEW: ITS ACQUISITION EFFORT IS QUARTERED FOR A WHILE. SEND INTERNS NOW."
+autowrap_mode = 3
+
+[node name="Overstaffed" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
+theme_override_font_sizes/font_size = 19
+text = "OVERSTAFFED: MORE INTERNS ON SITE THAN CAN WORK THERE. THE SURPLUS IDLES."
 autowrap_mode = 3
 
 [node name="Lesson" type="Label" parent="View"]

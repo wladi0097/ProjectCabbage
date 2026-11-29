@@ -11,12 +11,17 @@ extends PanelContainer
 ## +25%. The readout row shows what the points do: BODIES PER MINUTE in SYSTEM and GALAXY, the clash
 ## strength in UNIVERSE, where the points feed battles, not the tape. Once STANDING ORDERS is stamped,
 ## its switch suspends or reinstates the autopilot (save.survey_autopilot, Survey.autopilot_on).
-## Save: save.autonomy_bought and save.spec ({speed, replication, conversion}).
+## Save: save.autonomy_bought and save.spec ({speed, replication, conversion, combat}).
 
 signal point_bought(n: int)
 
 const CARD := "drone_spec"
-const STATS: Array[String] = ["speed", "replication", "conversion"]
+const STATS: Array[String] = ["speed", "replication", "conversion", "combat"]
+## Each stat's name on the panel, and the line its name shows hovered (only those listed).
+const STAT_TITLES := {speed = "SPEED", replication = "REPLICATION", conversion = "CONVERSION", combat = "ASSERTIVENESS"}
+const STAT_TIPS := {combat = "Clash strength of every intern in a fight."}
+## A preview line of the hover slip: a figure before → after.
+const PREVIEW_LINE := "%s %s → %s"
 ## The AUTONOMY cap, and what each RAISE THE CAP step (survey tree chain raise_cap) adds.
 const CAP := 8
 const CAP_STEP := 4
@@ -163,7 +168,7 @@ static func bought(save: SaveGame) -> int:
 	return save.autonomy_bought
 
 
-## Points assigned to `stat` ("speed", "replication", "conversion").
+## Points assigned to `stat` (STATS).
 static func points_in(save: SaveGame, stat: String) -> int:
 	return Survey.spec_points(save, stat)
 
@@ -221,6 +226,74 @@ static func _set_points(save: SaveGame, stat: String, n: int) -> void:
 	var spec := save.spec.duplicate()
 	spec[stat] = n
 	save.spec = spec
+
+
+## The hover slip for the control under the mouse (the telescope view shows it while the sheet is open):
+## a stat's + or − the before → after of what that point would change (preview), a stat's name its
+## line (STAT_TIPS), a STANDING ORDERS switch the orders before → after (orders_preview); else "".
+func hover_tip() -> String:
+	var under := get_viewport().gui_get_hovered_control()
+	if under == null or not is_visible_in_tree() or not is_ancestor_of(under):
+		return ""
+	var save: SaveGame = SaveManager.save
+	if under == _in_force or under == _suspended:
+		return orders_preview(save, under == _in_force)
+	for stat in STATS:
+		var row := _row(stat)
+		if under == row.get_node("Bar/Plus"):
+			return preview(save, stat, 1)
+		if under == row.get_node("Bar/Minus"):
+			return preview(save, stat, -1)
+		if under == row.get_node("Head/Name") and STAT_TIPS.has(stat):
+			return tr(STAT_TIPS[stat])
+	return ""
+
+
+## What moving one point into (`step` 1) or out of (−1) `stat` would do, one line per figure it moves
+## (the stat's bonus, then what it drives), each before → after: worked out by the real rules on the save
+## with the point moved and the old spec put straight back. "" when the move isn't allowed (raise, lower).
+static func preview(save: SaveGame, stat: String, step: int) -> String:
+	var n := points_in(save, stat)
+	if (step > 0 and assigned(save) >= bought(save)) or (step < 0 and n <= 0):
+		return ""
+	var before := figures(save, stat)
+	var spec := save.spec
+	_set_points(save, stat, n + step)
+	var after := figures(save, stat)
+	save.spec = spec
+	var lines: Array[String] = []
+	for i in before.size():
+		lines.append(PREVIEW_LINE % [TranslationServer.translate(before[i][0]), before[i][1], after[i][1]])
+	return "\n".join(lines)
+
+
+## The figures `stat` drives in `save`, as [title, value] pairs: its bonus, then travel time (SPEED), the
+## multiplier and bodies a minute (REPLICATION, CONVERSION) or the clash strength (ASSERTIVENESS).
+static func figures(save: SaveGame, stat: String) -> Array:
+	var out := [[STAT_TITLES[stat], "+%d%%" % roundi(100.0 * Survey.POINT * points_in(save, stat))]]
+	match stat:
+		"speed":
+			out.append(["TRAVEL, ACROSS THE CHART" if save.survey_tier == 0 else "TRAVEL, PER LANE HOP",
+					TranslationServer.translate("%s S") % Num.fixed(travel_seconds(save), 1)])
+		"replication":
+			out.append(["BODIES PER MINUTE (EST.)", Num.fixed(bodies_per_minute(save), 2)])
+		"conversion":
+			out.append(["BODIES PER MINUTE (EST.)", Num.fixed(bodies_per_minute(save), 2)])
+		"combat":
+			out.append(["CLASH STRENGTH", "×" + Num.fixed(Survey.strength(save), 2)])
+	return out
+
+
+## What turning the STANDING ORDERS switch to `on` would do: STANDING ORDERS before → after (orders_text,
+## from the real period and share); "" when it is already there.
+static func orders_preview(save: SaveGame, on: bool) -> String:
+	if save.survey_autopilot == on:
+		return ""
+	var before := orders_text(save)
+	save.survey_autopilot = on
+	var after := orders_text(save)
+	save.survey_autopilot = not on
+	return PREVIEW_LINE % [TranslationServer.translate("STANDING ORDERS"), before, after]
 
 
 ## Bodies a minute the survey takes at this spec and these tree steps (an estimate, see STEP_RATIO).
