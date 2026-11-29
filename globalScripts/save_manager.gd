@@ -229,6 +229,7 @@ func _new_save() -> SaveGame:
 	created.version = get_current_version()
 	created.created = int(Time.get_unix_time_from_system())
 	created.migration = SaveGame.MIGRATION
+	created.fight_seed = randi()
 	return created
 
 

@@ -192,7 +192,7 @@ rings = 6
 [sub_resource type="MultiMesh" id="FlashDots"]
 transform_format = 1
 use_colors = true
-instance_count = 64
+instance_count = 256
 visible_instance_count = 0
 mesh = SubResource("Flash")
 

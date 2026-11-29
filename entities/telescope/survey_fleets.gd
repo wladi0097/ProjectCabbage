@@ -40,8 +40,8 @@ class Speck:
 	var along: float
 	var ring := 0.0
 	var spin := 0.0
-	## A ring's places (0: one per ship): a fight's rings keep their spacing as ships blink out.
-	var slots := 0
+	## Ships placed one by one (a fight's, Universe._show_fights): drawn as they are, count ignored.
+	var placed: Array[Transform3D] = []
 
 	func _init(from_at: Vector2, to_at: Vector2, at: float, drones: float, route := PackedVector2Array(), whole := -1.0) -> void:
 		from = from_at
@@ -85,7 +85,7 @@ static func shares(fleets: Array[Speck], per: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var total := 0
 	for fleet in fleets:
-		out.append(specks(fleet.count, per))
+		out.append(fleet.placed.size() if not fleet.placed.is_empty() else specks(fleet.count, per))
 		total += out[-1]
 	if total <= MAX_SPECKS:
 		return out
@@ -101,7 +101,9 @@ static func transforms(fleets: Array[Speck], per := 1, px := PX) -> Array[Transf
 	var out: Array[Transform3D] = []
 	var counts := shares(fleets, per)
 	for f in fleets.size():
-		if fleets[f].ring > 0.0:
+		if not fleets[f].placed.is_empty():
+			out.append_array(fleets[f].placed.slice(0, counts[f]))
+		elif fleets[f].ring > 0.0:
 			_circle(fleets[f], counts[f], px, out)
 		else:
 			_stream(fleets[f], counts[f], px, out)
@@ -143,8 +145,7 @@ static func _stream(fleet: Speck, n: int, px: float, out: Array[Transform3D]) ->
 
 ## Picket `fleet`'s `n` ships circling its body (`ring` units out, turned `spin`), noses along the turn.
 static func _circle(fleet: Speck, n: int, px: float, out: Array[Transform3D]) -> void:
-	var places := maxi(n, fleet.slots)
 	for k in n:
-		var a := fleet.spin + TAU * k / places
+		var a := fleet.spin + TAU * k / n
 		var at := Vector3(fleet.from.x + cos(a) * fleet.ring, LIFT, fleet.from.y + sin(a) * fleet.ring)
 		out.append(ship(at, Vector3(-sin(a), 0.0, cos(a)), px))

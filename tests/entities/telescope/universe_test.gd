@@ -1206,7 +1206,7 @@ func _contested(universe: Universe, garrison: float, pickets: float, shown := tr
 	return survey
 
 
-func test_a_fight_plays_at_its_body_for_two_seconds_and_ends_with_its_stamp() -> void:
+func test_a_fight_plays_at_its_body_for_fight_time_and_ends_with_its_stamp_where_the_warning_was() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
 	survey.step(20.0)  # The raid: 20 raiders on our 200.
@@ -1217,40 +1217,153 @@ func test_a_fight_plays_at_its_body_for_two_seconds_and_ends_with_its_stamp() ->
 	var body := universe.board(1)[1]
 	survey.time = f.at + Universe.FIGHT_TIME * 0.5
 	universe.sync(survey)
-	assert_str(body.stamp_text()).is_empty()  # Mid-fight: no stamp yet.
+	assert_str(body.stamp_text()).is_empty()  # Mid-fight: no stamp yet, the warning up.
+	assert_bool(body.is_alerted()).is_true()
 	var ours := Universe.fight_ships(f.ours_in, f.ours_out, Survey.SPECK[1])
-	assert_int(universe.fleets.multimesh.visible_instance_count).is_between(ours.y + 1, ours.x - 1)  # Some blinked out.
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_between(ours.y + 1, ours.x - 1)  # Some popped.
 	assert_int(universe.pickets.multimesh.visible_instance_count).is_greater(4)  # The 20 still picketing, plus the raiders.
 	assert_int((universe.get_node("Flashes") as MultiMeshInstance3D).multimesh.visible_instance_count).is_greater(0)
+	survey.time = f.at + Universe.FIGHT_TIME * 0.999
+	universe.sync(survey)
+	assert_str(body.stamp_text()).is_empty()  # The stamp waits for the whole playback.
 	survey.time = f.at + Universe.FIGHT_TIME + 0.2
 	universe.sync(survey)
 	assert_str(body.stamp_text()).is_equal(universe.stamp_text(f))
-	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)  # The rings are gone.
+	assert_bool(body.is_alerted()).is_false()  # The ⚠ turned into the stamp.
+	var stamp := body.get_node("Body/Stamp") as Label3D
+	assert_float(stamp.offset.y).is_equal_approx((body.get_node("Body/Alert") as Label3D).offset.y, 4.0)
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)  # The fleets are gone.
 	survey.time = f.at + Universe.FIGHT_TIME + Universe.STAMP_TIME + 0.1
 	universe.sync(survey)
 	assert_str(body.stamp_text()).is_empty()
 	assert_array(universe.fights()).is_empty()
 
 
-func test_a_lost_fight_is_stamped_lost_and_a_won_one_with_its_commendations() -> void:
+func test_a_won_attack_is_stamped_acquired_a_beaten_raid_retained_and_a_lost_fight_lost() -> void:
 	var universe := _universe()
 	var f := Survey.Fight.new()
 	f.won = true
 	f.paid = 12
-	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("WON +%s") % "12")
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("ACQUIRED +%s") % "12")
 	f.paid = 0
-	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("WON"))
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("ACQUIRED"))
+	f.raid = true
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("RETAINED"))
+	f.paid = 12
+	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("RETAINED +%s") % "12")
 	f.won = false
 	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("LOST"))
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("de")
 	var lost := universe.stamp_text(f)
 	f.won = true
-	f.paid = 12
+	f.raid = false
 	var won := universe.stamp_text(f)
 	TranslationServer.set_locale(was)
 	assert_str(lost).is_equal("VERLOREN")
-	assert_str(won).is_equal("GEWONNEN +12")
+	assert_str(won).is_equal("ERWORBEN +12")
+
+
+func test_each_side_loses_exactly_the_ships_its_fight_record_lost_by_the_end_of_the_playback() -> void:
+	for ships: Vector2i in [Vector2i(24, 0), Vector2i(24, 17), Vector2i(1, 0), Vector2i(2, 0), Vector2i(9, 9), Vector2i(12, 3)]:
+		for loser in [true, false]:
+			assert_int(Universe.ships_down(ships, loser, 0.0)).is_equal(0)
+			var was := 0
+			for step in 21:
+				var down := Universe.ships_down(ships, loser, step / 20.0)
+				assert_int(down).is_greater_equal(was)  # Ships only ever fall out.
+				was = down
+			assert_int(Universe.ships_down(ships, loser, 1.0)).is_equal(ships.x - ships.y)
+	assert_int(Universe.routed(Vector2i(24, 0), true)).is_greater(0)  # The loser's last ships flee.
+	assert_int(Universe.routed(Vector2i(24, 10), false)).is_equal(0)  # The winner's never.
+
+
+func test_the_ships_on_the_board_mid_fight_are_those_not_yet_lost() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.step(20.0)
+	var f := universe.fights()[0]
+	var ours := Universe.fight_ships(f.ours_in, f.ours_out, Survey.SPECK[1])
+	for share in [0.1, 0.4, 0.7, 0.95]:
+		survey.time = f.at + Universe.FIGHT_TIME * share
+		universe.sync(survey)
+		assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(ours.x - Universe.ships_down(ours, not f.won, share))
+
+
+func test_the_body_keeps_its_old_owner_tint_until_the_fight_has_played_out() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey._clash(2, 500.0, true, 1)  # Our 500 take the rivals' body: it goes grey at once in the sim.
+	assert_int(survey.owner[2]).is_equal(Survey.GREY)
+	var f := universe.fights()[0]
+	var state := universe.board(1)[2].get_node("Body/Globe/State") as MeshInstance3D
+	survey.time = f.at + Universe.FIGHT_TIME * 0.9
+	universe.sync(survey)
+	assert_int(state.get_instance_shader_parameter(&"owner")).is_equal(Survey.UNAFFILIATED)
+	assert_bool(universe.board(1)[2].is_alerted()).is_true()
+	survey.time = f.at + Universe.FIGHT_TIME + 0.05
+	universe.sync(survey)
+	assert_int(state.get_instance_shader_parameter(&"owner")).is_equal(Survey.GREY)
+
+
+## The side that attacks starts farther out than the defenders, on the side of the body it came from.
+func _attackers_close_in_from(universe: Universe, survey: Survey, f: Survey.Fight, attacker: int) -> void:
+	var c := universe.clash_of(survey, f, 0.0)
+	var toward := (survey.position(f.from) - survey.position(f.body)).normalized()
+	var far := [0.0, 0.0]
+	var mean := [Vector2.ZERO, Vector2.ZERO]
+	for side in 2:
+		for i in c.ships[side].x:
+			var spot := Universe.ship_spot(c, side, i, f.at)
+			far[side] = maxf(far[side], spot.length())
+			mean[side] += spot / c.ships[side].x
+	assert_float(far[attacker]).is_greater(far[1 - attacker])
+	assert_float((mean[attacker] as Vector2).normalized().dot(toward)).is_greater(0.5)
+
+
+func test_a_raid_is_the_same_clash_as_an_attack_with_the_arrows_reversed() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.step(20.0)  # The rivals at body 2 raid our body 1.
+	var raid := universe.fights()[0]
+	assert_bool(raid.raid).is_true()
+	assert_int(raid.from).is_equal(2)
+	_attackers_close_in_from(universe, survey, raid, 1)
+	survey.owner[3] = Survey.UNAFFILIATED
+	survey.drones[3] = 30.0
+	survey._clash(3, 200.0, true, 1)  # Ours from body 1 attack body 3.
+	var attack := universe.fights()[-1]
+	assert_bool(attack.raid).is_false()
+	_attackers_close_in_from(universe, survey, attack, 0)
+
+
+func test_a_fight_shows_round_its_body_on_every_board_however_small_the_body() -> void:
+	var universe := _universe()
+	for survey: Survey in [_survey(universe), _galaxy_survey(universe), _universe_survey(universe, Survey.new())]:
+		universe.end_turn()
+		survey.owner[1] = Survey.OURS
+		survey.owner[3] = Survey.UNAFFILIATED
+		survey.drones[3] = 1.0e6 if survey.tier == 2 else 30.0
+		survey.fought.connect(universe.fight)
+		survey._clash(3, survey.drones[3] * 4.0, true, 1)
+		var f := universe.fights()[-1]
+		survey.time = f.at + Universe.FIGHT_TIME * 0.5
+		universe.sync(survey)
+		assert_int(universe.fleets.multimesh.visible_instance_count).override_failure_message("ours, tier %d" % survey.tier).is_greater(0)
+		assert_int(universe.pickets.multimesh.visible_instance_count).override_failure_message("theirs, tier %d" % survey.tier).is_greater(0)
+		var c := universe.clash_of(survey, f, 0.01)
+		assert_float(c.unit).is_greater_equal(Universe.UNIT_PX * 0.01)  # Never a ring lost inside a speck.
+
+
+func test_the_fights_bolts_and_pops_are_our_pale_green_or_a_muted_rust_never_orange() -> void:
+	var theirs := Universe.FLASH_THEIRS
+	assert_float(theirs.r - theirs.b).is_less(0.15)
+	assert_float(theirs.g).is_less_equal(theirs.r)
+	assert_float(theirs.s).is_less(0.4)
+	var ours := Universe.FLASH_OURS
+	assert_float(ours.g).is_greater(ours.r)
+	assert_float(ours.g).is_greater(ours.b)
+	assert_float(ours.s).is_less(0.4)  # Pale: the cabbage stays the only saturated green.
 
 
 func test_the_count_tag_ticks_down_through_a_fight_to_the_sims_result() -> void:
@@ -1311,7 +1424,7 @@ func test_a_raid_warning_says_how_many_raiders_come_and_in_how_many_seconds() ->
 	var raid := TranslationServer.translate("%s INBOUND · %d S") % ["20", 6]
 	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, 1.0))  # 200 hold against 20.
 	survey.drones[1] = 30.0
-	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, 0.0))  # 30 fall to 20 at 1.75 each.
+	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, Survey.odds(30.0, 35.0)))  # 30 against 20 at 1.75 each: 37 %.
 	assert_str(Universe.threat_text(survey, 1, false)).is_empty()
 	assert_float(Universe.RAID_WARN).is_greater_equal(6.0)  # Time to send staff in or pull them out.
 
@@ -1372,12 +1485,12 @@ func test_a_drag_over_a_body_rivals_hold_shows_the_chance_to_win_it_before_the_r
 	var held := universe.board(1)[2]
 	universe.sync(survey)
 	assert_str(held.threat_text()).is_equal("40")  # No fight coming: the count alone.
-	universe.attack = Vector2(2, 60)  # 60 against 70: lost.
+	universe.attack = Vector2(2, 60)  # 60 against 70: worse than even.
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal(Universe.win_line("40", 0.0))
+	assert_str(held.threat_text()).is_equal(Universe.win_line("40", Survey.odds(60.0, 70.0)))
 	universe.attack = Vector2(2, 80)
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal(Universe.win_line("40", 1.0))
+	assert_str(held.threat_text()).is_equal(Universe.win_line("40", Survey.odds(80.0, 70.0)))
 
 
 func test_our_fleet_on_its_way_to_a_body_rivals_hold_shows_its_chance_to_win() -> void:
@@ -1386,7 +1499,8 @@ func test_our_fleet_on_its_way_to_a_body_rivals_hold_shows_its_chance_to_win() -
 	survey.raid_next = 1.0e9
 	survey.send(1, 2, Survey.HAND)
 	universe.sync(survey)
-	assert_str(universe.board(1)[2].threat_text()).is_equal(Universe.win_line("40", 1.0))
+	var sent := survey.fleets[0].count
+	assert_str(universe.board(1)[2].threat_text()).is_equal(Universe.win_line("40", Survey.win_chance(survey.save, sent, 40.0)))
 
 
 func test_galaxy_names_never_overlap_on_screen_even_zoomed_out_in_german() -> void:

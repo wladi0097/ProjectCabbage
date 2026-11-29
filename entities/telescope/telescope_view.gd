@@ -536,7 +536,7 @@ func survey_tip(planet: Planet) -> String:
 		lines.append(tr("UNAFFILIATED · ON STRIKE"))
 		lines.append(tr("PICKETS ON SITE %s") % Num.big(survey.drones[i]))
 		if survey.drones[i] >= 1.0:
-			lines.append(tr("TO WIN, SEND %s OR MORE") % Num.big(survey.to_win(i)))
+			lines.append(tr("FOR 90%%: SEND %s") % Num.big(survey.to_win(i)))
 	else:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
 		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING

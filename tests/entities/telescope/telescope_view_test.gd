@@ -819,9 +819,9 @@ func test_a_contested_bodys_slip_says_how_many_interns_win_it() -> void:
 	var view := _contested_view(200.0, 40.0)
 	var held := _universe(view).board(1)[2]
 	var need := view.survey.to_win(2)
-	assert_float(need * Survey.strength(view.survey.save)).is_greater(40.0 * Survey.THEIRS)
-	assert_float((need - 1.0) * Survey.strength(view.survey.save)).is_less_equal(40.0 * Survey.THEIRS)
-	assert_str(view.survey_tip(held)).contains("PICKETS ON SITE 40").contains("TO WIN, SEND %s OR MORE" % Num.big(need))
+	assert_float(Survey.win_chance(view.survey.save, need, 40.0)).is_greater_equal(Survey.SURE)
+	assert_float(Survey.win_chance(view.survey.save, need - 1.0, 40.0)).is_less(Survey.SURE)
+	assert_str(view.survey_tip(held)).contains("PICKETS ON SITE 40").contains("FOR 90%%: SEND %s" % Num.big(need))
 
 
 ## The `layer` of node `path` in packed scene `scene` (1, CanvasLayer's default, if it sets none).
