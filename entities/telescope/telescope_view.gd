@@ -46,8 +46,24 @@ const CONTROLS_CORE: Array[String] = ["CLICK YOUR BODY: PICK 100 / 50 / 25 % AND
 		"DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT", "DRAG EMPTY SPACE: MOVE THE VIEW"]
 const CONTROLS_SHIFT := "HOLD SHIFT WHILE DRAGGING: SEND HALF"
 const CONTROLS_CANCEL := "RIGHT-CLICK OR ESC: CANCEL A DRAG"
-## The ? panel's row text.
-const HELP_INK := Color(0.86, 0.88, 0.86)
+## The HELP panel's row of each gesture: [the gesture, bold caps; what it does, sentence case].
+const CONTROLS_HELP := {
+	CONTROLS_CORE[0]:
+			["DRAG FROM A HANDLE", "Click your body, pick 100, 50 or 25 % and drag it onto another body."],
+	CONTROLS_CORE[1]: ["DOUBLE-CLICK / WHEEL", "Zoom in on a body, or back out."],
+	CONTROLS_CORE[2]: ["DRAG EMPTY SPACE", "Move the view."],
+	CONTROLS_SHIFT: ["SHIFT + DRAG", "Send half of the body's interns."],
+	CONTROLS_CANCEL: ["ESC / RIGHT-CLICK", "Cancel a drag."],
+	CONTROLS_REDIRECT: ["DRAG A FLIGHT", "Turn interns in flight toward another body."],
+	CONTROLS_ROUTE:
+			["STANDING ORDER HANDLE", "Drag it onto another body. A few interns go there on repeat."],
+	CONTROLS_DIRECTIVE:
+			["CLICK A CLUSTER", "Queue it for the Head Office's beam. Right-click its number to take it back."],
+	CONTROLS_SWEEP: ["HOLD + DRAG IN A BEAM", "Swing the beam while it fires."],
+}
+const HELP_ROW := preload("res://entities/telescope/help_row.tscn")
+## How long a newly unlocked gesture stays marked NEW in the HELP panel (s).
+const HELP_NEW_TIME := 90.0
 const CONTROLS_REDIRECT := "DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET"
 ## STANDING ORDERS on a lane tier: the pressed body's STANDING ORDER handle dragged onto another body
 ## draws its standing route (SurveyInput).
@@ -105,8 +121,10 @@ var _hold_until := -1.0
 var _held: Array = []
 ## Gestures new on the bottom line: key -> seconds left of their NEW_TIME.
 var _new_left := {}
-## The gestures the open ? panel lists (its rows are rebuilt when they change).
-var _help_keys: Array[String] = []
+## Gestures the HELP panel marks NEW: key -> seconds left of HELP_NEW_TIME.
+var _help_new := {}
+## What the HELP panel's rows were built for ([gestures, NEW keys, locale]): rebuilt when it changes.
+var _help_state: Array = []
 
 var _fade: Tween
 var _refocus: Tween
@@ -184,6 +202,10 @@ func _process(delta: float) -> void:
 			_new_left[key] -= delta
 			if _new_left[key] <= 0.0:
 				_new_left.erase(key)
+		for key: String in _help_new.keys():
+			_help_new[key] -= delta
+			if _help_new[key] <= 0.0:
+				_help_new.erase(key)
 		_controls_text.text = _controls_bbcode()
 		# The HELP tab pulses while a gesture is new.
 		var pulse := 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
@@ -399,21 +421,22 @@ func line_keys() -> Array[String]:
 	return out
 
 
-## The ? panel's rows: one per gesture the player has, the long form where there is one (CONTROLS_LONG).
+## The HELP panel's rows (help_row.tscn): one per gesture the player has, the gesture in bold caps on the
+## left and what it does on the right (CONTROLS_HELP), marked NEW for HELP_NEW_TIME s after it unlocks.
+## Rebuilt only when the gestures or the NEW marks change.
 func _fill_help() -> void:
 	var keys := controls(survey)
-	if keys == _help_keys:
+	var state: Array = [keys, _help_new.keys(), TranslationServer.get_locale()]
+	if state == _help_state:
 		return
-	_help_keys = keys
+	_help_state = state
 	for row in _help_rows.get_children():
 		row.free()
 	for key in keys:
-		var row := Label.new()
-		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		row.text = tr(CONTROLS_LONG.get(key, key))
-		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_theme_font_size_override("font_size", 19)
-		row.add_theme_color_override("font_color", HELP_INK)
+		var row: Control = HELP_ROW.instantiate()
+		(row.get_node("Gesture") as Label).text = tr(CONTROLS_HELP[key][0])
+		(row.get_node("Effect") as Label).text = tr(CONTROLS_HELP[key][1])
+		(row.get_node("New") as Label).visible = _help_new.has(key)
 		_help_rows.add_child(row)
 
 
@@ -431,6 +454,7 @@ func _announce_controls() -> void:
 		if not CONTROLS_CORE.has(key) and not save.tooltips_seen.has(key):
 			save.tooltips_seen.append(key)
 			_new_left[key] = NEW_TIME
+			_help_new[key] = HELP_NEW_TIME
 			fresh.append(tr(CONTROLS_LONG.get(key, key)))
 	if not fresh.is_empty():
 		show_tape(tr(CONTROL_TAPE) % " · ".join(fresh), ANNOUNCE_TIME)

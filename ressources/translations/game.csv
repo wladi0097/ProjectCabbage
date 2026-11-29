@@ -5467,13 +5467,34 @@ DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET,DRAG INTERNS IN FLIGHT O
 CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT,CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT,HAUFEN ANKLICKEN: FÜR DEN STRAHL DER ZENTRALE VORMERKEN · RECHTSKLICK AUF SEINE NUMMER: ENTFERNEN
 "WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM","WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM","WÄHREND DER STRAHL FEUERT, MAUS HALTEN UND ZIEHEN: STRAHL SCHWENKEN"
 HOLD SHIFT WHILE DRAGGING: SEND HALF,HOLD SHIFT WHILE DRAGGING: SEND HALF,BEIM ZIEHEN UMSCHALT HALTEN: HÄLFTE SCHICKEN
-CONTROLS ON FILE,CONTROLS ON FILE,BEDIENUNG LAUT AKTE
 HELP,HELP,HILFE
+FORM SV-0 · CONTROLS ON FILE,FORM SV-0 · CONTROLS ON FILE,FORMULAR SV-0 · BEDIENUNG LAUT AKTE
+CONTROLS,CONTROLS,BEDIENUNG
+DRAG FROM A HANDLE,DRAG FROM A HANDLE,VON EINEM GRIFF ZIEHEN
+DOUBLE-CLICK / WHEEL,DOUBLE-CLICK / WHEEL,DOPPELKLICK / MAUSRAD
+DRAG EMPTY SPACE,DRAG EMPTY SPACE,LEERE FLÄCHE ZIEHEN
+SHIFT + DRAG,SHIFT + DRAG,UMSCHALT + ZIEHEN
+ESC / RIGHT-CLICK,ESC / RIGHT-CLICK,ESC / RECHTSKLICK
+DRAG A FLIGHT,DRAG A FLIGHT,FLUG ZIEHEN
+STANDING ORDER HANDLE,STANDING ORDER HANDLE,DAUERAUFTRAG-GRIFF
+CLICK A CLUSTER,CLICK A CLUSTER,HAUFEN ANKLICKEN
+HOLD + DRAG IN A BEAM,HOLD + DRAG IN A BEAM,IM STRAHL HALTEN + ZIEHEN
+"Click your body, pick 100, 50 or 25 % and drag it onto another body.","Click your body, pick 100, 50 or 25 % and drag it onto another body.","Eigenen Himmelskörper anklicken, 100, 50 oder 25 % wählen und auf einen anderen ziehen."
+"Zoom in on a body, or back out.","Zoom in on a body, or back out.",Auf einen Himmelskörper heranzoomen oder zurück.
+Move the view.,Move the view.,Ansicht verschieben.
+Send half of the body's interns.,Send half of the body's interns.,Die Hälfte seiner Praktikanten schicken.
+Cancel a drag.,Cancel a drag.,Ziehen abbrechen.
+Turn interns in flight toward another body.,Turn interns in flight toward another body.,Fliegende Praktikanten zu einem anderen Himmelskörper umlenken.
+Drag it onto another body. A few interns go there on repeat.,Drag it onto another body. A few interns go there on repeat.,Auf einen anderen Himmelskörper ziehen. Laufend gehen ein paar Praktikanten dorthin.
+Queue it for the Head Office's beam. Right-click its number to take it back.,Queue it for the Head Office's beam. Right-click its number to take it back.,Für den Strahl der Zentrale vormerken. Rechtsklick auf seine Nummer nimmt das zurück.
+Swing the beam while it fires.,Swing the beam while it fires.,"Den Strahl schwenken, während er feuert."
+Ours. Builds interns.,Ours. Builds interns.,Unserer. Baut Praktikanten.
+Not yet cabbage. Send interns to take it.,Not yet cabbage. Send interns to take it.,Noch kein Kohl. Schicken Sie Praktikanten hin.
+A works council holds it with this many pickets. Send more interns than that.,A works council holds it with this many pickets. Send more interns than that.,Ein Betriebsrat hält ihn mit so vielen Streikposten. Schicken Sie mehr Praktikanten.
+Our interns on their way there.,Our interns on their way there.,Unsere Praktikanten auf dem Weg dorthin.
+Its effort is quartered for a while. Send interns now.,Its effort is quartered for a while. Send interns now.,Sein Aufwand ist eine Weile geviertelt. Jetzt Praktikanten schicken.
+More interns there than can work. The rest wait.,More interns there than can work. The rest wait.,"Mehr Praktikanten vor Ort, als arbeiten können. Der Rest wartet."
 ON THE BOARD,ON THE BOARD,AUF DER KARTE
-GREEN: OURS. BUILDING INTERNS. GREY: NOT YET CABBAGE.,GREEN: OURS. BUILDING INTERNS. GREY: NOT YET CABBAGE.,GRÜN: UNSERER. BAUT PRAKTIKANTEN. GRAU: NOCH KEIN KOHL.
-TRIANGLE: A WORKS COUNCIL HOLDS OR THREATENS THE BODY. OUTNUMBER ITS PICKETS.,TRIANGLE: A WORKS COUNCIL HOLDS OR THREATENS THE BODY. OUTNUMBER ITS PICKETS.,DREIECK: EIN BETRIEBSRAT HÄLT ODER BEDROHT DEN HIMMELSKÖRPER. SCHICKEN SIE MEHR PRAKTIKANTEN ALS ER STREIKPOSTEN HAT.
-UNDER REVIEW: ITS ACQUISITION EFFORT IS QUARTERED FOR A WHILE. SEND INTERNS NOW.,UNDER REVIEW: ITS ACQUISITION EFFORT IS QUARTERED FOR A WHILE. SEND INTERNS NOW.,IN PRÜFUNG: SEIN ÜBERNAHMEAUFWAND IST EINE WEILE GEVIERTELT. JETZT PRAKTIKANTEN SCHICKEN.
-OVERSTAFFED: MORE INTERNS ON SITE THAN CAN WORK THERE. THE SURPLUS IDLES.,OVERSTAFFED: MORE INTERNS ON SITE THAN CAN WORK THERE. THE SURPLUS IDLES.,ÜBERBESETZT: MEHR PRAKTIKANTEN VOR ORT ALS DORT ARBEITEN KÖNNEN. DER REST WARTET.
 ON HAND: %s,ON HAND: %s,BESTAND: %s
 $%s,$%s,$%s
 ¶%s,¶%s,¶%s
