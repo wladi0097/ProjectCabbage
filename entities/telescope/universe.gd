@@ -515,6 +515,8 @@ func station_rect() -> Rect2:
 ## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED (more staff on site than
 ## convert it at once); "" for none.
 static func status_tag(survey: Survey, i: int) -> String:
+	if i != survey.review and not survey.overstaffed(i):  # Most bodies, every frame: nothing to say.
+		return ""
 	var lines: Array[String] = []
 	var left := survey.review_left(i)
 	if left > 0.0:
