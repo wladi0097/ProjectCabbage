@@ -409,3 +409,63 @@ func test_to_map_does_nothing_before_the_card() -> void:
 	assert_bool(tv_set.dipping()).is_false()
 	assert_bool((both[1] as MapTable).is_away()).is_false()
 	assert_bool(FarmTv.away).is_true()  # Still at the TV.
+
+
+## A farm TV with a telescope wired to it (as in MainStoryWorld), the camera at the set; its card stamped if `stamped`.
+func _tv_and_telescope(stamped: bool) -> FarmTv:
+	_saved = SaveManager.save
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["family_farm"])
+	if stamped:
+		save.stamped.append(Telescope.CARD)
+	SaveManager.save = save
+	FarmTv.away = false
+	var camera := Camera3D.new()
+	camera.transform = desk
+	add_child(auto_free(camera))
+	camera.make_current()
+	var scope: Telescope = auto_free(load("res://entities/telescope/telescope.tscn").instantiate())
+	add_child(scope)
+	var set_scene: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
+	set_scene.telescope = scope
+	add_child(set_scene)
+	set_scene._process(0.0)
+	return set_scene
+
+
+func test_to_space_is_hidden_before_the_telescope_and_on_the_set_after_it_without_buying_anything() -> void:
+	var set_scene := _tv_and_telescope(false)
+	assert_bool(set_scene.get_node("Corner/Tv/Space").visible).is_false()
+	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_true()
+	var coins := SaveManager.save.coins
+	SaveManager.save.stamped.append(Telescope.CARD)  # The telescope's card, nothing else.
+	set_scene._process(0.0)
+	assert_bool(set_scene.get_node("Corner/Tv/Space").visible).is_true()
+	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_false()  # The key takes the lamp's place.
+	assert_str((set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D).text).is_equal("TO SPACE")
+	assert_object((set_scene.get_node("Corner/Tv/Space/Arrow") as MeshInstance3D).mesh).is_same((set_scene.get_node("Corner/Tv/Split/MapArrow") as MeshInstance3D).mesh)  # Built like TO MAP.
+	assert_int(SaveManager.save.coins).is_equal(coins)
+
+
+func test_to_space_sits_right_above_back_below_ch_2_on_their_column_without_touching_them() -> void:
+	assert_float(FarmTv.SPACE_CENTRE.x).is_equal_approx(FarmTv.BACK_CENTRE.x, 0.0001)
+	assert_float(FarmTv.SPACE_CENTRE.y + FarmTv.SPACE_HALF.y).is_less_equal(FarmTv.CHANNEL_CENTRES[1].y - FarmTv.CHANNEL_HALF.y)
+	assert_float(FarmTv.SPACE_CENTRE.y - FarmTv.SPACE_HALF.y).is_greater_equal(FarmTv.BACK_CENTRE.y + FarmTv.BACK_HALF.y)
+
+
+func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera_home_at_the_desk() -> void:
+	var set_scene := _tv_and_telescope(true)
+	set_scene._pan(true)
+	set_scene._tween.custom_step(10.0)
+	var key := set_scene.space_frame()
+	var camera := get_viewport().get_camera_3d()
+	var at := camera.unproject_position(key.origin)
+	var click := InputEventMouseButton.new()
+	click.position = at
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	set_scene._input(click)
+	assert_bool(set_scene.dipping()).is_true()
+	set_scene._dip_tween.custom_step(10.0)
+	assert_bool(set_scene.telescope.is_looking()).is_true()
+	assert_bool(FarmTv.away).is_false()

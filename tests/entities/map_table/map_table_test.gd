@@ -1319,7 +1319,7 @@ func test_before_the_holdings_indicator_the_buttons_stand_alone() -> void:
 	assert_bool((table.get_node("Tally") as Node3D).visible).is_false()
 	assert_bool((table.get_node("DeskButton") as Node3D).visible).is_true()
 	assert_bool((table.get_node("FarmButton") as Node3D).visible).is_true()
-	assert_array(table.buttons()).is_equal([table.get_node("DeskButton"), table.get_node("FarmButton")])
+	assert_array(table.buttons()).is_equal([table.get_node("DeskButton"), table.get_node("FarmButton"), table.get_node("SpaceButton")])
 	var back := _ray_at(table.get_node("DeskButton/Plate"))
 	assert_str(table.pick(back[0], back[1])).is_equal(MapTable.BACK)
 
@@ -1335,7 +1335,7 @@ func test_with_the_holdings_indicator_the_buttons_sit_on_its_console() -> void:
 	assert_bool((table.get_node("FarmButton") as Node3D).visible).is_false()
 	assert_bool(desk.is_visible_in_tree()).is_true()
 	assert_bool(farm.is_visible_in_tree()).is_true()
-	assert_array(table.buttons()).is_equal([desk, farm])
+	assert_array(table.buttons()).is_equal([desk, farm, tally.get_node("Console/SpaceButton")])
 	# On the tally's own housing, above its windows (screen-up is +X), TO FARM above TO DESK.
 	var box := tally.global_transform * (tally.get_node("Model") as MeshInstance3D).get_aabb()
 	for button: Node3D in [desk, farm]:
@@ -1352,7 +1352,7 @@ func test_the_console_takes_the_buttons_over_at_the_holdings_indicators_landing_
 	table._process(0.0)
 	table._arrive_tween.custom_step(MapTable.ARRIVE_AFTER + 0.01)
 	assert_bool((table.get_node("DeskButton") as Node3D).visible).is_true()  # Still loose while it falls.
-	assert_array(table.buttons()).is_equal([table.get_node("DeskButton"), table.get_node("FarmButton")])
+	assert_array(table.buttons()).is_equal([table.get_node("DeskButton"), table.get_node("FarmButton"), table.get_node("SpaceButton")])
 	table._arrive_tween.custom_step(MapTable.ARRIVE_TIME + 0.01)
 	assert_bool((table.get_node("TallyArrive") as SoundCue).playing).is_true()
 	assert_bool((table.get_node("DeskButton") as Node3D).visible).is_false()
@@ -1548,3 +1548,52 @@ func test_the_bare_archived_table_shows_a_filed_index_card_gone_while_the_world_
 	_finish(table)
 	table._process(0.0)
 	assert_bool(filed.visible).is_false()
+
+
+## The table with a telescope wired to it (as in MainStoryWorld), its card stamped if `stamped`.
+func _table_with_telescope(stamped: bool) -> MapTable:
+	if stamped:
+		SaveManager.save.stamped.append(Telescope.CARD)
+	var scope: Telescope = auto_free(load("res://entities/telescope/telescope.tscn").instantiate())
+	add_child(scope)
+	var table: MapTable = auto_free(load(SCENE).instantiate())
+	table.telescope = scope
+	add_child(table)
+	return table
+
+
+func _space_plate(table: MapTable) -> Vector2:
+	return _camera.unproject_position((table.buttons()[2].get_node("Plate") as Node3D).global_position)
+
+
+func test_to_space_is_hidden_before_the_telescope_and_stands_after_it_without_buying_anything() -> void:
+	var table := _table_with_telescope(false)
+	_at_map(table)
+	assert_bool((table.get_node("SpaceButton") as Node3D).visible).is_false()
+	var at := _space_plate(table)
+	assert_str(table.pick(_camera.project_ray_origin(at), _camera.project_ray_normal(at))).is_not_equal(MapTable.SPACE)
+	var coins := SaveManager.save.coins
+	SaveManager.save.stamped.append(Telescope.CARD)  # The telescope's card, nothing else.
+	table._process(0.0)
+	assert_bool((table.get_node("SpaceButton") as Node3D).visible).is_true()
+	assert_str((table.get_node("SpaceButton/Stencil") as Label3D).text).is_equal("TO SPACE")
+	assert_str(table.pick(_camera.project_ray_origin(at), _camera.project_ray_normal(at))).is_equal(MapTable.SPACE)
+	assert_int(SaveManager.save.coins).is_equal(coins)
+
+
+func test_to_space_stands_at_the_tallys_console_with_the_other_two_once_it_has_landed() -> void:
+	SaveManager.save.stamped.append(MapTable.TALLY_CARD)
+	var table := _table_with_telescope(true)
+	table._process(0.0)
+	assert_bool((table.get_node("Tally/Console/SpaceButton") as Node3D).visible).is_true()
+	assert_bool((table.get_node("SpaceButton") as Node3D).visible).is_false()
+	assert_object(table.buttons()[2]).is_same(table.get_node("Tally/Console/SpaceButton"))
+
+
+func test_pressing_to_space_opens_the_telescopes_view_with_the_camera_home_at_the_desk() -> void:
+	var table := _table_with_telescope(true)
+	_at_map(table)
+	_click(table, _space_plate(table))
+	assert_bool(table.telescope.is_looking()).is_true()
+	assert_bool(table.is_away()).is_false()
+	assert_bool(FarmTv.away).is_false()

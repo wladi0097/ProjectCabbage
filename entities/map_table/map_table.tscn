@@ -126,6 +126,13 @@ visible = false
 [node name="Stencil" parent="FarmButton"]
 text = "TO FARM"
 
+[node name="SpaceButton" parent="." instance=ExtResource("7_button")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.4, 0.75, -0.1)
+visible = false
+
+[node name="Stencil" parent="SpaceButton"]
+text = "TO SPACE"
+
 [node name="Tally" parent="." unique_id=1222538545 instance=ExtResource("8_tally")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.37, 0.75, -0.1)
 
