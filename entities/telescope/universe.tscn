@@ -944,7 +944,7 @@ r0 = 2.999999999999983e+20
 lanes = Array[int]([45, 46])
 
 [node name="HeadOffice" parent="Tiers/Galaxy" instance=ExtResource("9_office")]
-transform = Transform3D(-0.5494, 0, 1.1782, 0, 1.3, 0, -1.1782, 0, -0.5494, -25.1, 14.2, 62.7)
+transform = Transform3D(-0.2747, 0, 0.5891, 0, 0.65, 0, -0.5891, 0, -0.2747, -25.1, 14.2, 62.7)
 stage = 0
 
 [node name="Lanes" type="MeshInstance3D" parent="Tiers/Galaxy"]
@@ -974,10 +974,10 @@ r0 = 100
 lanes = Array[int]([1, 3, 5, 7, 11, 15, 19, 24, 29, 30, 31, 32, 33, 34, 35, 36])
 
 [node name="Name" parent="Tiers/Universe/LocalGroup/Body" index="0"]
-offset = Vector2(0, -215)
+offset = Vector2(0, -108)
 
 [node name="Count" parent="Tiers/Universe/LocalGroup/Body" index="1"]
-offset = Vector2(0, 205)
+offset = Vector2(0, 105)
 
 [node name="Filament0_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
@@ -1347,7 +1347,7 @@ material_override = SubResource("LaneInk")
 script = ExtResource("8_lanes")
 
 [node name="HeadOffice" parent="Tiers/Universe" instance=ExtResource("9_office")]
-transform = Transform3D(4.4, 0, 0, 0, 4.4, 0, 0, 0, 4.4, 0, 0, 0)
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
 stage = 3
 
 [node name="QueueTag1" type="Label3D" parent="Tiers/Universe"]
@@ -1401,7 +1401,7 @@ outline_size = 8
 [node name="Caption" type="Label3D" parent="Tiers/Universe"]
 gi_mode = 0
 cast_shadow = 0
-offset = Vector2(0, -262)
+offset = Vector2(0, -155)
 pixel_size = 0.0007
 fixed_size = true
 billboard = 1

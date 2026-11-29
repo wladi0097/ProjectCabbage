@@ -3,7 +3,7 @@
 # Layout (UV, v up), 512 px:
 #   girders  u 0..0.5,  v 0..1      6 facets across u (one per tube side), a window per facet
 #                                   every 1/24 of v, rivets between; ~1 in 5 desks dark
-#   band     u 0.5..1,  v 0.875..1  cold sage/dark grey hazard stripes, grey plate with "HO-1" (no glow)
+#   ticker   u 0.5..1,  v 0.875..1  grey ticker-tape paper, sprocket holes, punched dashes (no lettering, no glow)
 #   lens     u 0.5..0.75, v 0..0.25 cold green-white glass, ringed, lit low
 #   reactor  u 0.75..1, v 0..0.25   cold blue-white, lit, brighter in the middle
 #   steel    u 0.5..1,  v 0.25..0.5 plain dark sage girder paint (girder caps, no windows)
@@ -55,20 +55,22 @@ t = 1 - (yy - es[0].start) / (es[0].stop - es[0].start)
 glow = WIN[None, None, :] * (0.06 + 0.14 * t[..., None])
 alb[es] = SAGE * 0.45; emi[es] = glow
 
-# hazard band with the HO-1 plate
+# ticker tape (the emitter's paper feed): cold grey paper, sprocket holes along both edges, rows of punched
+# dashes, no lettering and no glow. u runs along the tape, v across it.
 bs = px(0.5, 1, 0.875, 1)
-yy, xx = np.mgrid[bs[0], bs[1]]
-stripe = ((xx + yy) // 16) % 2 == 0
-band = np.where(stripe[..., None], np.array((0.42, 0.48, 0.44)), np.array((0.15, 0.16, 0.16)))   # cold sage / dark grey, never B/W
-alb[bs] = band
+alb[bs] = np.array((0.62, 0.64, 0.61))
+H = bs[0].stop - bs[0].start; X0 = bs[1].start; Y0 = bs[0].start
+HOLE = np.array((0.07, 0.08, 0.08))
+for x in range(X0 + 4, X0 + N // 2 - 4, 12):
+    for y in (Y0 + 5, Y0 + H - 10):
+        alb[y:y + 5, x:x + 5] = HOLE
+tr = random.Random(5)
+for row in range(5):
+    y = Y0 + 17 + row * 7
+    for x in range(X0 + 6, X0 + N // 2 - 10, 9):
+        if tr.random() < 0.45:
+            alb[y:y + 4, x:x + 6] = np.array((0.16, 0.17, 0.17))
 img = Image.fromarray((np.clip(alb, 0, 1) * 255).astype(np.uint8))
-d = ImageDraw.Draw(img)
-x0, y0 = int(0.66 * N), int(0.004 * N) + 2
-x1, y1 = int(0.84 * N), int(0.125 * N) - 3
-d.rectangle((x0, y0, x1, y1), fill=(118, 120, 118))
-d.rectangle((x0 + 2, y0 + 2, x1 - 2, y1 - 2), outline=(20, 20, 22), width=2)
-font = ImageFont.truetype(FONT, 44)
-d.text(((x0 + x1) / 2, (y0 + y1) / 2 + 1), "HO-1", fill=(14, 14, 16), font=font, anchor="mm")
 img.save(OUT + "/head_office_albedo.png")
 Image.fromarray((np.clip(emi, 0, 1) * 255).astype(np.uint8)).save(OUT + "/head_office_emission.png")
 print("ok")

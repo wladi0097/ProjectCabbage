@@ -787,7 +787,14 @@ func test_the_universe_station_shows_commissioned_only_once_commissioned_else_th
 	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
 
 
-func test_the_head_office_is_drawn_as_big_as_it_can_be_without_its_barrel_reaching_the_inner_ring() -> void:
+func test_the_head_office_is_drawn_at_half_its_first_size_on_both_boards() -> void:
+	var universe := _universe()
+	# First drawn at 4.4 (UNIVERSE) and 1.3 (GALAXY's scaffold, after it moved back into the frame); the user asked for it 50% smaller.
+	assert_vector(universe.station.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 2.2, Vector3.ONE * 1e-3)
+	assert_vector(universe.head_office.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 0.65, Vector3.ONE * 1e-3)
+
+
+func test_the_head_office_barrel_stays_short_of_the_inner_ring() -> void:
 	var universe := _universe()
 	var station := universe.station
 	var muzzle := station.get_node("Model/Station/Muzzle") as Node3D
@@ -796,8 +803,6 @@ func test_the_head_office_is_drawn_as_big_as_it_can_be_without_its_barrel_reachi
 	for planet in universe.board(2).slice(1):
 		clear = minf(clear, planet.distance - planet.size)
 	assert_float(reach).is_less(clear)
-	assert_float(reach).is_greater(0.85 * clear)  # Not left small: the barrel nearly meets the ring.
-
 
 func test_the_holdings_are_drawn_bigger_than_every_normal_cluster() -> void:
 	var board := _universe().board(2)

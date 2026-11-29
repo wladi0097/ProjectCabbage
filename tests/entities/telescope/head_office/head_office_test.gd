@@ -113,3 +113,38 @@ func test_charging_dims_the_station_lights_by_forty_percent_and_only_its_own() -
 	assert_float(HeadOffice.LIGHTS.emission_energy_multiplier).is_equal(rest)  # The shared atlas is untouched.
 	office.set_charging(false)
 	assert_float(office.lights.emission_energy_multiplier).is_equal(rest)
+
+
+## UVs of `mesh`'s surfaces drawn with the lights atlas, in Godot's UV space (v down).
+func _lit_uvs(office: HeadOffice, mesh: MeshInstance3D) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for s in mesh.mesh.get_surface_count():
+		if mesh.get_active_material(s) == office.lights:
+			out.append_array(mesh.mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV])
+	return out
+
+
+## The atlas strip that once held the hazard band with the "HO-1" plate (u 0.5..1, top eighth); it now holds
+## the emitter's ticker tape.
+func _on_old_plate(uv: Vector2) -> bool:
+	return uv.x > 0.5 and uv.y < 0.125
+
+
+func test_the_station_wears_no_lettering() -> void:
+	var office := _station()
+	var leaves := office.find_children("Leaves", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	assert_bool(Array(_lit_uvs(office, leaves)).any(_on_old_plate)).is_false()  # No band, no HO-1 plate on a leaf.
+	# The strip is the ticker's tape now: punched dashes, no characters (the stalk is the only user).
+	assert_bool(Array(_lit_uvs(office, office.stalk as MeshInstance3D)).any(_on_old_plate)).is_true()
+
+
+func test_the_beam_starts_at_the_muzzle_on_the_lens_face() -> void:
+	var office := _station()
+	var muzzle := office.get_node("Model/Station/Muzzle") as Node3D
+	var stalk := office.stalk as MeshInstance3D
+	var lens_tip := (stalk.transform * stalk.get_aabb()).position.z  # The barrel's farthest point along -Z.
+	assert_float(muzzle.position.z).is_equal_approx(lens_tip, 0.01)
+	var target := muzzle.global_position + Vector3.FORWARD * 5.0
+	office.beam_to(target)
+	var start := muzzle.to_global(office.beam.position + Vector3(0.0, 0.0, office.beam.scale.y / 2.0))
+	assert_vector(start).is_equal_approx(muzzle.global_position, Vector3.ONE * 1e-3)
