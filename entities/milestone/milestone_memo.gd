@@ -224,10 +224,8 @@ const GLOW := Color(0.85, 0.86, 0.78)
 const GLOW_TIME := 45.0
 const GLOW_PULSE := 1.8
 
-## While its view is open the paper waits: hidden, its clock stopped (MEMO 4-R never lands on the board).
+## While its view is open the paper waits: hidden, its clock stopped.
 @export var telescope: Telescope
-## Once DESK RATIONALISATION phase 2 retires the folder, papers fly into this (the ARCHIVE DRAWER).
-@export var archive: Node3D
 
 var _queue: Array[Dictionary] = []
 var _memo := {}
@@ -271,7 +269,7 @@ func _ready() -> void:
 	_paper.draw.connect(_draw_paper)
 	_paper.gui_input.connect(_on_paper_input)
 	var hit: Interactable = $Folder/Hit/Interactable
-	hit.grabbed.connect(open_files)
+	hit.grabbed.connect(_open_files)
 	hit.hovered.connect(_on_folder_hover.bind(1.0))
 	hit.unhovered.connect(_on_folder_hover.bind(0.0))
 	var band: MeshInstance3D = $Folder/Model/Armature/Skeleton3D/files_folder
@@ -298,7 +296,7 @@ func _process(delta: float) -> void:
 	if _check_in <= 0.0:
 		_check_in = CHECK_EVERY
 		_file_due(true)
-		_folder.visible = not Profile.filed().is_empty() and not Retirement.gone(_folder)
+		_folder.visible = not Profile.filed().is_empty()
 		$Folder/Hit/Interactable.enabled = _folder.visible and not _files.visible
 	if telescope != null and telescope.is_looking():
 		_paper.visible = false
@@ -317,8 +315,7 @@ func _process(delta: float) -> void:
 	var centre := _rest.lerp(_rest + Vector2(0, SIZE.y + 70.0), 1.0 - slide_at(_t))
 	var p := clampf((_t - _memo.get("hold", HOLD)) / FLY_TIME, 0.0, 1.0)
 	if p > 0.0:
-		var into := archive if archive != null and Retirement.gone(_folder) else _folder
-		centre = fly_at(p, _rest, get_viewport().get_camera_3d().unproject_position(into.global_position))
+		centre = fly_at(p, _rest, get_viewport().get_camera_3d().unproject_position(_folder.global_position))
 	var size := lerpf(1.0, FLY_SCALE, ease(p, 2.0))
 	_paper.scale = Vector2(size, size)
 	_paper.rotation = deg_to_rad(lerpf(-1.5, 14.0, p))
@@ -372,8 +369,8 @@ func _on_paper_input(event: InputEvent) -> void:
 		_paper.accept_event()
 
 
-## The folder (or the ARCHIVE DRAWER's FILES tab) clicked: every memo as a card on the dark shade.
-func open_files() -> void:
+## The folder clicked: every memo as a card on the dark shade.
+func _open_files() -> void:
 	_glow_left = 0.0
 	for card in _grid.get_children() + _reports.get_children():
 		card.free()

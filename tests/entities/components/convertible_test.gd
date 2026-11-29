@@ -203,16 +203,8 @@ func test_a_static_stand_in_takes_the_objects_place_half_its_size_without_physic
 	assert_bool(convertible.get_parent().visible).is_false()
 
 
-func test_a_retired_prop_is_not_a_target_in_the_ending() -> void:
+func test_only_a_shown_prop_is_a_target_in_the_ending() -> void:
 	var convertible := thing(Convertible.Mode.POP)
-	var retirement := Retirement.new()
-	retirement.name = &"Retirement"
-	convertible.get_parent().add_child(retirement)
-	assert_bool(Convertible.targetable(convertible)).is_true()  # Still on the desk.
-	retirement.done = true  # DESK RATIONALISATION lifted it away for good...
-	convertible.get_parent().visible = true  # ...even if something shows it again.
-	assert_bool(Convertible.targetable(convertible)).is_false()
-	retirement.arrives = true  # A merged console that dropped in is a target.
-	assert_bool(Convertible.targetable(convertible)).is_true()
+	assert_bool(Convertible.targetable(convertible)).is_true()  # On the desk.
 	convertible.get_parent().visible = false  # A hidden prop never is.
 	assert_bool(Convertible.targetable(convertible)).is_false()

@@ -82,7 +82,9 @@ func _ready() -> void:
 	_type.font_names = PackedStringArray(["Courier New", "Courier Prime", "Liberation Mono", "DejaVu Sans Mono", "monospace"])
 	_type.font_weight = 600
 	var hit: Interactable = $"../Binder/Hit/Interactable"
-	hit.grabbed.connect(open)
+	hit.grabbed.connect(func() -> void:
+		_play(latch_sound)
+		_settle(true))
 	hit.hovered.connect(_lift.bind(HOVER_LIFT))
 	hit.unhovered.connect(_lift.bind(0.0))
 	_binder.visible = unlocked(SaveManager.save)
@@ -90,8 +92,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	# Once DESK RATIONALISATION phase 2 retired the binder, the ARCHIVE DRAWER opens the book.
-	if not _binder.visible and unlocked(SaveManager.save) and not Retirement.gone(_binder):
+	if not _binder.visible and unlocked(SaveManager.save):
 		_drop()
 	if _out > 0.0 or _settling != null and _settling.is_running():
 		queue_redraw()
@@ -115,12 +116,6 @@ func _lift(height: float) -> void:
 	_lifting = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_lifting.tween_property(_binder, "position", _binder_rest + Vector3.UP * height, HOVER_TIME)
 	_lifting.parallel().tween_property($"../Binder/Model", "rotation:x", -HOVER_TILT * height / HOVER_LIFT, HOVER_TIME)
-
-
-## Slides the book in and opens it (the binder clicked, or the ARCHIVE DRAWER's LEDGER tab).
-func open() -> void:
-	_play(latch_sound)
-	_settle(true)
 
 
 static func unlocked(save: SaveGame) -> bool:
