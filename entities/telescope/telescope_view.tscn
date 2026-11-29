@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://entities/telescope/survey_sheet.tscn" id="10_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/survey_tab_icon.svg" id="12_survey"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/desk_tab_icon.svg" id="13_desk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/help_tab_icon.svg" id="14_help"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -235,9 +236,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -48.0
-offset_top = 110.0
+offset_top = -126.0
 offset_right = 172.0
-offset_bottom = 158.0
+offset_bottom = -78.0
 rotation = -1.5708
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -261,9 +262,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -48.0
-offset_top = 346.0
+offset_top = 110.0
 offset_right = 172.0
-offset_bottom = 394.0
+offset_bottom = 158.0
 rotation = -1.5708
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -314,34 +315,46 @@ text = "[center]CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY  
 fit_content = true
 scroll_active = false
 
-[node name="Help" type="Button" parent="View/Controls/Line"]
+[node name="Help" type="Button" parent="View"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 36)
-layout_mode = 2
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -48.0
+offset_top = 346.0
+offset_right = 172.0
+offset_bottom = 394.0
+rotation = -1.5708
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_constants/h_separation = 10
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("Buff")
 theme_override_styles/hover = SubResource("BuffHover")
 theme_override_styles/pressed = SubResource("BuffHover")
-text = "?"
+text = "HELP"
+icon = ExtResource("14_help")
 
 [node name="HelpPanel" type="PanelContainer" parent="View"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 3
+anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 1.0
+anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -900.0
-offset_top = -76.0
-offset_right = -220.0
-offset_bottom = -76.0
+anchor_bottom = 0.5
+offset_left = -740.0
+offset_top = 346.0
+offset_right = -64.0
+offset_bottom = 346.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("HelpSheet")

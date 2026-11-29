@@ -189,6 +189,42 @@ func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
 	assert_bool(view.visible).is_true()
 
 
+func test_help_is_a_third_tab_under_to_desk_and_its_panel_opens_beside_it_from_the_right_edge() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	var back := view.get_node("%Back") as Button
+	var help := view.get_node("%Help") as Button
+	var panel := view.get_node("%HelpPanel") as Control
+	assert_bool(help.visible).is_true()  # On the board from the first look.
+	assert_float(help.anchor_left).is_equal(1.0)
+	assert_float(help.offset_left).is_equal(back.offset_left)
+	assert_float(help.rotation).is_equal(back.rotation)
+	assert_float(help.offset_right - help.offset_left).is_equal(back.offset_right - back.offset_left)
+	var gap := (help.offset_top - (help.offset_right - help.offset_left)) - back.offset_top
+	assert_float(gap).is_between(8.0, 24.0)
+	assert_object(help.get_theme_stylebox("normal")).is_same(back.get_theme_stylebox("normal"))
+	assert_object(help.icon).is_not_null()
+	assert_float(panel.anchor_right).is_equal(1.0)
+	assert_float(panel.offset_right).is_between(help.offset_left - 24.0, help.offset_left)  # Right beside the tab.
+	assert_float(panel.offset_bottom).is_equal(help.offset_top)  # Its foot level with the tab's.
+	# The whole stack fits on a 1080-high screen: SURVEY's top to HELP's foot.
+	var tab := view.get_node("%SurveyTab") as Button
+	assert_float(help.offset_top - (tab.offset_top - (tab.offset_right - tab.offset_left))).is_less_equal(1080.0 - 2.0 * 24.0)
+	assert_float(help.offset_top).is_less_equal(540.0 - 24.0)
+	# Open, a click on the turned tab is the tab's own (it closes it by toggling); one elsewhere closes it.
+	help.pressed.emit()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = help.get_global_transform() * (help.size / 2.0)
+	view._input(click)
+	assert_bool(panel.visible).is_true()
+	click.position = Vector2(10.0, 10.0)
+	view._input(click)
+	assert_bool(panel.visible).is_false()
+
+
 func test_to_desk_is_a_tab_like_survey_stacked_under_it_on_the_right_edge_with_an_icon() -> void:
 	var view := _view(true)
 	var back := view.get_node("%Back") as Button

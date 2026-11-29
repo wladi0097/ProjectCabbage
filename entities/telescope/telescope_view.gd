@@ -161,9 +161,10 @@ func _process(delta: float) -> void:
 			if _new_left[key] <= 0.0:
 				_new_left.erase(key)
 		_controls_text.text = _controls_bbcode()
-		# The ? pulses while a gesture is new.
+		# The HELP tab pulses while a gesture is new.
 		var pulse := 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
 		_help_button.modulate = Color(1.0, 1.0, 1.0, pulse) if not _new_left.is_empty() else Color.WHITE
+	_help_button.visible = _controls.visible  # The HELP tab, under TO DESK, while the board shows.
 	_help.visible = _help.visible and _controls.visible
 	if _help.visible:
 		_fill_help()
@@ -540,7 +541,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var click := event as InputEventMouseButton
 	if help_open() and click != null and click.pressed and not _help.get_global_rect().has_point(click.position) \
-			and not _help_button.get_global_rect().has_point(click.position):
+			and not (_help_button.get_global_transform() * Rect2(Vector2.ZERO, _help_button.size)).has_point(click.position):
 		_help.visible = false
 	if visible and event.is_action_pressed("ui_cancel"):
 		if help_open():
