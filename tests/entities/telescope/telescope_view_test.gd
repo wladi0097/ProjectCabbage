@@ -207,7 +207,8 @@ func test_help_is_a_third_tab_under_to_desk_and_its_panel_opens_beside_it_from_t
 	assert_object(help.icon).is_not_null()
 	assert_float(panel.anchor_right).is_equal(1.0)
 	assert_float(panel.offset_right).is_between(help.offset_left - 24.0, help.offset_left)  # Right beside the tab.
-	assert_float(panel.offset_bottom).is_equal(help.offset_top)  # Its foot level with the tab's.
+	assert_float(panel.offset_top + panel.offset_bottom).is_equal(0.0)  # Centred on the screen, beside the tab stack.
+	assert_int(panel.grow_vertical).is_equal(Control.GROW_DIRECTION_BOTH)
 	# The whole stack fits on a 1080-high screen: SURVEY's top to HELP's foot.
 	var tab := view.get_node("%SurveyTab") as Button
 	assert_float(help.offset_top - (tab.offset_top - (tab.offset_right - tab.offset_left))).is_less_equal(1080.0 - 2.0 * 24.0)
@@ -379,6 +380,52 @@ func test_the_board_has_no_controls_line_the_help_tab_carries_the_controls() -> 
 	assert_bool((view.get_node("%Help") as Button).visible).is_true()
 
 
+## The gesture column of the HELP panel's rows, in order.
+func _help_gestures(view: TelescopeView) -> Array:
+	return view.get_node("%HelpControls").get_children().map(func(row: Node) -> String: return (row.get_node("Gesture") as Label).text)
+
+
+## The gestures of the HELP panel's rows marked NEW.
+func _help_new_marks(view: TelescopeView) -> Array:
+	return view.get_node("%HelpControls").get_children().filter(func(row: Node) -> bool: return (row.get_node("New") as Label).visible) \
+			.map(func(row: Node) -> String: return (row.get_node("Gesture") as Label).text)
+
+
+func test_every_control_has_a_two_column_help_row_a_bold_caps_gesture_and_a_short_sentence() -> void:
+	var view := _view(true)
+	var survey := _tier_survey(view, 2)
+	survey.save.stamped.append_array([Survey.CARD_ORDERS, Survey.CARD_SWEEP])
+	survey.save.station_commissioned = true
+	var keys := TelescopeView.controls(survey)
+	keys.append_array([TelescopeView.CONTROLS_REDIRECT, TelescopeView.CONTROLS_ROUTE])  # Other tiers' gestures too.
+	for key in keys:
+		assert_bool(TelescopeView.CONTROLS_HELP.has(key)).override_failure_message(key).is_true()
+		var pair: Array = TelescopeView.CONTROLS_HELP[key]
+		assert_str(pair[0]).is_equal(pair[0].to_upper())
+		assert_bool(pair[1][0] == pair[1][0].to_upper() and pair[1] != pair[1].to_upper()).is_true()  # Sentence case.
+		assert_int(pair[1].length()).is_less_equal(90)
+
+
+func test_the_help_panel_with_everything_unlocked_fits_a_1080_high_screen_and_reads_at_20_px() -> void:
+	var view := _view(true)
+	var survey := _tier_survey(view, 2)
+	survey.save.stamped.append_array([Survey.CARD_ORDERS, Survey.CARD_SWEEP])
+	survey.save.station_commissioned = true
+	view.open()
+	(view.get_node("%Help") as Button).pressed.emit()
+	var panel := view.get_node("%HelpPanel") as Control
+	for locale in ["en", "de"]:  # German runs longer.
+		TranslationServer.set_locale(locale)
+		view._process(0.0)
+		view._fill_help()
+		await await_idle_frame()
+		await await_idle_frame()
+		assert_float(panel.get_combined_minimum_size().y).override_failure_message(locale).is_less_equal(1080.0 - 2.0 * 24.0)
+	var row := view.get_node("%HelpControls").get_child(0)
+	assert_int((row.get_node("Effect") as Label).get_theme_font_size("font_size")).is_greater_equal(20)
+	assert_int((row.get_node("Gesture") as Label).get_theme_font_size("font_size")).is_greater_equal(20)
+
+
 func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> void:
 	var view := _view(true)
 	view.open()
@@ -388,14 +435,20 @@ func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> voi
 	(view.get_node("%Help") as Button).pressed.emit()
 	view._process(0.0)
 	assert_bool(help.visible).is_true()
-	var rows := view.get_node("%HelpControls").get_children().map(func(row: Label) -> String: return row.text)
-	assert_array(rows).is_equal(TelescopeView.CONTROLS_CORE)  # Nothing unlocked yet.
+	var gesture := func(key: String) -> String: return TelescopeView.CONTROLS_HELP[key][0]
+	assert_array(_help_gestures(view)).is_equal(TelescopeView.CONTROLS_CORE.map(gesture))  # Nothing unlocked yet.
+	assert_array(_help_new_marks(view)).is_empty()  # The core is never NEW.
 	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
 	view.survey.save.bodies_converted = 1
 	view._process(0.0)
-	rows = view.get_node("%HelpControls").get_children().map(func(row: Label) -> String: return row.text)
-	assert_array(rows).contains([TelescopeView.CONTROLS_SHIFT, TelescopeView.CONTROLS_REDIRECT])
-	assert_array(rows).not_contains([TelescopeView.CONTROLS_SWEEP, TelescopeView.CONTROLS_DIRECTIVE])
+	var rows := _help_gestures(view)
+	assert_array(rows).contains([gesture.call(TelescopeView.CONTROLS_SHIFT), gesture.call(TelescopeView.CONTROLS_REDIRECT)])
+	assert_array(rows).not_contains([gesture.call(TelescopeView.CONTROLS_SWEEP), gesture.call(TelescopeView.CONTROLS_DIRECTIVE)])
+	assert_array(_help_new_marks(view)).is_equal([gesture.call(TelescopeView.CONTROLS_SHIFT),
+			gesture.call(TelescopeView.CONTROLS_CANCEL), gesture.call(TelescopeView.CONTROLS_REDIRECT)])
+	view._process(TelescopeView.HELP_NEW_TIME)
+	view._process(0.0)
+	assert_array(_help_new_marks(view)).is_empty()  # NEW for a while, then plain.
 	view._input(_esc())
 	assert_bool(help.visible).is_false()  # Esc closes it first, the view stays.
 	assert_bool(view.visible).is_true()

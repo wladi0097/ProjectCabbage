@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/survey_tab_icon.svg" id="12_survey"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/desk_tab_icon.svg" id="13_desk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/help_tab_icon.svg" id="14_help"]
+[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="15_oswald"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="16_noto"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -44,20 +46,65 @@ bg_color = Color(0.13, 0.15, 0.14, 0.15)
 bg_color = Color(0.13, 0.15, 0.14, 1)
 
 [sub_resource type="StyleBoxFlat" id="HelpSheet"]
-content_margin_left = 22.0
-content_margin_top = 16.0
-content_margin_right = 22.0
-content_margin_bottom = 18.0
-bg_color = Color(0.05, 0.06, 0.065, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
 border_width_bottom = 1
-border_color = Color(0.62, 0.68, 0.72, 0.35)
+border_color = Color(0.13, 0.15, 0.14, 0.6)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="HelpStamp"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 0.7)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxLine" id="HelpRule"]
+color = Color(0.13, 0.15, 0.14, 0.35)
+thickness = 1
+
+[sub_resource type="StyleBoxFlat" id="Chip"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.07, 0.08, 0.085, 1)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="DotOurs"]
+bg_color = Color(0.42, 0.72, 0.24, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="DotGrey"]
+bg_color = Color(0.55, 0.57, 0.55, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="FontVariation" id="ArrowFace"]
+fallbacks = Array[Font]([ExtResource("16_noto")])
+base_font = ExtResource("15_oswald")
 
 [sub_resource type="StyleBoxFlat" id="Buff"]
 content_margin_left = 12.0
@@ -313,66 +360,202 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -740.0
-offset_top = 346.0
+offset_left = -984.0
+offset_top = 0.0
 offset_right = -64.0
-offset_bottom = 346.0
+offset_bottom = 0.0
 grow_horizontal = 0
-grow_vertical = 0
+grow_vertical = 2
 theme_override_styles/panel = SubResource("HelpSheet")
 
 [node name="Rows" type="VBoxContainer" parent="View/HelpPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="View/HelpPanel/Rows"]
+[node name="Form" type="Label" parent="View/HelpPanel/Rows"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.8)
-theme_override_font_sizes/font_size = 17
-text = "CONTROLS ON FILE"
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.85)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("HelpStamp")
+text = "FORM SV-0 · CONTROLS ON FILE"
+
+[node name="ControlsTitle" type="Label" parent="View/HelpPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "CONTROLS"
 
 [node name="HelpControls" type="VBoxContainer" parent="View/HelpPanel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="Rule" type="HSeparator" parent="View/HelpPanel/Rows"]
 layout_mode = 2
+theme_override_styles/separator = SubResource("HelpRule")
 
 [node name="LegendTitle" type="Label" parent="View/HelpPanel/Rows"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.8)
-theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.6)
+theme_override_font_sizes/font_size = 16
 text = "ON THE BOARD"
 
-[node name="Green" type="Label" parent="View/HelpPanel/Rows"]
+[node name="Legend" type="GridContainer" parent="View/HelpPanel/Rows"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
-theme_override_font_sizes/font_size = 19
-text = "GREEN: OURS. BUILDING INTERNS. GREY: NOT YET CABBAGE."
+mouse_filter = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="OursChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(250, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Dot" type="Panel" parent="View/HelpPanel/Rows/Legend/OursChip"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DotOurs")
+
+[node name="Ours" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Ours. Builds interns."
 autowrap_mode = 3
 
-[node name="Contested" type="Label" parent="View/HelpPanel/Rows"]
+[node name="GreyChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(250, 32)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
-theme_override_font_sizes/font_size = 19
-text = "TRIANGLE: A WORKS COUNCIL HOLDS OR THREATENS THE BODY. OUTNUMBER ITS PICKETS."
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Dot" type="Panel" parent="View/HelpPanel/Rows/Legend/GreyChip"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DotGrey")
+
+[node name="Grey" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Not yet cabbage. Send interns to take it."
 autowrap_mode = 3
 
-[node name="Review" type="Label" parent="View/HelpPanel/Rows"]
+[node name="PicketChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(250, 32)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
-theme_override_font_sizes/font_size = 19
-text = "UNDER REVIEW: ITS ACQUISITION EFFORT IS QUARTERED FOR A WHILE. SEND INTERNS NOW."
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Line" type="HBoxContainer" parent="View/HelpPanel/Rows/Legend/PicketChip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Sign" type="Control" parent="View/HelpPanel/Rows/Legend/PicketChip/Line"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Triangle" type="Polygon2D" parent="View/HelpPanel/Rows/Legend/PicketChip/Line/Sign"]
+color = Color(0.76, 0.56, 0.5, 1)
+polygon = PackedVector2Array(0, 18, 10, 0, 20, 18)
+
+[node name="Count" type="Label" parent="View/HelpPanel/Rows/Legend/PicketChip/Line"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.56, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "1.2K"
+
+[node name="Pickets" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "A works council holds it with this many pickets. Send more interns than that."
 autowrap_mode = 3
 
-[node name="Overstaffed" type="Label" parent="View/HelpPanel/Rows"]
+[node name="ComingChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(250, 32)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.88, 0.86, 1)
-theme_override_font_sizes/font_size = 19
-text = "OVERSTAFFED: MORE INTERNS ON SITE THAN CAN WORK THERE. THE SURPLUS IDLES."
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Arrow" type="Label" parent="View/HelpPanel/Rows/Legend/ComingChip"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.72, 0.78, 1)
+theme_override_fonts/font = SubResource("ArrowFace")
+theme_override_font_sizes/font_size = 18
+text = "→200"
+
+[node name="Coming" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Our interns on their way there."
+autowrap_mode = 3
+
+[node name="ReviewChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(250, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/ReviewChip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.64, 0.56, 1)
+theme_override_font_sizes/font_size = 18
+text = "UNDER REVIEW"
+
+[node name="Review" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "Its effort is quartered for a while. Send interns now."
+autowrap_mode = 3
+
+[node name="StaffChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(250, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/StaffChip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.64, 0.56, 1)
+theme_override_font_sizes/font_size = 18
+text = "OVERSTAFFED"
+
+[node name="Staff" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "More interns there than can work. The rest wait."
 autowrap_mode = 3
 
 [node name="Lesson" type="Label" parent="View"]
