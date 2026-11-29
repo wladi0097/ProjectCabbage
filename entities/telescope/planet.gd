@@ -117,6 +117,29 @@ func name_rect(camera: Camera3D) -> Rect2:
 	return Rect2(mid - box / 2.0, box)
 
 
+## The count tag's box on `camera`'s screen (px), the arrivals beside it included; empty while neither
+## shows or it is behind the camera (Universe.declutter_counts).
+func count_rect(camera: Camera3D) -> Rect2:
+	var box := Rect2()
+	for label: Label3D in [_count, _coming]:
+		var at := label.global_position
+		if not label.visible or camera.is_position_behind(at):
+			continue
+		var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+		var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+		var extent := Vector2(_width(label, label.text), label.font_size) * px
+		var mid := camera.unproject_position(at) + Vector2(label.offset.x, -label.offset.y) * px
+		var one := Rect2(mid - extent / 2.0, extent)
+		box = one if box.size == Vector2.ZERO else box.merge(one)
+	return box
+
+
+## Hides the count tag and the arrivals beside it until the next show_count (Universe.declutter_counts).
+func hide_count() -> void:
+	_count.visible = false
+	_coming.visible = false
+
+
 ## Shows or hides the body's name tag.
 func show_name(on: bool) -> void:
 	_name.visible = on
