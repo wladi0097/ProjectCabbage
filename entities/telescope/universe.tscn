@@ -928,7 +928,7 @@ r0 = 2.999999999999983e+20
 lanes = Array[int]([45, 46])
 
 [node name="HeadOffice" parent="Tiers/Galaxy" instance=ExtResource("9_office")]
-transform = Transform3D(-0.4860, 0, 1.0423, 0, 1.15, 0, -1.0423, 0, -0.4860, -27, 1.61, 81)
+transform = Transform3D(-0.5494, 0, 1.1782, 0, 1.3, 0, -1.1782, 0, -0.5494, -25.1, 14.2, 62.7)
 stage = 0
 
 [node name="Lanes" type="MeshInstance3D" parent="Tiers/Galaxy"]

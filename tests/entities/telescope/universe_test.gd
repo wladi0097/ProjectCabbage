@@ -585,6 +585,11 @@ func test_the_head_office_hangs_in_the_lower_left_foreground_clear_of_every_node
 	var spot := universe.camera.unproject_position(universe.to_local(office.global_position))
 	assert_float(spot.x).is_less(half.x)  # Left half.
 	assert_float(spot.y).is_greater(half.y)  # Lower half.
+	# On screen, its whole scaffold with it: stamping a section card must be seen (it once sat below the frame).
+	var reach := 2.5 * office.scale.x  # About the scaffold's half length.
+	for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK, Vector3.UP, Vector3.DOWN]:
+		var off := (universe.camera.unproject_position(universe.to_local(office.global_position) + edge * reach) - half).abs() / half
+		assert_bool(off.x < 0.95 and off.y < 0.95).override_failure_message("the HEAD OFFICE leaves the frame %s" % off).is_true()
 	var camera_at := universe.camera.global_position
 	for planet in universe.board(1):
 		assert_float(camera_at.distance_to(office.global_position)).is_less(camera_at.distance_to(planet.centre()))
