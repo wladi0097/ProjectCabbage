@@ -55,6 +55,13 @@ const TAB_ANGLES: Array[float] = [-30.0, 0.0, 30.0, 60.0]
 const TAB_LABEL := 22.0
 const TAB_REACH := 16.0
 const TAB_EDGE := 16.0
+## A hovered handle (no button held, the cursor on its icon or label): the icon eases to HOVER_GROW its
+## size over about HOVER_TIME s, icon and label go to full ink (from REST_INK), the label says what a drag
+## sends ("50% · 17.4K"; the standing order its share and period) and the cursor turns to a pointing hand.
+const HOVER_GROW := 1.25
+const HOVER_TIME := 0.1
+const REST_INK := Color(0.72, 0.76, 0.74, 0.8)
+const ROUTE_HOVER := "STANDING ORDER · %d%% EVERY %s S"
 ## The tab that draws a standing route (after the three share tabs, Survey.SHARES).
 const ROUTE_TAB := 3
 var survey: Survey
@@ -93,6 +100,12 @@ var drag_share := -1.0
 @onready var _paused: MeshInstance3D = $StandingPaused
 @onready var _tabs: Array[Label3D] = [$Share100, $Share50, $Share25, $StandingTab]
 @onready var _dots: Array[Sprite3D] = [$Dot100, $Dot50, $Dot25, $DotRoute]
+## Each handle's resting label (the scene's) and icon size, and how far each icon has grown (1..HOVER_GROW).
+@onready var _tab_rest: Array = _tabs.map(func(tab: Label3D) -> String: return tab.text)
+@onready var _dot_px: float = _dots[0].pixel_size
+var _grow: Array[float] = [1.0, 1.0, 1.0, 1.0]
+## The handle under the cursor (-1: none).
+var hovered_tab := -1
 
 
 func _process(delta: float) -> void:
@@ -103,7 +116,7 @@ func _process(delta: float) -> void:
 		_ring.global_position = selected.centre()
 		_ring.scale = Vector3.ONE * selected.radius() * RING
 	_show_standing()
-	_show_tabs()
+	_show_tabs(delta)
 	_universe.attack = attack_preview()
 	_line.visible = dragging != null or redirecting != null or routing != null
 	_tip.visible = false
@@ -435,11 +448,15 @@ func _tabs_shown() -> bool:
 			and not _universe.camera.is_position_behind(tabs_on.centre())
 
 
-## Puts the handles round the body they are out for: each dot on the arc, its label outward from it (the
-## one under the cursor a little brighter).
-func _show_tabs() -> void:
+## Puts the handles round the body they are out for: each icon on the arc, its label outward from it; the
+## one under the cursor (no button held) grows, goes to full ink and says what a drag sends.
+func _show_tabs(delta := 0.0) -> void:
 	var on := _tabs_shown()
-	var over := tab_at(_cursor) if on else -1
+	var over := tab_at(_cursor) if on and not _pressed else -1
+	hovered_tab = over
+	var lens := get_viewport().get_parent() as Control  # The telescope's lens: its cursor is the one shown.
+	if lens != null:
+		lens.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if over >= 0 else Control.CURSOR_ARROW
 	var flipped := tabs_flipped(tabs_on) if on else false
 	var camera := _universe.camera
 	var depth := -(camera.global_transform.affine_inverse() * tabs_on.centre()).z if on else 0.0
@@ -454,8 +471,25 @@ func _show_tabs() -> void:
 		_dots[k].global_position = camera.project_position(tab_spot(tabs_on, k, flipped), depth)
 		_tabs[k].global_position = camera.project_position(label_spot(tabs_on, k, flipped), depth)
 		_tabs[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if flipped else HORIZONTAL_ALIGNMENT_LEFT
-		_tabs[k].modulate.a = 1.0 if k == over else 0.75
-		_dots[k].modulate = Color(1.15, 1.2, 1.15, 1.0) if k == over else Color(1.0, 1.0, 1.0, 0.8)  # The hovered handle lights up.
+		var lit := k == over
+		_tabs[k].text = hover_text(k) if lit else _tab_rest[k]
+		_tabs[k].modulate = Color.WHITE if lit else REST_INK
+		_dots[k].modulate = Color.WHITE if lit else REST_INK
+		_grow[k] = move_toward(_grow[k], HOVER_GROW if lit else 1.0, (HOVER_GROW - 1.0) * delta / HOVER_TIME)
+		_dots[k].pixel_size = _dot_px * _grow[k]
+
+
+## What a drag from handle `k` would send, for its hovered label: the share and the drones ("50% · 17.4K"),
+## or the standing order's share a tick and its period.
+func hover_text(k: int) -> String:
+	if k == ROUTE_TAB:
+		return tr(ROUTE_HOVER) % [roundi(100.0 * Survey.auto_share(survey.save)), Num.dec(Survey.auto_period(survey.save), 1)]
+	return "%s · %s" % [_tab_rest[k], Num.big(survey.send_count(tabs_on.index, Survey.SHARES[k]))]
+
+
+## How far handle `k`'s icon has grown (1 at rest, HOVER_GROW hovered).
+func tab_grow(k: int) -> float:
+	return _grow[k]
 
 
 ## The fight a live drag would start: Vector2(target index, drones the release sends) while it hovers a

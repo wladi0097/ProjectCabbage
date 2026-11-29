@@ -665,3 +665,56 @@ func test_the_employee_of_the_month_tag_steps_aside_while_the_handles_are_out() 
 	_input.tabs_on = _universe.board(1)[0]
 	_input._process(0.0)
 	assert_bool(tag.visible).is_false()
+
+
+func _hover_board() -> Planet:
+	await _board(1000.0)
+	var earth := _universe.get_node("Tiers/System/Earth") as Planet
+	_input.tabs_on = earth
+	_input._process(0.0)
+	return earth
+
+
+func test_hovering_a_handle_icon_grows_it_inks_it_and_says_what_a_drag_sends() -> void:
+	var earth: Planet = await _hover_board()
+	var flipped := _input.tabs_flipped(earth)
+	var icon := _input.get_node("Dot50") as Sprite3D
+	var label := _input.get_node("Share50") as Label3D
+	var rest := icon.pixel_size
+	assert_bool(label.modulate.is_equal_approx(SurveyInput.REST_INK)).is_true()
+	_move(_input.tab_spot(earth, 1, flipped))  # A plain move, no button held.
+	_input._process(SurveyInput.HOVER_TIME * 0.5)
+	assert_float(icon.pixel_size).is_between(rest * 1.01, rest * SurveyInput.HOVER_GROW - 0.000001)  # Easing.
+	_input._process(SurveyInput.HOVER_TIME)
+	assert_float(icon.pixel_size).is_equal_approx(rest * SurveyInput.HOVER_GROW, 1e-9)
+	assert_bool(label.modulate.is_equal_approx(Color.WHITE)).is_true()
+	assert_bool(icon.modulate.is_equal_approx(Color.WHITE)).is_true()
+	assert_str(label.text).is_equal("50% · 500")
+	assert_int(_input.hovered_tab).is_equal(1)
+
+
+func test_hovering_a_handle_label_lights_it_too_and_leaving_restores_it() -> void:
+	var earth: Planet = await _hover_board()
+	var flipped := _input.tabs_flipped(earth)
+	var label := _input.get_node("Share25") as Label3D
+	var along := _input.tab_width(2) * 0.8
+	_move(_input.label_spot(earth, 2, flipped) + Vector2(-along if flipped else along, 0.0))  # On the text, past the icon.
+	_input._process(1.0)
+	assert_int(_input.hovered_tab).is_equal(2)
+	assert_str(label.text).is_equal("25% · 250")
+	_move(_input.label_spot(earth, 2, flipped) + Vector2(0.0, 200.0))  # Away.
+	_input._process(1.0)
+	assert_int(_input.hovered_tab).is_equal(-1)
+	assert_str(label.text).is_equal("25%")
+	assert_bool(label.modulate.is_equal_approx(SurveyInput.REST_INK)).is_true()
+	assert_float(_input.tab_grow(2)).is_equal(1.0)
+
+
+func test_the_standing_order_handle_says_its_share_and_period_on_hover() -> void:
+	await _galaxy()
+	var home := _universe.board(1)[0]
+	_input.tabs_on = home
+	_move(_input.tab_spot(home, SurveyInput.ROUTE_TAB, _input.tabs_flipped(home)))
+	_input._process(1.0)
+	assert_str((_input.get_node("StandingTab") as Label3D).text).is_equal(
+			TranslationServer.translate(SurveyInput.ROUTE_HOVER) % [2, Num.dec(Survey.AUTO_PERIOD, 1)])
