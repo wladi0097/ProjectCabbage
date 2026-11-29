@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://entities/farm_tree/farm_tree.tscn" id="8_tree"]
 [ext_resource type="Shader" path="res://assets/shaders/tv_static.gdshader" id="9_static"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/farm_tv_arrow.res" id="10_arrow"]
+[ext_resource type="Texture2D" path="res://assets/textures/tv_powder/tv_powder_albedo.png" id="12_powder"]
+[ext_resource type="Texture2D" path="res://assets/textures/tv_chrome/tv_chrome_albedo.png" id="13_chrome"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_thud"]
 random_pitch = 1.03
@@ -75,6 +77,34 @@ roughness = 0.7
 emission_enabled = true
 emission = Color(0.56, 0.82, 0.6, 1)
 emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="SpaceArrow"]
+albedo_color = Color(0.14, 0.15, 0.14, 1)
+roughness = 0.7
+emission_enabled = true
+emission = Color(0.66, 0.74, 0.72, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="SpacePlate"]
+albedo_color = Color(0.56, 0.58, 0.56, 1)
+albedo_texture = ExtResource("12_powder")
+roughness = 0.75
+uv1_scale = Vector3(3, 3, 3)
+
+[sub_resource type="BoxMesh" id="SpacePlateMesh"]
+material = SubResource("SpacePlate")
+size = Vector3(0.038, 0.07, 0.006)
+
+[sub_resource type="StandardMaterial3D" id="SpaceRim"]
+albedo_color = Color(0.95, 0.97, 0.96, 1)
+albedo_texture = ExtResource("13_chrome")
+metallic = 0.6
+roughness = 0.3
+uv1_scale = Vector3(2, 2, 2)
+
+[sub_resource type="BoxMesh" id="SpaceRimMesh"]
+material = SubResource("SpaceRim")
+size = Vector3(0.046, 0.078, 0.006)
 
 [sub_resource type="StandardMaterial3D" id="SplitLine"]
 albedo_color = Color(0.1, 0.11, 0.1, 1)
@@ -247,6 +277,34 @@ modulate = Color(0.1, 0.11, 0.1, 1)
 text = "CH 2"
 font = ExtResource("7_font")
 font_size = 64
+outline_size = 0
+
+[node name="Space" type="Node3D" parent="Corner/Tv"]
+visible = false
+
+[node name="Rim" type="MeshInstance3D" parent="Corner/Tv/Space"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.298, 0.259)
+mesh = SubResource("SpaceRimMesh")
+
+[node name="Plate" type="MeshInstance3D" parent="Corner/Tv/Space"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.298, 0.2625)
+mesh = SubResource("SpacePlateMesh")
+
+[node name="Arrow" type="MeshInstance3D" parent="Corner/Tv/Space"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.064, 0.0025)
+mesh = ExtResource("10_arrow")
+material_override = SubResource("SpaceArrow")
+
+[node name="Stencil" type="Label3D" parent="Corner/Tv/Space"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.316, 0.2668)
+pixel_size = 0.00015
+modulate = Color(0.1, 0.11, 0.1, 1)
+text = "TO SPACE"
+font = ExtResource("7_font")
+font_size = 48
 outline_size = 0
 
 [node name="Lamp" type="OmniLight3D" parent="Corner"]

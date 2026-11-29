@@ -24,6 +24,10 @@ extends Node3D
 ## company's coins, cabbages, Findings and farms in four windows. It is a desk card's doing
 ## (TALLY_CARD): not on the table until that is stamped, then it drops into its place the next time
 ## the camera is at the map (as a sheet's roll does, with the `TallyArrive` cue); a loaded save has it.
+## TO SPACE (`SpaceButton`, the same button, above TO FARM; with the tally, standing at its console's
+## top end) is there once the telescope is (Telescope.bought: its card, nothing to buy). A click on it
+## (to_space) goes to the telescope's view in the farm TV's dip to dark, the camera home at the desk
+## behind it (Telescope.look, as a click on the telescope; its TO DESK leaves to the desk).
 ## Above TO DESK stands TO FARM (`FarmButton`, the same button), once the shortcut card is stamped
 ## (SHORTCUT_CARD). Once the tally has landed both buttons sit on its console instead (`Tally/Console`,
 ## on_console: the loose plinths blink off at its thud); there TO FARM's socket is blanked off (no cap,
@@ -121,6 +125,8 @@ const BACK := &"back"
 ## What the mouse is on when it is on TO FARM (its plate the size of BACK's), and the card that brings it.
 const FARM := &"farm"
 const SHORTCUT_CARD := "farm_shortcut"
+## What the mouse is on when it is on TO SPACE (its plate the size of BACK's).
+const SPACE := &"space"
 ## What the mouse is on when it is on the roll in the holder (pick).
 const HOLDER := &"holder"
 ## What the mouse is on when it is on the unrest clock's RESURVEY button (`UnrestClock`, BanditCamp).
@@ -225,15 +231,17 @@ var _weight_rest: Array[Vector3] = []
 @onready var _depot: Depot = $Depot
 ## The bandit camps' countdown (props/unrest_clock), on the world sheet over its survey pole once their card is stamped.
 @onready var _clock: Clock = $Sheets/World/UnrestClock
-## TO DESK and TO FARM: standing loose, and on the tally's console.
-@onready var _loose: Array[Node3D] = [$DeskButton, $FarmButton]
-@onready var _docked: Array[Node3D] = [$Tally/Console/DeskButton, $Tally/Console/FarmButton]
+## TO DESK, TO FARM and TO SPACE: standing loose, and on the tally's console.
+@onready var _loose: Array[Node3D] = [$DeskButton, $FarmButton, $SpaceButton]
+@onready var _docked: Array[Node3D] = [$Tally/Console/DeskButton, $Tally/Console/FarmButton, $Tally/Console/SpaceButton]
 @onready var _stencil_ink: Color = ($DeskButton/Stencil as Label3D).modulate
 ## Whether the buttons sit on the tally's console (it has landed) rather than stand loose.
 var _on_console := false
 
 ## The farm TV that TO FARM hands the camera to (MainStoryWorld); without one TO FARM does nothing.
 @export var farm_tv: FarmTv
+## The telescope TO SPACE opens (MainStoryWorld); without one TO SPACE does nothing.
+@export var telescope: Telescope
 @onready var _lamps: Array[Light3D] = [$Lights/Key, $Lights/Fill]
 @onready var _cursor: Control = $Cursor
 @onready var _hint: Label = $HintLayer/Hint
@@ -451,6 +459,9 @@ func _input(event: InputEvent) -> void:
 			elif _hovered == FARM:
 				buttons()[1].press()
 				to_farm()
+			elif _hovered == SPACE:
+				buttons()[2].press()
+				to_space()
 			elif _hovered == HOLDER:
 				_unroll_world()
 		return
@@ -472,6 +483,9 @@ func _input(event: InputEvent) -> void:
 		elif _hovered == FARM:
 			buttons()[1].press()
 			to_farm()
+		elif _hovered == SPACE:
+			buttons()[2].press()
+			to_space()
 		elif _hovered == HOLDER:
 			show_sheet(_held.id)  # Back up one level.
 		elif _hovered == DEPOT:
@@ -528,7 +542,7 @@ static func pop_stagger(count: int) -> float:
 	return minf(POP_STAGGER, POP_SPREAD / maxf(count - 1, 1))
 
 
-## TO DESK and TO FARM that stand now: on the tally's console once it has landed, else the loose ones.
+## TO DESK, TO FARM and TO SPACE that stand now: on the tally's console once it has landed, else the loose ones.
 func buttons() -> Array[Node3D]:
 	return _docked if _on_console else _loose
 
@@ -541,6 +555,9 @@ func _show_buttons() -> void:
 	_loose[1].visible = farm and not _on_console
 	_docked[1].get_node(^"Button").visible = farm
 	_docked[1].get_node(^"Stencil").visible = farm
+	var space := Telescope.bought(SaveManager.save)
+	_loose[2].visible = space and not _on_console
+	_docked[2].visible = space and _on_console
 
 
 ## Whether the tally belongs on the table for `save`: its card (TALLY_CARD) is stamped.
@@ -598,6 +615,24 @@ func to_farm() -> void:
 		_pan_tween.kill()
 		_set_view(0.0)
 		farm_tv.go_to_tv())
+
+
+## TO SPACE: the screen dips to dark (FarmTv.dip), the camera is home at the desk and the telescope's
+## view opens (Telescope.look, as a click on the telescope). Only with the telescope there.
+func to_space() -> void:
+	if not _at_map or telescope == null or not Telescope.bought(SaveManager.save) or (farm_tv != null and farm_tv.dipping()):
+		return
+	_at_map = false  # Takes nothing meanwhile (the dip eats Esc and the mouse).
+	_hover(&"")
+	var cut := func() -> void:
+		_pan(false)
+		_pan_tween.kill()
+		_set_view(0.0)
+		telescope.look()
+	if farm_tv != null:
+		farm_tv.dip(cut)
+	else:
+		cut.call()
 
 
 ## Glides the camera home to the desk view.
@@ -730,6 +765,8 @@ func pick(from: Vector3, dir: Vector3) -> StringName:
 		return BACK
 	if shortcut(SaveManager.save) and FarmTv.on_glass(FarmTv.rect_uv((standing[1].get_node(^"Plate") as Node3D).global_transform, BACK_HALF, from, dir)):
 		return FARM
+	if Telescope.bought(SaveManager.save) and FarmTv.on_glass(FarmTv.rect_uv((standing[2].get_node(^"Plate") as Node3D).global_transform, BACK_HALF, from, dir)):
+		return SPACE
 	if _bare():  # Only the world's roll, and only while the camps run on it.
 		var roll := BanditCamp.active(SaveManager.save) and not swapping and FarmTv.on_glass(FarmTv.rect_uv(_slot.global_transform, ROLL_HALF, from, dir))
 		return HOLDER if roll else &""
@@ -923,10 +960,13 @@ func _hover(what: StringName) -> void:
 	for pair: Array[Node3D] in [_loose, _docked]:
 		(pair[0].get_node(^"Stencil") as Label3D).modulate = Color(0.95, 0.97, 0.96) if what == BACK else _stencil_ink
 		(pair[1].get_node(^"Stencil") as Label3D).modulate = Color(0.95, 0.97, 0.96) if what == FARM else _stencil_ink
+		(pair[2].get_node(^"Stencil") as Label3D).modulate = Color(0.95, 0.97, 0.96) if what == SPACE else _stencil_ink
 	if what == BACK:
 		_hint.text = "Back to the desk"
 	elif what == FARM:
 		_hint.text = "Straight to the farm"
+	elif what == SPACE:
+		_hint.text = "Straight to the telescope"
 	elif what == HOLDER:
 		_hint.text = _held.hint_title()
 	elif what == DEPOT:
@@ -952,7 +992,7 @@ func _hover(what: StringName) -> void:
 
 ## Whether the mouse is on a spot of the open sheet (not the plate, not the roll in the holder).
 func _on_spot() -> bool:
-	return not _hovered in [&"", BACK, FARM, HOLDER, DEPOT, RESURVEY, CLOCK]
+	return not _hovered in [&"", BACK, FARM, SPACE, HOLDER, DEPOT, RESURVEY, CLOCK]
 
 
 ## Where a hint slip `slip` big lies beside `spot` (on screen, px): to its right, else to its left,

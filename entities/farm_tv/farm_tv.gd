@@ -12,6 +12,12 @@ extends Node3D
 ## are their pilot windows, lit for the channel showing) switch the glass
 ## between `screen_scene` (the fields) and `tree_scene` (the farm tree, locked until its card) with
 ## STATIC_TIME of static; the channel is kept in save.farm_channel.
+## TO SPACE comes with the telescope (Telescope.bought: its card, nothing to buy): a key built like
+## BACK (`Corner/Tv/Space`: the same plate in a chrome rim, the BACK arrow, a "TO SPACE" stencil; the arrow
+## lit and the stencil inked oxblood on hover, as TO MAP) right above it, in the power lamp's place
+## (the lamp's jewel hides; its bezel is under the key). Pressed (to_space), the screen dips to dark, the
+## set is off, the camera home at the desk and the telescope's view opens (Telescope.look, as a click
+## on the telescope).
 ## Once the shortcut card is stamped (MapTable.shortcut) the BACK key is split in two (`Corner/Tv/Split`
 ## shows, the plain `Stencil` hides): its top half is TO DESK as before, its bottom half TO MAP
 ## (to_map: a dip to dark, `Dip`, and the camera is at the map table, `map`, the set off).
@@ -37,6 +43,10 @@ const MAP_HOVER_INK := Color(0.6, 0.1, 0.08)
 ## The CH 1 / CH 2 keys at the top of the panel, as BACK (the model's CZ), rim included.
 const CHANNEL_CENTRES: Array[Vector3] = [Vector3(0.404063, 0.47, 0.263), Vector3(0.404063, 0.385, 0.263)]
 const CHANNEL_HALF := Vector2(0.023, 0.039)
+## TO SPACE: its face right above BACK, where the power lamp sat (a hair prouder than the other keys,
+## over the lamp's bezel), and its click target's half size, rim included.
+const SPACE_CENTRE := Vector3(0.404063, 0.298, 0.2655)
+const SPACE_HALF := Vector2(0.024, 0.039)
 ## The power lamp's glow at full power; dark (0) with the set off, i.e. while the camera is on the desk.
 const LAMP_GLOW := 1.1
 ## The TV view: the set's case (CASE_HALF_W either side of the glass's centre + VIEW_SHIFT) fills
@@ -90,12 +100,15 @@ static var away := false
 
 @export var screen_scene: PackedScene
 @export var tree_scene: PackedScene
+## The telescope TO SPACE opens (MainStoryWorld); without one the key is not on the set.
+@export var telescope: Telescope
 ## The map table TO MAP hands the camera to (MainStoryWorld); without one the key is never split.
 @export var map: MapTable
 
 var _lamp_energy: Array[float] = []
 var _back_hover := false
 var _map_hover := false
+var _space_hover := false
 ## The shortcuts' dip to dark (dip), while it runs.
 var _dip_tween: Tween
 ## The channel button under the mouse (1, 2; 0 none), the channels' screens, seconds of static left.
@@ -143,6 +156,12 @@ var _desk_view: Transform3D
 ## The burst of static over the glass on a channel switch, and the channel buttons.
 @onready var _static: CanvasItem = $ScreenViewport/Static
 @onready var _buttons: Array[MeshInstance3D] = [$Corner/Tv/Channel1, $Corner/Tv/Channel2]  # their pilot windows
+## TO SPACE (shown with the telescope), its arrow and stencil, and the power lamp's jewel it takes the place of.
+@onready var _space_key: Node3D = $Corner/Tv/Space
+@onready var _space_arrow: MeshInstance3D = $Corner/Tv/Space/Arrow
+@onready var _space_rest := _space_arrow.position
+@onready var _space_stencil: Label3D = $Corner/Tv/Space/Stencil
+@onready var _led_mesh: Node3D = $Corner/Tv/Led
 
 
 func _ready() -> void:
@@ -169,10 +188,12 @@ func _ready() -> void:
 	_corner.visible = owned
 	_set_power(0.0)
 	_show_split()
+	_show_space()
 
 
 func _process(delta: float) -> void:
 	_show_split()
+	_show_space()
 	if _at_tv:
 		SaveManager.save.tv_seconds += delta
 	_static_left = maxf(_static_left - delta, 0.0)
@@ -181,9 +202,9 @@ func _process(delta: float) -> void:
 		_drop()
 	_cursor.visible = _view > 0.0
 	_light_corner()
-	_hint.visible = hint_shown(_back_hover or _map_hover, BossReport.up)
+	_hint.visible = hint_shown(_back_hover or _map_hover or _space_hover, BossReport.up)
 	if _hint.visible:
-		var key := map_frame() if _map_hover else back_frame()
+		var key := map_frame() if _map_hover else space_frame() if _space_hover else back_frame()
 		var below := _camera.unproject_position(key * Vector3(0.0, -back_half().y - 0.07, 0.0))
 		_hint.position = below - Vector2(_hint.size.x / 2.0, 0.0)
 	_screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _view > 0.0 else SubViewport.UPDATE_DISABLED
@@ -218,6 +239,7 @@ func _input(event: InputEvent) -> void:
 	var dir := _camera.project_ray_normal(mouse.position)
 	_hover_back(on_glass(rect_uv(back_frame(), back_half(), from, dir)))
 	_hover_map(split() and on_glass(rect_uv(map_frame(), SPLIT_HALF, from, dir)))
+	_hover_space(space_shown() and on_glass(rect_uv(space_frame(), SPACE_HALF, from, dir)))
 	_hover_channel(_channel_at(from, dir))
 	var uv := glass_uv(screen_frame(), from, dir)
 	var was_on := _on_glass
@@ -239,6 +261,10 @@ func _input(event: InputEvent) -> void:
 		if _map_hover:
 			$Click.cue(map_frame().origin)
 			to_map()
+			return
+		if _space_hover:
+			$Click.cue(space_frame().origin)
+			to_space()
 			return
 		if _channel_hover > 0:
 			$Click.cue(channel_frame(_channel_hover).origin)
@@ -289,12 +315,40 @@ func channel_frame(channel: int) -> Transform3D:
 	return _corner.global_transform * Transform3D(Basis(), CHANNEL_CENTRES[channel - 1])
 
 
+## TO SPACE's key face in the world, as screen_frame.
+func space_frame() -> Transform3D:
+	return _corner.global_transform * Transform3D(Basis(), SPACE_CENTRE)
+
+
 ## The channel key a ray hits (1, 2), or 0.
 func _channel_at(from: Vector3, dir: Vector3) -> int:
 	for i in CHANNEL_CENTRES.size():
 		if on_glass(rect_uv(channel_frame(i + 1), CHANNEL_HALF, from, dir)):
 			return i + 1
 	return 0
+
+
+## Whether TO SPACE is on the set: the telescope is there and there is one to go to.
+func space_shown() -> bool:
+	return telescope != null and Telescope.bought(SaveManager.save)
+
+
+## TO SPACE shows (and the power lamp's jewel hides) once the telescope is there.
+func _show_space() -> void:
+	var on := space_shown()
+	_space_key.visible = on
+	_led_mesh.visible = not on
+
+
+## TO SPACE: the screen dips to dark, the set is off, the camera home at the desk and the telescope's view
+## opens (Telescope.look).
+func to_space() -> void:
+	if not _at_tv or not space_shown() or dipping():
+		return
+	_at_tv = false  # Takes nothing meanwhile (the dip eats Esc and the mouse).
+	dip(func() -> void:
+		leave()
+		telescope.look())
 
 
 ## Switches the set to channel `channel` with a burst of static, kept in the save.
@@ -339,7 +393,7 @@ func _set_cursor() -> void:
 	var glass: int = Input.CURSOR_ARROW
 	if hovered != null:
 		glass = hovered.get_cursor_shape()
-	var shape := tv_cursor(_back_hover or _map_hover or _channel_hover > 0, _on_glass, glass as Input.CursorShape)
+	var shape := tv_cursor(_back_hover or _map_hover or _space_hover or _channel_hover > 0, _on_glass, glass as Input.CursorShape)
 	DisplayServer.cursor_set_shape(int(shape) as DisplayServer.CursorShape)
 
 
@@ -499,6 +553,7 @@ func _pan(to_tv: bool) -> void:
 	if not to_tv:
 		_hover_back(false)
 		_hover_map(false)
+		_hover_space(false)
 		_hover_channel(0)
 		_set_cursor()
 
@@ -579,6 +634,20 @@ func _hover_map(on: bool) -> void:
 	_map_arrow.position.z = ARROW_LIFT if on else 0.0
 	if on:
 		_hint.text = "Straight to the map"
+	_set_cursor()
+
+
+## Lights TO SPACE's arrow, inks its stencil and turns the cursor into a pointing hand while the mouse
+## is on it (as TO MAP).
+func _hover_space(on: bool) -> void:
+	if on == _space_hover:
+		return
+	_space_hover = on
+	_space_stencil.modulate = MAP_HOVER_INK if on else _map_ink
+	(_space_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
+	_space_arrow.position.z = _space_rest.z + (ARROW_LIFT if on else 0.0)
+	if on:
+		_hint.text = "Straight to the telescope"
 	_set_cursor()
 
 

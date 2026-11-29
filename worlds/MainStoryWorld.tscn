@@ -530,11 +530,13 @@ transform = Transform3D(1.1615535, 0, 1.6281255, 0, 2, 0, -1.6281255, 0, 1.16155
 bus = &"SFX"
 script = ExtResource("ambience_1")
 
-[node name="FarmTv" parent="." unique_id=2045536916 node_paths=PackedStringArray("map") instance=ExtResource("farm_tv_1")]
+[node name="FarmTv" parent="." unique_id=2045536916 node_paths=PackedStringArray("map", "telescope") instance=ExtResource("farm_tv_1")]
 map = NodePath("../MapTable")
+telescope = NodePath("../Telescope")
 
-[node name="MapTable" parent="." unique_id=1203377451 node_paths=PackedStringArray("farm_tv") instance=ExtResource("map_table_1")]
+[node name="MapTable" parent="." unique_id=1203377451 node_paths=PackedStringArray("farm_tv", "telescope") instance=ExtResource("map_table_1")]
 farm_tv = NodePath("../FarmTv")
+telescope = NodePath("../Telescope")
 
 [node name="FieldLine" parent="." unique_id=1069308587 instance=ExtResource("field_line_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.772, 1)
