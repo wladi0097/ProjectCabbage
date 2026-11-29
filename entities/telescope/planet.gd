@@ -100,6 +100,23 @@ func name_offset() -> float:
 	return _name.offset.x
 
 
+func name_shown() -> bool:
+	return _name.visible
+
+
+## The name tag's box on `camera`'s screen (px); empty while it is hidden or behind the camera. A
+## fixed-size label is the same size at any distance: pixel_size · height / (2 · tan(fov / 2)) px a point.
+func name_rect(camera: Camera3D) -> Rect2:
+	var at := _name.global_position
+	if not _name.visible or camera.is_position_behind(at):
+		return Rect2()
+	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+	var px := _name.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+	var box := Vector2(_width(_name, tr(_name.text)), _name.font_size) * px
+	var mid := camera.unproject_position(at) + Vector2(_name.offset.x, -_name.offset.y) * px
+	return Rect2(mid - box / 2.0, box)
+
+
 ## Shows or hides the body's name tag.
 func show_name(on: bool) -> void:
 	_name.visible = on

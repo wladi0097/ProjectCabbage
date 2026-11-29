@@ -456,7 +456,7 @@ func test_only_the_current_tier_is_shown_and_can_be_picked() -> void:
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
 
 
-func test_galaxy_names_home_and_the_boss_always_the_rest_on_hover_or_once_zoomed_in() -> void:
+func test_galaxy_names_home_and_the_boss_always_the_rest_on_hover_or_once_zoomed_in_where_they_fit() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
 	universe.sync(survey)
@@ -466,11 +466,14 @@ func test_galaxy_names_home_and_the_boss_always_the_rest_on_hover_or_once_zoomed
 	universe.hover(universe.board(1)[5])
 	universe.sync(survey)
 	assert_bool(named.call(5)).is_true()
-	universe.hover(null)
 	universe.zoom = Universe.GALAXY_NAMES_ZOOM
 	universe.sync(survey)
-	for i in universe.board(1).size():
-		assert_bool(named.call(i)).is_true()
+	assert_bool(named.call(0) and named.call(GalaxyBoard.BOSS) and named.call(5)).is_true()  # The hovered one beats a neighbour.
+	universe.hover(null)
+	universe.board(1)[7].show_name(true)
+	universe.declutter_names(universe.board(1), [])
+	var shown := universe.board(1).filter(func(p: Planet) -> bool: return p.name_shown())
+	assert_int(shown.size()).is_greater(1)  # Zoomed in: every name that fits.
 
 
 func test_the_stars_thicken_and_dim_as_the_view_backs_out_a_tier() -> void:
@@ -1384,3 +1387,23 @@ func test_our_fleet_on_its_way_to_a_body_rivals_hold_shows_its_chance_to_win() -
 	survey.send(1, 2, Survey.HAND)
 	universe.sync(survey)
 	assert_str(universe.board(1)[2].threat_text()).is_equal(Universe.win_line("40", 1.0))
+
+
+func test_galaxy_names_never_overlap_on_screen_even_zoomed_out_in_german() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("de")
+	universe.zoom = Universe.GALAXY_NAMES_ZOOM  # Every name asks to be shown.
+	universe._process(10.0)
+	universe.sync(survey)
+	var boxes: Array[Rect2] = []
+	for planet in universe.board(1):
+		if planet.name_shown():
+			boxes.append(planet.name_rect(universe.camera))
+	TranslationServer.set_locale(was)
+	assert_int(boxes.size()).is_greater_equal(2)
+	for a in boxes.size():
+		for b in range(a + 1, boxes.size()):
+			assert_bool(boxes[a].intersects(boxes[b])).override_failure_message("%s / %s" % [boxes[a], boxes[b]]).is_false()
+	assert_bool(universe.board(1)[0].name_shown()).is_true()  # Home always keeps its name.

@@ -363,11 +363,12 @@ func share_of_drag(half: bool) -> float:
 	return Survey.SHARE if half else Survey.HAND
 
 
-## Where tab `k` stands on screen beside `planet`: right of its rim, the four stacked round its middle.
+## Where tab `k` stands on screen beside `planet`: right of its rim, stacked upward from its middle (the
+## name hangs below the body).
 func tab_spot(planet: Planet, k: int) -> Vector2:
 	var camera := _universe.camera
 	var rim := planet.radius() / pixel_size(camera, planet.centre())
-	return camera.unproject_position(planet.centre()) + Vector2(rim + TAB_OFF, (k - 1.5) * TAB_GAP)
+	return camera.unproject_position(planet.centre()) + Vector2(rim + TAB_OFF, (k - 3) * TAB_GAP)
 
 
 ## The tab under screen point `screen` (an index into Survey.SHARES, or ROUTE_TAB), or -1. A tab's text

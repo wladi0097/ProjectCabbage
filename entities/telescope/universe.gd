@@ -345,6 +345,8 @@ func sync(survey: Survey) -> void:
 			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss()))
 		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
 			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
+	if survey.tier == 1:
+		declutter_names(board(1), [board(1)[0], board(1)[survey.boss()], hovered, focus])
 	if teaching:
 		if snap:  # Again, on Earth where it is now.
 			camera.transform = view_of(null)
@@ -417,6 +419,28 @@ static func next_fleet_count(survey: Survey, i: int) -> float:
 ## zoomed in to GALAXY_NAMES_ZOOM, and home and the boss (`always`) always.
 func galaxy_named(planet: Planet, always: bool) -> bool:
 	return always or planet == hovered or planet == focus or zoom <= GALAXY_NAMES_ZOOM
+
+
+## GALAXY's names never pile into one another: going through `bodies` with the ones in `first` (home,
+## the boss, the hovered and the focused body) ahead, a name whose box overlaps one already shown is
+## hidden (the hover slip and the wheel bring it back).
+func declutter_names(bodies: Array[Planet], first: Array) -> void:
+	var order: Array[Planet] = []
+	for planet in first:
+		if planet != null and not order.has(planet):
+			order.append(planet)
+	for planet in bodies:
+		if not order.has(planet):
+			order.append(planet)
+	var placed: Array[Rect2] = []
+	for planet in order:
+		if not planet.name_shown():
+			continue
+		var box := planet.name_rect(camera).grow(2.0)
+		if placed.any(func(other: Rect2) -> bool: return other.intersects(box)):
+			planet.show_name(false)
+		else:
+			placed.append(box)
 
 
 ## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED (more staff on site than
