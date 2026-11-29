@@ -824,7 +824,7 @@ func test_a_winning_raid_costs_drones_but_never_the_body() -> void:
 func test_winning_raiders_go_back_to_their_body() -> void:
 	var s := raided(10.0)
 	s.step(20.0)
-	assert_float(s.drones[2]).is_equal_approx(50.0 + (50.0 * 1.75 - 10.0) / 1.75, 1e-9)
+	assert_float(s.drones[2]).is_equal_approx(50.0 + Survey.kept(50.0, 50.0 * 1.75, 10.0), 1e-9)
 
 
 func test_unaffiliated_drones_fight_at_one_point_seven_five_each_and_never_replicate() -> void:
@@ -833,13 +833,13 @@ func test_unaffiliated_drones_fight_at_one_point_seven_five_each_and_never_repli
 	s.drones[2] = 10.0
 	s.step(5.0)
 	assert_float(s.drones[2]).is_equal(10.0)
-	s._clash(2, 17.0, true)  # 17 against 17.5: lost.
+	s._clash(2, 5.0, true)  # 5 against 17.5: lost.
 	assert_int(s.owner[2]).is_equal(Survey.UNAFFILIATED)
-	assert_float(s.drones[2]).is_equal_approx(0.5 / 1.75, 1e-9)
+	assert_float(s.drones[2]).is_equal_approx(10.0 * 17.5 / 22.5, 1e-9)
 	s.drones[2] = 10.0
-	s._clash(2, 18.0, true)  # 18 against 17.5: won with half a drone left.
+	s._clash(2, 70.0, true)  # 70 against 17.5: won, keeping 70 / 87.5 of the 70.
 	assert_int(s.owner[2]).is_equal(Survey.GREY)
-	assert_float(s.drones[2]).is_equal_approx(0.5, 1e-9)
+	assert_float(s.drones[2]).is_equal_approx(56.0, 1e-9)
 
 
 func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
@@ -851,7 +851,7 @@ func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
 	s.send(0, 2, Survey.SHARE)
 	run_until(s, func() -> bool: return s.fleets.is_empty())
 	assert_int(s.owner[2]).is_equal(Survey.GREY)
-	assert_float(s.drones[2]).is_equal_approx(20.0 - 5.0 * 1.75, 1e-9)
+	assert_float(s.drones[2]).is_equal_approx(Survey.kept(20.0, 20.0, 5.0 * 1.75), 1e-9)
 	assert_int(s.save.battles_won).is_equal(1)
 
 
@@ -1003,14 +1003,84 @@ func test_a_body_about_to_be_raided_keeps_its_garrison_from_standing_orders() ->
 	assert_int(s.fleets.filter(func(f: Survey.Fleet) -> bool: return f.source == 1).size()).is_equal(0)
 
 
-func test_the_win_chance_follows_the_fight_rule() -> void:
+func test_an_even_fight_is_a_coin_toss_and_a_bigger_force_wins_more_often() -> void:
 	var save := SaveGame.new()
-	assert_float(Survey.win_chance(save, 18.0, 10.0)).is_equal(1.0)  # 18 against 17.5.
-	assert_float(Survey.win_chance(save, 17.0, 10.0)).is_equal(0.0)
-	assert_float(Survey.win_chance(save, 17.5, 10.0)).is_equal(0.0)  # An attack is not won on a draw...
-	assert_float(Survey.win_chance(save, 17.5, 10.0, true)).is_equal(1.0)  # ...a raid is held on one.
-	save.spec = {combat = 1}
-	assert_float(Survey.win_chance(save, 16.0, 10.0)).is_equal(1.0)  # 17.6 against 17.5.
+	assert_float(Survey.win_chance(save, 17.5, 10.0)).is_equal_approx(0.5, 1e-9)  # 17.5 against 10 at 1.75 each.
+	assert_float(Survey.odds(1.5, 1.0)).is_equal_approx(0.8, 0.02)
+	assert_float(Survey.odds(2.0, 1.0)).is_equal_approx(0.92, 0.01)
+	assert_float(Survey.odds(3.0, 1.0)).is_greater(0.97)
+	var was := 0.0
+	for k in range(1, 60):
+		var p := Survey.odds(k * 0.1, 1.0)
+		assert_float(p).is_greater(was)  # Every extra intern helps.
+		was = p
+	assert_float(Survey.odds(100.0, 1.0)).is_greater(0.999999)  # Overwhelming force is as good as sure.
+	assert_float(Survey.odds(0.0, 1.0)).is_equal(0.0)
+	assert_float(Survey.odds(1.0, 0.0)).is_equal(1.0)
+
+
+func test_hazard_pay_and_assertiveness_raise_the_odds_of_the_same_send() -> void:
+	var save := SaveGame.new()
+	var plain := Survey.win_chance(save, 17.5, 10.0)
+	save.spec = {combat = 2}
+	assert_float(Survey.win_chance(save, 17.5, 10.0)).is_greater(plain)
+
+
+func test_the_same_save_rolls_the_same_fights_and_a_reload_never_rerolls_one() -> void:
+	var outcomes := func(seed_value: int) -> Array:
+		var s := galaxy()
+		s.save.fight_seed = seed_value
+		var out := []
+		for k in 40:
+			s.owner[2] = Survey.UNAFFILIATED
+			s.drones[2] = 10.0
+			s._clash(2, 17.5, true)  # A coin toss each time.
+			out.append(s.owner[2] == Survey.GREY)
+		return out
+	var first: Array = outcomes.call(7)
+	assert_array(outcomes.call(7)).is_equal(first)
+	assert_bool(first.has(true) and first.has(false)).is_true()  # Luck: some even fights won, some lost.
+	assert_array(outcomes.call(8)).is_not_equal(first)  # Another game, other luck.
+	# Saved just before an even fight and loaded again: the same fight, the same roll, every time.
+	for seed_value in 10:
+		var s := galaxy()
+		s.save.fight_seed = seed_value
+		s.owner[2] = Survey.UNAFFILIATED
+		s.drones[2] = 10.0
+		s.write(s.save)
+		var saved: SaveGame = s.save.duplicate(true)
+		s._clash(2, 17.5, true)
+		var again := galaxy()
+		again.load_from(saved)
+		again._clash(2, 17.5, true)
+		assert_int(again.owner[2]).is_equal(s.owner[2])
+
+
+func test_a_new_game_draws_its_own_fight_luck() -> void:
+	var seeds := {}
+	for k in 4:
+		seeds[SaveManager._new_save().fight_seed] = true
+	assert_int(seeds.size()).is_greater(1)
+
+
+func test_the_winner_keeps_its_share_of_both_forces_and_the_loser_is_gone() -> void:
+	var s := galaxy()
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 1.0  # 1.75 against 35: as good as sure.
+	s._clash(2, 35.0, true)
+	assert_int(s.owner[2]).is_equal(Survey.GREY)
+	assert_float(s.drones[2]).is_equal_approx(35.0 * 35.0 / 36.75, 1e-9)
+	assert_float(Survey.kept(10.0, 1.0, 1.0)).is_equal(5.0)  # An even fight costs the winner half.
+	assert_float(Survey.kept(10.0, 3.0, 1.0)).is_equal(7.5)  # A 3x edge a quarter.
+
+
+func test_the_slip_asks_for_the_fewest_interns_that_win_nine_times_in_ten() -> void:
+	var s := galaxy()
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 40.0
+	var need := s.to_win(2)
+	assert_float(Survey.win_chance(s.save, need, 40.0)).is_greater_equal(Survey.SURE)
+	assert_float(Survey.win_chance(s.save, need - 1.0, 40.0)).is_less(Survey.SURE)
 
 
 func test_on_the_galaxy_only_the_headcount_converts_and_the_rest_idle_overstaffed() -> void:
@@ -1780,7 +1850,8 @@ func test_a_raid_is_sent_to_the_view_with_the_sims_result_and_hits_the_warned_bo
 	assert_float(got[0].theirs_in).is_equal(50.0)
 	assert_float(got[0].theirs_out).is_equal(0.0)
 	assert_float(got[0].ours_out).is_equal(s.drones[1])
-	assert_float(got[0].ours_in - got[0].ours_out).is_equal_approx(50.0 * Survey.THEIRS / Survey.strength(s.save), 1e-6)
+	var power := got[0].ours_in * Survey.strength(s.save)
+	assert_float(got[0].ours_out).is_equal_approx(Survey.kept(got[0].ours_in, power, 50.0 * Survey.THEIRS), 1e-6)
 
 
 func test_a_lost_clash_is_sent_to_the_view_with_the_pickets_left() -> void:

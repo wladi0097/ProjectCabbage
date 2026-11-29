@@ -398,7 +398,7 @@ static func threat_text(survey: Survey, i: int, warned: bool, sending := 0.0) ->
 		return ""
 	var left := ceili(maxf(0.0, survey.raid_next - survey.time))
 	var raid := TranslationServer.translate("%s INBOUND · %d S") % [Num.big(ceilf(survey.raid_incoming(i))), left]
-	return win_line(raid, Survey.win_chance(survey.save, survey.drones[i], survey.raid_incoming(i), true))
+	return win_line(raid, Survey.win_chance(survey.save, survey.drones[i], survey.raid_incoming(i)))
 
 
 ## `line` and the chance to win after it ("2.1K · WIN 100%").
@@ -521,29 +521,59 @@ func _trail(speck: SurveyFleets.Speck) -> void:
 
 # ---------------------------------------------------------------- fights (research/chapter4-survey.md)
 ## The sim settles a clash or raid at once (Survey.fought); the board plays it at its body over
-## FIGHT_TIME s: both sides' ships close in from FIGHT_RING to CLOSE_RING body radii (clear of the
-## conversion gauge, Planet.PROGRESS_RING, and the body's own glow) in two rings turning
-## against each other, blinking out in small flashes as each side's losses come in (at most FIGHT_SHIPS
-## a side), the count tag ticking down to the sim's result; then the stamp (WON +n green, LOST rust)
-## fades over STAMP_TIME s. Fights run on sim time: one fought while the view was shut has played out
-## by the time it opens (no backlog). Only the view: nothing here touches the Survey.
-const FIGHT_TIME := 2.0
+## FIGHT_TIME s as two fleets clashing: the attackers (ours on an attack, rivals on a raid) close in
+## from the side they came from (Fight.from) and swarm the body turning one way, the defenders hold an
+## orbit turning the other (rival pickets keep their picket ring; our garrison scrambles off the body).
+## Short tracer bolts fly between them; each side's losses pop out in small flashes, debris drifting
+## off (fight_ships: at most FIGHT_SHIPS a side, the share the sim lost), the count tags ticking down
+## with them. After CLASH_END the loser's last ships break and flee, raiders that won go home, our
+## survivors settle onto the body. The body keeps its old ownership tint and the ⚠ until the playback
+## ends; then the ⚠ turns into the stamp (ACQUIRED / RETAINED +n in green, LOST in rust), which fades
+## over STAMP_TIME s. Fights run on sim time: one fought while the view was shut has played out by the
+## time it opens (no backlog). Only the view: nothing here touches the Survey.
+const FIGHT_TIME := 3.0
 const STAMP_TIME := 1.6
 const FIGHT_SHIPS := 24
-const FIGHT_RING := 4.6
-const CLOSE_RING := 2.7
-const FIGHT_SPIN := 1.1
-## A flash lasts FLASH_TIME s and grows to FLASH_PX pixels across.
+## Playback shares (0..1): attackers close in until APPROACH, wrap the body by ENVELOP; losses pop from POP_START to CLASH_END;
+## after it the loser's last ROUT share (at most ROUT_MAX ships) flees instead of popping.
+const APPROACH := 0.25
+const ENVELOP := 0.5
+const POP_START := 0.18
+const CLASH_END := 0.82
+const ROUT := 0.25
+const ROUT_MAX := 4
+## Rings in ring units (a body radius): raiders start FAR_RING out, attackers swarm at SWARM_RING
+## weaving SWARM_WEAVE in and out, defenders orbit at the pickets' ring, the fleeing go FLEE_RING out.
+## A ring unit is never under UNIT_PX pixels (a far GALAXY or UNIVERSE node is a speck: its fight
+## still shows round it).
+const FAR_RING := 4.6
+const SWARM_RING := 2.6
+const SWARM_WEAVE := 0.45
+const SWARM_SPIN := 0.9
+const SPREAD := 1.5
+const FLEE_RING := 6.0
+const UNIT_PX := 26.0
+## A pop lasts FLASH_TIME s and grows to FLASH_PX pixels across; its debris drifts DEBRIS_TIME s.
 const FLASH_TIME := 0.3
-const FLASH_PX := 18.0
+const FLASH_PX := 12.0
+const DEBRIS_TIME := 0.5
+const DEBRIS_PX := 4.0
+## A volley every TRACER_TICK s, at most TRACERS bolts a fight, each TRACER_PX long; a kill's bolt
+## lands on its victim over the KILL_LEAD s before it pops.
+const TRACER_TICK := 0.11
+const TRACERS := 6
+const TRACER_PX := 14.0
+const TRACER_WIDTH_PX := 2.5
+const KILL_LEAD := 0.12
 ## A raid's target flashes the warning for RAID_WARN s before the raid (Survey.RAID_WARN), blinking
 ## RAID_BLINK times a second.
 const RAID_WARN := Survey.RAID_WARN
 const RAID_BLINK := 4.0
 const WON_INK := Planet.DONE_INK
-const LOST_INK := Color(0.62, 0.45, 0.41, 1.0)
-const FLASH_OURS := Color(0.86, 0.92, 0.9, 1.0)
-const FLASH_THEIRS := Color(0.76, 0.56, 0.5, 1.0)
+const LOST_INK := Color(0.62, 0.5, 0.48, 1.0)
+## Our bolts and pops pale with the board's green in them, theirs a muted rust-grey (never orange).
+const FLASH_OURS := Color(0.78, 0.9, 0.74, 1.0)
+const FLASH_THEIRS := Color(0.72, 0.6, 0.58, 1.0)
 
 @onready var _flashes: MultiMeshInstance3D = $Flashes
 ## The fights still playing or stamped, at most one a body (Survey.fought, by way of fight).
@@ -575,9 +605,19 @@ static func fight_k(f: Survey.Fight, time: float) -> float:
 	return clampf((time - f.at) / FIGHT_TIME, 0.0, 1.0)
 
 
+## How far the losses have come in at playback share `k` (0 before POP_START, 1 from CLASH_END).
+static func loss_k(k: float) -> float:
+	return clampf((k - POP_START) / (CLASH_END - POP_START), 0.0, 1.0)
+
+
 ## Our drones the count tag shows during fight `f`: from those that went in down to the sim's result.
 static func fight_count(f: Survey.Fight, time: float) -> float:
-	return lerpf(f.ours_in, f.ours_out, fight_k(f, time))
+	return lerpf(f.ours_in, f.ours_out, loss_k(fight_k(f, time)))
+
+
+## The rival drones beside the ⚠ during fight `f`, down to the sim's result the same way.
+static func rival_count(f: Survey.Fight, time: float) -> float:
+	return lerpf(f.theirs_in, f.theirs_out, loss_k(fight_k(f, time)))
 
 
 ## One side's ships in a fight: x at the start (its drones at `per` a ship, at most FIGHT_SHIPS), y at
@@ -587,61 +627,203 @@ static func fight_ships(drones: float, left: float, per: int) -> Vector2i:
 	return Vector2i(start, roundi(start * clampf(left / drones, 0.0, 1.0)) if drones > 0.0 else 0)
 
 
-## The stamp fight `f` ends with: WON +n (n commendations; WON with none) or LOST.
+## Of a side's lost ships (`ships`: fight_ships), how many flee at the end instead of popping: the
+## loser's last ROUT share (at least one, at most ROUT_MAX); the winner's never.
+static func routed(ships: Vector2i, loser: bool) -> int:
+	var lost := ships.x - ships.y
+	return clampi(ceili(lost * ROUT), 1, ROUT_MAX) if loser and lost >= 2 else 0
+
+
+## A side's ships gone from the board at playback share `k`: the popped ones so far (the last ships
+## first), and the fleeing ones once the playback ends. At k = 1 that is every ship it lost.
+static func ships_down(ships: Vector2i, loser: bool, k: float) -> int:
+	var flee := routed(ships, loser)
+	var pops := ships.x - ships.y - flee
+	return floori(pops * loss_k(k) + 1e-6) + (flee if k >= 1.0 else 0)
+
+
+## The stamp fight `f` ends with: ACQUIRED +n (an attack won; n commendations), RETAINED +n (a raid
+## beaten off), or LOST.
 func stamp_text(f: Survey.Fight) -> String:
 	if not f.won:
 		return tr("LOST")
-	return tr("WON +%s") % Num.big(f.paid) if f.paid > 0 else tr("WON")
+	if f.paid > 0:
+		return (tr("RETAINED +%s") if f.raid else tr("ACQUIRED +%s")) % Num.big(f.paid)
+	return tr("RETAINED") if f.raid else tr("ACQUIRED")
 
 
-## Draws every live fight: their rings into `ours` / `theirs` (the fleets' and pickets' specks), the
-## count tags while they play, the stamps after, and the flashes.
-func _show_fights(survey: Survey, px: float, ours: Array[SurveyFleets.Speck], theirs: Array[SurveyFleets.Speck]) -> void:
+## The ownership tint body `f.body` wears while fight `f` plays: what it was before (ours on a raid,
+## the rivals' on an attack). The sim's new owner shows only once the playback ends.
+static func owner_before(f: Survey.Fight) -> int:
+	return Survey.OURS if f.raid else Survey.UNAFFILIATED
+
+
+## One fight as the board draws it: where (board plane), its ring unit and body radius, the side the
+## attackers come from, and per side (0 ours, 1 theirs) its ships (fight_ships) and whether it lost.
+class Clash:
+	var f: Survey.Fight
+	var at: Vector2
+	var unit: float
+	var body_r: float
+	var heading: float
+	var ships: Array[Vector2i] = []
+	var loser: Array[bool] = []
+
+	## Side `side` attacks (ours on an attack, theirs on a raid).
+	func attacks(side: int) -> bool:
+		return (side == 1) == f.raid
+
+
+## Ship `i` of side `side` of clash `c` at sim time `time`, offset from the body (board plane).
+static func ship_spot(c: Clash, side: int, i: int, time: float) -> Vector2:
+	var k := fight_k(c.f, time)
+	var t := time - c.f.at
+	var n := c.ships[side].x
+	var e := smoothstep(0.0, APPROACH, k)
+	var spot: Vector2
+	if c.attacks(side):
+		# A wedge on the way in, then the swarm wraps the whole body.
+		var round_k := smoothstep(APPROACH, ENVELOP, k)
+		var width := lerpf(SPREAD * lerpf(0.4, 1.0, e), TAU * (n - 1) / n, round_k)
+		var s := ((float(i) / (n - 1)) - 0.5) * width if n > 1 else 0.0
+		var far := (FAR_RING if c.f.raid else SWARM_RING * 1.5) + 0.3 * (i % 3)
+		var r := lerpf(far, SWARM_RING, e) + SWARM_WEAVE * sin(5.0 * t + 1.7 * i) * e
+		var a := c.heading + s - SWARM_SPIN * maxf(0.0, t - APPROACH * FIGHT_TIME)
+		spot = Vector2.from_angle(a) * r * c.unit
+	else:
+		var start := c.body_r * 0.9 if side == 0 else SurveyFleets.PICKET_RING * c.body_r
+		var hold := (SurveyFleets.PICKET_RING + 0.12 * sin(7.0 * t + i)) * c.unit
+		var a := (c.f.at + 2.0 * t) * SurveyFleets.PICKET_SPIN + TAU * i / n
+		spot = Vector2.from_angle(a) * lerpf(start, hold, e)
+	if k <= CLASH_END:
+		return spot
+	# The end: the loser's fleeing ships and raiders that won break away, our survivors settle onto the
+	# body, rival pickets that held fall back to their picket ring.
+	var q := ease((k - CLASH_END) / (1.0 - CLASH_END), 1.8)
+	var leaves := i >= c.ships[side].y or (c.attacks(side) and side == 1)
+	if leaves:
+		var away := Vector2.from_angle(c.heading) if c.attacks(side) else spot.normalized()
+		return spot.lerp(away * FLEE_RING * c.unit, q)
+	var rest := c.body_r * 0.9 if side == 0 else SurveyFleets.PICKET_RING * c.body_r
+	return spot.lerp(spot.normalized() * rest, q)
+
+
+## The clash fight `f` makes on the survey's board (null when its body is not on it), `px` scene
+## units a pixel.
+func clash_of(survey: Survey, f: Survey.Fight, px: float) -> Clash:
 	var bodies := board(survey.tier)
+	if f.body >= bodies.size():
+		return null
+	var c := Clash.new()
+	c.f = f
+	c.at = survey.position(f.body)
+	c.body_r = bodies[f.body].radius()
+	c.unit = maxf(c.body_r, UNIT_PX * px)
+	var from := survey.position(f.from) - c.at if f.from >= 0 and f.from != f.body else Vector2.ZERO
+	c.heading = from.angle() if from.length_squared() > 1e-8 else f.body * 2.39996
 	var per := Survey.SPECK[survey.tier]
+	c.ships.assign([fight_ships(f.ours_in, f.ours_out, per), fight_ships(f.theirs_in, f.theirs_out, per)])
+	c.loser.assign([not f.won, f.won])
+	return c
+
+
+## A cheap repeatable roll in 0..1 for the volleys.
+static func _roll(a: float, b: int, c: int) -> float:
+	return fposmod(sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453, 1.0)
+
+
+## Draws every live fight: its ships into `ours` / `theirs` (the fleets' and pickets' specks), the
+## body's old tint, ⚠ and ticking counts while it plays, the stamp after, and the bolts, pops and debris.
+func _show_fights(survey: Survey, px: float, ours: Array[SurveyFleets.Speck], theirs: Array[SurveyFleets.Speck]) -> void:
 	var flashes := _flashes.multimesh
-	var lit := 0
+	var lit: Array[int] = [0]
+	var bodies := board(survey.tier)
 	for f in _fights:
-		if f.body >= bodies.size():
+		var c := clash_of(survey, f, px)
+		if c == null:
 			continue
 		var planet := bodies[f.body]
 		var k := fight_k(f, survey.time)
 		if k >= 1.0:
 			var fade := 1.0 - (survey.time - f.at - FIGHT_TIME) / STAMP_TIME
+			planet.show_alert(false)  # The ⚠ turns into the stamp.
 			planet.show_stamp(stamp_text(f), WON_INK if f.won else LOST_INK, fade)
 			continue
+		planet.show_state(owner_before(f), 0.0)
+		planet.show_done(false)
 		planet.show_count(Num.big(floorf(fight_count(f, survey.time))))
-		var at := survey.position(f.body)
-		var reach := planet.radius() * lerpf(FIGHT_RING, CLOSE_RING, ease(k, 0.4))
+		planet.show_alert(true, Num.big(ceilf(rival_count(f, survey.time))))
+		var alive: Array[int] = []
 		for side in 2:
-			var ships := fight_ships(f.theirs_in if side == 1 else f.ours_in, f.theirs_out if side == 1 else f.ours_out, per)
-			var lost := ships.x - ships.y
-			var ring := SurveyFleets.Speck.new(at, at, 0.5, (ships.x - floori(lost * k)) * per)
-			ring.ring = reach
-			ring.spin = _fight_spin(f, side, survey.time, ships.x)
-			ring.slots = ships.x
-			(theirs if side == 1 else ours).append(ring)
-			for m in range(1, lost + 1):  # Loss m blinks out at m / lost of the fight, from the ring's last place.
-				var when := f.at + FIGHT_TIME * m / lost
+			var ships := c.ships[side]
+			var down := ships_down(ships, c.loser[side], k)
+			var pops := ships.x - ships.y - routed(ships, c.loser[side])
+			alive.append(ships.x - down)
+			var speck := SurveyFleets.Speck.new(c.at, c.at, 0.5, 0.0)
+			for i in ships.x - down:
+				var here := ship_spot(c, side, i, survey.time)
+				var ahead := ship_spot(c, side, i, survey.time + 0.03) - here
+				speck.placed.append(SurveyFleets.ship(_lifted(c.at + here), Vector3(ahead.x, 0.0, ahead.y), px))
+			if not speck.placed.is_empty():
+				(theirs if side == 1 else ours).append(speck)
+			# Each pop: a bolt from the other side lands on the victim, it flashes, its debris drifts off.
+			var ink := FLASH_THEIRS if side == 1 else FLASH_OURS
+			var foe_ink := FLASH_OURS if side == 1 else FLASH_THEIRS
+			for m in pops:
+				var when := f.at + FIGHT_TIME * lerpf(POP_START, CLASH_END, float(m + 1) / pops)
+				var victim := ships.x - 1 - m
 				var age := survey.time - when
-				if age < 0.0 or age >= FLASH_TIME or lit >= flashes.instance_count:
+				var foes := c.ships[1 - side].x - ships_down(c.ships[1 - side], c.loser[1 - side], fight_k(f, when))
+				if age >= -KILL_LEAD and age < 0.0 and foes > 0:
+					var shooter := ship_spot(c, 1 - side, m % foes, survey.time)
+					var target := ship_spot(c, side, victim, survey.time)
+					_bolt(flashes, lit, c.at + shooter, c.at + target, 1.0 + age / KILL_LEAD, foe_ink, px)
+				if age < 0.0 or age >= DEBRIS_TIME:
 					continue
-				var r := planet.radius() * lerpf(FIGHT_RING, CLOSE_RING, ease(fight_k(f, when), 0.4))
-				var a := _fight_spin(f, side, when, ships.x) + TAU * (ships.x - m) / ships.x
-				var grow := age / FLASH_TIME
-				var size := FLASH_PX * px * (0.35 + 0.65 * grow)
-				flashes.set_instance_transform(lit, Transform3D(Basis.from_scale(Vector3.ONE * size),
-						Vector3(at.x + cos(a) * r, SurveyFleets.LIFT, at.y + sin(a) * r)))
-				var ink := FLASH_THEIRS if side == 1 else FLASH_OURS
-				flashes.set_instance_color(lit, Color(ink, 1.0 - grow))
-				lit += 1
-	flashes.visible_instance_count = lit
+				var spot := ship_spot(c, side, victim, when)
+				if age < FLASH_TIME:
+					var grow := age / FLASH_TIME
+					_dot(flashes, lit, c.at + spot, FLASH_PX * px * (0.35 + 0.65 * grow), Color(ink, 1.0 - grow))
+				for d in 2:
+					var drift := spot.normalized().rotated(0.6 * (d * 2 - 1)) * c.unit * 0.9 * (age / DEBRIS_TIME)
+					_dot(flashes, lit, c.at + spot + drift, DEBRIS_PX * px, Color(ink.darkened(0.2), 0.8 * (1.0 - age / DEBRIS_TIME)))
+		# The volleys: both sides trade bolts while both still stand.
+		if k < POP_START * 0.6 or k > CLASH_END + 0.04 or alive[0] == 0 or alive[1] == 0:
+			continue
+		var t := survey.time - f.at
+		var tick := floori(t / TRACER_TICK)
+		var phase := fmod(t, TRACER_TICK) / TRACER_TICK
+		for s in mini(TRACERS, 2 * mini(alive[0], alive[1])):
+			var side := s % 2
+			var from := ship_spot(c, side, floori(_roll(f.at, tick, s) * alive[side]), survey.time)
+			var to := ship_spot(c, 1 - side, floori(_roll(f.at, tick, s + 17) * alive[1 - side]), survey.time)
+			_bolt(flashes, lit, c.at + from, c.at + to, phase, FLASH_THEIRS if side == 1 else FLASH_OURS, px)
+	flashes.visible_instance_count = lit[0]
 
 
-## A fight ring's turn at `time`: ours one way, theirs the other, half a place apart.
-static func _fight_spin(f: Survey.Fight, side: int, time: float, places: int) -> float:
-	var turned := FIGHT_SPIN * (time - f.at)
-	return -turned + PI / places if side == 1 else turned
+static func _lifted(at: Vector2) -> Vector3:
+	return Vector3(at.x, SurveyFleets.LIFT, at.y)
+
+
+## A round flash `size` across at `at` (board plane) into the next free instance of `flashes`.
+static func _dot(flashes: MultiMesh, lit: Array[int], at: Vector2, size: float, ink: Color) -> void:
+	if lit[0] >= flashes.instance_count:
+		return
+	flashes.set_instance_transform(lit[0], Transform3D(Basis.from_scale(Vector3.ONE * size), _lifted(at)))
+	flashes.set_instance_color(lit[0], ink)
+	lit[0] += 1
+
+
+## A tracer bolt `phase` (0..1) of the way from `from` to `to`: a thin streak along the shot.
+static func _bolt(flashes: MultiMesh, lit: Array[int], from: Vector2, to: Vector2, phase: float, ink: Color, px: float) -> void:
+	if lit[0] >= flashes.instance_count or from.distance_squared_to(to) < 1e-8:
+		return
+	var at := from.lerp(to, clampf(phase, 0.0, 1.0))
+	var ahead := Vector3(to.x - from.x, 0.0, to.y - from.y)
+	var look := Basis.looking_at(ahead).scaled_local(Vector3(TRACER_WIDTH_PX * px, TRACER_WIDTH_PX * px, TRACER_PX * px))
+	flashes.set_instance_transform(lit[0], Transform3D(look, _lifted(at)))
+	flashes.set_instance_color(lit[0], Color(ink, 0.95))
+	lit[0] += 1
 
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)

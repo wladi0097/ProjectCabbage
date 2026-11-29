@@ -201,6 +201,10 @@ class Fight:
 	var ours_out: float
 	var theirs_in: float
 	var theirs_out: float
+	## Rivals raided our body (ours defend); else ours attacked theirs. `from`: the body the attackers
+	## came from (-1: unknown), which side of the body they close in on.
+	var raid := false
+	var from := -1
 
 
 var save: SaveGame
@@ -1018,7 +1022,7 @@ func _land() -> void:
 		if f.drone_1:
 			drone_1 = f.target
 		if owner[f.target] == UNAFFILIATED:
-			_clash(f.target, f.count, f.hand)
+			_clash(f.target, f.count, f.hand, f.path[-2] if f.path.size() >= 2 else f.source)
 		else:
 			drones[f.target] += f.count  # Grey: it starts converting. Ours: it joins the garrison.
 
@@ -1112,13 +1116,42 @@ func raid_soon() -> bool:
 	return tier >= 1 and not sealed and raid_next - time <= RAID_WARN
 
 
-## Whether `ours` of our drones beat `theirs` rival drones in a battle, as _clash and _raid settle it
-## (ours at strength, theirs at THEIRS; a raid is held on a draw, an attack is not won on one): 1.0 a
-## sure win, 0.0 a sure loss. The rule has no dice, so the chance is all or nothing.
-static func win_chance(of: SaveGame, ours: float, theirs: float, defending := false) -> float:
-	var power := ours * strength(of)
-	var against := theirs * THEIRS
-	return 1.0 if power > against or (defending and power >= against) else 0.0
+## The chance `ours` of our drones beat `theirs` rival drones in a battle (attack or raid alike), as
+## _clash and _raid roll it: ours at strength, theirs at THEIRS (odds).
+static func win_chance(of: SaveGame, ours: float, theirs: float) -> float:
+	return odds(ours * strength(of), theirs * THEIRS)
+
+
+## Fights have luck (2026-11-29): `power` wins against `against` with p = r^WIN_K / (r^WIN_K + 1),
+## r = power / against. Equal forces 50 %, 1.5x 81 %, 2x 92 %, 3x 98 %: an edge is felt, a big one is
+## safe, and an even fight is a coin toss. No force at all never wins; nothing to beat always does.
+const WIN_K := 3.5
+## The odds a "FOR 90%" send aims at (to_win).
+const SURE := 0.9
+
+
+static func odds(power: float, against: float) -> float:
+	if against <= 0.0:
+		return 1.0
+	if power <= 0.0:
+		return 0.0
+	var rk := pow(power / against, WIN_K)
+	return rk / (rk + 1.0)
+
+
+## The roll for the next battle (0..1; won below the odds): fixed by the save's fight_seed and how many
+## battles it has fought, so saving and loading can never reroll a fight (a new game draws its seed,
+## SaveManager._new_save; a bare SaveGame fights on seed 0).
+func _roll() -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([save.fight_seed, save.battles_won + save.battles_lost])
+	return rng.randf()
+
+
+## What a battle's winner keeps of `side` (power `won` against `lost`): the share its power is of
+## both. Even forces cost the winner half, a 3x edge a quarter.
+static func kept(side: float, won: float, lost: float) -> float:
+	return side * won / (won + lost) if won + lost > 0.0 else side
 
 
 ## The bodies next door to i: its lane neighbours (SYSTEM, no lanes: every other body).
@@ -1274,7 +1307,7 @@ func _walkout(fleet: float) -> void:
 	since[g] = time
 	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(title_of(src)), tr(title_of(g))])
 	if ours >= 1.0:
-		_clash(g, ours, false)
+		_clash(g, ours, false, src)
 
 
 ## The grey body next to one of ours nearest `from` along the lanes (-1: none).
@@ -1309,14 +1342,16 @@ func _raid() -> void:
 		var half := drones[i] / 2.0
 		drones[i] -= half
 		var ours := drones[j]
-		if drones[j] * s >= half * THEIRS:
-			drones[j] -= half * THEIRS / s
-			_battle(j, true, false, [ours, drones[j], half, 0.0])
+		var power := ours * s
+		var against := half * THEIRS
+		if _roll() < odds(power, against):
+			drones[j] = kept(ours, power, against)
+			_battle(j, true, false, [ours, drones[j], half, 0.0], i, true)
 		else:
-			var back := (half * THEIRS - drones[j] * s) / THEIRS
+			var back := kept(half, against, power)
 			drones[i] += back
 			drones[j] = 0.0
-			_battle(j, false, false, [ours, 0.0, half, back])
+			_battle(j, false, false, [ours, 0.0, half, back], i, true)
 
 
 ## The body grievance i raids: the nearest we own along the lanes, home aside (-1: none).
@@ -1355,34 +1390,37 @@ func raid_incoming(j: int) -> float:
 	return n
 
 
-## The fewest of our drones that win at UNAFFILIATED body i now (its pickets fight at THEIRS each,
-## ours at strength): the next whole drone past a draw.
+## The fewest whole drones of ours that win at UNAFFILIATED body i now with at least SURE odds (its
+## pickets fight at THEIRS each, ours at strength).
 func to_win(i: int) -> float:
-	return floorf(drones[i] * THEIRS / strength(save)) + 1.0
+	var n := ceilf(drones[i] * THEIRS * pow(SURE / (1.0 - SURE), 1.0 / WIN_K) / strength(save))
+	return n + 1.0 if win_chance(save, n, drones[i]) < SURE else n
 
 
-## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the larger
-## side survives with the difference over its strength. Won, the body goes GREY at a quarter of its r0.
-func _clash(i: int, n: float, hand: bool) -> void:
-	var s := strength(save)
+## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the
+## winner rolled at the odds; the loser is gone, the winner keeps its share (kept). Won, the body goes
+## GREY at a quarter of its r0.
+func _clash(i: int, n: float, hand: bool, from := -1) -> void:
+	var power := n * strength(save)
 	var u := drones[i]
-	if n * s > u * THEIRS:
-		drones[i] = (n * s - u * THEIRS) / s
+	var against := u * THEIRS
+	if _roll() < odds(power, against):
+		drones[i] = kept(n, power, against)
 		owner[i] = GREY
 		if not is_holding(i):  # A holding won back keeps its resistance and sign-offs, as the sim does.
 			resist[i] = RETAKE * r0(i)
 		since[i] = -1.0
-		_battle(i, true, hand, [n, drones[i], u, 0.0])
+		_battle(i, true, hand, [n, drones[i], u, 0.0], from)
 	else:
-		drones[i] = (u * THEIRS - n * s) / THEIRS
-		_battle(i, false, hand, [n, 0.0, u, drones[i]])
+		drones[i] = kept(u, against, power)
+		_battle(i, false, hand, [n, 0.0, u, drones[i]], from)
 
 
 ## A battle at body i is on record: won or lost, commendations for the enemy drones destroyed (all that
 ## went in, when won), the fight sent out to the view (`sides`: ours in, ours left, theirs in, theirs
 ## left), and its line on the tape (an UNSCHEDULED MEETING until FILE THE INCIDENTS, then a numbered,
 ## named incident).
-func _battle(i: int, won: bool, hand: bool, sides: Array[float]) -> void:
+func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, raid := false) -> void:
 	var paid := commendations_for(save, sides[2], tier, hand) if won else 0
 	if won:
 		save.battles_won += 1
@@ -1400,6 +1438,8 @@ func _battle(i: int, won: bool, hand: bool, sides: Array[float]) -> void:
 	f.ours_out = sides[1]
 	f.theirs_in = sides[2]
 	f.theirs_out = sides[3]
+	f.from = from
+	f.raid = raid
 	fought.emit(f)
 	if not stamped(save, CARD_INCIDENTS):
 		if not won:  # An unfiled loss is remembered by where it happened.

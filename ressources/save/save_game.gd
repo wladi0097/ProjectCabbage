@@ -475,6 +475,8 @@ extends Resource
 ## UpgradeDesk.due gates (the first walkout deals FILE THE INCIDENTS, 8 wins deal AGILE TRANSFORMATION).
 @export var battles_won := 0
 @export var battles_lost := 0
+## THE SURVEY's luck: battle n's roll comes from this seed and n (Survey._roll), so a reload never rerolls.
+@export var fight_seed := 0
 @export var commendations_earned := 0
 @export var incident_number := 4117
 ## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).

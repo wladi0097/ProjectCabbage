@@ -5438,11 +5438,12 @@ THE SURVEY: OPERATING INSTRUCTIONS,THE SURVEY: OPERATING INSTRUCTIONS,DIE VERMES
 %s DECILLION,%s DECILLION,%s QUINTILLIARDEN
 COMPETING CLAIMS,COMPETING CLAIMS,KONKURRIERENDE ANSPRÜCHE
 "A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige unserer Vermögenswerte werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Vermögenswerte gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Holen Sie sie zurück. Schicken Sie so viele Praktikanten, dass sie den Streikposten zahlenmäßig überlegen sind, dann lässt sich der Himmelskörper wieder umwandeln. Die GEFAHRENZULAGE in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt lässt jeden Praktikanten härter zuschlagen. Solidarität ist kein Budgetposten."
-WON +%s,WON +%s,GEWONNEN +%s
-WON,WON,GEWONNEN
+ACQUIRED +%s,ACQUIRED +%s,ERWORBEN +%s
+RETAINED +%s,RETAINED +%s,GEHALTEN +%s
+RETAINED,RETAINED,GEHALTEN
 "%s INBOUND · %d S","%s INBOUND · %d S","%s IM ANMARSCH · %d S"
 "RAID: %s","RAID: %s","ÜBERFALL: %s"
-"TO WIN, SEND %s OR MORE","TO WIN, SEND %s OR MORE","ZUM SIEG %s ODER MEHR SCHICKEN"
+"FOR 90%%: SEND %s","FOR 90%%: SEND %s","FÜR 90 %%: %s SCHICKEN"
 "DRONES EN ROUTE %s","INTERNS EN ROUTE %s","PRAKTIKANTEN UNTERWEGS %s"
 "MEMO: OVERSTAFFED. MORE DRONES ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE.","MEMO: OVERSTAFFED. MORE INTERNS ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE.","VERMERK: ÜBERBESETZT. MEHR PRAKTIKANTEN VOR ORT, ALS DIE ARBEIT HERGIBT. DER REST STEHT HERUM. SCHICKEN SIE IHN WOANDERS HIN."
 "MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","VERMERK: UNTER PRÜFUNG. BIS SEINE UHR ABLÄUFT, KOSTET DIESER HIMMELSKÖRPER EIN VIERTEL DES ÜBLICHEN AUFWANDS. JETZT BESETZEN."
