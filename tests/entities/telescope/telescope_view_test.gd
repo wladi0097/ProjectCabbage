@@ -586,3 +586,34 @@ func test_the_bottom_line_says_a_drag_sends_all_and_a_shift_drag_half() -> void:
 		assert_str(view.controls_text()).contains("SEND ALL INTERNS")
 		assert_str(view.controls_text()).contains("SHIFT+DRAG: SEND HALF")
 	assert_str(TelescopeView.HINT_SEND).contains("SHIFT+DRAG SENDS HALF")
+
+
+## The `layer` of node `path` in packed scene `scene` (1, CanvasLayer's default, if it sets none).
+func _layer_in(scene: String, path: String) -> int:
+	var state := (load(scene) as PackedScene).get_state()
+	for node in state.get_node_count():
+		if str(state.get_node_path(node)) != (path if path == "." else "./" + path):
+			continue
+		for prop in state.get_node_property_count(node):
+			if state.get_node_property_name(node, prop) == &"layer":
+				return state.get_node_property_value(node, prop)
+		return 1
+	assert_bool(false).override_failure_message("no %s in %s" % [path, scene]).is_true()
+	return 0
+
+
+func test_no_desk_paper_shows_over_the_telescope_view_but_the_boss_s_reports_and_cards_do() -> void:
+	var lens := _layer_in("res://entities/telescope/telescope_view.tscn", ".")
+	var desk := {
+		"res://entities/rotten_bin/rotten_bin.tscn": "Notice",
+		"res://entities/upgrade_desk/upgrade_desk.tscn": "Note",
+		"res://entities/milestone/milestone_memo.tscn": "Files",
+		"res://entities/cabbage_gun/cabbage_gun.tscn": "Crosshair",
+		"res://entities/consultant/mandate_sheet.tscn": ".",
+		"res://entities/hand_schedule/handling_sheet.tscn": ".",
+	}
+	for scene: String in desk:
+		assert_int(_layer_in(scene, desk[scene])).override_failure_message(scene + " shows over the telescope").is_less(lens)
+	assert_int(_layer_in("res://entities/upgrade_desk/upgrade_desk.tscn", "Approved")).is_less(lens)
+	assert_int(_layer_in("res://entities/boss_report/boss_report.tscn", ".")).is_greater(lens)
+	assert_int(_layer_in("res://ui/elements/boss_card/boss_card.tscn", ".")).is_greater(lens)

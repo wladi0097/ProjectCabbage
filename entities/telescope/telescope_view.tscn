@@ -116,7 +116,7 @@ shadow_size = 2
 shadow_offset = Vector2(0, 1)
 
 [node name="TelescopeView" type="CanvasLayer"]
-layer = 2
+layer = 7
 
 [node name="View" type="Control" parent="." groups=["blocks_hand"]]
 layout_mode = 3

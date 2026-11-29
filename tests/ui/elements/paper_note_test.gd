@@ -50,3 +50,23 @@ func test_a_space_card_note_is_cut_from_the_blue_header_paper() -> void:
 	assert_object(paper._paper).is_same(PaperNote.SPACE_PAPER)
 	paper.set_card({id = "space_priority", price = 1000, priority = true, title = "X", body = "Y", needs = ["telescope"]})
 	assert_object(paper._paper).is_same(PaperNote.PAPER)
+
+
+func test_a_card_note_names_what_every_currency_sign_on_its_bill_means() -> void:
+	var legend := PaperNote.legend({coins = 190000000, findings = 3700000, stock = 150000})
+	assert_array(legend).is_equal([["coins", "$", "COINS"], ["findings", "¶", "FINDINGS"], ["stock", "", "CABBAGES"]])
+	assert_array(PaperNote.legend({farms = 5, home_farms = 8, coins = 1})).is_equal([["farms", "", "FARMS HELD"], ["coins", "$", "COINS"]])
+	var german := {}
+	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		if row.size() >= 3 and not row[2].is_empty():
+			german[row[0]] = row[2]
+	for word: String in [PaperNote.LEGEND_HEAD] + PaperNote.TENDER.values():
+		assert_bool(german.has(word)).override_failure_message("no German for " + word).is_true()
+	# The legend's strip makes the note taller than the reminder slip with no bill.
+	var paper: PaperNote = auto_free(preload("res://ui/elements/paper_note.tscn").instantiate())
+	paper.set_card({id = "x", price = 0, title = "X", body = "Y"})
+	var bare := paper.custom_minimum_size.y
+	paper.set_card({id = "x", price = 10, title = "X", body = "Y"})
+	assert_float(paper.custom_minimum_size.y).is_greater(bare)

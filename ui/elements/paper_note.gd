@@ -40,6 +40,12 @@ const PRICE_PAD := Vector2(14, 6)
 const PRICE_RULE := Color(0.5, 0.5, 0.49)
 ## The universe share a card still waits for, left of the price (set_card `wait`).
 const WAIT_SIZE := 28
+## Under the price, a strip of its own names every sign on the bill (legend): "$ COINS", "¶ FINDINGS",
+## the cabbage icon "CABBAGES", the farm icon "FARMS HELD", after LEGEND_HEAD, in LEGEND_SIZE print.
+const LEGEND_HEAD := "ACCEPTED TENDER:"
+const LEGEND_SIZE := 22
+const LEGEND_GAP := 22.0
+const TENDER := {coins = "COINS", findings = "FINDINGS", stock = "CABBAGES", farms = "FARMS HELD", home_farms = "FARMS HELD"}
 
 var _form := ""
 var _title := ""
@@ -76,8 +82,20 @@ func set_card(card: Dictionary, wait := "") -> void:
 	if parts[0] != "":
 		_body.add_string(parts[0] + ("\n" if parts[1] != "" else ""), italic(BODY_FONT), BODY_SIZE)
 	_body.add_string(parts[1], BODY_FONT, BODY_SIZE)
-	custom_minimum_size = Vector2(HEAD.size.x, HEAD.size.y + ROW.size.y * _body.get_line_count() + BLANK.size.y + FOOT.size.y) * SCALE
+	var strips := 1 if _bill.is_empty() else 2  # The price, and the legend under it.
+	custom_minimum_size = Vector2(HEAD.size.x, HEAD.size.y + ROW.size.y * _body.get_line_count() + BLANK.size.y * strips + FOOT.size.y) * SCALE
 	queue_redraw()
+
+
+## What each sign on `bill` (UpgradeDesk.costs) means, in its order: [[currency, sign, name]],
+## the sign "$" or "¶" ("" where the price prints an icon: UpgradeCard.icon_of), the name untranslated.
+static func legend(bill: Dictionary) -> Array:
+	var out := []
+	for paid_in: String in bill:
+		var mark := UpgradeCard.price_text(0, paid_in).trim_suffix("0")
+		if not out.any(func(item: Array) -> bool: return item[2] == TENDER[paid_in]):
+			out.append([paid_in, mark, TENDER[paid_in]])
+	return out
 
 
 ## An upgrade body split into its flavour line (the first, before a line break) and the
@@ -118,9 +136,13 @@ func _draw() -> void:
 		_body.draw_line(get_canvas_item(), Vector2(x, baseline - _body.get_line_ascent(line)), line, line_ink(_body.get_line_range(line).x, _flavour_len))
 	var strip := y
 	y = _piece(BLANK, y)
-	_piece(FOOT, y)
 	if _bill.is_empty():
+		_piece(FOOT, y)
 		return  # Nothing to pay (the reminder slip's NOTICE): no price box.
+	var legend_strip := y
+	y = _piece(BLANK, y)
+	_piece(FOOT, y)
+	_draw_legend(Vector2(x, legend_strip + BLANK.size.y * SCALE * 0.5 + TITLE_FONT.get_ascent(LEGEND_SIZE) * 0.4))
 	# The price in a ruled box like the card's, right-aligned to the writing.
 	var text := Vector2(UpgradeCard.bill_row_width(_bill, PRICE_SIZE), TITLE_FONT.get_height(PRICE_SIZE))
 	var box := Rect2(Vector2.ZERO, text + PRICE_PAD * 2.0)
@@ -131,6 +153,21 @@ func _draw() -> void:
 			UpgradeCard.WAIT_INK if _wait != "" else INK)
 	if _wait != "":
 		draw_string(TITLE_FONT, Vector2(x, price_line), _wait, HORIZONTAL_ALIGNMENT_LEFT, box.position.x - x - PRICE_PAD.x, WAIT_SIZE, INK)
+
+
+## The legend (legend) of the bill in one line from `at` (its baseline), in a quieter ink.
+func _draw_legend(at: Vector2) -> void:
+	var ink := Color(INK, 0.75)
+	var head := tr(LEGEND_HEAD)
+	draw_string(TITLE_FONT, at, head, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE, ink)
+	at.x += TITLE_FONT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE).x + LEGEND_GAP * 0.6
+	for item: Array in legend(_bill):
+		var sign_width := UpgradeCard.price_width(item[1], item[0], LEGEND_SIZE, 1.0)
+		UpgradeCard.draw_price(self, TITLE_FONT, at + Vector2(sign_width, 0.0), item[1], item[0], LEGEND_SIZE, INK)
+		at.x += sign_width + LEGEND_SIZE * 0.3
+		var word := tr(item[2])
+		draw_string(TITLE_FONT, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE, ink)
+		at.x += TITLE_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE).x + LEGEND_GAP
 
 
 ## Draws texture piece `region` across the paper's width at height `y`; returns where it ends.

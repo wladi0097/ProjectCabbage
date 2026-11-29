@@ -470,8 +470,9 @@ The guidance section arrives at the launch site. It goes on the upper tank."},
 		body = "A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
 The nose cone arrives at the launch site. It goes on top, and the rocket is complete."},
 	# The launch's paperwork (user 2026-11-28: the tray is never empty while the next step is not a
-	# card). Dealt once all six parts are on the pad (`assembled`: save.rocket_assembled, due); free, the
-	# stamp is the price. The launch post (RocketSite.can_launch) only rises once it is stamped, and its
+	# card). Dealt as soon as the nose cone is stamped, printing what it waits for (share_wait: the
+	# rocket built); stamped only once all six parts are on the pad (`assembled`: save.rocket_assembled,
+	# share_reached). Free, the stamp is the price. The launch post (RocketSite.can_launch) only rises once it is stamped, and its
 	# red button plays the launch as before.
 	{id = "launch_authorisation", price = 0, assembled = true, title = "LAUNCH AUTHORISATION", needs = ["rocket_nose"],
 		body = "Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
@@ -490,8 +491,8 @@ Costs nothing. Once it is stamped, the launch post rises beside the pad: click t
 		body = "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
 	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
-		body = "Staff will now be produced on site. Each new drone signs the clause on arrival.
-Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope."},
+		body = "Staff will now be produced on site. Each new intern signs the clause on arrival.
+Every planet turned to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the right edge of the telescope."},
 	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "The frame has been widened. The planets past Saturn were always ours on paper.
 The telescope pulls back: Uranus, Neptune and Pluto can now be turned into cabbage."},
@@ -960,7 +961,7 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
-## the rocket's launch (`launch`) or all its parts on the pad (`assembled`), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
+## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
 ## AUTONOMY cap (`stalled`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
@@ -975,6 +976,8 @@ static func timed(card: Dictionary) -> bool:
 ## each other by `needs` alone.
 ## The line a survey card prints while it waits for its universe share (share_wait).
 const SHARE_WAIT := "NEEDS %s OF THE UNIVERSE"
+## The line LAUNCH AUTHORISATION (`assembled`) prints until all six parts are on the pad (share_wait).
+const ASSEMBLY_WAIT := "NEEDS THE ROCKET BUILT ON THE PAD"
 const UNTIMED_EVENTS := ["supply_warning", "promotion", "invest_in_growth", "no_more_sellers", "bigger_armies_memo"]
 ## NO MORE TAXES ON CABBAGES (card no_taxes): what the street's full-sale price is multiplied by.
 const TAX_FREE := 1.19
@@ -996,14 +999,13 @@ static func tier_turns(save: SaveGame, tier: int) -> bool:
 
 
 ## Whether timed card `card` is due in `save` (dealt): its event has started, its projector node is bought,
-## the rocket has launched or stands complete on the pad (`assembled`), SYSTEM has sealed or the survey
+## the rocket has launched, SYSTEM has sealed or the survey
 ## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and (not card.has("launch") or save.rocket_launched) \
-			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size()) \
 			and (not card.has("sealed") or save.survey_sealed or save.survey_tier > 0) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
 			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save)) \
@@ -1041,17 +1043,21 @@ static func survey_waiting(save: SaveGame) -> bool:
 			and not (due(card, save) and share_reached(card, save)))
 
 
-## Whether the company owns the universe share card `card` needs to be stamped (its `pct`; any card
-## without one). Checked at the press, never spent.
+## Whether card `card` may be stamped: the company owns the universe share it needs (its `pct`) and,
+## for LAUNCH AUTHORISATION (`assembled`), all six parts stand on the pad; true for any card with
+## neither. Checked at the press, never spent.
 static func share_reached(card: Dictionary, save: SaveGame) -> bool:
-	return save.universe_owned >= card.get("pct", 0.0)
+	return save.universe_owned >= card.get("pct", 0.0) \
+			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size())
 
 
-## What card `card` prints while its share is not owned yet ("NEEDS 1 IN 990 OCTILLION OF THE UNIVERSE");
-## "" once it is, or for a card with no `pct`.
+## What card `card` prints while it cannot be stamped yet (share_reached): "NEEDS 1 IN 990 OCTILLION
+## OF THE UNIVERSE", or ASSEMBLY_WAIT; "" once it can, or for a card with no such gate.
 static func share_wait(card: Dictionary, save: SaveGame) -> String:
 	if share_reached(card, save):
 		return ""
+	if card.has("assembled"):
+		return TranslationServer.translate(ASSEMBLY_WAIT)
 	return TranslationServer.translate(SHARE_WAIT) % share_text(card.pct)
 
 

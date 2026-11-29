@@ -4909,6 +4909,7 @@ Interns fly faster, and standing orders go out sooner and send more.","Bewegung 
 Praktikanten fliegen schneller, Daueraufträge ergehen früher und schicken mehr."
 WAITS FOR THE SURVEY TAPE AT:,WAITS FOR THE SURVEY TAPE AT:,WARTET AUF DEN ERFASSUNGSSTREIFEN BEI:
 NEEDS %s OF THE UNIVERSE,NEEDS %s OF THE UNIVERSE,BENÖTIGT %s DES UNIVERSUMS
+NEEDS THE ROCKET BUILT ON THE PAD,NEEDS THE ROCKET BUILT ON THE PAD,BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE
 COST %s CABBAGES,COST %s CABBAGES,KOSTEN %s KOHLKÖPFE
 COST %s COMMENDATIONS,COST %s COMMENDATIONS,KOSTEN %s BELOBIGUNGEN
 UNIVERSE YIELD +%d%%,UNIVERSE YIELD +%d%%,UNIVERSUMSERTRAG +%d%%
@@ -4918,10 +4919,10 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 Intern 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing.","Die Nutzlast ist ein Praktikant. Man hat ihm gesagt, er sei ein Team.
 Praktikant 1 wartet im Teleskop auf der Erde. Ziehen Sie von der Erde zu einem anderen Himmelskörper, um ihn in Kohl zu verwandeln. Kostet nichts."
 SELF-REPLICATION CLAUSE,SELF-REPLICATION CLAUSE,SELBSTREPLIKATIONSKLAUSEL
-"Staff will now be produced on site. Each new drone signs the clause on arrival.
-Every body turned to cabbage builds drones of its own. The SURVEY tab opens at the right edge of the telescope.","Staff will now be produced on site. Each new intern signs the clause on arrival.
-Every body turned to cabbage hires interns of its own. The SURVEY tab opens at the right edge of the telescope.","Personal wird ab sofort vor Ort hergestellt. Jeder neue Praktikant unterschreibt die Klausel bei Ankunft.
-Jeder zu Kohl gemachte Himmelskörper stellt eigene Praktikanten ein. Am rechten Rand des Teleskops öffnet sich der Reiter VERMESSUNG."
+"Staff will now be produced on site. Each new intern signs the clause on arrival.
+Every planet turned to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the right edge of the telescope.","Staff will now be produced on site. Each new intern signs the clause on arrival.
+Every planet turned to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the right edge of the telescope.","Personal wird ab sofort vor Ort hergestellt. Jeder neue Praktikant unterschreibt die Klausel bei Ankunft.
+Jeder zu Kohl gemachte Planet baut eigene Raketen und stellt eigene Praktikanten ein. Am rechten Rand des Teleskops öffnet sich der Reiter VERMESSUNG."
 STANDING ORDERS,STANDING ORDERS,DAUERAUFTRÄGE
 "Initiative has been formalised. A drone left idle is deemed to have volunteered.
 Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
@@ -5442,3 +5443,8 @@ COMPETING CLAIMS,COMPETING CLAIMS,KONKURRIERENDE ANSPRÜCHE
 "A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige unserer Vermögenswerte werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Vermögenswerte gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Holen Sie sie zurück. Schicken Sie so viele Praktikanten, dass sie den Streikposten zahlenmäßig überlegen sind, dann lässt sich der Himmelskörper wieder umwandeln. Die GEFAHRENZULAGE in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt lässt jeden Praktikanten härter zuschlagen. Solidarität ist kein Budgetposten."
 WON +%s,WON +%s,GEWONNEN +%s
 WON,WON,GEWONNEN
+ACCEPTED TENDER:,ACCEPTED TENDER:,ZUGELASSENE ZAHLUNGSMITTEL:
+COINS,COINS,MÜNZEN
+FINDINGS,FINDINGS,BEFUNDE
+CABBAGES,CABBAGES,KOHLKÖPFE
+FARMS HELD,FARMS HELD,HÖFE IM BESITZ

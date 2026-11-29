@@ -422,3 +422,25 @@ func test_a_card_short_of_its_universe_share_prints_the_share_and_fades_its_pric
 	card.show_share_wait("")
 	assert_bool(wait.visible).is_false()
 	assert_that(price.modulate).is_equal(UpgradeCard.INK)
+
+
+func test_the_line_a_waiting_card_prints_is_big_enough_to_read_and_stays_beside_the_price_box() -> void:
+	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("replication_clause")))
+	add_child(card)
+	var wait := card.get_node("Look/ShareWait") as Label3D
+	var price := card.get_node("Look/Price") as Label3D
+	for line: String in ["NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE", "BENÖTIGT 1 VON 988 QUADRILLIARDEN DES UNIVERSUMS",
+			"NEEDS THE ROCKET BUILT ON THE PAD", "BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE"]:
+		card.show_share_wait(line)
+		assert_int(wait.font_size).override_failure_message(line).is_greater_equal(56)  # Was 50: unreadable.
+		var box := Vector2(wait.width * UpgradeCard.PIXEL, UpgradeCard.WAIT_HEIGHT)
+		assert_bool(UpgradeCard.fits(line, wait.font_size, box)).override_failure_message(line).is_true()
+		# It ends before the price box.
+		assert_float(UpgradeCard.WAIT_LEFT + box.x).is_less(price.position.x - UpgradeCard.PRICE_WIDTH * 0.5)
+	# A card in two currencies leaves the other price room on the line.
+	var bill: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("allotments")))
+	add_child(bill)
+	bill.show_share_wait("NEEDS 1 IN 1 OCTILLION OF THE UNIVERSE")
+	var also := bill.get_node("Look/Also") as Label3D
+	var also_left := also.position.x - UpgradeCard.TITLE_FONT.get_string_size(also.text, HORIZONTAL_ALIGNMENT_LEFT, -1, also.font_size).x * UpgradeCard.PIXEL
+	assert_float(UpgradeCard.WAIT_LEFT + (bill.get_node("Look/ShareWait") as Label3D).width * UpgradeCard.PIXEL).is_less(also_left)
