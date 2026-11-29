@@ -811,9 +811,34 @@ func test_the_holdings_are_drawn_bigger_than_every_normal_cluster() -> void:
 	assert_float(smallest_holding).is_greater(largest_cluster)
 
 
-func test_a_universe_cluster_is_a_clump_of_five_to_nine_dots() -> void:
-	for planet in _universe().board(2):
-		assert_int(planet.get_node("Body/Globe/Dots").get_child_count()).is_between(5, 9)
+func test_every_universe_node_is_a_cluster_of_galaxies_with_more_of_them_the_bigger_it_is() -> void:
+	var board := _universe().board(2)
+	for planet in board:
+		var galaxies := (planet.get_node("Body/Globe/Galaxies") as MultiMeshInstance3D).multimesh
+		assert_int(galaxies.instance_count).is_equal(GalaxyCluster.count_for(planet.size))
+		assert_int(galaxies.instance_count).is_greater_equal(GalaxyCluster.BASE)
+		var bulges := (planet.get_node("Body/Globe/Bulges") as MultiMeshInstance3D).multimesh
+		assert_int(bulges.instance_count).is_equal(galaxies.instance_count)
+	assert_int(GalaxyCluster.count_for(2.0)).is_greater(GalaxyCluster.count_for(1.0))  # A holding is denser.
+	assert_int(GalaxyCluster.count_for(3.5)).is_greater(GalaxyCluster.count_for(2.0))  # HEAD OFFICE more so.
+
+
+func test_a_clusters_galaxies_stand_at_different_heights_and_tilts_not_flat_on_the_board() -> void:
+	var placed := GalaxyCluster.layout(7, 1.0)
+	var low := INF
+	var high := -INF
+	var tilts := {}
+	for g: Dictionary in placed:
+		var disc: Transform3D = g.disc
+		low = minf(low, disc.origin.y)
+		high = maxf(high, disc.origin.y)
+		var normal := disc.basis.y.normalized()
+		assert_float(normal.dot(Vector3.UP)).is_less(0.98)  # Every disc is tilted off the board plane.
+		assert_float(normal.dot(Vector3.UP)).is_greater(0.5)  # But never edge-on: it still reads from above.
+		tilts[snappedf(normal.dot(Vector3.UP), 0.05)] = true
+	assert_float(high - low).is_greater(0.3)
+	assert_int(tilts.size()).is_greater(2)
+	assert_float((placed[0].disc as Transform3D).basis.get_scale().x).is_greater((placed[1].disc as Transform3D).basis.get_scale().x)
 
 
 func test_a_holding_awaiting_countersignature_wears_the_grey_hatch_ring() -> void:
