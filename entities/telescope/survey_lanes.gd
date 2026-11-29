@@ -3,12 +3,16 @@ extends MeshInstance3D
 ## THE SURVEY's lane ink on a lane tier (GALAXY's `Lanes`): one thin flat ribbon per lane between the
 ## board bodies beside it (its parent's Planets with an index), drawn once from their authored `lanes`
 ## as a generated mesh, a little under the discs so they cover the ends. The ink itself is the scene's
-## material. SurveyInput draws its route preview with the same `ribbons`, and the standing routes with
-## `arrows`.
+## material. The board's lanes are dotted (`dotted`: fine square dots DOT_GAP dots apart), so the solid
+## route preview SurveyInput draws with the same `ribbons`, and the standing routes' `arrows`, stand out.
 
 ## Ribbon width and its height under the bodies' centres (scene units).
 const WIDTH := 0.16
 const DROP := -0.3
+## A dotted lane's dots are WIDTH long, DOT_GAP dot lengths from start to start.
+const DOT_GAP := 3.0
+
+@export var dotted := true
 
 
 func _ready() -> void:
@@ -22,7 +26,7 @@ func _ready() -> void:
 	for planet in bodies:
 		points.append(spot(planet) + Vector3(0.0, DROP, 0.0))
 		lanes.append(planet.lanes)
-	mesh = ribbons(points, pairs(lanes), WIDTH)
+	mesh = ribbons(points, pairs(lanes), WIDTH, WIDTH if dotted else 0.0)
 
 
 ## Where `planet`'s globe sits in its parent's space, from its authored orbit (no _ready needed).
@@ -41,14 +45,25 @@ static func pairs(lanes: Array) -> Array[Vector2i]:
 	return out
 
 
-## One flat ribbon `width` wide per pair, from points[pair.x] to points[pair.y] (null with no pairs).
-static func ribbons(points: PackedVector3Array, lanes: Array[Vector2i], width: float) -> ArrayMesh:
+## One flat ribbon `width` wide per pair, from points[pair.x] to points[pair.y] (null with no pairs);
+## with `dot` > 0, a row of evenly spaced dots `dot` long, DOT_GAP dots apart, instead of a solid ribbon.
+static func ribbons(points: PackedVector3Array, lanes: Array[Vector2i], width: float, dot := 0.0) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	for pair in lanes:
 		var a := points[pair.x]
 		var b := points[pair.y]
 		var side := (b - a).cross(Vector3.UP).normalized() * width / 2.0
-		verts.append_array([a - side, b - side, b + side, a - side, b + side, a + side])
+		if dot <= 0.0:
+			verts.append_array([a - side, b - side, b + side, a - side, b + side, a + side])
+			continue
+		var length := a.distance_to(b)
+		var along := (b - a) / maxf(length, 0.0001)
+		var count := floori(length / (dot * DOT_GAP) + 1e-6)
+		var lead := (length - count * dot * DOT_GAP + (DOT_GAP - 1.0) * dot) / 2.0  # Centred along the lane.
+		for k in count:
+			var p := a + along * (lead + k * dot * DOT_GAP)
+			var q := p + along * dot
+			verts.append_array([p - side, q - side, q + side, p - side, q + side, p + side])
 	if verts.is_empty():
 		return null
 	var normals := PackedVector3Array()

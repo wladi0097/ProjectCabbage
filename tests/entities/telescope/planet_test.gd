@@ -83,24 +83,44 @@ func test_board_names_draw_over_lanes_with_a_dark_outline() -> void:
 	assert_float(label.outline_modulate.v).is_less(0.1)
 
 
-func test_the_count_label_shows_a_bodys_drones_and_ours_flying_in() -> void:
-	assert_str(Planet.count_text(true, 12.7, 0.0)).is_equal("12")
-	assert_str(Planet.count_text(true, 0.0, 0.0)).is_equal("0")  # Ours and empty: nothing to drag from.
-	assert_str(Planet.count_text(true, 12.0, 5.0)).is_equal("12 +5")
-	assert_str(Planet.count_text(false, 0.0, 5.0)).is_equal("+5")  # A grey target with drones on the way.
-	assert_str(Planet.count_text(false, 3.0, 0.0)).is_equal("3")
-	assert_str(Planet.count_text(false, 0.0, 0.0)).is_empty()
+func test_the_count_label_shows_a_bodys_drones_on_site() -> void:
+	assert_str(Planet.count_text(true, 12.7)).is_equal("12")
+	assert_str(Planet.count_text(true, 0.0)).is_equal("0")  # Ours and empty: nothing to drag from.
+	assert_str(Planet.count_text(false, 3.0)).is_equal("3")
+	assert_str(Planet.count_text(false, 0.0)).is_empty()
+
+
+func test_interns_en_route_show_with_an_arrow_never_as_a_plus_that_reads_like_a_cost() -> void:
+	assert_str(Planet.coming_text(5.0)).is_equal("→5")
+	assert_str(Planet.coming_text(200.9)).is_equal("→200")
+	assert_str(Planet.coming_text(0.5)).is_empty()
+	assert_str(Planet.coming_text(5.0)).not_contains("+")
+
+
+func test_interns_en_route_have_their_own_ink_beside_the_count() -> void:
+	var planet := _planet()
+	var count := planet.get_node("Body/Count") as Label3D
+	var coming := planet.get_node("Body/Coming") as Label3D
+	assert_bool(coming.modulate.is_equal_approx(count.modulate)).is_false()
+	planet.show_count("12", "→5")
+	assert_float(coming.offset.y).is_equal(count.offset.y)
+	assert_float(coming.offset.x).is_greater(count.offset.x)  # Right of the count, never on top of it.
+	assert_float(count.offset.x + coming.offset.x).is_less(1.0)  # The pair is centred together.
+	var font := coming.font
+	assert_bool(font.has_char("→".unicode_at(0)) or font.fallbacks.any(func(f: Font) -> bool: return f.has_char("→".unicode_at(0)))).is_true()
 
 
 func test_the_count_label_hides_when_it_has_nothing_to_say() -> void:
 	var planet := _planet()
 	var count := planet.get_node("Body/Count") as Label3D
 	assert_bool(count.visible).is_false()
-	planet.show_count("12 +5")
+	planet.show_count("12", "→5")
 	assert_bool(count.visible).is_true()
-	assert_str(count.text).is_equal("12 +5")
+	assert_str(planet.count_shown()).is_equal("12")
+	assert_str(planet.coming_shown()).is_equal("→5")
 	planet.show_count("")
 	assert_bool(count.visible).is_false()
+	assert_str(planet.coming_shown()).is_empty()
 
 
 func test_the_count_label_sits_clear_of_the_name() -> void:
@@ -111,3 +131,25 @@ func test_the_count_label_sits_clear_of_the_name() -> void:
 		var count := planet.get_node("Body/Count") as Label3D
 		# The name hangs below the body, the count stands above it: never on the same side.
 		assert_float(signf(count.offset.y)).override_failure_message(path).is_not_equal(signf(name_tag.offset.y))
+
+
+func test_a_name_near_the_edge_of_the_frame_slides_back_onto_the_screen() -> void:
+	var port: SubViewport = auto_free(SubViewport.new())
+	port.size = Vector2i(640, 360)
+	port.own_world_3d = true
+	add_child(port)
+	var camera := Camera3D.new()
+	port.add_child(camera)
+	camera.position = Vector3(0, 0, 10)
+	camera.make_current()
+	var planet: Planet = SCENE.instantiate()
+	port.add_child(planet)
+	planet.title = "LANIAKEA HOLDINGS (PARENT COMPANY)"
+	planet.get_node("Body/Name").set("text", planet.title)
+	planet.show_name(true)
+	planet.position = Vector3(-12.8, 0, 0)  # Near the left edge: the centred name would run off it.
+	planet.keep_name_on_screen(camera)
+	assert_float(planet.name_offset()).is_greater(0.0)
+	planet.position = Vector3.ZERO  # In the middle: centred again.
+	planet.keep_name_on_screen(camera)
+	assert_float(planet.name_offset()).is_equal(0.0)

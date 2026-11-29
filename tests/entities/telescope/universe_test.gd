@@ -1174,11 +1174,12 @@ func test_each_body_on_the_board_shows_its_drones_and_those_flying_in() -> void:
 	survey.drones[0] = 10.0
 	survey.send(0, 3, Survey.SHARE)  # Half of Earth's drones to Mars.
 	universe.sync(survey)
-	var count := func(body: String) -> Label3D: return universe.get_node("Tiers/System/%s/Body/Count" % body) as Label3D
-	assert_bool(count.call("Earth").visible).is_true()
-	assert_str(count.call("Earth").text).is_equal("5")
-	assert_str(count.call("Mars").text).is_equal("+5")
-	assert_bool(count.call("Venus").visible).is_false()  # Grey, nobody on it or on the way.
+	var body := func(title: String) -> Planet: return universe.get_node("Tiers/System/%s" % title) as Planet
+	assert_str(body.call("Earth").count_shown()).is_equal("5")
+	assert_str(body.call("Earth").coming_shown()).is_empty()
+	assert_str(body.call("Mars").count_shown()).is_empty()  # Nobody there yet: the en-route count alone.
+	assert_str(body.call("Mars").coming_shown()).is_equal("→5")
+	assert_str(body.call("Venus").count_shown() + body.call("Venus").coming_shown()).is_empty()  # Grey, nobody on it or on the way.
 
 
 # ---------------------------------------------------------------- fights on the board
@@ -1261,7 +1262,7 @@ func test_the_count_tag_ticks_down_through_a_fight_to_the_sims_result() -> void:
 	assert_float(Universe.fight_count(f, f.at + Universe.FIGHT_TIME)).is_equal(left)
 	survey.time = f.at + Universe.FIGHT_TIME + 0.1
 	universe.sync(survey)
-	assert_str(label.text).is_equal(Planet.count_text(true, left, 0.0))
+	assert_str(label.text).is_equal(Planet.count_text(true, left))
 
 
 func test_a_body_held_by_rivals_wears_the_warning_sign_on_every_tier() -> void:
@@ -1281,15 +1282,43 @@ func test_a_raids_target_flashes_its_warning_a_moment_before_the_raid_hits_it() 
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
 	var ours := universe.board(1)[1]
-	survey.step(16.0)  # 4 s to the raid: nothing yet.
+	survey.step(10.0)  # 10 s to the raid: nothing yet.
 	universe.sync(survey)
 	assert_bool(ours.is_alerted()).is_false()
-	survey.step(2.0)  # 2 s to the raid.
+	assert_str(ours.threat_text()).is_empty()
+	survey.step(4.0)  # 6 s to the raid.
 	universe.sync(survey)
 	assert_bool(ours.is_alerted()).is_true()
 	assert_array(universe.fights()).is_empty()  # Not hit yet.
-	survey.step(2.0)
+	survey.step(6.0)
 	assert_int(universe.fights()[0].body).is_equal(1)  # The warned body is the one hit.
+
+
+func test_a_raid_warning_says_how_many_raiders_come_and_in_how_many_seconds() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.step(14.0)  # 6 s to the raid.
+	assert_float(survey.raid_incoming(1)).is_equal(20.0)  # Half the 40 pickets.
+	assert_float(survey.raid_incoming(2)).is_equal(0.0)
+	var raid := TranslationServer.translate("%s INBOUND · %d S") % ["20", 6]
+	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, 1.0))  # 200 hold against 20.
+	survey.drones[1] = 30.0
+	assert_str(Universe.threat_text(survey, 1, true)).is_equal(Universe.win_line(raid, 0.0))  # 30 fall to 20 at 1.75 each.
+	assert_str(Universe.threat_text(survey, 1, false)).is_empty()
+	assert_float(Universe.RAID_WARN).is_greater_equal(6.0)  # Time to send staff in or pull them out.
+
+
+func test_a_contested_body_shows_its_rival_count_beside_the_warning() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 2100.0)
+	universe.sync(survey)
+	var held := universe.board(1)[2]
+	assert_bool(held.is_alerted()).is_true()
+	assert_str(held.threat_text()).is_equal(Num.big(2100.0))
+	var threat := held.get_node("Body/Threat") as Label3D
+	var alert := held.get_node("Body/Alert") as Label3D
+	assert_bool(threat.modulate.is_equal_approx(alert.modulate)).is_true()  # The same muted rust.
+	assert_float(threat.offset.x).is_greater(0.0)  # Beside the sign, not on it.
 
 
 func test_a_fight_fought_while_the_view_was_shut_is_over_when_it_opens() -> void:
@@ -1327,3 +1356,26 @@ func test_rival_ships_are_a_muted_rust_red() -> void:
 	assert_float(mean.r).is_greater(mean.g + 0.05)  # Redder than the plain rust-grey.
 	assert_float(mean.g).is_greater_equal(mean.b)
 	assert_float(mean.s).is_less(0.4)  # Muted: never a bright red.
+
+
+func test_a_drag_over_a_body_rivals_hold_shows_the_chance_to_win_it_before_the_release() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	var held := universe.board(1)[2]
+	universe.sync(survey)
+	assert_str(held.threat_text()).is_equal("40")  # No fight coming: the count alone.
+	universe.attack = Vector2(2, 60)  # 60 against 70: lost.
+	universe.sync(survey)
+	assert_str(held.threat_text()).is_equal(Universe.win_line("40", 0.0))
+	universe.attack = Vector2(2, 80)
+	universe.sync(survey)
+	assert_str(held.threat_text()).is_equal(Universe.win_line("40", 1.0))
+
+
+func test_our_fleet_on_its_way_to_a_body_rivals_hold_shows_its_chance_to_win() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.raid_next = 1.0e9
+	survey.send(1, 2, Survey.HAND)
+	universe.sync(survey)
+	assert_str(universe.board(1)[2].threat_text()).is_equal(Universe.win_line("40", 1.0))

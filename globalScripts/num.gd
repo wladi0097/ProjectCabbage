@@ -32,9 +32,15 @@ static func text(n: int, locale := TranslationServer.get_locale()) -> String:
 	return minus + digits
 
 
-## A float count past what `text` holds (drones, resistance: up to 1e300): `text`'s short scale under
-## 1e18 (whole drones: the fraction is dropped), then one decimal of the power of ten, cut not
-## rounded ("1.3e52", "1e300").
+## The short scale past Q, for the float counts `text` cannot hold: quintillions Qi (1e18), then Sx, Sp,
+## Oc, No, Dc, Ud, Dd, Td, Qt, Qd, Sd (1e51), St (1e54), each a thousand times the last.
+const BIG_SUFFIXES: Array[String] = ["Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td", "Qt", "Qd", "Sd", "St"]
+
+
+## A float count (drones, resistance: up to 1e300) in the same short scale as `text`, everywhere one
+## shows (the board never jumps from "300Q" to a power of ten): under 1e18 `text` (whole drones: the
+## fraction is dropped), then BIG_SUFFIXES with one decimal, cut not rounded ("45Qi", "13.4Sd"). Past
+## the last suffix (1e57, only the holdings' untouchable 1e300 resistance) a power of ten ("1e300").
 static func big(x: float, locale := TranslationServer.get_locale()) -> String:
 	if absf(x) < 1e18:
 		return text(int(x), locale)
@@ -46,9 +52,16 @@ static func big(x: float, locale := TranslationServer.get_locale()) -> String:
 	elif m < 1.0:
 		m *= 10.0
 		e -= 1
-	var tenths := floori(m * 10.0)
-	var whole := str(floori(m))
-	return ("-" if x < 0.0 else "") + whole + ("" if tenths % 10 == 0 else point(locale) + str(tenths % 10)) + "e" + str(e)
+	var minus := "-" if x < 0.0 else ""
+	@warning_ignore("integer_division")
+	var group := e / 3 - 6  # 1e18 is BIG_SUFFIXES[0].
+	if group < BIG_SUFFIXES.size():
+		var shown := m * pow(10.0, e % 3)
+		var tenths := floori(shown * 10.0)
+		var cut := str(floori(shown)) + ("" if tenths % 10 == 0 else point(locale) + str(tenths % 10))
+		return minus + cut + BIG_SUFFIXES[group]
+	var t := floori(m * 10.0)
+	return minus + str(floori(m)) + ("" if t % 10 == 0 else point(locale) + str(t % 10)) + "e" + str(e)
 
 
 ## `x` with up to `places` decimals, rounded, trailing zeros dropped (String.num: "2.5", "3.0").

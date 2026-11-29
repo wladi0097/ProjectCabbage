@@ -25,6 +25,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/head_office_beam.wav" id="23_beam"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_ours.svg" id="24_ship"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_theirs.svg" id="25_ship_rust"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="26_glyphs"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -127,6 +128,17 @@ cull_mode = 2
 shading_mode = 0
 no_depth_test = true
 albedo_color = Color(0.82, 0.86, 0.84, 0.32)
+
+[sub_resource type="FontVariation" id="TabFont"]
+fallbacks = Array[Font]([ExtResource("26_glyphs")])
+base_font = ExtResource("6_font")
+
+[sub_resource type="StandardMaterial3D" id="StandingPausedInk"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.5, 0.52, 0.51, 0.16)
 
 [sub_resource type="StandardMaterial3D" id="SpeckInk"]
 transparency = 1
@@ -1489,6 +1501,87 @@ visible = false
 gi_mode = 0
 cast_shadow = 0
 material_override = SubResource("StandingInk")
+
+[node name="Share100" type="Label3D" parent="SurveyInput"]
+visible = false
+auto_translate_mode = 2
+gi_mode = 0
+cast_shadow = 0
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+render_priority = 12
+outline_render_priority = 11
+modulate = Color(0.78, 0.82, 0.8, 0.75)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
+text = "100%"
+font = SubResource("TabFont")
+font_size = 22
+outline_size = 8
+horizontal_alignment = 0
+
+[node name="Share50" type="Label3D" parent="SurveyInput"]
+visible = false
+auto_translate_mode = 2
+gi_mode = 0
+cast_shadow = 0
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+render_priority = 12
+outline_render_priority = 11
+modulate = Color(0.78, 0.82, 0.8, 0.75)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
+text = "50%"
+font = SubResource("TabFont")
+font_size = 22
+outline_size = 8
+horizontal_alignment = 0
+
+[node name="Share25" type="Label3D" parent="SurveyInput"]
+visible = false
+auto_translate_mode = 2
+gi_mode = 0
+cast_shadow = 0
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+render_priority = 12
+outline_render_priority = 11
+modulate = Color(0.78, 0.82, 0.8, 0.75)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
+text = "25%"
+font = SubResource("TabFont")
+font_size = 22
+outline_size = 8
+horizontal_alignment = 0
+
+[node name="StandingTab" type="Label3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+render_priority = 12
+outline_render_priority = 11
+modulate = Color(0.78, 0.82, 0.8, 0.75)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
+text = "⇄ STANDING ORDER"
+font = SubResource("TabFont")
+font_size = 22
+outline_size = 8
+horizontal_alignment = 0
+
+[node name="StandingPaused" type="MeshInstance3D" parent="SurveyInput"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+material_override = SubResource("StandingPausedInk")
 
 [node name="DroneTag" type="Label3D" parent="."]
 visible = false

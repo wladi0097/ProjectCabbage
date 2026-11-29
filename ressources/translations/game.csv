@@ -4885,13 +4885,13 @@ Daueraufträge ergehen alle 3,2 s, nicht alle 4 s."
 DELEGATED AUTHORITY I,DELEGATED AUTHORITY I,DELEGIERTE BEFUGNIS I
 DELEGATED AUTHORITY II,DELEGATED AUTHORITY II,DELEGIERTE BEFUGNIS II
 "Authority has been delegated. Accountability has not.
-A standing order sends 62.5% of a body's drones, not 50%.","Authority has been delegated. Accountability has not.
-A standing order sends 62.5% of a body's interns, not 50%.","Die Befugnis wurde delegiert. Die Verantwortung nicht.
-Ein Dauerauftrag schickt 62,5% der Praktikanten eines Himmelskörpers, nicht 50%."
+A standing order sends 4% of a body's drones, not 2%.","Authority has been delegated. Accountability has not.
+A standing order sends 4% of a body's interns, not 2%.","Die Befugnis wurde delegiert. Die Verantwortung nicht.
+Ein Dauerauftrag schickt 4% der Praktikanten eines Himmelskörpers, nicht 2%."
 "Sign-off now happens at the lowest level available.
-A standing order sends 78% of a body's drones, not 62.5%.","Sign-off now happens at the lowest level available.
-A standing order sends 78% of a body's interns, not 62.5%.","Abgezeichnet wird jetzt auf der niedrigsten verfügbaren Ebene.
-Ein Dauerauftrag schickt 78% der Praktikanten eines Himmelskörpers, nicht 62,5%."
+A standing order sends 8% of a body's drones, not 4%.","Sign-off now happens at the lowest level available.
+A standing order sends 8% of a body's interns, not 4%.","Abgezeichnet wird jetzt auf der niedrigsten verfügbaren Ebene.
+Ein Dauerauftrag schickt 8% der Praktikanten eines Himmelskörpers, nicht 4%."
 FLEET,FLEET,FLOTTE
 "Staff are produced on site.
 Every body we own builds more drones.","Staff are produced on site.
@@ -5097,10 +5097,10 @@ Walkouts brew another 20% slower.","The manager is on leave until further notice
 Walkouts brew another 20% slower.","Die Führungskraft ist bis auf Weiteres im Urlaub.
 Arbeitsniederlegungen bahnen sich weitere 20% langsamer an."
 CROSS-FUNCTIONAL,CROSS-FUNCTIONAL,BEREICHSÜBERGREIFEND
-"Speed now also counts as fighting. The course had a second module.
-Each SPEED point adds 0.25 clash strength, not 0.1.","Speed now also counts as fighting. The course had a second module.
-Each SPEED point adds 0.25 clash strength, not 0.1.","Tempo zählt jetzt auch als Kämpfen. Der Kurs hatte ein zweites Modul.
-Jeder TEMPO-Punkt bringt 0,25 Kampfstärke statt 0,1."
+"Assertiveness now also counts as teamwork. The course had a second module.
+Each ASSERTIVENESS point adds 0.25 clash strength, not 0.15.","Assertiveness now also counts as teamwork. The course had a second module.
+Each ASSERTIVENESS point adds 0.25 clash strength, not 0.15.","Durchsetzung zählt jetzt auch als Teamarbeit. Der Kurs hatte ein zweites Modul.
+Jeder DURCHSETZUNGS-Punkt bringt 0,25 Kampfstärke statt 0,15."
 FULL CREDIT,FULL CREDIT,VOLLE ANERKENNUNG
 "Standing orders are now eligible for recognition.
 Battles won by the autopilot pay full commendations, not half.","Standing orders are now eligible for recognition.
@@ -5165,10 +5165,10 @@ The leaves close around the core, like the leaves of a cabbage around its heart.
 The leaves close around the core, like the leaves of a cabbage around its heart.","Großraumbüro. Vierzigtausend Schreibtische pro Blatt. Fenster sind ein Privileg der äußeren Blätter.
 Die Blätter schließen sich um den Kern wie die Blätter eines Kohls um sein Herz."
 AGILE TRANSFORMATION,AGILE TRANSFORMATION,AGILE TRANSFORMATION
-"Speed is now a defensive posture. The drones have been sent on a course.
-Every SPEED point now also makes a cabbage drone stronger in battle. CROSS-FUNCTIONAL opens under HUMAN RESOURCES.","Speed is now a defensive posture. The interns have been sent on a course.
-Every SPEED point now also makes a cabbage intern stronger in battle. CROSS-FUNCTIONAL opens under HUMAN RESOURCES.","Tempo gilt jetzt als Verteidigungshaltung. Die Praktikanten wurden auf eine Schulung geschickt.
-Jeder TEMPO-Punkt macht einen Kohlpraktikanten jetzt auch im Kampf stärker. Unter PERSONALABTEILUNG öffnet sich BEREICHSÜBERGREIFEND."
+"Assertiveness is now an agile competency. The drones have been sent on a course.
+Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES.","Assertiveness is now an agile competency. The interns have been sent on a course.
+Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage intern, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES.","Durchsetzung ist jetzt eine agile Kompetenz. Die Praktikanten wurden auf eine Schulung geschickt.
+Jeder DURCHSETZUNGS-Punkt bringt einem Kohlpraktikanten jetzt 0,15 Kampfstärke statt 0,1. Unter PERSONALABTEILUNG öffnet sich BEREICHSÜBERGREIFEND."
 "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK","THE HEAD OFFICE, SECTION 3 OF 3: THE STALK","DIE ZENTRALE, TEIL 3 VON 3: DER STRUNK"
 "The directive will be issued from the stalk. The stalk has been briefed.
 The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet.","The directive will be issued from the stalk. The stalk has been briefed.
@@ -5442,3 +5442,16 @@ COMPETING CLAIMS,COMPETING CLAIMS,KONKURRIERENDE ANSPRÜCHE
 "A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","A works council is forming. We are not the only ones out here. Some of our assets will soon be held by staff who answer to nobody. Those assets are ours, either rightfully or because the board has decided they are. Take them back. Send enough interns to outnumber the pickets and the body can be converted again. HAZARD PAY, under HUMAN RESOURCES on the SURVEY sheet, makes each intern hit harder. Solidarity is not a budget line.","Ein Betriebsrat ist in Gründung. Wir sind hier draußen nicht die Einzigen. Einige unserer Vermögenswerte werden bald von Personal gehalten, das niemandem unterstellt ist. Diese Vermögenswerte gehören uns, entweder rechtmäßig oder weil der Vorstand es so beschlossen hat. Holen Sie sie zurück. Schicken Sie so viele Praktikanten, dass sie den Streikposten zahlenmäßig überlegen sind, dann lässt sich der Himmelskörper wieder umwandeln. Die GEFAHRENZULAGE in der PERSONALABTEILUNG auf dem VERMESSUNGS-Blatt lässt jeden Praktikanten härter zuschlagen. Solidarität ist kein Budgetposten."
 WON +%s,WON +%s,GEWONNEN +%s
 WON,WON,GEWONNEN
+"%s INBOUND · %d S","%s INBOUND · %d S","%s IM ANMARSCH · %d S"
+"RAID: %s","RAID: %s","ÜBERFALL: %s"
+"TO WIN, SEND %s OR MORE","TO WIN, SEND %s OR MORE","ZUM SIEG %s ODER MEHR SCHICKEN"
+"DRONES EN ROUTE %s","INTERNS EN ROUTE %s","PRAKTIKANTEN UNTERWEGS %s"
+"MEMO: OVERSTAFFED. MORE DRONES ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE.","MEMO: OVERSTAFFED. MORE INTERNS ON SITE THAN THE WORK CAN USE. THE REST STAND AROUND. SEND THEM ELSEWHERE.","VERMERK: ÜBERBESETZT. MEHR PRAKTIKANTEN VOR ORT, ALS DIE ARBEIT HERGIBT. DER REST STEHT HERUM. SCHICKEN SIE IHN WOANDERS HIN."
+"MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","MEMO: UNDER REVIEW. UNTIL ITS CLOCK RUNS OUT, THAT BODY TAKES A QUARTER OF THE USUAL EFFORT. STAFF IT NOW.","VERMERK: UNTER PRÜFUNG. BIS SEINE UHR ABLÄUFT, KOSTET DIESER HIMMELSKÖRPER EIN VIERTEL DES ÜBLICHEN AUFWANDS. JETZT BESETZEN."
+"MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT.","MEMO: THE DIRECTIVE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT CLUSTER IN ITS QUEUE. CLICK A CLUSTER TO QUEUE IT.","VERMERK: DIE WEISUNG LÄDT VON SELBST. BEI 100% FEUERT DIE ZENTRALE AUF DEN NÄCHSTEN HAUFEN IN IHRER ABLAGE. HAUFEN ANKLICKEN, UM IHN EINZUREIHEN."
+"MEMO: DRONE 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING.","MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD. IT CHANGES NOTHING.","VERMERK: PRAKTIKANT 1 IST MITARBEITER DES MONATS. DAS NAMENSSCHILD IST DIE GESAMTE BELOHNUNG. ES ÄNDERT NICHTS."
+"ASSERTIVENESS","ASSERTIVENESS","DURCHSETZUNG"
+"Clash strength of every intern in a fight.","Clash strength of every intern in a fight.","Schlagkraft jedes Praktikanten im Kampf."
+"%s · WIN %d%%","%s · WIN %d%%","%s · SIEG %d%%"
+"ROUTE PAUSED: RIVALS ON IT","ROUTE PAUSED: RIVALS ON IT","AUFTRAG RUHT: RIVALEN AUF DEM WEG"
+"⇄ STANDING ORDER","⇄ STANDING ORDER","⇄ DAUERAUFTRAG"

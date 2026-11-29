@@ -325,7 +325,7 @@ func test_the_universe_slip_drops_the_speck_scale_and_fits_the_paper_on_one_line
 func test_a_large_build_rate_is_written_short() -> void:
 	assert_str(TelescopeView.rate_text(0.4)).is_equal("0.4")
 	assert_str(TelescopeView.rate_text(2500000.0)).is_equal("2.5M")
-	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("1.3e52")
+	assert_str(TelescopeView.rate_text(1.3e52)).is_equal("13Sd")
 
 
 func test_a_refused_drag_puts_its_reason_on_the_slip() -> void:
@@ -586,3 +586,104 @@ func test_the_bottom_line_says_a_drag_sends_all_and_a_shift_drag_half() -> void:
 		assert_str(view.controls_text()).contains("SEND ALL INTERNS")
 		assert_str(view.controls_text()).contains("SHIFT+DRAG: SEND HALF")
 	assert_str(TelescopeView.HINT_SEND).contains("SHIFT+DRAG SENDS HALF")
+
+
+# ---------------------------------------------------------------- clarity (new-player review)
+
+## A GALAXY view with body 1 ours (`garrison` interns) and body 2 held by rivals (`pickets`).
+func _contested_view(garrison: float, pickets: float) -> TelescopeView:
+	var view := _galaxy_view()
+	var s := view.survey
+	s.owner[1] = Survey.OURS
+	s.resist[1] = 0.0
+	s.drones[1] = garrison
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = pickets
+	return view
+
+
+func test_a_fight_in_the_survey_reaches_the_board_in_normal_play() -> void:
+	var view := _contested_view(200.0, 40.0)
+	view.survey.raid_next = view.survey.time + 0.05
+	view._process(0.1)  # The raid is fought in this frame's step.
+	assert_int(_universe(view).fights().size()).is_equal(1)
+
+
+func test_the_won_or_lost_line_waits_until_the_fight_has_played_out() -> void:
+	var view := _contested_view(200.0, 40.0)
+	var line := view.get_node("%TapeLine") as Label
+	view.survey.raid_next = view.survey.time + 0.05
+	view._process(0.1)
+	var f := _universe(view).fights()[0]
+	assert_bool(line.visible and line.text.contains("WON")).is_false()  # The clash is still on screen.
+	view.survey.time = f.at + Universe.FIGHT_TIME * 0.9
+	view._process(0.0)
+	assert_bool(line.visible and line.text.contains("WON")).is_false()
+	view.survey.time = f.at + Universe.FIGHT_TIME
+	view._process(0.0)
+	assert_bool(line.visible).is_true()
+	assert_str(line.text).contains("WON")
+
+
+func test_other_tape_lines_still_show_at_once() -> void:
+	var view := _galaxy_view()
+	view.survey._tape("60 SECONDS OBSERVED.")
+	view._process(0.0)
+	assert_str((view.get_node("%TapeLine") as Label).text).is_equal("60 SECONDS OBSERVED.")
+
+
+func test_each_status_word_is_explained_once_the_first_time_it_shows() -> void:
+	var view := _galaxy_view()
+	var note := view.get_node("%Note") as Label
+	var s := view.survey
+	s.owner[1] = Survey.OURS
+	assert_str(TelescopeView.status_note(s)).is_empty()
+	s.drones[5] = Survey.headcount(s.save, s.r0(5)) + 10.0
+	s.owner[5] = Survey.GREY
+	assert_bool(s.overstaffed(5)).is_true()
+	view._process(0.0)
+	assert_bool(note.visible).is_true()
+	assert_str(note.text).contains("OVERSTAFFED")
+	assert_bool(s.save.tooltips_seen.has(TelescopeView.NOTE_OVERSTAFFED)).is_true()  # Remembered in the save.
+	view._process(TelescopeView.NOTE_TIME)
+	assert_bool(note.visible).is_false()
+	assert_str(TelescopeView.status_note(s)).is_empty()  # Never twice.
+
+
+func test_under_review_employee_of_the_month_and_the_directive_charge_each_have_a_memo() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	s.review = 3
+	s.review_until = s.time + 10.0
+	assert_str(TelescopeView.status_note(s)).is_equal(TelescopeView.NOTE_REVIEW)
+	s.save.tooltips_seen.append(TelescopeView.NOTE_REVIEW)
+	assert_str(TelescopeView.status_note(s)).is_empty()
+	s.save.survey_tree["employee_month"] = 1
+	assert_str(TelescopeView.status_note(s)).is_equal(TelescopeView.NOTE_EMPLOYEE)
+	for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_REVIEW, TelescopeView.NOTE_CHARGE,
+			TelescopeView.NOTE_EMPLOYEE]:
+		assert_str(memo).contains("MEMO")
+		TranslationServer.set_locale("de")
+		var german := TranslationServer.translate(memo)
+		TranslationServer.set_locale("en")
+		assert_str(german).override_failure_message(memo).is_not_equal(memo)
+		assert_str(TranslationServer.translate(memo)).not_contains("DRONE")  # Player text says interns.
+
+
+func test_the_hover_slip_tells_the_interns_on_site_from_those_en_route() -> void:
+	var view := _view(true)
+	view._process(0.0)
+	var mars := _universe(view).get_node("Tiers/System/Mars") as Planet
+	view.survey.drones[0] = 10.0
+	view.survey.send(0, mars.index, Survey.SHARE)
+	var tip := view.survey_tip(mars)
+	assert_str(tip).contains("INTERNS EN ROUTE 5")
+
+
+func test_a_contested_bodys_slip_says_how_many_interns_win_it() -> void:
+	var view := _contested_view(200.0, 40.0)
+	var held := _universe(view).board(1)[2]
+	var need := view.survey.to_win(2)
+	assert_float(need * Survey.strength(view.survey.save)).is_greater(40.0 * Survey.THEIRS)
+	assert_float((need - 1.0) * Survey.strength(view.survey.save)).is_less_equal(40.0 * Survey.THEIRS)
+	assert_str(view.survey_tip(held)).contains("PICKETS ON SITE 40").contains("TO WIN, SEND %s OR MORE" % Num.big(need))

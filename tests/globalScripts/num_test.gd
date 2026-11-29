@@ -100,13 +100,23 @@ func test_earth_is_the_last_digit_on_the_first_line() -> void:
 	assert_str(Num.percent(100.0 * 1.0 / 1e30)).is_equal("0." + "0".repeat(27) + "1")
 
 
-func test_big_numbers_past_the_short_scale_read_as_a_power_of_ten_cut_not_rounded() -> void:
+func test_big_numbers_keep_the_short_scale_past_q_cut_not_rounded() -> void:
 	assert_str(Num.big(150000.0)).is_equal("150K")
 	assert_str(Num.big(2.7)).is_equal("2")
 	assert_str(Num.big(3e17)).is_equal("300Q")
-	assert_str(Num.big(1.34217728e52)).is_equal("1.3e52")
-	assert_str(Num.big(1e300)).is_equal("1e300")
-	assert_str(Num.big(-2.5e20)).is_equal("-2.5e20")
+	assert_str(Num.big(1e18)).is_equal("1Qi")
+	assert_str(Num.big(4.5e19)).is_equal("45Qi")
+	assert_str(Num.big(1.6e20)).is_equal("160Qi")
+	assert_str(Num.big(1.34217728e52)).is_equal("13.4Sd")
+	assert_str(Num.big(-2.5e21)).is_equal("-2.5Sx")
+	assert_str(Num.big(1e300)).is_equal("1e300")  # Past the last suffix: only the holdings' untouchable resistance.
+
+
+func test_no_board_count_up_to_the_largest_body_reads_as_a_power_of_ten() -> void:
+	var x := 1.0
+	while x <= Survey.TOP_R0 * 1000.0:
+		assert_str(Num.big(x)).override_failure_message(str(x)).not_contains("e")
+		x *= 7.3
 
 
 func test_german_writes_a_decimal_comma_in_the_short_scale() -> void:
@@ -123,10 +133,10 @@ func test_english_keeps_the_decimal_point_in_the_short_scale() -> void:
 
 
 func test_german_writes_a_decimal_comma_in_big_numbers() -> void:
-	assert_str(Num.big(1.34217728e52, "de")).is_equal("1,3e52")
+	assert_str(Num.big(1.34217728e52, "de")).is_equal("13,4Sd")
 	assert_str(Num.big(2.5e5, "de")).is_equal("250K")
 	assert_str(Num.big(1.5e3, "de")).is_equal("1,5K")
-	assert_str(Num.big(1.34217728e52, "en")).is_equal("1.3e52")
+	assert_str(Num.big(1.34217728e52, "en")).is_equal("13.4Sd")
 
 
 func test_german_writes_a_decimal_comma_on_the_survey_tape() -> void:

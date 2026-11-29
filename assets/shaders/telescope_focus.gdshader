@@ -23,6 +23,6 @@ void fragment() {
 	float poly = r * cos(PI / n) / cos(mod(a, sector) - PI / n);
 	float open = mix(1.3, -0.02, smoothstep(0.25, 1.0, defocus));
 	float iris = 1.0 - smoothstep(open - 0.015, open, poly);
-	float vignette = 1.0 - 0.5 * smoothstep(0.38, 1.0, r);
+	float vignette = 1.0 - 0.3 * smoothstep(0.45, 1.0, r);  // Light: names near the edges stay readable.
 	COLOR = vec4(col * vignette * iris, 1.0);
 }

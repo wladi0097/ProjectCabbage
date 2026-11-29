@@ -94,6 +94,7 @@ func test_in_the_universe_the_readout_shows_the_survey_clash_strength() -> void:
 	DroneSpec.raise(save, "speed")
 	save.stamped.append(SurveyTree.AGILE_CARD)
 	save.survey_tree = {crossfunc = 1, hazard = 1}
+	save.spec["combat"] = 1
 	save.survey_tier = DroneSpec.UNIVERSE_TIER
 	SaveManager.save = save
 	var sheet: Node = auto_free(SHEET.instantiate())
@@ -101,7 +102,7 @@ func test_in_the_universe_the_readout_shows_the_survey_clash_strength() -> void:
 	var panel := sheet.get_node("Side/Spec") as DroneSpec
 	panel._process(0.0)
 	assert_str((panel.get_node("%ReadoutTitle") as Label).text).is_equal(panel.tr("CLASH STRENGTH"))
-	assert_str((panel.get_node("%Readout") as Label).text).is_equal("×%.2f" % (1.35 * 1.25))
+	assert_str((panel.get_node("%Readout") as Label).text).is_equal("×%.2f" % (1.25 * 1.25))
 
 
 func test_the_drone_fact_sheet_shows_before_the_configurator_and_the_configurator_joins_it() -> void:

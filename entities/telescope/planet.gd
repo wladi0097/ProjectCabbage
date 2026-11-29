@@ -29,12 +29,16 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 @onready var _name: Label3D = $Body/Name
 ## The drone count tag, above the body (the name sits below): Universe fills it while the survey runs.
 @onready var _count: Label3D = $Body/Count
+## Ours flying in, right of the count in its own cold ink with an arrow ("→200"): never read as a cost.
+@onready var _coming: Label3D = $Body/Coming
 ## The status tag above the count, in rust (GALAXY: UNDER REVIEW · 14 S, OVERSTAFFED): Universe fills it.
 @onready var _tag: Label3D = $Body/Tag
 
 
 func _ready() -> void:
 	_name_ink = _name.modulate
+	_coming.font_size = _count.font_size
+	_coming.offset.y = _count.offset.y
 	_done.pixel_size = _name.pixel_size
 	_done.font_size = _name.font_size
 	_body.position.x = distance
@@ -72,16 +76,63 @@ func show_min_radius(min_radius: float) -> void:
 	_globe.scale = Vector3.ONE * maxf(size, min_radius)
 
 
+## Slides the name tag sideways just enough that it stays `margin` px inside `camera`'s frame (a body
+## near the edge would cut its name off: "ANIAKEA"); the done tick moves with it. Centred again once
+## the body is clear of the edge.
+func keep_name_on_screen(camera: Camera3D, margin := 16.0) -> void:
+	var was := _name.offset.x
+	_name.offset.x = 0.0
+	var at := _name.global_position
+	if _name.visible and camera != null and not camera.is_position_behind(at):
+		var width := _width(_name, tr(_name.text))
+		var depth := -(camera.global_transform.affine_inverse() * at).z
+		var half := camera.global_basis.x * (width / 2.0 * _name.pixel_size * depth)
+		var left := camera.unproject_position(at - half).x
+		var right := camera.unproject_position(at + half).x
+		var frame := camera.get_viewport().get_visible_rect().size.x
+		if right > left and width > 0.0:
+			var shift := maxf(margin - left, 0.0) + minf(frame - margin - right, 0.0)
+			_name.offset.x = shift * width / (right - left)
+	_done.offset.x += _name.offset.x - was
+
+
+func name_offset() -> float:
+	return _name.offset.x
+
+
 ## Shows or hides the body's name tag.
 func show_name(on: bool) -> void:
 	_name.visible = on
 
 
-## Shows `text` on the drone count tag ("" hides it).
-func show_count(text: String) -> void:
+## Shows `text` on the drone count tag and `coming` (ours en route, coming_text) beside it in its own
+## ink ("" hides either). With both, the pair is centred over the body together.
+func show_count(text: String, coming := "") -> void:
 	_count.visible = text != ""
 	if _count.text != text:
 		_count.text = text
+	_coming.visible = coming != ""
+	if _coming.text != coming:
+		_coming.text = coming
+	var here := _width(_count, text) if text != "" else 0.0
+	var there := _width(_coming, coming) if coming != "" else 0.0
+	var gap := _count.font_size * 0.3 if here > 0.0 and there > 0.0 else 0.0
+	var span := here + gap + there
+	_count.offset.x = -span / 2.0 + here / 2.0
+	_coming.offset.x = span / 2.0 - there / 2.0
+
+
+func count_shown() -> String:
+	return _count.text if _count.visible else ""
+
+
+func coming_shown() -> String:
+	return _coming.text if _coming.visible else ""
+
+
+static func _width(label: Label3D, text: String) -> float:
+	var font := label.font if label.font != null else ThemeDB.fallback_font
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
 
 
 ## Shows `text` on the status tag ("" hides it).
@@ -95,12 +146,15 @@ func tag_text() -> String:
 	return _tag.text if _tag.visible else ""
 
 
-## The count tag's text: whole drones on site, then "+n" for ours flying in. A body we own shows its
-## count even at 0 (where to drag from); any other only while drones are on it or on their way.
-static func count_text(ours: bool, on_site: float, arriving: float) -> String:
-	var here := Num.big(floorf(on_site)) if ours or on_site >= 1.0 else ""
-	var coming := "+" + Num.big(floorf(arriving)) if arriving >= 1.0 else ""
-	return here + (" " if here != "" and coming != "" else "") + coming
+## The count tag's text: whole drones on site. A body we own shows its count even at 0 (where to drag
+## from); any other only while drones are on it.
+static func count_text(ours: bool, on_site: float) -> String:
+	return Num.big(floorf(on_site)) if ours or on_site >= 1.0 else ""
+
+
+## Ours flying in, beside the count: an arrow and the whole drones on their way ("→200"); "" for none.
+static func coming_text(arriving: float) -> String:
+	return "→" + Num.big(floorf(arriving)) if arriving >= 1.0 else ""
 
 
 func highlight(on: bool) -> void:
@@ -186,15 +240,24 @@ func is_warned() -> bool:
 
 @onready var _alert: Label3D = $Body/Alert
 @onready var _stamp: Label3D = $Body/Stamp
+@onready var _threat: Label3D = $Body/Threat
 
 
-## The small rust warning sign over the body: rivals hold it, or a raid is about to hit it (Universe).
-func show_alert(on: bool) -> void:
+## The small rust warning sign over the body: rivals hold it, or a raid is about to hit it (Universe);
+## `threat` beside it in the same rust (rival drones there, or a raid's count and countdown; "" for none).
+func show_alert(on: bool, threat := "") -> void:
 	_alert.visible = on
+	_threat.visible = threat != ""
+	if _threat.text != threat:
+		_threat.text = threat
 
 
 func is_alerted() -> bool:
 	return _alert.visible
+
+
+func threat_text() -> String:
+	return _threat.text if _threat.visible else ""
 
 
 ## The stamp a fight leaves on the body (Universe): `text` in `ink`, `alpha` 0..1 as it fades (0 hides it).

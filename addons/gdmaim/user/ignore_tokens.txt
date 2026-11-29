@@ -677,6 +677,7 @@ autonomy_bought
 spec
 replication
 conversion
+combat
 survey_sealed
 survey_since
 survey_walk_at

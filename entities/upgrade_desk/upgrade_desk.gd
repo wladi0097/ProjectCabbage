@@ -530,8 +530,8 @@ The core goes into the scaffold hanging in the foreground of the galaxy. It is s
 		body = "Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
 The leaves close around the core, like the leaves of a cabbage around its heart."},
 	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["file_incidents"],
-		body = "Speed is now a defensive posture. The drones have been sent on a course.
-Every SPEED point now also makes a cabbage drone stronger in battle. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
+		body = "Assertiveness is now an agile competency. The drones have been sent on a course.
+Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
 	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
 		body = "The directive will be issued from the stalk. The stalk has been briefed.
 The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
