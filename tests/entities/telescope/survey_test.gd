@@ -1897,3 +1897,15 @@ func test_a_lost_clash_is_sent_to_the_view_with_the_pickets_left() -> void:
 	assert_float(got[0].ours_out).is_equal(0.0)
 	assert_float(got[0].theirs_in).is_equal(10.0)
 	assert_float(got[0].theirs_out).is_equal(s.drones[2])
+
+
+func test_a_new_board_ranks_its_holdings_afresh() -> void:
+	var s := universe()
+	assert_int(s.signoffs_needed(SMALLEST)).is_equal(Survey.LADDER[0])
+	var mass := s.board_mass.duplicate()
+	var r0 := s.board_r0.duplicate()
+	r0[ABELL_262] = r0[SMALLEST]  # ABELL 262 turns a holding too, lighter than every other one.
+	mass[ABELL_262] = 0.0
+	s.set_board(mass, r0, s.board_lanes, s.board_title)
+	assert_int(s.signoffs_needed(ABELL_262)).is_equal(Survey.LADDER[0])
+	assert_int(s.signoffs_needed(SMALLEST)).is_equal(Survey.LADDER[1])

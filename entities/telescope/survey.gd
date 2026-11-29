@@ -284,6 +284,8 @@ var _sweep_dir := 1.0
 var beam_target := -1
 ## A MINUTE'S SILENCE was running at the last step (its end prints on the tape). Not saved.
 var _quiet := false
+## signoffs_needed by index for the board loaded (empty: not ranked yet). Not saved.
+var _needed := PackedInt32Array()
 
 
 # ---------------------------------------------------------------- the save
@@ -517,6 +519,14 @@ func is_holding(i: int) -> bool:
 
 ## The sign-offs holding i needs: LADDER by its rank in mass among the board's holdings (0: not one).
 func signoffs_needed(i: int) -> int:
+	if _needed.size() != size():  # Ranked once per board (set_board clears it): progress asks every frame.
+		_needed.resize(size())
+		for k in size():
+			_needed[k] = _rank_needed(k)
+	return _needed[i]
+
+
+func _rank_needed(i: int) -> int:
 	if not is_holding(i):
 		return 0
 	var rank := 0
@@ -587,6 +597,7 @@ func set_board(mass_of: PackedFloat64Array, r0_of: PackedFloat64Array, lanes: Ar
 	board_r0 = r0_of
 	board_lanes = lanes
 	board_title = titles
+	_needed = PackedInt32Array()
 
 
 ## How far a grey body is converted (OURS 1, GREY 1 − r/r0, a grey holding its sign-offs / needed,

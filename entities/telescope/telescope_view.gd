@@ -121,13 +121,19 @@ var _help_new := {}
 var _help_state: Array = []
 
 var _fade: Tween
+## The view has switched the desk's 3D off (_cover_desk).
+var _covering := false
 var _refocus: Tween
 var _slide: Tween
 
 @onready var _back: Button = %Back
 @onready var _site: LaunchSite = %World/LaunchSite
 @onready var _universe: Universe = %World/Universe
-@onready var _focus: ShaderMaterial = ($Focus as ColorRect).material
+@onready var _eyepiece: ColorRect = $Focus
+@onready var _focus: ShaderMaterial = _eyepiece.material
+## The eyepiece in focus (telescope_vignette): the same picture as _focus at defocus 0, without the
+## full-screen copy of the screen it needs to blur. _set_defocus swaps between them.
+@onready var _in_focus: ShaderMaterial = preload("res://assets/shaders/telescope_vignette.tres")
 @onready var _owned: Control = %Owned
 @onready var _owned_label: Label = %OwnedLabel
 @onready var _stage: Label = %Stage
@@ -146,6 +152,8 @@ var _slide: Tween
 
 
 func _ready() -> void:
+	visibility_changed.connect(_cover_desk)  # A hard cut (FINAL DIRECTIVE's hide) shows the desk that frame.
+	_set_defocus(0.0)
 	visible = false
 	modulate.a = 0.0
 	_back.pressed.connect(close)
@@ -162,6 +170,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_cover_desk()
 	if SaveManager.save.rocket_launched:
 		_file_tier()
 		survey.step(delta)
@@ -242,6 +251,7 @@ func close() -> void:
 	open_sheet(false)
 	_fade_to(0.0).tween_callback(hide)
 	visible = modulate.a > 0.0  # Shut at once if it never faded in (a test, a frame-zero close).
+	_cover_desk()
 
 
 ## FINAL DIRECTIVE: HOME MARKET, the telescope's part (await it): the view opens on UNIVERSE with
@@ -583,6 +593,28 @@ func open_sheet(on: bool) -> void:
 
 func _set_defocus(amount: float) -> void:
 	_focus.set_shader_parameter(&"defocus", amount)
+	_eyepiece.material = _focus if amount > 0.0 else _in_focus
+
+
+## While the view covers the whole screen (shown, faded all the way in) the desk's 3D world behind it is
+## not drawn at all (its viewport's disable_3d); it is again from the first frame the view fades or
+## hides. The game behind keeps running: only the picture nobody can see is skipped.
+func _cover_desk() -> void:
+	var covered := is_visible_in_tree() and modulate.a >= 1.0 and not (_fade != null and _fade.is_running())
+	if covering_desk() != covered:
+		get_viewport().disable_3d = covered
+	_covering = covered
+
+
+## The desk's 3D is switched off behind the view (_cover_desk).
+func covering_desk() -> bool:
+	return _covering and get_viewport().disable_3d
+
+
+func _exit_tree() -> void:
+	if covering_desk():
+		get_viewport().disable_3d = false
+	_covering = false
 
 
 func _show_universe(on: bool) -> void:

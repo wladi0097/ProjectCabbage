@@ -896,3 +896,59 @@ func test_no_desk_paper_shows_over_the_telescope_view_but_the_boss_s_reports_and
 	assert_int(_layer_in("res://entities/upgrade_desk/upgrade_desk.tscn", "Approved")).is_less(lens)
 	assert_int(_layer_in("res://entities/boss_report/boss_report.tscn", ".")).is_greater(lens)
 	assert_int(_layer_in("res://ui/elements/boss_card/boss_card.tscn", ".")).is_greater(lens)
+
+
+## The view open and faded all the way in, as after FADE_TIME.
+func _covering(view: TelescopeView) -> void:
+	view.open()
+	view._fade.kill()
+	view.modulate.a = 1.0
+	view._process(0.0)
+
+
+func test_the_desk_stops_drawing_its_3d_world_while_the_telescope_covers_it_and_draws_it_again_after() -> void:
+	var view := _view(true)
+	assert_bool(view.get_viewport().disable_3d).is_false()
+	view.open()
+	view._process(0.0)
+	assert_bool(view.get_viewport().disable_3d).is_false()  # Still fading in: the desk shows through.
+	_covering(view)
+	assert_bool(view.get_viewport().disable_3d).is_true()
+	view.close()
+	assert_bool(view.get_viewport().disable_3d).is_false()  # From the first frame of the fade out.
+
+
+func test_a_hard_cut_away_from_the_telescope_shows_the_desk_on_that_frame() -> void:
+	var view := _view(true)
+	_covering(view)
+	view.hide()  # FINAL DIRECTIVE's cut.
+	assert_bool(view.get_viewport().disable_3d).is_false()
+
+
+func test_the_desk_draws_again_when_the_covering_telescope_leaves_the_tree() -> void:
+	var view := _view(true)
+	_covering(view)
+	var viewport := view.get_viewport()
+	view.get_parent().remove_child(view)
+	assert_bool(viewport.disable_3d).is_false()
+	view.free()
+
+
+func test_the_telescopes_world_draws_nothing_while_the_view_is_closed() -> void:
+	var view := _view(true)
+	var world := view.get_node("%World") as SubViewport
+	assert_int(world.render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)  # Its container hides with the view.
+	view.open()
+	assert_int(world.render_target_update_mode).is_not_equal(SubViewport.UPDATE_DISABLED)
+	view.close()
+	assert_int(world.render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)
+
+
+func test_the_eyepiece_copies_the_screen_only_while_it_refocuses() -> void:
+	var view := _view(true)
+	var eyepiece := view.get_node("Focus") as ColorRect
+	assert_bool((eyepiece.material as ShaderMaterial).shader.code.contains("hint_screen_texture")).is_false()
+	view._set_defocus(0.4)
+	assert_bool((eyepiece.material as ShaderMaterial).shader.code.contains("hint_screen_texture")).is_true()
+	view._set_defocus(0.0)
+	assert_bool((eyepiece.material as ShaderMaterial).shader.code.contains("hint_screen_texture")).is_false()

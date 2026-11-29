@@ -153,3 +153,33 @@ func test_a_name_near_the_edge_of_the_frame_slides_back_onto_the_screen() -> voi
 	planet.position = Vector3.ZERO  # In the middle: centred again.
 	planet.keep_name_on_screen(camera)
 	assert_float(planet.name_offset()).is_equal(0.0)
+
+
+func test_a_running_count_ticks_on_at_most_twelve_times_a_second_but_appears_and_clears_at_once() -> void:
+	var planet := _planet()
+	planet.show_count("12")
+	assert_str(planet.count_shown()).is_equal("12")
+	planet.show_count("13")
+	assert_str(planet.count_shown()).is_equal("13")  # A second call in the same frame (a fight's count) applies.
+	await await_idle_frame()
+	planet.show_count("14")
+	assert_str(planet.count_shown()).is_equal("13")  # The next frame: held until the next tick.
+	planet.show_count("")
+	assert_str(planet.count_shown()).is_empty()  # Nothing to say: gone at once.
+	await await_idle_frame()
+	planet.show_count("15")
+	assert_str(planet.count_shown()).is_equal("15")  # And back at once.
+	await await_millis(100)
+	planet.show_count("16")
+	assert_str(planet.count_shown()).is_equal("16")
+
+
+func test_a_fight_stamp_fades_out_as_a_whole() -> void:
+	var planet := _planet()
+	var stamp := planet.get_node("Body/Stamp") as Label3D
+	planet.show_stamp("LOST", Color.RED, 0.25)
+	assert_str(planet.stamp_text()).is_equal("LOST")
+	assert_float(stamp.transparency).is_equal_approx(0.75, 0.001)
+	assert_float(stamp.modulate.a).is_equal(1.0)
+	planet.show_stamp("LOST", Color.RED, 0.0)
+	assert_str(planet.stamp_text()).is_empty()

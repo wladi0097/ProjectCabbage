@@ -127,11 +127,25 @@ func count_rect(camera: Camera3D) -> Rect2:
 			continue
 		var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
 		var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
-		var extent := Vector2(_width(label, label.text), label.font_size) * px
+		var width := (_count_width if label == _count else _coming_width) if _count_width >= 0.0 else _width(label, label.text)
+		var extent := Vector2(width, label.font_size) * px
 		var mid := camera.unproject_position(at) + Vector2(label.offset.x, -label.offset.y) * px
 		var one := Rect2(mid - extent / 2.0, extent)
 		box = one if box.size == Vector2.ZERO else box.merge(one)
 	return box
+
+
+## The count tag's and the arrivals' text widths (font units) as show_count last set them (-1: not yet).
+var _count_width := -1.0
+var _coming_width := 0.0
+## A count tag's figure changes at most once per COUNT_TICK_USEC: Label3D rebuilds its whole mesh for
+## every new text, and dozens of garrisons growing every frame cost more than the rest of the board (12
+## ticks a second still reads as a running count). A tag appearing or going blank shows at once, and
+## several calls in one frame (a fight's count over the garrison's) all apply. When and in which frame
+## the figure last changed.
+const COUNT_TICK_USEC := 83333
+var _count_at := 0
+var _count_frame := -1
 
 
 ## Hides the count tag and the arrivals beside it until the next show_count (Universe.declutter_counts).
@@ -149,13 +163,24 @@ func show_name(on: bool) -> void:
 ## ink ("" hides either). With both, the pair is centred over the body together.
 func show_count(text: String, coming := "") -> void:
 	_count.visible = text != ""
+	_coming.visible = coming != ""
+	if _count.text == text and _coming.text == coming and _count_width >= 0.0:
+		return  # Same tags as last frame: the widths and offsets stand.
+	var now := Time.get_ticks_usec()
+	var frame := Engine.get_process_frames()
+	var appears := (text == "") != (_count.text == "") or (coming == "") != (_coming.text == "")
+	if _count_width >= 0.0 and not appears and frame != _count_frame and now - _count_at < COUNT_TICK_USEC:
+		return  # Held: the figure ticks on at the next tick.
+	_count_at = now if _count_width >= 0.0 else now - (index % 5) * int(COUNT_TICK_USEC / 5.0)  # Staggered: not all at once.
+	_count_frame = frame
 	if _count.text != text:
 		_count.text = text
-	_coming.visible = coming != ""
 	if _coming.text != coming:
 		_coming.text = coming
-	var here := _width(_count, text) if text != "" else 0.0
-	var there := _width(_coming, coming) if coming != "" else 0.0
+	_count_width = _width(_count, text)
+	_coming_width = _width(_coming, coming)
+	var here := _count_width if text != "" else 0.0
+	var there := _coming_width if coming != "" else 0.0
 	var gap := _count.font_size * 0.3 if here > 0.0 and there > 0.0 else 0.0
 	var span := here + gap + there
 	_count.offset.x = -span / 2.0 + here / 2.0
@@ -227,17 +252,36 @@ var driven := false
 @onready var _progress: MeshInstance3D = $Body/Progress
 @onready var _done: Label3D = $Body/Done
 var _name_ink := Color.WHITE
+## What show_state last drew (it skips a frame that changes nothing), and the cluster's galaxy swarms it
+## tints (universe_node; none elsewhere).
+var _shown_side := -1
+var _shown_progress := NAN
+@onready var _swarms: Array[GeometryInstance3D] = _find_swarms()
+
+
+func _find_swarms() -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	for path: NodePath in [^"Body/Globe/Galaxies", ^"Body/Globe/Bulges"]:
+		var swarm := get_node_or_null(path) as GeometryInstance3D
+		if swarm != null:
+			out.append(swarm)
+	return out
 
 
 ## The local orbit angle about the parent (Survey.angle).
 func set_angle(radians: float) -> void:
-	rotation.y = radians
 	driven = true
+	if rotation.y != radians:  # A board that stands still sends the same angle every frame: no re-transform.
+		rotation.y = radians
 
 
 ## The survey's tint over the globe: `side` is Survey.GREY 0 / OURS 1 / UNAFFILIATED 2, `progress` 0..1
 ## the conversion sweep. Lives on the `State` shell only, never on `material` or the globe's overrides.
 func show_state(side: int, progress: float) -> void:
+	if side == _shown_side and progress == _shown_progress:  # Every frame from Universe.sync: only changes cost.
+		return
+	_shown_side = side
+	_shown_progress = progress
 	_state.set_instance_shader_parameter(&"owner", side)
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
@@ -246,11 +290,9 @@ func show_state(side: int, progress: float) -> void:
 		_progress.set_instance_shader_parameter(&"progress", progress)
 		_progress.scale = Vector3.ONE * radius() * PROGRESS_RING
 	# A UNIVERSE cluster's galaxies and their bulges take the same tint (universe_node, GalaxyCluster).
-	for path: NodePath in [^"Body/Globe/Galaxies", ^"Body/Globe/Bulges"]:
-		var swarm := get_node_or_null(path) as GeometryInstance3D
-		if swarm != null:
-			swarm.set_instance_shader_parameter(&"owner", side)
-			swarm.set_instance_shader_parameter(&"progress", progress)
+	for swarm in _swarms:
+		swarm.set_instance_shader_parameter(&"owner", side)
+		swarm.set_instance_shader_parameter(&"progress", progress)
 
 
 ## A converted body's done state: its name in DONE_INK and the green tick beside it (where the name
@@ -309,8 +351,9 @@ func show_stamp(text: String, ink: Color, alpha: float) -> void:
 		return
 	if _stamp.text != text:
 		_stamp.text = text
-	_stamp.modulate = Color(ink, clampf(alpha, 0.0, 1.0))
-	_stamp.outline_modulate.a = clampf(alpha, 0.0, 1.0)
+	_stamp.modulate = Color(ink, 1.0)
+	# The fade on the instance, not the label's colours: a colour change rebuilds the Label3D's mesh every frame.
+	_stamp.transparency = 1.0 - clampf(alpha, 0.0, 1.0)
 
 
 func stamp_text() -> String:
