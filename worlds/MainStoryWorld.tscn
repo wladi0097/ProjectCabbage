@@ -84,8 +84,6 @@
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
 [ext_resource type="PackedScene" path="res://entities/telescope/telescope.tscn" id="telescope_1"]
 [ext_resource type="PackedScene" path="res://entities/telescope/final_directive.tscn" id="final_directive_1"]
-[ext_resource type="PackedScene" path="res://entities/components/retirement.tscn" id="retirement_1"]
-[ext_resource type="PackedScene" path="res://entities/archive_drawer/archive_drawer.tscn" id="archive_drawer_1"]
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.45, 0.58, 0.75, 1)
 sky_horizon_color = Color(0.75, 0.72, 0.68, 1)
@@ -461,29 +459,12 @@ counter = NodePath("../FindingsCounter")
 
 [node name="Associate" parent="." unique_id=1970673942 instance=ExtResource("32_associate")]
 
-[node name="MilestoneMemo" parent="." unique_id=129412619 node_paths=PackedStringArray("telescope", "archive") instance=ExtResource("34_milestone")]
+[node name="MilestoneMemo" parent="." unique_id=129412619 node_paths=PackedStringArray("telescope") instance=ExtResource("34_milestone")]
 telescope = NodePath("../Telescope")
-archive = NodePath("../ArchiveDrawer")
-
-[node name="Retirement" parent="MilestoneMemo/Folder" instance=ExtResource("retirement_1")]
-phase = 2
-order = 1
 
 [node name="Projector" parent="." unique_id=1393187320 instance=ExtResource("33_projector")]
 
 [node name="Ledger" parent="." unique_id=825113695 instance=ExtResource("34_ledger")]
-
-[node name="Retirement" parent="Ledger/Binder" instance=ExtResource("retirement_1")]
-phase = 2
-
-[node name="ArchiveDrawer" parent="." node_paths=PackedStringArray("ledger", "memo") instance=ExtResource("archive_drawer_1")]
-transform = Transform3D(0.9925, 0, 0.1219, 0, 1, 0, -0.1219, 0, 0.9925, -0.95, 0.75, 0.25)
-ledger = NodePath("../Ledger/Book")
-memo = NodePath("../MilestoneMemo")
-
-[node name="Retirement" parent="ArchiveDrawer" index="3" node_paths=PackedStringArray("memo", "telescope")]
-memo = NodePath("../../MilestoneMemo")
-telescope = NodePath("../../Telescope")
 
 [node name="CoinVacuums" parent="." unique_id=1464062775 node_paths=PackedStringArray("coins") instance=ExtResource("supply_vacuums")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.38, 0.76, 0.55)
@@ -614,9 +595,6 @@ script = ExtResource("ending_conv")
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="FindingsCounter" groups=["ending_counters"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="ArchiveDrawer" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="PriceSlate" groups=["ending_desk"]]

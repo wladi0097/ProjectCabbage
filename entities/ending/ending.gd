@@ -219,7 +219,7 @@ func _shown(group: StringName) -> Array[Node]:
 	if group == &"":
 		return out
 	for node in get_tree().get_nodes_in_group(group):
-		if Convertible.targetable(node):  # Shown, and not retired (DESK RATIONALISATION).
+		if Convertible.targetable(node):  # Shown.
 			out.append(node)
 	return out
 

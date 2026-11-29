@@ -111,3 +111,27 @@ func test_a_cabbage_cannot_reach_the_telephone_corner() -> void:
 		var at := (world.get_node(path) as Node3D).position
 		assert_bool(box.has_point(Vector3(at.x, 0.9, at.z))).override_failure_message(path + " is blocked").is_false()
 	assert_bool(box.has_point(Vector3(1.0, 0.9, 0.6))).is_false()
+
+
+func test_the_ledger_book_and_files_folder_stay_on_the_desk_after_the_universe_opens() -> void:
+	var kept := SaveManager.save
+	SaveManager.save = (load("res://ressources/save/chapter_starts/4c_the_universe.tres") as SaveGame).duplicate(true)
+	assert_bool(SaveManager.save.rocket_launched and SaveManager.save.survey_tier >= 2).is_true()  # Past the UNIVERSE turn.
+	Profile.clear()
+	Profile.file(PackedStringArray(["units_10"]))
+	var ledger: CanvasLayer = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
+	add_child(ledger)
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	await await_millis(1200)
+	assert_bool((ledger.get_node("Binder") as Node3D).visible).is_true()
+	assert_bool((ledger.get_node("Binder/Hit/Interactable") as Interactable).enabled).is_true()
+	assert_bool((memo.get_node("Folder") as Node3D).visible).is_true()
+	assert_bool((memo.get_node("Folder/Hit/Interactable") as Interactable).enabled).is_true()
+	# And the world puts nothing in their place.
+	var world := _world()
+	assert_object(world.get_node_or_null("ArchiveDrawer")).is_null()
+	assert_object(world.get_node_or_null("Ledger/Binder")).is_not_null()
+	assert_object(world.get_node_or_null("MilestoneMemo/Folder")).is_not_null()
+	Profile.clear()
+	SaveManager.save = kept

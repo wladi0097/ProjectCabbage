@@ -203,7 +203,7 @@ func test_the_files_show_the_signed_boss_reports_newest_first() -> void:
 func test_the_files_open_on_the_memos_and_the_boss_notes_tab_shows_only_the_boss_notes() -> void:
 	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
 	add_child(memo)
-	memo.open_files()
+	memo._open_files()
 	assert_bool(memo._grid.visible).is_true()
 	assert_bool(memo._reports.visible).is_false()
 	memo._boss_tab.button_pressed = true
@@ -322,7 +322,7 @@ func test_opening_the_files_shows_the_profiles_count_on_the_memos_tab() -> void:
 	Profile.file(PackedStringArray(["units_10", "catches_1", "coins_1000"]))
 	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
 	add_child(memo)
-	memo.open_files()
+	memo._open_files()
 	assert_str(memo._memos_tab.text).ends_with("  3 / %d" % Memo.MEMOS.size())
 	Profile.clear()
 
@@ -452,7 +452,7 @@ func test_a_memo_waits_hidden_with_its_clock_stopped_while_the_telescope_is_open
 	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
 	memo.telescope = scope
 	add_child(memo)
-	memo.post({re = "MEMO 4-R", note = "Retired.", bonus = "The desk has been rationalised."})
+	memo.post({re = "MEMO 4-X", note = "Noted.", bonus = "No action is required."})
 	memo._process(0.1)
 	var paper := memo.get_node("Paper") as Control
 	assert_bool(paper.visible).is_true()
@@ -472,7 +472,7 @@ func test_a_memo_waits_hidden_with_its_clock_stopped_while_the_telescope_is_open
 
 func test_a_long_memo_body_wraps_and_shrinks_to_fit_the_paper_instead_of_being_cut_off() -> void:
 	var width := Memo.SIZE.x - 56.0
-	var long := "The following items duplicate the function of other items.\nEffective immediately: records to the ARCHIVE DRAWER. Do not wave at the ARCHIVE DRAWER, it will not wave back."
+	var long := "The following items duplicate the function of other items.\nEffective immediately: removal this shift. Please do not wave at the removal crew, they will not wave back."
 	var size := Memo.body_size(long, width)
 	assert_int(size).is_greater_equal(Memo.BODY_MIN)
 	var drawn := Memo.FONT.get_multiline_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, width, size)
