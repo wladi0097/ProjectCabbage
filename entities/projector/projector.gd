@@ -1348,7 +1348,7 @@ const BAR_H := 12.0
 const CLOSE := 40.0
 ## Where the cord is tied along the bottom bar (0 left .. 1 right): a little right of the middle, just
 ## of the telescope at the window.
-const TAB_AT := 0.58
+const TAB_AT := 0.63
 ## The pull, a pendulum: cord length (m), gravity (stylised, stiffer than real), the velocity kept
 ## per STEP, and the height (m) the cord is tied at, so the tab hangs at about the hand's height.
 const CORD := 0.15

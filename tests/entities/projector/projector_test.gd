@@ -835,7 +835,7 @@ func test_the_pull_tugs_once_per_upgrade_not_each_time_the_coins_climb_back_over
 
 
 func test_the_pull_hangs_just_right_of_the_telescope_a_little_right_of_the_middle() -> void:
-	assert_float(Projector.TAB_AT).is_equal(0.58)
+	assert_float(Projector.TAB_AT).is_equal(0.63)
 	assert_float(Projector.SCREEN.get_center().x).is_equal_approx(0.5, 0.0001)
 
 
