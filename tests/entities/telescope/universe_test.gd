@@ -154,6 +154,32 @@ func test_every_board_body_has_a_unique_index_counting_from_zero() -> void:
 	assert_str(universe.board(0)[0].title).is_equal("EARTH")
 
 
+## Rivals are other-vegetable conglomerates: every GALAXY and UNIVERSE body but home names one, in
+## both languages, and none of them is anything in the cabbage family.
+const VEGETABLES := {
+	en = ["RADISH", "PEA", "SPUD", "TOMATO", "CORN", "FENNEL", "GOURD", "TURNIP", "OKRA", "PARSNIP",
+			"CELERIAC", "LEEK", "SHALLOT", "AUBERGINE", "BEET", "ASPARAGUS", "LENTIL", "CHICKPEA"],
+	de = ["RETTICH", "ERBSE", "KNOLL", "TOMATE", "MAIS", "FENCHEL", "GURKE", "RÜBE", "OKRA", "PASTINAKE",
+			"SELLERIE", "LAUCH", "SCHALOTTE", "AUBERGINE", "BETE", "SPARGEL", "LINSE", "KICHERERBSE"],
+}
+const CABBAGE_FAMILY := ["CABBAGE", "KOHL", "KALE", "SPROUT", "BROCCOLI", "CAULIFLOWER", "SAVOY", "BROKKOLI", "WIRSING"]
+
+
+func test_every_rival_body_is_named_after_a_vegetable_that_is_not_cabbage() -> void:
+	var universe := _universe()
+	var locale := TranslationServer.get_locale()
+	for lang: String in VEGETABLES:
+		TranslationServer.set_locale(lang)
+		for tier in [1, 2]:
+			for body: Planet in universe.board(tier).slice(1):
+				var shown := tr(body.title)
+				assert_bool(VEGETABLES[lang].any(func(v: String) -> bool: return shown.contains(v))) \
+						.override_failure_message("%s (%s) names no vegetable" % [shown, lang]).is_true()
+				assert_bool(CABBAGE_FAMILY.any(func(c: String) -> bool: return shown.contains(c))) \
+						.override_failure_message("%s (%s) is cabbage" % [shown, lang]).is_false()
+	TranslationServer.set_locale(locale)
+
+
 func test_each_board_weighs_exactly_its_tier() -> void:
 	var universe := _universe()
 	for tier in 3:
@@ -371,7 +397,7 @@ func test_drone_ones_tag_and_trail_follow_its_fleet_not_any_earth_fleet() -> voi
 # ---------------------------------------------------------------- GALAXY (slice 2)
 
 ## GALAXY as the survey tests run it (tools/survey_sim.py GALAXY_NODES): titles, each target's rank in
-## the intended capture order (-1: home), r0, mass and lanes. The boss CENTRAL FILING is the last index.
+## the intended capture order (-1: home), r0, mass and lanes. The boss CENTRAL FENNELING is the last index.
 const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
 
 
@@ -539,7 +565,7 @@ func test_a_grey_body_whose_count_seems_stuck_says_it_is_understaffed_and_what_i
 func test_a_galaxy_fleet_flies_along_its_lanes_hop_by_hop() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
-	survey.owner[33] = Survey.OURS  # PERSEUS A: the way through to PERSEUS C.
+	survey.owner[33] = Survey.OURS  # PEA-SEUS A: the way through to PEA-SEUS C.
 	survey.drones[0] = 10.0
 	assert_bool(survey.send(0, 35)).is_true()
 	var f := survey.fleets[0]

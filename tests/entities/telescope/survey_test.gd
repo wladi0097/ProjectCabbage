@@ -238,7 +238,7 @@ func test_standing_orders_forward_an_idle_body_only_along_its_drawn_route() -> v
 
 func test_a_standing_route_needs_a_body_of_ours_and_a_reachable_target() -> void:
 	var s := galaxy(["standing_orders"])
-	assert_bool(s.set_standing(0, 2)).is_false()  # PERSEUS B: PERSEUS A is still grey.
+	assert_bool(s.set_standing(0, 2)).is_false()  # PEA-SEUS B: PEA-SEUS A is still grey.
 	assert_str(s.refused).is_equal(Survey.NO_STANDING)
 	assert_bool(s.set_standing(3, 2)).is_false()  # Not ours.
 	assert_bool(s.set_standing(0, 1)).is_true()
@@ -279,9 +279,9 @@ func test_targeting_sends_an_unrouted_body_to_the_weakest_grey_body_next_door_on
 	var s := galaxy(["standing_orders", "targeting"])
 	own(s, [1])
 	s.drones[1] = 10.0
-	s.resist[2] = 5.0  # Next to PERSEUS A.
-	s.resist[10] = 1.0  # Next to PERSEUS A too, and weaker.
-	s.resist[4] = 0.5  # Weakest of all, but next to home, not to PERSEUS A.
+	s.resist[2] = 5.0  # Next to PEA-SEUS A.
+	s.resist[10] = 1.0  # Next to PEA-SEUS A too, and weaker.
+	s.resist[4] = 0.5  # Weakest of all, but next to home, not to PEA-SEUS A.
 	s.hand_at[0] = s.time  # Home is busy.
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(1)
@@ -602,8 +602,8 @@ func test_only_the_two_core_accounts_lead_to_central_filing_and_only_from_norma_
 	for c: int in GalaxyBoard.CORE:
 		for j: int in GalaxyBoard.LANES[c]:
 			var title: String = GalaxyBoard.TITLE[j]
-			assert_bool(title.begins_with("NORMA") or title.begins_with("SCUTUM") or title.begins_with("CORE")
-					or title == "CENTRAL FILING").override_failure_message(title).is_true()
+			assert_bool(title.begins_with("TOMATO") or title.begins_with("SPUDUM") or title.begins_with("CORN")
+					or title == "CENTRAL FENNELING").override_failure_message(title).is_true()
 
 
 func test_the_galaxy_seal_leaves_twelve_nodes_to_skip() -> void:
@@ -621,7 +621,7 @@ func test_a_drag_routes_only_through_bodies_we_own() -> void:
 	var s := galaxy()
 	own(s, [1])
 	assert_array(Array(s.route(0, 2))).is_equal([0, 1, 2])
-	assert_bool(s.route(0, 3).is_empty()).is_true()  # PERSEUS B is grey: no way through it.
+	assert_bool(s.route(0, 3).is_empty()).is_true()  # PEA-SEUS B is grey: no way through it.
 	own(s, [4, 5])
 	assert_array(Array(s.route(0, 6))).is_equal([0, 4, 5, 6])
 
@@ -684,7 +684,7 @@ func test_drift_grows_with_points_bought_not_points_allocated() -> void:
 	assert_float(one.save.drift_bank).is_equal(0.0)
 
 
-## A galaxy past its scripted first walkout: home 900 drones, PERSEUS A (1) 300, SAGITTARIUS A (4,
+## A galaxy past its scripted first walkout: home 900 drones, PEA-SEUS A (1) 300, SAGITTARADISH A (4,
 ## the top producer) empty, drift bank `bank`.
 func walking(bank: float) -> Survey:
 	var s := galaxy()
@@ -745,11 +745,11 @@ func test_a_walkout_never_takes_a_body_we_own() -> void:
 func test_walkers_who_leave_a_body_picket_the_nearest_grey_body() -> void:
 	var s := walking(5000.0)
 	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
-	# From PERSEUS A the grey bodies one lane away are PERSEUS B (2) and NORMA ACCOUNTS A (10).
+	# From PEA-SEUS A the grey bodies one lane away are PEA-SEUS B (2) and TOMATO ACCOUNTS A (10).
 	assert_int(s.owner[2]).is_equal(Survey.UNAFFILIATED)
 	assert_float(s.drones[2]).is_equal_approx(0.15 * 1200.0, 1e-6)
 	assert_float(s.since[2]).is_equal_approx(s.time, 0.06)
-	assert_bool(on_tape(s, "TO PICKET PERSEUS B")).is_true()
+	assert_bool(on_tape(s, "TO PICKET PEA-SEUS B")).is_true()
 
 
 func test_walkers_with_no_grey_body_to_picket_leave_the_board() -> void:
@@ -766,7 +766,7 @@ func test_a_walkout_never_picks_home_or_the_top_producer() -> void:
 	var s := walking(5000.0)
 	s.drones[0] = 10000.0
 	own(s, [4], 5000.0)
-	own(s, [7], 9000.0)  # SCUTUM-CENTAURUS A: the largest r0, the top producer.
+	own(s, [7], 9000.0)  # SPUDUM-CENTAURUS A: the largest r0, the top producer.
 	s.step(0.1)
 	assert_int(s.walk_from).is_equal(4)
 
@@ -782,7 +782,7 @@ func test_the_first_walkout_is_scripted_at_the_second_point() -> void:
 	s.save.autonomy_bought = 2
 	s.step(0.1)
 	assert_int(s.walk_from).is_equal(1)  # The smallest body we own with staff to walk.
-	assert_bool(on_tape(s, "WORKS COUNCIL FORMING AT PERSEUS A")).is_true()
+	assert_bool(on_tape(s, "WORKS COUNCIL FORMING AT PEA-SEUS A")).is_true()
 	s.step(9.8)
 	assert_int(s.save.walkouts).is_equal(0)  # The usual 10 s warning.
 	s.step(0.3)
@@ -804,7 +804,7 @@ func test_raids_never_hit_home() -> void:
 	assert_int(s.save.battles_lost).is_equal(1)
 
 
-## Raiders: PERSEUS B (2) UNAFFILIATED with 100 drones next to PERSEUS A (1, ours) with `garrison`.
+## Raiders: PEA-SEUS B (2) UNAFFILIATED with 100 drones next to PEA-SEUS A (1, ours) with `garrison`.
 func raided(garrison: float, cards: Array[String] = []) -> Survey:
 	var s := galaxy(cards)
 	own(s, [1], garrison)
@@ -918,7 +918,7 @@ func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen
 	var s := galaxy()
 	s.owner[2] = Survey.UNAFFILIATED
 	s._clash(2, 10.0, true)
-	assert_bool(on_tape(s, "UNSCHEDULED MEETING AT PERSEUS B. WON.")).is_true()
+	assert_bool(on_tape(s, "UNSCHEDULED MEETING AT PEA-SEUS B. WON.")).is_true()
 	assert_int(s.save.incident_number).is_equal(4117)
 	s.save.stamped = PackedStringArray(["file_incidents"])
 	for k in 2:
@@ -976,7 +976,7 @@ func test_a_route_to_a_body_rivals_hold_pauses_and_runs_again_once_it_is_won_bac
 	own(s, [1])
 	s.drones[0] = 1000.0
 	s.raid_next = 1.0e9
-	s.set_standing(0, 2)  # PERSEUS B, through PERSEUS A.
+	s.set_standing(0, 2)  # PEA-SEUS B, through PEA-SEUS A.
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 5.0
 	assert_bool(s.route_paused(0)).is_true()
@@ -997,7 +997,7 @@ func test_a_body_about_to_be_raided_keeps_its_garrison_from_standing_orders() ->
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 40.0
 	s.set_standing(1, 0)
-	s.raid_next = s.time + Survey.AUTO_PERIOD + 1.0  # The raid on PERSEUS A is a second off.
+	s.raid_next = s.time + Survey.AUTO_PERIOD + 1.0  # The raid on PEA-SEUS A is a second off.
 	s.step(Survey.AUTO_PERIOD)
 	assert_bool(s.raid_targets().has(1)).is_true()
 	assert_int(s.fleets.filter(func(f: Survey.Fleet) -> bool: return f.source == 1).size()).is_equal(0)
@@ -1185,7 +1185,7 @@ func test_reviews_only_flag_grey_bodies_next_to_ours_never_the_boss() -> void:
 	assert_array(Array(s.frontier())).contains_exactly_in_any_order([1, 4])  # Home's neighbours.
 	own(s, range(1, LaneBoard.BOSS))
 	s.owner[9] = Survey.GREY
-	assert_array(Array(s.frontier())).is_equal([9])  # CENTRAL FILING is next to ours too, but never flagged.
+	assert_array(Array(s.frontier())).is_equal([9])  # CENTRAL FENNELING is next to ours too, but never flagged.
 
 
 func test_a_review_ends_when_its_body_is_taken() -> void:
@@ -1269,7 +1269,7 @@ func test_targeting_on_the_galaxy_picks_the_weakest_body_reachable_along_lanes()
 func test_a_tier_files_when_three_quarters_of_its_nodes_are_ours() -> void:
 	var s := galaxy()
 	own(s, range(1, 11))
-	assert_bool(s.can_seal()).is_false()  # 11 of 16, CENTRAL FILING grey.
+	assert_bool(s.can_seal()).is_false()  # 11 of 16, CENTRAL FENNELING grey.
 	own(s, [LaneBoard.BOSS])
 	assert_bool(s.can_seal()).is_true()  # 12 of 16 with the boss.
 	s.owner[10] = Survey.GREY
@@ -1350,7 +1350,7 @@ func test_a_sealed_board_files_only_once_across_a_reload() -> void:
 func test_a_new_decimal_place_puts_no_line_on_the_tape() -> void:
 	var s := galaxy()
 	s.step(0.0)
-	own(s, [1])  # PERSEUS A: 3.2 million Earths, a new place.
+	own(s, [1])  # PEA-SEUS A: 3.2 million Earths, a new place.
 	var lines: Array[String] = []
 	s.taped.connect(func(line: String) -> void: lines.append(line))
 	s.step(0.0)
@@ -1370,7 +1370,7 @@ func test_a_raid_on_an_empty_garrison_is_no_battle_and_prints_nothing() -> void:
 
 func test_no_works_council_forms_where_nobody_is_left_to_walk() -> void:
 	var s := walking(5000.0)
-	s.drones[1] = 0.5  # PERSEUS A: the only candidate (home and the top producer never walk).
+	s.drones[1] = 0.5  # PEA-SEUS A: the only candidate (home and the top producer never walk).
 	s.step(1.0)
 	assert_float(s.walk_at).is_equal(-1.0)
 	assert_bool(on_tape(s, "WORKS COUNCIL")).is_false()
@@ -1407,9 +1407,9 @@ func test_the_suggestion_box_files_a_numbered_suggestion_on_the_tape_every_minut
 # ---------------------------------------------------------------- UNIVERSE and THE HEAD OFFICE
 
 const UniverseBoard := preload("res://tests/entities/telescope/universe_board.gd")
-const ABELL_262 := 1
-const SMALLEST := 2  # VIRGO HOLDINGS, 2 sign-offs, behind ABELL_262.
-const LARGEST := 28  # LANIAKEA HOLDINGS (PARENT COMPANY), 24 sign-offs, behind ABELL 3526 (27).
+const BEETCO_262 := 1
+const SMALLEST := 2  # VIRGOURD HOLDINGS, 2 sign-offs, behind BEETCO_262.
+const LARGEST := 28  # AUBERGINE CAPITAL (PARENT COMPANY), 24 sign-offs, behind BEETCO 3526 (27).
 const RING_0 := 29
 const RING_6 := 35
 const RING_7 := 36
@@ -1470,13 +1470,13 @@ func test_each_holding_climbs_its_rung_of_the_sign_off_ladder() -> void:
 		assert_int(s.signoffs_needed(UniverseBoard.HOLDING[h])).is_equal(Survey.LADDER[h])
 		total += s.signoffs_needed(UniverseBoard.HOLDING[h])
 	assert_int(total).is_equal(79)
-	assert_int(s.signoffs_needed(ABELL_262)).is_equal(0)
+	assert_int(s.signoffs_needed(BEETCO_262)).is_equal(0)
 
 
 func test_drones_cannot_touch_a_grey_holding() -> void:
 	var s := universe([])
-	own(s, [ABELL_262], 10.0)
-	assert_bool(s.send(ABELL_262, SMALLEST)).is_false()
+	own(s, [BEETCO_262], 10.0)
+	assert_bool(s.send(BEETCO_262, SMALLEST)).is_false()
 	assert_str(s.refused).is_equal(Survey.HEAD_OFFICE_ONLY)  # A route reaches it: only the station may.
 	s.drones[0] = 10.0
 	assert_bool(s.send(0, LARGEST)).is_false()
@@ -1492,10 +1492,10 @@ func test_a_directive_needs_an_ours_neighbour_on_a_filament() -> void:
 	var s := station()
 	assert_bool(s.queue_directive(SMALLEST)).is_false()
 	assert_str(s.refused).is_equal(Survey.NOT_ELIGIBLE)
-	own(s, [ABELL_262])
+	own(s, [BEETCO_262])
 	assert_bool(s.queue_directive(SMALLEST)).is_true()
 	assert_str(s.refused).is_empty()
-	assert_bool(s.queue_directive(ABELL_262)).is_false()  # Ours already.
+	assert_bool(s.queue_directive(BEETCO_262)).is_false()  # Ours already.
 
 
 func test_a_directive_before_the_head_office_is_built_is_refused_with_a_reason() -> void:
@@ -1508,7 +1508,7 @@ func test_a_directive_before_the_head_office_is_built_is_refused_with_a_reason()
 
 func test_the_beam_wipes_the_pickets_on_its_line_nearer_than_its_target_without_a_battle() -> void:
 	var s := station()
-	own(s, [9])  # ABELL 3558, the side cluster 12 degrees off: ABELL 496 (8) is eligible through it.
+	own(s, [9])  # BEETCO 3558, the side cluster 12 degrees off: BEETCO 496 (8) is eligible through it.
 	for i: int in [7, 10, RING_0]:  # On the line nearer, on the line beyond, off the line.
 		s.owner[i] = Survey.UNAFFILIATED
 		s.drones[i] = 50.0
@@ -1527,12 +1527,12 @@ func test_the_beam_wipes_the_pickets_on_its_line_nearer_than_its_target_without_
 
 func test_a_lost_battle_names_the_incident_the_silence_is_held_for() -> void:
 	var s := universe([])
-	s._battle(ABELL_262, true, true, [10.0, 10.0, 10.0, 0.0])
+	s._battle(BEETCO_262, true, true, [10.0, 10.0, 10.0, 0.0])
 	assert_str(s.save.last_lost_incident).is_empty()  # A win is no loss.
-	s._battle(ABELL_262, false, true, [10.0, 0.0, 10.0, 5.0])
-	assert_str(s.save.last_lost_incident).is_equal("ABELL 262")  # Unfiled: where it happened.
+	s._battle(BEETCO_262, false, true, [10.0, 0.0, 10.0, 5.0])
+	assert_str(s.save.last_lost_incident).is_equal("BEETCO 262")  # Unfiled: where it happened.
 	s.save.stamped.append(Survey.CARD_INCIDENTS)
-	s._battle(ABELL_262, false, true, [10.0, 0.0, 10.0, 5.0])
+	s._battle(BEETCO_262, false, true, [10.0, 0.0, 10.0, 5.0])
 	assert_bool(Survey.INCIDENT_NAMES.has(s.save.last_lost_incident)).is_true()
 
 
@@ -1550,7 +1550,7 @@ func test_a_holding_needs_its_full_ladder_of_sign_offs() -> void:
 
 func test_a_holding_refuses_two_sign_offs_in_a_row() -> void:
 	var s := station()
-	own(s, [ABELL_262])
+	own(s, [BEETCO_262])
 	s._direct(SMALLEST)
 	assert_bool(s.queue_directive(SMALLEST)).is_false()
 	assert_str(s.refused).is_equal(Survey.AWAITING)
@@ -1579,13 +1579,13 @@ func test_a_signed_off_holding_builds_as_the_largest_normal_cluster() -> void:
 
 func test_a_holding_counts_its_sign_offs_on_the_tape() -> void:
 	var s := universe()
-	own(s, [ABELL_262])
+	own(s, [BEETCO_262])
 	s._direct(SMALLEST)
 	assert_float(s.progress(SMALLEST)).is_equal(0.5)
-	assert_bool(on_tape(s, "SIGN-OFF 1/2 AT VIRGO HOLDINGS. AWAITING COUNTERSIGNATURE.")).is_true()
+	assert_bool(on_tape(s, "SIGN-OFF 1/2 AT VIRGOURD HOLDINGS. AWAITING COUNTERSIGNATURE.")).is_true()
 	s.time += 21.0
 	s._direct(SMALLEST)
-	assert_bool(on_tape(s, "VIRGO HOLDINGS SIGNED OFF IN FULL")).is_true()
+	assert_bool(on_tape(s, "VIRGOURD HOLDINGS SIGNED OFF IN FULL")).is_true()
 
 
 func test_a_shot_fires_only_when_both_aim_and_charge_are_ready() -> void:
@@ -1631,7 +1631,7 @@ func swept(picketed: bool) -> Survey:
 	var s := station(["station_stalk", "sweeping_reforms"])
 	s.save.survey_tree["pivot"] = 2
 	if picketed:
-		s.owner[15] = Survey.UNAFFILIATED  # ABELL 1367, the filament's first cluster.
+		s.owner[15] = Survey.UNAFFILIATED  # BEETCO 1367, the filament's first cluster.
 	s.station_yaw = s.bearing(RING_6)
 	s.queue_directive(RING_6)
 	s.step(0.05)
@@ -1678,15 +1678,15 @@ func test_the_queue_holds_three_directives() -> void:
 
 func test_standing_directive_aims_an_idle_station_at_the_largest_ready_cluster() -> void:
 	var s := station(["station_stalk", "standing_directive"])
-	own(s, [ABELL_262, 3])
+	own(s, [BEETCO_262, 3])
 	s.step(0.05)
-	assert_int(s.station_target).is_equal(4)  # FORNAX HOLDINGS outweighs every cluster.
+	assert_int(s.station_target).is_equal(4)  # TURNIP & SONS outweighs every cluster.
 	s._direct(4)
 	s.station_target = -1
 	s.step(0.05)
 	assert_int(s.station_target).is_equal(SMALLEST)  # PAVO-INDUS awaits its countersignature.
 	var idle := station()
-	own(idle, [ABELL_262])
+	own(idle, [BEETCO_262])
 	idle.step(0.05)
 	assert_int(idle.station_target).is_equal(-1)  # Without the card an idle station waits for orders.
 
@@ -1712,12 +1712,12 @@ func test_the_first_directive_fires_by_itself_at_the_biggest_eligible_grey_clust
 	run_until(s, func() -> bool: return not fired.is_empty(), 120.0)
 	assert_array(fired).is_equal([RING_7])
 	assert_int(s.owner[RING_7]).is_equal(Survey.OURS)
-	assert_bool(on_tape(s, "DIRECTIVE 0001 ISSUED TO NGC 533 GROUP")).is_true()
+	assert_bool(on_tape(s, "DIRECTIVE 0001 ISSUED TO LENTIL 533 GROUP")).is_true()
 
 
 func test_the_station_survives_a_reload() -> void:
 	var s := station()
-	own(s, [ABELL_262])
+	own(s, [BEETCO_262])
 	s._direct(SMALLEST)
 	s.station_yaw = 1.25
 	s.station_charge = 0.4
@@ -1770,7 +1770,7 @@ func test_one_percent_goes_on_the_tape_once() -> void:
 	own(s, [2, 4])  # 0.8% of the universe.
 	s.step(0.05)
 	assert_bool(s.save.one_percent).is_false()
-	s.signoffs[6] = 2  # Half of HERCULES' 1.5%.
+	s.signoffs[6] = 2  # Half of HERCULEEKS' 1.5%.
 	s.step(0.05)
 	s.step(0.05)
 	assert_bool(s.save.one_percent).is_true()
@@ -1940,8 +1940,8 @@ func test_a_new_board_ranks_its_holdings_afresh() -> void:
 	assert_int(s.signoffs_needed(SMALLEST)).is_equal(Survey.LADDER[0])
 	var mass := s.board_mass.duplicate()
 	var r0 := s.board_r0.duplicate()
-	r0[ABELL_262] = r0[SMALLEST]  # ABELL 262 turns a holding too, lighter than every other one.
-	mass[ABELL_262] = 0.0
+	r0[BEETCO_262] = r0[SMALLEST]  # BEETCO 262 turns a holding too, lighter than every other one.
+	mass[BEETCO_262] = 0.0
 	s.set_board(mass, r0, s.board_lanes, s.board_title)
-	assert_int(s.signoffs_needed(ABELL_262)).is_equal(Survey.LADDER[0])
+	assert_int(s.signoffs_needed(BEETCO_262)).is_equal(Survey.LADDER[0])
 	assert_int(s.signoffs_needed(SMALLEST)).is_equal(Survey.LADDER[1])
