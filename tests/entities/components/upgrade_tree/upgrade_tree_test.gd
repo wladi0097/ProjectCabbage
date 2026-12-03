@@ -557,3 +557,63 @@ func _in_english(text: Callable) -> String:
 	var out: String = text.call()
 	TranslationServer.set_locale(was)
 	return out
+
+
+func test_a_debug_double_click_buys_a_project_for_free_with_its_real_effect() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	assert_bool(UpgradeTree.buy_free(Projector, "slogan_1", save, true)).is_true()
+	assert_array(Array(save.tree_bought)).contains(["slogan_1"])
+	assert_float(save.marketing).is_equal_approx(1.25, 0.0001)
+	assert_int(save.coins).is_equal(0)
+
+
+func test_a_debug_double_click_buys_a_farm_upgrade_for_free() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["farm_terminal", "seasonal_workforce"])
+	save.farm_hands = 1
+	assert_bool(UpgradeTree.buy_free(FarmTree, "hand_2", save, true)).is_true()
+	assert_int(save.farm_hands).is_equal(2)
+	assert_int(save.findings).is_equal(0)
+
+
+func test_a_debug_double_click_buys_a_depot_node_and_a_survey_step_for_free() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray([DepotResearch.WAR_CARD])
+	assert_bool(UpgradeTree.buy_free(DepotResearch, "war_cap_1", save, true)).is_true()
+	assert_bool(DepotResearch.is_bought("war_cap_1", save)).is_true()
+	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, SurveyTree.ORDERS_CARD])
+	save.universe_owned = SurveyTree.place_pct(30.0)
+	assert_bool(UpgradeTree.buy_free(SurveyTree, "dispatch_1", save, true)).is_true()
+	assert_dict(save.survey_tree).is_equal({dispatch = 1})
+	assert_int(save.coins).is_equal(0)
+
+
+func test_release_builds_ignore_the_debug_double_click() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	assert_bool(UpgradeTree.buy_free(Projector, "slogan_1", save, false)).is_false()
+	assert_bool(save.tree_bought.is_empty()).is_true()
+
+
+func test_a_debug_double_click_still_leaves_a_locked_node_alone_and_costs_nothing() -> void:
+	var save := SaveGame.new()  # No projector card: nothing on the sheet is reachable.
+	assert_bool(UpgradeTree.buy_free(Projector, "slogan_1", save, true)).is_false()
+	assert_bool(save.tree_bought.is_empty()).is_true()
+	assert_int(save.coins).is_equal(0)
+
+
+func test_a_double_click_on_a_node_buys_it_free_and_says_so_like_a_bought_hold() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	var tree := _tree(Projector, save)
+	var paid := []
+	tree.bought.connect(func(id: String, price: int) -> void: paid.append([id, price]))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.double_click = true
+	click.position = tree._wheel()[0] + Projector.node_data("slogan_1").at * tree._wheel()[1]
+	tree._gui_input(click)
+	assert_array(paid).is_equal([["slogan_1", 0]])
+	assert_array(Array(save.tree_bought)).contains(["slogan_1"])

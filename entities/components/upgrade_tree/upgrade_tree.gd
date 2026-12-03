@@ -11,7 +11,7 @@ extends Control
 ## above; hovered, a block with name, description and cost (coins, or `currency` "findings", "stock"
 ## for cabbages, "commendations"); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
 ## held press dragged across the tree pans it (kept in view) and the wheel zooms it; a double-click
-## recentres. Nodes and edges are drawn once on Layer, around its own origin, and only redrawn when
+## recentres (on a node, debug builds only: buys it free, buy_free). Nodes and edges are drawn once on Layer, around its own origin, and only redrawn when
 ## they change; panning just moves it, and while the view zooms or its rect resizes the picture it
 ## has is stretched, drawn sharp again once that has held still for SETTLE (a redraw of the whole
 ## tree costs several frames). Hover, hold and the popup go on Top, redrawn each frame.
@@ -229,6 +229,21 @@ static func pay(node: Dictionary, price: int, save: SaveGame) -> void:
 	UpgradeDesk.pay(save, currency_of(node), price)
 
 
+## Debug builds only (`debug`; a double-click on a node): node `id` of tree `tree` bought free through
+## the tree's own buy, its price handed over first so every effect is a normal purchase's. Still
+## refused when out of reach or locked (stamp its card free on the desk first). Whether it was bought.
+static func buy_free(tree: Script, id: String, save: SaveGame, debug: bool) -> bool:
+	if not debug or not tree.can_hold(id, save):
+		return false
+	var currency := currency_of(tree.node_data(id))
+	var price: int = tree.price_of(id, save)
+	save.set(currency, save.get(currency) + price)
+	if tree.buy(id, save):
+		return true
+	save.set(currency, save.get(currency) - price)
+	return false
+
+
 ## What node `node` does to the save: multiplies each save number in `mul`, raises each in `add`.
 static func apply_effect(node: Dictionary, save: SaveGame) -> void:
 	for stat: String in node.get("mul", {}):
@@ -259,6 +274,10 @@ func _gui_input(event: InputEvent) -> void:
 			_hold = 0.0
 			if button.double_click and _hovered == "":
 				_recentre()
+			elif button.double_click and buy_free(rules, _hovered, save, OS.is_debug_build()):
+				print("debug: bought %s free" % _hovered)
+				_holding = ""
+				bought.emit(_hovered, 0)
 		elif not button.pressed:
 			_panning = false
 			_panned = false
