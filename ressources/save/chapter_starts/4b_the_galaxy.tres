@@ -160,8 +160,6 @@ survey_hand_at = PackedFloat64Array()
 survey_away = 34866.0
 survey_payload = true
 survey_tree = {
-&"delegate": 1,
-&"dispatch": 1,
 &"employee_month": 1,
 &"fleet": 2,
 &"onboard": 2,

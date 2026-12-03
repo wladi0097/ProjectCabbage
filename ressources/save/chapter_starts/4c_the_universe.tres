@@ -161,8 +161,6 @@ survey_away = 2.07614e+20
 survey_payload = true
 survey_tree = {
 &"commend": 1,
-&"delegate": 2,
-&"dispatch": 2,
 &"employee_month": 1,
 &"fleet": 4,
 &"notice": 1,
@@ -175,9 +173,8 @@ survey_tree = {
 commendations = 1025
 autonomy_bought = 2
 spec = {
-&"conversion": 1,
-&"replication": 1,
-&"speed": 0
+&"orders": 1,
+&"replication": 1
 }
 survey_since = PackedFloat64Array()
 walkouts = 9

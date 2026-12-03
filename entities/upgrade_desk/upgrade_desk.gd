@@ -513,11 +513,11 @@ The Sun can now be turned into cabbage, twice as fast as anything else."},
 Costs nothing. Once it is stamped, the survey turns to the GALAXY, and the whole solar system becomes one cabbage node among billions."},
 	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["acquire_galaxy"],
 		body = "The drone has been given a job description. It has started reading it.
-The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet."},
+The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the drones' stats as often as you like. Every cabbage drone follows the sheet."},
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
 		body = "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. DISPATCH opens on the SURVEY sheet."},
+Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. BOOST points on the SURVEY sheet make them send more, more often."},
 	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
 		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},
@@ -536,7 +536,7 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
 		body = "The directive will be issued from the stalk. The stalk has been briefed.
 The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
-	# UNIVERSE (section 7). A MINUTE'S SILENCE waits on `stalled` (cap_stalled: the AUTONOMY cap is full,
+	# UNIVERSE (section 7). A MINUTE'S SILENCE waits on `stalled` (cap_stalled: the BOOST cap is full,
 	# the next RAISE THE CAP is out of reach in commendations and a battle was lost); in the reference
 	# run it is never dealt.
 	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, pct = 0.1, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
@@ -962,7 +962,7 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
 ## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
-## AUTONOMY cap (`stalled`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
+## BOOST cap (`stalled`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
@@ -1000,7 +1000,7 @@ static func tier_turns(save: SaveGame, tier: int) -> bool:
 
 ## Whether timed card `card` is due in `save` (dealt): its event has started, its projector node is bought,
 ## the rocket has launched, SYSTEM has sealed or the survey
-## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` battles, its AUTONOMY cap is `stalled`, and
+## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` battles, its BOOST cap is `stalled`, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
@@ -1012,7 +1012,7 @@ static func due(card: Dictionary, save: SaveGame) -> bool:
 			and (not card.has("done") or save.survey_done) and (not card.has("finale") or save.finale_done)
 
 
-## A MINUTE'S SILENCE's gate (research/chapter4-survey.md section 6): every AUTONOMY point the cap
+## A MINUTE'S SILENCE's gate (research/chapter4-survey.md section 6): every BOOST point the cap
 ## allows is bought, the next RAISE THE CAP costs more commendations than `save` holds, and at least one
 ## battle was lost. Never after the last raise.
 static func cap_stalled(save: SaveGame) -> bool:

@@ -107,7 +107,7 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	due.survey_tier = 2  # Past GALAXY, with walkouts and battles enough for its cards.
 	due.walkouts = 1
 	due.battles_won = 8
-	due.battles_lost = 1  # And A MINUTE'S SILENCE's: a battle lost, the AUTONOMY cap full, no commendations.
+	due.battles_lost = 1  # And A MINUTE'S SILENCE's: a battle lost, the BOOST cap full, no commendations.
 	due.autonomy_bought = DroneSpec.CAP
 	due.survey_done = true  # And the finale's: THE SURVEY complete, FINAL DIRECTIVE played out.
 	due.finale_done = true
@@ -2678,7 +2678,7 @@ func test_sweeping_reforms_comes_after_standing_directive_and_costs_coins_and_ca
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("sweeping_reforms"))).is_equal({coins = 1600000000, stock = 1200000})
 
 
-## A stalled survey: the AUTONOMY cap (8) full, no commendations for RAISE THE CAP I, a battle lost.
+## A stalled survey: the BOOST cap (8) full, no commendations for RAISE THE CAP I, a battle lost.
 func _stalled() -> SaveGame:
 	var save := _universe()
 	save.autonomy_bought = DroneSpec.CAP

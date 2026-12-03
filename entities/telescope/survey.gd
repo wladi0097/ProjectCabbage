@@ -41,8 +41,9 @@ const SPEED := 0.07
 const HAND := 1.0
 const SHARE := 0.5
 const SHARES: Array[float] = [1.0, 0.5, 0.25]
-## STANDING ORDERS: every AUTO_PERIOD s (ROUTINE DISPATCH ×0.8 a step), each body without a hand order
-## for AUTO_IDLE s sends AUTO_SHARE of its drones (DELEGATED AUTHORITY ×2 a step: 2 → 4 → 8 %) along
+## STANDING ORDERS: every AUTO_PERIOD s (÷(1 + ORDERS_TEMPO·n) with n BOOST points in "orders": 5 → 4 → 3.3 →
+## 2.9 s), each body without a hand order for AUTO_IDLE s sends AUTO_SHARE of its drones (×(1 + ORDERS_SHARE·n):
+## 2 → 4 → 6 → 8 %; three points match the old ROUTINE DISPATCH II + DELEGATED AUTHORITY II) along
 ## its drawn route (`standing`): a trickle, the player's drags stay the main act. A body with no route
 ## holds its staff, until PERFORMANCE-BASED TARGETING sends it next door. Standing orders never start a
 ## fight: a route to (or through) a body rivals hold pauses (route_paused) until it is theirs no more,
@@ -50,6 +51,8 @@ const SHARES: Array[float] = [1.0, 0.5, 0.25]
 const AUTO_SHARE := 0.02
 const AUTO_PERIOD := 5.0
 const AUTO_IDLE := 15.0
+const ORDERS_SHARE := 1.0
+const ORDERS_TEMPO := 0.25
 ## With under one drone and nothing building for this long, one drone leaves home free.
 const FREE_DRONE := 10.0
 ## A tier seals at this share of the board's nodes OURS (and the boss OURS), and files itself.
@@ -101,9 +104,9 @@ const REVIEW_EVERY := 35.0
 const REVIEW_SPREAD := 10.0
 const REVIEW_TIME := 20.0
 const REVIEW_EFFORT := 0.25
-## Each AUTONOMY point in a stat (save.spec) multiplies it by 1 + POINT.
+## Each BOOST point in a stat (save.spec) multiplies it by 1 + POINT.
 const POINT := 0.25
-## Walkouts (GALAXY on, from the DRIFT_POINTS-th AUTONOMY point bought): the bank grows by
+## Walkouts (GALAXY on, from the DRIFT_POINTS-th BOOST point bought): the bank grows by
 ## fleet · DRIFT_K · points^1.2 per second (RETENTION SCHEME ×0.8 a step). Past DRIFT_AT of the fleet,
 ## WALK_GAP s after the last walkout and with under GRIEVANCES open, a works council forms; WALK_WARN s
 ## later up to WALK_MAX of the fleet walks out.
@@ -411,19 +414,19 @@ static func autopilot_on(of: SaveGame) -> bool:
 	return stamped(of, CARD_ORDERS) and of.survey_autopilot
 
 
-## ROUTINE DISPATCH: the autopilot's period ×0.8 a step.
+## The autopilot's period: 5 s ÷ (1 + ORDERS_TEMPO · BOOST points in "orders"): 4 s at 1, 2.9 s at 3.
 static func auto_period(of: SaveGame) -> float:
-	return AUTO_PERIOD * SurveyTree.mult(of, "dispatch")
+	return AUTO_PERIOD / (1.0 + ORDERS_TEMPO * spec_points(of, "orders"))
 
 
-## DELEGATED AUTHORITY: the share the autopilot sends (2 → 4 → 8 %).
+## The share the autopilot sends: 2 % × (1 + ORDERS_SHARE · BOOST points in "orders"): 4 % at 1, 8 % at 3.
 static func auto_share(of: SaveGame) -> float:
-	return AUTO_SHARE * SurveyTree.mult(of, "delegate")
+	return AUTO_SHARE * (1.0 + ORDERS_SHARE * spec_points(of, "orders"))
 
 
-## AUTONOMY points allocated to `stat` ("speed", "replication", "conversion", "combat"; the DRONE
+## BOOST points allocated to `stat` ("speed", "replication", "conversion", "combat", "orders"; the DRONE
 ## SPECIFICATION panel writes save.spec) and what they multiply it by (+25% a point; "combat" adds clash
-## strength instead: strength).
+## strength instead: strength; "orders" feeds auto_period and auto_share).
 static func spec_points(of: SaveGame, stat: String) -> int:
 	return int(of.spec.get(stat, 0))
 
@@ -1298,7 +1301,7 @@ func _review() -> void:
 
 # ---------------------------------------------------------------- GALAXY: walkouts, raids, clashes
 
-## The bank of drift grows from the second AUTONOMY point bought (allocation does not matter). A works
+## The bank of drift grows from the second BOOST point bought (allocation does not matter). A works
 ## council forms on the biggest garrison we own (never home, never the top producer) and walks out
 ## WALK_WARN s later. The first walkout is scripted at the second point, on the smallest body we own
 ## with staff to walk, once there is a grey body to picket.

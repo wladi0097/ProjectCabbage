@@ -441,9 +441,11 @@ extends Resource
 @export var survey_tree := {}
 ## Commendations held: paid for won survey battles, spent on the SURVEY tree (RAISE THE CAP).
 @export var commendations := 0
-## THE SURVEY, GALAXY on (Survey). AUTONOMY points bought (the DRONE SPECIFICATION panel; drift and
+## THE SURVEY, GALAXY on (Survey). BOOST points bought (the DRONE SPECIFICATION panel; drift and
 ## the scripted first walkout count these) and their allocation, by stat: {speed, replication,
-## conversion} (each point +25%) and combat (ASSERTIVENESS: clash strength, Survey.strength).
+## conversion} (each point +25%), combat (ASSERTIVENESS: clash strength, Survey.strength) and orders
+## (STANDING ORDERS: share and period, Survey.auto_share / auto_period). Named after AUTONOMY, the
+## panel's old title; kept so saves load.
 @export var autonomy_bought := 0
 @export var spec := {}
 ## The STANDING ORDERS switch on the DRONE SPECIFICATION panel: off, the survey's autopilot sends nothing

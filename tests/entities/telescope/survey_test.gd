@@ -411,13 +411,36 @@ func test_a_bought_fleet_step_speeds_building_in_the_sim() -> void:
 	assert_float((fleet.drones[0] - start) / (plain.drones[0] - start)).is_equal_approx(1.25, 1e-6)
 
 
-func test_a_standing_order_moves_a_trickle_of_two_percent_doubled_per_delegated_step() -> void:
+func test_a_standing_order_moves_a_trickle_of_two_percent_every_five_seconds_without_boost() -> void:
 	var save := SaveGame.new()
 	assert_float(Survey.auto_share(save)).is_equal_approx(0.02, 1e-9)
-	save.survey_tree["delegate"] = 1
+	assert_float(Survey.auto_period(save)).is_equal_approx(5.0, 1e-9)
+
+
+func test_points_in_standing_orders_make_them_send_a_bigger_share() -> void:
+	var save := SaveGame.new()
+	save.spec = {orders = 1}
 	assert_float(Survey.auto_share(save)).is_equal_approx(0.04, 1e-9)
-	save.survey_tree["delegate"] = 2
-	assert_float(Survey.auto_share(save)).is_equal_approx(0.08, 1e-9)
+	save.spec = {orders = 3}
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.08, 1e-9)  # The old DELEGATED AUTHORITY II.
+
+
+func test_points_in_standing_orders_make_them_go_out_more_often() -> void:
+	var save := SaveGame.new()
+	save.spec = {orders = 1}
+	assert_float(Survey.auto_period(save)).is_equal_approx(4.0, 1e-9)
+	save.spec = {orders = 3}
+	assert_float(Survey.auto_period(save)).is_less(3.2)  # Past the old ROUTINE DISPATCH II.
+
+
+func test_the_survey_tree_no_longer_strengthens_standing_orders() -> void:
+	var save := SaveGame.new()
+	save.survey_tree = {dispatch = 2, delegate = 2}  # An old save's steps.
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.02, 1e-9)
+	assert_float(Survey.auto_period(save)).is_equal_approx(5.0, 1e-9)
+	for node: Dictionary in SurveyTree.NODES:
+		assert_str(node.body).override_failure_message(node.id).not_contains("Standing orders go out")
+		assert_str(node.body).override_failure_message(node.id).not_contains("A standing order sends")
 
 
 func test_one_speck_stands_for_one_five_and_twenty_five_drones_by_tier() -> void:
