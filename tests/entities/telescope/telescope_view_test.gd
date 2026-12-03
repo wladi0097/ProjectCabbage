@@ -485,7 +485,7 @@ func test_a_click_on_the_tape_line_takes_the_camera_to_the_body_it_names() -> vo
 	var line := view.get_node("%TapeLine") as Label
 	assert_int(line.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	assert_bool(view.follow_tape()).is_false()  # Nothing named yet: the camera stays.
-	view.survey._tape("8.9K INTERNS WALKED OUT OF PERSEUS A TO PICKET SAGITTARIUS A", 33)
+	view.survey._tape("8.9K INTERNS WALKED OUT OF PEA-SEUS A TO PICKET SAGITTARADISH A", 33)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -713,8 +713,8 @@ func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void
 	view.survey.owner[33] = Survey.OURS
 	view.survey.walk_from = 33
 	view.survey.walk_at = view.survey.time + 6.5
-	assert_str(view.stage_text().replace(TelescopeView.NBSP, " ")).ends_with("WORKS COUNCIL FORMING AT PERSEUS A · 7 S")
-	assert_str(view.stage_text()).contains("PERSEUS A" + TelescopeView.NBSP + "·" + TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S")  # Never wraps apart.
+	assert_str(view.stage_text().replace(TelescopeView.NBSP, " ")).ends_with("WORKS COUNCIL FORMING AT PEA-SEUS A · 7 S")
+	assert_str(view.stage_text()).contains("PEA-SEUS A" + TelescopeView.NBSP + "·" + TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S")  # Never wraps apart.
 	view.survey.walk_at = -1.0
 	assert_str(view.stage_text()).not_contains("WORKS COUNCIL")
 

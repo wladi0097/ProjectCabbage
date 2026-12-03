@@ -165,7 +165,7 @@ func test_a_name_near_the_edge_of_the_frame_slides_back_onto_the_screen() -> voi
 	camera.make_current()
 	var planet: Planet = SCENE.instantiate()
 	port.add_child(planet)
-	planet.title = "LANIAKEA HOLDINGS (PARENT COMPANY)"
+	planet.title = "AUBERGINE CAPITAL (PARENT COMPANY)"
 	planet.get_node("Body/Name").set("text", planet.title)
 	planet.show_name(true)
 	planet.position = Vector3(-12.8, 0, 0)  # Near the left edge: the centred name would run off it.

@@ -4,10 +4,10 @@
 ## RANK sets r0 = 3e6 · 10^rank and mass = 10^(6.5 + 0.6 · rank) Earths; the boss takes the rest of 5e17.
 ## LANES are each node's neighbours (both ways). The real GALAXY is galaxy_board.gd.
 
-const TITLE: Array[String] = ["ORION SPUR (BRANCH OFFICE)", "PERSEUS A", "PERSEUS B", "PERSEUS C",
-		"SAGITTARIUS A", "SAGITTARIUS B", "SAGITTARIUS C", "SCUTUM-CENTAURUS A", "SCUTUM-CENTAURUS B",
-		"SCUTUM-CENTAURUS C", "NORMA ACCOUNTS A", "NORMA ACCOUNTS B", "NORMA ACCOUNTS C", "CORE ACCOUNTS A",
-		"CORE ACCOUNTS B", "CENTRAL FILING"]
+const TITLE: Array[String] = ["ORION SPUR (BRANCH OFFICE)", "PEA-SEUS A", "PEA-SEUS B", "PEA-SEUS C",
+		"SAGITTARADISH A", "SAGITTARADISH B", "SAGITTARADISH C", "SPUDUM-CENTAURUS A", "SPUDUM-CENTAURUS B",
+		"SPUDUM-CENTAURUS C", "TOMATO ACCOUNTS A", "TOMATO ACCOUNTS B", "TOMATO ACCOUNTS C", "CORN ACCOUNTS A",
+		"CORN ACCOUNTS B", "CENTRAL FENNELING"]
 const RANK: Array[int] = [-1, 0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11, 12, 13, 14]
 const LANES := [[1, 4], [0, 2, 10], [1, 3, 11], [2, 12, 13], [0, 5, 7], [4, 6, 8], [5, 9, 14], [4, 8],
 		[7, 5, 9], [8, 6, 15], [1, 11], [10, 2, 12], [11, 3, 15], [3, 14, 15], [6, 13, 15], [9, 12, 13, 14]]

@@ -251,8 +251,8 @@ func _drag_over(from: int, to: int) -> void:
 func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
 	await _galaxy()
 	var route := _universe.get_node("SurveyInput/Route") as MeshInstance3D
-	_input.survey.owner[33] = Survey.OURS  # PERSEUS A.
-	_drag_over(0, 35)  # ORION SPUR → PERSEUS A → PERSEUS C.
+	_input.survey.owner[33] = Survey.OURS  # PEA-SEUS A.
+	_drag_over(0, 35)  # ORION SPUR → PEA-SEUS A → PEA-SEUS C.
 	assert_bool(route.visible).is_true()
 	assert_bool((_universe.get_node("SurveyInput/DragLine") as Node3D).visible).is_false()
 	var verts: PackedVector3Array = route.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -261,7 +261,7 @@ func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
 
 func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
 	await _galaxy()
-	_drag_over(0, 35)  # PERSEUS C: two lanes out, PERSEUS A still grey.
+	_drag_over(0, 35)  # PEA-SEUS C: two lanes out, PEA-SEUS A still grey.
 	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_false()
 	assert_str(_input.refusal).starts_with("NO STANDING")
 	assert_float(_input.refusal_left).is_greater(0.0)
@@ -387,7 +387,7 @@ func test_a_click_on_a_universe_cluster_issues_a_directive_to_it() -> void:
 func test_a_click_on_a_cluster_no_filament_of_ours_reaches_says_not_eligible_on_the_slip() -> void:
 	var survey := Survey.new()
 	await _cosmos(survey)
-	_click(_cluster(23))  # SHAPLEY HOLDINGS: four hops out.
+	_click(_cluster(23))  # SHALLOT & SHAPLEY: four hops out.
 	assert_array(Array(survey.station_queue)).is_empty()
 	assert_str(_input.refusal).is_equal(Survey.NOT_ELIGIBLE)
 	assert_float(_input.refusal_left).is_equal(SurveyInput.REFUSAL_TIME)

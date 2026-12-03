@@ -57,7 +57,7 @@ const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
 ## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8,
-## UNIVERSE: LANIAKEA's 64.1177 on the doubled board, drawn 1.3 times wider; GALAXY: PERSEUS H's 60.07).
+## UNIVERSE: AUBERGINE CAPITAL's 64.1177 on the doubled board, drawn 1.3 times wider; GALAXY: PEA-SEUS H's 60.07).
 ## SYSTEM flights are measured in it.
 const BOARD_WIDTH: Array[float] = [94.0, 120.1309, 128.2354]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).

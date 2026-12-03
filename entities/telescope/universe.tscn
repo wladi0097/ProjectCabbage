@@ -489,7 +489,7 @@ lanes = Array[int]([13, 24, 33, 34])
 
 [node name="SagittariusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.292892, 0, -0.956145, 0, 1, 0, 0.956145, 0, 0.292892, 0, 0, 0)
-title = "SAGITTARIUS A"
+title = "SAGITTARADISH A"
 distance = 39.0953
 size = 1.13
 index = 1
@@ -499,7 +499,7 @@ lanes = Array[int]([2, 3, 4, 34])
 
 [node name="SagittariusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.394019, 0, -0.919102, 0, 1, 0, 0.919102, 0, 0.394019, 0, 0, 0)
-title = "SAGITTARIUS B"
+title = "SAGITTARADISH B"
 distance = 33.5750
 size = 1.0
 index = 2
@@ -509,7 +509,7 @@ lanes = Array[int]([1, 5, 6, 13])
 
 [node name="SagittariusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.427774, 0, -0.903886, 0, 1, 0, 0.903886, 0, 0.427774, 0, 0, 0)
-title = "SAGITTARIUS C"
+title = "SAGITTARADISH C"
 distance = 47.0836
 size = 1.32
 index = 3
@@ -519,7 +519,7 @@ lanes = Array[int]([1, 4, 7, 38])
 
 [node name="SagittariusD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.569339, 0, -0.822103, 0, 1, 0, 0.822103, 0, 0.569339, 0, 0, 0)
-title = "SAGITTARIUS D"
+title = "SAGITTARADISH D"
 distance = 45.9576
 size = 1.23
 index = 4
@@ -529,7 +529,7 @@ lanes = Array[int]([1, 3, 5, 8])
 
 [node name="SagittariusE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.595205, 0, -0.803574, 0, 1, 0, 0.803574, 0, 0.595205, 0, 0, 0)
-title = "SAGITTARIUS E"
+title = "SAGITTARADISH E"
 distance = 39.5139
 size = 1.19
 index = 5
@@ -539,7 +539,7 @@ lanes = Array[int]([2, 4, 6, 9, 11])
 
 [node name="SagittariusF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.680097, 0, -0.733122, 0, 1, 0, 0.733122, 0, 0.680097, 0, 0, 0)
-title = "SAGITTARIUS F"
+title = "SAGITTARADISH F"
 distance = 34.7286
 size = 1.37
 index = 6
@@ -549,7 +549,7 @@ lanes = Array[int]([2, 5, 10, 12, 15])
 
 [node name="SagittariusG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.511985, 0, -0.858994, 0, 1, 0, 0.858994, 0, 0.511985, 0, 0, 0)
-title = "SAGITTARIUS G"
+title = "SAGITTARADISH G"
 distance = 55.2514
 size = 1.35
 index = 7
@@ -559,7 +559,7 @@ lanes = Array[int]([3, 8])
 
 [node name="SagittariusH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.637005, 0, -0.770860, 0, 1, 0, 0.770860, 0, 0.637005, 0, 0, 0)
-title = "SAGITTARIUS H"
+title = "SAGITTARADISH H"
 distance = 56.8460
 size = 1.43
 index = 8
@@ -569,7 +569,7 @@ lanes = Array[int]([4, 7, 9])
 
 [node name="SagittariusI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.674627, 0, -0.738159, 0, 1, 0, 0.738159, 0, 0.674627, 0, 0, 0)
-title = "SAGITTARIUS I"
+title = "SAGITTARADISH I"
 distance = 50.8119
 size = 1.44
 index = 9
@@ -579,7 +579,7 @@ lanes = Array[int]([5, 8, 10])
 
 [node name="SagittariusJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.773772, 0, -0.633464, 0, 1, 0, 0.633464, 0, 0.773772, 0, 0, 0)
-title = "SAGITTARIUS J"
+title = "SAGITTARADISH J"
 distance = 50.3062
 size = 1.34
 index = 10
@@ -589,7 +589,7 @@ lanes = Array[int]([6, 9, 11])
 
 [node name="SagittariusK" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.775963, 0, -0.630778, 0, 1, 0, 0.630778, 0, 0.775963, 0, 0, 0)
-title = "SAGITTARIUS K"
+title = "SAGITTARADISH K"
 distance = 42.4993
 size = 1.46
 index = 11
@@ -599,7 +599,7 @@ lanes = Array[int]([5, 10, 12])
 
 [node name="SagittariusL" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.853490, 0, -0.521109, 0, 1, 0, 0.521109, 0, 0.853490, 0, 0, 0)
-title = "SAGITTARIUS L"
+title = "SAGITTARADISH L"
 distance = 39.0855
 size = 1.4
 index = 12
@@ -609,7 +609,7 @@ lanes = Array[int]([6, 11])
 
 [node name="ScutumCentaurusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.270924, 0, -0.962601, 0, 1, 0, 0.962601, 0, 0.270924, 0, 0, 0)
-title = "SCUTUM-CENTAURUS A"
+title = "SPUDUM-CENTAURUS A"
 distance = 27.9078
 size = 0.97
 index = 13
@@ -619,7 +619,7 @@ lanes = Array[int]([0, 2, 14, 15])
 
 [node name="ScutumCentaurusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.131117, 0, -0.991367, 0, 1, 0, 0.991367, 0, 0.131117, 0, 0, 0)
-title = "SCUTUM-CENTAURUS B"
+title = "SPUDUM-CENTAURUS B"
 distance = 24.3155
 size = 1.15
 index = 14
@@ -629,7 +629,7 @@ lanes = Array[int]([13, 16, 17])
 
 [node name="ScutumCentaurusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.584896, 0, -0.811108, 0, 1, 0, 0.811108, 0, 0.584896, 0, 0, 0)
-title = "SCUTUM-CENTAURUS C"
+title = "SPUDUM-CENTAURUS C"
 distance = 27.0825
 size = 1.01
 index = 15
@@ -639,7 +639,7 @@ lanes = Array[int]([6, 13, 16, 18])
 
 [node name="ScutumCentaurusD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.547925, 0, -0.836528, 0, 1, 0, 0.836528, 0, 0.547925, 0, 0, 0)
-title = "SCUTUM-CENTAURUS D"
+title = "SPUDUM-CENTAURUS D"
 distance = 21.0178
 size = 1.3
 index = 16
@@ -649,7 +649,7 @@ lanes = Array[int]([14, 15, 17, 19, 22])
 
 [node name="ScutumCentaurusE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.205088, 0, -0.978744, 0, 1, 0, 0.978744, 0, 0.205088, 0, 0, 0)
-title = "SCUTUM-CENTAURUS E"
+title = "SPUDUM-CENTAURUS E"
 distance = 18.4484
 size = 1.26
 index = 17
@@ -659,7 +659,7 @@ lanes = Array[int]([14, 16, 20, 21, 25])
 
 [node name="ScutumCentaurusF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.813314, 0, -0.581825, 0, 1, 0, 0.581825, 0, 0.813314, 0, 0, 0)
-title = "SCUTUM-CENTAURUS F"
+title = "SPUDUM-CENTAURUS F"
 distance = 30.1995
 size = 1.18
 index = 18
@@ -669,7 +669,7 @@ lanes = Array[int]([15, 19])
 
 [node name="ScutumCentaurusG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.873054, 0, -0.487624, 0, 1, 0, 0.487624, 0, 0.873054, 0, 0, 0)
-title = "SCUTUM-CENTAURUS G"
+title = "SPUDUM-CENTAURUS G"
 distance = 25.8498
 size = 1.48
 index = 19
@@ -679,7 +679,7 @@ lanes = Array[int]([16, 18, 20])
 
 [node name="ScutumCentaurusH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.754318, 0, -0.656509, 0, 1, 0, 0.656509, 0, 0.754318, 0, 0, 0)
-title = "SCUTUM-CENTAURUS H"
+title = "SPUDUM-CENTAURUS H"
 distance = 19.7900
 size = 1.39
 index = 20
@@ -689,7 +689,7 @@ lanes = Array[int]([17, 19, 21])
 
 [node name="ScutumCentaurusI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.769791, 0, -0.638296, 0, 1, 0, 0.638296, 0, 0.769791, 0, 0, 0)
-title = "SCUTUM-CENTAURUS I"
+title = "SPUDUM-CENTAURUS I"
 distance = 13.7288
 size = 1.41
 index = 21
@@ -699,7 +699,7 @@ lanes = Array[int]([17, 20, 22, 46])
 
 [node name="ScutumCentaurusJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.312145, 0, -0.950035, 0, 1, 0, 0.950035, 0, 0.312145, 0, 0, 0)
-title = "SCUTUM-CENTAURUS J"
+title = "SPUDUM-CENTAURUS J"
 distance = 11.4188
 size = 1.45
 index = 22
@@ -709,7 +709,7 @@ lanes = Array[int]([16, 21, 46])
 
 [node name="NormaA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.111558, 0, -0.993758, 0, 1, 0, 0.993758, 0, -0.111558, 0, 0, 0)
-title = "NORMA ACCOUNTS A"
+title = "TOMATO ACCOUNTS A"
 distance = 25.3736
 size = 1.02
 index = 23
@@ -719,7 +719,7 @@ lanes = Array[int]([24, 25, 26])
 
 [node name="NormaB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.311670, 0, -0.950191, 0, 1, 0, 0.950191, 0, -0.311670, 0, 0, 0)
-title = "NORMA ACCOUNTS B"
+title = "TOMATO ACCOUNTS B"
 distance = 27.3236
 size = 1.04
 index = 24
@@ -729,7 +729,7 @@ lanes = Array[int]([0, 23, 26, 27])
 
 [node name="NormaC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.205088, 0, -0.978744, 0, 1, 0, 0.978744, 0, -0.205088, 0, 0, 0)
-title = "NORMA ACCOUNTS C"
+title = "TOMATO ACCOUNTS C"
 distance = 18.4484
 size = 1.22
 index = 25
@@ -739,7 +739,7 @@ lanes = Array[int]([17, 23, 26, 28])
 
 [node name="NormaD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.547925, 0, -0.836528, 0, 1, 0, 0.836528, 0, -0.547925, 0, 0, 0)
-title = "NORMA ACCOUNTS D"
+title = "TOMATO ACCOUNTS D"
 distance = 21.0178
 size = 1.06
 index = 26
@@ -749,7 +749,7 @@ lanes = Array[int]([23, 24, 25, 27, 30])
 
 [node name="NormaE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.584896, 0, -0.811108, 0, 1, 0, 0.811108, 0, -0.584896, 0, 0, 0)
-title = "NORMA ACCOUNTS E"
+title = "TOMATO ACCOUNTS E"
 distance = 27.0825
 size = 1.16
 index = 27
@@ -759,7 +759,7 @@ lanes = Array[int]([24, 26, 29, 31, 32, 35])
 
 [node name="NormaF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.312145, 0, -0.950035, 0, 1, 0, 0.950035, 0, -0.312145, 0, 0, 0)
-title = "NORMA ACCOUNTS F"
+title = "TOMATO ACCOUNTS F"
 distance = 11.4188
 size = 1.33
 index = 28
@@ -769,7 +769,7 @@ lanes = Array[int]([25, 29, 45])
 
 [node name="NormaG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.769791, 0, -0.638296, 0, 1, 0, 0.638296, 0, -0.769791, 0, 0, 0)
-title = "NORMA ACCOUNTS G"
+title = "TOMATO ACCOUNTS G"
 distance = 13.7288
 size = 1.29
 index = 29
@@ -779,7 +779,7 @@ lanes = Array[int]([27, 28, 30, 45])
 
 [node name="NormaH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.754318, 0, -0.656509, 0, 1, 0, 0.656509, 0, -0.754318, 0, 0, 0)
-title = "NORMA ACCOUNTS H"
+title = "TOMATO ACCOUNTS H"
 distance = 19.7900
 size = 1.27
 index = 30
@@ -789,7 +789,7 @@ lanes = Array[int]([26, 29, 31])
 
 [node name="NormaI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.873054, 0, -0.487624, 0, 1, 0, 0.487624, 0, -0.873054, 0, 0, 0)
-title = "NORMA ACCOUNTS I"
+title = "TOMATO ACCOUNTS I"
 distance = 25.8498
 size = 1.17
 index = 31
@@ -799,7 +799,7 @@ lanes = Array[int]([27, 30, 32])
 
 [node name="NormaJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.813314, 0, -0.581825, 0, 1, 0, 0.581825, 0, -0.813314, 0, 0, 0)
-title = "NORMA ACCOUNTS J"
+title = "TOMATO ACCOUNTS J"
 distance = 30.1995
 size = 1.38
 index = 32
@@ -809,7 +809,7 @@ lanes = Array[int]([27, 31])
 
 [node name="PerseusA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.331605, 0, -0.943418, 0, 1, 0, 0.943418, 0, -0.331605, 0, 0, 0)
-title = "PERSEUS A"
+title = "PEA-SEUS A"
 distance = 37.0391
 size = 0.95
 index = 33
@@ -819,7 +819,7 @@ lanes = Array[int]([0, 34, 35, 36])
 
 [node name="PerseusB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.021977, 0, -0.999758, 0, 1, 0, 0.999758, 0, 0.021977, 0, 0, 0)
-title = "PERSEUS B"
+title = "PEA-SEUS B"
 distance = 44.1509
 size = 0.96
 index = 34
@@ -829,7 +829,7 @@ lanes = Array[int]([0, 1, 33, 37, 38])
 
 [node name="PerseusC" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.611398, 0, -0.791323, 0, 1, 0, 0.791323, 0, -0.611398, 0, 0, 0)
-title = "PERSEUS C"
+title = "PEA-SEUS C"
 distance = 37.3406
 size = 1.08
 index = 35
@@ -839,7 +839,7 @@ lanes = Array[int]([27, 33, 36, 39])
 
 [node name="PerseusD" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.485418, 0, -0.874282, 0, 1, 0, 0.874282, 0, -0.485418, 0, 0, 0)
-title = "PERSEUS D"
+title = "PEA-SEUS D"
 distance = 48.6567
 size = 0.99
 index = 36
@@ -849,7 +849,7 @@ lanes = Array[int]([33, 35, 37, 40])
 
 [node name="PerseusE" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.147071, 0, -0.989126, 0, 1, 0, 0.989126, 0, -0.147071, 0, 0, 0)
-title = "PERSEUS E"
+title = "PEA-SEUS E"
 distance = 49.9022
 size = 1.07
 index = 37
@@ -859,7 +859,7 @@ lanes = Array[int]([34, 36, 38, 41, 43])
 
 [node name="PerseusF" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.226832, 0, -0.973934, 0, 1, 0, 0.973934, 0, 0.226832, 0, 0, 0)
-title = "PERSEUS F"
+title = "PEA-SEUS F"
 distance = 51.6966
 size = 1.05
 index = 38
@@ -869,7 +869,7 @@ lanes = Array[int]([3, 34, 37, 42, 44])
 
 [node name="PerseusG" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.789142, 0, -0.614210, 0, 1, 0, 0.614210, 0, -0.789142, 0, 0, 0)
-title = "PERSEUS G"
+title = "PEA-SEUS G"
 distance = 40.3465
 size = 1.12
 index = 39
@@ -879,7 +879,7 @@ lanes = Array[int]([35, 40])
 
 [node name="PerseusH" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.726481, 0, -0.687187, 0, 1, 0, 0.687187, 0, -0.726481, 0, 0, 0)
-title = "PERSEUS H"
+title = "PEA-SEUS H"
 distance = 53.4647
 size = 1.28
 index = 40
@@ -889,7 +889,7 @@ lanes = Array[int]([36, 39, 41])
 
 [node name="PerseusI" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.511985, 0, -0.858994, 0, 1, 0, 0.858994, 0, -0.511985, 0, 0, 0)
-title = "PERSEUS I"
+title = "PEA-SEUS I"
 distance = 55.2514
 size = 1.11
 index = 41
@@ -899,7 +899,7 @@ lanes = Array[int]([37, 40, 42])
 
 [node name="PerseusJ" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.278213, 0, -0.960519, 0, 1, 0, 0.960519, 0, -0.278213, 0, 0, 0)
-title = "PERSEUS J"
+title = "PEA-SEUS J"
 distance = 60.0654
 size = 1.21
 index = 42
@@ -909,7 +909,7 @@ lanes = Array[int]([38, 41, 43])
 
 [node name="PerseusK" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.042236, 0, -0.999108, 0, 1, 0, 0.999108, 0, 0.042236, 0, 0, 0)
-title = "PERSEUS K"
+title = "PEA-SEUS K"
 distance = 57.2694
 size = 1.24
 index = 43
@@ -919,7 +919,7 @@ lanes = Array[int]([37, 42, 44])
 
 [node name="PerseusL" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.358400, 0, -0.933568, 0, 1, 0, 0.933568, 0, 0.358400, 0, 0, 0)
-title = "PERSEUS L"
+title = "PEA-SEUS L"
 distance = 59.8803
 size = 1.1
 index = 44
@@ -929,7 +929,7 @@ lanes = Array[int]([38, 43])
 
 [node name="CoreA" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(-0.986394, 0, -0.164399, 0, 1, 0, 0.164399, 0, -0.986394, 0, 0, 0)
-title = "CORE ACCOUNTS A"
+title = "CORN ACCOUNTS A"
 distance = 9.1241
 size = 1.8
 index = 45
@@ -939,7 +939,7 @@ lanes = Array[int]([28, 29, 46, 47])
 
 [node name="CoreB" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.986394, 0, -0.164399, 0, 1, 0, 0.164399, 0, 0.986394, 0, 0, 0)
-title = "CORE ACCOUNTS B"
+title = "CORN ACCOUNTS B"
 distance = 9.1241
 size = 1.8
 index = 46
@@ -949,7 +949,7 @@ lanes = Array[int]([21, 22, 45, 47])
 
 [node name="CentralFiling" parent="Tiers/Galaxy" instance=ExtResource("7_galaxy")]
 transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
-title = "CENTRAL FILING"
+title = "CENTRAL FENNELING"
 distance = 6.5000
 size = 2.6
 index = 47
@@ -995,7 +995,7 @@ offset = Vector2(0, 105)
 
 [node name="Filament0_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
-title = "ABELL 262"
+title = "BEETCO 262"
 distance = 14.8818
 size = 1.000
 index = 1
@@ -1005,7 +1005,7 @@ lanes = Array[int]([0, 2, 29, 36, 37, 52])
 
 [node name="Holding1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
-title = "VIRGO HOLDINGS"
+title = "VIRGOURD HOLDINGS"
 distance = 40.1544
 size = 2.000
 index = 2
@@ -1015,7 +1015,7 @@ lanes = Array[int]([1])
 
 [node name="Filament3_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 0, 0, 0)
-title = "ABELL 347"
+title = "BEETCO 347"
 distance = 14.8818
 size = 1.022
 index = 3
@@ -1025,7 +1025,7 @@ lanes = Array[int]([0, 4, 31, 32, 42, 43])
 
 [node name="Holding2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 0, 0, 0)
-title = "FORNAX HOLDINGS"
+title = "TURNIP & SONS"
 distance = 34.6236
 size = 2.200
 index = 4
@@ -1035,7 +1035,7 @@ lanes = Array[int]([3])
 
 [node name="Filament6_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, -0.000000, 0, 0, 0)
-title = "ABELL 400"
+title = "BEETCO 400"
 distance = 14.8818
 size = 1.044
 index = 5
@@ -1045,7 +1045,7 @@ lanes = Array[int]([0, 6, 34, 35, 48, 49])
 
 [node name="Holding3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, -0.000000, 0, 0, 0)
-title = "COMA HOLDINGS"
+title = "OKRA-COMA HOLDINGS"
 distance = 30.8880
 size = 2.400
 index = 6
@@ -1055,7 +1055,7 @@ lanes = Array[int]([5])
 
 [node name="Filament1_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
-title = "ABELL 426"
+title = "BEETCO 426"
 distance = 14.8818
 size = 1.067
 index = 7
@@ -1065,7 +1065,7 @@ lanes = Array[int]([0, 8, 29, 30, 38, 39])
 
 [node name="Filament1_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
-title = "ABELL 496"
+title = "BEETCO 496"
 distance = 26.9295
 size = 1.356
 index = 8
@@ -1075,7 +1075,7 @@ lanes = Array[int]([7, 9, 10, 55])
 
 [node name="Side1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.544639, 0, 0.838671, 0, 1, 0, -0.838671, 0, 0.544639, 0, 0, 0)
-title = "ABELL 3558 (SUBSIDIARY)"
+title = "BEETCO 3558 (SUBSIDIARY)"
 distance = 42.0996
 size = 1.467
 index = 9
@@ -1085,7 +1085,7 @@ lanes = Array[int]([8, 56, 57])
 
 [node name="Holding4" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
-title = "PERSEUS-PISCES HOLDINGS"
+title = "PARSNIP-PISCES HOLDINGS"
 distance = 49.3706
 size = 2.600
 index = 10
@@ -1095,7 +1095,7 @@ lanes = Array[int]([8])
 
 [node name="Filament4_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
-title = "ABELL 539"
+title = "BEETCO 539"
 distance = 14.8818
 size = 1.089
 index = 11
@@ -1105,7 +1105,7 @@ lanes = Array[int]([0, 12, 32, 33, 44, 45])
 
 [node name="Filament4_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
-title = "ABELL 1060"
+title = "BEETCO 1060"
 distance = 31.2312
 size = 1.378
 index = 12
@@ -1115,7 +1115,7 @@ lanes = Array[int]([11, 13, 14, 63])
 
 [node name="Side4" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, -0.978148, 0, 0, 0)
-title = "ABELL 3571 (SUBSIDIARY)"
+title = "BEETCO 3571 (SUBSIDIARY)"
 distance = 50.5599
 size = 1.489
 index = 13
@@ -1125,7 +1125,7 @@ lanes = Array[int]([12, 63, 64])
 
 [node name="Holding5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, 0, 0, 0)
-title = "HYDRA-CENTAURUS HOLDINGS"
+title = "HYDRA-CELERIAC HOLDINGS"
 distance = 57.2572
 size = 2.800
 index = 14
@@ -1135,7 +1135,7 @@ lanes = Array[int]([12])
 
 [node name="Filament7_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
-title = "ABELL 1367"
+title = "BEETCO 1367"
 distance = 14.8818
 size = 1.111
 index = 15
@@ -1145,7 +1145,7 @@ lanes = Array[int]([0, 16, 35, 36, 50, 51])
 
 [node name="Filament7_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
-title = "ABELL 1644"
+title = "BEETCO 1644"
 distance = 26.9295
 size = 1.400
 index = 16
@@ -1155,7 +1155,7 @@ lanes = Array[int]([15, 17, 18, 69, 70])
 
 [node name="Side7" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.838671, 0, -0.544639, 0, 1, 0, 0.544639, 0, 0.838671, 0, 0, 0)
-title = "ABELL 3627 (SUBSIDIARY)"
+title = "BEETCO 3627 (SUBSIDIARY)"
 distance = 46.7470
 size = 1.511
 index = 17
@@ -1165,7 +1165,7 @@ lanes = Array[int]([16, 70, 71])
 
 [node name="Holding6" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
-title = "HERCULES HOLDINGS"
+title = "HERCULEEKS HOLDINGS"
 distance = 49.3706
 size = 3.000
 index = 18
@@ -1175,7 +1175,7 @@ lanes = Array[int]([16])
 
 [node name="Filament2_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
-title = "ABELL 1795"
+title = "BEETCO 1795"
 distance = 14.8818
 size = 1.133
 index = 19
@@ -1185,7 +1185,7 @@ lanes = Array[int]([0, 20, 30, 31, 40, 41])
 
 [node name="Filament2_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
-title = "ABELL 2063"
+title = "BEETCO 2063"
 distance = 24.0240
 size = 1.422
 index = 20
@@ -1195,7 +1195,7 @@ lanes = Array[int]([19, 21, 22])
 
 [node name="Side2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, -0.207912, 0, 0, 0)
-title = "ABELL 3667 (SUBSIDIARY)"
+title = "BEETCO 3667 (SUBSIDIARY)"
 distance = 39.8210
 size = 1.533
 index = 21
@@ -1205,7 +1205,7 @@ lanes = Array[int]([20, 58, 59])
 
 [node name="Filament2_3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
-title = "ABELL 2147"
+title = "BEETCO 2147"
 distance = 37.1800
 size = 1.578
 index = 22
@@ -1215,7 +1215,7 @@ lanes = Array[int]([20, 23, 57, 58])
 
 [node name="Holding7" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0, 0, 0)
-title = "SHAPLEY HOLDINGS"
+title = "SHALLOT & SHAPLEY"
 distance = 57.2000
 size = 3.200
 index = 23
@@ -1225,7 +1225,7 @@ lanes = Array[int]([22])
 
 [node name="Filament5_1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
-title = "ABELL 2199"
+title = "BEETCO 2199"
 distance = 14.8818
 size = 1.156
 index = 24
@@ -1235,7 +1235,7 @@ lanes = Array[int]([0, 25, 33, 34, 46, 47])
 
 [node name="Filament5_2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
-title = "ABELL 2634"
+title = "BEETCO 2634"
 distance = 26.9295
 size = 1.444
 index = 25
@@ -1245,7 +1245,7 @@ lanes = Array[int]([24, 26, 27])
 
 [node name="Side5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.544639, 0, -0.838671, 0, 1, 0, 0.838671, 0, -0.544639, 0, 0, 0)
-title = "ABELL 4038 (SUBSIDIARY)"
+title = "BEETCO 4038 (SUBSIDIARY)"
 distance = 42.0996
 size = 1.556
 index = 26
@@ -1255,7 +1255,7 @@ lanes = Array[int]([25, 66, 67])
 
 [node name="Filament5_3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
-title = "ABELL 3526"
+title = "BEETCO 3526"
 distance = 41.6766
 size = 1.600
 index = 27
@@ -1265,7 +1265,7 @@ lanes = Array[int]([25, 28, 65, 66])
 
 [node name="Holding8" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 0, 0, 0)
-title = "LANIAKEA HOLDINGS (PARENT COMPANY)"
+title = "AUBERGINE CAPITAL (PARENT COMPANY)"
 distance = 64.1177
 size = 3.400
 index = 28
@@ -1275,7 +1275,7 @@ lanes = Array[int]([27])
 
 [node name="Ring0" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.923880, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.923880, 0, 0, 0)
-title = "NGC 5044 GROUP"
+title = "LENTIL 5044 GROUP"
 distance = 14.8818
 size = 1.178
 index = 29
@@ -1285,7 +1285,7 @@ lanes = Array[int]([0, 1, 7, 37, 38])
 
 [node name="Ring1" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.382683, 0, 0.923880, 0, 1, 0, -0.923880, 0, 0.382683, 0, 0, 0)
-title = "NGC 4636 GROUP"
+title = "LENTIL 4636 GROUP"
 distance = 14.8818
 size = 1.200
 index = 30
@@ -1295,7 +1295,7 @@ lanes = Array[int]([0, 7, 19, 39, 40])
 
 [node name="Ring2" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.382683, 0, 0.923880, 0, 1, 0, -0.923880, 0, -0.382683, 0, 0, 0)
-title = "NGC 1399 GROUP"
+title = "LENTIL 1399 GROUP"
 distance = 14.8818
 size = 1.222
 index = 31
@@ -1305,7 +1305,7 @@ lanes = Array[int]([0, 3, 19, 41, 42])
 
 [node name="Ring3" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.923880, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.923880, 0, 0, 0)
-title = "NGC 5846 GROUP"
+title = "LENTIL 5846 GROUP"
 distance = 14.8818
 size = 1.244
 index = 32
@@ -1315,7 +1315,7 @@ lanes = Array[int]([0, 3, 11, 43, 44])
 
 [node name="Ring4" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.923880, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.923880, 0, 0, 0)
-title = "NGC 7619 GROUP"
+title = "LENTIL 7619 GROUP"
 distance = 14.8818
 size = 1.267
 index = 33
@@ -1325,7 +1325,7 @@ lanes = Array[int]([0, 11, 24, 45, 46])
 
 [node name="Ring5" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.382683, 0, -0.923880, 0, 1, 0, 0.923880, 0, -0.382683, 0, 0, 0)
-title = "NGC 2563 GROUP"
+title = "LENTIL 2563 GROUP"
 distance = 14.8818
 size = 1.289
 index = 34
@@ -1335,7 +1335,7 @@ lanes = Array[int]([0, 5, 24, 47, 48])
 
 [node name="Ring6" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.382683, 0, -0.923880, 0, 1, 0, 0.923880, 0, 0.382683, 0, 0, 0)
-title = "NGC 4325 GROUP"
+title = "LENTIL 4325 GROUP"
 distance = 14.8818
 size = 1.311
 index = 35
@@ -1345,7 +1345,7 @@ lanes = Array[int]([0, 5, 15, 49, 50])
 
 [node name="Ring7" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.923880, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.923880, 0, 0, 0)
-title = "NGC 533 GROUP"
+title = "LENTIL 533 GROUP"
 distance = 14.8818
 size = 1.333
 index = 36
@@ -1355,7 +1355,7 @@ lanes = Array[int]([0, 1, 15, 51, 52])
 
 [node name="Inner37" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.974370, 0, 0.224951, 0, 1, 0, -0.224951, 0, 0.974370, 0, 0, 0)
-title = "HICKSON 7"
+title = "CHICKPEA 7"
 distance = 21.3200
 size = 0.800
 index = 37
@@ -1365,7 +1365,7 @@ lanes = Array[int]([1, 29])
 
 [node name="Inner38" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, 0, 0, 0)
-title = "HICKSON 16"
+title = "CHICKPEA 16"
 distance = 24.1800
 size = 0.820
 index = 38
@@ -1375,7 +1375,7 @@ lanes = Array[int]([7, 29])
 
 [node name="Inner39" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, 0, 0, 0)
-title = "HICKSON 31"
+title = "CHICKPEA 31"
 distance = 24.1800
 size = 0.840
 index = 39
@@ -1385,7 +1385,7 @@ lanes = Array[int]([7, 30])
 
 [node name="Inner40" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.224951, 0, 0.974370, 0, 1, 0, -0.974370, 0, 0.224951, 0, 0, 0)
-title = "HICKSON 40"
+title = "CHICKPEA 40"
 distance = 21.3200
 size = 0.860
 index = 40
@@ -1395,7 +1395,7 @@ lanes = Array[int]([19, 30])
 
 [node name="Inner41" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.224951, 0, 0.974370, 0, 1, 0, -0.974370, 0, -0.224951, 0, 0, 0)
-title = "HICKSON 44"
+title = "CHICKPEA 44"
 distance = 21.3200
 size = 0.800
 index = 41
@@ -1405,7 +1405,7 @@ lanes = Array[int]([19, 31])
 
 [node name="Inner42" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, -0.529919, 0, 0, 0)
-title = "HICKSON 51"
+title = "CHICKPEA 51"
 distance = 24.1800
 size = 0.820
 index = 42
@@ -1415,7 +1415,7 @@ lanes = Array[int]([3, 31])
 
 [node name="Inner43" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, -0.848048, 0, 0, 0)
-title = "HICKSON 62"
+title = "CHICKPEA 62"
 distance = 24.1800
 size = 0.840
 index = 43
@@ -1425,7 +1425,7 @@ lanes = Array[int]([3, 32, 61])
 
 [node name="Inner44" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.974370, 0, 0.224951, 0, 1, 0, -0.224951, 0, -0.974370, 0, 0, 0)
-title = "HICKSON 68"
+title = "CHICKPEA 68"
 distance = 21.3200
 size = 0.860
 index = 44
@@ -1435,7 +1435,7 @@ lanes = Array[int]([11, 32])
 
 [node name="Inner45" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.974370, 0, -0.224951, 0, 1, 0, 0.224951, 0, -0.974370, 0, 0, 0)
-title = "HICKSON 79 (DORMANT ACCOUNT)"
+title = "CHICKPEA 79 (DORMANT ACCOUNT)"
 distance = 21.3200
 size = 0.800
 index = 45
@@ -1445,7 +1445,7 @@ lanes = Array[int]([11, 33])
 
 [node name="Inner46" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, -0.848048, 0, 0, 0)
-title = "HICKSON 87"
+title = "CHICKPEA 87"
 distance = 24.1800
 size = 0.820
 index = 46
@@ -1455,7 +1455,7 @@ lanes = Array[int]([24, 33])
 
 [node name="Inner47" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, -0.529919, 0, 0, 0)
-title = "HICKSON 90"
+title = "CHICKPEA 90"
 distance = 24.1800
 size = 0.840
 index = 47
@@ -1465,7 +1465,7 @@ lanes = Array[int]([24, 34, 67])
 
 [node name="Inner48" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.224951, 0, -0.974370, 0, 1, 0, 0.974370, 0, -0.224951, 0, 0, 0)
-title = "HICKSON 92 (PETTY CASH)"
+title = "CHICKPEA 92 (PETTY CASH)"
 distance = 21.3200
 size = 0.860
 index = 48
@@ -1475,7 +1475,7 @@ lanes = Array[int]([5, 34])
 
 [node name="Inner49" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.224951, 0, -0.974370, 0, 1, 0, 0.974370, 0, 0.224951, 0, 0, 0)
-title = "HICKSON 95"
+title = "CHICKPEA 95"
 distance = 21.3200
 size = 0.800
 index = 49
@@ -1485,7 +1485,7 @@ lanes = Array[int]([5, 35])
 
 [node name="Inner50" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.529919, 0, 0, 0)
-title = "HICKSON 97"
+title = "CHICKPEA 97"
 distance = 24.1800
 size = 0.820
 index = 50
@@ -1495,7 +1495,7 @@ lanes = Array[int]([15, 35, 69])
 
 [node name="Inner51" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, 0.848048, 0, 0, 0)
-title = "HICKSON 98"
+title = "CHICKPEA 98"
 distance = 24.1800
 size = 0.840
 index = 51
@@ -1505,7 +1505,7 @@ lanes = Array[int]([15, 36])
 
 [node name="Inner52" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.974370, 0, -0.224951, 0, 1, 0, 0.224951, 0, 0.974370, 0, 0, 0)
-title = "HICKSON 100 (SHELL COMPANY)"
+title = "CHICKPEA 100 (SHELL COMPANY)"
 distance = 21.3200
 size = 0.860
 index = 52
@@ -1515,7 +1515,7 @@ lanes = Array[int]([1, 36])
 
 [node name="Outer53" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.998026, 0, 0.062810, 0, 1, 0, -0.062810, 0, 0.998026, 0, 0, 0)
-title = "ABELL 85"
+title = "ASPARAGUS 85"
 distance = 51.9760
 size = 0.920
 index = 53
@@ -1525,7 +1525,7 @@ lanes = Array[int]([54, 72])
 
 [node name="Outer54" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.939797, 0, 0.341732, 0, 1, 0, -0.341732, 0, 0.939797, 0, 0, 0)
-title = "ABELL 119"
+title = "ASPARAGUS 119"
 distance = 55.1497
 size = 1.060
 index = 54
@@ -1535,7 +1535,7 @@ lanes = Array[int]([53, 55])
 
 [node name="Outer55" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.798008, 0, 0.602647, 0, 1, 0, -0.602647, 0, 0.798008, 0, 0, 0)
-title = "ABELL 133"
+title = "ASPARAGUS 133"
 distance = 44.9255
 size = 0.960
 index = 55
@@ -1545,7 +1545,7 @@ lanes = Array[int]([8, 54])
 
 [node name="Outer56" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.570315, 0, 0.821426, 0, 1, 0, -0.821426, 0, 0.570315, 0, 0, 0)
-title = "ABELL 194"
+title = "ASPARAGUS 194"
 distance = 56.7722
 size = 1.100
 index = 56
@@ -1555,7 +1555,7 @@ lanes = Array[int]([9, 57])
 
 [node name="Outer57" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.266976, 0, 0.963703, 0, 1, 0, -0.963703, 0, 0.266976, 0, 0, 0)
-title = "ABELL 223 (BRANCH)"
+title = "ASPARAGUS 223 (BRANCH)"
 distance = 42.4081
 size = 1.000
 index = 57
@@ -1565,7 +1565,7 @@ lanes = Array[int]([9, 22, 56])
 
 [node name="Outer58" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.077463, 0, 0.996995, 0, 1, 0, -0.996995, 0, -0.077463, 0, 0, 0)
-title = "ABELL 370"
+title = "ASPARAGUS 370"
 distance = 50.3387
 size = 1.140
 index = 58
@@ -1575,7 +1575,7 @@ lanes = Array[int]([21, 22, 59])
 
 [node name="Outer59" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.409544, 0, 0.912291, 0, 1, 0, -0.912291, 0, -0.409544, 0, 0, 0)
-title = "ABELL 478"
+title = "ASPARAGUS 478"
 distance = 47.5640
 size = 1.040
 index = 59
@@ -1585,7 +1585,7 @@ lanes = Array[int]([21, 58, 60])
 
 [node name="Outer60" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.681927, 0, 0.731420, 0, 1, 0, -0.731420, 0, -0.681927, 0, 0, 0)
-title = "ABELL 520"
+title = "ASPARAGUS 520"
 distance = 52.6916
 size = 0.940
 index = 60
@@ -1595,7 +1595,7 @@ lanes = Array[int]([59, 61])
 
 [node name="Outer61" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.871619, 0, 0.490183, 0, 1, 0, -0.490183, 0, -0.871619, 0, 0, 0)
-title = "ABELL 754"
+title = "ASPARAGUS 754"
 distance = 45.5344
 size = 1.080
 index = 61
@@ -1605,7 +1605,7 @@ lanes = Array[int]([43, 60, 62])
 
 [node name="Outer62" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.975736, 0, 0.218950, 0, 1, 0, -0.218950, 0, -0.975736, 0, 0, 0)
-title = "ABELL 851 (UNDER AUDIT)"
+title = "ASPARAGUS 851 (UNDER AUDIT)"
 distance = 60.7593
 size = 0.980
 index = 62
@@ -1615,7 +1615,7 @@ lanes = Array[int]([61])
 
 [node name="Outer63" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.998735, 0, -0.050284, 0, 1, 0, 0.050284, 0, -0.998735, 0, 0, 0)
-title = "ABELL 1185"
+title = "ASPARAGUS 1185"
 distance = 46.7451
 size = 1.120
 index = 63
@@ -1625,7 +1625,7 @@ lanes = Array[int]([12, 13])
 
 [node name="Outer64" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.960198, 0, -0.279321, 0, 1, 0, 0.279321, 0, -0.960198, 0, 0, 0)
-title = "ABELL 1314"
+title = "ASPARAGUS 1314"
 distance = 53.9780
 size = 1.020
 index = 64
@@ -1635,7 +1635,7 @@ lanes = Array[int]([13, 65])
 
 [node name="Outer65" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.855921, 0, -0.517106, 0, 1, 0, 0.517106, 0, -0.855921, 0, 0, 0)
-title = "ABELL 1656 (BRANCH)"
+title = "ASPARAGUS 1656 (BRANCH)"
 distance = 46.5397
 size = 0.920
 index = 65
@@ -1645,7 +1645,7 @@ lanes = Array[int]([27, 64])
 
 [node name="Outer66" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.655451, 0, -0.755238, 0, 1, 0, 0.755238, 0, -0.655451, 0, 0, 0)
-title = "ABELL 1689"
+title = "ASPARAGUS 1689"
 distance = 45.1940
 size = 1.060
 index = 66
@@ -1655,7 +1655,7 @@ lanes = Array[int]([26, 27])
 
 [node name="Outer67" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(-0.327225, 0, -0.944947, 0, 1, 0, 0.944947, 0, -0.327225, 0, 0, 0)
-title = "ABELL 1835"
+title = "ASPARAGUS 1835"
 distance = 34.5999
 size = 0.960
 index = 67
@@ -1665,7 +1665,7 @@ lanes = Array[int]([26, 47, 68])
 
 [node name="Outer68" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.096666, 0, -0.995317, 0, 1, 0, 0.995317, 0, 0.096666, 0, 0, 0)
-title = "ABELL 2029"
+title = "ASPARAGUS 2029"
 distance = 44.0913
 size = 1.100
 index = 68
@@ -1675,7 +1675,7 @@ lanes = Array[int]([67, 69])
 
 [node name="Outer69" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.489365, 0, -0.872079, 0, 1, 0, 0.872079, 0, 0.489365, 0, 0, 0)
-title = "ABELL 2142 (UNDER AUDIT)"
+title = "ASPARAGUS 2142 (UNDER AUDIT)"
 distance = 35.8252
 size = 1.000
 index = 69
@@ -1685,7 +1685,7 @@ lanes = Array[int]([16, 50, 68])
 
 [node name="Outer70" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.758912, 0, -0.651194, 0, 1, 0, 0.651194, 0, 0.758912, 0, 0, 0)
-title = "ABELL 2218"
+title = "ASPARAGUS 2218"
 distance = 47.3465
 size = 1.140
 index = 70
@@ -1695,7 +1695,7 @@ lanes = Array[int]([16, 17])
 
 [node name="Outer71" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.911954, 0, -0.410293, 0, 1, 0, 0.410293, 0, 0.911954, 0, 0, 0)
-title = "ABELL 2256"
+title = "ASPARAGUS 2256"
 distance = 48.3561
 size = 1.040
 index = 71
@@ -1705,7 +1705,7 @@ lanes = Array[int]([17, 72])
 
 [node name="Outer72" parent="Tiers/Universe" instance=ExtResource("10_cluster")]
 transform = Transform3D(0.984266, 0, -0.176692, 0, 1, 0, 0.176692, 0, 0.984266, 0, 0, 0)
-title = "ABELL 2319 (BRANCH)"
+title = "ASPARAGUS 2319 (BRANCH)"
 distance = 55.1066
 size = 0.940
 index = 72

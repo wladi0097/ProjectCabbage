@@ -153,7 +153,7 @@ func hover(planet: Planet) -> void:
 const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 43.35, 64.35))
 ## GALAXY's home: the same pitch, aimed at ORION SPUR in the middle of the board (three rings of nodes
-## round it, CENTRAL FILING at the far, core-side edge), the HEAD OFFICE's scaffold moored off the
+## round it, CENTRAL FENNELING at the far, core-side edge), the HEAD OFFICE's scaffold moored off the
 ## board in the lower-left foreground.
 const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 52, 82))
