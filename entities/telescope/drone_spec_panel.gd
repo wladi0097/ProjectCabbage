@@ -5,27 +5,31 @@ extends PanelContainer
 ## in service, travel time, replication and conversion against standard issue, bodies per minute,
 ## the standing orders) and which tree branch moves each figure. With the card it becomes the DRONE
 ## SPECIFICATION (research/chapter4-survey.md section 7): the facts stay on top and the configurator
-## joins under them. AUTONOMY points are bought with Findings (point n costs ¶200K + (n − 1)·¶250K) up
-## to the cap (8, +4 per RAISE THE CAP step on the SURVEY tree) and assigned to three stats, SPEED /
-## REPLICATION / CONVERSION, with free +/- (taking a point back costs nothing). Each point in a stat is
-## +25%. The readout row shows what the points do: BODIES PER MINUTE in SYSTEM and GALAXY, the clash
-## strength in UNIVERSE, where the points feed battles, not the tape. Once STANDING ORDERS is stamped,
-## its switch suspends or reinstates the autopilot (save.survey_autopilot, Survey.autopilot_on).
-## Save: save.autonomy_bought and save.spec ({speed, replication, conversion, combat}).
+## joins under them. BOOST points are bought with Findings (point n costs ¶200K + (n − 1)·¶250K) up
+## to the cap (8, +4 per RAISE THE CAP step on the SURVEY tree) and assigned to five stats, SPEED /
+## REPLICATION / CONVERSION / ASSERTIVENESS / STANDING ORDERS, with free +/- (taking a point back costs
+## nothing). Each row says in a line what it does and shows its real effect (bonus_text). STANDING ORDERS
+## is the one place the standing orders get stronger; its row shows once that card is stamped. The
+## pips are the grey of the STANDING ORDERS switch (no research cyan on this sheet). The readout row
+## shows what the points do: BODIES PER MINUTE in SYSTEM and GALAXY, the clash strength in UNIVERSE.
+## Once STANDING ORDERS is stamped, its switch suspends or reinstates the autopilot
+## (save.survey_autopilot, Survey.autopilot_on).
+## Save (names kept from AUTONOMY, its old title): save.autonomy_bought and save.spec ({speed,
+## replication, conversion, combat, orders}).
 
 signal point_bought(n: int)
 
 const CARD := "drone_spec"
-const STATS: Array[String] = ["speed", "replication", "conversion", "combat"]
-## Each stat's name on the panel, and the line its name shows hovered (only those listed).
-const STAT_TITLES := {speed = "SPEED", replication = "REPLICATION", conversion = "CONVERSION", combat = "ASSERTIVENESS"}
-const STAT_TIPS := {combat = "Clash strength of every intern in a fight."}
+const STATS: Array[String] = ["speed", "replication", "conversion", "combat", "orders"]
+## Each stat's name on the panel (its one-line description is in the scene, Head/Desc).
+const STAT_TITLES := {speed = "SPEED", replication = "REPLICATION", conversion = "CONVERSION", combat = "ASSERTIVENESS",
+		orders = "STANDING ORDERS"}
 ## A preview line of the hover slip: a figure before → after.
 const PREVIEW_LINE := "%s %s → %s"
-## The AUTONOMY cap, and what each RAISE THE CAP step (survey tree chain raise_cap) adds.
+## The BOOST cap, and what each RAISE THE CAP step (survey tree chain raise_cap) adds.
 const CAP := 8
 const CAP_STEP := 4
-## Point n costs PRICE + (n − 1)·PRICE_STEP Findings (tools/survey_sim.py AUTONOMY).
+## Point n costs PRICE + (n − 1)·PRICE_STEP Findings (tools/survey_sim.py BOOST).
 const PRICE := 200000
 const PRICE_STEP := 250000
 ## The BODIES PER MINUTE estimate: one capture takes sqrt(2·STEP_RATIO / (conversion·build)) (each
@@ -34,9 +38,9 @@ const PRICE_STEP := 250000
 ## the sim's (Survey.spec_mult, strength).
 const STEP_RATIO: Array[float] = [6.0, 10.0]
 const UNIVERSE_TIER := 2
+## An empty pip (an outline) and a filled one: the grey of the STANDING ORDERS switch (SegOn).
 const PIP_INK := Color(0.62, 0.68, 0.72, 0.45)
-## Research cyan: the spec pips are the one place on the survey sheet it is allowed.
-const PIP_CYAN := Color(0.35, 0.85, 0.95)
+const PIP_FILL := Color(0.7, 0.76, 0.8)
 const ACTIVE := Color(0.42, 0.72, 0.24)
 
 @onready var _form: Label = %Form
@@ -123,11 +127,12 @@ func _refresh(save: SaveGame) -> void:
 	else:
 		_buy.text = tr("REQUISITION POINT %d · ¶%s") % [have + 1, Num.text(price_of(have + 1))]
 	_buy.disabled = not can_buy_point(save)
+	_row("orders").visible = Survey.stamped(save, Survey.CARD_ORDERS)
 	for stat in STATS:
 		var row := _row(stat)
 		var n := points_in(save, stat)
 		var bonus := row.get_node("Head/Bonus") as Label
-		bonus.text = "+%d%%" % roundi(100.0 * Survey.POINT * n)
+		bonus.text = bonus_text(save, stat)
 		if n > 0:
 			bonus.add_theme_color_override("font_color", ACTIVE)
 		else:
@@ -137,8 +142,8 @@ func _refresh(save: SaveGame) -> void:
 		(row.get_node("Bar/Pips") as Control).queue_redraw()
 
 
-## One pip per point the cap allows: research cyan where a point sits in `stat`, an empty frame
-## where one could.
+## One pip per point the cap allows: filled grey where a point sits in `stat`, an empty frame where one
+## could.
 func _draw_pips(pips: Control, stat: String) -> void:
 	var save: SaveGame = SaveManager.save
 	var most := cap(save)
@@ -148,7 +153,7 @@ func _draw_pips(pips: Control, stat: String) -> void:
 	for i in most:
 		var rect := Rect2(Vector2(i * cell + cell * 0.15, pips.size.y * 0.15), box)
 		if i < n:
-			pips.draw_rect(rect, PIP_CYAN)
+			pips.draw_rect(rect, PIP_FILL)
 		else:
 			pips.draw_rect(rect, PIP_INK, false, 1.5)
 
@@ -163,7 +168,7 @@ static func is_open(save: SaveGame) -> bool:
 	return save.stamped.has(CARD)
 
 
-## AUTONOMY points bought so far.
+## BOOST points bought so far.
 static func bought(save: SaveGame) -> int:
 	return save.autonomy_bought
 
@@ -181,7 +186,7 @@ static func assigned(save: SaveGame) -> int:
 	return total
 
 
-## The most AUTONOMY points the specification takes: 8, then 12 and 16 with RAISE THE CAP I–II.
+## The most BOOST points the specification takes: 8, then 12 and 16 with RAISE THE CAP I–II.
 static func cap(save: SaveGame) -> int:
 	return CAP + CAP_STEP * SurveyTree.level(save, "raise_cap")
 
@@ -196,7 +201,7 @@ static func can_buy_point(save: SaveGame) -> bool:
 	return is_open(save) and next <= cap(save) and save.findings >= price_of(next)
 
 
-## Pays for the next AUTONOMY point in Findings; false (nothing changes) at the cap or short of it.
+## Pays for the next BOOST point in Findings; false (nothing changes) at the cap or short of it.
 static func buy_point(save: SaveGame) -> bool:
 	if not can_buy_point(save):
 		return false
@@ -229,8 +234,7 @@ static func _set_points(save: SaveGame, stat: String, n: int) -> void:
 
 
 ## The hover slip for the control under the mouse (the telescope view shows it while the sheet is open):
-## a stat's + or − the before → after of what that point would change (preview), a stat's name its
-## line (STAT_TIPS), a STANDING ORDERS switch the orders before → after (orders_preview); else "".
+## a stat's + or − the before → after of what that point would change (preview), a STANDING ORDERS switch the orders before → after (orders_preview); else "".
 func hover_tip() -> String:
 	var under := get_viewport().gui_get_hovered_control()
 	if under == null or not is_visible_in_tree() or not is_ancestor_of(under):
@@ -244,8 +248,6 @@ func hover_tip() -> String:
 			return preview(save, stat, 1)
 		if under == row.get_node("Bar/Minus"):
 			return preview(save, stat, -1)
-		if under == row.get_node("Head/Name") and STAT_TIPS.has(stat):
-			return tr(STAT_TIPS[stat])
 	return ""
 
 
@@ -268,9 +270,10 @@ static func preview(save: SaveGame, stat: String, step: int) -> String:
 
 
 ## The figures `stat` drives in `save`, as [title, value] pairs: its bonus, then travel time (SPEED), the
-## multiplier and bodies a minute (REPLICATION, CONVERSION) or the clash strength (ASSERTIVENESS).
+## multiplier and bodies a minute (REPLICATION, CONVERSION) or the clash strength (ASSERTIVENESS); STANDING
+## ORDERS only its bonus (share and period).
 static func figures(save: SaveGame, stat: String) -> Array:
-	var out := [[STAT_TITLES[stat], "+%d%%" % roundi(100.0 * Survey.POINT * points_in(save, stat))]]
+	var out := [[STAT_TITLES[stat], bonus_text(save, stat)]]
 	match stat:
 		"speed":
 			out.append(["TRAVEL, ACROSS THE CHART" if save.survey_tier == 0 else "TRAVEL, PER LANE HOP",
@@ -294,6 +297,20 @@ static func orders_preview(save: SaveGame, on: bool) -> String:
 	var after := orders_text(save)
 	save.survey_autopilot = not on
 	return PREVIEW_LINE % [TranslationServer.translate("STANDING ORDERS"), before, after]
+
+
+## A stat's row figure, its real effect now: +25% a point for SPEED / REPLICATION / CONVERSION, the
+## clash strength ASSERTIVENESS adds (Survey.combat_point a point: +10%, +15% with AGILE, +25% with
+## CROSS-FUNCTIONAL), STANDING ORDERS the share and period they run at (8% · 2.9 S).
+static func bonus_text(save: SaveGame, stat: String) -> String:
+	var n := points_in(save, stat)
+	match stat:
+		"combat":
+			return "+%d%%" % roundi(100.0 * Survey.combat_point(save) * n)
+		"orders":
+			return "%d%% · %s" % [roundi(100.0 * Survey.auto_share(save)),
+					TranslationServer.translate("%s S") % Num.fixed(Survey.auto_period(save), 1)]
+	return "+%d%%" % roundi(100.0 * Survey.POINT * n)
 
 
 ## Bodies a minute the survey takes at this spec and these tree steps (an estimate, see STEP_RATIO).

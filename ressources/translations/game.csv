@@ -4904,9 +4904,9 @@ Interns convert grey bodies faster.","Jeder Himmelskörper ist ein Interessent.
 Praktikanten übernehmen graue Himmelskörper schneller."
 DISPATCH,DISPATCH,ENTSENDUNG
 "Movement is a line item.
-Drones fly faster, and standing orders go out sooner and send more.","Movement is a line item.
-Interns fly faster, and standing orders go out sooner and send more.","Bewegung ist ein Haushaltsposten.
-Praktikanten fliegen schneller, Daueraufträge ergehen früher und schicken mehr."
+Drones fly faster.","Movement is a line item.
+Interns fly faster.","Bewegung ist ein Haushaltsposten.
+Praktikanten fliegen schneller."
 WAITS FOR THE SURVEY TAPE AT:,WAITS FOR THE SURVEY TAPE AT:,WARTET AUF DEN ERFASSUNGSSTREIFEN BEI:
 NEEDS %s OF THE UNIVERSE,NEEDS %s OF THE UNIVERSE,BENÖTIGT %s DES UNIVERSUMS
 NEEDS THE ROCKET BUILT ON THE PAD,NEEDS THE ROCKET BUILT ON THE PAD,BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE
@@ -5048,9 +5048,9 @@ TOMATO ACCOUNTS J,TOMATO ACCOUNTS J,TOMATENKONTEN J
 "UNDER REVIEW · %d S","UNDER REVIEW · %d S","UNTER PRÜFUNG · %d S"
 OVERSTAFFED,OVERSTAFFED,ÜBERBESETZT
 "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. DISPATCH opens on the SURVEY sheet.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
-Klicken Sie einen unserer Himmelskörper an und ziehen Sie seinen DAUERAUFTRAG-Griff auf den nächsten, der Kohl werden soll. Das ist seine Dauerroute: Alle 5 s schickt ein in Ruhe gelassener Himmelskörper 2 % seiner Praktikanten dorthin. Ohne Route behält er seine Leute. ENTSENDUNG öffnet sich auf dem VERMESSUNGS-Blatt."
+Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. BOOST points on the SURVEY sheet make them send more, more often.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
+Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. BOOST points on the SURVEY sheet make them send more, more often.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
+Klicken Sie einen unserer Himmelskörper an und ziehen Sie seinen DAUERAUFTRAG-Griff auf den nächsten, der Kohl werden soll. Das ist seine Dauerroute: Alle 5 s schickt ein in Ruhe gelassener Himmelskörper 2 % seiner Praktikanten dorthin. Ohne Route behält er seine Leute. BOOST-Punkte auf dem VERMESSUNGS-Blatt lassen ihn mehr und öfter schicken."
 "Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Ziele werden jetzt nach Leistung ausgewählt. Die Schwächsten wurden benachrichtigt.
@@ -5058,14 +5058,14 @@ Ein Himmelskörper ohne Dauerroute schickt seine Praktikanten zum schwächsten N
 "%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.","%s IS UNDER REVIEW. ACQUISITION EFFORT QUARTERED FOR %d S.","%s STEHT UNTER PRÜFUNG. ÜBERNAHMEAUFWAND %d S LANG GEVIERTELT."
 RAISE THE CAP I,RAISE THE CAP I,OBERGRENZE ANHEBEN I
 "Exemplary conduct has been converted into headroom.
-The drone specification takes 12 AUTONOMY points, not 8.","Exemplary conduct has been converted into headroom.
-The job description takes 12 AUTONOMY points, not 8.","Vorbildliches Verhalten wurde in Spielraum umgewandelt.
-Die Stellenbeschreibung fasst 12 AUTONOMIE-Punkte statt 8."
+The drone specification takes 12 BOOST points, not 8.","Exemplary conduct has been converted into headroom.
+The job description takes 12 BOOST points, not 8.","Vorbildliches Verhalten wurde in Spielraum umgewandelt.
+Die Stellenbeschreibung fasst 12 BOOST-Punkte statt 8."
 RAISE THE CAP II,RAISE THE CAP II,OBERGRENZE ANHEBEN II
 "The ceiling has been moved. Nobody saw who moved it.
-The drone specification takes 16 AUTONOMY points, not 12.","The ceiling has been moved. Nobody saw who moved it.
-The job description takes 16 AUTONOMY points, not 12.","Die Decke wurde verschoben. Niemand hat gesehen, von wem.
-Die Stellenbeschreibung fasst 16 AUTONOMIE-Punkte statt 12."
+The drone specification takes 16 BOOST points, not 12.","The ceiling has been moved. Nobody saw who moved it.
+The job description takes 16 BOOST points, not 12.","Die Decke wurde verschoben. Niemand hat gesehen, von wem.
+Die Stellenbeschreibung fasst 16 BOOST-Punkte statt 12."
 COMMENDATION SCHEDULE I,COMMENDATION SCHEDULE I,BELOBIGUNGSTABELLE I
 "Valour is now paid by the speck, on a schedule.
 Won battles pay 25% more commendations.","Valour is now paid by the speck, on a schedule.
@@ -5118,7 +5118,7 @@ Won battles pay more, interns fight harder, and fewer walk out.","Jeder Vorfall 
 Gewonnene Gefechte bringen mehr, Praktikanten kämpfen härter, und weniger legen die Arbeit nieder."
 FORM SV-2 · DRONE SPECIFICATION,FORM SV-2 · JOB DESCRIPTION,FORMULAR SV-2 · STELLENBESCHREIBUNG
 The drone has been given a job description. It has started reading it.,The intern has been given a job description. They have started reading it.,"Der Praktikant hat eine Stellenbeschreibung erhalten. Er hat angefangen, sie zu lesen."
-AUTONOMY,AUTONOMY,AUTONOMIE
+BOOST,BOOST,BOOST
 REPLICATION,REPLICATION,REPLIKATION
 CONVERSION,CONVERSION,UMWANDLUNG
 %d UNASSIGNED,%d UNASSIGNED,%d NICHT ZUGEWIESEN
@@ -5139,11 +5139,11 @@ NOT ISSUED,NOT ISSUED,NICHT ERTEILT
 SUSPENDED,SUSPENDED,AUSGESETZT
 EVERY %s S · %d%%,EVERY %s S · %d%%,ALLE %s S · %d%%
 IN FORCE,IN FORCE,IN KRAFT
-Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left.,Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left.,Replikation: FLOTTENAUSBAU. Umwandlung: FEINDLICHES ONBOARDING. Flugzeit: EILÜBERSTELLUNG. Daueraufträge: ROUTINE-ENTSENDUNG und DELEGIERTE BEFUGNIS. Jeder Schritt ist links auf der Karte abgelegt.
+Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the DRONE SPECIFICATION is filed.,Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the JOB DESCRIPTION is filed.,Replikation: FLOTTENAUSBAU. Umwandlung: FEINDLICHES ONBOARDING. Flugzeit: EILÜBERSTELLUNG. Jeder Schritt ist links auf der Karte abgelegt. Daueraufträge: BOOST-Punkte, sobald die STELLENBESCHREIBUNG abgelegt ist.
 "The drone has been given a job description. It has started reading it.
-The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage drone follows the sheet.","The intern has been given a job description. They have started reading it.
-The JOB DESCRIPTION panel opens on the SURVEY sheet: buy AUTONOMY points with Findings and spread them over SPEED, REPLICATION and CONVERSION as often as you like. Every cabbage intern follows the sheet.","Der Praktikant hat eine Stellenbeschreibung erhalten. Er hat angefangen, sie zu lesen.
-Auf dem VERMESSUNGS-Blatt öffnet sich die STELLENBESCHREIBUNG: Kaufen Sie AUTONOMIE-Punkte mit Befunden und verteilen Sie sie beliebig oft auf TEMPO, REPLIKATION und UMWANDLUNG. Jeder Kohlpraktikant hält sich an das Blatt."
+The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the drones' stats as often as you like. Every cabbage drone follows the sheet.","The intern has been given a job description. They have started reading it.
+The JOB DESCRIPTION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the interns' stats as often as you like. Every cabbage intern follows the sheet.","Der Praktikant hat eine Stellenbeschreibung erhalten. Er hat angefangen, sie zu lesen.
+Auf dem VERMESSUNGS-Blatt öffnet sich die STELLENBESCHREIBUNG: Kaufen Sie BOOST-Punkte mit Befunden und verteilen Sie sie beliebig oft auf die Werte der Praktikanten. Jeder Kohlpraktikant hält sich an das Blatt."
 FILE THE INCIDENTS,FILE THE INCIDENTS,VORFÄLLE PROTOKOLLIEREN
 "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute.","Several unscheduled meetings have occurred. From now on they will be minuted.
@@ -5549,3 +5549,9 @@ Straight to the telescope,Straight to the telescope,Direkt zum Teleskop
 "PICKETS CLEARED +%s","PICKETS CLEARED +%s","STREIKPOSTEN GERÄUMT +%s"
 "OVERSTAFFED · %s AT WORK","OVERSTAFFED · %s AT WORK","ÜBERBESETZT · %s ARBEITEN"
 "UNDERSTAFFED · NEEDS %s","UNDERSTAFFED · NEEDS %s","UNTERBESETZT · BRAUCHT %s"
+Drones fly faster.,Interns fly faster.,Praktikanten fliegen schneller.
+Owned bodies build drones faster.,Owned bodies hire interns faster.,Eigene Himmelskörper stellen schneller ein.
+Drones convert bodies faster.,Interns convert bodies faster.,Praktikanten wandeln schneller um.
+Drones hit harder in fights.,Interns hit harder in fights.,Praktikanten treffen im Gefecht härter.
+"Standing orders send more, more often.","Standing orders send more, more often.","Daueraufträge schicken mehr, öfter."
+"Moving points is free. From point 2 on, each point bought makes walkouts brew faster.","Moving points is free. From point 2 on, each point bought makes walkouts brew faster.",Umverteilen ist kostenlos. Ab Punkt 2 bahnt jeder gekaufte Punkt Arbeitsniederlegungen schneller an.

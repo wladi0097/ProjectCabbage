@@ -137,6 +137,7 @@ func test_the_universe_start_holds_the_sims_share_and_battles_at_the_turn() -> v
 	assert_float(save.universe_owned).is_equal(5e-11)  # GALAXY filed whole: 5e17 Earths.
 	assert_int(SurveyTree.level(save, "fleet")).is_equal(4)
 	assert_int(save.autonomy_bought).is_equal(2)
+	assert_int(Survey.spec_points(save, "orders")).is_equal(1)  # The sim's split: REPLICATION, then STANDING ORDERS.
 	assert_int(save.battles_lost).is_greater(0)
 
 
@@ -159,7 +160,7 @@ func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office
 func test_the_galaxy_start_holds_the_sims_share_and_tree_at_the_galaxy_opening() -> void:
 	var save := _start(5)
 	assert_float(save.universe_owned).is_equal(3.3345e-23)  # SYSTEM filed whole: 333,450 Earths.
-	assert_int(SurveyTree.level(save, "delegate")).is_equal(1)
+	assert_int(SurveyTree.level(save, "transit")).is_equal(1)
 	assert_int(SurveyTree.level(save, "onboard")).is_equal(2)
 
 

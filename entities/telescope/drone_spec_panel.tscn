@@ -348,40 +348,41 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16
-text = "Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Standing orders: ROUTINE DISPATCH and DELEGATED AUTHORITY. Each step is filed on the chart to the left."
+text = "Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the DRONE SPECIFICATION is filed."
 autowrap_mode = 3
 
 [node name="Config" type="VBoxContainer" parent="Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 3
 
 [node name="Rule2" type="HSeparator" parent="Rows/Config"]
 layout_mode = 2
 
-[node name="Autonomy" type="HBoxContainer" parent="Rows/Config"]
+[node name="Boost" type="HBoxContainer" parent="Rows/Config"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Rows/Config/Autonomy"]
+[node name="Title" type="Label" parent="Rows/Config/Boost"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "AUTONOMY"
+text = "BOOST"
 
-[node name="Points" type="Label" parent="Rows/Config/Autonomy"]
+[node name="Free" type="Label" parent="Rows/Config/Boost"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = "0 / 8"
-horizontal_alignment = 2
-
-[node name="Free" type="Label" parent="Rows/Config"]
-unique_name_in_owner = true
-layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16
 text = "0 UNASSIGNED"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Rows/Config/Boost"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "0 / 8"
 horizontal_alignment = 2
 
 [node name="Buy" type="Button" parent="Rows/Config"]
@@ -392,15 +393,22 @@ text = "REQUISITION POINT 1 · ¶200K"
 
 [node name="Speed" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
 
 [node name="Head" type="HBoxContainer" parent="Rows/Config/Speed"]
 layout_mode = 2
 
 [node name="Name" type="Label" parent="Rows/Config/Speed/Head"]
 layout_mode = 2
-size_flags_horizontal = 3
 text = "SPEED"
+
+[node name="Desc" type="Label" parent="Rows/Config/Speed/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Drones fly faster."
+text_overrun_behavior = 3
 
 [node name="Bonus" type="Label" parent="Rows/Config/Speed/Head"]
 layout_mode = 2
@@ -413,10 +421,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "−"
 
 [node name="Pips" type="Control" parent="Rows/Config/Speed/Bar"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -425,19 +434,27 @@ mouse_filter = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "+"
 
 [node name="Replication" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
 
 [node name="Head" type="HBoxContainer" parent="Rows/Config/Replication"]
 layout_mode = 2
 
 [node name="Name" type="Label" parent="Rows/Config/Replication/Head"]
 layout_mode = 2
-size_flags_horizontal = 3
 text = "REPLICATION"
+
+[node name="Desc" type="Label" parent="Rows/Config/Replication/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Owned bodies build drones faster."
+text_overrun_behavior = 3
 
 [node name="Bonus" type="Label" parent="Rows/Config/Replication/Head"]
 layout_mode = 2
@@ -450,10 +467,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "−"
 
 [node name="Pips" type="Control" parent="Rows/Config/Replication/Bar"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -462,19 +480,27 @@ mouse_filter = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "+"
 
 [node name="Conversion" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
 
 [node name="Head" type="HBoxContainer" parent="Rows/Config/Conversion"]
 layout_mode = 2
 
 [node name="Name" type="Label" parent="Rows/Config/Conversion/Head"]
 layout_mode = 2
-size_flags_horizontal = 3
 text = "CONVERSION"
+
+[node name="Desc" type="Label" parent="Rows/Config/Conversion/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Drones convert bodies faster."
+text_overrun_behavior = 3
 
 [node name="Bonus" type="Label" parent="Rows/Config/Conversion/Head"]
 layout_mode = 2
@@ -487,10 +513,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "−"
 
 [node name="Pips" type="Control" parent="Rows/Config/Conversion/Bar"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -499,20 +526,27 @@ mouse_filter = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "+"
 
 [node name="Combat" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
 
 [node name="Head" type="HBoxContainer" parent="Rows/Config/Combat"]
 layout_mode = 2
 
 [node name="Name" type="Label" parent="Rows/Config/Combat/Head"]
 layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 1
 text = "ASSERTIVENESS"
+
+[node name="Desc" type="Label" parent="Rows/Config/Combat/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Drones hit harder in fights."
+text_overrun_behavior = 3
 
 [node name="Bonus" type="Label" parent="Rows/Config/Combat/Head"]
 layout_mode = 2
@@ -525,10 +559,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "−"
 
 [node name="Pips" type="Control" parent="Rows/Config/Combat/Bar"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -537,11 +572,58 @@ mouse_filter = 2
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "+"
+
+[node name="Orders" type="VBoxContainer" parent="Rows/Config"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Rows/Config/Orders"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Rows/Config/Orders/Head"]
+layout_mode = 2
+text = "STANDING ORDERS"
+
+[node name="Desc" type="Label" parent="Rows/Config/Orders/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Standing orders send more, more often."
+text_overrun_behavior = 3
+
+[node name="Bonus" type="Label" parent="Rows/Config/Orders/Head"]
+layout_mode = 2
+text = "2% · 5.0 S"
+
+[node name="Bar" type="HBoxContainer" parent="Rows/Config/Orders"]
+layout_mode = 2
+
+[node name="Minus" type="Button" parent="Rows/Config/Orders/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "−"
+
+[node name="Pips" type="Control" parent="Rows/Config/Orders/Bar"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Plus" type="Button" parent="Rows/Config/Orders/Bar"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
 text = "+"
 
 [node name="Note" type="Label" parent="Rows/Config"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16
-text = "Each point adds 25%. Reallocation is free of charge."
+text = "Moving points is free. From point 2 on, each point bought makes walkouts brew faster."
 autowrap_mode = 3

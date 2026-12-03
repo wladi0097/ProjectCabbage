@@ -23,7 +23,7 @@ func after_test() -> void:
 ## A save with both slice 1 cards stamped, rich, the tape at `place`.
 func _save(place: float) -> SaveGame:
 	var save := SaveGame.new()
-	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, SurveyTree.ORDERS_CARD])
+	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, Survey.CARD_ORDERS])
 	save.coins = 1000000000
 	save.findings = 1000000
 	save.universe_owned = SurveyTree.place_pct(place)
@@ -38,11 +38,6 @@ func test_each_survey_branch_opens_only_with_its_paper_card() -> void:
 		assert_bool(SurveyTree.can_buy(node.id, save)).override_failure_message(node.id).is_false()
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD])
 	for id: String in ["employee_month", "fleet_1", "onboard_1", "transit_1"]:  # Faster drones help the hand.
-		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
-	for id: String in ["dispatch_1", "delegate_1"]:
-		assert_bool(SurveyTree.is_shown(id, save)).override_failure_message(id).is_false()
-	save.stamped.append(SurveyTree.ORDERS_CARD)
-	for id: String in ["dispatch_1", "delegate_1"]:
 		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
 
 
@@ -65,7 +60,7 @@ func test_survey_cards_and_steps_gate_on_the_universe_share_not_on_minutes() -> 
 	save.play_seconds = 10 * 3600  # Hours in, nothing surveyed: still nothing.
 	assert_bool(SurveyTree.can_buy("fleet_1", save)).is_false()
 	var fresh := _save(30.0)  # No time played, the whole universe ours: every first step is open.
-	for id: String in ["employee_month", "fleet_1", "onboard_1", "transit_1", "dispatch_1", "delegate_1"]:
+	for id: String in ["employee_month", "fleet_1", "onboard_1", "transit_1"]:
 		assert_bool(SurveyTree.can_buy(id, fresh)).override_failure_message(id).is_true()
 	for node: Dictionary in SurveyTree.NODES:  # Every gate is a tape place, none a minute.
 		assert_bool(node.has("place")).override_failure_message(node.id).is_true()
@@ -80,12 +75,12 @@ func test_no_survey_step_before_minute_sixty_eight_is_priced_in_cabbages() -> vo
 
 func test_buying_a_step_pays_its_price_and_raises_its_chain() -> void:
 	var save := _save(30.0)
-	assert_bool(SurveyTree.buy("dispatch_1", save)).is_true()
-	assert_int(save.coins).is_equal(1000000000 - 750000)
-	assert_dict(save.survey_tree).is_equal({dispatch = 1})
-	assert_bool(SurveyTree.is_bought("dispatch_1", save)).is_true()
-	assert_bool(SurveyTree.is_bought("dispatch_2", save)).is_false()
-	assert_bool(SurveyTree.buy("dispatch_1", save)).is_false()  # Once.
+	assert_bool(SurveyTree.buy("transit_1", save)).is_true()
+	assert_int(save.coins).is_equal(1000000000 - 500000)
+	assert_dict(save.survey_tree).is_equal({transit = 1})
+	assert_bool(SurveyTree.is_bought("transit_1", save)).is_true()
+	assert_bool(SurveyTree.is_bought("transit_2", save)).is_false()
+	assert_bool(SurveyTree.buy("transit_1", save)).is_false()  # Once.
 
 
 func test_the_survey_sheet_holds_the_tree_on_its_rules() -> void:
@@ -171,7 +166,7 @@ func test_a_rule_and_a_darker_column_part_the_tree_from_the_side_panel() -> void
 
 func _late_save() -> SaveGame:
 	var save := _save(30.0)
-	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, SurveyTree.ORDERS_CARD, SurveyTree.INCIDENTS_CARD,
+	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, Survey.CARD_ORDERS, SurveyTree.INCIDENTS_CARD,
 			SurveyTree.AGILE_CARD, SurveyTree.ALLOTMENTS_CARD, SurveyTree.STALK_CARD, DroneSpec.CARD])
 	return save
 
@@ -380,9 +375,8 @@ func test_the_survey_sheet_is_a_dark_star_chart_drawn_in_pale_ink() -> void:
 	assert_float(tree.ink.s).is_less(0.2)  # Cold and pale: the cabbage green stays the only colour.
 
 
-func test_each_delegated_authority_step_doubles_the_standing_orders_share() -> void:
-	assert_float(SurveyTree.STEP.delegate).is_equal(2.0)
-	for id: String in ["delegate_1", "delegate_2"]:
-		assert_str(SurveyTree.node_data(id).body).contains("%")
-	assert_str(SurveyTree.node_data("delegate_1").body).contains("4%").contains("2%")
-	assert_str(SurveyTree.node_data("delegate_2").body).contains("8%").contains("4%")
+func test_standing_orders_get_stronger_only_on_the_boost_panel_not_on_the_tree() -> void:
+	assert_bool(SurveyTree.STEP.has("dispatch") or SurveyTree.STEP.has("delegate")).is_false()
+	for node: Dictionary in SurveyTree.NODES:
+		assert_str(node.card).override_failure_message(node.id).is_not_equal(Survey.CARD_ORDERS)
+	assert_array(DroneSpec.STATS).contains(["orders"])

@@ -663,8 +663,6 @@ survey_tree
 captured
 commendations
 allot
-delegate
-dispatch
 fleet
 onboard
 place
@@ -770,6 +768,7 @@ survey_review_until
 survey_reviews
 survey_standing
 combat
+orders
 fight_seed
 custom
 disc

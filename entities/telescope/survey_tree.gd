@@ -11,8 +11,8 @@ extends Control
 ## steps are tools/survey_sim.py's TREE (place_at of each step's minute). Positions only follow the
 ## tree plan's motifs: FLEET buds off up-left like dividing cells (each step at alternating ±60°),
 ## ACQUISITIONS crawls up-right like a leaf vein (a midrib, steps forking off either side), DISPATCH
-## is a clock face on the right (TRANSIT out along the minute hand, ROUTINE DISPATCH at 9 and 12,
-## DELEGATED AUTHORITY at 6 and 3), HUMAN RESOURCES is tally marks on the left (a gate of four:
+## is a clock face on the right (TRANSIT out along the minute hand; standing orders are strengthened
+## with BOOST points on the drone panel, not here), HUMAN RESOURCES is tally marks on the left (a gate of four:
 ## COMMENDATION ×2, HAZARD ×2; a second gate: RETENTION ×2, CROSS-FUNCTIONAL, FULL CREDIT; SUGGESTION
 ## BOX a square at the end), and RAISE THE CAP I–II hang above the root plate as two rivets, paid in
 ## commendations. SUPPLY LINE is a taproot down toward the farm (ALLOTMENT YIELD, paid in cabbages), and
@@ -26,7 +26,6 @@ extends Control
 ## repeatable button paid in Findings that grants commendations and silences the music for a minute.
 
 const REPLICATION_CARD := "replication_clause"
-const ORDERS_CARD := "standing_orders"
 const INCIDENTS_CARD := "file_incidents"
 const AGILE_CARD := "agile"
 const ALLOTMENTS_CARD := "allotments"
@@ -42,11 +41,11 @@ const SILENCE_SECONDS := 60
 ## The tree's share of the sheet's width (the Side column takes the right third).
 const SIDE_SHARE := 0.667
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
-## flight speed, DISPATCH: the standing orders' period, DELEGATE: their share, ALLOT: ORBITAL
+## flight speed, ALLOT: ORBITAL
 ## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
 ## the walkout drift k, NOTICE: the Head Office's charge, PIVOT: its turn rate, COUNTERSIGN: a
 ## holding's wait after a sign-off).
-const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, dispatch = 0.8, delegate = 2.0, allot = 1.6,
+const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, allot = 1.6,
 		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8, pivot = 1.25, countersign = 0.75}
 
 const NODES := [
@@ -93,27 +92,13 @@ const NODES := [
 	{id = "transit_4", parent = "transit_3", at = Vector2(2.311, -0.611), icon = "belt", price = 4000000,
 		card = REPLICATION_CARD, place = 14.35, title = "EXPEDITED TRANSIT IV",
 		body = "The speed of light is under review.\nDrones fly another 50% faster. Every trip takes a third less time."},
-	# ROUTINE DISPATCH at 9 and 12: the standing orders' period ×0.8 a step (5 → 4 → 3.2 s).
-	{id = "dispatch_1", parent = "", at = Vector2(0.750, 0.450), icon = "clock", price = 750000,
-		card = ORDERS_CARD, place = 1.42, title = "ROUTINE DISPATCH I",
-		body = "Initiative is now scheduled.\nStanding orders go out every 4 s, not every 5 s."},
-	{id = "dispatch_2", parent = "dispatch_1", at = Vector2(1.250, -0.050), icon = "clock", price = 2250000,
-		card = ORDERS_CARD, place = 6.55, title = "ROUTINE DISPATCH II",
-		body = "The schedule was tightened. Initiative is now compulsory.\nStanding orders go out every 3.2 s, not every 4 s."},
-	# DELEGATED AUTHORITY at 6 and 3: the standing orders' share ×2 a step (2 → 4 → 8%).
-	{id = "delegate_1", parent = "", at = Vector2(1.250, 0.950), icon = "megaphone", price = 1000000,
-		card = ORDERS_CARD, place = 5.50, title = "DELEGATED AUTHORITY I",
-		body = "Authority has been delegated. Accountability has not.\nA standing order sends 4% of a body's drones, not 2%."},
-	{id = "delegate_2", parent = "delegate_1", at = Vector2(1.750, 0.450), icon = "megaphone", price = 3000000,
-		card = ORDERS_CARD, place = 8.75, title = "DELEGATED AUTHORITY II",
-		body = "Sign-off now happens at the lowest level available.\nA standing order sends 8% of a body's drones, not 4%."},
 	# RAISE THE CAP I–II: two rivets above the root plate, paid in commendations (cap 8 → 12 → 16).
 	{id = "raise_cap_1", parent = "employee_month", at = Vector2(0.0, -0.72), icon = "desk", price = 1000,
 		currency = "commendations", card = INCIDENTS_CARD, place = 29.22, title = "RAISE THE CAP I",
-		body = "Exemplary conduct has been converted into headroom.\nThe drone specification takes 12 AUTONOMY points, not 8."},
+		body = "Exemplary conduct has been converted into headroom.\nThe drone specification takes 12 BOOST points, not 8."},
 	{id = "raise_cap_2", parent = "raise_cap_1", at = Vector2(0.0, -1.02), icon = "desk", price = 1500,
 		currency = "commendations", card = INCIDENTS_CARD, place = 29.57, title = "RAISE THE CAP II",
-		body = "The ceiling has been moved. Nobody saw who moved it.\nThe drone specification takes 16 AUTONOMY points, not 12."},
+		body = "The ceiling has been moved. Nobody saw who moved it.\nThe drone specification takes 16 BOOST points, not 12."},
 	# HUMAN RESOURCES (tally marks, left). First gate: COMMENDATION ×2, HAZARD ×2.
 	{id = "commend_1", parent = "", at = Vector2(-0.55, 0.15), icon = "lens", price = 8000000,
 		card = INCIDENTS_CARD, place = 9.12, title = "COMMENDATION SCHEDULE I",
@@ -202,8 +187,8 @@ const THEMES := [
 		"Staff are produced on site.\nEvery body we own builds more drones."],
 	["ACQUISITIONS", Vector2(0.38, -0.36), ["onboard_1"],
 		"Every body is a prospect.\nDrones convert grey bodies faster."],
-	["DISPATCH", Vector2(1.25, 0.45), ["transit_1", "dispatch_1", "delegate_1"],
-		"Movement is a line item.\nDrones fly faster, and standing orders go out sooner and send more."],
+	["DISPATCH", Vector2(1.25, 0.45), ["transit_1"],
+		"Movement is a line item.\nDrones fly faster."],
 	["HUMAN RESOURCES", Vector2(-0.30, 0.42), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
 		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out."],
 	["SUPPLY LINE", Vector2(0.15, 0.80), ["allot_1"],

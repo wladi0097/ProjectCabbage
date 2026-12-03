@@ -29,7 +29,7 @@ func _save(findings := 100000000) -> SaveGame:
 	return save
 
 
-func test_every_autonomy_point_costs_less_than_the_findings_limit() -> void:
+func test_every_boost_point_costs_less_than_the_findings_limit() -> void:
 	assert_int(DroneSpec.price_of(1)).is_equal(200000)
 	assert_int(DroneSpec.price_of(2)).is_equal(450000)
 	var most := DroneSpec.CAP + 2 * DroneSpec.CAP_STEP
@@ -48,7 +48,7 @@ func test_buying_a_point_pays_its_findings() -> void:
 	assert_int(DroneSpec.bought(save)).is_equal(1)
 
 
-func test_autonomy_points_cannot_exceed_the_cap() -> void:
+func test_boost_points_cannot_exceed_the_cap() -> void:
 	var save := _save()
 	for i in 20:
 		DroneSpec.buy_point(save)
@@ -250,7 +250,7 @@ func test_hovering_minus_on_assertiveness_previews_the_clash_strength_by_the_rea
 	var now := Survey.strength(save)
 	var tip := DroneSpec.preview(save, "combat", -1)
 	DroneSpec.lower(save, "combat")
-	assert_str(tip).is_equal("ASSERTIVENESS +25%% → +0%%\nCLASH STRENGTH ×%s → ×%s" % [Num.fixed(now, 2), Num.fixed(Survey.strength(save), 2)])
+	assert_str(tip).is_equal("ASSERTIVENESS +10%% → +0%%\nCLASH STRENGTH ×%s → ×%s" % [Num.fixed(now, 2), Num.fixed(Survey.strength(save), 2)])
 	assert_str(DroneSpec.preview(save, "combat", -1)).is_empty()  # Nothing to take back.
 
 
@@ -262,3 +262,90 @@ func test_hovering_the_standing_orders_switch_previews_the_orders_before_and_aft
 	assert_str(DroneSpec.orders_preview(save, false)).is_equal("STANDING ORDERS %s → SUSPENDED" % running)
 	assert_bool(save.survey_autopilot).is_true()  # A preview only.
 	assert_str(DroneSpec.orders_preview(save, true)).is_empty()  # Already in force.
+
+
+func test_the_panel_is_titled_boost() -> void:
+	SaveManager.save = _save()
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	assert_str((panel.get_node("Rows/Config/Boost/Title") as Label).text).is_equal("BOOST")
+
+
+func test_assertiveness_shows_its_real_strength_per_point() -> void:
+	var save := _save()
+	save.spec = {combat = 1}
+	assert_str(DroneSpec.bonus_text(save, "combat")).is_equal("+10%")  # Survey.combat_point, not POINT.
+	save.stamped.append(SurveyTree.AGILE_CARD)
+	assert_str(DroneSpec.bonus_text(save, "combat")).is_equal("+15%")
+	save.survey_tree = {crossfunc = 1}
+	save.spec = {combat = 2}
+	assert_str(DroneSpec.bonus_text(save, "combat")).is_equal("+50%")
+	assert_float(Survey.strength(save)).is_equal_approx(1.5, 1e-9)  # What the row says is what fights.
+
+
+func test_the_tempo_stats_show_a_quarter_a_point() -> void:
+	var save := _save()
+	save.spec = {speed = 2, replication = 1}
+	assert_str(DroneSpec.bonus_text(save, "speed")).is_equal("+50%")
+	assert_str(DroneSpec.bonus_text(save, "replication")).is_equal("+25%")
+	assert_str(DroneSpec.bonus_text(save, "conversion")).is_equal("+0%")
+
+
+func test_the_standing_orders_row_shows_the_share_and_period_they_run_at() -> void:
+	var save := _save()
+	assert_str(DroneSpec.bonus_text(save, "orders")).is_equal("2% · 5.0 S")
+	save.spec = {orders = 1}
+	assert_str(DroneSpec.bonus_text(save, "orders")).is_equal("4% · 4.0 S")
+
+
+func test_points_in_standing_orders_are_assigned_like_any_other_stat() -> void:
+	var save := _save()
+	save.stamped.append(Survey.CARD_ORDERS)
+	DroneSpec.buy_point(save)
+	assert_bool(DroneSpec.raise(save, "orders")).is_true()
+	assert_float(Survey.auto_share(save)).is_equal_approx(0.04, 1e-9)
+	assert_str(DroneSpec.preview(save, "orders", -1)).is_equal("STANDING ORDERS 4% · 4.0 S → 2% · 5.0 S")
+
+
+func test_the_standing_orders_row_shows_only_once_standing_orders_are_issued() -> void:
+	var save := _save()
+	SaveManager.save = save
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	panel._process(0.0)
+	assert_bool((panel._row("orders") as Control).visible).is_false()
+	assert_bool((panel._row("combat") as Control).visible).is_true()
+	save.stamped.append(Survey.CARD_ORDERS)
+	panel._process(0.0)
+	assert_bool((panel._row("orders") as Control).visible).is_true()
+
+
+func test_each_stat_row_says_in_a_line_what_it_does() -> void:
+	SaveManager.save = _save()
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	for stat in DroneSpec.STATS:
+		var line := panel._row(stat).get_node("Head/Desc") as Label
+		assert_str(line.text).override_failure_message(stat).is_not_empty()
+	assert_str((panel._row("orders").get_node("Head/Desc") as Label).text).contains("Standing orders")
+
+
+func test_the_panel_says_points_speed_up_walkouts_from_the_second() -> void:
+	SaveManager.save = _save()
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	assert_str((panel.get_node("Rows/Config/Note") as Label).text).contains("walkouts").contains("point 2")
+	assert_int(Survey.DRIFT_POINTS).is_equal(2)  # The note's "point 2" is the rule's.
+
+
+func test_the_boost_pips_are_grey_not_research_cyan() -> void:
+	assert_float(DroneSpec.PIP_FILL.s).is_less(0.15)
+	assert_float(DroneSpec.PIP_INK.s).is_less(0.15)
+	var scene := load("res://entities/telescope/drone_spec_panel.tscn") as PackedScene
+	var panel: Node = auto_free(scene.instantiate())
+	var on := (panel.get_node("%InForce") as Button).get_theme_stylebox("pressed") as StyleBoxFlat
+	assert_bool(DroneSpec.PIP_FILL.is_equal_approx(on.bg_color)).is_true()  # The grey of the STANDING ORDERS switch.
