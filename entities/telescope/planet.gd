@@ -152,6 +152,12 @@ var _count_at := 0
 var _count_frame := -1
 
 
+## Every label the body wears (shown or not): name, count, arrivals, status tag, done tick, alert,
+## threat line and stamp (SurveyInput fades the ones its handles would cover).
+func labels() -> Array[Label3D]:
+	return [_name, _count, _coming, _tag, _done, _alert, _threat, _stamp]
+
+
 ## Hides the count tag and the arrivals beside it until the next show_count (Universe.declutter_counts).
 func hide_count() -> void:
 	_count.visible = false

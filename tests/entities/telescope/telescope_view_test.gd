@@ -189,7 +189,7 @@ func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
 	assert_bool(view.visible).is_true()
 
 
-func test_survey_to_desk_and_help_are_upright_tabs_in_a_row_on_the_bottom_edge() -> void:
+func test_survey_to_desk_and_help_are_small_upright_tabs_in_a_row_on_the_bottom_edge() -> void:
 	var view := _view(true)
 	var tabs: Array[Button] = [view.get_node("%SurveyTab"), view.get_node("%Back"), view.get_node("%Help")]
 	for tab in tabs:
@@ -197,15 +197,18 @@ func test_survey_to_desk_and_help_are_upright_tabs_in_a_row_on_the_bottom_edge()
 		assert_float(tab.anchor_top).is_equal(1.0)
 		assert_float(tab.anchor_bottom).is_equal(1.0)
 		assert_float(tab.offset_bottom).is_equal(0.0)  # Sitting on the bottom edge.
-		assert_float(tab.offset_bottom - tab.offset_top).is_equal(48.0)
-		assert_float(tab.offset_right - tab.offset_left).is_equal(220.0)
+		# Small (about half the old 220 x 48 footprint) but still readable, the icon shrunk to match.
+		assert_float(tab.offset_bottom - tab.offset_top).is_equal(34.0)
+		assert_float(tab.offset_right - tab.offset_left).is_equal(150.0)
+		assert_int(tab.get_theme_font_size("font_size")).is_between(16, 20)
+		assert_int(tab.get_theme_constant("icon_max_width")).is_less_equal(20)
 		assert_object(tab.get_theme_stylebox("normal")).is_same(tabs[0].get_theme_stylebox("normal"))
 		assert_object(tab.get_theme_stylebox("hover")).is_same(tabs[0].get_theme_stylebox("hover"))
 		assert_int(tab.get_theme_font_size("font_size")).is_equal(tabs[0].get_theme_font_size("font_size"))
 		assert_object(tab.icon).is_not_null()
 	# SURVEY, TO DESK, HELP from left to right, one gap apart, the row ending clear of the right edge.
-	assert_float(tabs[1].offset_left - tabs[0].offset_right).is_equal(16.0)
-	assert_float(tabs[2].offset_left - tabs[1].offset_right).is_equal(16.0)
+	assert_float(tabs[1].offset_left - tabs[0].offset_right).is_equal(10.0)
+	assert_float(tabs[2].offset_left - tabs[1].offset_right).is_equal(10.0)
 	assert_float(tabs[2].offset_right).is_equal(-24.0)
 	assert_float(tabs[0].offset_left).is_greater_equal(-1920.0 / 2.0)  # The right half: clear of the HEAD OFFICE lower left.
 
@@ -244,6 +247,24 @@ func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> 
 	assert_bool(tab.visible).is_true()
 	tab.pressed.emit()
 	assert_bool(view.sheet_open()).is_true()
+
+
+func test_hovering_a_selected_body_shows_no_hover_info_but_other_bodies_still_do() -> void:
+	var view := _view(true)
+	view._process(0.0)
+	var universe := _universe(view)
+	var input := universe.get_node("SurveyInput") as SurveyInput
+	var earth := universe.get_node("Tiers/System/Earth") as Planet
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
+	assert_str(view.hover_tip(earth)).contains("COMPANY PROPERTY")
+	input.selected = earth
+	assert_str(view.hover_tip(earth)).is_empty()
+	assert_str(view.hover_tip(mars)).contains("MARS")
+	input.selected = null
+	input.tabs_on = earth  # Pressed, its handles out, not yet released.
+	assert_str(view.hover_tip(earth)).is_empty()
+	input.hovered_tab = 1  # The cursor on a handle: no slip from the body under it either.
+	assert_str(view.hover_tip(mars)).is_empty()
 
 
 func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:

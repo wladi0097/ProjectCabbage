@@ -21,7 +21,12 @@ extends Node3D
 ## STANDING ORDER (`StandingTab`): a drag from it onto another body draws the body's standing route
 ## (`routing`, Survey.set_standing: STANDING ORDERS forwards a trickle of its staff there); dragged back
 ## onto the body itself or onto empty space it takes the route off (Survey.clear_standing). The routes
-## show as dim arrows (`Standing`, SurveyLanes.arrows) in the drag line's shape.
+## show as dim arrows (`Standing`, SurveyLanes.arrows) in the drag line's shape. While the body has a
+## route out, a fifth handle, CANCEL STANDING ORDER (`CancelTab`, `DotCancel`: the arrows struck through),
+## takes it off with a click (Survey.clear_standing).
+## Every handle label sits on a dark plate (its wide outline) drawn over the board's own labels, and any
+## board label (a name, count, RAID line ...) a handle would cover is hidden while the handles are out
+## (`_duck_labels`), so the handles read in every view.
 ## Pressing a body of ours with staff on it puts three share handles round it (`Share100`, `Share50`,
 ## `Share25`: Survey.SHARES), each a grab icon (`Dot100` ...: a full, half and quarter pie, the standing
 ## order's looping arrows) on an arc just outside the selection ring with its label beyond it: on the
@@ -51,7 +56,7 @@ const REFUSAL_TIME := 1.5
 ## them are px at a 1080-high view and grow with it, as the fixed-size labels do (ui_scale).
 const TAB_OFF := 18.0
 const TAB_ARC := 96.0
-const TAB_ANGLES: Array[float] = [-30.0, 0.0, 30.0, 60.0]
+const TAB_ANGLES: Array[float] = [-40.0, -15.0, 10.0, 35.0, 60.0]
 const TAB_LABEL := 22.0
 const TAB_REACH := 16.0
 const TAB_EDGE := 16.0
@@ -62,8 +67,14 @@ const HOVER_GROW := 1.25
 const HOVER_TIME := 0.1
 const REST_INK := Color(0.72, 0.76, 0.74, 0.8)
 const ROUTE_HOVER := "STANDING ORDER · %d%% EVERY %s S"
-## The tab that draws a standing route (after the three share tabs, Survey.SHARES).
+## The tab that draws a standing route (after the three share tabs, Survey.SHARES), and the one that
+## cancels the body's standing route (only while it has one).
 const ROUTE_TAB := 3
+const CANCEL_TAB := 4
+## How faint (GeometryInstance3D.transparency: 1, gone) a board label a handle would cover goes while the handles
+## are out; the px of clearance kept round each handle.
+const DUCKED := 1.0
+const DUCK_PAD := 4.0
 var survey: Survey
 ## A held mouse is dragging the beam (SWEEPING REFORMS): its release ends the sweep, not a click.
 var sweeping := false
@@ -89,6 +100,9 @@ var _cursor := Vector2.ZERO
 var tabs_on: Planet
 var _press_share := -1.0
 var _press_route := false
+var _press_cancel := false
+## The board labels hidden under the handles this frame (restored the next).
+var _ducked: Array[Label3D] = []
 var drag_share := -1.0
 
 @onready var _universe: Universe = get_parent()
@@ -99,12 +113,12 @@ var drag_share := -1.0
 @onready var _standing: MeshInstance3D = $Standing
 @onready var _paused: MeshInstance3D = $StandingPaused
 @onready var _pulse: MeshInstance3D = $StandingPulse
-@onready var _tabs: Array[Label3D] = [$Share100, $Share50, $Share25, $StandingTab]
-@onready var _dots: Array[Sprite3D] = [$Dot100, $Dot50, $Dot25, $DotRoute]
+@onready var _tabs: Array[Label3D] = [$Share100, $Share50, $Share25, $StandingTab, $CancelTab]
+@onready var _dots: Array[Sprite3D] = [$Dot100, $Dot50, $Dot25, $DotRoute, $DotCancel]
 ## Each handle's resting label (the scene's) and icon size, and how far each icon has grown (1..HOVER_GROW).
 @onready var _tab_rest: Array = _tabs.map(func(tab: Label3D) -> String: return tab.text)
 @onready var _dot_px: float = _dots[0].pixel_size
-var _grow: Array[float] = [1.0, 1.0, 1.0, 1.0]
+var _grow: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0]
 ## The handle under the cursor (-1: none).
 var hovered_tab := -1
 
@@ -207,6 +221,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var tab := tab_at(button.position)
 		_press_share = Survey.SHARES[tab] if tab >= 0 and tab < ROUTE_TAB else -1.0
 		_press_route = tab == ROUTE_TAB
+		_press_cancel = tab == CANCEL_TAB
 		_press_on = tabs_on if tab >= 0 else _universe.pick(button.position)
 		tabs_on = _press_on if _has_staff(_press_on) else null
 		_press_fleet = fleet_near(button.position) if _press_on == null else null
@@ -225,7 +240,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _move(screen: Vector2) -> void:
 	_cursor = screen
-	if _pressed and dragging == null and redirecting == null and routing == null and screen.distance_to(_press_at) >= CLICK:
+	if _pressed and not _press_cancel and dragging == null and redirecting == null and routing == null \
+			and screen.distance_to(_press_at) >= CLICK:
 		if _press_route and _routes_from(_press_on):
 			routing = _press_on
 		elif _owns(_press_on):
@@ -273,7 +289,11 @@ func fleet_spot(f: Survey.Fleet) -> Vector3:
 ## turns, a press that never moved selects.
 func _release(screen: Vector2, half := false) -> void:
 	_press_route = false
-	if routing != null:
+	if _press_cancel:  # A click on CANCEL STANDING ORDER: the body's route comes off, the handles stay.
+		_press_cancel = false
+		if _press_on != null and _press_on.index >= 0:
+			survey.clear_standing(_press_on.index)
+	elif routing != null:
 		standing_release(screen)
 		tabs_on = null
 	elif redirecting != null:
@@ -310,6 +330,7 @@ func cancel() -> bool:
 	_pressed = false
 	panning = false
 	_press_route = false
+	_press_cancel = false
 	if dragging == null and redirecting == null and routing == null:
 		return false
 	dragging = null
@@ -443,7 +464,7 @@ func tab_at(screen: Vector2) -> int:
 		return -1
 	var flipped := tabs_flipped(tabs_on)
 	for k in _tabs.size():
-		if k == ROUTE_TAB and not _routes_from(tabs_on):
+		if not _handle_shown(k):
 			continue
 		if tab_spot(tabs_on, k, flipped).distance_to(screen) <= TAB_REACH * ui_scale():
 			return k
@@ -462,6 +483,16 @@ func tab_width(k: int) -> float:
 	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
 	var to_screen := tab.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
 	return font.get_string_size(tab.tr(tab.text), HORIZONTAL_ALIGNMENT_LEFT, -1, tab.font_size).x * to_screen
+
+
+## Whether handle `k` is out round tabs_on (the handles shown): the shares always, STANDING ORDER where a
+## route can be drawn, CANCEL STANDING ORDER only while the body has one.
+func _handle_shown(k: int) -> bool:
+	if k == ROUTE_TAB:
+		return _routes_from(tabs_on)
+	if k == CANCEL_TAB:
+		return _routes_from(tabs_on) and tabs_on.index < survey.standing.size() and survey.standing[tabs_on.index] >= 0
+	return true
 
 
 func _tabs_shown() -> bool:
@@ -484,7 +515,7 @@ func _show_tabs(delta := 0.0) -> void:
 	if on:  # EMPLOYEE OF THE MONTH's tag would sit under the handles (Universe.sync shows it again next frame).
 		(_universe.get_node(^"DroneTag") as Node3D).visible = false
 	for k in _tabs.size():
-		var shown := on and (k != ROUTE_TAB or _routes_from(tabs_on))
+		var shown := on and _handle_shown(k)
 		_tabs[k].visible = shown
 		_dots[k].visible = shown
 		if not shown:
@@ -498,11 +529,54 @@ func _show_tabs(delta := 0.0) -> void:
 		_dots[k].modulate = Color.WHITE if lit else REST_INK
 		_grow[k] = move_toward(_grow[k], HOVER_GROW if lit else 1.0, (HOVER_GROW - 1.0) * delta / HOVER_TIME)
 		_dots[k].pixel_size = _dot_px * _grow[k]
+	_duck_labels(on, flipped)
+
+
+## The screen boxes (px) the shown handles take round tabs_on: each icon and its label, padded by DUCK_PAD.
+func handle_rects(flipped: bool) -> Array[Rect2]:
+	var boxes: Array[Rect2] = []
+	var reach := TAB_REACH * ui_scale()
+	for k in _tabs.size():
+		if not _tabs[k].visible:
+			continue
+		boxes.append(Rect2(tab_spot(tabs_on, k, flipped) - Vector2.ONE * reach, Vector2.ONE * reach * 2.0).grow(DUCK_PAD))
+		var start := label_spot(tabs_on, k, flipped)
+		var width := tab_width(k)
+		boxes.append(Rect2(start - Vector2(width if flipped else 0.0, reach), Vector2(width, reach * 2.0)).grow(DUCK_PAD))
+	return boxes
+
+
+## Hides (DUCKED) every board label (names, counts, tags, RAID lines ...) a shown handle would cover, and
+## brings back the ones hidden last frame (the board itself sets what each says and whether it shows).
+func _duck_labels(on: bool, flipped: bool) -> void:
+	for label in _ducked:
+		if is_instance_valid(label):
+			label.transparency = 0.0
+	_ducked.clear()
+	if not on or survey == null:
+		return
+	var boxes := handle_rects(flipped)
+	var camera := _universe.camera
+	for planet in _universe.board(survey.tier):
+		for label in planet.labels():
+			if not label.is_visible_in_tree() or camera.is_position_behind(label.global_position):
+				continue
+			var box := Universe.label_rect(camera, label)
+			if boxes.any(func(b: Rect2) -> bool: return b.intersects(box)):
+				label.transparency = DUCKED
+				_ducked.append(label)
+
+
+## The board labels hidden under the handles right now.
+func ducked_labels() -> Array[Label3D]:
+	return _ducked
 
 
 ## What a drag from handle `k` would send, for its hovered label: the share and the drones ("50% · 17.4K"),
 ## or the standing order's share a tick and its period.
 func hover_text(k: int) -> String:
+	if k == CANCEL_TAB:
+		return _tab_rest[k]
 	if k == ROUTE_TAB:
 		return tr(ROUTE_HOVER) % [roundi(100.0 * Survey.auto_share(survey.save)), Num.dec(Survey.auto_period(survey.save), 1)]
 	return "%s · %s" % [_tab_rest[k], Num.big(survey.send_count(tabs_on.index, Survey.SHARES[k]))]

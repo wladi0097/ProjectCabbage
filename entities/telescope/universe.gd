@@ -565,13 +565,17 @@ func declutter_counts(order: Array[Planet], keep: Array, blocked: Array) -> void
 
 
 ## A fixed-size, billboarded `label`'s box on `eye`'s screen (px): pixel_size · height / (2 · tan(fov / 2))
-## px a point, as Planet.name_rect.
+## px a point, as Planet.name_rect. A left-aligned label runs right from its anchor, a right-aligned one left.
 static func label_rect(eye: Camera3D, label: Label3D) -> Rect2:
 	var height := maxf(1.0, eye.get_viewport().get_visible_rect().size.y)
 	var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(eye.fov) * 0.5))
 	var font := label.font if label.font != null else ThemeDB.fallback_font
-	var extent := Vector2(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x, label.font_size) * px
+	var extent := Vector2(font.get_string_size(label.tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x, label.font_size) * px
 	var mid := eye.unproject_position(label.global_position) + Vector2(label.offset.x, -label.offset.y) * px
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT:
+		mid.x += extent.x / 2.0
+	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		mid.x -= extent.x / 2.0
 	return Rect2(mid - extent / 2.0, extent)
 
 

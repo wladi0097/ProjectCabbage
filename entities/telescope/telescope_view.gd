@@ -221,7 +221,7 @@ func _process(delta: float) -> void:
 		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered
 	if showing_universe():
-		var tip := survey_tip(hovered) if hovered != null and not sheet_open() else ""
+		var tip := hover_tip(hovered) if not sheet_open() else ""
 		if sheet_open():
 			tip = (_sheet as SurveyTree).hover_tip()
 		if _mouse.refusal_left > 0.0 and not sheet_open() and not tip.contains(tr(_mouse.refusal)):  # OUT OF SCOPE may already be its line.
@@ -528,6 +528,15 @@ func speck_text(tier: int) -> String:
 ## thousand on (Num.big).
 static func rate_text(rate: float) -> String:
 	return Num.dec(rate, 2) if rate < 1000.0 else Num.big(rate)
+
+
+## The hover slip for the hovered body `planet` (null: none): "" over the selected body (its ring and
+## share handles are out, and a slip would cover them) and while the cursor is on a handle; any other
+## body still gets its survey_tip.
+func hover_tip(planet: Planet) -> String:
+	if planet == null or planet == _mouse.selected or planet == _mouse.tabs_on or _mouse.hovered_tab >= 0:
+		return ""
+	return survey_tip(planet)
 
 
 ## The hover slip over `planet`: its name, its mass, then whose it is in plain words (drones on site

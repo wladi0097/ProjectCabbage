@@ -575,6 +575,7 @@ func test_a_plain_drag_from_the_body_still_sends_every_drone() -> void:
 func test_each_share_handle_has_a_grab_icon_on_an_arc_round_the_ring_with_its_label_outside() -> void:
 	await _galaxy()
 	var home := _universe.board(1)[0]
+	_input.survey.set_standing(0, 33)  # A route out: the cancel handle is out too.
 	_button(_galaxy_at(0), true)
 	_button(_galaxy_at(0), false)
 	_input._process(0.0)
@@ -583,8 +584,8 @@ func test_each_share_handle_has_a_grab_icon_on_an_arc_round_the_ring_with_its_la
 	var radius := _input.tab_spot(home, 0, flipped).distance_to(centre)
 	var ring := home.radius() * SurveyInput.RING / SurveyInput.pixel_size(_universe.camera, home.centre())
 	assert_float(radius).is_greater(ring)  # Outside the selection ring.
-	for k in 4:
-		var dot := _input.get_node(["Dot100", "Dot50", "Dot25", "DotRoute"][k]) as Sprite3D
+	for k in 5:
+		var dot := _input.get_node(["Dot100", "Dot50", "Dot25", "DotRoute", "DotCancel"][k]) as Sprite3D
 		assert_bool(dot.visible).is_true()
 		assert_object(dot.texture).is_not_null()  # An icon: a pie for the share, looping arrows for the route.
 		var spot := _input.tab_spot(home, k, flipped)
@@ -597,7 +598,7 @@ func test_each_share_handle_has_a_grab_icon_on_an_arc_round_the_ring_with_its_la
 		var label := _input.label_spot(home, k, flipped)
 		assert_float(absf(label.x - centre.x)).is_greater(absf(spot.x - centre.x))  # The label beyond its dot.
 		assert_int(_input.tab_at(spot)).is_equal(k)  # The dot takes the press.
-	for k in 3:
+	for k in 4:
 		var a := _input.tab_spot(home, k, flipped) - centre
 		var b := _input.tab_spot(home, k + 1, flipped) - centre
 		assert_float(absf(a.angle_to(b))).is_equal_approx(deg_to_rad(SurveyInput.TAB_ANGLES[1] - SurveyInput.TAB_ANGLES[0]), 0.01)
@@ -644,9 +645,9 @@ func test_a_universe_cluster_of_ours_gets_the_share_handles_too() -> void:
 
 func test_each_handle_icon_reads_as_its_share_and_lights_up_under_the_cursor() -> void:
 	await _galaxy()
-	var icons := ["Dot100", "Dot50", "Dot25", "DotRoute"].map(func(n: String) -> Sprite3D: return _input.get_node(n) as Sprite3D)
+	var icons := ["Dot100", "Dot50", "Dot25", "DotRoute", "DotCancel"].map(func(n: String) -> Sprite3D: return _input.get_node(n) as Sprite3D)
 	var paths := icons.map(func(i: Sprite3D) -> String: return i.texture.resource_path.get_file())
-	assert_array(paths).is_equal(["share_full_icon.svg", "share_half_icon.svg", "share_quarter_icon.svg", "standing_order_icon.svg"])
+	assert_array(paths).is_equal(["share_full_icon.svg", "share_half_icon.svg", "share_quarter_icon.svg", "standing_order_icon.svg", "cancel_standing_order_icon.svg"])
 	var home := _universe.board(1)[0]
 	_input.tabs_on = home
 	_input._cursor = _input.tab_spot(home, 1, _input.tabs_flipped(home))
@@ -718,6 +719,95 @@ func test_the_standing_order_handle_says_its_share_and_period_on_hover() -> void
 	_input._process(1.0)
 	assert_str((_input.get_node("StandingTab") as Label3D).text).is_equal(
 			TranslationServer.translate(SurveyInput.ROUTE_HOVER) % [2, Num.dec(Survey.AUTO_PERIOD, 1)])
+
+
+func test_the_cancel_standing_order_handle_shows_only_while_the_body_has_a_route_out() -> void:
+	await _galaxy()
+	var home := _universe.board(1)[0]
+	_input.tabs_on = home
+	_input._process(0.0)
+	var cancel := _input.get_node("CancelTab") as Label3D
+	assert_bool(cancel.visible).is_false()
+	assert_int(_input.tab_at(_input.tab_spot(home, SurveyInput.CANCEL_TAB, _input.tabs_flipped(home)))).is_equal(-1)
+	_input.survey.set_standing(0, 33)
+	_input._process(0.0)
+	assert_bool(cancel.visible).is_true()
+	assert_bool((_input.get_node("DotCancel") as Sprite3D).visible).is_true()
+	assert_str(cancel.text).is_equal("CANCEL STANDING ORDER")
+
+
+func test_cancelling_from_the_ring_clears_the_body_standing_order() -> void:
+	await _galaxy()
+	var home := _universe.board(1)[0]
+	_input.survey.set_standing(0, 33)
+	_input.survey.owner[33] = Survey.OURS
+	_input.survey.set_standing(33, 0)  # Another body's route stays.
+	_button(_galaxy_at(0), true)
+	_button(_galaxy_at(0), false)
+	_input._process(0.0)
+	var spot := _input.tab_spot(home, SurveyInput.CANCEL_TAB, _input.tabs_flipped(home))
+	_move(spot)
+	_input._process(1.0)
+	assert_int(_input.hovered_tab).is_equal(SurveyInput.CANCEL_TAB)  # Lights up like the others.
+	_button(spot, true)
+	_button(spot, false)
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+	assert_int(_input.survey.standing[33]).is_equal(0)
+	assert_int(_input.survey.fleets.size()).is_equal(0)  # A click on it never sends.
+	_input._process(0.0)
+	assert_bool((_input.get_node("CancelTab") as Label3D).visible).is_false()  # Nothing left to cancel.
+	assert_bool((_input.get_node("StandingTab") as Label3D).visible).is_true()
+
+
+func test_a_drag_from_the_cancel_handle_sends_nothing_and_still_cancels() -> void:
+	await _galaxy()
+	var home := _universe.board(1)[0]
+	_input.survey.set_standing(0, 33)
+	_input.tabs_on = home
+	_input._process(0.0)
+	_drag(_input.tab_spot(home, SurveyInput.CANCEL_TAB, _input.tabs_flipped(home)), _galaxy_at(33))
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+	assert_object(_input.dragging).is_null()
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+
+
+func test_handle_labels_sit_on_a_dark_plate_drawn_over_the_board_labels() -> void:
+	await _galaxy()
+	var planet_label := _universe.board(1)[0].labels()[1]  # A count tag.
+	for n in ["Share100", "Share50", "Share25", "StandingTab", "CancelTab"]:
+		var tab := _input.get_node(n) as Label3D
+		assert_int(tab.outline_size).is_greater_equal(16)  # A plate, not a thin rim.
+		assert_float(tab.outline_modulate.v).is_less(0.1)
+		assert_float(tab.outline_modulate.a).is_greater(0.9)
+		assert_int(tab.outline_render_priority).is_greater(planet_label.render_priority)
+		assert_bool(tab.no_depth_test).is_true()
+	var stamp := _universe.board(1)[0].labels()[7]  # The highest board label.
+	for n in ["Dot100", "Dot50", "Dot25", "DotRoute", "DotCancel"]:
+		assert_int((_input.get_node(n) as Sprite3D).render_priority).is_greater(stamp.render_priority)
+
+
+func test_board_labels_under_the_handles_fade_out_and_come_back_when_the_handles_go() -> void:
+	await _galaxy()
+	var home := _universe.board(1)[0]
+	_input.tabs_on = home
+	_input._process(0.0)
+	# A neighbour's count tag moved right under the 50% label.
+	var other := _universe.board(1)[33]
+	var count := other.labels()[1]
+	other.show_count("2.6K")
+	var at := _input.label_spot(home, 1, _input.tabs_flipped(home))
+	var depth := -(_universe.camera.global_transform.affine_inverse() * home.centre()).z
+	count.global_position = _universe.camera.project_position(at + Vector2(10.0, 0.0), depth)
+	count.offset = Vector2.ZERO
+	_input._process(0.0)
+	assert_float(count.transparency).is_equal_approx(SurveyInput.DUCKED, 0.001)
+	assert_bool(_input.ducked_labels().has(count)).is_true()
+	var far := _universe.board(1)[40].labels()[1]  # A count across the board stays.
+	assert_bool(_input.ducked_labels().has(far)).is_false()
+	_input.tabs_on = null
+	_input._process(0.0)
+	assert_float(count.transparency).is_equal(0.0)
+	assert_array(_input.ducked_labels()).is_empty()
 
 
 func test_a_standing_route_lights_up_for_a_moment_each_time_it_sends() -> void:

@@ -20,8 +20,8 @@ extends Control
 ## inner arm, PIVOT on the outer, COUNTERSIGNATURE and OPEN DOOR POLICY at the cut stalk). The sheet
 ## opens at the largest zoom at which every node on show fits its share of the sheet, centred on them
 ## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes or a card shows
-## more. The sheet's Paper reaches 48 px past its bottom edge, under
-## the tab row (the telescope view stops the sheet 48 px short for it), so sheet and tab read as one. Zooming, not packing the positions closer, keeps the titles clear of each other.
+## more. The sheet's Paper reaches 34 px past its bottom edge, under
+## the tab row (the telescope view stops the sheet 34 px short for it), so sheet and tab read as one. Zooming, not packing the positions closer, keeps the titles clear of each other.
 ## Beside the tree, under the DRONE SPECIFICATION panel: A MINUTE'S SILENCE (opened by its card), a
 ## repeatable button paid in Findings that grants commendations and silences the music for a minute.
 

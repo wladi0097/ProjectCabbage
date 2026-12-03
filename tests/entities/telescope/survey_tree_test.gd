@@ -184,7 +184,7 @@ func _tree_in(view: Vector2) -> UpgradeTree:
 	host.size = view
 	var sheet: SurveyTree = SHEET.instantiate()
 	host.add_child(sheet)
-	sheet.size = view - Vector2(0.0, 48.0)
+	sheet.size = view - Vector2(0.0, 34.0)
 	return sheet.get_node("Tree")
 
 
@@ -228,7 +228,7 @@ func test_the_open_sheet_reaches_the_screen_edge_behind_the_survey_tab() -> void
 	assert_float(paper.offset_bottom + sheet.offset_bottom).is_equal(0.0)  # ...its paper doesn't.
 
 
-func test_the_survey_tab_fills_the_gap_the_sheet_leaves_and_reads_large() -> void:
+func test_the_survey_tab_fills_the_gap_the_sheet_leaves_and_stays_small_but_readable() -> void:
 	var view: Node = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
 	var sheet := view.get_node("View/SurveySheet") as Control
 	var tab := view.get_node("View/SurveyTab") as Button
@@ -236,8 +236,8 @@ func test_the_survey_tab_fills_the_gap_the_sheet_leaves_and_reads_large() -> voi
 	assert_float(tab.offset_top).is_equal(sheet.offset_bottom)
 	assert_float(tab.offset_bottom).is_equal(0.0)
 	assert_float(tab.offset_bottom - tab.offset_top).is_equal(-sheet.offset_bottom)
-	assert_float(tab.offset_right - tab.offset_left).is_greater_equal(200.0)
-	assert_int(tab.get_theme_font_size("font_size")).is_greater_equal(24)
+	assert_float(tab.offset_right - tab.offset_left).is_between(120.0, 170.0)
+	assert_int(tab.get_theme_font_size("font_size")).is_greater_equal(16)
 
 
 func test_the_survey_tree_zooms_out_as_its_cards_land() -> void:
