@@ -582,10 +582,10 @@ func test_a_debug_double_click_buys_a_depot_node_and_a_survey_step_for_free() ->
 	save.stamped = PackedStringArray([DepotResearch.WAR_CARD])
 	assert_bool(UpgradeTree.buy_free(DepotResearch, "war_cap_1", save, true)).is_true()
 	assert_bool(DepotResearch.is_bought("war_cap_1", save)).is_true()
-	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, SurveyTree.ORDERS_CARD])
-	save.universe_owned = SurveyTree.place_pct(30.0)
-	assert_bool(UpgradeTree.buy_free(SurveyTree, "dispatch_1", save, true)).is_true()
-	assert_dict(save.survey_tree).is_equal({dispatch = 1})
+	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD])
+	save.universe_owned = SurveyTree.place_pct(80.0)
+	assert_bool(UpgradeTree.buy_free(SurveyTree, "transit_1", save, true)).is_true()
+	assert_dict(save.survey_tree).is_equal({transit = 1})
 	assert_int(save.coins).is_equal(0)
 
 
