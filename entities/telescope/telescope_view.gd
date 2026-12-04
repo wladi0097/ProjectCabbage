@@ -183,6 +183,7 @@ func _ready() -> void:
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
 	_help_button.pressed.connect(func() -> void: show_help(not help_open()))
 	_mouse.gestured.connect(play_sound)
+	_help_button.pressed.connect(func() -> void: SaveManager.save.help_opened += 1)  # The OPERATING MANUAL memo.
 	survey.load_from(SaveManager.save)
 	survey.load_board(_universe.board(survey.tier))
 	_board_tier = survey.tier

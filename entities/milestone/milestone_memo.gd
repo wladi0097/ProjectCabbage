@@ -29,8 +29,10 @@ const Events := preload("res://globalScripts/game_events.gd")
 ## how: how to file it. Condition, one of: `stat` (a save number) at least `at`; `card` stamped on the
 ## upgrade desk ("*" every card); `node` bought on the projector. Optional bonus: the save number
 ## `key` multiplied by `mul` (times-only, so it stacks with upgrades) and its text `bonus`.
-## note: the memo's line. icon: the glyph on its card (_draw_icon). Or `hook = true`: no condition on
-## the save, filed by notify(id) from the code that sees it happen (the ending, which is never saved).
+## note: the memo's line. icon: the glyph on its card (_draw_icon). Or `when`: the name of a
+## rule in met() worked out from the save (one no single number holds). Or
+## `hook = true`: no condition on the save, filed by notify(id) from the code that sees it happen (the
+## ending, which is never saved).
 ## Optional `chapter`: until the Profile has seen that chapter (Profile.reached) the unfiled memo is
 ## a "?" card in the FILES, so its title spoils nothing.
 const MEMOS := [
@@ -190,10 +192,67 @@ const MEMOS := [
 		icon = "cabbage", note = "It is the size of one cabbage. Physics has been asked for comment."},
 	{id = "merge_10k", stat = "merge_top", at = 10000, chapter = 3, re = "LEGAL TENDER, CONSOLIDATED",
 		how = "Have the coins on the desk merge up to $10K.", icon = "coin", note = "Accounts has requested a larger wallet."},
+	# ---- Chapter 4: THE SURVEY through the telescope. Counters from Survey (battles, raids, routes) and
+	# TelescopeView (HELP); the `when` ones are worked out from the save.
+	{id = "survey_first_body", stat = "bodies_converted", at = 1, chapter = 4, re = "FIRST BODY CONVERTED",
+		how = "Convert a body through the telescope.", icon = "globe",
+		note = "The Moon was converted by one unpaid intern. The intern has asked about a contract."},
+	{id = "survey_galaxy", stat = "survey_tier", at = 1, chapter = 4, re = "SOLAR SYSTEM FILED",
+		how = "Take the solar system and move on to the Milky Way.", icon = "globe", note = "The Sun has been rezoned as office space. It runs warm."},
+	{id = "survey_universe", stat = "survey_tier", at = 2, chapter = 4, re = "GALAXY FILED",
+		how = "Take the Milky Way and move on to the universe.", icon = "globe",
+		note = "The Milky Way is a subsidiary now. Its stars were told by memo."},
+	{id = "survey_one_percent", stat = "universe_owned", at = 1.0, chapter = 4, re = "ONE PERCENT", how = "Own 1% of the universe.",
+		icon = "chart", note = "One percent of everything. The board asked about the other ninety-nine."},
+	{id = "survey_done", when = "survey_finished", chapter = 4, re = "THE UNIVERSE, OWNED", how = "Convert the whole universe.",
+		icon = "globe", note = "Everything out there is cabbage. Accounts reports a small remainder."},
+	{id = "bodies_50", stat = "bodies_converted", at = 50, chapter = 4, re = "50 BODIES CONVERTED",
+		how = "Convert 50 bodies through the telescope.", icon = "globe", note = "Fifty bodies, one filing cabinet. The cabinet is struggling."},
+	{id = "head_office", stat = "directives_issued", at = 1, chapter = 4, re = "HEAD OFFICE OPERATIONAL",
+		how = "Have THE HEAD OFFICE issue its first directive.", icon = "cabbage",
+		note = "The Head Office has issued its first directive. It reports to no one."},
+	{id = "walkout_1", stat = "walkouts", at = 1, chapter = 4, re = "WORKS COUNCIL", how = "Have interns walk out.",
+		icon = "hand", note = "The interns formed a works council. Its first motion was to leave."},
+	{id = "survey_battle_1", stat = "battles_won", at = 1, chapter = 4, re = "UNSCHEDULED MEETING",
+		how = "Win a fight against your former interns.", icon = "flag",
+		note = "The meeting was in nobody's calendar. The outcome is in everybody's file."},
+	{id = "survey_underdog", stat = "underdog_wins", at = 1, chapter = 4, re = "RISK APPETITE", how = "Win a fight at under 30% odds.",
+		icon = "chart", note = "The odds were against it. The odds have been let go."},
+	{id = "raid_outnumbered", stat = "outnumbered_holds", at = 1, chapter = 4, re = "BUSINESS CONTINUITY",
+		how = "Hold off a raid while the raiders outnumber your interns.", icon = "flag",
+		note = "The office was outnumbered and stayed open. Nobody told it closing was an option."},
+	{id = "route_cleared", stat = "routes_cleared", at = 1, chapter = 4, re = "ORDER RESCINDED", how = "Take a standing order off a body.",
+		icon = "stamp", note = "The order stood until it didn't. The interns were not told why."},
+	{id = "boost_all_in", when = "boost_all_in", chapter = 4, re = "SPECIALIST",
+		how = "Put 8 BOOST points into one stat and none into the rest.", icon = "chart",
+		note = "The interns are now very good at one thing. Do not ask about the rest."},
+	{id = "help_opened", stat = "help_opened", at = 1, chapter = 4, re = "OPERATING MANUAL", how = "Open HELP on the telescope.",
+		icon = "lens", note = "You asked for help. It has been filed under Initiative."},
+	{id = "grievance_ignored", when = "grievance_ignored", chapter = 4, re = "GRIEVANCE ACKNOWLEDGED",
+		how = "Leave a grievance unanswered for 10 minutes.", icon = "clock",
+		note = "The grievance has been acknowledged. Acknowledgement is the remedy."},
+	{id = "silence_1", stat = "silences", at = 1, chapter = 4, re = "A MINUTE'S SILENCE", how = "Observe a minute's silence for the staff.",
+		icon = "radio", note = "Sixty seconds were observed. They will be billed to your department."},
+	# ---- Chapter 5, more of the ending's own (notify): the telescope and the FILES folder shot (their
+	# Convertibles, connected in _ready), a cabbage shot (CabbagePuff), the wait facing the gun (Ending).
+	{id = "end_telescope", hook = true, chapter = 5, re = "SURVEY CONCLUDED", how = "In the end, shoot the telescope.",
+		icon = "lens", note = "The telescope has seen enough. It is cabbage now, like everything it saw."},
+	{id = "end_files", hook = true, chapter = 5, re = "RECORDS RETENTION", how = "In the end, shoot the FILES folder.",
+		icon = "stamp", note = "Your file is cabbage. Your records were retained regardless."},
+	{id = "end_redundant", hook = true, chapter = 5, re = "REDUNDANCY", how = "In the end, shoot a cabbage.",
+		icon = "cabbage", note = "It was already cabbage. It has been converted again, for the record."},
+	{id = "end_wait", hook = true, chapter = 5, re = "WHAT ARE YOU WAITING FOR?", how = "At the very end, wait 5 minutes without clicking.",
+		icon = "clock", note = "Five minutes. The gun has not moved. Neither have you. You are both on the clock."},
 ]
 ## Ending memos: misses for end_misses, seconds facing the gun for end_hold.
 const END_MISSES := 25
 const END_HOLD := 60.0
+## Seconds facing the gun without the last click for end_wait (counted while it waits, not at the click).
+const END_WAIT := 300.0
+## SPECIALIST: BOOST points in one stat (and none elsewhere). GRIEVANCE ACKNOWLEDGED: seconds of survey
+## time a grievance stays open.
+const ALL_IN := 8
+const GRIEVANCE_IGNORED := 600.0
 ## The paper's line under a memo without a bonus.
 const NO_BONUS := "No action is required. None will be taken."
 ## Seconds between checks for a memo come due.
@@ -285,6 +344,9 @@ func _ready() -> void:
 	Profile.migrate(SaveManager.save.milestones)
 	_file_due(false)
 	SteamAchievements.sync(Profile.filed())
+	# The ending's shots at the telescope and at this folder (their Convertibles, none before then).
+	file_on_convert(telescope, "end_telescope")
+	file_on_convert(_folder, "end_files")
 
 
 func _process(delta: float) -> void:
@@ -423,6 +485,39 @@ static func notify(id: String) -> void:
 		SteamAchievements.unlock(id)
 
 
+## Files hook memo `id` once any Convertible under `node` is shot in the ending (nothing if none).
+static func file_on_convert(node: Node, id: String) -> void:
+	if node == null:
+		return
+	for c in node.find_children("*", "", true, false):
+		if c is Convertible:
+			(c as Convertible).converted.connect(func() -> void: notify(id))
+
+
+## The gun has faced the player `seconds` without the last click (Ending, every frame): end_wait at END_WAIT.
+static func wait_at_the_end(seconds: float) -> void:
+	if seconds >= END_WAIT:
+		notify("end_wait")
+
+
+## SPECIALIST: at least ALL_IN BOOST points given out, every one of them in one stat.
+static func boost_all_in(save: SaveGame) -> bool:
+	var total := 0
+	var top := 0
+	for n: Variant in save.spec.values():
+		total += int(n)
+		top = maxi(top, int(n))
+	return total >= ALL_IN and top == total
+
+
+## GRIEVANCE ACKNOWLEDGED: some body has been UNAFFILIATED for GRIEVANCE_IGNORED s of survey time.
+static func grievance_ignored(save: SaveGame) -> bool:
+	for since in save.survey_since:
+		if since >= 0.0 and save.survey_time - since >= GRIEVANCE_IGNORED:
+			return true
+	return false
+
+
 ## The ending's last click: the game is finished, with `missed` shots that hit nothing and `held`
 ## seconds facing the gun before the click. Files what that earns (ending_memos).
 static func file_ending(missed: int, held: float) -> void:
@@ -462,6 +557,15 @@ static func hidden(m: Dictionary, filed: PackedStringArray, reached: int) -> boo
 ## Whether memo `m`'s condition holds in `save` (a hook memo's never: notify files it).
 static func met(save: SaveGame, m: Dictionary) -> bool:
 	if m.has("hook"):
+		return false
+	if m.has("when"):
+		match m.when:  # By name, not call(): the obfuscator renames funcs.
+			"boost_all_in":
+				return boost_all_in(save)
+			"survey_finished":
+				return save.survey_done
+			"grievance_ignored":
+				return grievance_ignored(save)
 		return false
 	if m.has("card"):
 		if m.card == "*":

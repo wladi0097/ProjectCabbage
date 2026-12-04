@@ -237,6 +237,15 @@ func test_the_help_panel_opens_above_its_tab_and_a_click_elsewhere_closes_it() -
 	assert_bool(panel.visible).is_false()
 
 
+func test_opening_the_help_panel_is_counted_for_the_operating_manual_memo() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	var opened := SaveManager.save.help_opened
+	(view.get_node("%Help") as Button).pressed.emit()
+	assert_int(SaveManager.save.help_opened).is_equal(opened + 1)
+
+
 func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> void:
 	var view := _view(true)
 	view.open()

@@ -1968,3 +1968,47 @@ func test_a_new_board_ranks_its_holdings_afresh() -> void:
 	s.set_board(mass, r0, s.board_lanes, s.board_title)
 	assert_int(s.signoffs_needed(BEETCO_262)).is_equal(Survey.LADDER[0])
 	assert_int(s.signoffs_needed(SMALLEST)).is_equal(Survey.LADDER[1])
+
+
+func test_only_a_battle_won_at_long_odds_counts_as_an_underdog_win() -> void:
+	var s := galaxy()
+	for k in 200:  # 8 against 10 pickets (17.5): about 6 % a fight, so some are won.
+		s.owner[2] = Survey.UNAFFILIATED
+		s.drones[2] = 10.0
+		s._clash(2, 8.0, true)
+	assert_int(s.save.battles_won).is_greater(0)
+	assert_int(s.save.underdog_wins).is_equal(s.save.battles_won)
+	var won := s.save.battles_won
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 10.0
+	s._clash(2, 70.0, true)  # A safe win is no underdog's.
+	assert_int(s.save.battles_won).is_equal(won + 1)
+	assert_int(s.save.underdog_wins).is_equal(won)
+
+
+func test_a_raid_held_by_a_garrison_the_raiders_outnumber_is_counted() -> void:
+	var s := raided(45.0)
+	var held := 0
+	for k in 200:  # 50 raiders against 45: the garrison sometimes holds.
+		s.drones[1] = 45.0
+		s.drones[2] = 100.0
+		var won := s.save.battles_won
+		s.raid_next = s.time
+		s._raid()
+		held += s.save.battles_won - won
+	assert_int(held).is_greater(0)
+	assert_int(s.save.outnumbered_holds).is_equal(held)
+	s.drones[1] = 200.0
+	s.drones[2] = 100.0
+	s.raid_next = s.time
+	s._raid()  # 200 against 50 raiders: held, but not outnumbered.
+	assert_int(s.save.outnumbered_holds).is_equal(held)
+
+
+func test_taking_a_standing_route_off_by_hand_is_counted_and_a_body_without_one_is_not() -> void:
+	var s := galaxy(["standing_orders"])
+	assert_bool(s.clear_standing(0)).is_false()
+	assert_int(s.save.routes_cleared).is_equal(0)
+	s.set_standing(0, 1)
+	s.clear_standing(0)
+	assert_int(s.save.routes_cleared).is_equal(1)

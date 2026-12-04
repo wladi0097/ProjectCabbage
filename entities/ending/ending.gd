@@ -200,6 +200,8 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_age_drops(delta)
+	if facing:
+		Memo.wait_at_the_end((Time.get_ticks_msec() - faced_at) / 1000.0)
 	if not running:
 		if not _hidden:
 			# The hit boxes (built deferred) are off until their step: over the desk they would block the
