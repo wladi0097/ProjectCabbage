@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const SCENE := preload("res://entities/telescope/telescope_view.tscn")
+const WarSheet := preload("res://entities/map_table/war_sheet.gd")
 
 var _real_save: SaveGame
 var _locale: String
@@ -1039,3 +1040,114 @@ func test_the_eyepiece_copies_the_screen_only_while_it_refocuses() -> void:
 	assert_bool((eyepiece.material as ShaderMaterial).shader.code.contains("hint_screen_texture")).is_true()
 	view._set_defocus(0.0)
 	assert_bool((eyepiece.material as ShaderMaterial).shader.code.contains("hint_screen_texture")).is_false()
+
+
+## The duck's depth on bus `bus_name`: (dB down, dB more above its shelf; 0 while switched off).
+func _duck_on(bus_name: String) -> Vector2:
+	var bus := AudioServer.get_bus_index(bus_name)
+	var out := Vector2.ZERO
+	for i in AudioServer.get_bus_effect_count(bus):
+		var effect := AudioServer.get_bus_effect(bus, i)
+		if not AudioServer.is_bus_effect_enabled(bus, i):
+			continue
+		if effect is AudioEffectAmplify:
+			out.x = (effect as AudioEffectAmplify).volume_db
+		elif effect is AudioEffectHighShelfFilter:
+			out.y = 2.0 * linear_to_db((effect as AudioEffectHighShelfFilter).gain)  # The shelf's gain counts twice.
+	return out
+
+
+func _full_duck() -> Vector2:
+	return Vector2(WarSheet.DUCK_DB, WarSheet.MUFFLE_DB)
+
+
+func test_opening_the_telescope_damps_the_desk_sounds_but_not_the_music() -> void:
+	var view := _view()
+	view.open()
+	view._process(TelescopeView.DAMP_IN / 2.0)
+	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing in.
+	view._process(TelescopeView.DAMP_IN / 2.0)
+	assert_vector(_duck_on("SFX")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
+	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)  # The music goes on as usual.
+	view.close()
+	view.hide()
+	view._process(TelescopeView.DAMP_OUT)
+
+
+func test_leaving_the_telescope_brings_the_desk_sounds_back() -> void:
+	var view := _view()
+	view.open()
+	view._process(TelescopeView.DAMP_IN)
+	view.close()
+	view.hide()  # Faded out.
+	view._process(TelescopeView.DAMP_OUT / 2.0)
+	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing out.
+	view._process(TelescopeView.DAMP_OUT / 2.0)
+	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+
+
+func test_leaving_the_scene_from_the_telescope_never_leaves_the_desk_damped() -> void:
+	var view := _view()
+	view.open()
+	view._process(TelescopeView.DAMP_IN)
+	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB, 0.01)
+	remove_child(view.get_parent())  # A load, the menu: auto_free frees it.
+	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+
+
+func test_the_telescope_and_a_war_damping_at_once_take_the_deeper() -> void:
+	WarSheet.duck(1.0)
+	WarSheet.duck(0.5, TelescopeView.DAMPED, &"telescope")
+	assert_vector(_duck_on("SFX")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
+	WarSheet.duck(0.0)  # The war ends: the telescope's damping stays.
+	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)
+	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
+	WarSheet.duck(0.0, TelescopeView.DAMPED, &"telescope")
+	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+
+
+func test_the_telescope_board_sounds_stay_clear_while_the_desk_is_damped() -> void:
+	var view := _view(true)
+	var players := view.find_children("*", "AudioStreamPlayer", true, false)
+	assert_int(players.size()).is_greater_equal(25)
+	for player: AudioStreamPlayer in players:
+		assert_str(player.bus).override_failure_message(str(view.get_path_to(player))).is_equal("War")
+	assert_bool(WarSheet.DUCKED.has(&"War")).is_false()  # No duck ever touches the War bus.
+
+
+func test_the_sfx_slider_still_sets_the_telescope_sounds() -> void:
+	var war := AudioServer.get_bus_index("War")
+	var settings := SettingsResource.new()
+	settings.sfx_volume = 0.5
+	assert_float(AudioServer.get_bus_volume_db(war)).is_equal_approx(linear_to_db(0.5), 0.01)
+	settings.sfx_muted = true
+	assert_bool(AudioServer.is_bus_mute(war)).is_true()
+	settings.sfx_muted = false
+	settings.sfx_volume = 1.0
+
+
+func test_sending_interns_plays_a_sound() -> void:
+	var view := _view(true)
+	view.open()
+	view.get_node("%World/Universe/SurveyInput").gestured.emit(&"Send")
+	assert_bool((view.get_node("Sounds/Send") as AudioStreamPlayer).playing).is_true()
+
+
+func test_the_board_is_silent_while_the_telescope_is_shut() -> void:
+	var view := _view(true)
+	assert_bool(view.play_sound(&"Captured")).is_false()
+
+
+func test_a_burst_of_standing_orders_plays_at_most_one_sound_per_beat() -> void:
+	var view := _view()
+	view.open()
+	var standing := Survey.Fleet.new()
+	standing.hand = false
+	view.survey.sent.emit(standing)
+	assert_bool((view.get_node("Sounds/Standing") as AudioStreamPlayer).playing).is_true()
+	assert_bool(view.play_sound(&"Standing")).is_false()  # The same beat: dropped.
+	view._process(TelescopeView.STANDING_GAP)
+	assert_bool(view.play_sound(&"Standing")).is_true()
+	view.close()
+	view.hide()
+	view._process(TelescopeView.DAMP_OUT)

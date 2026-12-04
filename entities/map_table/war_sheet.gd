@@ -869,22 +869,45 @@ func _hover_point(up: Vector3) -> Vector3:
 	return hit if hit != null else global_transform * _local(_mouse_pixel) + up * HOVER
 
 
-## Music and SFX `k` of the way into the background (0: as they are, 1: DUCK_DB down, MUFFLE_DB more
-## above DUCK_HZ). Never touches a bus's volume: the sliders own those.
-static func duck(k: float) -> void:
+## Each duck asked for (who -> {bus -> Vector2(dB down, dB more above DUCK_HZ)}): the war's, the
+## telescope's (TelescopeView), the ending's (Ending). A bus goes as deep as the deepest one on it, so
+## two at once never undo each other.
+static var _ducks := {}
+
+
+## `buses` (of DUCKED; default both) `k` of the way into the background for duck `who` (0: as they are,
+## 1: DUCK_DB down, MUFFLE_DB more above DUCK_HZ). Never touches a bus's volume: the sliders own those.
+static func duck(k: float, buses: Array[StringName] = DUCKED, who := &"war") -> void:
+	var depths := {}
+	for bus_name in buses:
+		depths[bus_name] = Vector2(DUCK_DB, MUFFLE_DB) * k
+	hold(depths, who)
+
+
+## Sets duck `who` to `depths` (bus of DUCKED -> Vector2(dB down, dB more above DUCK_HZ); {}: off) and
+## puts each bus as deep as its deepest duck, through its Duck (Amplify, at most 80 dB down) and shelf.
+static func hold(depths: Dictionary, who: StringName) -> void:
+	_ducks[who] = depths
 	for bus_name in DUCKED:
+		var deepest := Vector2.ZERO
+		for asked: Dictionary in _ducks.values():
+			var asked_here: Vector2 = asked.get(bus_name, Vector2.ZERO)
+			deepest = deepest.min(asked_here)
 		var bus := AudioServer.get_bus_index(bus_name)
 		for i in AudioServer.get_bus_effect_count(bus) if bus >= 0 else 0:
 			var effect := AudioServer.get_bus_effect(bus, i)
+			var depth := 0.0
 			if effect is AudioEffectAmplify:
-				(effect as AudioEffectAmplify).volume_db = DUCK_DB * k
+				depth = maxf(deepest.x, -80.0)
+				(effect as AudioEffectAmplify).volume_db = depth
 			elif effect is AudioEffectHighShelfFilter:
+				depth = deepest.y
 				var shelf := effect as AudioEffectHighShelfFilter
 				shelf.cutoff_hz = DUCK_HZ
-				shelf.gain = db_to_linear(MUFFLE_DB * k / 2.0)  # The shelf's gain counts twice in dB (measured).
+				shelf.gain = db_to_linear(depth / 2.0)  # The shelf's gain counts twice in dB (measured).
 			else:
 				continue
-			AudioServer.set_bus_effect_enabled(bus, i, k > 0.0)
+			AudioServer.set_bus_effect_enabled(bus, i, depth < 0.0)
 
 
 ## While a figure is held every zone glows, the one it would land in the most.

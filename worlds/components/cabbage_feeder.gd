@@ -51,8 +51,9 @@ var _research_share := research_share(SaveManager.save)
 var _research_due := false
 
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
-## The green readout over the drums once PRINT LARGER NUMBERS is stamped (DigitalReadout).
-@onready var _readout: DigitalReadout = $Readout
+## The green readout over the drums once PRINT LARGER NUMBERS is stamped (DigitalReadout); on the
+## model, so shot in the ending it goes with the chute.
+@onready var _readout: DigitalReadout = $Model/Readout
 
 
 func _ready() -> void:

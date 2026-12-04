@@ -12,8 +12,21 @@ extends Control
 ## running behind it. The slip's second line names the stage. It holds THE SURVEY (`survey`), stepped every frame after the launch, open or
 ## closed, and drawn by the Universe while the view is open; the SURVEY tab in the tab row along the bottom edge (SURVEY, TO DESK, HELP) slides
 ## its tree sheet in.
+## While the view shows, the desk behind it sounds damped (the SFX bus eased into WarSheet.duck); the
+## music plays on as usual. The view's own sounds (`Sounds`, the Universe's, the sheet's) play on the War
+## bus, clear of every duck and still under the SFX slider (SettingsResource.sfx_volume).
 
 const FADE_TIME := 0.35
+## The desk's damping: only the SFX bus (never Music), in over DAMP_IN s as the view opens, out over
+## DAMP_OUT s once it has gone.
+const WarSheet := preload("res://entities/map_table/war_sheet.gd")
+const DAMPED: Array[StringName] = [&"SFX"]
+const DAMP_IN := 0.35
+const DAMP_OUT := 0.6
+## A sound under `Sounds` plays at most once every SOUND_GAP s; a standing order going out (STANDING
+## ORDERS can send from every body on one beat) at most once every STANDING_GAP s.
+const SOUND_GAP := 0.06
+const STANDING_GAP := 1.5
 ## The refocus: the iris shuts over CLOSE_TIME (TICKS focus-ring ticks), stays shut HOLD_TIME while
 ## the view swaps, then opens over OPEN_TIME.
 const CLOSE_TIME := 1.0
@@ -124,6 +137,13 @@ var _fade: Tween
 var _covering := false
 var _refocus: Tween
 var _slide: Tween
+## How far the desk is damped (0..1).
+var _damped := 0.0
+## Seconds the view has run (its sounds' clock), each sound's next allowed play on it, and whether a
+## raid was already warned of.
+var _sound_clock := 0.0
+var _sound_next := {}
+var _raid_warned := false
 
 @onready var _back: Button = %Back
 @onready var _site: LaunchSite = %World/LaunchSite
@@ -148,6 +168,7 @@ var _slide: Tween
 @onready var _help: Control = %HelpPanel
 @onready var _help_rows: VBoxContainer = %HelpControls
 @onready var _lesson: Label = %Lesson
+@onready var _sounds: Node = $Sounds
 
 
 func _ready() -> void:
@@ -155,10 +176,13 @@ func _ready() -> void:
 	_set_defocus(0.0)
 	visible = false
 	modulate.a = 0.0
+	for button: Button in [_back, _tab, _help_button]:
+		button.pressed.connect(play_sound.bind(&"Tab"))
 	_back.pressed.connect(close)
 	_site.launched.connect(rocket_launched)
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
-	_help_button.pressed.connect(func() -> void: _help.visible = not _help.visible)
+	_help_button.pressed.connect(func() -> void: show_help(not help_open()))
+	_mouse.gestured.connect(play_sound)
 	survey.load_from(SaveManager.save)
 	survey.load_board(_universe.board(survey.tier))
 	_board_tier = survey.tier
@@ -166,16 +190,29 @@ func _ready() -> void:
 	survey.taped.connect(show_tape)
 	_tape_line.gui_input.connect(_on_tape_input)
 	survey.fought.connect(_on_fought)
+	survey.captured.connect(play_sound.bind(&"Captured").unbind(1))
+	survey.sent.connect(func(f: Survey.Fleet) -> void:
+		if not f.hand:
+			play_sound(&"Standing"))
 	_show_universe(SaveManager.save.rocket_launched)
 
 
 func _process(delta: float) -> void:
+	_sound_clock += delta
+	var damp := move_toward(_damped, 1.0 if visible else 0.0, delta / (DAMP_IN if visible else DAMP_OUT))
+	if damp != _damped:
+		_damped = damp
+		WarSheet.duck(damp, DAMPED, &"telescope")
 	_cover_desk()
 	if SaveManager.save.rocket_launched:
 		_file_tier()
 		survey.step(delta)
 	while not _held.is_empty() and survey.time >= float(_held[0][1]):
 		_tape_now(_held.pop_front()[0])
+	var raid := Universe.raid_soon(survey)
+	if raid and not _raid_warned:
+		play_sound(&"Raid")
+	_raid_warned = raid
 	if not visible:
 		return
 	if SaveManager.save.rocket_launched:
@@ -436,6 +473,24 @@ func help_open() -> bool:
 	return _help.visible
 
 
+## Opens or closes the ? panel, with a paper sound.
+func show_help(on: bool) -> void:
+	if on != help_open():
+		_help.visible = on
+		play_sound(&"SheetOut" if on else &"SheetBack")
+
+
+## Plays sound `what` (the node of that name under `Sounds`, on the clear War bus) while the view shows,
+## at most once every SOUND_GAP s (a standing order going out: STANDING_GAP). False if it did not play.
+func play_sound(what: StringName) -> bool:
+	var player := _sounds.get_node_or_null(NodePath(String(what))) as AudioStreamPlayer
+	if player == null or not visible or _sound_clock < float(_sound_next.get(what, 0.0)):
+		return false
+	_sound_next[what] = _sound_clock + (STANDING_GAP if what == &"Standing" else SOUND_GAP)
+	player.play()
+	return true
+
+
 ## Gestures that are new to the player (not core, not in save.tooltips_seen) are marked
 ## seen, start their NEW_TIME and go on the tape.
 func _announce_controls() -> void:
@@ -469,6 +524,7 @@ func show_tape(line: String, seconds := TAPE_TIME) -> void:
 func _tape_now(line: String, seconds := TAPE_TIME) -> void:
 	_tape_line.text = line
 	_tape_left = seconds
+	play_sound(&"Tape")
 
 
 func _on_tape_input(event: InputEvent) -> void:
@@ -491,6 +547,8 @@ func follow_tape() -> bool:
 func _on_fought(f: Survey.Fight) -> void:
 	_universe.fight(f)
 	_hold_until = f.at + Universe.FIGHT_TIME
+	play_sound(&"Fight")
+	create_tween().tween_callback(play_sound.bind(&"Won" if f.won else &"Lost")).set_delay(Universe.FIGHT_TIME)
 
 
 ## The memo for the first status word now on `of`'s board not yet explained on this save (""
@@ -609,6 +667,7 @@ func open_sheet(on: bool) -> void:
 	if _slide != null:
 		_slide.kill()
 	_sheet.visible = on
+	play_sound(&"SheetOut" if on else &"SheetBack")
 	if on:
 		_mouse.refusal_left = 0.0  # A refusal from before the sheet never shows over it.
 		_sheet.position.x = size.x
@@ -637,6 +696,9 @@ func covering_desk() -> bool:
 
 
 func _exit_tree() -> void:
+	if _damped > 0.0:
+		_damped = 0.0
+		WarSheet.duck(0.0, DAMPED, &"telescope")  # The scene left (a load, the menu): the desk is clear at once.
 	if covering_desk():
 		get_viewport().disable_3d = false
 	_covering = false
@@ -669,10 +731,10 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if help_open() and click != null and click.pressed and not _help.get_global_rect().has_point(click.position) \
 			and not _help_button.get_global_rect().has_point(click.position):
-		_help.visible = false
+		show_help(false)
 	if visible and event.is_action_pressed("ui_cancel"):
 		if help_open():
-			_help.visible = false
+			show_help(false)
 		elif _mouse.cancel():
 			pass
 		elif sheet_open():

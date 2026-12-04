@@ -56,6 +56,9 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 @onready var _autopilot: Control = %Autopilot
 @onready var _in_force: Button = %InForce
 @onready var _suspended: Button = %Suspended
+## A point moved (BOOST + / -) and STANDING ORDERS switched: their clicks (the telescope's clear bus).
+@onready var _tick: AudioStreamPlayer = $Tick
+@onready var _switch: AudioStreamPlayer = $Switch
 @onready var _points: Label = %Points
 @onready var _free: Label = %Free
 @onready var _buy: Button = %Buy
@@ -65,11 +68,17 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 
 func _ready() -> void:
 	_buy.pressed.connect(_on_buy)
-	_in_force.toggled.connect(func(on: bool) -> void: set_autopilot(SaveManager.save, on))
+	_in_force.toggled.connect(func(on: bool) -> void:
+		set_autopilot(SaveManager.save, on)
+		_switch.play())
 	for stat in STATS:
 		var row := _row(stat)
-		(row.get_node("Bar/Minus") as Button).pressed.connect(func() -> void: lower(SaveManager.save, stat))
-		(row.get_node("Bar/Plus") as Button).pressed.connect(func() -> void: raise(SaveManager.save, stat))
+		(row.get_node("Bar/Minus") as Button).pressed.connect(func() -> void:
+			if lower(SaveManager.save, stat):
+				_tick.play())
+		(row.get_node("Bar/Plus") as Button).pressed.connect(func() -> void:
+			if raise(SaveManager.save, stat):
+				_tick.play())
 		var pips := row.get_node("Bar/Pips") as Control
 		pips.draw.connect(_draw_pips.bind(pips, stat))
 

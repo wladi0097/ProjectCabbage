@@ -386,7 +386,7 @@ const STATIONS := {
 	ending_desk = ["PriceSlate", "SupplyConsole", "QaBay", "UpgradeDesk/Press",
 		"UpgradeDesk/Tray", "Ledger/Binder", "MilestoneMemo/Folder", "GoldenLamp",
 		"ResearchLight", "RottenBin", "MiniDrop/Tube", "FieldLine", "Radio", "FarmTv/Remote",
-		"HandSchedule/Switch"],
+		"HandSchedule/Switch", "Telescope"],
 	# The chute's ramp waits for the walls: its box would swallow the paper spike's shots.
 	# MiniDrop/TubeDesk is the desk top once the mini tube is in (it stands in for the table's).
 	# The table, and the coins lying on it (their pile's box is no use to aim at): shot, both go.
@@ -770,3 +770,136 @@ func test_a_partner_freed_since_is_no_longer_part_of_the_target() -> void:
 	Ending.as_one([a, b, c])
 	b.free()  # Gone from the room (a robot whose dock went).
 	assert_array(Ending.partners_of(a)).is_equal([c])
+
+
+## The duck's depth on bus `bus_name`: (dB down, dB more above its shelf; 0 while switched off).
+func _duck_on(bus_name: String) -> Vector2:
+	var bus := AudioServer.get_bus_index(bus_name)
+	var out := Vector2.ZERO
+	for i in AudioServer.get_bus_effect_count(bus):
+		var effect := AudioServer.get_bus_effect(bus, i)
+		if not AudioServer.is_bus_effect_enabled(bus, i):
+			continue
+		if effect is AudioEffectAmplify:
+			out.x = (effect as AudioEffectAmplify).volume_db
+		elif effect is AudioEffectHighShelfFilter:
+			out.y = 2.0 * linear_to_db((effect as AudioEffectHighShelfFilter).gain)
+	return out
+
+
+func _playing(bus: StringName) -> AudioStreamPlayer:
+	var player: AudioStreamPlayer = auto_free(AudioStreamPlayer.new())
+	player.stream = load("res://assets/audio/effects/ending_hum.wav")
+	player.bus = bus
+	add_child(player)
+	player.play()
+	return player
+
+
+func test_the_ending_silences_the_desk_sounds_at_once() -> void:
+	var desk := _playing(&"SFX")
+	var own := _playing(&"War")
+	_target(&"ending_tv")
+	var ending := _ending(_gun_save())
+	await _frames()
+	assert_bool(desk.playing).is_false()  # Stopped on the spot,
+	assert_float(_duck_on("SFX").x).is_less_equal(-80.0)  # and the desk stays silent.
+	assert_bool(own.playing).is_true()  # The ending's own sounds play on.
+	remove_child(ending)
+	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)  # Left (a load, the menu): back at once.
+
+
+func test_the_ending_halves_the_music() -> void:
+	var volume := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
+	_target(&"ending_tv")
+	var ending := _ending(_gun_save())
+	await _frames()
+	assert_vector(_duck_on("Music")).is_equal_approx(Vector2(-6.0, 0.0), Vector2(0.01, 0.01))  # Half, not muffled.
+	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))).is_equal(volume)  # The slider's own.
+	remove_child(ending)
+	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
+
+
+func test_after_the_end_card_the_desk_and_the_music_come_back() -> void:
+	_ending(_gun_save())
+	await _frames()
+	_gun.turned.emit()
+	await _frames()
+	_gun.shoot()
+	await _frames()
+	assert_int(_new_games).is_equal(1)
+	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
+
+
+func test_the_boss_voice_stays_clear_over_the_music() -> void:
+	var cards: Node = auto_free((load("res://ui/elements/boss_card/boss_card.tscn") as PackedScene).instantiate())
+	for player: AudioStreamPlayer in cards.find_children("*", "AudioStreamPlayer", true, false):
+		assert_str(player.bus).override_failure_message(player.name).is_equal("War")  # Never silenced nor halved.
+	assert_bool(WarSheetScript.DUCKED.has(&"War")).is_false()
+	var voices: Array = cards.get(&"voices")
+	var gains: Array = cards.get(&"voice_db")
+	assert_int(gains.size()).is_equal(voices.size())
+	for gain: float in gains:
+		assert_float(gain).is_greater_equal(0.0)  # Every take lifted, never pushed under.
+	assert_float(gains[0]).is_greater_equal(4.0)  # The quietest take (line 1, -15.7 LUFS) the most.
+
+
+func test_the_ending_sounds_play_on_the_clear_bus() -> void:
+	for path in ["res://entities/cabbage_gun/cabbage_gun.tscn", "res://entities/cabbage_gun/leaf_burst.tscn", "res://ui/sub/end_card.tscn"]:
+		var node: Node = auto_free((load(path) as PackedScene).instantiate())
+		for player: AudioStreamPlayer in node.find_children("*", "AudioStreamPlayer", true, false):
+			if player.bus != &"Music":  # The credits' song is music: halved with the rest.
+				assert_str(player.bus).override_failure_message("%s %s" % [path, player.name]).is_equal("War")
+		for player: AudioStreamPlayer3D in node.find_children("*", "AudioStreamPlayer3D", true, false):
+			assert_str(player.bus).override_failure_message("%s %s" % [path, player.name]).is_equal("War")
+
+
+func test_shooting_the_radio_lets_the_room_tone_through_the_silenced_desk() -> void:
+	var radio: Node3D = auto_free(Node3D.new())
+	add_child(radio)
+	var ambience: AudioStreamPlayer = auto_free(load("res://worlds/components/ambience.gd").new())
+	var target := _target(&"ending_desk", radio)
+	_target(&"ending_desk")
+	var ending := _ending(_gun_save(), radio)
+	ending.ambience = ambience
+	await _frames()
+	_gun.shoot(target)
+	assert_str(ambience.bus).is_equal("War")
+
+
+func test_the_telescope_is_a_target_in_the_ending() -> void:
+	var found := _world_convertibles()
+	assert_bool(found.has("Telescope")).is_true()
+	assert_str(str(found["Telescope"].group)).is_equal("ending_desk")  # The MORE step, on its counter.
+	assert_bool(Ending.STEPS[3].group == &"ending_desk" and Ending.STEPS[3].get("counter", false)).is_true()
+
+
+func test_shooting_the_chute_takes_its_readout_with_it() -> void:
+	var state := (load(WORLD) as PackedScene).get_state()
+	var readout := ""
+	for i in state.get_node_count():
+		if state.get_node_name(i) == &"Readout" and str(state.get_node_path(i)).begins_with("./CabbageFeeder"):
+			readout = str(state.get_node_path(i)).trim_prefix("./")
+	assert_str(readout).is_equal("CabbageFeeder/Model/Readout")  # Under the shot model: hidden with it.
+	assert_str(str(_world_convertibles()["CabbageFeeder/Model"].group)).is_equal("ending_chute")
+
+
+func test_the_cups_leave_the_desk_when_the_ending_starts() -> void:
+	var cups: Array[Node3D] = []
+	for i in 2:
+		var cup: Node3D = Node3D.new()
+		cup.add_to_group(&"ending_gone")
+		add_child(cup)
+		cups.append(cup)
+	var state := (load(WORLD) as PackedScene).get_state()
+	var in_world := 0
+	for i in state.get_node_count():
+		if str(state.get_node_name(i)).begins_with("CoffeeMug") and &"ending_gone" in state.get_node_groups(i):
+			in_world += 1
+	assert_int(in_world).is_equal(2)  # Both of the world's cups.
+	_target(&"ending_tv")
+	_ending(_gun_save())
+	await _frames()
+	for cup in cups:
+		assert_bool(is_instance_valid(cup)).is_false()  # Just gone, no pop.

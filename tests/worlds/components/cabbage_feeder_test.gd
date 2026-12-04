@@ -352,6 +352,6 @@ func test_the_chute_drums_have_a_digital_readout_over_them_in_the_world_scene() 
 	var state := (load("res://worlds/MainStoryWorld.tscn") as PackedScene).get_state()
 	var found := false
 	for i in state.get_node_count():
-		if str(state.get_node_path(i)) == "./CabbageFeeder/Readout":
+		if str(state.get_node_path(i)) == "./CabbageFeeder/Model/Readout":
 			found = state.get_node_instance(i) == load("res://entities/components/digital_readout.tscn")
 	assert_bool(found).is_true()

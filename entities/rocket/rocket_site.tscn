@@ -417,32 +417,32 @@ autowrap_mode = 3
 
 [node name="Thump" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("13_thump")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Snap" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("14_snap")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Refuse" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("15_refuse")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Lift" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("20_lift")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Rise" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("16_rise")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Press" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("17_press")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("18_tick")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Ignite" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("19_ignite")
-bus = &"SFX"
+bus = &"War"

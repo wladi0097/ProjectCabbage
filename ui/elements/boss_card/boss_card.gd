@@ -39,6 +39,9 @@ const HUM_PITCH := Vector2(0.9, 1.15)
 
 ## Voice lines 1..5 (index 0 = line 1).
 @export var voices: Array[AudioStream] = []
+## Each line's gain (dB, index 0 = line 1): the takes sit at -15.7 .. -11.6 LUFS, so each is lifted to
+## about -11 LUFS, clearly over the halved music (~-26 LUFS) and even with the others.
+@export var voice_db: Array[float] = []
 @export var print_font: Font
 @export var hand_font: Font
 
@@ -147,6 +150,7 @@ func show_card(text: String, lvl: int, voice: int) -> void:
 	_voice.stop()
 	if voice >= 1 and voice <= voices.size() and voices[voice - 1] != null:
 		_voice.stream = voices[voice - 1]
+		_voice.volume_db = voice_db[voice - 1] if voice <= voice_db.size() else 0.0
 		_voice.play()
 		_hold = maxf(MIN_HOLD, voices[voice - 1].get_length() + AFTER_VOICE)
 	up = true

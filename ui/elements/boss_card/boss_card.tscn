@@ -73,6 +73,7 @@ FinePrint/font_sizes/font_size = 12
 layer = 9
 script = ExtResource("1_script")
 voices = Array[AudioStream]([ExtResource("10_v1"), ExtResource("11_v2"), ExtResource("12_v3"), ExtResource("13_v4"), ExtResource("14_v5")])
+voice_db = Array[float]([4.7, 4.2, 1.4, 0.6, 4.2])
 print_font = ExtResource("3_oswald")
 hand_font = SubResource("Hand")
 
@@ -188,22 +189,22 @@ text = "AUTHORISED SIGNATORY: THE DIRECTOR"
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_land")
-bus = &"SFX"
+bus = &"War"
 
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7_rustle")
 volume_db = -8.0
-bus = &"SFX"
+bus = &"War"
 
 [node name="Voice" type="AudioStreamPlayer" parent="."]
-bus = &"SFX"
+bus = &"War"
 
 [node name="Hum" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_hum")
 volume_db = -32.0
-bus = &"SFX"
+bus = &"War"
 
 [node name="Heartbeat" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("9_heart")
 volume_db = -3.0
-bus = &"SFX"
+bus = &"War"

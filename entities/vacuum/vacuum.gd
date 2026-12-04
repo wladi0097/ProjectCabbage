@@ -26,6 +26,7 @@ enum State { PARKED, ROAM, RETURN, TIPPED }
 enum Trip { MIXED, COINS, SLIPS }
 
 const BODY := preload("res://entities/vacuum/vacuum_body.tscn")
+const Events := preload("res://globalScripts/game_events.gd")
 ## Metres per second and radians per second at vacuum_speed 1. Slow on purpose.
 const BASE_SPEED := 0.1
 const TURN_SPEED := 2.2
@@ -143,8 +144,12 @@ func _physics_process(delta: float) -> void:
 		_slip_spots = _reachable(bay.resting_spots() if bay != null else none, save.vacuum_reach)
 		_spots = _coin_spots.duplicate()
 		_spots.append_array(_slip_spots)
+		if Events.chapter_5(save):  # The ending: nothing more to fetch, every unit drives home and stays.
+			_spots.clear()
+			_coin_spots.clear()
+			_slip_spots.clear()
 	_tip_in -= delta
-	if _tip_in <= 0.0:
+	if _tip_in <= 0.0 and not Events.chapter_5(save):
 		_tip_in = randf_range(TIP_EVERY.x, TIP_EVERY.y)
 		var out := _units.filter(func(u: Unit) -> bool: return can_tip(u.state, u.held, save))
 		if not out.is_empty():

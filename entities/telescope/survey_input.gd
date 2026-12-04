@@ -36,7 +36,14 @@ extends Node3D
 ## hovers a body rivals hold, the board
 ## shows the chance to win it with the drones the release would send (Universe.attack).
 ## Standing routes that wait on rivals (Survey.route_paused) show greyed (`StandingPaused`).
-## TelescopeView hands it the one Survey (`survey`).
+## TelescopeView hands it the one Survey (`survey`), and plays a sound for each gesture it reports
+## (`gestured`).
+
+## A gesture worth a sound (TelescopeView plays the node of that name under its `Sounds`): Select (a
+## click on a body), Handle (a press on a handle), Grab (a drag starts), Send (drones sent, a fleet
+## turned, a standing route drawn), Refused (a refusal on the slip), Cancel (a drag dropped, a route or a
+## queue tag taken off).
+signal gestured(what: StringName)
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
 const CLICK := 8.0
@@ -223,6 +230,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_route = tab == ROUTE_TAB
 		_press_cancel = tab == CANCEL_TAB
 		_press_on = tabs_on if tab >= 0 else _universe.pick(button.position)
+		if tab >= 0:
+			gestured.emit(&"Handle")
 		tabs_on = _press_on if _has_staff(_press_on) else null
 		_press_fleet = fleet_near(button.position) if _press_on == null else null
 		_cursor = button.position
@@ -249,6 +258,8 @@ func _move(screen: Vector2) -> void:
 			drag_share = _press_share
 		elif _press_fleet != null:
 			redirecting = _press_fleet
+		if dragging != null or redirecting != null or routing != null:
+			gestured.emit(&"Grab")
 	_universe.hover(snap(screen) if dragging != null or redirecting != null or routing != null else _universe.pick(screen))
 
 
@@ -291,38 +302,48 @@ func _release(screen: Vector2, half := false) -> void:
 	_press_route = false
 	if _press_cancel:  # A click on CANCEL STANDING ORDER: the body's route comes off, the handles stay.
 		_press_cancel = false
-		if _press_on != null and _press_on.index >= 0:
-			survey.clear_standing(_press_on.index)
+		if _press_on != null and _press_on.index >= 0 and survey.clear_standing(_press_on.index):
+			gestured.emit(&"Cancel")
 	elif routing != null:
 		standing_release(screen)
 		tabs_on = null
 	elif redirecting != null:
 		var target := snap(screen)
-		if target != null and target.index >= 0 and not survey.redirect(redirecting, target.index) \
-				and survey.refused != "":
-			refusal = survey.refused
-			refusal_left = REFUSAL_TIME
+		if target != null and target.index >= 0:
+			if survey.redirect(redirecting, target.index):
+				gestured.emit(&"Send")
+			elif survey.refused != "":
+				_refuse()
 		redirecting = null
 	elif dragging != null:
 		var target := snap(screen)
 		if target != null and survey != null:
 			var teaching := survey.teaching()
 			if survey.send(dragging.index, target.index, share_of_drag(half)):
+				gestured.emit(&"Send")
 				if teaching and not survey.teaching():  # The lesson's send: the instructions wait for the zoom out.
 					BossReport.hold = maxf(BossReport.hold, TelescopeView.LESSON_OUT)
 				var hint := TelescopeView.HINT_SEND
 				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
 					survey.save.tooltips_seen.append(hint)
 			elif survey.refused != "":
-				refusal = survey.refused
-				refusal_left = REFUSAL_TIME
+				_refuse()
 		dragging = null
 		drag_share = -1.0
 		tabs_on = null
 	elif _pressed:
 		selected = _press_on
 		directive(_press_on)
+		if _press_on != null:
+			gestured.emit(&"Select")
 	_pressed = false
+
+
+## A refused order: its reason (survey.refused) goes on the slip for REFUSAL_TIME s, with a sound.
+func _refuse() -> void:
+	refusal = survey.refused
+	refusal_left = REFUSAL_TIME
+	gestured.emit(&"Refused")
 
 
 ## Drops a live drag (a standing route's too): false if there was none.
@@ -338,6 +359,7 @@ func cancel() -> bool:
 	tabs_on = null
 	redirecting = null
 	routing = null
+	gestured.emit(&"Cancel")
 	return true
 
 
@@ -351,10 +373,12 @@ func standing_release(screen: Vector2) -> void:
 		return
 	var target := snap(screen)
 	if target == null or target.index < 0:
-		survey.clear_standing(from.index)
-	elif not survey.set_standing(from.index, target.index) and survey.refused != "":
-		refusal = survey.refused
-		refusal_left = REFUSAL_TIME
+		if survey.clear_standing(from.index):
+			gestured.emit(&"Cancel")
+	elif survey.set_standing(from.index, target.index):
+		gestured.emit(&"Send")
+	elif survey.refused != "":
+		_refuse()
 
 
 ## Whether `planet` can draw a standing route (its STANDING ORDER tab): STANDING ORDERS stamped, a lane
@@ -649,8 +673,7 @@ func directive(planet: Planet) -> bool:
 	if survey.queue_directive(planet.index):
 		return true
 	if survey.refused != "":
-		refusal = survey.refused
-		refusal_left = REFUSAL_TIME
+		_refuse()
 	return false
 
 
@@ -659,6 +682,7 @@ func unqueue(planet: Planet) -> bool:
 	if planet == null or survey == null or survey.tier != 2 or not planet.index in survey.station_queue:
 		return false
 	survey.unqueue(planet.index)
+	gestured.emit(&"Cancel")
 	return true
 
 
