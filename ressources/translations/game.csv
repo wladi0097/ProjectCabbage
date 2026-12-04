@@ -919,11 +919,11 @@ Hired hands move 50% faster.,Hired hands move 50% faster.,Hilfskräfte bewegen s
 "Sell 1K cabbages.","Sell 1K cabbages.",1K Kohlköpfe verkaufen.
 The board has been informed. It did not respond.,The board has been informed. It did not respond.,Der Vorstand wurde informiert. Er hat nicht reagiert.
 Hired hands make 50% more trips.,Hired hands make 50% more trips.,Hilfskräfte machen 50% mehr Gänge.
-"2.5K CABBAGES MOVED","2.5K CABBAGES MOVED",2,5K KOHLKÖPFE VERKAUFT
-"Sell 2.5K cabbages.","Sell 2.5K cabbages.",2,5K Kohlköpfe verkaufen.
+2.5K CABBAGES MOVED,2.5K CABBAGES MOVED,"2,5K KOHLKÖPFE VERKAUFT"
+Sell 2.5K cabbages.,Sell 2.5K cabbages.,"2,5K Kohlköpfe verkaufen."
 Your figures have been laminated.,Your figures have been laminated.,Ihre Zahlen wurden laminiert.
-"8.5K CABBAGES MOVED","8.5K CABBAGES MOVED",8,5K KOHLKÖPFE VERKAUFT
-"Sell 8.5K cabbages.","Sell 8.5K cabbages.",8,5K Kohlköpfe verkaufen.
+8.5K CABBAGES MOVED,8.5K CABBAGES MOVED,"8,5K KOHLKÖPFE VERKAUFT"
+Sell 8.5K cabbages.,Sell 8.5K cabbages.,"8,5K Kohlköpfe verkaufen."
 A plaque is under consideration.,A plaque is under consideration.,Eine Gedenktafel wird erwogen.
 The street accepts prices twice as high.,The street accepts prices twice as high.,Die Straße akzeptiert doppelt so hohe Preise.
 "50K CABBAGES MOVED","50K CABBAGES MOVED",50K KOHLKÖPFE VERKAUFT
@@ -5139,7 +5139,7 @@ NOT ISSUED,NOT ISSUED,NICHT ERTEILT
 SUSPENDED,SUSPENDED,AUSGESETZT
 EVERY %s S · %d%%,EVERY %s S · %d%%,ALLE %s S · %d%%
 IN FORCE,IN FORCE,IN KRAFT
-Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the DRONE SPECIFICATION is filed.,Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the JOB DESCRIPTION is filed.,Replikation: FLOTTENAUSBAU. Umwandlung: FEINDLICHES ONBOARDING. Flugzeit: EILÜBERSTELLUNG. Jeder Schritt ist links auf der Karte abgelegt. Daueraufträge: BOOST-Punkte, sobald die STELLENBESCHREIBUNG abgelegt ist.
+"Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the DRONE SPECIFICATION is filed.","Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the JOB DESCRIPTION is filed.","Replikation: FLOTTENAUSBAU. Umwandlung: FEINDLICHES ONBOARDING. Flugzeit: EILÜBERSTELLUNG. Jeder Schritt ist links auf der Karte abgelegt. Daueraufträge: BOOST-Punkte, sobald die STELLENBESCHREIBUNG abgelegt ist."
 "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the drones' stats as often as you like. Every cabbage drone follows the sheet.","The intern has been given a job description. They have started reading it.
 The JOB DESCRIPTION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the interns' stats as often as you like. Every cabbage intern follows the sheet.","Der Praktikant hat eine Stellenbeschreibung erhalten. Er hat angefangen, sie zu lesen.
