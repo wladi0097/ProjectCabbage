@@ -167,6 +167,30 @@ func test_the_world_scene_wires_the_field_line_and_the_map_table_to_the_exchange
 	assert_that(wired.get("map")).is_equal(NodePath("../MapTable"))
 
 
+func test_the_field_line_rings_on_no_clock_under_a_boss_report_the_menu_or_before_it_has_landed() -> void:
+	var menu: Control = auto_free(Control.new())
+	menu.name = "InGameMenu"
+	menu.visible = false
+	add_child(menu)
+	_desk(["consolidation"])
+	SaveManager.save.stamped.append("market_intelligence")
+	_exchange._process(0.1)
+	await _wait(SupplyConsole.LIFT_TIME + 0.1)
+	assert_bool(_line.visible).is_true()  # Falling in.
+	_exchange._process(1.0)
+	assert_float(SaveManager.save.line_rang).is_equal(0.0)
+	await _wait(FieldLine.DROP_TIME + 0.1)
+	_exchange._process(1.0)
+	var rang: float = SaveManager.save.line_rang
+	assert_float(rang).is_greater_equal(1.0)  # Landed: it rings.
+	BossReport.up = true
+	_exchange._process(1.0)
+	BossReport.up = false
+	menu.visible = true
+	_exchange._process(1.0)
+	assert_float(SaveManager.save.line_rang).is_equal(rang)
+
+
 func test_the_field_line_counts_the_seconds_it_rings_unanswered() -> void:
 	_desk(["consolidation", "market_intelligence"])
 	var rang: float = SaveManager.save.line_rang

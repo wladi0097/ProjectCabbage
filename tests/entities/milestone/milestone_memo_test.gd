@@ -602,6 +602,12 @@ func test_waiting_five_minutes_facing_the_gun_files_what_are_you_waiting_for() -
 func test_a_click_within_two_seconds_of_facing_the_gun_files_no_further_questions() -> void:
 	assert_array(Array(Memo.ending_memos(1, Memo.END_PROMPT))).is_equal(["game_end", "end_prompt"])
 	assert_array(Array(Memo.ending_memos(1, Memo.END_PROMPT + 0.1))).is_equal(["game_end"])
+	assert_array(Array(Memo.ending_memos(1, 0.4))).is_equal(["game_end", "end_prompt"])  # A fresh quick click.
+
+
+func test_a_click_spammed_through_the_guns_turn_files_no_further_questions() -> void:
+	assert_array(Array(Memo.ending_memos(1, 0.0))).is_equal(["game_end"])
+	assert_array(Array(Memo.ending_memos(1, Memo.END_PROMPT_LEAST - 0.05))).is_equal(["game_end"])
 
 
 func test_head_office_telling_you_off_for_an_unstamped_form_files_progress_is_required() -> void:
@@ -609,6 +615,25 @@ func test_head_office_telling_you_off_for_an_unstamped_form_files_progress_is_re
 	assert_bool(Memo.met(save, Memo.memo("progress_noted"))).is_false()
 	save.progress_warned = true
 	assert_array(Array(_file_all(save))).contains(["progress_noted"])
+
+
+func test_the_inaction_memo_has_its_own_headline_not_the_boss_reports() -> void:
+	assert_str(Memo.memo("progress_noted").re).is_not_equal(BossReport.Events.EVENTS.progress_required.report.re)
+
+
+func test_a_memo_waits_hidden_with_its_clock_stopped_while_a_boss_report_is_up() -> void:
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo.post({re = "MEMO 4-X", note = "Noted."})
+	var paper := memo.get_node("Paper") as Control
+	BossReport.up = true
+	memo._process(5.0)
+	BossReport.up = false
+	assert_bool(paper.visible).is_false()
+	assert_float(memo._t).is_equal(0.0)
+	memo._process(0.1)
+	assert_bool(paper.visible).is_true()
+	assert_float(memo._t).is_equal_approx(0.1, 1e-6)
 
 
 func test_launching_the_rocket_files_off_site() -> void:

@@ -68,6 +68,7 @@ var _busy := -1
 var _launching := false
 var _shake := 0.0
 var _notice_left := 0.0
+var _menu: CanvasItem
 
 @onready var _stack: Node3D = $Stack
 @onready var _exhaust: CPUParticles3D = $Stack/Exhaust
@@ -162,6 +163,7 @@ static func drag_target(from: Vector3, dir: Vector3, normal: Vector3, offset: Ve
 func _ready() -> void:
 	if save == null:
 		save = SaveManager.save
+	_menu = get_tree().root.find_child("InGameMenu", true, false) as CanvasItem
 	_rebuild()
 
 
@@ -201,7 +203,7 @@ func _set_console_live(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	_deliver_new()
-	if can_launch(save) and not save.rocket_launched and not _launching:
+	if can_launch(save) and not save.rocket_launched and not _launching and watched():
 		save.pad_seconds += delta  # AWAITING CLEARANCE.
 	if _dragging >= 0:
 		_carry(delta)
@@ -210,6 +212,13 @@ func _process(delta: float) -> void:
 		_notice.visible = _notice_left > 0.0
 		_pin_notice()
 	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
+
+
+## Someone is looking at the pad: the telescope view showing the site (the lens this site renders
+## into is on screen), no boss report or in-game menu over it.
+func watched() -> bool:
+	var lens := get_viewport().get_parent() as CanvasItem
+	return is_visible_in_tree() and lens != null and lens.is_visible_in_tree() and not BossReport.up and not (_menu != null and _menu.visible)
 
 
 ## Drops in each part bought since the last look, once the site is on screen, and raises the launch

@@ -407,7 +407,7 @@ extends Resource
 ## Supply packs bought: the console button pressed by the player, and by the standing order.
 @export var packs_manual := 0
 @export var packs_auto := 0
-## Packs bought by button during the wholesalers' squeeze (SupplyConsole.squeezing): BUYING AT A LOSS.
+## Packs bought by button that cost more than their cabbages sell for at the chalked price (SupplyConsole.at_a_loss): BUYING AT A LOSS.
 @export var loss_packs := 0
 ## Desk feats: the longest run of catches in a row off the chute (CatchCombo.streak), sales landed in a
 ## lit crate (WindowTargets), and of those the ones in a Golden Age with the catch combo at its cap.

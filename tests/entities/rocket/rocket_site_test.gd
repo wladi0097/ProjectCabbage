@@ -211,15 +211,51 @@ func test_a_refused_part_is_explained_on_a_paper_slip_in_the_games_own_type() ->
 	assert_str((site.get_node("Notice/Text") as Label).text).is_equal(site.tr("Out of sequence. Parts are fitted from the bottom up."))
 
 
-func test_an_authorised_rocket_counts_its_seconds_on_the_pad_until_it_launches() -> void:
-	var waiting := _site(_save(RocketSite.PARTS, []))
+## The rocket as the player sees it: on the launch site inside the telescope view (closed), for `save`.
+func _watched_site(save: SaveGame) -> RocketSite:
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
+	add_child(layer)
+	return layer.get_node("View/Lens/World/LaunchSite/RocketSite/Rocket") as RocketSite
+
+
+func test_an_authorised_rocket_counts_its_seconds_on_the_pad_only_while_the_telescope_watches_it() -> void:
+	var kept := SaveManager.save
+	var waiting := _watched_site(_save(RocketSite.PARTS, []))
+	(waiting.get_viewport().get_parent().get_parent() as TelescopeView).open()
 	waiting._process(2.0)
 	assert_float(waiting.save.pad_seconds).is_equal(0.0)  # Not assembled nor authorised.
 	var save := _save(_authorised(), RocketSite.PARTS)
-	var site := _site(save)
+	var site := _watched_site(save)
+	var view := site.get_viewport().get_parent().get_parent() as TelescopeView
 	site._process(2.0)
-	assert_float(save.pad_seconds).is_greater_equal(2.0)
+	assert_float(save.pad_seconds).is_equal(0.0)  # The telescope is shut: nobody is waiting.
+	view.open()
+	site._process(2.0)
+	assert_float(save.pad_seconds).is_equal_approx(2.0, 0.001)
 	save.rocket_launched = true
-	var held := save.pad_seconds
 	site._process(2.0)
-	assert_float(save.pad_seconds).is_equal(held)
+	assert_float(save.pad_seconds).is_equal_approx(2.0, 0.001)
+	SaveManager.save = kept
+
+
+func test_the_rocket_waits_on_no_clock_under_a_boss_report_or_the_menu() -> void:
+	var kept := SaveManager.save
+	var menu: Control = auto_free(Control.new())
+	menu.name = "InGameMenu"
+	menu.visible = false
+	add_child(menu)
+	var save := _save(_authorised(), RocketSite.PARTS)
+	var site := _watched_site(save)
+	(site.get_viewport().get_parent().get_parent() as TelescopeView).open()
+	BossReport.up = true
+	site._process(2.0)
+	BossReport.up = false
+	assert_float(save.pad_seconds).is_equal(0.0)
+	menu.visible = true
+	site._process(2.0)
+	assert_float(save.pad_seconds).is_equal(0.0)
+	menu.visible = false
+	site._process(2.0)
+	assert_float(save.pad_seconds).is_equal_approx(2.0, 0.001)
+	SaveManager.save = kept

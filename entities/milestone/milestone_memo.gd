@@ -111,7 +111,7 @@ const MEMOS := [
 		icon = "tree", note = "There is nothing left to say about cabbage."},
 	{id = "every_card", card = "*", re = "INBOX ZERO", how = "Stamp every card on the upgrade desk but the last.",
 		icon = "stamp", note = "There is nothing left to approve. Please wait for something."},
-	{id = "progress_noted", flag = "progress_warned", re = "PROGRESS IS REQUIRED",
+	{id = "progress_noted", flag = "progress_warned", re = "INACTION NOTED",
 		how = "Leave a form you can afford unstamped for 5 minutes.", icon = "clock", note = "Inaction has been recorded as an action."},
 	# Desk feats: CatchCombo (best_streak), WindowTargets (target_hits, synergies).
 	{id = "combo_25", stat = "best_streak", at = 25, re = "UNBROKEN CHAIN OF COMMAND", how = "Catch 25 cabbages in a row off the chute.",
@@ -152,7 +152,7 @@ const MEMOS := [
 		how = "Pull 100 cabbages off the farm by hand, then let the tractors harvest more than you.", icon = "hand",
 		note = "The tractors have outperformed you. Your hands remain on file."},
 	{id = "at_a_loss", stat = "loss_packs", at = 1, chapter = 2, re = "BUYING AT A LOSS",
-		how = "Buy a crate after the wholesalers raise their prices.", icon = "coin",
+		how = "Buy a crate that costs more than its cabbages will sell for.", icon = "coin",
 		note = "The crate cost more than its cabbages will fetch. You bought it anyway."},
 	# ---- Chapters and the end: one memo per chapter entered (Profile.reach), the ending's own (notify).
 	{id = "chapter_2", card = "family_farm", chapter = 2, re = "FAMILY BUSINESS", how = "Buy the family farm.",
@@ -216,7 +216,7 @@ const MEMOS := [
 	{id = "rocket_launched", flag = "rocket_launched", chapter = 4, re = "OFF-SITE", how = "Launch the rocket.",
 		icon = "globe", note = "The rocket has left the premises. It did not sign out."},
 	{id = "launch_delay", stat = "pad_seconds", at = 600.0, chapter = 4, re = "AWAITING CLEARANCE",
-		how = "Leave the authorised rocket on the pad for 10 minutes.", icon = "clock", note = "The launch was authorised. Nobody said when."},
+		how = "Watch the authorised rocket wait on the pad for 10 minutes.", icon = "clock", note = "The launch was authorised. Nobody said when."},
 	{id = "merge_1b", stat = "merge_top", at = 1000000000, chapter = 4, re = "LEGAL TENDER, ENRICHED",
 		how = "Have the coins on the desk merge up to $1B.", icon = "coin", note = "Accounts has requested lead gloves."},
 	{id = "coins_1b", stat = "coins", at = 1000000000, chapter = 4, re = "A RAISE IS REQUESTED", how = "Hold $1B at once.",
@@ -283,6 +283,8 @@ const MEMOS := [
 const END_MISSES := 25
 const END_HOLD := 60.0
 const END_PROMPT := 2.0
+## Under this the click was already on its way when the gun turned (spammed through the turn): no end_prompt.
+const END_PROMPT_LEAST := 0.25
 ## MADE REDUNDANT: cabbages pulled by hand before the tractors' bigger count files it.
 const REDUNDANT_HANDS := 100
 ## Seconds facing the gun without the last click for end_wait (counted while it waits, not at the click).
@@ -321,7 +323,7 @@ const GLOW := Color(0.85, 0.86, 0.78)
 const GLOW_TIME := 45.0
 const GLOW_PULSE := 1.8
 
-## While its view is open the paper waits: hidden, its clock stopped.
+## While its view (or a boss report) is open the paper waits: hidden, its clock stopped.
 @export var telescope: Telescope
 
 var _queue: Array[Dictionary] = []
@@ -395,7 +397,7 @@ func _process(delta: float) -> void:
 		_file_due(true)
 		_folder.visible = not Profile.filed().is_empty()
 		$Folder/Hit/Interactable.enabled = _folder.visible and not _files.visible
-	if telescope != null and telescope.is_looking():
+	if (telescope != null and telescope.is_looking()) or BossReport.up:  # Never over a boss report.
 		_paper.visible = false
 		return
 	if _memo.is_empty():
@@ -560,7 +562,7 @@ static func ending_memos(missed: int, held: float) -> PackedStringArray:
 		ids.append("end_marksman")
 	if held >= END_HOLD:
 		ids.append("end_hold")
-	if held <= END_PROMPT:
+	if END_PROMPT_LEAST <= held and held <= END_PROMPT:
 		ids.append("end_prompt")
 	return ids
 

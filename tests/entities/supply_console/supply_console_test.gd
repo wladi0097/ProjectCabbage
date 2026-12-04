@@ -364,18 +364,20 @@ func test_the_retired_console_scrapes_off_its_plinth_as_it_is_lifted() -> void:
 	assert_bool(lift.playing).is_true()
 
 
-func test_only_a_crate_bought_by_hand_in_the_squeeze_counts_as_bought_at_a_loss() -> void:
+func test_only_a_crate_bought_by_hand_that_costs_more_than_its_cabbages_sell_for_counts_as_bought_at_a_loss() -> void:
+	assert_bool(Console.at_a_loss(21, 10, 2)).is_true()
+	assert_bool(Console.at_a_loss(20, 10, 2)).is_false()  # Breaking even is no loss.
 	var save := SaveGame.new()
 	save.coins = 1000000
 	save.stock = 0
 	save.storage_cap = 1000
+	save.sale_price = 2  # 10 cabbages at $2 fetch $20; the crate costs about $11.
 	SaveManager.save = save
 	var console: SupplyConsole = auto_free(load("res://entities/supply_console/supply_console.tscn").instantiate())
 	add_child(console)
 	console._press()
-	assert_int(save.loss_packs).is_equal(0)  # Before the squeeze.
-	save.supply_shock = true
-	save.stamped.append("family_farm")
+	assert_int(save.loss_packs).is_equal(0)  # A profitable crate.
+	save.sale_price = 1  # Now they fetch $10.
 	console._press()
-	console._press(true)
+	console._press(true)  # The standing order's crate does not count.
 	assert_int(save.loss_packs).is_equal(1)

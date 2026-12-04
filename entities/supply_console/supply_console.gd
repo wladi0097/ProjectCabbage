@@ -185,7 +185,7 @@ func _press(auto := false) -> void:
 		save.packs_auto += 1
 	else:
 		save.packs_manual += 1
-		save.loss_packs += int(squeezing(save))
+		save.loss_packs += int(at_a_loss(cost, save.pack_size, save.sale_price))
 	save.price_pressure += PRESSURE_PER_PACK
 	$Press.cue($Button.global_position)
 
@@ -311,6 +311,11 @@ static func crate_share(shock: bool, squeeze: bool) -> float:
 	if not shock:
 		return 0.0
 	return SQUEEZE_SHARE if squeeze else SHOCK_SHARE
+
+
+## A crate costing `cost` loses money: its `size` cabbages sell for less at the chalked `price` (BUYING AT A LOSS).
+static func at_a_loss(cost: int, size: int, price: int) -> bool:
+	return cost > size * price
 
 
 ## The wholesalers' squeeze: on for good once both the shock and the family farm are in.

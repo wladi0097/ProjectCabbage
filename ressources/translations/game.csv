@@ -5614,6 +5614,7 @@ WHAT ARE YOU WAITING FOR?,WHAT ARE YOU WAITING FOR?,WORAUF WARTEN SIE?
 "At the very end, wait 5 minutes without clicking.","At the very end, wait 5 minutes without clicking.",Ganz am Ende 5 Minuten lang nicht klicken.
 Five minutes. The gun has not moved. Neither have you. You are both on the clock.,Five minutes. The gun has not moved. Neither have you. You are both on the clock.,Fünf Minuten. Die Waffe hat sich nicht bewegt. Sie auch nicht. Die Arbeitszeit läuft für beide.
 Leave a form you can afford unstamped for 5 minutes.,Leave a form you can afford unstamped for 5 minutes.,Ein bezahlbares Formular 5 Minuten lang nicht genehmigen.
+INACTION NOTED,INACTION NOTED,UNTÄTIGKEIT VERMERKT
 Inaction has been recorded as an action.,Inaction has been recorded as an action.,Untätigkeit wurde als Tätigkeit erfasst.
 UNBROKEN CHAIN OF COMMAND,UNBROKEN CHAIN OF COMMAND,LÜCKENLOSE BEFEHLSKETTE
 Catch 25 cabbages in a row off the chute.,Catch 25 cabbages in a row off the chute.,25 Kohlköpfe in Folge von der Rutsche fangen.
@@ -5631,7 +5632,7 @@ MADE REDUNDANT,MADE REDUNDANT,WEGRATIONALISIERT
 "Pull 100 cabbages off the farm by hand, then let the tractors harvest more than you.","Pull 100 cabbages off the farm by hand, then let the tractors harvest more than you.",100 Kohlköpfe von Hand vom Hof ziehen und dann die Traktoren mehr ernten lassen als Sie.
 The tractors have outperformed you. Your hands remain on file.,The tractors have outperformed you. Your hands remain on file.,Die Traktoren haben Sie übertroffen. Ihre Hände bleiben in der Akte.
 BUYING AT A LOSS,BUYING AT A LOSS,VERLUSTGESCHÄFT
-Buy a crate after the wholesalers raise their prices.,Buy a crate after the wholesalers raise their prices.,"Eine Kiste kaufen, nachdem die Großhändler ihre Preise erhöht haben."
+Buy a crate that costs more than its cabbages will sell for.,Buy a crate that costs more than its cabbages will sell for.,"Eine Kiste kaufen, die mehr kostet, als ihre Kohlköpfe einbringen."
 The crate cost more than its cabbages will fetch. You bought it anyway.,The crate cost more than its cabbages will fetch. You bought it anyway.,"Die Kiste hat mehr gekostet, als ihre Kohlköpfe einbringen. Sie haben sie trotzdem gekauft."
 PLEASE HOLD,PLEASE HOLD,BITTE WARTEN
 Let the field line ring for 2 minutes.,Let the field line ring for 2 minutes.,Die Feldleitung 2 Minuten lang klingeln lassen.
@@ -5640,7 +5641,7 @@ OFF-SITE,OFF-SITE,AUSSENTERMIN
 Launch the rocket.,Launch the rocket.,Die Rakete starten.
 The rocket has left the premises. It did not sign out.,The rocket has left the premises. It did not sign out.,Die Rakete hat das Gelände verlassen. Abgemeldet hat sie sich nicht.
 AWAITING CLEARANCE,AWAITING CLEARANCE,FREIGABE AUSSTEHEND
-Leave the authorised rocket on the pad for 10 minutes.,Leave the authorised rocket on the pad for 10 minutes.,Die genehmigte Rakete 10 Minuten auf der Startrampe stehen lassen.
+Watch the authorised rocket wait on the pad for 10 minutes.,Watch the authorised rocket wait on the pad for 10 minutes.,Der genehmigten Rakete 10 Minuten beim Warten auf der Startrampe zusehen.
 The launch was authorised. Nobody said when.,The launch was authorised. Nobody said when.,"Der Start wurde genehmigt. Wann, hat niemand gesagt."
 "LEGAL TENDER, ENRICHED","LEGAL TENDER, ENRICHED","GESETZLICHES ZAHLUNGSMITTEL, ANGEREICHERT"
 Have the coins on the desk merge up to $1B.,Have the coins on the desk merge up to $1B.,Die Münzen auf dem Tisch bis zu $1B verschmelzen lassen.

@@ -21,6 +21,9 @@ var _installed := false
 ## The handset is up for a call to the maps: hung up once the camera is not away at them.
 var _calling := false
 var _shown := -1
+## The machine stands on the desk (loaded there, or its drop-in done): only then does it ring.
+var _landed := false
+var _menu: CanvasItem
 
 
 func _ready() -> void:
@@ -28,6 +31,8 @@ func _ready() -> void:
 	line.ringing = not SaveManager.save.field_line_answered
 	_installed = SupplyConsole.retired(SaveManager.save)
 	line.visible = _installed
+	_landed = _installed
+	_menu = get_tree().root.find_child("InGameMenu", true, false) as CanvasItem
 	if _installed:
 		_show(false)
 	else:
@@ -36,8 +41,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var save := SaveManager.save
-	if line.visible and not save.field_line_answered:
-		save.line_rang += delta  # PLEASE HOLD.
+	# PLEASE HOLD: rung on the desk, not under a boss report or the in-game menu (UpgradeDesk._tick_progress).
+	if _landed and not save.field_line_answered and not BossReport.up and not (_menu != null and _menu.visible):
+		save.line_rang += delta
 	if not _installed and SupplyConsole.retired(save):
 		_installed = true
 		get_tree().create_timer(SupplyConsole.LIFT_TIME).timeout.connect(_install)
@@ -52,6 +58,7 @@ func _process(delta: float) -> void:
 func _install() -> void:
 	line.visible = true
 	line.drop_in()
+	get_tree().create_timer(FieldLine.DROP_TIME).timeout.connect(func() -> void: _landed = true)
 	_show(false)
 
 
