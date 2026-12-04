@@ -23,6 +23,8 @@ signal tier_sealed(tier: int)
 signal taped(line: String)
 ## A clash or raid was fought (Universe.fight plays it on the board; the outcome is already settled).
 signal fought(fight: Fight)
+## Drones went out (send): by hand, or by STANDING ORDERS (`fleet.hand` false).
+signal sent(fleet: Fleet)
 
 ## SYSTEM's Moon (index): the first open's lesson sends there (teaching).
 const MOON := 1
@@ -931,6 +933,7 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	if f.drone_1:
 		drone_1 = -1
 	fleets.append(f)
+	sent.emit(f)
 	if hand:
 		hand_at[source] = time
 		if tier == 0 and target == MOON:

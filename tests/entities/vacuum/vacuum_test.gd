@@ -261,3 +261,24 @@ func test_before_the_token_card_the_robots_still_see_the_coins_on_the_mat() -> v
 	SaveManager.save = real
 
 	assert_int(vacuums._spots.size()).is_equal(1)
+
+
+func test_in_the_ending_the_robots_fetch_nothing_more_and_drive_home() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["coin_collector", CoinVacuums.Events.GUN_CARD])
+	save.vacuums = 1
+	var pile: CoinPile = auto_free(CoinPile.new())
+	var coin := CoinPile.Coin.new()
+	coin.state = CoinPile.State.RESTING
+	pile._stacks[Vector2i(5, 0)] = [coin]
+	var vacuums := _fleet()
+	vacuums.coins = pile
+	vacuums.visible = true
+	vacuums._units[0].state = CoinVacuums.State.ROAM
+	SaveManager.save = save
+	vacuums._physics_process(0.01)
+	SaveManager.save = real
+
+	assert_int(vacuums._spots.size()).is_equal(0)  # The coins stay where they lie,
+	assert_int(vacuums._units[0].state).is_equal(CoinVacuums.State.RETURN)  # and the robot out heads home.

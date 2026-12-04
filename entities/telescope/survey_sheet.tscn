@@ -276,4 +276,4 @@ text = "Each observance is credited 1,000 commendations. The music is suspended 
 autowrap_mode = 3
 
 [node name="Sfx" type="AudioStreamPlayer" parent="."]
-bus = &"SFX"
+bus = &"War"

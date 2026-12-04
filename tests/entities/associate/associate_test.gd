@@ -568,3 +568,22 @@ func test_the_hired_hands_stop_working_once_the_gun_is_bought() -> void:
 	assert_bool(Associate.works(save)).is_true()
 	save.stamped.append(Associate.Feeder.Events.GUN_CARD)
 	assert_bool(Associate.works(save)).is_false()
+
+
+func test_the_ending_sends_every_hired_hand_home_and_stops_its_work() -> void:
+	SaveManager.save.hands = 1
+	var carried := _cabbage(Vector3(0.2, 0.87, 0.0))
+	var hand := _hand()
+	hand._process(0.0)  # On the desk.
+	hand._set_off()
+	hand._take()
+	assert_bool(carried.freeze).is_true()
+	SaveManager.save.stamped.append(Feeder.Events.GUN_CARD)  # The ending begins.
+	hand._process(0.016)
+	assert_bool(carried.freeze).is_false()  # Let go: it drops.
+	assert_object(hand._target).is_null()
+	_cabbage(Vector3(0.3, 0.87, 0.1))  # Work waiting on the mat.
+	for i in 400:
+		hand._process(0.05)
+	assert_int(hand._phase).is_equal(Associate.Phase.IDLE)  # Home, and it never sets off again.
+	assert_vector(hand._tip).is_equal_approx(Associate.park_spot(0, false), Vector3.ONE * 0.001)

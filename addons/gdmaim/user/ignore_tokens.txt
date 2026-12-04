@@ -772,3 +772,5 @@ orders
 fight_seed
 custom
 disc
+Music
+SFX

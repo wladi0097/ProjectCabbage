@@ -158,14 +158,15 @@ func _ready() -> void:
 	_model.size = SIZE
 
 
-## Whether the hired hands work: not once the ending (the gun card) has begun; they hold still
-## where they are, to be shot.
+## Whether the hired hands work: not once the ending (the gun card) has begun; then each lets go of
+## what it holds and goes back to its spot, to lie there idle until it is shot (go_home).
 static func works(save: SaveGame) -> bool:
 	return not Feeder.Events.chapter_5(save)
 
 
 func _process(delta: float) -> void:
 	if not works(SaveManager.save):
+		go_home(delta)
 		return
 	if index == 0 and not research:
 		_staff()
@@ -215,6 +216,18 @@ func _process(delta: float) -> void:
 				_phase = Phase.IDLE
 	# Parked, it lies still on the desk; out working, it wobbles.
 	_place(_tip + (Vector3.ZERO if _phase == Phase.IDLE else _wobble()), delta)
+
+
+## The ending has begun: whatever it holds is let go (the cabbage drops), it takes no new work and
+## goes back to its parking spot, to lie still there until it is shot.
+func go_home(delta: float) -> void:
+	if not _model.visible:
+		return  # Never on the desk (not hired): nothing to send home.
+	if _phase not in [Phase.IDLE, Phase.WITHDRAW]:
+		_withdraw()
+	if _phase == Phase.WITHDRAW and _move(_entry, WITHDRAW_SPEED, delta):
+		_phase = Phase.IDLE
+	_place(_tip, delta)
 
 
 ## The sleeve material of every money hand, or (`for_research`) of every research hand: made once each.

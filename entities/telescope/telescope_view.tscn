@@ -16,6 +16,37 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="15_oswald"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="16_noto"]
 [ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="17_sup"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_1.wav" id="snd_tally_tick_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="snd_tally_tick_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_3.wav" id="snd_tally_tick_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_1.wav" id="snd_tv_remote_click_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_2.wav" id="snd_tv_remote_click_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_1.wav" id="snd_card_pickup_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_2.wav" id="snd_card_pickup_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_3.wav" id="snd_card_pickup_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_1.wav" id="snd_deed_slide_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_2.wav" id="snd_deed_slide_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_3.wav" id="snd_deed_slide_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="snd_console_denied_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_2.wav" id="snd_console_denied_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_clear.wav" id="snd_schedule_clear"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/chalk_tap_1.wav" id="snd_chalk_tap_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/chalk_tap_2.wav" id="snd_chalk_tap_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_strike_1.wav" id="snd_war_strike_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_strike_2.wav" id="snd_war_strike_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_won.wav" id="snd_war_won"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_lost.wav" id="snd_war_lost"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_1.wav" id="snd_deed_stamp_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_2.wav" id="snd_deed_stamp_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/fine_notice_1.wav" id="snd_fine_notice_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/fine_notice_2.wav" id="snd_fine_notice_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/map_tally_flap_1.wav" id="snd_map_tally_flap_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/map_tally_flap_2.wav" id="snd_map_tally_flap_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/map_tally_flap_3.wav" id="snd_map_tally_flap_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_1.wav" id="snd_console_press_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_2.wav" id="snd_console_press_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_out.wav" id="snd_schedule_sheet_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_back.wav" id="snd_schedule_sheet_back"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -148,6 +179,76 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 3
+
+[sub_resource type="AudioStreamRandomizer" id="SndSelect"]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("snd_tally_tick_1")
+stream_1/stream = ExtResource("snd_tally_tick_2")
+stream_2/stream = ExtResource("snd_tally_tick_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndHandle"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_tv_remote_click_1")
+stream_1/stream = ExtResource("snd_tv_remote_click_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndGrab"]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("snd_card_pickup_1")
+stream_1/stream = ExtResource("snd_card_pickup_2")
+stream_2/stream = ExtResource("snd_card_pickup_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndSend"]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("snd_deed_slide_1")
+stream_1/stream = ExtResource("snd_deed_slide_2")
+stream_2/stream = ExtResource("snd_deed_slide_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndRefused"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_console_denied_1")
+stream_1/stream = ExtResource("snd_console_denied_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndStanding"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_chalk_tap_1")
+stream_1/stream = ExtResource("snd_chalk_tap_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndFight"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_war_strike_1")
+stream_1/stream = ExtResource("snd_war_strike_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndCaptured"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_deed_stamp_1")
+stream_1/stream = ExtResource("snd_deed_stamp_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndRaid"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_fine_notice_1")
+stream_1/stream = ExtResource("snd_fine_notice_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndTape"]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("snd_map_tally_flap_1")
+stream_1/stream = ExtResource("snd_map_tally_flap_2")
+stream_2/stream = ExtResource("snd_map_tally_flap_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndTab"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("snd_console_press_1")
+stream_1/stream = ExtResource("snd_console_press_2")
 
 [node name="TelescopeView" type="CanvasLayer"]
 layer = 7
@@ -740,4 +841,86 @@ autowrap_mode = 3
 [node name="Tick" type="AudioStreamPlayer" parent="View"]
 stream = SubResource("Ticks")
 volume_db = -4.0
-bus = &"SFX"
+bus = &"War"
+
+[node name="Sounds" type="Node" parent="View"]
+
+[node name="Select" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndSelect")
+volume_db = -8.0
+bus = &"War"
+
+[node name="Handle" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndHandle")
+volume_db = -8.0
+bus = &"War"
+
+[node name="Grab" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndGrab")
+volume_db = -8.0
+bus = &"War"
+
+[node name="Send" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndSend")
+volume_db = -6.0
+bus = &"War"
+
+[node name="Refused" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndRefused")
+volume_db = -8.0
+bus = &"War"
+
+[node name="Cancel" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_schedule_clear")
+volume_db = -10.0
+bus = &"War"
+
+[node name="Standing" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndStanding")
+volume_db = -20.0
+bus = &"War"
+
+[node name="Fight" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndFight")
+volume_db = -12.0
+bus = &"War"
+
+[node name="Won" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_war_won")
+volume_db = -10.0
+bus = &"War"
+
+[node name="Lost" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_war_lost")
+volume_db = -10.0
+bus = &"War"
+
+[node name="Captured" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndCaptured")
+volume_db = -6.0
+bus = &"War"
+
+[node name="Raid" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndRaid")
+volume_db = -8.0
+bus = &"War"
+
+[node name="Tape" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndTape")
+volume_db = -12.0
+bus = &"War"
+
+[node name="Tab" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndTab")
+volume_db = -8.0
+bus = &"War"
+
+[node name="SheetOut" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_schedule_sheet_out")
+volume_db = -6.0
+bus = &"War"
+
+[node name="SheetBack" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_schedule_sheet_back")
+volume_db = -6.0
+bus = &"War"

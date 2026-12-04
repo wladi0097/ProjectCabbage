@@ -818,3 +818,11 @@ func test_a_standing_route_lights_up_for_a_moment_each_time_it_sends() -> void:
 	assert_bool(SurveyInput.pulsing(s, 0)).is_true()
 	s.time = 9.8 + SurveyInput.PULSE + 0.01
 	assert_bool(SurveyInput.pulsing(s, 0)).is_false()
+
+
+func test_a_drag_that_sends_interns_reports_the_grab_and_the_send_for_their_sounds() -> void:
+	await _board(5.0)
+	var heard: Array[StringName] = []
+	_input.gestured.connect(func(what: StringName) -> void: heard.append(what))
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Jupiter"))
+	assert_array(heard).is_equal([&"Grab", &"Send"])
