@@ -744,7 +744,7 @@ mode = 1
 
 [node name="EndCard" parent="." instance=ExtResource("ending_end")]
 
-[node name="Ending" parent="." node_paths=PackedStringArray("gun", "cards", "end_card", "greening", "farm_tv", "map_table", "radio", "ambience") instance=ExtResource("ending_1")]
+[node name="Ending" parent="." node_paths=PackedStringArray("gun", "cards", "end_card", "greening", "farm_tv", "map_table", "radio", "ambience", "telescope", "files_folder") instance=ExtResource("ending_1")]
 gun = NodePath("../Camera3D/CabbageGun")
 cards = NodePath("../BossCard")
 end_card = NodePath("../EndCard")
@@ -753,6 +753,8 @@ farm_tv = NodePath("../FarmTv")
 map_table = NodePath("../MapTable")
 radio = NodePath("../Radio")
 ambience = NodePath("../Ambience")
+telescope = NodePath("../Telescope")
+files_folder = NodePath("../MilestoneMemo/Folder")
 
 [connection signal="thrown_back" from="SaleWindow" to="PriceSlate" method="wiggle" unbinds=1]
 [connection signal="bounced" from="Coins" to="Coins/Bounce" method="cue"]

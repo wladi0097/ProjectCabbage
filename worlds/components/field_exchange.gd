@@ -34,8 +34,10 @@ func _ready() -> void:
 		line.position += Vector3.UP * 10.0  # Out of the hand's reach until it drops in (FieldLine keeps its rest).
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var save := SaveManager.save
+	if line.visible and not save.field_line_answered:
+		save.line_rang += delta  # PLEASE HOLD.
 	if not _installed and SupplyConsole.retired(save):
 		_installed = true
 		get_tree().create_timer(SupplyConsole.LIFT_TIME).timeout.connect(_install)

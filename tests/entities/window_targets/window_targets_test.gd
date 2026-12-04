@@ -48,3 +48,8 @@ func test_no_target_lights_on_the_window_once_the_gun_is_bought() -> void:
 	save.stamped.append(Targets.Events.GUN_CARD)
 	assert_bool(Targets.shines(save)).is_false()
 
+
+func test_a_synergy_needs_a_golden_age_and_the_catch_combo_at_its_cap() -> void:
+	assert_bool(WindowTargets.synergy({lamp = 5.0, combo = 1.5}, 1.5)).is_true()
+	assert_bool(WindowTargets.synergy({lamp = 5.0, combo = 1.4}, 1.5)).is_false()
+	assert_bool(WindowTargets.synergy({combo = 1.5}, 1.5)).is_false()

@@ -30,50 +30,50 @@ const Events := preload("res://globalScripts/game_events.gd")
 ## upgrade desk ("*" every card); `node` bought on the projector. Optional bonus: the save number
 ## `key` multiplied by `mul` (times-only, so it stacks with upgrades) and its text `bonus`.
 ## note: the memo's line. icon: the glyph on its card (_draw_icon). Or `when`: the name of a
-## rule in met() worked out from the save (one no single number holds). Or
+## rule in met() worked out from the save (one no single number holds). Or `flag`: a save bool. Or
 ## `hook = true`: no condition on the save, filed by notify(id) from the code that sees it happen (the
 ## ending, which is never saved).
 ## Optional `chapter`: until the Profile has seen that chapter (Profile.reached) the unfiled memo is
 ## a "?" card in the FILES, so its title spoils nothing.
 const MEMOS := [
-	{id = "units_10", stat = "sold", at = 10, re = "10 CABBAGES MOVED", how = "Sell 10 cabbages.", icon = "cabbage",
+	{id = "units_10", stat = "sold", at = 10, re = "NOTED IN TRIPLICATE", how = "Sell 10 cabbages.", icon = "cabbage",
 		note = "Ten cabbages have left the building. This has been noted in triplicate."},
-	{id = "units_25", stat = "sold", at = 25, key = "marketing", mul = 1.25, re = "25 CABBAGES MOVED", how = "Sell 25 cabbages.",
+	{id = "units_25", stat = "sold", at = 25, key = "marketing", mul = 1.25, re = "OUTPUT OBSERVED", how = "Sell 25 cabbages.",
 		icon = "cabbage", note = "Your output has been observed.", bonus = "The street accepts prices 25% higher."},
-	{id = "units_100", stat = "sold", at = 100, key = "findings_per_cabbage", mul = 2, re = "100 CABBAGES MOVED",
+	{id = "units_100", stat = "sold", at = 100, key = "findings_per_cabbage", mul = 2, re = "CONTRIBUTION NOTED",
 		how = "Sell 100 cabbages.", icon = "cabbage", note = "Management notes your contribution.",
 		bonus = "The research lab files twice the Findings."},
-	{id = "units_250", stat = "sold", at = 250, key = "associate_speed", mul = 1.5, re = "250 CABBAGES MOVED",
+	{id = "units_250", stat = "sold", at = 250, key = "associate_speed", mul = 1.5, re = "WALKING IS BILLABLE",
 		how = "Sell 250 cabbages.", icon = "cabbage", note = "Associates were reminded that walking is billable.",
 		bonus = "Hired hands move 50% faster."},
-	{id = "units_1000", stat = "sold", at = 1000, key = "hand_output", mul = 1.5, re = "1K CABBAGES MOVED",
+	{id = "units_1000", stat = "sold", at = 1000, key = "hand_output", mul = 1.5, re = "THE BOARD DID NOT RESPOND",
 		how = "Sell 1K cabbages.", icon = "cabbage", note = "The board has been informed. It did not respond.",
 		bonus = "Hired hands make 50% more trips."},
-	{id = "units_2500", stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "2.5K CABBAGES MOVED",
+	{id = "units_2500", stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "LAMINATED",
 		how = "Sell 2.5K cabbages.", icon = "cabbage", note = "Your figures have been laminated.",
 		bonus = "Hired hands move 50% faster."},
 	# The street pays double from 8,500 sold (round 2 point 19: at 10,000 it came 13 min after the
 	# fourth farm, too late). The id stays units_10000: saves that filed it must not get the x2 twice.
-	{id = "units_10000", stat = "sold", at = 8500, key = "marketing", mul = 2.0, re = "8.5K CABBAGES MOVED",
+	{id = "units_10000", stat = "sold", at = 8500, key = "marketing", mul = 2.0, re = "A PLAQUE IS CONSIDERED",
 		how = "Sell 8.5K cabbages.", icon = "cabbage", note = "A plaque is under consideration.",
 		bonus = "The street accepts prices twice as high."},
-	{id = "units_50000", stat = "sold", at = 50000, re = "50K CABBAGES MOVED", how = "Sell 50K cabbages.",
+	{id = "units_50000", stat = "sold", at = 50000, re = "THE PLAQUE IS RECONSIDERED", how = "Sell 50K cabbages.",
 		icon = "cabbage", note = "The plaque has been reconsidered."},
-	{id = "coins_1000", stat = "coins", at = 1000, re = "$1K ON HAND", how = "Hold $1K at once.",
+	{id = "coins_1000", stat = "coins", at = 1000, re = "LIQUIDITY DETECTED", how = "Hold $1K at once.",
 		icon = "coin", note = "Liquidity has been detected at your desk."},
-	{id = "coins_10000", stat = "coins", at = 10000, re = "$10K ON HAND", how = "Hold $10K at once.",
+	{id = "coins_10000", stat = "coins", at = 10000, re = "PLEASE STOP COUNTING ALOUD", how = "Hold $10K at once.",
 		icon = "coin", note = "Accounts asks that you stop counting it aloud."},
-	{id = "coins_100000", stat = "coins", at = 100000, re = "$100K ON HAND", how = "Hold $100K at once.",
+	{id = "coins_100000", stat = "coins", at = 100000, re = "PROPERTY OF A SPREADSHEET", how = "Hold $100K at once.",
 		icon = "coin", note = "This sum is now the property of a spreadsheet."},
 	{id = "catches_1", stat = "catches", at = 1, re = "CABBAGE INTERCEPTED", how = "Catch a cabbage as it leaves the chute.",
 		icon = "catch", note = "Gravity has been overruled. Gravity has been informed."},
-	{id = "catches_50", stat = "catches", at = 50, re = "50 INTERCEPTIONS", how = "Catch 50 cabbages in mid-air.",
+	{id = "catches_50", stat = "catches", at = 50, re = "COMPANY REFLEXES", how = "Catch 50 cabbages in mid-air.",
 		icon = "catch", note = "Your reflexes are company property."},
-	{id = "catches_500", stat = "catches", at = 500, re = "500 INTERCEPTIONS", how = "Catch 500 cabbages in mid-air.",
+	{id = "catches_500", stat = "catches", at = 500, re = "THE CHUTE HAS COMPLAINED", how = "Catch 500 cabbages in mid-air.",
 		icon = "catch", note = "The chute has filed a complaint."},
 	{id = "refusals_1", stat = "refusals", at = 1, re = "CABBAGE REFUSED", how = "Have the street refuse a cabbage.",
 		icon = "window", note = "The street has an opinion. It is not binding."},
-	{id = "refusals_100", stat = "refusals", at = 100, re = "100 REFUSALS", how = "Have the street refuse 100 cabbages.",
+	{id = "refusals_100", stat = "refusals", at = 100, re = "PRICING IS YOUR RESPONSIBILITY", how = "Have the street refuse 100 cabbages.",
 		icon = "window", note = "Pricing remains your responsibility."},
 	{id = "price_10", stat = "sale_price", at = 10, re = "PREMIUM POSITIONING", how = "Chalk a price of $10 or more.",
 		icon = "coin", note = "The cabbage has not changed. Its story has."},
@@ -99,7 +99,7 @@ const MEMOS := [
 		icon = "bin", note = "Waste is a process. You are the process."},
 	{id = "quotas_1", stat = "quotas_met", at = 1, re = "QUOTA MET", how = "Meet a manager's quota.",
 		icon = "chart", note = "Expectations have been adjusted upward."},
-	{id = "quotas_25", stat = "quotas_met", at = 25, re = "25 QUOTAS MET", how = "Meet 25 of the manager's quotas.",
+	{id = "quotas_25", stat = "quotas_met", at = 25, re = "RELIED UPON", how = "Meet 25 of the manager's quotas.",
 		icon = "chart", note = "The manager has started to rely on you. This is not a compliment."},
 	{id = "songs_20", stat = "songs_skipped", at = 20, re = "20 SONGS SKIPPED", how = "Skip 20 songs on the radio.",
 		icon = "radio", note = "Your taste in music has been entered into your file."},
@@ -109,12 +109,22 @@ const MEMOS := [
 		how = "Buy DOUBLE FINDINGS on the projector.", icon = "tree", note = "Twice the findings. The same questions."},
 	{id = "slogan_6", node = "slogan_6", re = "MESSAGING FINALISED", how = "Buy the last slogan on the projector.",
 		icon = "tree", note = "There is nothing left to say about cabbage."},
-	{id = "every_card", card = "*", re = "INBOX ZERO", how = "Stamp every card on the upgrade desk.",
+	{id = "every_card", card = "*", re = "INBOX ZERO", how = "Stamp every card on the upgrade desk but the last.",
 		icon = "stamp", note = "There is nothing left to approve. Please wait for something."},
+	{id = "progress_noted", flag = "progress_warned", re = "PROGRESS IS REQUIRED",
+		how = "Leave a form you can afford unstamped for 5 minutes.", icon = "clock", note = "Inaction has been recorded as an action."},
+	# Desk feats: CatchCombo (best_streak), WindowTargets (target_hits, synergies).
+	{id = "combo_25", stat = "best_streak", at = 25, re = "UNBROKEN CHAIN OF COMMAND", how = "Catch 25 cabbages in a row off the chute.",
+		icon = "catch", note = "Twenty-five catches in a row. The floor was not needed."},
+	{id = "target_hit", stat = "target_hits", at = 1, re = "DIRECT DEPOSIT", how = "Throw a cabbage into a lit crate in the street.",
+		icon = "window", note = "Delivery has been confirmed. Nobody signed for it."},
+	{id = "synergy", stat = "synergies", at = 1, re = "SYNERGY",
+		how = "Land a sale in a lit crate in a Golden Age, with the catch combo at its maximum.", icon = "chart",
+		note = "Three initiatives aligned at once. A consultant has asked to be credited."},
 	# ---- Chapter 2: the family farm on the TV.
 	{id = "harvest_1", stat = "farm_harvests", at = 1, chapter = 2, re = "FIRST HARVEST", how = "Harvest a square on the farm.",
 		icon = "field", note = "The soil has delivered. It will be asked to do so again."},
-	{id = "harvest_500", stat = "farm_harvests", at = 500, chapter = 2, re = "500 HARVESTS", how = "Harvest 500 squares on the farm.",
+	{id = "harvest_500", stat = "farm_harvests", at = 500, chapter = 2, re = "NO WEEKENDS", how = "Harvest 500 squares on the farm.",
 		icon = "field", note = "The farm is now a process. It does not get weekends."},
 	{id = "plots_24", stat = "farm_plots", at = 24, chapter = 2, re = "FULL ACREAGE", how = "Open all 24 squares on the farm.",
 		icon = "field", note = "There is no more land. Head office is looking into that."},
@@ -136,6 +146,14 @@ const MEMOS := [
 		icon = "tv", note = "Watching cabbage grow has been logged as overtime. It will not be paid as such."},
 	{id = "chute_600", stat = "chute_shut_seconds", at = 600, chapter = 2, re = "SUPPLY INTERRUPTED",
 		how = "Keep the chute shut for 10 minutes in total.", icon = "lever", note = "The chute has asked whether it did something wrong."},
+	{id = "grown_1", stat = "grown_sold", at = 1, chapter = 2, re = "LATE BLOOMER", how = "Sell a mini cabbage that grew to full size.",
+		icon = "mini", note = "It started as a mini. It has been promoted without a raise."},
+	{id = "made_redundant", when = "made_redundant", chapter = 2, re = "MADE REDUNDANT",
+		how = "Pull 100 cabbages off the farm by hand, then let the tractors harvest more than you.", icon = "hand",
+		note = "The tractors have outperformed you. Your hands remain on file."},
+	{id = "at_a_loss", stat = "loss_packs", at = 1, chapter = 2, re = "BUYING AT A LOSS",
+		how = "Buy a crate after the wholesalers raise their prices.", icon = "coin",
+		note = "The crate cost more than its cabbages will fetch. You bought it anyway."},
 	# ---- Chapters and the end: one memo per chapter entered (Profile.reach), the ending's own (notify).
 	{id = "chapter_2", card = "family_farm", chapter = 2, re = "FAMILY BUSINESS", how = "Buy the family farm.",
 		icon = "field", note = "Welcome to agriculture. Nepotism has been noted and approved."},
@@ -159,7 +177,7 @@ const MEMOS := [
 	# FarmRegister (owners_insulted, floor_buys) and WarSheet.tally (the wars).
 	{id = "farms_1", stat = "farms_owned", at = 1, chapter = 3, re = "FIRST ACQUISITION", how = "Buy a farm at the map table.",
 		icon = "field", note = "The farm has been informed that it is now a subsidiary."},
-	{id = "farms_12", stat = "farms_owned", at = 12, chapter = 3, re = "12 FARMS OWNED", how = "Own 12 farms.",
+	{id = "farms_12", stat = "farms_owned", at = 12, chapter = 3, re = "HALF THE MAP", how = "Own 12 farms.",
 		icon = "field", note = "Half the farms on the map now report to Desk 4."},
 	{id = "floor_price", stat = "floor_buys", at = 1, chapter = 3, re = "BOTTOM OF THE MARKET",
 		how = "Haggle a farm down to its lowest price, then buy it.", icon = "coin", note = "The owner signed with dignity. The dignity was not itemised."},
@@ -192,6 +210,21 @@ const MEMOS := [
 		icon = "cabbage", note = "It is the size of one cabbage. Physics has been asked for comment."},
 	{id = "merge_10k", stat = "merge_top", at = 10000, chapter = 3, re = "LEGAL TENDER, CONSOLIDATED",
 		how = "Have the coins on the desk merge up to $10K.", icon = "coin", note = "Accounts has requested a larger wallet."},
+	{id = "please_hold", stat = "line_rang", at = 120.0, chapter = 3, re = "PLEASE HOLD", how = "Let the field line ring for 2 minutes.",
+		icon = "clock", note = "The field line rang for two minutes. Your call is important to it."},
+	# ---- Chapter 4's first part: the nuclear hour, the rocket, the bandit camps.
+	{id = "rocket_launched", flag = "rocket_launched", chapter = 4, re = "OFF-SITE", how = "Launch the rocket.",
+		icon = "globe", note = "The rocket has left the premises. It did not sign out."},
+	{id = "launch_delay", stat = "pad_seconds", at = 600.0, chapter = 4, re = "AWAITING CLEARANCE",
+		how = "Leave the authorised rocket on the pad for 10 minutes.", icon = "clock", note = "The launch was authorised. Nobody said when."},
+	{id = "merge_1b", stat = "merge_top", at = 1000000000, chapter = 4, re = "LEGAL TENDER, ENRICHED",
+		how = "Have the coins on the desk merge up to $1B.", icon = "coin", note = "Accounts has requested lead gloves."},
+	{id = "coins_1b", stat = "coins", at = 1000000000, chapter = 4, re = "A RAISE IS REQUESTED", how = "Hold $1B at once.",
+		icon = "coin", note = "The tally machine has asked for a raise."},
+	{id = "condense_384", stat = "condense", at = 384, chapter = 4, re = "DEGENERATE MATTER", how = "Condense 384 cabbages into one.",
+		icon = "cabbage", note = "It is still the size of one cabbage. Physics has stopped commenting."},
+	{id = "camps_1", stat = "camps_recovered", at = 1, chapter = 4, re = "PROPERTY RECOVERED", how = "Recover a bandit camp.",
+		icon = "flag", note = "The camp has been returned to its rightful owner. That is also us."},
 	# ---- Chapter 4: THE SURVEY through the telescope. Counters from Survey (battles, raids, routes) and
 	# TelescopeView (HELP); the `when` ones are worked out from the save.
 	{id = "survey_first_body", stat = "bodies_converted", at = 1, chapter = 4, re = "FIRST BODY CONVERTED",
@@ -206,7 +239,7 @@ const MEMOS := [
 		icon = "chart", note = "One percent of everything. The board asked about the other ninety-nine."},
 	{id = "survey_done", when = "survey_finished", chapter = 4, re = "THE UNIVERSE, OWNED", how = "Convert the whole universe.",
 		icon = "globe", note = "Everything out there is cabbage. Accounts reports a small remainder."},
-	{id = "bodies_50", stat = "bodies_converted", at = 50, chapter = 4, re = "50 BODIES CONVERTED",
+	{id = "bodies_50", stat = "bodies_converted", at = 50, chapter = 4, re = "THE CABINET IS STRUGGLING",
 		how = "Convert 50 bodies through the telescope.", icon = "globe", note = "Fifty bodies, one filing cabinet. The cabinet is struggling."},
 	{id = "head_office", stat = "directives_issued", at = 1, chapter = 4, re = "HEAD OFFICE OPERATIONAL",
 		how = "Have THE HEAD OFFICE issue its first directive.", icon = "cabbage",
@@ -233,20 +266,25 @@ const MEMOS := [
 		note = "The grievance has been acknowledged. Acknowledgement is the remedy."},
 	{id = "silence_1", stat = "silences", at = 1, chapter = 4, re = "A MINUTE'S SILENCE", how = "Observe a minute's silence for the staff.",
 		icon = "radio", note = "Sixty seconds were observed. They will be billed to your department."},
-	# ---- Chapter 5, more of the ending's own (notify): the telescope and the FILES folder shot (their
-	# Convertibles, connected in _ready), a cabbage shot (CabbagePuff), the wait facing the gun (Ending).
-	{id = "end_telescope", hook = true, chapter = 5, re = "SURVEY CONCLUDED", how = "In the end, shoot the telescope.",
+	# ---- Chapter 5, more of the ending's own (notify): the telescope right after the radio and the FILES
+	# folder last on the desk (Ending._on_converted), a cabbage shot (CabbagePuff), the wait facing the gun (Ending).
+	{id = "end_telescope", hook = true, chapter = 5, re = "SURVEY CONCLUDED", how = "In the end, shoot the telescope straight after the radio.",
 		icon = "lens", note = "The telescope has seen enough. It is cabbage now, like everything it saw."},
-	{id = "end_files", hook = true, chapter = 5, re = "RECORDS RETENTION", how = "In the end, shoot the FILES folder.",
+	{id = "end_files", hook = true, chapter = 5, re = "RECORDS RETENTION", how = "In the end, shoot the FILES folder last on the desk.",
 		icon = "stamp", note = "Your file is cabbage. Your records were retained regardless."},
 	{id = "end_redundant", hook = true, chapter = 5, re = "REDUNDANCY", how = "In the end, shoot a cabbage.",
 		icon = "cabbage", note = "It was already cabbage. It has been converted again, for the record."},
 	{id = "end_wait", hook = true, chapter = 5, re = "WHAT ARE YOU WAITING FOR?", how = "At the very end, wait 5 minutes without clicking.",
 		icon = "clock", note = "Five minutes. The gun has not moved. Neither have you. You are both on the clock."},
+	{id = "end_prompt", hook = true, chapter = 5, re = "NO FURTHER QUESTIONS", how = "At the very end, click within 2 seconds.",
+		icon = "clock", note = "You did not hesitate. This has also been noted."},
 ]
-## Ending memos: misses for end_misses, seconds facing the gun for end_hold.
+## Ending memos: misses for end_misses, seconds facing the gun for end_hold (at least) and end_prompt (at most).
 const END_MISSES := 25
 const END_HOLD := 60.0
+const END_PROMPT := 2.0
+## MADE REDUNDANT: cabbages pulled by hand before the tractors' bigger count files it.
+const REDUNDANT_HANDS := 100
 ## Seconds facing the gun without the last click for end_wait (counted while it waits, not at the click).
 const END_WAIT := 300.0
 ## SPECIALIST: BOOST points in one stat (and none elsewhere). GRIEVANCE ACKNOWLEDGED: seconds of survey
@@ -344,9 +382,6 @@ func _ready() -> void:
 	Profile.migrate(SaveManager.save.milestones)
 	_file_due(false)
 	SteamAchievements.sync(Profile.filed())
-	# The ending's shots at the telescope and at this folder (their Convertibles, none before then).
-	file_on_convert(telescope, "end_telescope")
-	file_on_convert(_folder, "end_files")
 
 
 func _process(delta: float) -> void:
@@ -485,15 +520,6 @@ static func notify(id: String) -> void:
 		SteamAchievements.unlock(id)
 
 
-## Files hook memo `id` once any Convertible under `node` is shot in the ending (nothing if none).
-static func file_on_convert(node: Node, id: String) -> void:
-	if node == null:
-		return
-	for c in node.find_children("*", "", true, false):
-		if c is Convertible:
-			(c as Convertible).converted.connect(func() -> void: notify(id))
-
-
 ## The gun has faced the player `seconds` without the last click (Ending, every frame): end_wait at END_WAIT.
 static func wait_at_the_end(seconds: float) -> void:
 	if seconds >= END_WAIT:
@@ -534,6 +560,8 @@ static func ending_memos(missed: int, held: float) -> PackedStringArray:
 		ids.append("end_marksman")
 	if held >= END_HOLD:
 		ids.append("end_hold")
+	if held <= END_PROMPT:
+		ids.append("end_prompt")
 	return ids
 
 
@@ -566,10 +594,14 @@ static func met(save: SaveGame, m: Dictionary) -> bool:
 				return save.survey_done
 			"grievance_ignored":
 				return grievance_ignored(save)
+			"made_redundant":
+				return save.hand_harvested >= REDUNDANT_HANDS and save.tractor_harvested > save.hand_harvested
 		return false
+	if m.has("flag"):
+		return bool(save.get(m.flag))
 	if m.has("card"):
-		if m.card == "*":
-			return UpgradeDesk.CARDS.all(func(card: Dictionary) -> bool: return save.stamped.has(card.id))
+		if m.card == "*":  # The gun card ends the game the moment it is stamped: INBOX ZERO comes before it.
+			return UpgradeDesk.CARDS.all(func(card: Dictionary) -> bool: return card.id == Events.GUN_CARD or save.stamped.has(card.id))
 		return save.stamped.has(m.card)
 	if m.has("node"):
 		return save.tree_bought.has(m.node)
@@ -586,6 +618,16 @@ static func due(save: SaveGame) -> Dictionary:
 		if not save.milestones.has(m.id) and met(save, m):
 			return m
 	return {}
+
+
+## A start save (chapter select, debug starts) just loaded: every memo it already meets is earned in it
+## (its bonus applied once: a start's numbers never include one) but not filed, so the world's first
+## check finds nothing due and no achievement comes for free. A memo it lists is never applied again.
+static func settle(save: SaveGame) -> void:
+	var m := due(save)
+	while not m.is_empty():
+		apply(save, m)
+		m = due(save)
 
 
 ## Earns memo `m` in `save`: multiplies its save number by its mul, if it has a bonus, and records it.

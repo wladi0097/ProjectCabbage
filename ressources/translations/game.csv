@@ -900,61 +900,61 @@ DOUBLE-CLICK TO RECENTRE,DOUBLE-CLICK TO RECENTRE,DOPPELKLICK ZUM ZENTRIEREN
 NEW,NEW,NEU
 APPROVED,APPROVED,GENEHMIGT
 COST $%s,COST $%s,KOSTEN $%s
-10 CABBAGES MOVED,10 CABBAGES MOVED,10 KOHLKÖPFE VERKAUFT
+NOTED IN TRIPLICATE,NOTED IN TRIPLICATE,IN DREIFACHER AUSFERTIGUNG
 Sell 10 cabbages.,Sell 10 cabbages.,10 Kohlköpfe verkaufen.
 Ten cabbages have left the building. This has been noted in triplicate.,Ten cabbages have left the building. This has been noted in triplicate.,Zehn Kohlköpfe haben das Gebäude verlassen. Dreifach vermerkt.
-25 CABBAGES MOVED,25 CABBAGES MOVED,25 KOHLKÖPFE VERKAUFT
+OUTPUT OBSERVED,OUTPUT OBSERVED,LEISTUNG BEOBACHTET
 Sell 25 cabbages.,Sell 25 cabbages.,25 Kohlköpfe verkaufen.
 Your output has been observed.,Your output has been observed.,Ihre Leistung wurde beobachtet.
 The street accepts prices 25% higher.,The street accepts prices 25% higher.,Die Straße akzeptiert 25% höhere Preise.
-100 CABBAGES MOVED,100 CABBAGES MOVED,100 KOHLKÖPFE VERKAUFT
+CONTRIBUTION NOTED,CONTRIBUTION NOTED,BEITRAG ZUR KENNTNIS GENOMMEN
 Sell 100 cabbages.,Sell 100 cabbages.,100 Kohlköpfe verkaufen.
 Management notes your contribution.,Management notes your contribution.,Die Leitung nimmt Ihren Beitrag zur Kenntnis.
 The research lab files twice the Findings.,The research lab files twice the Findings.,Das Forschungslabor legt doppelt so viele Befunde ab.
-250 CABBAGES MOVED,250 CABBAGES MOVED,250 KOHLKÖPFE VERKAUFT
+WALKING IS BILLABLE,WALKING IS BILLABLE,GEHEN IST ABRECHENBAR
 Sell 250 cabbages.,Sell 250 cabbages.,250 Kohlköpfe verkaufen.
-Associates were reminded that walking is billable.,Associates were reminded that walking is billable.,Mitarbeiter wurden erinnert: Gehen ist abrechenbar.
+Associates were reminded that walking is billable.,Associates were reminded that walking is billable.,"Die Hilfskräfte wurden daran erinnert, dass Gehen abrechenbar ist."
 Hired hands move 50% faster.,Hired hands move 50% faster.,Hilfskräfte bewegen sich 50% schneller.
-"1K CABBAGES MOVED","1K CABBAGES MOVED",1K KOHLKÖPFE VERKAUFT
+THE BOARD DID NOT RESPOND,THE BOARD DID NOT RESPOND,DER VORSTAND HAT NICHT REAGIERT
 "Sell 1K cabbages.","Sell 1K cabbages.",1K Kohlköpfe verkaufen.
 The board has been informed. It did not respond.,The board has been informed. It did not respond.,Der Vorstand wurde informiert. Er hat nicht reagiert.
 Hired hands make 50% more trips.,Hired hands make 50% more trips.,Hilfskräfte machen 50% mehr Gänge.
-2.5K CABBAGES MOVED,2.5K CABBAGES MOVED,"2,5K KOHLKÖPFE VERKAUFT"
+LAMINATED,LAMINATED,LAMINIERT
 Sell 2.5K cabbages.,Sell 2.5K cabbages.,"2,5K Kohlköpfe verkaufen."
 Your figures have been laminated.,Your figures have been laminated.,Ihre Zahlen wurden laminiert.
-8.5K CABBAGES MOVED,8.5K CABBAGES MOVED,"8,5K KOHLKÖPFE VERKAUFT"
+A PLAQUE IS CONSIDERED,A PLAQUE IS CONSIDERED,EINE GEDENKTAFEL WIRD ERWOGEN
 Sell 8.5K cabbages.,Sell 8.5K cabbages.,"8,5K Kohlköpfe verkaufen."
 A plaque is under consideration.,A plaque is under consideration.,Eine Gedenktafel wird erwogen.
 The street accepts prices twice as high.,The street accepts prices twice as high.,Die Straße akzeptiert doppelt so hohe Preise.
-"50K CABBAGES MOVED","50K CABBAGES MOVED",50K KOHLKÖPFE VERKAUFT
+THE PLAQUE IS RECONSIDERED,THE PLAQUE IS RECONSIDERED,DIE GEDENKTAFEL WIRD NICHT MEHR ERWOGEN
 "Sell 50K cabbages.","Sell 50K cabbages.",50K Kohlköpfe verkaufen.
 The plaque has been reconsidered.,The plaque has been reconsidered.,Die Gedenktafel wird nicht mehr erwogen.
-"$1K ON HAND","$1K ON HAND",$1K IN DER KASSE
+LIQUIDITY DETECTED,LIQUIDITY DETECTED,LIQUIDITÄT FESTGESTELLT
 "Hold $1K at once.","Hold $1K at once.",$1K auf einmal besitzen.
 Liquidity has been detected at your desk.,Liquidity has been detected at your desk.,An Ihrem Tisch wurde Liquidität festgestellt.
-"$10K ON HAND","$10K ON HAND",$10K IN DER KASSE
+PLEASE STOP COUNTING ALOUD,PLEASE STOP COUNTING ALOUD,BITTE NICHT MEHR LAUT ZÄHLEN
 "Hold $10K at once.","Hold $10K at once.",$10K auf einmal besitzen.
 Accounts asks that you stop counting it aloud.,Accounts asks that you stop counting it aloud.,"Die Buchhaltung bittet, nicht mehr laut zu zählen."
-"$100K ON HAND","$100K ON HAND",$100K IN DER KASSE
+PROPERTY OF A SPREADSHEET,PROPERTY OF A SPREADSHEET,EIGENTUM EINER TABELLE
 "Hold $100K at once.","Hold $100K at once.",$100K auf einmal besitzen.
 This sum is now the property of a spreadsheet.,This sum is now the property of a spreadsheet.,Diese Summe gehört jetzt einer Tabelle.
 CABBAGE INTERCEPTED,CABBAGE INTERCEPTED,KOHLKOPF ABGEFANGEN
 Catch a cabbage as it leaves the chute.,Catch a cabbage as it leaves the chute.,Einen Kohlkopf beim Verlassen der Rutsche fangen.
-Gravity has been overruled. Gravity has been informed.,Gravity has been overruled. Gravity has been informed.,Die Schwerkraft wurde überstimmt und davon unterrichtet.
-50 INTERCEPTIONS,50 INTERCEPTIONS,50 FÄNGE
+Gravity has been overruled. Gravity has been informed.,Gravity has been overruled. Gravity has been informed.,Die Schwerkraft wurde überstimmt. Die Schwerkraft wurde informiert.
+COMPANY REFLEXES,COMPANY REFLEXES,FIRMENREFLEXE
 Catch 50 cabbages in mid-air.,Catch 50 cabbages in mid-air.,50 Kohlköpfe in der Luft fangen.
 Your reflexes are company property.,Your reflexes are company property.,Ihre Reflexe sind Firmeneigentum.
-500 INTERCEPTIONS,500 INTERCEPTIONS,500 FÄNGE
+THE CHUTE HAS COMPLAINED,THE CHUTE HAS COMPLAINED,DIE RUTSCHE HAT SICH BESCHWERT
 Catch 500 cabbages in mid-air.,Catch 500 cabbages in mid-air.,500 Kohlköpfe in der Luft fangen.
 The chute has filed a complaint.,The chute has filed a complaint.,Die Rutsche hat Beschwerde eingereicht.
 CABBAGE REFUSED,CABBAGE REFUSED,KOHLKOPF ABGELEHNT
 Have the street refuse a cabbage.,Have the street refuse a cabbage.,Einen Kohlkopf von der Straße ablehnen lassen.
 The street has an opinion. It is not binding.,The street has an opinion. It is not binding.,Die Straße hat eine Meinung. Sie ist nicht bindend.
-100 REFUSALS,100 REFUSALS,100 ABLEHNUNGEN
+PRICING IS YOUR RESPONSIBILITY,PRICING IS YOUR RESPONSIBILITY,PREISE SIND IHRE VERANTWORTUNG
 Have the street refuse 100 cabbages.,Have the street refuse 100 cabbages.,100 Kohlköpfe von der Straße ablehnen lassen.
 Pricing remains your responsibility.,Pricing remains your responsibility.,Die Preisgestaltung bleibt Ihre Verantwortung.
 PREMIUM POSITIONING,PREMIUM POSITIONING,PREMIUM-POSITIONIERUNG
-Chalk a price of $10 or more.,Set a price of $10 or more.,Einen Preis von $10 oder mehr einstellen.
+Chalk a price of $10 or more.,Set a price of $10 or more.,Einen Preis von $10 oder mehr anschreiben.
 The cabbage has not changed. Its story has.,The cabbage has not changed. Its story has.,Der Kohlkopf ist unverändert. Seine Geschichte nicht.
 FIRST HIRE,FIRST HIRE,ERSTE EINSTELLUNG
 Hire an associate.,Hire an associate.,Eine Hilfskraft einstellen.
@@ -971,9 +971,9 @@ The filing cabinet has been extended.,The filing cabinet has been extended.,Der 
 FIRST RESEARCH DIRECTIVE,FIRST RESEARCH DIRECTIVE,ERSTER FORSCHUNGSAUFTRAG
 Stamp the first research directive.,Approve the first research directive.,Den ersten Forschungsauftrag genehmigen.
 The inspection will be inspected.,The inspection will be inspected.,Die Prüfung wird geprüft werden.
-RESEARCH CABBAGE ANALYSED,RESEARCH CABBAGE ANALYSED,FORSCHUNGSKOHL GEPRÜFT
-Have the research lab analyse a research cabbage.,Have the research lab analyse a research cabbage.,Einen Forschungskohlkopf im Forschungslabor prüfen lassen.
-It was blue. It is now data.,It was blue. It is now data.,Sie war blau. Jetzt ist sie Daten.
+RESEARCH CABBAGE ANALYSED,RESEARCH CABBAGE ANALYSED,FORSCHUNGSKOHLKOPF ANALYSIERT
+Have the research lab analyse a research cabbage.,Have the research lab analyse a research cabbage.,Einen Forschungskohlkopf im Forschungslabor analysieren lassen.
+It was blue. It is now data.,It was blue. It is now data.,Er war blau. Jetzt ist er Daten.
 "1K MINIATURE CABBAGES","1K MINIATURE CABBAGES",1K MINI-KOHLKÖPFE
 "Sell 1K mini cabbages.","Sell 1K mini cabbages.",1K Mini-Kohlköpfe verkaufen.
 The cabbages are small. So are the margins.,The cabbages are small. So are the margins.,Die Kohlköpfe sind klein. Die Margen auch.
@@ -989,7 +989,7 @@ Waste is a process. You are the process.,Waste is a process. You are the process
 QUOTA MET,QUOTA MET,VORGABE ERFÜLLT
 Meet a manager's quota.,Meet a manager's quota.,Eine Vorgabe des Managers erfüllen.
 Expectations have been adjusted upward.,Expectations have been adjusted upward.,Die Erwartungen wurden nach oben angepasst.
-25 QUOTAS MET,25 QUOTAS MET,25 VORGABEN ERFÜLLT
+RELIED UPON,RELIED UPON,MAN VERLÄSST SICH AUF SIE
 Meet 25 of the manager's quotas.,Meet 25 of the manager's quotas.,25 Vorgaben des Managers erfüllen.
 The manager has started to rely on you. This is not a compliment.,The manager has started to rely on you. This is not a compliment.,Der Manager verlässt sich auf Sie. Das ist kein Lob.
 20 SONGS SKIPPED,20 SONGS SKIPPED,20 LIEDER ÜBERSPRUNGEN
@@ -1005,7 +1005,7 @@ MESSAGING FINALISED,MESSAGING FINALISED,BOTSCHAFT FINALISIERT
 Buy the last slogan on the projector.,Buy the last slogan on the projector.,Den letzten Slogan am Projektor kaufen.
 There is nothing left to say about cabbage.,There is nothing left to say about cabbage.,Über Kohl ist alles gesagt.
 INBOX ZERO,INBOX ZERO,POSTEINGANG LEER
-Stamp every card on the upgrade desk.,Approve every card on the upgrade desk.,Jedes Formular auf dem Tisch genehmigen.
+Stamp every card on the upgrade desk but the last.,Stamp every card on the upgrade desk but the last.,"Jedes Formular auf dem Tisch genehmigen, bis auf das letzte."
 There is nothing left to approve. Please wait for something.,There is nothing left to approve. Please wait for something.,Es gibt nichts mehr zu genehmigen. Bitte warten Sie auf etwas.
 MEMORANDUM,MEMORANDUM,AKTENNOTIZ
 INTERNAL  |  DO NOT REPLY,INTERNAL  |  DO NOT REPLY,INTERN  |  NICHT ANTWORTEN
@@ -3214,7 +3214,7 @@ THE DESK AND THE WALLS ARE NOT CABBAGE.,THE DESK AND THE WALLS ARE NOT CABBAGE.,
 FIRST HARVEST,FIRST HARVEST,ERSTE ERNTE
 Harvest a square on the farm.,Harvest a square on the farm.,Ein Feld auf dem Hof ernten.
 The soil has delivered. It will be asked to do so again.,The soil has delivered. It will be asked to do so again.,Der Boden hat geliefert. Er wird erneut darum gebeten.
-500 HARVESTS,500 HARVESTS,500 ERNTEN
+NO WEEKENDS,NO WEEKENDS,KEINE WOCHENENDEN
 Harvest 500 squares on the farm.,Harvest 500 squares on the farm.,500 Felder auf dem Hof ernten.
 The farm is now a process. It does not get weekends.,The farm is now a process. It does not get weekends.,Der Hof ist jetzt ein Prozess. Prozesse haben kein Wochenende.
 FULL ACREAGE,FULL ACREAGE,VOLLE ANBAUFLÄCHE
@@ -3242,7 +3242,7 @@ MOTOR POOL,MOTOR POOL,FUHRPARK
 Run 3 tractors on the farm.,Run 3 tractors on the farm.,3 Traktoren auf dem Hof fahren lassen.
 Three tractors share one parking space. Sort it out among yourselves.,Three tractors share one parking space. Sort it out among yourselves.,Drei Traktoren teilen sich einen Parkplatz. Regeln Sie das unter sich.
 PRIME TIME,PRIME TIME,HAUPTSENDEZEIT
-Watch the farm on the TV for 30 minutes in total.,Watch the farm on the TV for 30 minutes in total.,Den Hof insgesamt 30 Minuten im Fernseher ansehen.
+Watch the farm on the TV for 30 minutes in total.,Watch the farm on the TV for 30 minutes in total.,Den Hof insgesamt 30 Minuten auf dem Fernseher ansehen.
 Watching cabbage grow has been logged as overtime. It will not be paid as such.,Watching cabbage grow has been logged as overtime. It will not be paid as such.,Kohl beim Wachsen zuzusehen wurde als Überstunden erfasst. Bezahlt wird es nicht.
 SUPPLY INTERRUPTED,SUPPLY INTERRUPTED,NACHSCHUB UNTERBROCHEN
 Keep the chute shut for 10 minutes in total.,Keep the chute shut for 10 minutes in total.,Die Rutsche insgesamt 10 Minuten gesperrt lassen.
@@ -3253,7 +3253,7 @@ Welcome to agriculture. Nepotism has been noted and approved.,Welcome to agricul
 HEAD OF ACQUISITIONS,HEAD OF ACQUISITIONS,LEITUNG AKQUISITIONEN
 Stamp the consolidated growth requisition.,Stamp the consolidated growth requisition.,Die konsolidierte Wachstumsanforderung abstempeln.
 Growth will now be bought. Receipts to accounts.,Growth will now be bought. Receipts to accounts.,Wachstum wird ab jetzt gekauft. Belege an die Buchhaltung.
-"THE WORLD, OWNED","THE WORLD, OWNED","DIE WELT, IN BESITZ"
+"THE WORLD, OWNED","THE WORLD, OWNED","DIE WELT, ERWORBEN"
 Own every farm in the world.,Own every farm in the world.,Jeden Hof der Welt besitzen.
 The world is now an asset. Its depreciation is under review.,The world is now an asset. Its depreciation is under review.,Die Welt ist jetzt ein Vermögenswert. Ihre Abschreibung wird geprüft.
 FINAL REQUISITION,FINAL REQUISITION,LETZTE ANFORDERUNG
@@ -3268,16 +3268,16 @@ The radio went first. Someone had to set priorities.,The radio went first. Someo
 COLLATERAL,COLLATERAL,KOLLATERALSCHADEN
 Miss 25 shots in the end.,Miss 25 shots in the end.,Am Ende 25 Schüsse danebensetzen.
 The walls were not the target. Facilities will invoice you for them anyway.,The walls were not the target. Facilities will invoice you for them anyway.,Die Wände waren nicht das Ziel. Die Haustechnik stellt sie Ihnen trotzdem in Rechnung.
-ZERO WASTAGE,ZERO WASTAGE,NULL VERSCHWENDUNG
+ZERO WASTAGE,ZERO WASTAGE,NULL AUSSCHUSS
 Finish the end without missing a single shot.,Finish the end without missing a single shot.,Das Ende ohne einen einzigen Fehlschuss durchspielen.
 Every round was accounted for. Accounts would like to shake your hand.,Every round was accounted for. Accounts would like to shake your hand.,Jeder Schuss ist verbucht. Die Buchhaltung möchte Ihnen die Hand schütteln.
-SECOND THOUGHTS,SECOND THOUGHTS,ZWEIFEL
+SECOND THOUGHTS,SECOND THOUGHTS,BEDENKZEIT
 Wait a full minute before the last click.,Wait a full minute before the last click.,Vor dem letzten Klick eine volle Minute warten.
 Your hesitation was noted in your file. The file is now cabbage.,Your hesitation was noted in your file. The file is now cabbage.,Ihr Zögern wurde in Ihrer Akte vermerkt. Die Akte ist jetzt Kohl.
 FIRST ACQUISITION,FIRST ACQUISITION,ERSTE ÜBERNAHME
 Buy a farm at the map table.,Buy a farm at the map table.,Am Kartentisch einen Hof kaufen.
 The farm has been informed that it is now a subsidiary.,The farm has been informed that it is now a subsidiary.,"Der Hof wurde informiert, dass er nun eine Tochtergesellschaft ist."
-12 FARMS OWNED,12 FARMS OWNED,12 HÖFE IM BESITZ
+HALF THE MAP,HALF THE MAP,DIE HALBE KARTE
 Own 12 farms.,Own 12 farms.,12 Höfe besitzen.
 Half the farms on the map now report to Desk 4.,Half the farms on the map now report to Desk 4.,Die Hälfte der Höfe auf der Karte berichtet nun an Schreibtisch 4.
 BOTTOM OF THE MARKET,BOTTOM OF THE MARKET,MARKTTIEF
@@ -5566,10 +5566,10 @@ Take the Milky Way and move on to the universe.,Take the Milky Way and move on t
 The Milky Way is a subsidiary now. Its stars were told by memo.,The Milky Way is a subsidiary now. Its stars were told by memo.,Die Milchstraße ist jetzt eine Tochtergesellschaft. Ihre Sterne wurden per Rundschreiben informiert.
 Own 1% of the universe.,Own 1% of the universe.,1 % des Universums besitzen.
 One percent of everything. The board asked about the other ninety-nine.,One percent of everything. The board asked about the other ninety-nine.,Ein Prozent von allem. Der Vorstand hat nach den anderen neunundneunzig gefragt.
-"THE UNIVERSE, OWNED","THE UNIVERSE, OWNED","DAS UNIVERSUM, IN BESITZ"
+"THE UNIVERSE, OWNED","THE UNIVERSE, OWNED","DAS UNIVERSUM, ERWORBEN"
 Convert the whole universe.,Convert the whole universe.,Das ganze Universum umwandeln.
 Everything out there is cabbage. Accounts reports a small remainder.,Everything out there is cabbage. Accounts reports a small remainder.,Alles da draußen ist Kohl. Die Buchhaltung meldet einen kleinen Rest.
-50 BODIES CONVERTED,50 BODIES CONVERTED,50 HIMMELSKÖRPER UMGEWANDELT
+THE CABINET IS STRUGGLING,THE CABINET IS STRUGGLING,DER SCHRANK TUT SICH SCHWER
 Convert 50 bodies through the telescope.,Convert 50 bodies through the telescope.,Durch das Teleskop 50 Himmelskörper umwandeln.
 "Fifty bodies, one filing cabinet. The cabinet is struggling.","Fifty bodies, one filing cabinet. The cabinet is struggling.","Fünfzig Himmelskörper, ein Aktenschrank. Der Schrank tut sich schwer."
 HEAD OFFICE OPERATIONAL,HEAD OFFICE OPERATIONAL,ZENTRALE IN BETRIEB
@@ -5602,10 +5602,10 @@ The grievance has been acknowledged. Acknowledgement is the remedy.,The grievanc
 Observe a minute's silence for the staff.,Observe a minute's silence for the staff.,Eine Schweigeminute für die Belegschaft einlegen.
 Sixty seconds were observed. They will be billed to your department.,Sixty seconds were observed. They will be billed to your department.,Sechzig Sekunden wurden eingehalten. Sie werden Ihrer Abteilung in Rechnung gestellt.
 SURVEY CONCLUDED,SURVEY CONCLUDED,VERMESSUNG BEENDET
-"In the end, shoot the telescope.","In the end, shoot the telescope.",Am Ende das Teleskop abschießen.
+"In the end, shoot the telescope straight after the radio.","In the end, shoot the telescope straight after the radio.",Am Ende das Teleskop direkt nach dem Radio abschießen.
 "The telescope has seen enough. It is cabbage now, like everything it saw.","The telescope has seen enough. It is cabbage now, like everything it saw.","Das Teleskop hat genug gesehen. Es ist jetzt Kohl, wie alles, was es gesehen hat."
 RECORDS RETENTION,RECORDS RETENTION,AKTENAUFBEWAHRUNG
-"In the end, shoot the FILES folder.","In the end, shoot the FILES folder.",Am Ende den Ordner AKTEN abschießen.
+"In the end, shoot the FILES folder last on the desk.","In the end, shoot the FILES folder last on the desk.",Am Ende den Ordner AKTEN als Letztes auf dem Tisch abschießen.
 Your file is cabbage. Your records were retained regardless.,Your file is cabbage. Your records were retained regardless.,Ihre Akte ist Kohl. Ihre Unterlagen wurden ohnehin aufbewahrt.
 REDUNDANCY,REDUNDANCY,REDUNDANZ
 "In the end, shoot a cabbage.","In the end, shoot a cabbage.",Am Ende einen Kohlkopf abschießen.
@@ -5613,3 +5613,46 @@ REDUNDANCY,REDUNDANCY,REDUNDANZ
 WHAT ARE YOU WAITING FOR?,WHAT ARE YOU WAITING FOR?,WORAUF WARTEN SIE?
 "At the very end, wait 5 minutes without clicking.","At the very end, wait 5 minutes without clicking.",Ganz am Ende 5 Minuten lang nicht klicken.
 Five minutes. The gun has not moved. Neither have you. You are both on the clock.,Five minutes. The gun has not moved. Neither have you. You are both on the clock.,Fünf Minuten. Die Waffe hat sich nicht bewegt. Sie auch nicht. Die Arbeitszeit läuft für beide.
+Leave a form you can afford unstamped for 5 minutes.,Leave a form you can afford unstamped for 5 minutes.,Ein bezahlbares Formular 5 Minuten lang nicht genehmigen.
+Inaction has been recorded as an action.,Inaction has been recorded as an action.,Untätigkeit wurde als Tätigkeit erfasst.
+UNBROKEN CHAIN OF COMMAND,UNBROKEN CHAIN OF COMMAND,LÜCKENLOSE BEFEHLSKETTE
+Catch 25 cabbages in a row off the chute.,Catch 25 cabbages in a row off the chute.,25 Kohlköpfe in Folge von der Rutsche fangen.
+"Twenty-five catches in a row. The floor was not needed.","Twenty-five catches in a row. The floor was not needed.","Fünfundzwanzig Fänge in Folge. Der Boden wurde nicht gebraucht."
+DIRECT DEPOSIT,DIRECT DEPOSIT,DIREKTEINZAHLUNG
+Throw a cabbage into a lit crate in the street.,Throw a cabbage into a lit crate in the street.,Einen Kohlkopf in eine beleuchtete Kiste auf der Straße werfen.
+Delivery has been confirmed. Nobody signed for it.,Delivery has been confirmed. Nobody signed for it.,Die Zustellung wurde bestätigt. Unterschrieben hat niemand.
+SYNERGY,SYNERGY,SYNERGIE
+"Land a sale in a lit crate in a Golden Age, with the catch combo at its maximum.","Land a sale in a lit crate in a Golden Age, with the catch combo at its maximum.",Im Goldenen Zeitalter bei voller Fangserie einen Verkauf in einer beleuchteten Kiste landen.
+Three initiatives aligned at once. A consultant has asked to be credited.,Three initiatives aligned at once. A consultant has asked to be credited.,Drei Initiativen auf einmal im Einklang. Ein Berater möchte genannt werden.
+LATE BLOOMER,LATE BLOOMER,SPÄTZÜNDER
+Sell a mini cabbage that grew to full size.,Sell a mini cabbage that grew to full size.,"Einen Mini-Kohlkopf verkaufen, der zur vollen Größe gewachsen ist."
+It started as a mini. It has been promoted without a raise.,It started as a mini. It has been promoted without a raise.,Er fing als Mini an. Befördert wurde er ohne Gehaltserhöhung.
+MADE REDUNDANT,MADE REDUNDANT,WEGRATIONALISIERT
+"Pull 100 cabbages off the farm by hand, then let the tractors harvest more than you.","Pull 100 cabbages off the farm by hand, then let the tractors harvest more than you.",100 Kohlköpfe von Hand vom Hof ziehen und dann die Traktoren mehr ernten lassen als Sie.
+The tractors have outperformed you. Your hands remain on file.,The tractors have outperformed you. Your hands remain on file.,Die Traktoren haben Sie übertroffen. Ihre Hände bleiben in der Akte.
+BUYING AT A LOSS,BUYING AT A LOSS,VERLUSTGESCHÄFT
+Buy a crate after the wholesalers raise their prices.,Buy a crate after the wholesalers raise their prices.,"Eine Kiste kaufen, nachdem die Großhändler ihre Preise erhöht haben."
+The crate cost more than its cabbages will fetch. You bought it anyway.,The crate cost more than its cabbages will fetch. You bought it anyway.,"Die Kiste hat mehr gekostet, als ihre Kohlköpfe einbringen. Sie haben sie trotzdem gekauft."
+PLEASE HOLD,PLEASE HOLD,BITTE WARTEN
+Let the field line ring for 2 minutes.,Let the field line ring for 2 minutes.,Die Feldleitung 2 Minuten lang klingeln lassen.
+The field line rang for two minutes. Your call is important to it.,The field line rang for two minutes. Your call is important to it.,Die Feldleitung hat zwei Minuten geklingelt. Ihr Anruf ist ihr wichtig.
+OFF-SITE,OFF-SITE,AUSSENTERMIN
+Launch the rocket.,Launch the rocket.,Die Rakete starten.
+The rocket has left the premises. It did not sign out.,The rocket has left the premises. It did not sign out.,Die Rakete hat das Gelände verlassen. Abgemeldet hat sie sich nicht.
+AWAITING CLEARANCE,AWAITING CLEARANCE,FREIGABE AUSSTEHEND
+Leave the authorised rocket on the pad for 10 minutes.,Leave the authorised rocket on the pad for 10 minutes.,Die genehmigte Rakete 10 Minuten auf der Startrampe stehen lassen.
+The launch was authorised. Nobody said when.,The launch was authorised. Nobody said when.,"Der Start wurde genehmigt. Wann, hat niemand gesagt."
+"LEGAL TENDER, ENRICHED","LEGAL TENDER, ENRICHED","GESETZLICHES ZAHLUNGSMITTEL, ANGEREICHERT"
+Have the coins on the desk merge up to $1B.,Have the coins on the desk merge up to $1B.,Die Münzen auf dem Tisch bis zu $1B verschmelzen lassen.
+Accounts has requested lead gloves.,Accounts has requested lead gloves.,Die Buchhaltung hat Bleihandschuhe beantragt.
+A RAISE IS REQUESTED,A RAISE IS REQUESTED,GEHALTSERHÖHUNG BEANTRAGT
+Hold $1B at once.,Hold $1B at once.,$1B auf einmal besitzen.
+The tally machine has asked for a raise.,The tally machine has asked for a raise.,Die Zählmaschine hat um eine Gehaltserhöhung gebeten.
+DEGENERATE MATTER,DEGENERATE MATTER,ENTARTETE MATERIE
+Condense 384 cabbages into one.,Condense 384 cabbages into one.,384 Kohlköpfe zu einem verdichten.
+It is still the size of one cabbage. Physics has stopped commenting.,It is still the size of one cabbage. Physics has stopped commenting.,Er ist immer noch so groß wie ein Kohlkopf. Die Physik äußert sich nicht mehr.
+Recover a bandit camp.,Recover a bandit camp.,Ein Banditenlager zurückerobern.
+The camp has been returned to its rightful owner. That is also us.,The camp has been returned to its rightful owner. That is also us.,Das Lager ging an seinen rechtmäßigen Eigentümer zurück. Das sind ebenfalls wir.
+NO FURTHER QUESTIONS,NO FURTHER QUESTIONS,KEINE WEITEREN FRAGEN
+"At the very end, click within 2 seconds.","At the very end, click within 2 seconds.",Ganz am Ende innerhalb von 2 Sekunden klicken.
+You did not hesitate. This has also been noted.,You did not hesitate. This has also been noted.,Sie haben nicht gezögert. Auch das wurde vermerkt.

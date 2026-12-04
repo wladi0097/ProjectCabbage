@@ -300,6 +300,8 @@ extends Resource
 @export var map_sheet := ""
 ## The FIELD LINE's handset has been lifted once: until then it rings for attention (FieldLine.ringing).
 @export var field_line_answered := false
+## Seconds the FIELD LINE has rung unanswered (FieldExchange): PLEASE HOLD at 120.
+@export var line_rang := 0.0
 # The war (entities/war/, research/war-contract.md): soldiers bought at the PERSONNEL DEPOT.
 ## Trained figures ready to fight: unit id (WarRules.UNITS) -> count. A war takes its figures out
 ## of here (WarSheet.begin) and puts survivors back.
@@ -352,6 +354,8 @@ extends Resource
 ## the bar at the top of the telescope's universe view).
 @export var rocket_assembled := PackedStringArray()
 @export var rocket_launched := false
+## Seconds the finished, authorised rocket has stood on the pad unlaunched (RocketSite): AWAITING CLEARANCE at 600.
+@export var pad_seconds := 0.0
 @export var universe_owned := 0.0
 ## The company's output, sampled every BanditCamp.SAMPLE_EVERY s of play (the last WINDOW): each
 ## [coins_earned, findings_earned, cabbages harvested]; and the seconds since the last sample.
@@ -403,6 +407,13 @@ extends Resource
 ## Supply packs bought: the console button pressed by the player, and by the standing order.
 @export var packs_manual := 0
 @export var packs_auto := 0
+## Packs bought by button during the wholesalers' squeeze (SupplyConsole.squeezing): BUYING AT A LOSS.
+@export var loss_packs := 0
+## Desk feats: the longest run of catches in a row off the chute (CatchCombo.streak), sales landed in a
+## lit crate (WindowTargets), and of those the ones in a Golden Age with the catch combo at its cap.
+@export var best_streak := 0
+@export var target_hits := 0
+@export var synergies := 0
 ## Coins banked in total (CoinPile, whatever paid them) and Findings yielded in total (QaBay._take).
 @export var coins_earned := 0
 @export var findings_earned := 0

@@ -199,3 +199,17 @@ func test_the_chapter_5_start_point_opens_the_ending_with_the_gun_card_stamped()
 	assert_bool(Ending.due(save)).is_true()
 	assert_bool(save.stamped.has("stars")).is_true()
 	assert_bool(AlphaEnd.due(save)).is_false()  # No alpha popup over the ending.
+
+
+func test_loading_any_start_files_no_memo_for_free_and_applies_each_bonus_once() -> void:
+	var memo := preload("res://entities/milestone/milestone_memo.gd")
+	var paths := Array(DebugStarts.entries()) + Array(ChapterSelect.STARTS).filter(func(p: String) -> bool: return not p.is_empty())
+	for path: String in paths:
+		var save := DebugStarts.loaded(path)
+		var raw := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+		assert_dict(memo.due(save)).override_failure_message(path).is_empty()  # Nothing left for the world to file.
+		var street := 1.0
+		for m: Dictionary in memo.MEMOS:
+			if m.get("key", "") == "marketing" and not raw.milestones.has(m.id) and save.milestones.has(m.id):
+				street *= m.mul
+		assert_float(save.marketing).override_failure_message(path).is_equal_approx(raw.marketing * street, 0.0001)

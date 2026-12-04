@@ -165,3 +165,14 @@ func test_the_world_scene_wires_the_field_line_and_the_map_table_to_the_exchange
 	assert_that((at["FieldLine"] as Transform3D).origin).is_equal((at["SupplyConsole"] as Transform3D).origin)
 	assert_that(wired.get("line")).is_equal(NodePath("../FieldLine"))
 	assert_that(wired.get("map")).is_equal(NodePath("../MapTable"))
+
+
+func test_the_field_line_counts_the_seconds_it_rings_unanswered() -> void:
+	_desk(["consolidation", "market_intelligence"])
+	var rang: float = SaveManager.save.line_rang
+	_exchange._process(1.5)
+	assert_float(SaveManager.save.line_rang - rang).is_equal_approx(1.5, 0.001)
+	SaveManager.save.field_line_answered = true
+	rang = SaveManager.save.line_rang
+	_exchange._process(1.5)
+	assert_float(SaveManager.save.line_rang).is_equal(rang)

@@ -6,6 +6,7 @@ extends Control
 ## every export (export_presets.cfg).
 
 const START_DIR := "res://ressources/save/debug_starts/"
+const Memo := preload("res://entities/milestone/milestone_memo.gd")
 
 @onready var _list: VBoxContainer = %List
 @onready var _name: LineEdit = %Name
@@ -89,11 +90,22 @@ func _start(path: String) -> void:
 ## Loads the prepared save at `path` over the real one and reloads the world (also the chapter
 ## select's, ui/sub/chapter_select); nothing happens if it does not load.
 static func start(path: String) -> void:
-	var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	var save := loaded(path)
 	if save == null:
 		push_error("start point %s did not load" % path)
 		return
-	SaveManager.replace_save(prepared(save))
+	SaveManager.replace_save(save)
+
+
+## The start at `path` as it goes in (null if it does not load): prepared, and every memo it meets
+## earned without being filed (Memo.settle), so loading a start never files an achievement for free.
+static func loaded(path: String) -> SaveGame:
+	var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	if save == null:
+		return null
+	var out := prepared(save)
+	Memo.settle(out)
+	return out
 
 
 func _on_new_game_pressed() -> void:

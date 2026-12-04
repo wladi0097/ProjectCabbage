@@ -88,14 +88,17 @@ func test_memos_can_wait_on_a_stat_a_stamped_card_or_a_bought_projector_node() -
 		assert_bool(Memo.met(save, Memo.memo(id))).override_failure_message("%s should be met" % id).is_true()
 
 
-func test_inbox_zero_needs_every_desk_card_stamped() -> void:
+func test_inbox_zero_needs_every_desk_card_stamped_but_the_gun_card_that_ends_the_game() -> void:
 	var save := SaveGame.new()
-	for card: Dictionary in UpgradeDesk.CARDS.slice(0, -1):
-		save.stamped.append(card.id)
-	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_false()
-
-	save.stamped.append(UpgradeDesk.CARDS[-1].id)
+	var last := ""
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if card.id != Memo.Events.GUN_CARD:
+			save.stamped.append(card.id)
+			last = card.id
 	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_true()
+
+	save.stamped.remove_at(save.stamped.find(last))
+	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_false()
 
 
 func test_the_files_list_the_filed_memos_newest_first_then_the_rest_in_order() -> void:
@@ -123,9 +126,11 @@ func test_every_memo_has_its_own_id_one_condition_on_the_save_a_felt_bonus_and_a
 	for m: Dictionary in Memo.MEMOS:
 		var why := "memo %s" % m.id
 		assert_int(ids.count(m.id)).override_failure_message(why).is_equal(1)
-		assert_int(int(m.has("stat")) + int(m.has("card")) + int(m.has("node")) + int(m.has("hook")) + int(m.has("when"))).override_failure_message(why).is_equal(1)
+		assert_int(int(m.has("stat")) + int(m.has("card")) + int(m.has("node")) + int(m.has("hook")) + int(m.has("when")) + int(m.has("flag"))).override_failure_message(why).is_equal(1)
 		if m.has("stat"):
 			assert_bool(m.stat in save).override_failure_message(why).is_true()
+		if m.has("flag"):
+			assert_bool(save.get(m.flag) is bool).override_failure_message(why).is_true()
 		if m.has("key"):
 			assert_bool(m.key in save and m.has("bonus")).override_failure_message(why).is_true()
 			assert_float(float(m.mul)).override_failure_message(why).is_greater_equal(1.25)
@@ -390,7 +395,7 @@ func test_finishing_the_game_files_its_memo() -> void:
 
 
 func test_the_ending_files_its_misses_its_clean_run_and_a_long_wait() -> void:
-	assert_array(Array(Memo.ending_memos(Memo.END_MISSES, 1.0))).is_equal(["game_end", "end_misses"])
+	assert_array(Array(Memo.ending_memos(Memo.END_MISSES, 10.0))).is_equal(["game_end", "end_misses"])
 	assert_array(Array(Memo.ending_memos(0, Memo.END_HOLD))).is_equal(["game_end", "end_marksman", "end_hold"])
 	assert_array(Array(Memo.ending_memos(1, Memo.END_HOLD - 1.0))).is_equal(["game_end"])
 
@@ -484,7 +489,8 @@ func test_a_long_memo_body_wraps_and_shrinks_to_fit_the_paper_instead_of_being_c
 ## The memos of chapter 4 (THE SURVEY), in MEMOS order.
 const CHAPTER_4 := ["survey_first_body", "survey_galaxy", "survey_universe", "survey_one_percent", "survey_done",
 		"bodies_50", "head_office", "walkout_1", "survey_battle_1", "survey_underdog", "raid_outnumbered", "route_cleared",
-		"boost_all_in", "help_opened", "grievance_ignored", "silence_1"]
+		"boost_all_in", "help_opened", "grievance_ignored", "silence_1", "rocket_launched", "launch_delay", "merge_1b",
+		"coins_1b", "condense_384", "camps_1"]
 
 
 func test_every_chapter_4_memo_is_hidden_until_chapter_4_and_gives_no_bonus() -> void:
@@ -593,25 +599,106 @@ func test_waiting_five_minutes_facing_the_gun_files_what_are_you_waiting_for() -
 	Profile.clear()
 
 
-func test_shooting_the_telescope_in_the_end_files_survey_concluded() -> void:
+func test_a_click_within_two_seconds_of_facing_the_gun_files_no_further_questions() -> void:
+	assert_array(Array(Memo.ending_memos(1, Memo.END_PROMPT))).is_equal(["game_end", "end_prompt"])
+	assert_array(Array(Memo.ending_memos(1, Memo.END_PROMPT + 0.1))).is_equal(["game_end"])
+
+
+func test_head_office_telling_you_off_for_an_unstamped_form_files_progress_is_required() -> void:
+	var save := SaveGame.new()
+	assert_bool(Memo.met(save, Memo.memo("progress_noted"))).is_false()
+	save.progress_warned = true
+	assert_array(Array(_file_all(save))).contains(["progress_noted"])
+
+
+func test_launching_the_rocket_files_off_site() -> void:
+	var save := SaveGame.new()
+	assert_bool(Memo.met(save, Memo.memo("rocket_launched"))).is_false()
+	save.rocket_launched = true
+	assert_array(Array(_file_all(save))).contains(["rocket_launched"])
+
+
+func test_the_coin_merge_ladder_and_the_coins_on_hand_ladder_go_on_to_one_billion() -> void:
+	var save := SaveGame.new()
+	save.merge_top = 1000000000 - 1
+	save.coins = 1000000000 - 1
+	assert_array(Array(_file_all(save))).not_contains(["merge_1b", "coins_1b"])
+	save.merge_top = 1000000000
+	save.coins = 1000000000
+	assert_array(Array(_file_all(save))).contains(["merge_1b", "coins_1b"])
+
+
+func test_condensing_384_cabbages_into_one_files_degenerate_matter() -> void:
+	var save := SaveGame.new()
+	save.condense = 383
+	assert_array(Array(_file_all(save))).not_contains(["condense_384"])
+	save.condense = 384
+	assert_array(Array(_file_all(save))).contains(["condense_384"])
+
+
+func test_recovering_a_bandit_camp_files_property_recovered() -> void:
+	var save := SaveGame.new()
+	save.camps_recovered = 1
+	assert_array(Array(_file_all(save))).contains(["camps_1"])
+
+
+func test_ten_minutes_with_the_authorised_rocket_on_the_pad_files_awaiting_clearance() -> void:
+	var save := SaveGame.new()
+	save.pad_seconds = 599.0
+	assert_bool(Memo.met(save, Memo.memo("launch_delay"))).is_false()
+	save.pad_seconds = 600.0
+	assert_bool(Memo.met(save, Memo.memo("launch_delay"))).is_true()
+
+
+func test_the_field_line_ringing_two_minutes_files_please_hold() -> void:
+	var save := SaveGame.new()
+	save.line_rang = 119.0
+	assert_bool(Memo.met(save, Memo.memo("please_hold"))).is_false()
+	save.line_rang = 120.0
+	assert_bool(Memo.met(save, Memo.memo("please_hold"))).is_true()
+
+
+func test_tractors_out_harvesting_100_hand_pulls_file_made_redundant() -> void:
+	var save := SaveGame.new()
+	save.hand_harvested = 50
+	save.tractor_harvested = 500
+	assert_bool(Memo.met(save, Memo.memo("made_redundant"))).is_false()  # Too few by hand to be outdone.
+	save.hand_harvested = Memo.REDUNDANT_HANDS
+	save.tractor_harvested = Memo.REDUNDANT_HANDS
+	assert_bool(Memo.met(save, Memo.memo("made_redundant"))).is_false()  # A tie is not outperformed.
+	save.tractor_harvested += 1
+	assert_bool(Memo.met(save, Memo.memo("made_redundant"))).is_true()
+
+
+func test_a_grown_mini_sold_and_a_crate_bought_in_the_squeeze_each_file_a_chapter_2_memo() -> void:
+	var save := SaveGame.new()
+	save.grown_sold = 1
+	save.loss_packs = 1
+	assert_array(Array(_file_all(save))).contains(["grown_1", "at_a_loss"])
+	for id: String in ["grown_1", "made_redundant", "at_a_loss"]:
+		assert_int(int(Memo.memo(id).get("chapter", 0))).override_failure_message(id).is_equal(2)
+
+
+func test_25_catches_in_a_row_a_lit_crate_hit_and_a_triple_stacked_sale_each_file_a_desk_feat() -> void:
+	var save := SaveGame.new()
+	save.best_streak = 24
+	assert_array(Array(_file_all(save))).not_contains(["combo_25"])
+	save.best_streak = 25
+	save.target_hits = 1
+	save.synergies = 1
+	assert_array(Array(_file_all(save))).contains(["combo_25", "target_hit", "synergy"])
+
+
+func test_settling_a_start_save_earns_what_it_meets_once_without_filing_it() -> void:
 	Profile.clear()
-	var telescope: Node3D = auto_free(Node3D.new())
-	var target := Convertible.new()
-	telescope.add_child(target)
-	Memo.file_on_convert(telescope, "end_telescope")
+	var save := SaveGame.new()
+	save.sold = 9000
+	Memo.settle(save)
+	var street := save.marketing
+	assert_array(Array(save.milestones)).contains(["units_10", "units_10000"])
+	assert_float(street).is_equal_approx(1.25 * 2.0, 0.0001)  # units_25 and units_10000, each once.
+	assert_dict(Memo.due(save)).is_empty()  # The world's first check finds nothing to file.
+	Memo.settle(save)
+	assert_float(save.marketing).is_equal_approx(street, 0.0001)
 	assert_array(Array(Profile.filed())).is_empty()
-	target.converted.emit()
-	assert_array(Array(Profile.filed())).is_equal(["end_telescope"])
 	Profile.clear()
-
-
-func test_shooting_the_files_folder_in_the_end_files_records_retention() -> void:
-	var memo: Node = auto_free(preload("res://entities/milestone/milestone_memo.tscn").instantiate())
-	var target := Convertible.new()
-	memo.get_node("Folder").add_child(target)
-	add_child(memo)
-	Profile.clear()
-	target.converted.emit()
-	assert_array(Array(Profile.filed())).is_equal(["end_files"])
-	Profile.clear()
-

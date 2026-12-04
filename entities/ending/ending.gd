@@ -81,6 +81,10 @@ const CHAPTER_SELECT := "res://ui/sub/chapter_select.gd"
 ## back, through the end card and after.
 @export var radio: Node3D
 @export var ambience: AudioStreamPlayer
+## Desk targets with a memo for the order they are shot in: the telescope straight after the radio
+## (end_telescope), the FILES folder last (end_files).
+@export var telescope: Node3D
+@export var files_folder: Node3D
 
 var save: SaveGame
 ## What follows the credits (tests stand in for it).
@@ -104,6 +108,8 @@ var facing := false
 var missed := 0
 var faced_at := 0
 var _targets: Array[Node] = []
+## The station of the step's target converted last (end_telescope: the radio just before it).
+var _last_station: Node
 # The exports, untyped: their classes are met by contract only (duck typing).
 var _gun
 var _cards
@@ -365,6 +371,11 @@ func _on_converted(target: Node) -> void:
 		if target in _targets and left(_targets) == _targets.size() - 1:  # The radio, first on the desk.
 			Memo.notify("end_radio_first")
 	if target in _targets:
+		if parent == telescope and _last_station == radio:
+			Memo.notify("end_telescope")
+		if parent == files_folder and cleared(_targets):
+			Memo.notify("end_files")
+		_last_station = parent
 		if STEPS[step].get("counter", false):
 			_cards.set_remaining(left(_targets))
 		if cleared(_targets):

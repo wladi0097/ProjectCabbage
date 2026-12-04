@@ -185,6 +185,7 @@ func _press(auto := false) -> void:
 		save.packs_auto += 1
 	else:
 		save.packs_manual += 1
+		save.loss_packs += int(squeezing(save))
 	save.price_pressure += PRESSURE_PER_PACK
 	$Press.cue($Button.global_position)
 

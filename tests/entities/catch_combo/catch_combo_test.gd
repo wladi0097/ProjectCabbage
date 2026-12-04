@@ -238,3 +238,11 @@ func test_every_fifth_catch_in_a_row_plays_the_combo_sting() -> void:
 	assert_bool((combo.get_node("Combo") as AudioStreamPlayer).playing).is_false()
 	catch_times(combo, 1)
 	assert_bool((combo.get_node("Combo") as AudioStreamPlayer).playing).is_true()
+
+
+func test_the_longest_streak_stays_in_the_save_after_a_miss() -> void:
+	var combo := spawn()
+	catch_times(combo, 6)
+	combo.missed()
+	catch_times(combo, 2)
+	assert_int(SaveManager.save.best_streak).is_equal(6)

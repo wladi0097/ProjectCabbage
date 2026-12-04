@@ -201,6 +201,8 @@ func _set_console_live(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	_deliver_new()
+	if can_launch(save) and not save.rocket_launched and not _launching:
+		save.pad_seconds += delta  # AWAITING CLEARANCE.
 	if _dragging >= 0:
 		_carry(delta)
 	if _notice_left > 0.0:

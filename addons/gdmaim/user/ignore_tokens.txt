@@ -779,3 +779,9 @@ outnumbered_holds
 routes_cleared
 underdog_wins
 when
+line_rang
+pad_seconds
+loss_packs
+best_streak
+target_hits
+synergies

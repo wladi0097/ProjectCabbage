@@ -929,3 +929,60 @@ func test_the_cups_leave_the_desk_when_the_ending_starts() -> void:
 	await _frames()
 	for cup in cups:
 		assert_bool(is_instance_valid(cup)).is_false()  # Just gone, no pop.
+
+
+## The radio, the telescope and the FILES folder on the desk step, plus one more desk target.
+func _ordered_desk() -> Dictionary:
+	var radio: Node3D = auto_free(Node3D.new())
+	var telescope: Node3D = auto_free(Node3D.new())
+	var folder: Node3D = auto_free(Node3D.new())
+	for station: Node3D in [radio, telescope, folder]:
+		add_child(station)
+	var desk := {radio = _target(&"ending_desk", radio), telescope = _target(&"ending_desk", telescope),
+			files = _target(&"ending_desk", folder), other = _target(&"ending_desk")}
+	var ending := _ending(_gun_save(), radio)
+	ending.telescope = telescope
+	ending.files_folder = folder
+	return desk
+
+
+func test_shooting_the_telescope_straight_after_the_radio_files_survey_concluded() -> void:
+	var desk := _ordered_desk()
+	Profile.clear()
+	await _frames()
+	_gun.shoot(desk.radio)
+	_gun.shoot(desk.telescope)
+	assert_array(Array(Profile.filed())).contains(["end_radio_first", "end_telescope"])
+	Profile.clear()
+
+
+func test_the_telescope_shot_after_anything_but_the_radio_files_no_survey_concluded() -> void:
+	var desk := _ordered_desk()
+	Profile.clear()
+	await _frames()
+	_gun.shoot(desk.radio)
+	_gun.shoot(desk.other)
+	_gun.shoot(desk.telescope)
+	assert_array(Array(Profile.filed())).not_contains(["end_telescope"])
+	Profile.clear()
+
+
+func test_shooting_the_files_folder_last_on_the_desk_files_records_retention() -> void:
+	var desk := _ordered_desk()
+	Profile.clear()
+	await _frames()
+	for key: String in ["radio", "telescope", "other", "files"]:
+		_gun.shoot(desk[key])
+	assert_array(Array(Profile.filed())).contains(["end_files"])
+	Profile.clear()
+
+
+func test_shooting_the_files_folder_before_the_desk_is_done_files_no_records_retention() -> void:
+	var desk := _ordered_desk()
+	Profile.clear()
+	await _frames()
+	_gun.shoot(desk.files)
+	for key: String in ["radio", "telescope", "other"]:
+		_gun.shoot(desk[key])
+	assert_array(Array(Profile.filed())).not_contains(["end_files"])
+	Profile.clear()

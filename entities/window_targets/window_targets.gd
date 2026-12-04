@@ -88,6 +88,11 @@ static func hits(x: float, at: float, width: float) -> bool:
 	return absf(x - at) <= width / 2.0
 
 
+## SYNERGY: a sale's `boosts` (SaleWindow.boosts) hold a Golden Age ("lamp") and the catch combo at `cap`.
+static func synergy(boosts: Dictionary, cap: float) -> bool:
+	return boosts.has("lamp") and float(boosts.get("combo", 0.0)) >= cap
+
+
 func _light_up(save: SaveGame) -> void:
 	centre = pick_centre(randf())
 	lit = true
@@ -115,6 +120,8 @@ func _on_sold(cabbage: Cabbage, coins: int) -> void:
 	if not lit or not hits(x, centre, WIDTH * save.target_size):
 		return
 	_go_out(save)
+	save.target_hits += 1
+	save.synergies += int(synergy(_window.boosts, save.combo_cap))
 	$Bell.global_position = _glow.global_position
 	$Bell.play()
 	var from := Vector3(x, _window.throw_from.y, _window.throw_from.z)

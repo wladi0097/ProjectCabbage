@@ -48,6 +48,7 @@ func caught(_at: Vector3) -> void:
 	if multiplier(steps + 1, save.combo_step, save.combo_cap) > multiplier(steps, save.combo_step, save.combo_cap):
 		steps += 1
 	streak += 1
+	save.best_streak = maxi(save.best_streak, streak)
 	_pop = 1.0
 	$Tick.pitch_scale = 1.0 + 0.06 * steps
 	$Tick.cue($Tick.global_position)

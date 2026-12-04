@@ -362,3 +362,20 @@ func test_the_retired_console_scrapes_off_its_plinth_as_it_is_lifted() -> void:
 	SaveManager.save.stamped.append("market_intelligence")
 	console._process(0.0)
 	assert_bool(lift.playing).is_true()
+
+
+func test_only_a_crate_bought_by_hand_in_the_squeeze_counts_as_bought_at_a_loss() -> void:
+	var save := SaveGame.new()
+	save.coins = 1000000
+	save.stock = 0
+	save.storage_cap = 1000
+	SaveManager.save = save
+	var console: SupplyConsole = auto_free(load("res://entities/supply_console/supply_console.tscn").instantiate())
+	add_child(console)
+	console._press()
+	assert_int(save.loss_packs).is_equal(0)  # Before the squeeze.
+	save.supply_shock = true
+	save.stamped.append("family_farm")
+	console._press()
+	console._press(true)
+	assert_int(save.loss_packs).is_equal(1)
