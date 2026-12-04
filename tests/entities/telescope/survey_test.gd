@@ -2012,3 +2012,9 @@ func test_taking_a_standing_route_off_by_hand_is_counted_and_a_body_without_one_
 	s.set_standing(0, 1)
 	s.clear_standing(0)
 	assert_int(s.save.routes_cleared).is_equal(1)
+
+
+func test_the_odds_stay_a_real_chance_for_fleets_hundreds_of_powers_of_ten_apart() -> void:
+	assert_float(Survey.odds(1e300, 1.0)).is_equal(1.0)
+	assert_float(Survey.odds(1.0, 1e300)).is_equal(0.0)
+	assert_float(Survey.odds(3e52, 3e52)).is_equal_approx(0.5, 1e-9)

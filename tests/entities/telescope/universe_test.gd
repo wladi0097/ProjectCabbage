@@ -1627,15 +1627,27 @@ func test_a_drag_over_a_body_rivals_hold_shows_the_chance_to_win_it_before_the_r
 	assert_str(held.threat_text()).is_equal("40")  # No fight coming: the count alone.
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	universe.attack = Vector2(2, 60)  # 60 against 70: worse than even.
+	universe.attack = [2, 60.0]  # 60 against 70: worse than even.
 	universe.sync(survey)
 	assert_str(held.threat_text()).is_equal("60 VS 40 · YOU WIN %d%%" % roundi(100.0 * Survey.odds(60.0, 70.0)))
-	universe.attack = Vector2(2, 80)
+	universe.attack = [2, 80.0]
 	universe.sync(survey)
 	assert_str(held.threat_text()).is_equal("80 VS 40 · YOU WIN %d%%" % roundi(100.0 * Survey.odds(80.0, 70.0)))
 	TranslationServer.set_locale("de")
 	universe.sync(survey)
 	assert_str(held.threat_text()).starts_with("80 GEGEN 40 · SIE GEWINNEN ")
+	TranslationServer.set_locale(was)
+
+
+func test_a_drag_with_a_fleet_past_a_32_bit_float_still_reads_as_a_power_of_ten_and_real_odds() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	var held := universe.board(1)[2]
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	universe.attack = [2, 8e52]  # UNIVERSE late game: far past a Vector2's 3.4e38.
+	universe.sync(survey)
+	assert_str(held.threat_text()).is_equal("8×10⁵² VS 40 · YOU WIN 100%")
 	TranslationServer.set_locale(was)
 
 

@@ -1187,8 +1187,7 @@ static func odds(power: float, against: float) -> float:
 		return 1.0
 	if power <= 0.0:
 		return 0.0
-	var rk := pow(power / against, WIN_K)
-	return rk / (rk + 1.0)
+	return 1.0 / (1.0 + pow(against / power, WIN_K))  # = r^k / (r^k + 1), but never inf / inf at 1e300.
 
 
 ## The roll for the next battle (0..1; won below the odds): fixed by the save's fight_seed and how many

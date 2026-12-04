@@ -29,8 +29,9 @@ const LESSON_LOOP := 2.4
 const LESSON_GROW := 1.4
 
 var hovered: Planet
-## The fight a live drag would start (SurveyInput.attack_preview): x the target, y the drones sent.
-var attack := Vector2(-1, 0)
+## The fight a live drag would start (SurveyInput.attack_preview): [target index, drones sent]. Not a
+## Vector2: its 32-bit floats overflow past 3.4e38 and UNIVERSE fleets run to 1e300.
+var attack: Array = [-1, 0.0]
 var focus: Planet
 ## The home view's pan on the board plane (this node's space, y always 0).
 var pan := Vector3.ZERO
@@ -343,7 +344,7 @@ func sync(survey: Survey) -> void:
 		# Contested (rivals hold it: a fight to be had) wears the ⚠ left of its ring, the pickets and odds
 		# right of it; a raid's target carries the RAID line there instead (no ⚠: it is still ours), the
 		# rust arrows from the raiders blinking into it (_show_raids).
-		var sending := attack.y if int(attack.x) == i else 0.0
+		var sending: float = attack[1] if attack[0] == i else 0.0
 		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0,
 				threat_text(survey, i, warned.has(i), sending))
 		planet.show_stamp("", WON_INK, 0.0)

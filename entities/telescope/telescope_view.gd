@@ -162,6 +162,9 @@ var _raid_warned := false
 @onready var _tick: AudioStreamPlayer = $Tick
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
 @onready var _tab: Button = %SurveyTab
+## The SURVEY tab's look while the sheet is out: it reads UNIVERSE (back to the board) with these icons.
+@export var survey_icon: Texture2D
+@export var universe_icon: Texture2D
 @onready var _sheet: Control = %SurveySheet
 @onready var _beam_flash: ColorRect = $BeamFlash
 @onready var _help_button: Button = %Help
@@ -590,10 +593,10 @@ static func rate_text(rate: float) -> String:
 
 
 ## The hover slip for the hovered body `planet` (null: none): "" over the selected body (its ring and
-## share handles are out, and a slip would cover them) and while the cursor is on a handle; any other
-## body still gets its survey_tip.
+## share handles are out, and a slip would cover them), while the cursor is on a handle and while a drag
+## is under way (its line and odds speak for it); any other body still gets its survey_tip.
 func hover_tip(planet: Planet) -> String:
-	if planet == null or planet == _mouse.selected or planet == _mouse.tabs_on or _mouse.hovered_tab >= 0:
+	if planet == null or planet == _mouse.selected or planet == _mouse.tabs_on or _mouse.hovered_tab >= 0 or _mouse.dragging != null:
 		return ""
 	return survey_tip(planet)
 
@@ -669,6 +672,8 @@ func open_sheet(on: bool) -> void:
 		_slide.kill()
 	_sheet.visible = on
 	play_sound(&"SheetOut" if on else &"SheetBack")
+	_tab.text = "UNIVERSE" if on else "SURVEY"
+	_tab.icon = universe_icon if on else survey_icon
 	if on:
 		_mouse.refusal_left = 0.0  # A refusal from before the sheet never shows over it.
 		_sheet.position.x = size.x

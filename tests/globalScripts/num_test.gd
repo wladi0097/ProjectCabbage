@@ -87,11 +87,11 @@ func test_the_tape_never_prints_past_thirty_decimals() -> void:
 	assert_str(Num.percent(4e-31)).is_equal("0")
 
 
-func test_from_one_percent_the_tape_shows_at_most_six_decimals_cut_not_rounded() -> void:
+func test_from_one_percent_the_tape_shows_at_most_two_decimals_cut_not_rounded() -> void:
 	assert_str(Num.percent(1.0)).is_equal("1")
 	assert_str(Num.percent(25.1)).is_equal("25.1")
-	assert_str(Num.percent(12.3456789)).is_equal("12.345678")
-	assert_str(Num.percent(99.99999999)).is_equal("99.999999")
+	assert_str(Num.percent(12.3456789)).is_equal("12.34")
+	assert_str(Num.percent(99.99999999)).is_equal("99.99")
 	assert_str(Num.percent(100.0)).is_equal("100")
 
 
@@ -151,7 +151,7 @@ func test_german_writes_a_decimal_comma_in_big_numbers() -> void:
 
 func test_german_writes_a_decimal_comma_on_the_survey_tape() -> void:
 	assert_str(Num.percent(1e-28, "de")).is_equal("0," + "0".repeat(27) + "1")
-	assert_str(Num.percent(12.3456789, "de")).is_equal("12,345678")
+	assert_str(Num.percent(12.3456789, "de")).is_equal("12,34")
 	assert_str(Num.percent(100.0, "de")).is_equal("100")
 	assert_str(Num.percent(1e-28, "en")).is_equal("0." + "0".repeat(27) + "1")
 

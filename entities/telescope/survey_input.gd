@@ -611,15 +611,15 @@ func tab_grow(k: int) -> float:
 	return _grow[k]
 
 
-## The fight a live drag would start: Vector2(target index, drones the release sends) while it hovers a
-## body rivals hold; Vector2(-1, 0) for none.
-func attack_preview() -> Vector2:
+## The fight a live drag would start: [target index, drones the release sends] while it hovers a body
+## rivals hold; [-1, 0.0] for none (Universe.attack).
+func attack_preview() -> Array:
 	if dragging == null or survey == null or not survey.started() or dragging.index < 0:
-		return Vector2(-1, 0)
+		return [-1, 0.0]
 	var target := snap(_cursor)
 	if target == null or target.index < 0 or survey.owner[target.index] != Survey.UNAFFILIATED:
-		return Vector2(-1, 0)
-	return Vector2(target.index, survey.send_count(dragging.index, share_of_drag(Input.is_key_pressed(KEY_SHIFT))))
+		return [-1, 0.0]
+	return [target.index, survey.send_count(dragging.index, share_of_drag(Input.is_key_pressed(KEY_SHIFT)))]
 
 
 ## The body a release at `screen` lands on: the one under it, else the nearest board body whose

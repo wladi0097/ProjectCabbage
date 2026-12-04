@@ -47,6 +47,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_2.wav" id="snd_console_press_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_out.wav" id="snd_schedule_sheet_out"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_back.wav" id="snd_schedule_sheet_back"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/universe_tab_icon.svg" id="18_universe"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -262,6 +263,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
+survey_icon = ExtResource("12_survey")
+universe_icon = ExtResource("18_universe")
 
 [node name="Lens" type="SubViewportContainer" parent="View"]
 layout_mode = 1

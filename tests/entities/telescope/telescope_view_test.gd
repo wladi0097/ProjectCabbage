@@ -181,6 +181,19 @@ func test_escape_cancels_the_drag_before_it_leaves() -> void:
 	assert_bool(view.visible).is_true()
 
 
+func test_with_the_sheet_out_the_survey_tab_reads_universe_and_takes_you_back() -> void:
+	var view := _view(true)
+	view.open()
+	var tab := view.get_node("%SurveyTab") as Button
+	view.open_sheet(true)
+	assert_str(tab.text).is_equal("UNIVERSE")
+	assert_object(tab.icon).is_same(view.universe_icon)
+	tab.pressed.emit()
+	assert_bool(view.sheet_open()).is_false()
+	assert_str(tab.text).is_equal("SURVEY")
+	assert_object(tab.icon).is_same(view.survey_icon)
+
+
 func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
 	var view := _view(true)
 	view.open()
@@ -275,6 +288,18 @@ func test_hovering_a_selected_body_shows_no_hover_info_but_other_bodies_still_do
 	assert_str(view.hover_tip(earth)).is_empty()
 	input.hovered_tab = 1  # The cursor on a handle: no slip from the body under it either.
 	assert_str(view.hover_tip(mars)).is_empty()
+
+
+func test_no_hover_info_shows_while_a_drag_is_under_way() -> void:
+	var view := _view(true)
+	view._process(0.0)
+	var universe := _universe(view)
+	var input := universe.get_node("SurveyInput") as SurveyInput
+	var mars := universe.get_node("Tiers/System/Mars") as Planet
+	input.dragging = universe.get_node("Tiers/System/Earth") as Planet
+	assert_str(view.hover_tip(mars)).is_empty()
+	input.dragging = null
+	assert_str(view.hover_tip(mars)).contains("MARS")
 
 
 func test_the_hover_slip_names_a_body_and_says_whose_it_is() -> void:
