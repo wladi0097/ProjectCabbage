@@ -772,3 +772,8 @@ orders
 fight_seed
 custom
 disc
+help_opened
+outnumbered_holds
+routes_cleared
+underdog_wins
+when

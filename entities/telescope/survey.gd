@@ -1175,6 +1175,8 @@ static func win_chance(of: SaveGame, ours: float, theirs: float) -> float:
 const WIN_K := 3.5
 ## The odds a "FOR 90%" send aims at (to_win).
 const SURE := 0.9
+## A battle won below these odds counts as an underdog win (save.underdog_wins, the RISK APPETITE memo).
+const LONG_ODDS := 0.3
 
 
 static func odds(power: float, against: float) -> float:
@@ -1236,6 +1238,7 @@ func clear_standing(source: int) -> bool:
 	if source < 0 or source >= standing.size() or standing[source] < 0:
 		return false
 	standing[source] = -1
+	save.routes_cleared += 1
 	return true
 
 
@@ -1404,6 +1407,8 @@ func _raid() -> void:
 		var power := ours * s
 		var against := half * THEIRS
 		if _roll() < odds(power, against):
+			save.outnumbered_holds += int(half > ours)
+			save.underdog_wins += int(odds(power, against) < LONG_ODDS)
 			drones[j] = kept(ours, power, against)
 			_battle(j, true, false, [ours, drones[j], half, 0.0], i, true)
 		else:
@@ -1464,6 +1469,7 @@ func _clash(i: int, n: float, hand: bool, from := -1) -> void:
 	var u := drones[i]
 	var against := u * THEIRS
 	if _roll() < odds(power, against):
+		save.underdog_wins += int(odds(power, against) < LONG_ODDS)
 		drones[i] = kept(n, power, against)
 		owner[i] = GREY
 		if not is_holding(i):  # A holding won back keeps its resistance and sign-offs, as the sim does.

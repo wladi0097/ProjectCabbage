@@ -481,6 +481,13 @@ extends Resource
 @export var fight_seed := 0
 @export var commendations_earned := 0
 @export var incident_number := 4117
+## Chapter 4 memo counters (MilestoneMemo; counted by Survey and TelescopeView): battles won at under
+## Survey.LONG_ODDS, raids held with the raiders outnumbering the garrison, standing routes taken off
+## by hand, and the telescope's HELP tab opened.
+@export var underdog_wins := 0
+@export var outnumbered_holds := 0
+@export var routes_cleared := 0
+@export var help_opened := 0
 ## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
 @export var suggestions_filed := 0
 ## THE SURVEY, UNIVERSE (Survey). Per body: THE HOLDINGS' sign-offs taken and the sim time of the last

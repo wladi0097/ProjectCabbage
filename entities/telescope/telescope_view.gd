@@ -159,6 +159,7 @@ func _ready() -> void:
 	_site.launched.connect(rocket_launched)
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
 	_help_button.pressed.connect(func() -> void: _help.visible = not _help.visible)
+	_help_button.pressed.connect(func() -> void: SaveManager.save.help_opened += 1)  # The OPERATING MANUAL memo.
 	survey.load_from(SaveManager.save)
 	survey.load_board(_universe.board(survey.tier))
 	_board_tier = survey.tier

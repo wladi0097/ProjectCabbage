@@ -123,7 +123,7 @@ func test_every_memo_has_its_own_id_one_condition_on_the_save_a_felt_bonus_and_a
 	for m: Dictionary in Memo.MEMOS:
 		var why := "memo %s" % m.id
 		assert_int(ids.count(m.id)).override_failure_message(why).is_equal(1)
-		assert_int(int(m.has("stat")) + int(m.has("card")) + int(m.has("node")) + int(m.has("hook"))).override_failure_message(why).is_equal(1)
+		assert_int(int(m.has("stat")) + int(m.has("card")) + int(m.has("node")) + int(m.has("hook")) + int(m.has("when"))).override_failure_message(why).is_equal(1)
 		if m.has("stat"):
 			assert_bool(m.stat in save).override_failure_message(why).is_true()
 		if m.has("key"):
@@ -479,3 +479,139 @@ func test_a_long_memo_body_wraps_and_shrinks_to_fit_the_paper_instead_of_being_c
 	assert_float(drawn.y).is_less_equal(Memo.BODY_BOTTOM - Memo.BODY_TOP)
 	assert_float(drawn.x).is_less_equal(width)
 	assert_int(Memo.body_size("Ten cabbages.\nNo action is required.", width)).is_equal(Memo.BODY_SIZE)  # Short: full size.
+
+
+## The memos of chapter 4 (THE SURVEY), in MEMOS order.
+const CHAPTER_4 := ["survey_first_body", "survey_galaxy", "survey_universe", "survey_one_percent", "survey_done",
+		"bodies_50", "head_office", "walkout_1", "survey_battle_1", "survey_underdog", "raid_outnumbered", "route_cleared",
+		"boost_all_in", "help_opened", "grievance_ignored", "silence_1"]
+
+
+func test_every_chapter_4_memo_is_hidden_until_chapter_4_and_gives_no_bonus() -> void:
+	for id: String in CHAPTER_4:
+		var m := Memo.memo(id)
+		assert_int(int(m.get("chapter", 0))).override_failure_message(id).is_equal(4)
+		assert_bool(m.has("key")).override_failure_message(id).is_false()
+		assert_bool(Memo.hidden(m, PackedStringArray(), 3)).override_failure_message(id).is_true()
+
+
+func test_the_first_body_converted_and_the_fiftieth_each_file_a_memo() -> void:
+	var save := SaveGame.new()
+	save.bodies_converted = 1
+	assert_array(Array(_file_all(save))).contains(["survey_first_body"]).not_contains(["bodies_50"])
+	save.bodies_converted = 50
+	assert_array(Array(_file_all(save))).contains(["bodies_50"])
+
+
+func test_each_survey_tier_filed_files_its_memo() -> void:
+	var save := SaveGame.new()
+	save.survey_tier = 1
+	assert_array(Array(_file_all(save))).contains(["survey_galaxy"]).not_contains(["survey_universe"])
+	save.survey_tier = 2
+	assert_array(Array(_file_all(save))).contains(["survey_universe"])
+
+
+func test_one_percent_of_the_universe_and_the_whole_of_it_each_file_a_memo() -> void:
+	var save := SaveGame.new()
+	save.universe_owned = 0.99
+	assert_bool(Memo.met(save, Memo.memo("survey_one_percent"))).is_false()
+	save.universe_owned = 1.0
+	assert_bool(Memo.met(save, Memo.memo("survey_one_percent"))).is_true()
+	assert_bool(Memo.met(save, Memo.memo("survey_done"))).is_false()
+	save.survey_done = true
+	assert_bool(Memo.met(save, Memo.memo("survey_done"))).is_true()
+
+
+func test_the_head_office_the_first_walkout_and_the_first_battle_won_each_file_a_memo() -> void:
+	var save := SaveGame.new()
+	save.directives_issued = 1
+	save.walkouts = 1
+	save.battles_won = 1
+	assert_array(Array(_file_all(save))).contains(["head_office", "walkout_1", "survey_battle_1"])
+
+
+func test_winning_a_fight_at_long_odds_files_the_risk_appetite_memo() -> void:
+	var save := SaveGame.new()
+	save.battles_won = 1
+	assert_array(Array(_file_all(save))).not_contains(["survey_underdog"])
+	save.underdog_wins = 1
+	assert_array(Array(_file_all(save))).contains(["survey_underdog"])
+
+
+func test_holding_off_a_raid_while_outnumbered_files_the_business_continuity_memo() -> void:
+	var save := SaveGame.new()
+	save.outnumbered_holds = 1
+	assert_array(Array(_file_all(save))).contains(["raid_outnumbered"])
+
+
+func test_cancelling_a_standing_order_files_the_order_rescinded_memo() -> void:
+	var save := SaveGame.new()
+	save.routes_cleared = 1
+	assert_array(Array(_file_all(save))).contains(["route_cleared"])
+
+
+func test_opening_help_on_the_telescope_files_the_operating_manual_memo() -> void:
+	var save := SaveGame.new()
+	save.help_opened = 1
+	assert_array(Array(_file_all(save))).contains(["help_opened"])
+
+
+func test_observing_a_minutes_silence_files_its_memo() -> void:
+	var save := SaveGame.new()
+	save.silences = 1
+	assert_array(Array(_file_all(save))).contains(["silence_1"])
+
+
+func test_eight_boost_points_all_in_one_stat_file_the_specialist_memo_and_a_spread_does_not() -> void:
+	var save := SaveGame.new()
+	save.spec = {conversion = 7}
+	assert_bool(Memo.boost_all_in(save)).is_false()  # Not enough points.
+	save.spec = {conversion = 8, speed = 1}
+	assert_bool(Memo.boost_all_in(save)).is_false()  # One point elsewhere.
+	save.spec = {conversion = 8, speed = 0}
+	assert_bool(Memo.met(save, Memo.memo("boost_all_in"))).is_true()
+
+
+func test_a_grievance_left_open_ten_minutes_files_the_grievance_acknowledged_memo() -> void:
+	var save := SaveGame.new()
+	save.survey_since = PackedFloat64Array([-1.0, 100.0, -1.0])
+	save.survey_time = 100.0 + Memo.GRIEVANCE_IGNORED - 1.0
+	assert_bool(Memo.met(save, Memo.memo("grievance_ignored"))).is_false()
+	save.survey_time = 100.0 + Memo.GRIEVANCE_IGNORED
+	assert_bool(Memo.met(save, Memo.memo("grievance_ignored"))).is_true()
+	save.survey_since = PackedFloat64Array([-1.0, -1.0, -1.0])  # Answered: no grievance open.
+	assert_bool(Memo.met(save, Memo.memo("grievance_ignored"))).is_false()
+
+
+func test_waiting_five_minutes_facing_the_gun_files_what_are_you_waiting_for() -> void:
+	Profile.clear()
+	Memo.wait_at_the_end(Memo.END_WAIT - 1.0)
+	assert_array(Array(Profile.filed())).is_empty()
+	Memo.wait_at_the_end(Memo.END_WAIT)
+	Memo.wait_at_the_end(Memo.END_WAIT + 30.0)
+	assert_array(Array(Profile.filed())).is_equal(["end_wait"])
+	Profile.clear()
+
+
+func test_shooting_the_telescope_in_the_end_files_survey_concluded() -> void:
+	Profile.clear()
+	var telescope: Node3D = auto_free(Node3D.new())
+	var target := Convertible.new()
+	telescope.add_child(target)
+	Memo.file_on_convert(telescope, "end_telescope")
+	assert_array(Array(Profile.filed())).is_empty()
+	target.converted.emit()
+	assert_array(Array(Profile.filed())).is_equal(["end_telescope"])
+	Profile.clear()
+
+
+func test_shooting_the_files_folder_in_the_end_files_records_retention() -> void:
+	var memo: Node = auto_free(preload("res://entities/milestone/milestone_memo.tscn").instantiate())
+	var target := Convertible.new()
+	memo.get_node("Folder").add_child(target)
+	add_child(memo)
+	Profile.clear()
+	target.converted.emit()
+	assert_array(Array(Profile.filed())).is_equal(["end_files"])
+	Profile.clear()
+

@@ -5,12 +5,14 @@ extends Convertible
 ## object, sized to it, and is gone: no new cabbage, no item counted (it is in no step's group). So
 ## cabbages never block a shot.
 
+const Memo := preload("res://entities/milestone/milestone_memo.gd")
 
 
 func convert_at(_point: Vector3, _instant := false) -> void:
 	if is_converted:
 		return
 	is_converted = true
+	Memo.notify("end_redundant")  # A cabbage shot: the REDUNDANCY memo.
 	var cabbage := get_parent() as Node3D
 	var burst := LEAF_BURST.instantiate() as Node3D
 	burst.set(&"size", cabbage_scale(bounds(cabbage).size * cabbage.global_basis.get_scale()))

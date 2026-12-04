@@ -633,6 +633,32 @@ func test_a_shot_cabbage_is_simply_gone_and_counts_for_nothing() -> void:
 	assert_int(ending.converted).is_equal(0)
 
 
+func test_shooting_a_cabbage_in_the_end_files_the_redundancy_memo_once() -> void:
+	var cabbage := Node3D.new()
+	add_child(cabbage)
+	var puff := CabbagePuff.new()
+	cabbage.add_child(puff)
+	Profile.clear()
+	puff.convert_at(Vector3.ZERO)
+	puff.convert_at(Vector3.ZERO)
+	assert_array(Array(Profile.filed())).is_equal(["end_redundant"])
+	Profile.clear()
+
+
+func test_the_gun_facing_the_player_five_minutes_without_the_click_files_what_are_you_waiting_for() -> void:
+	var ending: Ending = auto_free(Ending.new())
+	ending.running = true
+	ending.facing = true
+	ending.faced_at = Time.get_ticks_msec() - int(Ending.Memo.END_WAIT * 1000.0) + 10000
+	Profile.clear()
+	ending._process(0.0)
+	assert_array(Array(Profile.filed())).is_empty()  # Ten seconds short.
+	ending.faced_at -= 10000
+	ending._process(0.0)
+	assert_array(Array(Profile.filed())).is_equal(["end_wait"])
+	Profile.clear()
+
+
 class FakeGreening extends Node:
 	var amounts: Array[float] = []
 
