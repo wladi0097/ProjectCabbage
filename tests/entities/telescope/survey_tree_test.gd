@@ -206,6 +206,21 @@ func test_every_survey_node_on_show_fits_inside_the_sheets_tree_at_its_home_zoom
 			assert_array(clipped).override_failure_message("%s clipped at %s" % [clipped, view]).is_empty()
 
 
+func test_at_its_home_view_no_survey_title_runs_under_the_sheets_heading_or_hint() -> void:
+	SaveManager.save = _late_save()
+	for view in [Vector2(1920, 1080), Vector2(2520, 1080)]:
+		var tree := _tree_in(view)
+		var sheet := tree.get_parent() as SurveyTree
+		var heading := (sheet.get_node("%Balance") as Control).get_rect().end.y
+		var wheel := tree._wheel()
+		var r: float = wheel[2]
+		for id: String in SurveyTree.shown_ids(SaveManager.save):
+			var at: Vector2 = wheel[0] + SurveyTree.node_data(id).at * wheel[1]
+			var title_top := at.y - r - 8.0 - clampf(r * 0.6, 9.0, 34.0)
+			assert_float(title_top).override_failure_message("%s under the heading at %s" % [id, view]).is_greater_equal(heading)
+			assert_float(at.y + r).override_failure_message("%s under the hint at %s" % [id, view]).is_less_equal(tree.size.y - SurveyTree.HINT_ROOM)
+
+
 func test_the_survey_tree_keeps_the_left_two_thirds_beside_the_drone_panel_from_the_start() -> void:
 	SaveManager.save = _save(30.0)  # No DRONE SPECIFICATION yet: the fact sheet stands there.
 	var tree := _tree_in(Vector2(1920, 1080))
@@ -380,3 +395,158 @@ func test_standing_orders_get_stronger_only_on_the_boost_panel_not_on_the_tree()
 	for node: Dictionary in SurveyTree.NODES:
 		assert_str(node.card).override_failure_message(node.id).is_not_equal(Survey.CARD_ORDERS)
 	assert_array(DroneSpec.STATS).contains(["orders"])
+
+
+# --- Layout: drawn as the sheet draws it (UpgradeTree._draw_layer), in pixels, for each of
+# _layout_views: node radius 24 px (about the whole tree's home view on 1920×1080) and 18 px (zoomed out
+# a little: the titles grow against the radius), each at a wheel scale of r × (14.6..16, 10): the
+# sheet's tree spreads 1.46 (16:9) to 1.6 (wide screens) times wider than tall. Every node unbought, so
+# its price tag shows too.
+
+## Air kept round every label, circle and line, in pixels.
+const LAYOUT_AIR := 3.0
+
+
+## [wheel scale (px per unit), node radius] for each view the layout must stay clear in.
+func _layout_views() -> Array:
+	var out := []
+	for r: float in [24.0, 18.0]:
+		for wide: float in [14.6, 16.0]:
+			out.append([Vector2(wide, 10.0) * r, r])
+	return out
+
+
+## Each label on the tree: [owner, rect, kind]; a node's "title" over it and its "tag" (price) on its
+## right, a heading's "plate" (owner "T" + its index).
+func _labels(unit: Vector2, r: float) -> Array:
+	var title := int(clampf(r * 0.6, 9.0, 34.0))
+	var tag := int(clampf(r * 0.55, 9.0, 30.0))
+	var out := []
+	for node: Dictionary in SurveyTree.NODES:
+		var at: Vector2 = node.at * unit
+		var wide := UpgradeTree.FONT.get_string_size(tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1, title).x
+		out.append([node.id, Rect2(at.x - wide / 2.0, at.y - r - 8.0 - title, wide, title), "title"])
+		var text := UpgradeTree.price_tag(UpgradeTree.currency_of(node), node.price)
+		var tag_wide := UpgradeTree.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag).x
+		out.append([node.id, Rect2(at.x + r + 6.0, at.y - tag * 0.5, tag_wide, tag), "tag"])
+	for i in SurveyTree.THEMES.size():
+		out.append(["T%d" % i, UpgradeTree.theme_plate(SurveyTree.THEMES[i], unit, r), "plate"])
+	return out
+
+
+## Each circle: [owner, centre, radius]: the nodes and the hub.
+func _circles(unit: Vector2, r: float) -> Array:
+	var out := [["hub", Vector2.ZERO, r * 1.1]]
+	for node: Dictionary in SurveyTree.NODES:
+		out.append([node.id, node.at * unit, r])
+	return out
+
+
+## Each line as drawn, rim to rim: [from, to, from owner, to owner]. A branch's first node hangs off
+## its heading, the heading off the hub (or the parent).
+func _lines(unit: Vector2, r: float) -> Array:
+	var out := []
+	var seen := {}
+	for node: Dictionary in SurveyTree.NODES:
+		var from: Vector2 = Vector2.ZERO if node.parent == "" else SurveyTree.node_data(node.parent).at * unit
+		var from_id: String = "hub" if node.parent == "" else node.parent
+		var branch := UpgradeTree.theme_of(SurveyTree.THEMES, node.id)
+		var hops := []
+		if branch >= 0:
+			var spot: Vector2 = SurveyTree.THEMES[branch][1] * unit
+			hops.append([from, spot, from_id, "T%d" % branch])
+			from = spot
+			from_id = "T%d" % branch
+		hops.append([from, node.at * unit, from_id, node.id])
+		for hop: Array in hops:
+			if seen.has(hop[2] + ">" + hop[3]):
+				continue
+			seen[hop[2] + ">" + hop[3]] = true
+			var dir: Vector2 = hop[0].direction_to(hop[1])
+			out.append([hop[0] + dir * _rim(hop[2], r), hop[1] - dir * _rim(hop[3], r), hop[2], hop[3]])
+	return out
+
+
+func _rim(end: String, r: float) -> float:
+	return 0.0 if end.begins_with("T") else r * 1.1 if end == "hub" else r
+
+
+func _crosses_rect(from: Vector2, to: Vector2, box: Rect2) -> bool:
+	if box.has_point(from) or box.has_point(to):
+		return true
+	var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+	for i in 4:
+		if Geometry2D.segment_intersects_segment(from, to, corners[i], corners[(i + 1) % 4]) != null:
+			return true
+	return false
+
+
+func _circle_hits_rect(centre: Vector2, radius: float, box: Rect2) -> bool:
+	return centre.distance_to(centre.clamp(box.position, box.end)) < radius
+
+
+func test_no_survey_tree_line_passes_through_another_node_or_label() -> void:
+	var hits: Array[String] = []
+	for locale: String in ["en", "de"]:
+		TranslationServer.set_locale(locale)
+		for view: Array in _layout_views():
+			for line: Array in _lines(view[0], view[1]):
+				var ends := [line[2], line[3]]
+				for circle: Array in _circles(view[0], view[1]):
+					if circle[0] not in ends and Geometry2D.get_closest_point_to_segment(circle[1], line[0], line[1]).distance_to(circle[1]) < circle[2] + LAYOUT_AIR:
+						hits.append("%s>%s through %s (r %d)" % [line[2], line[3], circle[0], view[1]])
+				for label: Array in _labels(view[0], view[1]):
+					# A node's own title may sit over its own line; a heading's plate hides where its lines meet.
+					var own: bool = label[0] in ends and label[2] != "tag"
+					if not own and _crosses_rect(line[0], line[1], label[1].grow(LAYOUT_AIR)):
+						hits.append("%s>%s over the %s of %s (%s, r %d)" % [line[2], line[3], label[2], label[0], locale, view[1]])
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
+
+
+func test_no_two_survey_tree_lines_cross() -> void:
+	var hits: Array[String] = []
+	for view: Array in _layout_views():
+		var lines := _lines(view[0], view[1])
+		for i in lines.size():
+			for j in range(i + 1, lines.size()):
+				var a: Array = lines[i]
+				var b: Array = lines[j]
+				if a[2] in [b[2], b[3]] or a[3] in [b[2], b[3]]:
+					continue  # They meet at a node or heading they share.
+				if Geometry2D.segment_intersects_segment(a[0], a[1], b[0], b[1]) != null:
+					hits.append("%s>%s crosses %s>%s" % [a[2], a[3], b[2], b[3]])
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
+
+
+func test_no_two_survey_tree_labels_overlap_and_none_covers_a_node() -> void:
+	var hits: Array[String] = []
+	for locale: String in ["en", "de"]:
+		TranslationServer.set_locale(locale)
+		for view: Array in _layout_views():
+			var labels := _labels(view[0], view[1])
+			var circles := _circles(view[0], view[1])
+			for i in labels.size():
+				for j in range(i + 1, labels.size()):
+					if labels[i][0] != labels[j][0] and labels[i][1].grow(LAYOUT_AIR).intersects(labels[j][1]):
+						hits.append("the %s of %s and the %s of %s (%s, r %d)" % [labels[i][2], labels[i][0], labels[j][2], labels[j][0], locale, view[1]])
+				for circle: Array in circles:
+					if circle[0] != labels[i][0] and _circle_hits_rect(circle[1], circle[2] + LAYOUT_AIR, labels[i][1]):
+						hits.append("the %s of %s covers %s (%s, r %d)" % [labels[i][2], labels[i][0], circle[0], locale, view[1]])
+			for i in circles.size():
+				for j in range(i + 1, circles.size()):
+					if circles[i][1].distance_to(circles[j][1]) < circles[i][2] + circles[j][2] + LAYOUT_AIR * 2.0:
+						hits.append("%s touches %s" % [circles[i][0], circles[j][0]])
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
+
+
+func test_each_survey_heading_sits_on_its_branch_between_the_hub_and_its_first_nodes() -> void:
+	# As drawn (half again as wide as tall): the line in from the hub bends at most 30 degrees on to the
+	# middle of the branch's first nodes.
+	var unit := Vector2(1.5, 1.0)
+	for heading: Array in SurveyTree.THEMES:
+		var spot: Vector2 = heading[1] * unit
+		var toward := Vector2.ZERO
+		for id: String in heading[2]:
+			toward += SurveyTree.node_data(id).at * unit / heading[2].size()
+		var bend := absf(rad_to_deg(spot.angle_to(toward - spot)))
+		assert_float(bend).override_failure_message("%s bends %d degrees" % [heading[0], bend]).is_less_equal(30.5)

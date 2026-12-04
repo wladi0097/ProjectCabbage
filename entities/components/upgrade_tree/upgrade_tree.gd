@@ -361,8 +361,9 @@ func _keeps_tree(pan: Vector2) -> bool:
 ## The view that fits nodes `ids` and the hub: [the largest zoom up to `most` (not under zoom_min) at
 ## which each of them and its title (about six radii wide, two and a half over it, one and a half under)
 ## sit inside the view, the pan
-## that centres them].
-func fit(ids: Array, most := 1.0) -> Array:
+## that centres them]. `top` and `bottom` px of the view are kept clear (the host's heading over the
+## tree, the hint under it).
+func fit(ids: Array, most := 1.0, top := 0.0, bottom := 0.0) -> Array:
 	var wheel := _wheel()
 	var unit: Vector2 = wheel[1] / _zoom
 	var r: float = wheel[2] / _zoom
@@ -372,11 +373,12 @@ func fit(ids: Array, most := 1.0) -> Array:
 	# Price tags (show_prices) reach about one and a half radii further right than a title's half.
 	var tags := 1.5 if show_prices else 0.0
 	var span := box.size * unit + Vector2(6.0 + tags, 4.0) * r
-	var zoom := clampf(minf(minf(size.x / span.x, size.y / span.y), most), zoom_min, most)
+	var room := size - Vector2(0.0, top + bottom)
+	var zoom := clampf(minf(minf(room.x / span.x, room.y / span.y), most), zoom_min, most)
 	# The titles stand over their nodes (two and a half radii) and the rims under them (one, and half
 	# for air): the middle sits half a radius above the box's (and half the tags' reach right of it).
 	var middle: Vector2 = wheel[0] - _pan + (box.get_center() * unit + Vector2(tags * 0.5 * r, -0.5 * r)) * zoom
-	return [zoom, size / 2.0 - middle]
+	return [zoom, size / 2.0 + Vector2(0.0, (top - bottom) / 2.0) - middle]
 
 
 ## Eases the view back to the start: pan pan_home, zoom zoom_home.
