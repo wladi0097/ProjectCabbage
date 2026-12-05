@@ -107,8 +107,7 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	due.survey_tier = 2  # Past GALAXY, with walkouts and battles enough for its cards.
 	due.walkouts = 1
 	due.battles_won = 8
-	due.battles_lost = 1  # And A MINUTE'S SILENCE's: a battle lost, the BOOST cap full, no commendations.
-	due.autonomy_bought = DroneSpec.CAP
+	due.battles_lost = 15  # And A MINUTE'S SILENCE's: 15 battles lost.
 	due.survey_done = true  # And the finale's: THE SURVEY complete, FINAL DIRECTIVE played out.
 	due.finale_done = true
 	for i in UpgradeDesk.Events.FARMS:
@@ -2678,45 +2677,41 @@ func test_sweeping_reforms_comes_after_standing_directive_and_costs_coins_and_ca
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("sweeping_reforms"))).is_equal({coins = 1600000000, stock = 1200000})
 
 
-## A stalled survey: the BOOST cap (8) full, no commendations for RAISE THE CAP I, a battle lost.
-func _stalled() -> SaveGame:
-	var save := _universe()
-	save.autonomy_bought = DroneSpec.CAP
-	save.battles_lost = 1
-	save.commendations = 0
+## FILE THE INCIDENTS just stamped (GALAXY), nothing after it: the silence's only rival is its own gate.
+func _incidents_filed() -> SaveGame:
+	var save := _launched()
+	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("file_incidents") + 1))
+	save.survey_tier = 1
 	return save
 
 
-func test_a_minutes_silence_is_dealt_only_when_the_cap_is_full_the_next_raise_unaffordable_and_a_battle_lost() -> void:
-	var save := _stalled()
+func test_a_minutes_silence_is_dealt_once_fifteen_battles_are_lost_after_the_incidents_are_filed() -> void:
+	var save := _incidents_filed()
+	save.battles_lost = 14
+	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
+	save.battles_lost = 15
 	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
-	save.battles_lost = 0  # Nothing lost: nothing to observe.
+	save.stamped.remove_at(save.stamped.find("file_incidents"))  # Unminuted losses are not noted.
 	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
-	save = _stalled()
-	save.autonomy_bought = DroneSpec.CAP - 1  # A point still to buy: the cap is not the problem.
-	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
-	save = _stalled()
-	save.commendations = SurveyTree.node_data("raise_cap_1").price  # The raise is affordable.
-	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
-	save = _stalled()
-	save.survey_tree = {raise_cap = 1}
-	save.commendations = 1000  # RAISE THE CAP II costs 1,500.
-	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])  # The cap is 12 now.
-	save.autonomy_bought = DroneSpec.CAP + DroneSpec.CAP_STEP
-	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
 
 
-func test_a_minutes_silence_is_never_dealt_after_the_last_cap_raise() -> void:
-	var save := _stalled()
+func test_a_minutes_silence_waits_on_losses_alone_never_the_boost_cap_or_commendations() -> void:
+	var save := _incidents_filed()
+	save.battles_lost = 15
+	save.autonomy_bought = 0
+	save.commendations = 1000000
 	save.survey_tree = {raise_cap = 2}
-	save.autonomy_bought = DroneSpec.CAP + 2 * DroneSpec.CAP_STEP
-	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
+	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("minute_silence"))).is_equal({coins = 8000000})
 
 
-func test_the_telescope_never_nods_for_a_minutes_silence() -> void:
+func test_the_telescope_nods_while_a_minutes_silence_waits_for_its_losses() -> void:
 	var save := _universe()
 	save.stamped.append_array(["standing_directive", "sweeping_reforms"])
-	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()  # Only the silence is left, and it is not due.
+	save.battles_lost = 14
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # Only the silence is left, one loss short.
+	save.battles_lost = 15
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
 
 
 func test_a_card_gated_on_the_survey_being_done_waits_for_survey_done_not_the_share() -> void:

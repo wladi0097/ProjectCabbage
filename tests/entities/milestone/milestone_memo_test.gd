@@ -729,13 +729,13 @@ func test_settling_a_start_save_earns_what_it_meets_once_without_filing_it() -> 
 	Profile.clear()
 
 
-func test_inbox_zero_does_not_wait_on_a_minutes_silence_that_a_strong_run_is_never_dealt() -> void:
+func test_inbox_zero_needs_every_card_but_the_gun_a_minutes_silence_included() -> void:
 	var save := SaveGame.new()
 	for card: Dictionary in UpgradeDesk.CARDS:
-		if card.id != Memo.Events.GUN_CARD and not card.has("stalled"):
+		if card.id != Memo.Events.GUN_CARD and card.id != "minute_silence":
 			save.stamped.append(card.id)
-	assert_bool(UpgradeDesk.card_data("minute_silence").has("stalled")).is_true()
-	assert_bool(save.stamped.has("minute_silence")).is_false()
+	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_false()
+	save.stamped.append("minute_silence")
 	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_true()
 
 

@@ -536,16 +536,16 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
 		body = "The directive will be issued from the stalk. The stalk has been briefed.
 The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
-	# UNIVERSE (section 7). A MINUTE'S SILENCE waits on `stalled` (cap_stalled: the BOOST cap is full,
-	# the next RAISE THE CAP is out of reach in commendations and a battle was lost); in the reference
-	# run it is never dealt.
+	# UNIVERSE (section 7).
 	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, pct = 0.1, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
 		body = "The Head Office will no longer wait to be asked.
 Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature."},
 	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, pct = 25.118, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
 		body = "Reform will now be applied across the board, in one motion.
 Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep."},
-	{id = "minute_silence", price = 550000000, stalled = true, survey = true, title = "A MINUTE'S SILENCE", needs = ["file_incidents"],
+	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
+	# reference run (tools/survey_sim.py) about a minute after FILE THE INCIDENTS, bought on the next look.
+	{id = "minute_silence", price = 8000000, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["file_incidents"],
 		body = "Losses have been noted. A moment has been budgeted.
 A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Findings, grants a thousand commendations and turns the music off for sixty seconds. The cabbages keep growing."},
 	# THE FINALE (research/chapter4-survey.md §6, slice 4). Once THE SURVEY is complete (`done`:
@@ -961,12 +961,12 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
-## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`) or a stalled
-## BOOST cap (`stalled`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
+## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`,
+## `battles_lost`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
-			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("stalled") \
+			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("battles_lost") \
 			or card.has("done") or card.has("finale")
 
 
@@ -1000,7 +1000,7 @@ static func tier_turns(save: SaveGame, tier: int) -> bool:
 
 ## Whether timed card `card` is due in `save` (dealt): its event has started, its projector node is bought,
 ## the rocket has launched, SYSTEM has sealed or the survey
-## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` battles, its BOOST cap is `stalled`, and
+## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` and lost `battles_lost` battles, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
@@ -1008,17 +1008,8 @@ static func due(card: Dictionary, save: SaveGame) -> bool:
 			and (not card.has("launch") or save.rocket_launched) \
 			and (not card.has("sealed") or save.survey_sealed or save.survey_tier > 0) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
-			and save.battles_won >= card.get("battles_won", 0) and (not card.has("stalled") or cap_stalled(save)) \
+			and save.battles_won >= card.get("battles_won", 0) and save.battles_lost >= card.get("battles_lost", 0) \
 			and (not card.has("done") or save.survey_done) and (not card.has("finale") or save.finale_done)
-
-
-## A MINUTE'S SILENCE's gate (research/chapter4-survey.md section 6): every BOOST point the cap
-## allows is bought, the next RAISE THE CAP costs more commendations than `save` holds, and at least one
-## battle was lost. Never after the last raise.
-static func cap_stalled(save: SaveGame) -> bool:
-	var next := SurveyTree.node_data("raise_cap_%d" % (SurveyTree.level(save, "raise_cap") + 1))
-	return save.battles_lost > 0 and DroneSpec.bought(save) >= DroneSpec.cap(save) \
-			and not next.is_empty() and save.commendations < next.price
 
 
 ## Whether a finale paper (a `done` or `finale` card: the memos, FINAL DIRECTIVE, the gun) is due
@@ -1035,10 +1026,9 @@ static func finale_paper(card: Dictionary) -> bool:
 
 ## Whether the next survey card waits for its gate (open, its `needs` stamped, but not due yet, or in
 ## the tray short of its share): the telescope nods for it (Telescope). Never before the launch: until
-## the rocket flies there is no survey to wait on, and never for A MINUTE'S SILENCE (`stalled`: most
-## runs never deal it).
+## the rocket flies there is no survey to wait on.
 static func survey_waiting(save: SaveGame) -> bool:
-	return save.rocket_launched and CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) and not card.has("stalled") \
+	return save.rocket_launched and CARDS.any(func(card: Dictionary) -> bool: return card.get("survey", false) \
 			and not save.stamped.has(card.id) and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)) \
 			and not (due(card, save) and share_reached(card, save)))
 
