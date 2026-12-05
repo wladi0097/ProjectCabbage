@@ -113,7 +113,7 @@ offset_bottom = 280.0
 theme_override_colors/font_color = Color(0.88, 0.94, 0.89, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 56
-text = "CHANNEL 2 — SUBSCRIPTION PENDING"
+text = "CHANNEL 2: SUBSCRIPTION PENDING"
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="Locked"]
