@@ -795,6 +795,9 @@ func test_the_holdings_indicator_stands_where_the_loose_buttons_stood_and_clear_
 			var at := _on_screen(table, Vector3(corner.x, box.end.y, corner.z))
 			assert_float(maxf(absf(at.x), absf(at.y))).override_failure_message("%s is off the screen" % corner).is_less(0.98)
 	# The weights hop aside during a swap: none lands on a button or the tally.
+	for path: String in ["DeskButton", "FarmButton", "SpaceButton"]:  # The console's own, too.
+		var button: Node3D = tally.get_node("Console/" + path)
+		plinths.append(button.global_transform * (button.get_node("Plinth") as MeshInstance3D).get_aabb())
 	for weight: Node3D in table.get_node("Weights").get_children():
 		var aside := weight.position + Vector3(0.0, 0.0, signf(weight.position.z - 1.75) * MapTable.WEIGHT_ASIDE)
 		for prop: AABB in [box] + plinths:

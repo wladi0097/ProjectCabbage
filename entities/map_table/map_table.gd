@@ -25,7 +25,7 @@ extends Node3D
 ## (TALLY_CARD): not on the table until that is stamped, then it drops into its place the next time
 ## the camera is at the map (as a sheet's roll does, with the `TallyArrive` cue); a loaded save has it.
 ## The buttons stand top to bottom in FarmTv.VIEW_ORDER, as on every view switcher: TO DESK, TO FARM, TO SPACE
-## (with the tally TO DESK stands at its console's top end, the other two in the deck's sockets below).
+## (with the tally all three are modules of its console deck, TO DESK the top one under its end block).
 ## TO SPACE (`SpaceButton`, the same button, below TO FARM) is there once the telescope is (Telescope.bought: its card, nothing to buy). A click on it
 ## (to_space) goes to the telescope's view in the farm TV's dip to dark, the camera home at the desk
 ## behind it (Telescope.look, as a click on the telescope; its TO DESK leaves to the desk).

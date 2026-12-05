@@ -30,7 +30,7 @@ mesh = ExtResource("2_mesh")
 [node name="Windows" type="Node3D" parent="."]
 
 [node name="Coins" type="Label3D" parent="Windows"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, -0.36)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, -0.3)
 pixel_size = 0.0005
 modulate = Color(0.84, 0.82, 0.72, 1)
 shaded = false
@@ -41,7 +41,7 @@ font_size = 128
 outline_size = 0
 
 [node name="Cabbages" type="Label3D" parent="Windows"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, -0.12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, -0.06)
 pixel_size = 0.0005
 modulate = Color(0.4, 0.8, 0.16, 1)
 shaded = false
@@ -52,7 +52,7 @@ font_size = 128
 outline_size = 0
 
 [node name="Findings" type="Label3D" parent="Windows"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, 0.12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, 0.18)
 pixel_size = 0.0005
 modulate = Color(0.3, 0.8, 0.95, 1)
 shaded = false
@@ -63,7 +63,7 @@ font_size = 128
 outline_size = 0
 
 [node name="Farms" type="Label3D" parent="Windows"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, 0.36)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.0475, 0.0545, 0.42)
 pixel_size = 0.0005
 modulate = Color(0.84, 0.82, 0.72, 1)
 shaded = false
@@ -76,7 +76,7 @@ outline_size = 0
 [node name="Signs" type="Node3D" parent="."]
 
 [node name="Coins" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1225, 0.0565, -0.36)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1225, 0.0565, -0.3)
 pixel_size = 0.0005
 modulate = Color(0.66, 0.7, 0.68, 1)
 shaded = false
@@ -87,7 +87,7 @@ font_size = 132
 outline_size = 0
 
 [node name="Cabbages" type="Sprite3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1225, 0.0565, -0.12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1225, 0.0565, -0.06)
 cast_shadow = 0
 modulate = Color(0.33, 0.66, 0.13, 1)
 pixel_size = 0.0006
@@ -95,7 +95,7 @@ shaded = false
 texture = ExtResource("4_cabbage")
 
 [node name="Findings" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1225, 0.0565, 0.12)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1225, 0.0565, 0.18)
 pixel_size = 0.0005
 modulate = Color(0.3, 0.8, 0.95, 1)
 outline_modulate = Color(0.3, 0.8, 0.95, 1)
@@ -107,7 +107,7 @@ font_size = 150
 outline_size = 10
 
 [node name="Farms" type="Node3D" parent="Signs"]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.1225, 0.054, 0.36)
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.1225, 0.054, 0.42)
 
 [node name="Base" type="MeshInstance3D" parent="Signs/Farms"]
 gi_mode = 0
@@ -120,16 +120,16 @@ mesh = ExtResource("6_token_look")
 [node name="Console" type="Node3D" parent="."]
 
 [node name="DeskButton" parent="Console" instance=ExtResource("7_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.74)
 
 [node name="FarmButton" parent="Console" instance=ExtResource("7_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.675)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.605)
 
 [node name="Stencil" parent="Console/FarmButton"]
 text = "TO FARM"
 
 [node name="SpaceButton" parent="Console" instance=ExtResource("7_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.535)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.47)
 
 [node name="Stencil" parent="Console/SpaceButton"]
 text = "TO SPACE"

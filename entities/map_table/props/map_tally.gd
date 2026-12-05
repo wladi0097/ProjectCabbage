@@ -5,8 +5,9 @@ extends Node3D
 ## (the cabbage sign, green), Findings (¶, cold cyan) and farms owned of all there are. A black plate
 ## left of each window carries its sign; no words. Farms are bought at the map, where the desk's own
 ## counters are out of sight.
-## Its housing runs on up into a console deck (`Console`) carrying TO DESK at its top end, TO FARM and
-## TO SPACE below it (desk_button instances, plinths sunk into the deck; FarmTv.VIEW_ORDER); MapTable
+## Its housing runs on up into a console deck (`Console`) of three equal modules, TO DESK at the top under
+## the end block, TO FARM and TO SPACE below it (desk_button instances, plinths sunk into the deck,
+## evenly spaced; FarmTv.VIEW_ORDER); MapTable
 ## shows and clicks them once the tally has landed.
 ## The windows print the save as the map's price tags and the Field Line do (readout): they follow
 ## it every frame. While the camera is at the map (`live`, set by MapTable) a window whose number

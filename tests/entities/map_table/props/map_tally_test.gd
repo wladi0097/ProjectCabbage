@@ -184,3 +184,27 @@ func test_only_coins_and_research_have_a_limit_on_the_tally() -> void:
 	assert_bool((tally.get_node("Windows/Findings") as Label3D).modulate.is_equal_approx(MapTally.FULL_INK)).is_true()
 	var cabbages := (tally.get_node("Windows/Cabbages") as Label3D).modulate
 	assert_float(cabbages.g).is_greater(cabbages.r + 0.3)  # The cabbage window stays green.
+
+
+func test_to_desk_is_the_top_one_of_three_equal_modules_built_into_the_console() -> void:
+	# User: TO DESK "should be part of the whole construction and not be put on top". All three sockets
+	# are there in every unlock state (blanked off until their cards), so the console always looks whole.
+	var tally := _tally()
+	var model := (tally.get_node("Model") as MeshInstance3D).get_aabb()
+	var buttons: Array[Node3D] = [tally.get_node("Console/DeskButton"), tally.get_node("Console/FarmButton"),
+			tally.get_node("Console/SpaceButton")]
+	var plinths: Array[AABB] = []
+	for button in buttons:
+		plinths.append(button.transform * (button.get_node("Plinth") as MeshInstance3D).get_aabb())
+		assert_float(button.position.x).is_equal(buttons[0].position.x)  # One column...
+		assert_float(button.position.y).is_equal(buttons[0].position.y)  # ...sunk to one depth: none perched.
+	for plinth in plinths:  # Inside the housing's width and length.
+		assert_float(plinth.position.x).is_greater_equal(model.position.x)
+		assert_float(plinth.end.x).is_less_equal(model.end.x)
+		assert_float(plinth.position.z).is_greater_equal(model.position.z)
+	# Top to bottom (screen-up is -Z) at one pitch, no plinth on another.
+	var pitch := buttons[1].position.z - buttons[0].position.z
+	assert_float(pitch).is_greater_equal(plinths[0].size.z)
+	assert_float(buttons[2].position.z - buttons[1].position.z).is_equal_approx(pitch, 0.0001)
+	# Above TO DESK only the console's end block, no ledge of its own.
+	assert_float(plinths[0].position.z - model.position.z).is_less(0.06)
