@@ -40,13 +40,14 @@ const TURN_TIME := 2.5
 ## The first open's lesson (Survey.teaching): the view starts close on Earth, a ghost drag runs to the
 ## Moon (Universe) and HINT_DRAG stands over the controls (`Lesson`) until drones are sent there by hand;
 ## then the camera eases out to the whole system, and boss papers wait LESSON_OUT s for it.
-## Until LAUNCH PAYLOAD is stamped there is no drone to drag: HINT_PAYLOAD stands there instead.
+## While Earth has no drone to drag (the first tick, or the one sent elsewhere before the free
+## replacement, Survey.FREE_DRONE), HINT_PAYLOAD stands there instead.
 const HINT_DRAG := "DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE."
-const HINT_PAYLOAD := "NO INTERN UP HERE YET. STAMP LAUNCH PAYLOAD IN YOUR TRAY."
+const HINT_PAYLOAD := "NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY."
 const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
-const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO A GREY BODY."
+const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
 ## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its
@@ -642,7 +643,7 @@ func survey_tip(planet: Planet) -> String:
 			lines.append(tr("FOR 90%%: SEND %s") % Num.big(survey.to_win(i)))
 	else:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
-		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING
+		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING  # Grey holdings: holding_lines.
 		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(out))
 		lines.append(tr("ACQUISITION EFFORT %s") % Num.big(ceilf(survey.resist[i])))
 		if survey.drones[i] >= 1.0:

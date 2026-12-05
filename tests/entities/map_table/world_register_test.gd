@@ -512,7 +512,7 @@ func test_the_recovery_operation_names_the_camp_and_its_level_never_a_country() 
 	for label: Label in deed.find_children("*", "Label", true, false):
 		if label.is_visible_in_tree():
 			text += label.text + "\n"
-	assert_str(text).contains("RECOVERY OPERATION").contains("BANDIT CAMP").contains("UNREST LEVEL 1")
+	assert_str(text).contains("RECOVERY OPERATION").contains("REBEL CAMP").contains("UNREST LEVEL 1")
 	assert_str(text).not_contains("WAR")
 	for point: MapBuilding in sheet.get_node("Things").get_children():
 		assert_str(text.to_lower()).not_contains(point.title.to_lower())

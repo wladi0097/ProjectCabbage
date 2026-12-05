@@ -306,8 +306,9 @@ func _process(delta: float) -> void:
 		_pivot.basis = _pivot.basis.orthonormalized().slerp(local, 1.0 - exp(-AIM_SPEED * delta))
 	if _shake > 0.0:
 		_shake = _shake * exp(-14.0 * delta) if _shake > 0.0005 else 0.0
-		camera.h_offset = randf_range(-1.0, 1.0) * _shake
-		camera.v_offset = randf_range(-1.0, 1.0) * _shake
+		var amount := _shake if SettingsResource.camera_shake_allowed() else 0.0
+		camera.h_offset = randf_range(-1.0, 1.0) * amount
+		camera.v_offset = randf_range(-1.0, 1.0) * amount
 
 
 func _aim_point(camera: Camera3D, screen: Vector2) -> Vector3:

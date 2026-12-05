@@ -248,14 +248,10 @@ func _process(delta: float) -> void:
 		_pin_notice()
 	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
 	if launching() and _camera != null:  # Only the site's own camera, grabbed at the press.
-		var amount := _shake * CAMERA_SHAKE + _kick if camera_shake_allowed() else 0.0
+		# The rocket itself still trembles with camera shake off in the settings.
+		var amount := _shake * CAMERA_SHAKE + _kick if SettingsResource.camera_shake_allowed() else 0.0
 		_camera.h_offset = randf_range(-1, 1) * amount
 		_camera.v_offset = randf_range(-1, 1) * amount
-
-
-## The player allows camera shake (settings); the rocket itself still trembles either way.
-static func camera_shake_allowed() -> bool:
-	return SaveManager.settings == null or SaveManager.settings.allow_camera_shake
 
 
 ## The button is pressed and the rocket has not flown off yet (countdown, climb, the beat after).

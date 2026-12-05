@@ -223,7 +223,7 @@ const MEMOS := [
 		icon = "coin", note = "The tally machine has asked for a raise."},
 	{id = "condense_384", stat = "condense", at = 384, chapter = 4, re = "DEGENERATE MATTER", how = "Condense 384 cabbages into one.",
 		icon = "cabbage", note = "It is still the size of one cabbage. Physics has stopped commenting."},
-	{id = "camps_1", stat = "camps_recovered", at = 1, chapter = 4, re = "PROPERTY RECOVERED", how = "Recover a bandit camp.",
+	{id = "camps_1", stat = "camps_recovered", at = 1, chapter = 4, re = "PROPERTY RECOVERED", how = "Recover a rebel camp.",
 		icon = "flag", note = "The camp has been returned to its rightful owner. That is also us."},
 	# ---- Chapter 4: THE SURVEY through the telescope. Counters from Survey (battles, raids, routes) and
 	# TelescopeView (HELP); the `when` ones are worked out from the save.

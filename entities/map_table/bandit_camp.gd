@@ -55,7 +55,7 @@ const TOP: Dictionary[String, float] = {"lower_provinces-1": 6.23, "lower_provin
 		"nordhal-1": 3.27, "nordhal-2": 4.16, "endmark-1": 3.06, "grauland-1": 4.54, "grauland-2": 4.28}
 const MAX_LEVEL := 12
 ## What the declaration and the war sheet print (keys).
-const NAME := "BANDIT CAMP"
+const NAME := "REBEL CAMP"
 const BRIEFING := "Former staff are camping on company land. Both remain company property."
 const LEVEL_TEXT := "UNREST LEVEL %d"
 

@@ -89,15 +89,15 @@ Rotten (grey) cabbages can no longer be knocked out of the window: other cabbage
 		body = "Every cabbage has a rightful hand. This is now on file.
 Choose which cabbages each kind of hand may touch. The switch between the lab hands and the hired hands opens the schedule (lab hands left, hired hands right): click a cabbage there to keep that kind of hand off it. Plain cabbages to start; more kinds as the paperwork allows."},
 	{id = "managerial_oversight", price = 30, currency = "findings", title = "REQUEST MANAGERIAL OVERSIGHT",
-		needs = ["performance_review"], body = "Someone will be checking.\nEarn bonus coins: every 2.5-4 min a manager brings a quota. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time."},
+		needs = ["performance_review"], body = "Someone will be checking.\nEvery 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time."},
 	{id = "window_targets", price = 40, currency = "findings", title = "STREET TARGET PRACTICE",
-		needs = ["catch_combo"], body = "The street is given a target.\nBonus sales: about every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
+		needs = ["catch_combo"], body = "The street is given a target.\nAbout every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
 	{id = "research_materials", price = 50, currency = "findings", research = true, title = "RESEARCH: MATERIALS HANDLING",
 		needs = ["managerial_oversight"], body = "Cabbages are found to be heavy.\nFaster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s)."},
 	# Supply + automation: the console reorders packs on its own (entities/supply_console/), a coin
 	# vacuum docks on the mat (entities/vacuum/); their small upgrades are projector nodes.
 	{id = "auto_procurement", price = 80, currency = "findings", title = "STANDING PURCHASE ORDER",
-		needs = ["research_materials"], body = "Nobody signs anything.\nPacks reorder themselves: when stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off."},
+		needs = ["research_materials"], body = "Nobody signs anything.\nPacks reorder themselves. When stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off."},
 	{id = "coin_collector", price = 100, currency = "findings", title = "AUTOMATED COIN RECOVERY UNIT",
 		needs = ["research_materials"], body = "It does not ask why.\nA robot docks at the mat's left edge. It gathers up to 8 coins per trip off the mat and banks them, so you don't have to sweep."},
 	# No effect here: entities/vacuum/ takes the research lab's slips once it is stamped.
@@ -353,7 +353,7 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 1200000, also = {findings = 10000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
 		body = "Every wall is a regulatory matter. Some are settled on contact.
-Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and destroys it on contact, itself included. A security-grade fence takes two."},
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two."},
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
@@ -517,7 +517,7 @@ The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with F
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
 		body = "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Bodies now send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. A body with no route keeps its interns. BOOST points on the SURVEY sheet make them send more, more often."},
+Every 5 seconds, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. BOOST points on the SURVEY sheet make them send more, more often."},
 	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
 		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},
@@ -586,7 +586,7 @@ Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can
 	# Priced in tools/pace.py ch4.
 	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["half_life"],
 		body = "We go and take back what is ours.
-Camps of former staff appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot."},
+Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed

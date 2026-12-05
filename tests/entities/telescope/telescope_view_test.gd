@@ -358,7 +358,7 @@ func test_the_first_open_names_the_first_move_until_drones_go_to_the_moon() -> v
 	view._process(0.0)
 	var lesson := view.get_node("%Lesson") as Label
 	assert_bool(lesson.visible).is_true()
-	assert_str(lesson.text).is_equal(TelescopeView.HINT_PAYLOAD)  # No drone before LAUNCH PAYLOAD.
+	assert_str(lesson.text).is_equal(TelescopeView.HINT_PAYLOAD)  # No intern at Earth yet.
 	view.survey.drones[0] = 1.0
 	view._process(0.0)
 	assert_str(lesson.text).is_equal(TelescopeView.HINT_DRAG)
@@ -1224,3 +1224,23 @@ func test_the_view_cannot_be_left_while_the_rocket_launches_and_the_refocus_afte
 	view._input(_esc())
 	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
 	assert_bool(view.visible).is_false()
+
+
+func test_an_unreachable_grey_holding_says_head_office_only_and_other_bodies_say_no_standing() -> void:
+	var view := _view(true)
+	var survey := _tier_survey(view, 2)
+	var holdings := 0
+	var others := 0
+	for planet: Planet in _universe(view).board(2):
+		var i := planet.index
+		if i < 0 or survey.owner[i] != Survey.GREY or survey.reachable(0, i):
+			continue
+		var tip := view.survey_tip(planet)
+		if survey.is_holding(i):
+			holdings += 1
+			assert_str(tip).contains(Survey.HEAD_OFFICE_ONLY).not_contains(Survey.NO_STANDING)
+		else:
+			others += 1
+			assert_str(tip).contains(Survey.NO_STANDING)
+	assert_int(holdings).is_greater(0)
+	assert_int(others).is_greater(0)

@@ -1098,7 +1098,7 @@ func test_a_camp_fight_lays_the_camps_map_with_its_defences_buffed_and_no_farm_n
 		assert_float(sheet.fight.buildings[i].max_hp).is_equal_approx(plain.buildings[i].max_hp * buff, 0.01)
 	var box := "Page/Sheet/TitleBlock/Box/"
 	assert_str((sheet.get_node(box + "Code") as Label).text).is_equal("UNREST LEVEL 1")
-	assert_str((sheet.get_node(box + "Site") as Label).text).is_equal("BANDIT CAMP")
+	assert_str((sheet.get_node(box + "Site") as Label).text).is_equal("REBEL CAMP")
 	assert_str(sheet.debut).is_empty()
 	assert_bool(sheet.staging).is_false()
 

@@ -96,13 +96,13 @@ More Findings from blue cabbages: lab hands take them first, and hired hands sto
 Laborkräfte nehmen zuerst blaue Forschungskohlköpfe. Andere Hilfskräfte verkaufen sie nicht mehr."
 REQUEST MANAGERIAL OVERSIGHT,REQUEST MANAGERIAL OVERSIGHT,FÜHRUNGSKRAFT ANFORDERN
 "Someone will be checking.
-Earn bonus coins: every 2.5-4 min a manager brings a quota. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Someone will be checking.
-Earn bonus coins: every 2.5-4 min a manager brings a quota. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Es wird kontrolliert.
+Every 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Someone will be checking.
+Every 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Es wird kontrolliert.
 Alle 2,5-4 min klopft ein Manager ans Fenster und setzt eine Vorgabe: so viele Kohlköpfe in 45 s verkaufen (Ihr Tempo der letzten 5 min plus 25%, aber nie mehr, als die Rutsche in der Zeit liefern kann). Erfüllt: Sie erhalten Vorgabe × Ihr Preis in Münzen. Verfehlt: nur eine Aktennotiz."
 STREET TARGET PRACTICE,STREET TARGET PRACTICE,ZIELÜBUNG AUF DER STRASSE
 "The street is given a target.
-Bonus sales: about every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","The street is given a target.
-Bonus sales: about every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","Die Straße bekommt eine Zielscheibe.
+About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","The street is given a target.
+About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","Die Straße bekommt eine Zielscheibe.
 Etwa alle 60 s beleuchtet eine Lampe 15 s lang eine Kiste auf der Straße. Werfen Sie einen Kohlkopf in ihrer Richtung aus dem Fenster: Dieser Verkauf bringt zusätzlich 10× seine Münzen."
 RESEARCH: MATERIALS HANDLING,RESEARCH: MATERIALS HANDLING,FORSCHUNG: MATERIALFLUSS
 "Cabbages are found to be heavy.
@@ -111,8 +111,8 @@ Faster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the ch
 Schaltet FÖRDERBAND-NACHRÜSTUNG am Projektor frei (alle 0,5 s ein Kohlkopf aus der Rutsche)."
 STANDING PURCHASE ORDER,STANDING PURCHASE ORDER,DAUERBESTELLUNG
 "Nobody signs anything.
-Packs reorder themselves: when stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off.","Nobody signs anything.
-Packs reorder themselves: when stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off.","Niemand unterschreibt etwas.
+Packs reorder themselves. When stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off.","Nobody signs anything.
+Packs reorder themselves. When stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off.","Niemand unterschreibt etwas.
 Sinkt der Bestand auf 3 Kohlköpfe oder weniger, wird automatisch eine Lieferung gekauft, sofern Sie zahlen können. Der Schalter neben der AUTO-Lampe am Bestellpult schaltet das ein und aus."
 AUTOMATED COIN RECOVERY UNIT,AUTOMATED COIN RECOVERY UNIT,AUTOMATISCHER MÜNZSAMMLER
 "It does not ask why.
@@ -158,10 +158,10 @@ Lieferungen, Tischfläche, Minis, Fänge, Eimer,
 Ziele und Vorgaben des Managers."
 RESEARCH LAB,RESEARCH LAB,FORSCHUNGSLABOR
 "Every cabbage is a lesson.
-More Findings (¶) from the research lab: faster
-analysis, more benches, research cabbages, lab hands.","Every cabbage is a lesson.
-More Findings (¶) from the research lab: faster
-analysis, more benches, research cabbages, lab hands.","Aus jedem Kohlkopf wird gelernt.
+More Findings (¶) from the lab: faster analysis,
+more benches, research cabbages, lab hands.","Every cabbage is a lesson.
+More Findings (¶) from the lab: faster analysis,
+more benches, research cabbages, lab hands.","Aus jedem Kohlkopf wird gelernt.
 Schnellere Prüfung, mehr Befunde (¶) pro Kohlkopf,
 mehr Prüftische, Forschungskohl, Laborkräfte."
 AUTOMATION,AUTOMATION,AUTOMATISIERUNG
@@ -175,49 +175,49 @@ der Berater und das Abfallprotokoll."
 SLOGAN I,SLOGAN I,SLOGAN I
 """Cabbage. Because you have to eat.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage. Because you have to eat.""
+Raise your price to collect it.","""Cabbage. Because you have to eat.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl. Weil man ja essen muss.""
+Raise your price to collect it.","""Kohl. Weil man ja essen muss.""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 SLOGAN II,SLOGAN II,SLOGAN II
 """Cabbage. Compliance tastes green.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage. Compliance tastes green.""
+Raise your price to collect it.","""Cabbage. Compliance tastes green.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl. Gehorsam schmeckt grün.""
+Raise your price to collect it.","""Kohl. Gehorsam schmeckt grün.""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 SLOGAN III,SLOGAN III,SLOGAN III
 """Cabbage. You were expecting something else?""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage. You were expecting something else?""
+Raise your price to collect it.","""Cabbage. You were expecting something else?""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl. Hatten Sie etwas anderes erwartet?""
+Raise your price to collect it.","""Kohl. Hatten Sie etwas anderes erwartet?""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 SLOGAN IV,SLOGAN IV,SLOGAN IV
 """Cabbage. It has been decided.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage. It has been decided.""
+Raise your price to collect it.","""Cabbage. It has been decided.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl. Es wurde so beschlossen.""
+Raise your price to collect it.","""Kohl. Es wurde so beschlossen.""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 SLOGAN V,SLOGAN V,SLOGAN V
 """Cabbage. Your household quota is attached.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage. Your household quota is attached.""
+Raise your price to collect it.","""Cabbage. Your household quota is attached.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl. Ihr Haushaltskontingent liegt bei.""
+Raise your price to collect it.","""Kohl. Ihr Haushaltskontingent liegt bei.""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 SLOGAN VI,SLOGAN VI,SLOGAN VI
 """Cabbage.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage.""
+Raise your price to collect it.","""Cabbage.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl.""
+Raise your price to collect it.","""Kohl.""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 BULK PROCUREMENT,BULK PROCUREMENT,MENGENBESCHAFFUNG
@@ -471,49 +471,49 @@ Hilfs- und Laborkräfte werfen nochmals 50%
 SYNERGY JINGLE,SYNERGY JINGLE,SYNERGIE-JINGLE
 "Four notes. Staff are asked to hum them.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Four notes. Staff are asked to hum them.
+Raise your price to collect it.","Four notes. Staff are asked to hum them.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Vier Töne. Das Personal soll sie summen.
+Raise your price to collect it.","Vier Töne. Das Personal soll sie summen.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 LEAF IT TO US,LEAF IT TO US,KOHL-LEKTIV ERFOLGREICH
 "Legal approved the pun.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Legal approved the pun.
+Raise your price to collect it.","Legal approved the pun.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Die Rechtsabteilung hat das Wortspiel genehmigt.
+Raise your price to collect it.","Die Rechtsabteilung hat das Wortspiel genehmigt.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 CRUCIFEROUS EXCELLENCE,CRUCIFEROUS EXCELLENCE,KREUZBLÜTLER-EXZELLENZ
 "Nobody knows the word. Everyone trusts it.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Nobody knows the word. Everyone trusts it.
+Raise your price to collect it.","Nobody knows the word. Everyone trusts it.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Niemand kennt das Wort. Alle vertrauen ihm.
+Raise your price to collect it.","Niemand kennt das Wort. Alle vertrauen ihm.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 BRASSICA FOR THE MASSES,BRASSICA FOR THE MASSES,BRASSICA FÜR DIE MASSEN
 "Posters in every stairwell.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Posters in every stairwell.
+Raise your price to collect it.","Posters in every stairwell.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Plakate in jedem Treppenhaus.
+Raise your price to collect it.","Plakate in jedem Treppenhaus.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 TRUSTED BY THE MINISTRY,TRUSTED BY THE MINISTRY,VOM MINISTERIUM EMPFOHLEN
 "The Ministry has not denied it.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","The Ministry has not denied it.
+Raise your price to collect it.","The Ministry has not denied it.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Das Ministerium hat es nicht dementiert.
+Raise your price to collect it.","Das Ministerium hat es nicht dementiert.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 THE ONLY VEGETABLE,THE ONLY VEGETABLE,DAS EINZIGE GEMÜSE
 "Other vegetables are under review.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Other vegetables are under review.
+Raise your price to collect it.","Other vegetables are under review.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Anderes Gemüse wird derzeit überprüft.
+Raise your price to collect it.","Anderes Gemüse wird derzeit überprüft.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 FIRMWARE UPDATE,FIRMWARE UPDATE,FIRMWARE-UPDATE
@@ -1830,8 +1830,8 @@ PLOTS,PLOTS,FELDER
 DRAWN,DRAWN,GEZEICHNET
 Survey Office,Survey Office,Vermessungsamt
 "Field line.
-Lift the handset to go to the map table and buy farms. One lamp for every farm you own.","Field line.
-Lift the handset to go to the map table and buy farms. One lamp for every farm you own.","Feldleitung.
+Lift the handset to go to the map table, where farms are acquired. One lamp for every farm you own.","Field line.
+Lift the handset to go to the map table, where farms are acquired. One lamp for every farm you own.","Feldleitung.
 Hörer abheben, um zu den Karten durchgestellt zu werden. Eine Lampe für jeden Hof im Besitz der Firma."
 Price: ____,Price: ____,Preis: ____
 HEAD OFFICE (company freehold),HEAD OFFICE (company freehold),ZENTRALE (Firmengrund)
@@ -1869,7 +1869,7 @@ Jedes Hoffeld erntet 30× die Kohlköpfe eines einfachen Feldes, nicht 20×."
 YOU ARE PROMOTED AGAIN,YOU ARE PROMOTED AGAIN,SIE WERDEN ERNEUT BEFÖRDERT
 "The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk.","The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk.","Der Vorstand hat Ihre Zahlen geprüft. Sie sind ab sofort Leiter Übernahmen, Schreibtisch 4. Ihr Gehalt wurde geprüft und für angemessen befunden. Wir expandieren nicht schnell genug: Kohl wächst mit der Geschwindigkeit von Kohl, und darauf wartet der Vorstand nicht. Ab heute wachsen wir, indem wir andere Höfe aufkaufen. Ein Formular liegt in Ihrer Ablage. Rechts von Ihnen steht nun ein Kartentisch; genehmigen Sie das Formular, und eine Leitung dorthin wird auf Ihrem Schreibtisch installiert."
 A FARM HAS BEEN ACQUIRED,A FARM HAS BEEN ACQUIRED,EIN HOF WURDE ERWORBEN
-"The company now owns a farm it has never seen. For every farm we own, one of your fields becomes a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","The company now owns a farm it has never seen. For every farm we own, one of your fields becomes a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","Die Firma besitzt nun einen Hof, den sie nie gesehen hat. Für einen sauberen Überblick sehen Sie auf dem Fernseher nach, Kanal 1: Grüne Pfeile markieren Ihre Felder. Klicken Sie eines an, um es zu einem Hof aufzuwerten. Es wird entsprechend liefern. Ein Feld für jeden Hof, den wir besitzen. Die Zentrale sieht gern auf einem Bildschirm, was uns gehört."
+"The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","Die Firma besitzt nun einen Hof, den sie nie gesehen hat. Für einen sauberen Überblick sehen Sie auf dem Fernseher nach, Kanal 1: Grüne Pfeile markieren Ihre Felder. Klicken Sie eines an, um es zu einem Hof aufzuwerten. Es wird entsprechend liefern. Ein Feld für jeden Hof, den wir besitzen. Die Zentrale sieht gern auf einem Bildschirm, was uns gehört."
 THIS MEANS WAR,THIS MEANS WAR,DAS BEDEUTET KRIEG
 "The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course.","The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course.","Die übrigen Eigentümer beantworten unsere Angebote nicht mehr. Der Vorstand hat die Angelegenheit geprüft. Das bedeutet Krieg. Die Genehmigung liegt in Ihrer Ablage. Sobald sie gestempelt ist, wird an Ihrem Kartentisch ein Personaldepot eingerichtet. Stellen Sie dort eine Armee auf und nehmen Sie sich, was uns gehört. Ihre Karten werden zu gegebener Zeit über die Grenze hinaus erweitert."
 PROCURE MARKET INTELLIGENCE,PROCURE MARKET INTELLIGENCE,MARKTINFORMATIONEN BESCHAFFEN
@@ -1911,16 +1911,16 @@ How many cabbages a condensed cabbage holds: one chain each for plain, research 
 Wie viele Kohlköpfe ein verdichteter Kohlkopf fasst: je eine Kette für gewöhnliche, Forschungs- und goldene Kohlköpfe."
 """Cabbage. Approved by the board.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Cabbage. Approved by the board.""
+Raise your price to collect it.","""Cabbage. Approved by the board.""
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","""Kohl. Vom Vorstand genehmigt.""
+Raise your price to collect it.","""Kohl. Vom Vorstand genehmigt.""
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 "Every wall, every wireless, every hour.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Every wall, every wireless, every hour.
+Raise your price to collect it.","Every wall, every wireless, every hour.
 The street accepts prices 25% higher.
-Raise your price on the slate to cash in.","Jede Wand, jeder Rundfunk, jede Stunde.
+Raise your price to collect it.","Jede Wand, jeder Rundfunk, jede Stunde.
 Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 "Demand is no longer a matter of opinion.
@@ -2542,8 +2542,8 @@ Start the fight. Win and survivors come home. Lose and the staff placed are gone
 Call it off. Staff and the war's fee are refunded.,Call it off. Staff and the war's fee are refunded.,Abblasen. Personal und Kriegsgebühr werden erstattet.
 AUTHORISE RESTRUCTURING CHARGES,AUTHORISE RESTRUCTURING CHARGES,UMSTRUKTURIERUNGSLADUNGEN GENEHMIGEN
 "Every wall is a regulatory matter. Some are settled on contact.
-Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and destroys it on contact, itself included. A security-grade fence takes two.","Every wall is a regulatory matter. Some are settled on contact.
-Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and destroys it on contact, itself included. A security-grade fence takes two.","Jede Mauer ist eine Regelungsfrage. Manche werden bei Berührung geklärt.
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two.","Every wall is a regulatory matter. Some are settled on contact.
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two.","Jede Mauer ist eine Regelungsfrage. Manche werden bei Berührung geklärt.
 Umstrukturierungsladungen kommen ins Personaldepot. Jede geht geradewegs auf den ersten Zaun zwischen sich und der nächsten Verteidigung zu und klärt ihn bei Berührung, sich selbst eingeschlossen. Die Sicherheitsstufe braucht zwei."
 PROMOTE SENIOR ASSETS,PROMOTE SENIOR ASSETS,LEITENDE MITARBEITER BEFÖRDERN
 "Slow, expensive and very hard to remove. Like all senior staff.
@@ -3469,69 +3469,13 @@ The street's price, Findings per cabbage, research and golden cabbages, and your
 The street's price, Findings per cabbage, research and golden cabbages, and your own handling.","Spalten ist eine Wachstumsstrategie.
 Der Preis der Straße, Befunde pro Kohlkopf, Forschungs- und Goldkohl und Ihre eigene Arbeit."
 FISSION PRICING I,FISSION PRICING I,SPALTPREISE I
-"Every price is split in two. Both halves are charged.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Every price is split in two. Both halves are charged.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Jeder Preis wird in zwei geteilt. Beide Hälften werden berechnet.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING II,FISSION PRICING II,SPALTPREISE II
-"The street's resistance was measured, then moderated.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","The street's resistance was measured, then moderated.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Der Widerstand der Straße wurde gemessen und dann gedämpft.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING III,FISSION PRICING III,SPALTPREISE III
-"Prices now decay upwards.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Prices now decay upwards.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Preise zerfallen jetzt nach oben.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING IV,FISSION PRICING IV,SPALTPREISE IV
-"Each cabbage carries a hazard surcharge. The hazard is the price.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Each cabbage carries a hazard surcharge. The hazard is the price.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Jeder Kohlkopf trägt einen Gefahrenzuschlag. Die Gefahr ist der Preis.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING V,FISSION PRICING V,SPALTPREISE V
-"The rods are in. The price is critical.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","The rods are in. The price is critical.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Die Stäbe sind drin. Der Preis ist kritisch.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING VI,FISSION PRICING VI,SPALTPREISE VI
-"Demand has been enriched.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Demand has been enriched.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Die Nachfrage wurde angereichert.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING VII,FISSION PRICING VII,SPALTPREISE VII
-"The street was told the price glows. The street paid.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","The street was told the price glows. The street paid.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Der Straße wurde gesagt, der Preis leuchte. Die Straße hat gezahlt.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING VIII,FISSION PRICING VIII,SPALTPREISE VIII
-"Pricing has reached meltdown. Accounts call it a milestone.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Pricing has reached meltdown. Accounts call it a milestone.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Die Preise haben die Kernschmelze erreicht. Die Buchhaltung nennt es einen Meilenstein.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 ISOTOPE ANALYSIS I,ISOTOPE ANALYSIS I,ISOTOPENANALYSE I
 "Every cabbage is checked for isotopes. Every cabbage has some.
 Each analysed cabbage gives a third more Findings.","Every cabbage is checked for isotopes. Every cabbage has some.
@@ -3843,7 +3787,7 @@ TELESCOPE,TELESCOPE,TELESKOP
 A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up.","The board would like to know what else is out there, and who owns it.
 A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up.","Der Vorstand möchte wissen, was es da draußen noch gibt und wem es gehört.
 Am Fenster wird ein Vermessungsteleskop festgeklemmt. Klicken Sie darauf, um den Startplatz zu sehen: Dort treffen die Raketenteile ein. Der Kohl geht nach oben."
-"Survey telescope. Click to build the rocket, then claim space for the company.","Survey telescope. Click to build the rocket, then claim space for the company.","Vermessungsteleskop. Klicken, um sich alles anzusehen, was der Firma noch nicht gehört."
+"Survey telescope. Click to see the launch site, and later everything the company does not own yet.","Survey telescope. Click to see the launch site, and later everything the company does not own yet.","Vermessungsteleskop. Klicken, um sich alles anzusehen, was der Firma noch nicht gehört."
 HALF-LIFE ACCOUNTING,HALF-LIFE ACCOUNTING,HALBWERTSZEIT-BUCHHALTUNG
 "Assets that decay slowly are booked as permanent.
 CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector.","Assets that decay slowly are booked as permanent.
@@ -3945,21 +3889,7 @@ not 8: it takes 12 from your golden stock.","Sein Gewicht ist jetzt eine Frage d
 Ein verdichteter goldener Kohlkopf fasst 12 statt 8:
 Er nimmt 12 aus Ihrem goldenen Bestand."
 CRITICAL PRICING I,CRITICAL PRICING I,KRITISCHE PREISE I
-"A denser cabbage is a dearer cabbage. This was always the policy.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","A denser cabbage is a dearer cabbage. This was always the policy.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Ein dichterer Kohlkopf ist ein teurerer Kohlkopf. So war es schon immer vorgesehen.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 CRITICAL PRICING II,CRITICAL PRICING II,KRITISCHE PREISE II
-"The price is now held at a pressure the street cannot match.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","The price is now held at a pressure the street cannot match.
-The street accepts prices 33% higher.
-Raise your price on the slate to cash in.","Der Preis steht jetzt unter einem Druck, dem die Straße nicht standhält.
-Die Straße zahlt jetzt 33% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
 ISOMER PREMIUM I,ISOMER PREMIUM I,ISOMERPRÄMIE I
 "The gold is now a long-lived isomer. The price is longer-lived.
 A golden cabbage sold pays 65× your price, not 50×.","The gold is now a long-lived isomer. The price is longer-lived.
@@ -4125,69 +4055,69 @@ Das Lager fasst 8,5M Kohlköpfe statt 7M."
 Storage holds 10M cabbages instead of 8.5M.","Nobody lives within thirty kilometres. The cabbages do.
 Storage holds 10M cabbages instead of 8.5M.","Im Umkreis von dreißig Kilometern wohnt niemand. Die Kohlköpfe schon.
 Das Lager fasst 10M Kohlköpfe statt 8,5M."
-The street accepts prices 15% higher. Raise your price on the slate to cash in.,The street accepts prices 15% higher. Raise your price on the slate to cash in.,"Die Straße zahlt jetzt 15% mehr, ohne abzulehnen. Erhöhen Sie Ihren Preis an der Tafel."
+The street accepts prices 15% higher. Raise your price to collect it.,The street accepts prices 15% higher. Raise your price to collect it.,"Die Straße zahlt jetzt 15% mehr, ohne abzulehnen. Erhöhen Sie Ihren Preis an der Tafel."
 "Every price is split in two. Both halves are charged.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Every price is split in two. Both halves are charged.
+Raise your price to collect it.","Every price is split in two. Both halves are charged.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Jeder Preis wird in zwei geteilt. Beide Hälften werden berechnet.
+Raise your price to collect it.","Jeder Preis wird in zwei geteilt. Beide Hälften werden berechnet.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 "The street's resistance was measured, then moderated.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","The street's resistance was measured, then moderated.
+Raise your price to collect it.","The street's resistance was measured, then moderated.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Der Widerstand der Straße wurde gemessen und dann gedämpft.
+Raise your price to collect it.","Der Widerstand der Straße wurde gemessen und dann gedämpft.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 "Prices now decay upwards.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Prices now decay upwards.
+Raise your price to collect it.","Prices now decay upwards.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Preise zerfallen jetzt nach oben.
+Raise your price to collect it.","Preise zerfallen jetzt nach oben.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 "Each cabbage carries a hazard surcharge. The hazard is the price.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Each cabbage carries a hazard surcharge. The hazard is the price.
+Raise your price to collect it.","Each cabbage carries a hazard surcharge. The hazard is the price.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Jeder Kohlkopf trägt einen Gefahrenzuschlag. Die Gefahr ist der Preis.
+Raise your price to collect it.","Jeder Kohlkopf trägt einen Gefahrenzuschlag. Die Gefahr ist der Preis.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING IX,FISSION PRICING IX,SPALTPREISE IX
 FISSION PRICING X,FISSION PRICING X,SPALTPREISE X
 "The rods are in. The price is critical.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","The rods are in. The price is critical.
+Raise your price to collect it.","The rods are in. The price is critical.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Die Stäbe sind drin. Der Preis ist kritisch.
+Raise your price to collect it.","Die Stäbe sind drin. Der Preis ist kritisch.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING XI,FISSION PRICING XI,SPALTPREISE XI
 FISSION PRICING XII,FISSION PRICING XII,SPALTPREISE XII
 "Demand has been enriched.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Demand has been enriched.
+Raise your price to collect it.","Demand has been enriched.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Die Nachfrage wurde angereichert.
+Raise your price to collect it.","Die Nachfrage wurde angereichert.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING XIII,FISSION PRICING XIII,SPALTPREISE XIII
 FISSION PRICING XIV,FISSION PRICING XIV,SPALTPREISE XIV
 "The street was told the price glows. The street paid.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","The street was told the price glows. The street paid.
+Raise your price to collect it.","The street was told the price glows. The street paid.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Der Straße wurde gesagt, der Preis leuchte. Die Straße hat gezahlt.
+Raise your price to collect it.","Der Straße wurde gesagt, der Preis leuchte. Die Straße hat gezahlt.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 FISSION PRICING XV,FISSION PRICING XV,SPALTPREISE XV
 FISSION PRICING XVI,FISSION PRICING XVI,SPALTPREISE XVI
 "Pricing has reached meltdown. Accounts call it a milestone.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Pricing has reached meltdown. Accounts call it a milestone.
+Raise your price to collect it.","Pricing has reached meltdown. Accounts call it a milestone.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Die Preise haben die Kernschmelze erreicht. Die Buchhaltung nennt es einen Meilenstein.
+Raise your price to collect it.","Die Preise haben die Kernschmelze erreicht. Die Buchhaltung nennt es einen Meilenstein.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 Each analysed cabbage gives 15% more Findings.,Each analysed cabbage gives 15% more Findings.,Jeder geprüfte Kohlkopf bringt 15% mehr Befunde.
@@ -4373,18 +4303,18 @@ A golden cabbage sold pays 50× your price, not 42×.","Jeder goldene Kohlkopf k
 Ein verkaufter goldener Kohlkopf bringt das 50-Fache Ihres Preises, nicht das 42-Fache."
 "A denser cabbage is a dearer cabbage. This was always the policy.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","A denser cabbage is a dearer cabbage. This was always the policy.
+Raise your price to collect it.","A denser cabbage is a dearer cabbage. This was always the policy.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Ein dichterer Kohlkopf ist ein teurerer Kohlkopf. So war es schon immer vorgesehen.
+Raise your price to collect it.","Ein dichterer Kohlkopf ist ein teurerer Kohlkopf. So war es schon immer vorgesehen.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 CRITICAL PRICING III,CRITICAL PRICING III,KRITISCHE PREISE III
 CRITICAL PRICING IV,CRITICAL PRICING IV,KRITISCHE PREISE IV
 "The price is now held at a pressure the street cannot match.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","The price is now held at a pressure the street cannot match.
+Raise your price to collect it.","The price is now held at a pressure the street cannot match.
 The street accepts prices 15% higher.
-Raise your price on the slate to cash in.","Der Preis steht jetzt unter einem Druck, dem die Straße nicht standhält.
+Raise your price to collect it.","Der Preis steht jetzt unter einem Druck, dem die Straße nicht standhält.
 Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
 Erhöhen Sie Ihren Preis an der Tafel."
 "A golden cabbage sold pays 57× your price, not 50×.","A golden cabbage sold pays 57× your price, not 50×.","Ein verkaufter goldener Kohlkopf bringt das 57-Fache Ihres Preises, nicht das 50-Fache."
@@ -4685,10 +4615,10 @@ All staff hit another 15% harder.","Die Toleranz wurde geprüft und als null bef
 Alle Mitarbeiter treffen weitere 15 % härter."
 CIVIL UNREST,CIVIL UNREST,UNRUHEN
 "We go and take back what is ours.
-Camps of former staff appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","We go and take back what is ours.
-Camps of former staff appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","Ehemalige Mitarbeiter rebellieren und zelten auf Firmenland. Die Weltkarte zeigt jetzt, wo.
+Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","We go and take back what is ours.
+Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","Ehemalige Mitarbeiter rebellieren und zelten auf Firmenland. Die Weltkarte zeigt jetzt, wo.
 Wir holen uns zurück, was uns gehört."
-BANDIT CAMP,BANDIT CAMP,BANDITENLAGER
+REBEL CAMP,REBEL CAMP,BANDITENLAGER
 Former staff are camping on company land. Both remain company property.,Former staff are camping on company land. Both remain company property.,Ex-Mitarbeiter zelten auf Firmenland. Beides ist Firmeneigentum.
 UNREST LEVEL %d,UNREST LEVEL %d,UNRUHESTUFE %d
 "On recovery: %s, %s Findings, %s cabbages.","On recovery: %s, %s Findings, %s cabbages.","Rückführung: %s, %s Befunde, %s Kohlköpfe."
@@ -4730,7 +4660,7 @@ LOWER TANK. Drag it onto the pad.,LOWER TANK. Drag it onto the pad.,UNTERER TANK
 UPPER TANK. Drag it onto the pad.,UPPER TANK. Drag it onto the pad.,OBERER TANK. Auf die Startrampe ziehen.
 GUIDANCE BAY. Drag it onto the pad.,GUIDANCE BAY. Drag it onto the pad.,STEUERUNGSSEKTION. Auf die Startrampe ziehen.
 NOSE CONE. Drag it onto the pad.,NOSE CONE. Drag it onto the pad.,NASENKEGEL. Auf die Startrampe ziehen.
-LAUNCH. Opens space for business. This cannot be undone.,LAUNCH. Opens space for business. This cannot be undone.,START. Nicht rückgängig zu machen. Niemand hat gefragt.
+LAUNCH. Sends the rocket into space. This cannot be undone.,LAUNCH. Sends the rocket into space. This cannot be undone.,START. Nicht rückgängig zu machen. Niemand hat gefragt.
 Out of sequence. Parts are fitted from the bottom up.,Out of sequence. Parts are fitted from the bottom up.,Nicht in der Reihenfolge. Teile werden von unten nach oben montiert.
 Parts are fitted on the pad. Not on the grass.,Parts are fitted on the pad. Not on the grass.,Teile werden auf der Startrampe montiert. Nicht im Gras.
 LAUNCH,LAUNCH,START
@@ -4918,8 +4848,8 @@ OUT OF SCOPE · NEEDS A FORM,OUT OF SCOPE · NEEDS A FORM,NICHT VORGESEHEN
 ACQUISITION EFFORT %s,ACQUISITION EFFORT %s,ERSCHLIESSUNGSAUFWAND %s
 ETA %s s,ETA %s s,ANKUNFT IN %s s
 DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE.,DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE.,VON DER ERDE ZUM MOND ZIEHEN. DER PRAKTIKANT ERLEDIGT DEN REST.
-NO INTERN UP HERE YET. STAMP LAUNCH PAYLOAD IN YOUR TRAY.,NO INTERN UP HERE YET. STAMP LAUNCH PAYLOAD IN YOUR TRAY.,PRAKTIKANT 1 WARTET AUF FREIGABE. DAS FORMULAR LIEGT IN IHRER ABLAGE.
-"GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO A GREY BODY.","GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO A GREY BODY.",GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. EINEN ANKLICKEN: 100 / 50 / 25 % WÄHLEN UND ZU EINEM ANDEREN ZIEHEN.
+NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY.,NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY.,PRAKTIKANT 1 WARTET AUF FREIGABE. DAS FORMULAR LIEGT IN IHRER ABLAGE.
+"GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY.","GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY.",GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. EINEN ANKLICKEN: 100 / 50 / 25 % WÄHLEN UND ZU EINEM ANDEREN ZIEHEN.
 SURVEY,SURVEY,VERMESSUNG
 SYSTEM,SYSTEM,SYSTEM
 GALAXY,GALAXY,GALAXIE
@@ -5009,8 +4939,8 @@ TOMATO ACCOUNTS J,TOMATO ACCOUNTS J,TOMATENKONTEN J
 UNDER REVIEW · %d S,UNDER REVIEW · %d S,UNTER PRÜFUNG · %d S
 OVERSTAFFED,OVERSTAFFED,ÜBERBESETZT
 "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Bodies now send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. A body with no route keeps its interns. BOOST points on the SURVEY sheet make them send more, more often.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Bodies now send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. A body with no route keeps its interns. BOOST points on the SURVEY sheet make them send more, more often.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
+Every 5 seconds, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. BOOST points on the SURVEY sheet make them send more, more often.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
+Every 5 seconds, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. BOOST points on the SURVEY sheet make them send more, more often.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
 Klicken Sie einen unserer Himmelskörper an und ziehen Sie seinen DAUERAUFTRAG-Griff auf den nächsten, der Kohl werden soll. Das ist seine Dauerroute: Alle 5 s schickt ein in Ruhe gelassener Himmelskörper 2 % seiner Praktikanten dorthin. Ohne Route behält er seine Leute. BOOST-Punkte auf dem VERMESSUNGS-Blatt lassen ihn mehr und öfter schicken."
 "Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Targets are now chosen on merit. The weakest have been notified.
@@ -5164,7 +5094,7 @@ THE HEAD OFFICE IS OPERATIONAL,THE HEAD OFFICE IS OPERATIONAL,DIE ZENTRALE IST I
 DIRECTIVE %04d ISSUED TO %s,DIRECTIVE %04d ISSUED TO %s,WEISUNG %04d ERTEILT: %s
 %s SIGNED OFF IN FULL,%s SIGNED OFF IN FULL,%s VOLLSTÄNDIG ABGEZEICHNET
 SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,ABZEICHNUNG %d/%d · %s. GEGENZEICHNUNG AUSSTEHEND.
-NO STANDING. TAKE A CLUSTER NEXT TO IT FIRST.,NO STANDING. TAKE A CLUSTER NEXT TO IT FIRST.,KEINE ZUSTÄNDIGKEIT. ERST KÜNDIGUNG ZUSTELLEN.
+NO STANDING. NOT NEXT TO A CLUSTER OF OURS.,NO STANDING. NOT NEXT TO A CLUSTER OF OURS.,KEINE ZUSTÄNDIGKEIT. ERST KÜNDIGUNG ZUSTELLEN.
 QUEUE FULL,QUEUE FULL,ABLAGE VOLL
 AWAITING COUNTERSIGNATURE,AWAITING COUNTERSIGNATURE,GEGENZEICHNUNG AUSSTEHEND
 LOCAL GROUP (HEAD OFFICE),LOCAL GROUP (HEAD OFFICE),LOKALE GRUPPE (ZENTRALE)
@@ -5333,7 +5263,7 @@ SILENCE IN PROGRESS · %d S,SILENCE IN PROGRESS · %d S,SCHWEIGEMINUTE LÄUFT ·
 OBSERVE A MINUTE'S SILENCE · ¶%s,OBSERVE A MINUTE'S SILENCE · ¶%s,EINE SCHWEIGEMINUTE EINLEGEN · ¶%s
 FORM SV-3 · A MINUTE'S SILENCE,FORM SV-3 · A MINUTE'S SILENCE,FORMULAR SV-3 · EINE SCHWEIGEMINUTE
 A moment has been set aside for staff lost in the line of duty. It has been costed.,A moment has been set aside for staff lost in the line of duty. It has been costed.,Für im Dienst verlorenes Personal wurde ein Moment reserviert. Er wurde kalkuliert.
-"Each silence pays 1,000 commendations. The music stops for sixty seconds.","Each silence pays 1,000 commendations. The music stops for sixty seconds.",Jede Schweigeminute wird mit 1.000 Belobigungen verbucht. Die Musik wird für sechzig Sekunden ausgesetzt.
+"Each silence earns 1,000 commendations. The music stops for sixty seconds.","Each silence earns 1,000 commendations. The music stops for sixty seconds.",Jede Schweigeminute wird mit 1.000 Belobigungen verbucht. Die Musik wird für sechzig Sekunden ausgesetzt.
 STANDING DIRECTIVE,STANDING DIRECTIVE,DAUERWEISUNG
 "The Head Office will no longer wait to be asked.
 Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature.","The Head Office will no longer wait to be asked.
@@ -5613,7 +5543,7 @@ The tally machine has asked for a raise.,The tally machine has asked for a raise
 DEGENERATE MATTER,DEGENERATE MATTER,ENTARTETE MATERIE
 Condense 384 cabbages into one.,Condense 384 cabbages into one.,384 Kohlköpfe zu einem verdichten.
 It is still the size of one cabbage. Physics has stopped commenting.,It is still the size of one cabbage. Physics has stopped commenting.,Er ist immer noch so groß wie ein Kohlkopf. Die Physik äußert sich nicht mehr.
-Recover a bandit camp.,Recover a bandit camp.,Ein Banditenlager zurückerobern.
+Recover a rebel camp.,Recover a rebel camp.,Ein Banditenlager zurückerobern.
 The camp has been returned to its rightful owner. That is also us.,The camp has been returned to its rightful owner. That is also us.,Das Lager ging an seinen rechtmäßigen Eigentümer zurück. Das sind ebenfalls wir.
 NO FURTHER QUESTIONS,NO FURTHER QUESTIONS,KEINE WEITEREN FRAGEN
 "At the very end, click within 2 seconds.","At the very end, click within 2 seconds.",Ganz am Ende innerhalb von 2 Sekunden klicken.

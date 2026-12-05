@@ -259,3 +259,24 @@ func test_a_shot_swings_the_needle_on_the_gauge() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_float(needle.rotation.z).is_greater(rest + 0.3)
+
+
+func test_a_shot_shakes_the_camera_only_while_camera_shake_is_allowed() -> void:
+	var kept := SaveManager.settings
+	SaveManager.settings = SettingsResource.new()
+	var gun := spawn()
+	await gun.raise()
+	SaveManager.settings.allow_camera_shake = false
+	gun.fire(_camera.get_viewport().get_visible_rect().size / 2.0)
+	for i in 5:
+		gun._process(0.016)
+		assert_float(_camera.h_offset).is_equal(0.0)
+		assert_float(_camera.v_offset).is_equal(0.0)
+	SaveManager.settings.allow_camera_shake = true
+	gun.fire(_camera.get_viewport().get_visible_rect().size / 2.0)
+	var moved := false
+	for i in 5:
+		gun._process(0.016)
+		moved = moved or _camera.h_offset != 0.0 or _camera.v_offset != 0.0
+	assert_bool(moved).is_true()
+	SaveManager.settings = kept

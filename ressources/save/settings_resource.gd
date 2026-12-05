@@ -88,6 +88,11 @@ enum ShadowQuality { LOW, MEDIUM, HIGH }
 
 @export var allow_camera_shake := true
 
+
+## The player allows camera shake (no settings loaded: yes). Every camera shake asks this, never the field.
+static func camera_shake_allowed() -> bool:
+	return SaveManager.settings == null or SaveManager.settings.allow_camera_shake
+
 # -- Audio --
 @export var master_volume := 1.0:
 	set(volume):

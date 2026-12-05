@@ -346,7 +346,7 @@ shape = SubResource("Shape_console")
 
 [node name="Interactable" type="Node" parent="Console"]
 script = ExtResource("11_interactable")
-tooltip = "LAUNCH. Opens space for business. This cannot be undone."
+tooltip = "LAUNCH. Sends the rocket into space. This cannot be undone."
 pressable = true
 
 [node name="Dust" type="CPUParticles3D" parent="."]

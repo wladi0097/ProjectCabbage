@@ -391,7 +391,7 @@ horizontal_alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
-text = "REQUISITION POINT 1 · ¶200K"
+text = "BUY POINT 1 · ¶200K"
 
 [node name="Speed" type="VBoxContainer" parent="Rows/Config"]
 layout_mode = 2

@@ -56,7 +56,7 @@ const EVENTS := {
 	## Chapter 3: the company owns its first farm (`farms`: at least that many in save.farms_owned).
 	## The TV's channel 1 lets the player make one of their fields a farm square (entities/farm_screen/).
 	first_farm = {farms = 1, report = {re = "A FARM HAS BEEN ACQUIRED",
-		body = "The company now owns a farm it has never seen. For every farm we own, one of your fields becomes a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours."}},
+		body = "The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours."}},
 	## Chapter 3: the HOME PORTFOLIO REVIEW card is stamped (UpgradeDesk "home_review": HOME_SELLERS farms
 	## owned, nothing spent), and nobody at home sells any more. War starts from here: the paper deals the
 	## war card (UpgradeDesk "war_mode", `event`), which sets up the personnel depot; with it the other

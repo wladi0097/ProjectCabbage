@@ -54,3 +54,12 @@ func test_the_fights_music_follows_the_music_slider_and_mute() -> void:
 	settings.music_muted = false
 	assert_float(AudioServer.get_bus_volume_db(war_music)).is_equal_approx(0.0, 0.01)
 	assert_bool(AudioServer.is_bus_mute(war_music)).is_false()
+
+
+func test_camera_shake_is_allowed_only_while_the_setting_is_on() -> void:
+	var kept := SaveManager.settings
+	SaveManager.settings = SettingsResource.new()
+	assert_bool(SettingsResource.camera_shake_allowed()).is_true()
+	SaveManager.settings.allow_camera_shake = false
+	assert_bool(SettingsResource.camera_shake_allowed()).is_false()
+	SaveManager.settings = kept
