@@ -205,6 +205,18 @@ func coming_shown() -> String:
 	return _coming.text if _coming.visible else ""
 
 
+## The screen boxes (px) of what stands above the body on `camera`'s screen: the count with its arrivals
+## and the status tag, the shown ones (Universe keeps Drone 1's name tag clear of them).
+func upper_rects(camera: Camera3D) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var count := count_rect(camera)
+	if count.size != Vector2.ZERO:
+		out.append(count)
+	if _tag.visible and not camera.is_position_behind(_tag.global_position):
+		out.append(Universe.label_rect(camera, _tag))
+	return out
+
+
 static func _width(label: Label3D, text: String) -> float:
 	var font := label.font if label.font != null else ThemeDB.fallback_font
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x

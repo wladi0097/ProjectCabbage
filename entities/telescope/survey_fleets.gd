@@ -7,7 +7,8 @@ extends MultiMeshInstance3D
 ## A fleet flies as a stream: one ship per Survey.SPECK[tier] drones (at least one), leaving one after
 ## another GAP_PX apart along the route in three braided lanes, each pointing along its heading, like
 ## a loading bar; the last lands as the sim lands the fleet. At most MAX_SPECKS ships per faction,
-## shared out so every fleet in flight shows.
+## shared out so every fleet in flight shows, and a stream only as many as fit GAP_PX apart in STREAM
+## of its route on screen (a short hop seen from far out flies a few, never a solid band).
 
 ## Height of a ship over the board, and the extra height at the top of a hop's arc.
 const LIFT := 0.6
@@ -124,6 +125,9 @@ static func _stream(fleet: Speck, n: int, px: float, out: Array[Transform3D]) ->
 	for k in range(1, fleet.points.size()):
 		lengths.append(lengths[-1] + fleet.points[k - 1].distance_to(fleet.points[k]))
 	var length: float = lengths[-1]
+	# Never closer than GAP_PX: crammed into a short route on screen, 200 ships drew one flat grey band.
+	if length > 0.0:
+		n = mini(n, floori(STREAM * length / (GAP_PX * px)) + 1)
 	var s := minf(STREAM, (n - 1) * GAP_PX * px / length) if length > 0.0 and n > 1 else 0.0
 	for k in n:
 		var u := fleet.along * (1.0 + s) - (s * k / (n - 1) if n > 1 else 0.0)

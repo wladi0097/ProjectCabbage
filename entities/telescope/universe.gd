@@ -170,8 +170,10 @@ const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "statio
 const EXTENDED_MIN_RADIUS := 0.8
 ## GALAXY names every body once the wheel has zoomed in this far (galaxy_named).
 const GALAXY_NAMES_ZOOM := 0.75
-## Drone 1's trail: how long its streak is behind the speck (scene units).
-const TRAIL := 4.0
+## Drone 1's trail, in screen pixels (the same at every board and zoom): how long its streak is behind
+## the speck and how wide.
+const TRAIL_PX := 64.0
+const TRAIL_WIDTH_PX := 6.0
 ## The tier turn: the camera's home backs off this many times further from the board, and the stars
 ## per tier (telescope_stars.gdshader): how thick the grain is and how bright.
 const TURN_DOLLY := 20.0
@@ -180,6 +182,9 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 
 @onready var fleets: SurveyFleets = $Fleets
 @onready var _drone_tag: Label3D = $DroneTag
+## The tag's height over Drone 1 (the scene's, label units), and the gap it keeps over a body's labels.
+@onready var _drone_tag_y := _drone_tag.offset.y
+const DRONE_TAG_GAP := 4.0
 @onready var _drone_trail: MeshInstance3D = $DroneTrail
 @onready var _lesson_line: MeshInstance3D = $Lesson/Line
 @onready var _lesson_tip: MeshInstance3D = $Lesson/Tip
@@ -415,6 +420,10 @@ func sync(survey: Survey) -> void:
 	_drone_tag.visible = tagged and drone_1 != Vector3.INF and survey.tier < 2  # UNIVERSE: one drone is lost in 25-drone specks.
 	if _drone_tag.visible:
 		_drone_tag.position = drone_1
+		# Over a body's count and status tag (where it waits, or one it flies past), never across them.
+		var lift := drone_tag_lift(board(survey.tier))
+		if absf(_drone_tag.offset.y - lift) >= 0.5:  # A Label3D rebuilds its mesh on every offset change.
+			_drone_tag.offset.y = lift
 
 
 ## What stands right of body i's ring, in rust: the rival drones holding it, or, on a raid's target of
@@ -569,18 +578,48 @@ func declutter_counts(order: Array[Planet], keep: Array, blocked: Array) -> void
 
 
 ## A fixed-size, billboarded `label`'s box on `eye`'s screen (px): pixel_size · height / (2 · tan(fov / 2))
-## px a point, as Planet.name_rect. A left-aligned label runs right from its anchor, a right-aligned one left.
+## px a point, as Planet.name_rect. A left-aligned label runs right from its anchor, a right-aligned one left;
+## a top-aligned one hangs below it, a bottom-aligned one stands on it. Several lines: the whole block.
 static func label_rect(eye: Camera3D, label: Label3D) -> Rect2:
 	var height := maxf(1.0, eye.get_viewport().get_visible_rect().size.y)
 	var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(eye.fov) * 0.5))
 	var font := label.font if label.font != null else ThemeDB.fallback_font
-	var extent := Vector2(font.get_string_size(label.tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x, label.font_size) * px
+	var text := label.tr(label.text)
+	var size := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size)
+	var extent := Vector2(size.x, float(label.font_size) if text.count("\n") == 0 else size.y) * px
 	var mid := eye.unproject_position(label.global_position) + Vector2(label.offset.x, -label.offset.y) * px
 	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT:
 		mid.x += extent.x / 2.0
 	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
 		mid.x -= extent.x / 2.0
+	if label.vertical_alignment == VERTICAL_ALIGNMENT_TOP:
+		mid.y += extent.y / 2.0
+	elif label.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM:
+		mid.y -= extent.y / 2.0
 	return Rect2(mid - extent / 2.0, extent)
+
+
+## How high (label units) Drone 1's tag stands over it so its box clears every count and status tag on
+## `bodies` (a body it waits on or flies past): the scene's height, raised past each one it would cover.
+func drone_tag_lift(bodies: Array[Planet]) -> float:
+	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+	var unit := _drone_tag.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+	var others: Array[Rect2] = []
+	for planet in bodies:
+		others.append_array(planet.upper_rects(camera))
+	var y := _drone_tag_y
+	var box := label_rect(camera, _drone_tag)
+	box.position.y -= (y - _drone_tag.offset.y) * unit
+	for _k in others.size():  # Each raise can meet one box higher up: at most one pass per box.
+		var raise := 0.0
+		for other in others:
+			if box.intersects(other.grow(DRONE_TAG_GAP * unit)):
+				raise = maxf(raise, box.end.y - other.position.y + DRONE_TAG_GAP * unit)
+		if raise <= 0.0:
+			break
+		y += raise / unit
+		box.position.y -= raise
+	return y
 
 
 ## The HEAD OFFICE on `camera`'s screen (px): a ball as wide as its barrel reaches (it turns to any side),
@@ -666,17 +705,38 @@ static func lesson_reach(t: float) -> float:
 	return ease(clampf(t / LESSON_GROW, 0.0, 1.0), 0.5)
 
 
-## Drone 1's brighter streak: TRAIL units back along its arc, fading out behind it.
+## Drone 1's brighter streak, fading out behind it: TRAIL_PX back along its hop (never past where the hop
+## left), TRAIL_WIDTH_PX wide, facing the camera. Sized in pixels: in scene units it was a thin line at
+## the SYSTEM home and a wide grey band once zoomed in on a GALAXY body.
 func _trail(speck: SurveyFleets.Speck) -> void:
-	var length := speck.from.distance_to(speck.to)
-	if length <= 0.0 or speck.t <= 0.0:
-		return
 	var head := SurveyFleets.spot(speck.from, speck.to, speck.t)
-	var tail := SurveyFleets.spot(speck.from, speck.to, maxf(0.0, speck.t - TRAIL / length))
-	if head.distance_to(tail) < 0.01:
+	var px := SurveyInput.pixel_size(camera, to_global(head))
+	var ends := trail_ends(speck, px)
+	if ends.is_empty():
 		return
 	_drone_trail.visible = true
-	_drone_trail.transform = Transform3D(Basis.looking_at(head - tail) * Basis.from_scale(Vector3(1.0, 1.0, head.distance_to(tail))),
+	_drone_trail.transform = trail_transform(ends[0], ends[1], px, camera.transform.basis.z)
+
+
+## The streak's head (the speck) and tail on `speck`'s hop (Universe-local), `px` scene units a pixel;
+## empty while it is under a pixel long (just off the source).
+static func trail_ends(speck: SurveyFleets.Speck, px: float) -> PackedVector3Array:
+	var length := speck.from.distance_to(speck.to)
+	if length <= 0.0 or speck.t <= 0.0:
+		return PackedVector3Array()
+	var head := SurveyFleets.spot(speck.from, speck.to, speck.t)
+	var tail := SurveyFleets.spot(speck.from, speck.to, maxf(0.0, speck.t - TRAIL_PX * px / length))
+	if head.distance_to(tail) < px:
+		return PackedVector3Array()
+	return PackedVector3Array([head, tail])
+
+
+## The streak (a unit plane, its fade along -Z) from `tail` to `head`, TRAIL_WIDTH_PX · `px` wide, its face
+## turned toward `facing` (the camera's back), so it never shows edge-on or as a slanted band.
+static func trail_transform(head: Vector3, tail: Vector3, px: float, facing := Vector3.UP) -> Transform3D:
+	var along := head - tail
+	var up := facing if along.cross(facing).length_squared() > 1e-8 else Vector3.UP
+	return Transform3D(Basis.looking_at(along, up) * Basis.from_scale(Vector3(TRAIL_WIDTH_PX * px, 1.0, along.length())),
 			(head + tail) / 2.0)
 
 

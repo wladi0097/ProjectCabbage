@@ -385,7 +385,7 @@ func test_drone_ones_tag_and_trail_follow_its_fleet_not_any_earth_fleet() -> voi
 	universe.sync(survey)
 	assert_bool(tag.fixed_size).is_true()
 	assert_bool(trail.visible).is_true()
-	assert_float(trail.basis.x.length()).is_equal_approx(1.0, 1e-4)  # A streak along its path, not skewed.
+	assert_float(trail.basis.x.dot(trail.basis.z)).is_equal_approx(0.0, 1e-4)  # A streak along its path, not skewed.
 	var flying := tag.position
 	survey.step(1000.0)
 	universe.sync(survey)
@@ -398,6 +398,108 @@ func test_drone_ones_tag_and_trail_follow_its_fleet_not_any_earth_fleet() -> voi
 	var jupiter := universe.get_node("Tiers/System/Jupiter") as Planet
 	assert_vector(tag.position).is_equal_approx(universe.to_local(jupiter.centre()), Vector3.ONE * 0.01)
 	assert_bool(trail.visible).is_false()
+
+
+## EMPLOYEE OF THE MONTH on `survey`, Drone 1 sent from where it waits to the first neighbour that takes
+## it, `share` of the way there; its fleet.
+func _drone_one_flying(universe: Universe, survey: Survey, share: float) -> Survey.Fleet:
+	survey.save.survey_tree["employee_month"] = 1
+	var home := survey.drone_1
+	survey.drones[home] = 41000.0
+	var sent := survey.tier == 0 and survey.send(home, 11)  # SYSTEM: out to Jupiter.
+	for j in universe.board(survey.tier)[home].lanes:
+		if not sent:
+			sent = survey.send(home, j)
+	assert_bool(sent).is_true()
+	var flying := survey.fleets.filter(func(g: Survey.Fleet) -> bool: return g.drone_1)
+	assert_int(flying.size()).is_equal(1)
+	var f: Survey.Fleet = flying[0]
+	survey.time = lerpf(f.sent, f.arrive, share)
+	return f
+
+
+func test_drone_ones_trail_is_the_same_thin_streak_on_screen_on_every_board_and_zoom_and_stays_on_its_hop() -> void:
+	for tier in 3:
+		for wheel in [0, -3]:
+			var universe := _universe()
+			var survey := _survey(universe, ["survey_drone"]) if tier == 0 else _galaxy_survey(universe) if tier == 1 else _universe_survey(universe, Survey.new())
+			var f := _drone_one_flying(universe, survey, 0.6)
+			universe.sync(survey)
+			universe.zoom_by(wheel)
+			universe._process(10.0)  # The camera settles.
+			universe.sync(survey)
+			var trail := universe.get_node("DroneTrail") as MeshInstance3D
+			var at := "tier %d, wheel %d" % [tier, wheel]
+			assert_bool(trail.visible).override_failure_message(at).is_true()
+			var eye := universe.camera
+			var t := trail.global_transform
+			var wide := eye.unproject_position(t.origin - t.basis.x * 0.5).distance_to(eye.unproject_position(t.origin + t.basis.x * 0.5))
+			assert_float(wide).override_failure_message(at).is_equal_approx(Universe.TRAIL_WIDTH_PX, 1.0)
+			var head := trail.transform.origin - trail.transform.basis.z * 0.5
+			var tail := trail.transform.origin + trail.transform.basis.z * 0.5
+			var long := eye.unproject_position(universe.to_global(head)).distance_to(eye.unproject_position(universe.to_global(tail)))
+			assert_float(long).override_failure_message(at).is_between(Universe.TRAIL_PX * 0.5, Universe.TRAIL_PX * 1.2)
+			var speck := Universe.fleet_speck(survey, f)
+			assert_vector(head).override_failure_message(at).is_equal_approx(SurveyFleets.spot(speck.from, speck.to, speck.t), Vector3.ONE * 1e-3)
+			var flat := Vector2(tail.x, tail.z)  # The tail lies on the hop, never short of where it left.
+			assert_float(speck.from.distance_to(flat) + flat.distance_to(speck.to)).override_failure_message(at).is_equal_approx(speck.from.distance_to(speck.to), 1e-3)
+
+
+func test_drone_ones_trail_starts_no_further_back_than_the_body_it_left() -> void:
+	var speck := SurveyFleets.Speck.new(Vector2.ZERO, Vector2(100, 0), 0.001, 1.0)
+	var ends := Universe.trail_ends(speck, 1.0)
+	if not ends.is_empty():
+		assert_float(ends[1].x).is_greater_equal(0.0)
+	speck.t = 0.5
+	ends = Universe.trail_ends(speck, 0.1)
+	assert_vector(ends[0]).is_equal(SurveyFleets.spot(speck.from, speck.to, 0.5))
+	assert_float(ends[0].x - ends[1].x).is_equal_approx(Universe.TRAIL_PX * 0.1, 1e-3)
+	var streak := Universe.trail_transform(ends[0], ends[1], 0.1, Vector3(0, 0.7071, 0.7071))
+	assert_float(streak.basis.x.length()).is_equal_approx(Universe.TRAIL_WIDTH_PX * 0.1, 1e-4)
+
+
+## Drone 1's tag box and the boxes of every count and status tag shown on `universe`'s board `tier`
+## that it overlaps ("" when clear).
+func _drone_tag_clashes(universe: Universe, tier: int) -> String:
+	var tag := Universe.label_rect(universe.camera, universe.get_node("DroneTag") as Label3D)
+	var out := ""
+	for planet in universe.board(tier):
+		for box in planet.upper_rects(universe.camera):
+			if box.intersects(tag):
+				out += "%s: %s over %s; " % [planet.title, tag, box]
+	return out
+
+
+func test_drone_ones_name_tag_never_covers_a_bodys_count_or_status_tag_in_any_language() -> void:
+	var was := TranslationServer.get_locale()
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		var universe := _universe()
+		var survey := _galaxy_survey(universe)
+		survey.save.survey_tree["employee_month"] = 1
+		var next := universe.board(1)[0].lanes[0]
+		survey.owner[next] = Survey.OURS
+		survey.resist[next] = 0.0
+		survey.drones[next] = 78456.0
+		assert_bool(survey.send(next, 0)).is_true()  # Ours on the way to home: "41.2K →78.4K" over its ring.
+		survey.drones[0] = 41234.0
+		survey.step(0.1)
+		universe.sync(survey)
+		universe._process(10.0)
+		universe.sync(survey)
+		var home := universe.board(1)[0]
+		assert_str(home.coming_shown()).is_not_empty()
+		var waiting := _drone_tag_clashes(universe, 1)
+		survey.review = 0  # UNDER REVIEW on home too: the status tag over the count.
+		survey.review_until = survey.time + 14.4
+		universe.sync(survey)
+		assert_str(home.tag_text()).is_not_empty()
+		var stacked := _drone_tag_clashes(universe, 1)
+		_drone_one_flying(universe, survey, 0.02)  # Just off home: still over its labels.
+		universe.sync(survey)
+		var leaving := _drone_tag_clashes(universe, 1)
+		TranslationServer.set_locale(was)
+		assert_str(waiting + stacked + leaving).override_failure_message(lang + ": " + waiting + stacked + leaving).is_empty()
 
 
 # ---------------------------------------------------------------- GALAXY (slice 2)
@@ -1206,7 +1308,7 @@ func test_a_pan_stops_at_the_edge_of_the_board() -> void:
 func test_a_pan_can_bring_every_body_of_every_board_to_the_middle_at_any_zoom() -> void:
 	var universe := _universe()
 	for tier in 3:
-		var survey := _survey(universe) if tier == 0 else (_galaxy_survey(universe) if tier == 1 else null)
+		var survey := _survey(universe, ["survey_drone"]) if tier == 0 else (_galaxy_survey(universe) if tier == 1 else null)
 		if survey != null:
 			universe.sync(survey)
 		universe.set_home(universe.home_for(tier, tier == 0))

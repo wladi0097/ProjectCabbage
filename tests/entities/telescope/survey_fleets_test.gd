@@ -15,7 +15,7 @@ func test_a_fleet_halfway_flies_midway_between_its_bodies_up_on_its_arc() -> voi
 
 
 func test_a_fleet_draws_one_ship_per_speck_of_drones_all_the_same_size() -> void:
-	var specks: Array[SurveyFleets.Speck] = [_fleet(0.5, 100)]
+	var specks: Array[SurveyFleets.Speck] = [_fleet(0.5, 100, Vector2(100, 0))]  # Room for every one.
 	var at := SurveyFleets.transforms(specks, Survey.SPECK[1])  # GALAXY: 1 speck = 5 drones.
 	assert_int(at.size()).is_equal(20)
 	for t in at:
@@ -67,7 +67,7 @@ func test_a_universe_sized_fleet_still_draws_the_most_ships_not_one() -> void:
 
 
 func test_each_faction_draws_at_most_two_hundred_ships() -> void:
-	var specks: Array[SurveyFleets.Speck] = [_fleet(0.5, 1e6), _fleet(0.5, 1e6, Vector2(-10, 0))]
+	var specks: Array[SurveyFleets.Speck] = [_fleet(0.5, 1e6, Vector2(1000, 0)), _fleet(0.5, 1e6, Vector2(-1000, 0))]
 	assert_int(SurveyFleets.transforms(specks, 5).size()).is_equal(SurveyFleets.MAX_SPECKS)
 
 
@@ -90,3 +90,15 @@ func test_pickets_circle_the_body_they_picket() -> void:
 	assert_int(at.size()).is_equal(8)
 	for t in at:
 		assert_float(Vector2(t.origin.x, t.origin.z).distance_to(Vector2(3, 4))).is_equal_approx(2.0, 1e-4)
+
+
+func test_a_big_fleet_on_a_short_hop_flies_as_few_ships_spaced_apart_never_a_solid_band() -> void:
+	var specks: Array[SurveyFleets.Speck] = [_fleet(0.5, 1e6, Vector2(3, 0))]  # A 100 px hop at PX.
+	var at := SurveyFleets.transforms(specks, 5)
+	assert_int(at.size()).is_between(2, floori(SurveyFleets.STREAM * 3.0 / (SurveyFleets.GAP_PX * SurveyFleets.PX)) + 1)
+	var xs: Array[float] = []
+	for t in at:
+		xs.append(t.origin.x)
+	xs.sort()
+	for k in range(1, xs.size()):
+		assert_float(xs[k] - xs[k - 1]).is_greater_equal(SurveyFleets.GAP_PX * SurveyFleets.PX * 0.99)
