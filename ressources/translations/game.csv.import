@@ -6,10 +6,10 @@ uid="uid://dslcdp1usvxg0"
 
 [deps]
 
-files=["res://ressources/translations/game.en.translation", "res://ressources/translations/game.de.translation"]
+files=["res://ressources/translations/game.en.translation", "res://ressources/translations/game.de.translation", "res://ressources/translations/game.ru.translation", "res://ressources/translations/game.zh.translation", "res://ressources/translations/game.es.translation", "res://ressources/translations/game.ja.translation", "res://ressources/translations/game.pt.translation", "res://ressources/translations/game.pl.translation", "res://ressources/translations/game.fr.translation", "res://ressources/translations/game.ko.translation", "res://ressources/translations/game.tr.translation", "res://ressources/translations/game.it.translation", "res://ressources/translations/game.cs.translation", "res://ressources/translations/game.uk.translation"]
 
 source_file="res://ressources/translations/game.csv"
-dest_files=["res://ressources/translations/game.en.translation", "res://ressources/translations/game.de.translation"]
+dest_files=["res://ressources/translations/game.en.translation", "res://ressources/translations/game.de.translation", "res://ressources/translations/game.ru.translation", "res://ressources/translations/game.zh.translation", "res://ressources/translations/game.es.translation", "res://ressources/translations/game.ja.translation", "res://ressources/translations/game.pt.translation", "res://ressources/translations/game.pl.translation", "res://ressources/translations/game.fr.translation", "res://ressources/translations/game.ko.translation", "res://ressources/translations/game.tr.translation", "res://ressources/translations/game.it.translation", "res://ressources/translations/game.cs.translation", "res://ressources/translations/game.uk.translation"]
 
 [params]
 
