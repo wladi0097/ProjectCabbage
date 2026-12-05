@@ -190,3 +190,12 @@ func test_a_universe_share_reads_in_german_on_the_long_scale() -> void:
 	assert_str(Num.share(3.1e-11, "de")).is_equal("1 VON 3,2 BILLIONEN")
 	assert_str(Num.share(0.025, "de")).is_equal("1 VON 4.000")
 	TranslationServer.set_locale("en")
+
+
+func test_a_number_too_wide_for_its_surface_shrinks_until_it_fits_and_a_short_one_keeps_its_size() -> void:
+	var font: Font = preload("res://assets/fonts/Oswald.ttf")
+	var wide := Num.fit_size(font, "$25.3K", 100.0, 96)
+	assert_int(wide).is_less(96)
+	assert_float(font.get_string_size("$25.3K", HORIZONTAL_ALIGNMENT_LEFT, -1, wide).x).is_less_equal(100.0)
+	assert_int(Num.fit_size(font, "$2", 100.0, 96)).is_equal(96)
+	assert_int(Num.fit_size(font, "$25.3K", 1.0, 96, 12)).is_equal(12)

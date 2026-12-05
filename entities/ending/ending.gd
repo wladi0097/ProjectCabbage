@@ -394,13 +394,15 @@ func _on_node_added(node: Node) -> void:
 		shootable.call_deferred(node)
 
 
-## Gives `cabbage` a hit box the gun's ray meets: shot, it is gone in a puff (CabbagePuff).
-static func shootable(cabbage: Node) -> void:
-	if is_instance_valid(cabbage) and cabbage is Node3D and cabbage.get_node_or_null(^"Puff") == null:
+## Gives `cabbage` a hit box the gun's ray meets: shot, it is gone in a puff (CabbagePuff). Untyped:
+## called deferred, the cabbage may be freed by then, and a typed argument errors before the guard.
+static func shootable(cabbage: Variant) -> void:
+	var node := cabbage as Node3D if is_instance_valid(cabbage) else null
+	if node != null and node.get_node_or_null(^"Puff") == null:
 		var puff := CabbagePuff.new()
 		puff.name = &"Puff"
 		puff.process_mode = Node.PROCESS_MODE_ALWAYS
-		cabbage.add_child(puff)
+		node.add_child(puff)
 
 
 ## Each dropped cabbage that has lain still DROP_LIFE s shrinks away and is gone.

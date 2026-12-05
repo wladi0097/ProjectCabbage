@@ -177,6 +177,9 @@ const STAMP_TIME := 0.45
 const STAMP_GROW := 24.0
 ## A farm square's seed count (seed_label): its font size on the glass.
 const COUNT_SIZE := 24
+## A ripe square's "xN" is RIPE_SIZE big in its top right, RIPE_PAD px off the edge and the seed plate.
+const RIPE_SIZE := 22
+const RIPE_PAD := 8.0
 ## The burst's soil bits.
 const SOIL_INK := Color(0.52, 0.51, 0.44)
 
@@ -1405,11 +1408,17 @@ func _draw_seed_count(save: SaveGame, i: int) -> void:
 		return
 	var text := seed_label(save, i)
 	var r := square(i)
-	var wide := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE).x
-	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(wide + 10, COUNT_SIZE + 4)), GLASS)
+	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(_seed_plate(save, i) - 2, COUNT_SIZE + 4)), GLASS)
 	draw_string(_font, r.position + Vector2(7, COUNT_SIZE), text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE, PHOSPHOR if seeds_in(save, i) > 0 else DIM)
 	if ripe_in(save, i) > 0:
 		draw_string(_font, r.position + Vector2(7, COUNT_SIZE), str(ripe_in(save, i)), HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE, CABBAGE)
+
+
+## How far square `i`'s seed count plate reaches in from its left edge (px), 0 without one.
+func _seed_plate(save: SaveGame, i: int) -> float:
+	if i >= save.farm_plots or not is_farm(save, i):
+		return 0.0
+	return _font.get_string_size(seed_label(save, i), HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE).x + 12.0
 
 
 ## Square `i`'s ripe cabbage, leaning and stretched toward the mouse while it is pulled.
@@ -1428,7 +1437,11 @@ func _draw_cabbage(save: SaveGame, i: int) -> void:
 	draw_texture_rect(crop_of(save, i), Rect2(-sprite.size * 0.5, sprite.size), false)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if i != _pull:
-		draw_string(_font, r.position + Vector2(0, 20), ripe_label(save, i), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4, 22, GOLD if gold else PHOSPHOR)
+		# Right of the seed count plate; a big yield (chapter 4's allotments) shrinks to fit beside it.
+		var label := ripe_label(save, i)
+		var room := r.size.x - RIPE_PAD - _seed_plate(save, i) - RIPE_PAD
+		draw_string(_font, r.position + Vector2(0, 20), label, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - RIPE_PAD,
+				Num.fit_size(_font, label, room, RIPE_SIZE), GOLD if gold else PHOSPHOR)
 
 
 ## Where square `i`'s arrow goes: centred over it, hanging over its top edge, the resting tip
@@ -1460,9 +1473,9 @@ func _draw_farm_marks(save: SaveGame) -> void:
 
 
 ## Ripe square `i`'s label: what pulling it by hand gives (GREEN THUMB and a farm square's
-## multiplier included).
+## multiplier included), short like every count (Num.text: "x16.5K").
 static func ripe_label(save: SaveGame, i := -1) -> String:
-	return "x%d " % harvest_yield(save, true, i)
+	return "x" + Num.text(harvest_yield(save, true, i))
 
 
 ## Which small number is under `point`, as "kind:n" ("" none): a tractor bay ("bay:0", the whole

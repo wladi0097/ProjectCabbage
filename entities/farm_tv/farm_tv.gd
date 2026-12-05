@@ -4,26 +4,45 @@ extends Node3D
 ## Clicked, the camera glides left to an old CRT standing at 45 degrees in the back-left corner of the
 ## L desk (table.blend's left arm, left of the desk view) and frames its glass; the set powers on. The glass shows `ScreenViewport`, a 2D
 ## SubViewport (`screen_scene`), and mouse input over the glass is
-## passed into it. The BACK button on the set (right of the glass) or Esc pans back (a click
-## elsewhere off the glass does nothing). The TV corner (`Corner`) is its own
+## passed into it. TO DESK (the top view key right of the glass, see below) or Esc pans back (a
+## click elsewhere off the glass does nothing). The TV corner (`Corner`) is its own
 ## node so the farm section can be built onto it later. Sits at the world origin; the remote, the set,
 ## its lamps and materials are laid out in farm_tv.tscn.
 ## Channels: the CH 1 / CH 2 keys at the top of the right panel (built like BACK; Corner/Tv/Channel1, Channel2
 ## are their pilot windows, lit for the channel showing) switch the glass
 ## between `screen_scene` (the fields) and `tree_scene` (the farm tree, locked until its card) with
 ## STATIC_TIME of static; the channel is kept in save.farm_channel.
-## TO SPACE comes with the telescope (Telescope.bought: its card, nothing to buy): a key built like
-## BACK (`Corner/Tv/Space`: the same plate in a chrome rim, the BACK arrow, a "TO SPACE" stencil; the arrow
-## lit and the stencil inked oxblood on hover, as TO MAP) right above it, in the power lamp's place
-## (the lamp's jewel hides; its bezel is under the key). Pressed (to_space), the screen dips to dark, the
-## set is off, the camera home at the desk and the telescope's view opens (Telescope.look, as a click
-## on the telescope).
-## Once the shortcut card is stamped (MapTable.shortcut) the BACK key is split in two (`Corner/Tv/Split`
-## shows, the plain `Stencil` hides): its top half is TO DESK as before, its bottom half TO MAP
-## (to_map: a dip to dark, `Dip`, and the camera is at the map table, `map`, the set off).
+## The view keys under the CH keys, top to bottom (keys(), KEY_*): with the telescope (Telescope.bought: its
+## card, nothing to buy) a key built like BACK in the power lamp's place (`Corner/Tv/Space`: the same plate
+## in a chrome rim, the BACK arrow, a stencil; the arrow lit and the stencil inked oxblood on hover; the
+## lamp's jewel hides, its bezel under the key); the BACK key; once the shortcut card is stamped
+## (MapTable.shortcut) BACK is split in two (`Corner/Tv/Split` shows, the plain `Stencil` hides), its
+## bottom half a key of its own. Where each goes reads top to bottom in VIEW_ORDER like every view
+## switcher (key_view, the stencils written to match): TO DESK always first (Esc too: back to the desk),
+## then TO MAP (to_map: a dip to dark, `Dip`, the camera at the map table, `map`, the set off), then
+## TO SPACE (to_space: the same dip, the set off, the camera home at the desk and the telescope's view
+## open, Telescope.look). So with the telescope the lamp-place key is TO DESK and BACK goes on to the
+## map or space; the node names (Space, MapStencil, space_frame...) name the keys, not where they go.
 ## go_to_tv() is the map's way here (its TO FARM button, in the same dip).
 
 const CARD := "family_farm"
+## The camera's places and the one order every view switcher lists them in, top to bottom (this set's
+## keys; the map table's buttons stand in it in its scene): the desk first, then the views as they open
+## (the farm TV, the map table, the telescope). A switcher leaves out its own view and those not open yet.
+const VIEW_DESK := &"desk"
+const VIEW_FARM := &"farm"
+const VIEW_MAP := &"map"
+const VIEW_SPACE := &"space"
+const VIEW_ORDER: Array[StringName] = [VIEW_DESK, VIEW_FARM, VIEW_MAP, VIEW_SPACE]
+## Each view's stencil on a switcher's button.
+const VIEW_LABELS := {VIEW_DESK: "TO DESK", VIEW_FARM: "TO FARM", VIEW_MAP: "TO MAP", VIEW_SPACE: "TO SPACE"}
+## The view keys (keys()): the key in the power lamp's place, the BACK key (its top half once split),
+## the split key's bottom half.
+const KEY_TOP := 0
+const KEY_BACK := 1
+const KEY_LOW := 2
+## The hint slip under a view key, by where it goes.
+const HINTS := {VIEW_DESK: "Back to the desk", VIEW_MAP: "Straight to the map", VIEW_SPACE: "Straight to the telescope"}
 ## The glass in the model: centre, normal +Z, half size (m), and the viewport it shows (px).
 const SCREEN_CENTRE := Vector3(-0.025, 0.33, 0.262)
 const SCREEN_HALF := Vector2(0.374063, 0.19)
@@ -145,11 +164,12 @@ var _desk_view: Transform3D
 @onready var _cursor: Control = $Cursor
 ## The shortcuts' dark (dip), over everything; clear (alpha 0) otherwise.
 @onready var _dark: ColorRect = $Dip/Dark
-## The hint slip that follows the mouse over the BACK button.
+## The hint slip that follows the mouse over a view key (HINTS: where it goes).
 @onready var _hint: Label = $HintLayer/Hint
 ## The plain TO DESK stencil, and the split key's divider and two stencils (shown instead once split).
 @onready var _stencil: Label3D = $Corner/Tv/Stencil
 @onready var _split: Node3D = $Corner/Tv/Split
+@onready var _desk_stencil: Label3D = $Corner/Tv/Split/DeskStencil
 @onready var _map_stencil: Label3D = $Corner/Tv/Split/MapStencil
 @onready var _map_ink := _map_stencil.modulate
 ## The TO MAP half's arrow (the BACK arrow's mesh), lit like it on hover.
@@ -190,11 +210,13 @@ func _ready() -> void:
 	_set_power(0.0)
 	_show_split()
 	_show_space()
+	_label_keys()
 
 
 func _process(delta: float) -> void:
 	_show_split()
 	_show_space()
+	_label_keys()
 	if _at_tv:
 		SaveManager.save.tv_seconds += delta
 	_static_left = maxf(_static_left - delta, 0.0)
@@ -260,24 +282,84 @@ func _input(event: InputEvent) -> void:
 	var button := mouse as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		if _map_hover:
-			$Click.cue(map_frame().origin)
-			to_map()
+			_press(KEY_LOW)
 			return
 		if _space_hover:
-			$Click.cue(space_frame().origin)
-			to_space()
+			_press(KEY_TOP)
 			return
 		if _channel_hover > 0:
 			$Click.cue(channel_frame(_channel_hover).origin)
 			_switch(_channel_hover)
 			return
 		if leaves_tv(_back_hover):
-			$Click.cue(back_frame().origin)
+			_press(KEY_BACK)
+
+
+## The views `shown` maps to true, in VIEW_ORDER.
+static func views_listed(shown: Dictionary) -> Array[StringName]:
+	var on: Array[StringName] = []
+	for view in VIEW_ORDER:
+		if shown.get(view, false):
+			on.append(view)
+	return on
+
+
+## View key `key` pressed: off to where it goes (key_view).
+func _press(key: int) -> void:
+	$Click.cue(key_frame(key).origin)
+	match key_view(key):
+		VIEW_DESK:
 			_pan(false)
+		VIEW_MAP:
+			to_map()
+		VIEW_SPACE:
+			to_space()
 
 
-## Whether a click off the glass takes the camera back to the desk: only on BACK (a click that
-## misses the glass, e.g. while dragging a seed or a cabbage, must not leave).
+## The view keys standing on the set, top to bottom (KEY_*): the lamp-place key with the telescope,
+## BACK always, the split key's bottom half once split.
+func keys() -> Array[int]:
+	var on: Array[int] = []
+	if space_shown():
+		on.append(KEY_TOP)
+	on.append(KEY_BACK)
+	if split():
+		on.append(KEY_LOW)
+	return on
+
+
+## Where the set's keys go, in VIEW_ORDER: the desk, the map once split, space with the telescope.
+func views() -> Array[StringName]:
+	return views_listed({VIEW_DESK: true, VIEW_MAP: split(), VIEW_SPACE: space_shown()})
+
+
+## Where view key `key` goes: the views laid on the standing keys top to bottom; &"" if it is not on the set.
+func key_view(key: int) -> StringName:
+	var at := keys().find(key)
+	return views()[at] if at >= 0 else &""
+
+
+## View key `key`'s face in the world, as screen_frame.
+func key_frame(key: int) -> Transform3D:
+	return space_frame() if key == KEY_TOP else map_frame() if key == KEY_LOW else back_frame()
+
+
+## The face of the key that goes to `view`, as screen_frame.
+func view_frame(view: StringName) -> Transform3D:
+	return key_frame(keys()[views().find(view)])
+
+
+## Writes on each standing key where it goes (VIEW_LABELS; a Label3D translates it).
+func _label_keys() -> void:
+	for pair: Array in [[_stencil, KEY_BACK], [_desk_stencil, KEY_BACK], [_map_stencil, KEY_LOW], [_space_stencil, KEY_TOP]]:
+		var view := key_view(pair[1])
+		var label: Label3D = pair[0]
+		if view != &"" and label.text != VIEW_LABELS[view]:
+			label.text = VIEW_LABELS[view]
+
+
+## Whether a click off the glass presses the BACK key (TO DESK, or where key_view sends it): only on
+## the key itself (a click that misses the glass, e.g. while dragging a seed or a cabbage, must not leave).
 static func leaves_tv(on_back: bool) -> bool:
 	return on_back
 
@@ -621,7 +703,7 @@ func _hover_back(on: bool) -> void:
 	_arrow.emission_energy_multiplier = 2.4 if on else 0.0
 	_arrow_mesh.position.z = ARROW_LIFT if on else 0.0
 	if on:
-		_hint.text = "Back to the desk"
+		_hint.text = HINTS[key_view(KEY_BACK)]
 	_set_cursor()
 
 
@@ -634,7 +716,7 @@ func _hover_map(on: bool) -> void:
 	(_map_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
 	_map_arrow.position.z = ARROW_LIFT if on else 0.0
 	if on:
-		_hint.text = "Straight to the map"
+		_hint.text = HINTS[key_view(KEY_LOW)]
 	_set_cursor()
 
 
@@ -648,7 +730,7 @@ func _hover_space(on: bool) -> void:
 	(_space_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
 	_space_arrow.position.z = _space_rest.z + (ARROW_LIFT if on else 0.0)
 	if on:
-		_hint.text = "Straight to the telescope"
+		_hint.text = HINTS[key_view(KEY_TOP)]
 	_set_cursor()
 
 

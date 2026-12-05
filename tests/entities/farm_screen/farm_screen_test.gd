@@ -1156,8 +1156,8 @@ func test_green_thumb_doubles_a_hand_harvest_but_not_a_tractors() -> void:
 
 
 func test_a_ripe_squares_label_shows_what_a_hand_pull_gives_green_thumb_included() -> void:
-	assert_str(FarmScreen.ripe_label(_ripe_square())).is_equal("x3 ")
-	assert_str(FarmScreen.ripe_label(_ripe_square(["green_thumb"]))).is_equal("x6 ")
+	assert_str(FarmScreen.ripe_label(_ripe_square())).is_equal("x3")
+	assert_str(FarmScreen.ripe_label(_ripe_square(["green_thumb"]))).is_equal("x6")
 
 
 func test_a_doubled_hand_harvest_waits_while_it_would_overfill_storage() -> void:
@@ -1474,8 +1474,8 @@ func test_a_ripe_farm_squares_label_shows_its_real_harvest() -> void:
 	var save := _farm_owner(1, ["green_thumb"])
 	FarmScreen.place_farm(save, 0)
 	save.farm_hand_share = 1.0
-	assert_str(FarmScreen.ripe_label(save, 0)).is_equal("x60 ")
-	assert_str(FarmScreen.ripe_label(save, 1)).is_equal("x6 ")
+	assert_str(FarmScreen.ripe_label(save, 0)).is_equal("x60")
+	assert_str(FarmScreen.ripe_label(save, 1)).is_equal("x6")
 
 
 func test_the_arrows_show_only_while_a_farm_waits_for_its_field() -> void:
@@ -2146,3 +2146,15 @@ func test_each_decimal_place_the_tape_gains_raises_farm_yield_three_percent() ->
 	assert_str(FarmScreen.universe_yield_text(save)).is_equal("UNIVERSE YIELD +33%")
 	save.survey_tree = {allot = 1}  # ALLOTMENT YIELD I: the rate ×1.6.
 	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * (1.0 + 0.048 * 11)))
+
+
+func test_a_ripe_farm_squares_chapter_4_harvest_prints_short_like_every_count() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var save := _farm_owner(1, ["green_thumb"])
+	FarmScreen.place_farm(save, 0)
+	save.farm_square_mult = 900.0  # Far past the last ENRICHED SOIL.
+	var label := FarmScreen.ripe_label(save, 0)
+	assert_str(label).ends_with("K")
+	assert_int(label.length()).is_less_equal(6)
+	TranslationServer.set_locale(locale)

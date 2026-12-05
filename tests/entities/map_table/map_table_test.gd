@@ -781,20 +781,23 @@ func test_the_holdings_indicator_stands_where_the_loose_buttons_stood_and_clear_
 	var table := _table()
 	var tally: Node3D = table.get_node("Tally")
 	var box := tally.global_transform * (tally.get_node("Model") as MeshInstance3D).get_aabb()
-	var button: Node3D = table.get_node("DeskButton")
-	var plinth := button.global_transform * (button.get_node("Plinth") as MeshInstance3D).get_aabb()
+	var plinths: Array[AABB] = []
+	for path: String in ["DeskButton", "FarmButton", "SpaceButton"]:  # Top to bottom (FarmTv.VIEW_ORDER).
+		var button: Node3D = table.get_node(path)
+		plinths.append(button.global_transform * (button.get_node("Plinth") as MeshInstance3D).get_aabb())
 	# Screen-up is +X (the wall), screen-right is +Z: its console reaches up to the loose buttons'
-	# place, left of the paper (z 0.15).
-	assert_float(box.end.x).is_greater(plinth.get_center().x)
+	# place (TO DESK, the top one), left of the paper (z 0.15).
+	assert_float(box.end.x).is_greater(plinths[0].get_center().x)
 	assert_float(box.end.z).is_less(0.15 - 0.03)
-	assert_float(plinth.end.z).is_less(0.15 - 0.03)
-	for corner: Vector3 in [box.position, box.end, plinth.position, plinth.end]:
-		var at := _on_screen(table, Vector3(corner.x, box.end.y, corner.z))
-		assert_float(maxf(absf(at.x), absf(at.y))).override_failure_message("%s is off the screen" % corner).is_less(0.98)
-	# The weights hop aside during a swap: none lands on the button or the tally.
+	for plinth in plinths:
+		assert_float(plinth.end.z).is_less(0.15 - 0.03)
+		for corner: Vector3 in [box.position, box.end, plinth.position, plinth.end]:
+			var at := _on_screen(table, Vector3(corner.x, box.end.y, corner.z))
+			assert_float(maxf(absf(at.x), absf(at.y))).override_failure_message("%s is off the screen" % corner).is_less(0.98)
+	# The weights hop aside during a swap: none lands on a button or the tally.
 	for weight: Node3D in table.get_node("Weights").get_children():
 		var aside := weight.position + Vector3(0.0, 0.0, signf(weight.position.z - 1.75) * MapTable.WEIGHT_ASIDE)
-		for prop: AABB in [box, plinth]:
+		for prop: AABB in [box] + plinths:
 			assert_bool(prop.grow(0.061).has_point(Vector3(aside.x, prop.get_center().y, aside.z))).is_false()
 
 
@@ -1017,7 +1020,7 @@ func _ray_at(marker: Node3D) -> Array:
 	return [at + Vector3.UP, Vector3.DOWN]
 
 
-func test_to_farm_stands_above_to_desk_only_once_the_farm_shortcut_card_is_stamped() -> void:
+func test_to_farm_stands_below_to_desk_only_once_the_farm_shortcut_card_is_stamped() -> void:
 	var table := _table()
 	var farm: Node3D = table.get_node("FarmButton/Plate")
 	var ray := _ray_at(farm)
@@ -1029,10 +1032,10 @@ func test_to_farm_stands_above_to_desk_only_once_the_farm_shortcut_card_is_stamp
 	assert_str(table.pick(ray[0], ray[1])).is_equal(MapTable.FARM)
 	var back := _ray_at(table.get_node("DeskButton/Plate"))
 	assert_str(table.pick(back[0], back[1])).is_equal(MapTable.BACK)  # TO DESK is still TO DESK.
-	# On top of it in the map view: further up the screen (+X), on the same column, its plates apart.
+	# Under it in the map view: further down the screen (-X), on the same column, its plates apart.
 	var desk_button: Node3D = table.get_node("DeskButton")
 	var farm_button: Node3D = table.get_node("FarmButton")
-	assert_float(farm_button.position.x - desk_button.position.x).is_greater(MapTable.BACK_HALF.y * 2.0)
+	assert_float(desk_button.position.x - farm_button.position.x).is_greater(MapTable.BACK_HALF.y * 2.0)
 	assert_float(farm_button.position.z).is_equal_approx(desk_button.position.z, 0.001)
 	assert_str((farm_button.get_node("Stencil") as Label3D).text).is_equal("TO FARM")
 
@@ -1336,12 +1339,13 @@ func test_with_the_holdings_indicator_the_buttons_sit_on_its_console() -> void:
 	assert_bool(desk.is_visible_in_tree()).is_true()
 	assert_bool(farm.is_visible_in_tree()).is_true()
 	assert_array(table.buttons()).is_equal([desk, farm, tally.get_node("Console/SpaceButton")])
-	# On the tally's own housing, above its windows (screen-up is +X), TO FARM above TO DESK.
+	# On the tally above its windows (screen-up is +X): TO DESK at the console's top end, TO FARM
+	# below it in the housing's deck.
 	var box := tally.global_transform * (tally.get_node("Model") as MeshInstance3D).get_aabb()
+	assert_bool(box.has_point(farm.global_position)).is_true()
 	for button: Node3D in [desk, farm]:
-		assert_bool(box.has_point(button.global_position)).is_true()
 		assert_float(button.global_position.x).is_greater((tally.get_node("Windows/Coins") as Node3D).global_position.x)
-	assert_float(farm.global_position.x - desk.global_position.x).is_greater(MapTable.BACK_HALF.y * 2.0)
+	assert_float(desk.global_position.x - farm.global_position.x).is_greater(MapTable.BACK_HALF.y * 2.0)
 	assert_str((farm.get_node("Stencil") as Label3D).text).is_equal("TO FARM")
 
 
@@ -1585,9 +1589,19 @@ func test_to_space_stands_at_the_tallys_console_with_the_other_two_once_it_has_l
 	SaveManager.save.stamped.append(MapTable.TALLY_CARD)
 	var table := _table_with_telescope(true)
 	table._process(0.0)
-	assert_bool((table.get_node("Tally/Console/SpaceButton") as Node3D).visible).is_true()
+	assert_bool((table.get_node("Tally/Console/SpaceButton/Button") as Node3D).is_visible_in_tree()).is_true()
 	assert_bool((table.get_node("SpaceButton") as Node3D).visible).is_false()
 	assert_object(table.buttons()[2]).is_same(table.get_node("Tally/Console/SpaceButton"))
+
+
+func test_before_the_telescope_its_console_socket_is_blanked_off() -> void:
+	SaveManager.save.stamped.append(MapTable.TALLY_CARD)
+	var table := _table_with_telescope(false)
+	table._process(0.0)
+	var socket: Node3D = table.get_node("Tally/Console/SpaceButton")
+	assert_bool(socket.is_visible_in_tree()).is_true()  # The bare plate stays in the deck...
+	assert_bool((socket.get_node("Button") as Node3D).visible).is_false()  # ...no cap...
+	assert_bool((socket.get_node("Stencil") as Label3D).visible).is_false()  # ...no words.
 
 
 func test_pressing_to_space_opens_the_telescopes_view_with_the_camera_home_at_the_desk() -> void:

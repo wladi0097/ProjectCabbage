@@ -68,6 +68,10 @@ FinePrint/base_type = &"Label"
 FinePrint/colors/font_color = Color(0.13, 0.15, 0.14, 0.6)
 FinePrint/constants/outline_size = 0
 FinePrint/font_sizes/font_size = 12
+RedPrint/base_type = &"Label"
+RedPrint/colors/font_color = Color(0.56, 0.17, 0.15, 1)
+RedPrint/constants/outline_size = 0
+RedPrint/font_sizes/font_size = 20
 
 [node name="BossCard" type="CanvasLayer"]
 layer = 9
@@ -186,6 +190,16 @@ offset_right = 420.0
 offset_bottom = 462.0
 theme_type_variation = &"FinePrint"
 text = "AUTHORISED SIGNATORY: THE DIRECTOR"
+
+[node name="NoSignature" type="Label" parent="Paper"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 404.0
+offset_right = 420.0
+offset_bottom = 436.0
+theme_type_variation = &"RedPrint"
+text = "VALID WITHOUT SIGNATURE"
+vertical_alignment = 2
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_land")

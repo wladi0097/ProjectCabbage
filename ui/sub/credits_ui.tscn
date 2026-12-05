@@ -20,9 +20,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 240.0
-offset_top = 90.0
+offset_top = 40.0
 offset_right = -240.0
-offset_bottom = -90.0
+offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ContentPage"
@@ -74,12 +74,36 @@ texture = ExtResource("3_dotted")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Sections" type="VFlowContainer" parent="Page/Layout"]
-unique_name_in_owner = true
+[node name="Scroll" type="ScrollContainer" parent="Page/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/h_separation = 48
-theme_override_constants/v_separation = 26
+horizontal_scroll_mode = 0
+
+[node name="Sections" type="HBoxContainer" parent="Page/Layout/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 48
+
+[node name="Column1" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="Column2" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="Column3" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="Column4" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20
 
 [node name="FooterRule" type="TextureRect" parent="Page/Layout"]
 custom_minimum_size = Vector2(0, 2)

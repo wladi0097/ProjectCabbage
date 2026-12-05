@@ -2079,3 +2079,16 @@ func test_every_nuclear_chain_gets_dearer_step_by_step_in_each_currency() -> voi
 			var previous := Projector.node_data(chain[i - 1])
 			if UpgradeTree.currency_of(now) == UpgradeTree.currency_of(previous):
 				assert_int(now.price).override_failure_message(chain[i]).is_greater(previous.price)
+
+
+func test_every_street_price_upgrade_states_the_share_it_really_adds_in_both_languages() -> void:
+	var locale := TranslationServer.get_locale()
+	for node: Dictionary in Projector.NODES:
+		if not node.get("mul", {}).has("marketing"):
+			continue
+		var pct := roundi((node.mul.marketing - 1.0) * 100.0)
+		TranslationServer.set_locale("en")
+		assert_str(TranslationServer.translate(node.body)).override_failure_message(node.id).contains("The street now pays %d%% more" % pct)
+		TranslationServer.set_locale("de")
+		assert_str(TranslationServer.translate(node.body)).override_failure_message(node.id).contains("zahlt jetzt %d%% mehr" % pct)
+	TranslationServer.set_locale(locale)

@@ -613,6 +613,13 @@ func test_the_offered_cards_are_one_target_in_the_desk_step() -> void:
 	assert_array(Ending.STEPS[3].as_one).contains([&"ending_cards", &"ending_counters", &"ending_chute"])
 
 
+func test_a_cabbage_freed_before_it_is_made_shootable_is_simply_skipped() -> void:
+	var cabbage := Node3D.new()
+	cabbage.free()
+	Ending.shootable(cabbage)  # Called deferred in play: no error on a cabbage already gone.
+	assert_bool(is_instance_valid(cabbage)).is_false()
+
+
 func test_a_shot_cabbage_is_simply_gone_and_counts_for_nothing() -> void:
 	_target(&"ending_desk")
 	_target(&"ending_desk")
@@ -753,6 +760,11 @@ func test_the_walls_step_waits_for_its_shots_and_skins_the_real_table_and_walls(
 	while ending.step < 5 and Time.get_ticks_msec() < until_next:
 		await get_tree().process_frame
 	assert_int(ending.step).is_equal(5)
+	_leave_world(world, drops, root_before, real_save)
+
+
+## Frees a world a test ran and puts back what it set game-wide.
+func _leave_world(world: Node, drops: Node, root_before: Array[Node], real_save: SaveGame) -> void:
 	world.free()
 	# The pops' cabbages and leaves landed in the scene root: none may stay for the next suites.
 	for node in drops.get_children():
@@ -767,6 +779,51 @@ func test_the_walls_step_waits_for_its_shots_and_skins_the_real_table_and_walls(
 	FarmRegister.lamp_held = false
 	Hand.locked = false
 	Engine.time_scale = 1.0
+
+
+func test_every_step_can_be_cleared_with_the_real_gun_the_telescope_too() -> void:
+	var real_save := SaveManager.save
+	var drops := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	var root_before := drops.get_children()
+	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/96_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	SaveManager.save.stamped.append(Telescope.CARD)  # Every real player at the end has the telescope.
+	var world := (load(WORLD) as PackedScene).instantiate() as Node3D
+	var ending := world.get_node("Ending") as Ending
+	ending.new_game = func() -> void: pass
+	ending.hum_fade = 0.0
+	ending.step_hold = 0.0
+	ending.move_time = 0.0
+	add_child(world)
+	await _frames(5)
+	var cards := world.get_node("BossCard") as BossCard
+	var gun := ending.gun as CabbageGun
+	var telescope := world.get_node("Telescope/Convertible") as Convertible
+	var telescope_box := AABB()
+	# Every shooting step, cleared only by aiming the real gun's ray at what is left (no convert()).
+	# Sped up and bounded by frames, not the clock: a busy machine only makes it slower, never fail.
+	Engine.time_scale = 4.0
+	var frames := 0
+	while frames < 6000 and ending.step < Ending.STEPS.size() - 1:
+		frames += 1
+		cards.dismiss()
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		if not gun.armed:
+			continue
+		if ending.step == 3 and telescope_box.size == Vector3.ZERO:
+			assert_bool(telescope in ending._targets).is_true()
+			telescope_box = (telescope.get_parent() as Node3D).global_transform * Convertible.bounds(telescope.get_parent())
+		for target in ending._targets:
+			if not Ending.done(target):
+				var parent := target.get_parent() as Node3D
+				gun.fire(gun._camera().unproject_position(parent.global_transform * Convertible.bounds(parent).get_center()))
+				break
+	Engine.time_scale = 1.0
+	assert_int(ending.step).is_equal(Ending.STEPS.size() - 1)
+	assert_bool(telescope.is_converted).is_true()
+	# Its hit box is the telescope's own size, not round the camera (a ray from inside never hits).
+	assert_float(telescope_box.get_longest_axis_size()).is_less(2.0)
+	_leave_world(world, drops, root_before, real_save)
 
 
 func test_the_coffee_cups_are_left_alone() -> void:

@@ -70,3 +70,32 @@ func test_a_card_note_names_what_every_currency_sign_on_its_bill_means() -> void
 	var bare := paper.custom_minimum_size.y
 	paper.set_card({id = "x", price = 10, title = "X", body = "Y"})
 	assert_float(paper.custom_minimum_size.y).is_greater(bare)
+
+
+## Every upgrade body of every tree and the desk, as written in the code.
+static func _all_bodies() -> Array:
+	var out := []
+	for list: Array in [UpgradeDesk.CARDS, Projector.NODES, FarmTree.NODES, SurveyTree.NODES,
+			DepotResearch.DEPTS, DepotResearch.GENERAL, DepotResearch.ALL]:
+		for entry: Dictionary in list:
+			out.append(entry.body)
+	return out
+
+
+func test_no_upgrade_shows_one_of_its_effects_as_the_grey_flavour_line() -> void:
+	var locale := TranslationServer.get_locale()
+	for lang: String in ["en", "de"]:
+		TranslationServer.set_locale(lang)
+		var effects := {}  # Every line any body states as an effect, in this language.
+		for body: String in _all_bodies():
+			for line in PaperNote.flavour_split(TranslationServer.translate(body))[1].split("\n"):
+				effects[line] = true
+		for body: String in _all_bodies():
+			var parts := PaperNote.flavour_split(TranslationServer.translate(body))
+			var why := "%s: %s" % [lang, parts[0]]
+			assert_str(parts[1].strip_edges()).override_failure_message("%s: no effect" % body).is_not_empty()
+			if parts[0] != "":
+				# An aside, never a number the upgrade changes: those belong in the effect lines.
+				assert_bool(parts[0].contains("%") or parts[0].contains("×")).override_failure_message(why).is_false()
+				assert_bool(effects.has(parts[0])).override_failure_message(why).is_false()
+	TranslationServer.set_locale(locale)

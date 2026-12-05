@@ -313,13 +313,14 @@ func _pinch_offset() -> Vector3:
 	return basis * (_look.position + PINCH_AT)
 
 
-## Hovered in the tray: lifts a little off the stack to mark it, or settles back.
+## Hovered in the tray: lifts a little off the stack to mark it, or settles back. Only the lift
+## overshoots (TRANS_BACK): settling back with it would dip the paper below its rest, into the tray.
 func lift(on: bool) -> void:
 	if _lifting != null:
 		_lifting.kill()
 	_look.rotation.z = 0.0  # A nudge cut mid-rock or mid-slide.
 	_look.position = Vector3(0.0, _look.position.y, 0.0)
-	_lifting = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_lifting = create_tween().set_trans(Tween.TRANS_BACK if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_lifting.tween_property(_look, "position:y", HOVER_LIFT if on else 0.0, HOVER_TIME)
 	if on:
 		_cue(&"Hover")

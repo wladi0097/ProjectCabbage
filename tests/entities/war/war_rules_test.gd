@@ -391,3 +391,10 @@ func test_with_nobody_of_that_unit_there_is_nothing_to_dismiss() -> void:
 	assert_bool(WarRules.can_dismiss(save, "field_associate")).is_false()
 	assert_bool(WarRules.dismiss(save, "field_associate")).is_false()
 	assert_bool(WarRules.can_dismiss(save, "courier")).is_false()
+
+
+func test_each_training_step_states_the_time_it_really_cuts() -> void:
+	var cut := "%d%% less time" % roundi((1.0 - WarRules.NODE_TRAINING) * 100.0)
+	for entry: Dictionary in DepotResearch.GENERAL:
+		if entry.id.begins_with("war_training_"):
+			assert_str(entry.body).override_failure_message(entry.id).contains(cut)

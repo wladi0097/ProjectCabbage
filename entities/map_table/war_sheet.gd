@@ -813,10 +813,13 @@ func _commit(holder: Node3D, at: Vector2) -> bool:
 	return true
 
 
-## Figure `holder` stands on `to` (sheet frame) at once and comes down onto it from where it is held.
-func _settle(holder: Node3D, to: Vector3) -> void:
+## Figure `holder` stands on `to` (sheet frame) at once and comes down onto it from where it is held,
+## without overshoot (that would sink it into the paper).
+func _settle(holder: Node3D, to: Vector3) -> Tween:
 	holder.position = Vector3(to.x, maxf(holder.position.y, to.y), to.z)
-	holder.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) 			.tween_property(holder, "position:y", to.y, SETTLE_TIME)
+	var tween := holder.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(holder, "position:y", to.y, SETTLE_TIME)
+	return tween
 
 
 ## The figure held follows the mouse over the paper and the desk, tilted by its sway.

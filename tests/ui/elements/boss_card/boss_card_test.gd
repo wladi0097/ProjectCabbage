@@ -126,7 +126,23 @@ func test_every_voice_slot_holds_a_line() -> void:
 		assert_object(v).is_not_null()
 
 
-func test_no_text_on_the_paper_is_red() -> void:
+func test_a_paper_that_needs_no_signature_says_it_is_valid_without_one_and_a_paper_you_must_sign_does_not() -> void:
+	var note := _card().get_node("Paper/NoSignature") as Label
+	assert_bool(note.visible).is_true()
+	assert_str(note.text).is_equal("VALID WITHOUT SIGNATURE")
+	var ink := note.get_theme_color("font_color")
+	assert_float(ink.r - ink.g).is_greater(0.3)  # Document red, printed level on the form.
+	assert_float(note.rotation).is_zero()
+	var report: Node = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	for label: Node in report.find_children("*", "Label"):
+		assert_str((label as Label).text).is_not_equal("VALID WITHOUT SIGNATURE")
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("de")
+	assert_str(tr("VALID WITHOUT SIGNATURE")).is_equal("OHNE UNTERSCHRIFT GÜLTIG")
+	TranslationServer.set_locale(locale)
+
+
+func test_no_text_on_the_paper_is_red_but_the_no_signature_note() -> void:
 	var card := _card()
 	for label: Label in [card.get_node("Paper/Letterhead"), card.get_node("Paper/Signatory")]:
 		var ink := label.get_theme_color("font_color")

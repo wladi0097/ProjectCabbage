@@ -120,14 +120,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.665, 0.753, 3.285)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.1, 0.75, -0.1)
 
 [node name="FarmButton" parent="." unique_id=668284100 instance=ExtResource("7_button")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.25, 0.75, -0.1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.95, 0.75, -0.1)
 visible = false
 
 [node name="Stencil" parent="FarmButton"]
 text = "TO FARM"
 
 [node name="SpaceButton" parent="." instance=ExtResource("7_button")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.4, 0.75, -0.1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.8, 0.75, -0.1)
 visible = false
 
 [node name="Stencil" parent="SpaceButton"]

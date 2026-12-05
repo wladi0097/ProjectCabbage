@@ -20,18 +20,19 @@ extends Node3D
 ## drops into the saddle the next time the camera is at the map (ARRIVE_*, the `Arrive` cue as it
 ## lands); a loaded save has it there already. The sheet that lay open last lies open again when
 ## the camera comes back, and after a reload (save.map_sheet; a war is not kept: its country).
-## Left of the sheet, below the TO DESK button, lies the tally (props/map_tally: `Tally`): the
+## Left of the sheet, below the buttons, lies the tally (props/map_tally: `Tally`): the
 ## company's coins, cabbages, Findings and farms in four windows. It is a desk card's doing
 ## (TALLY_CARD): not on the table until that is stamped, then it drops into its place the next time
 ## the camera is at the map (as a sheet's roll does, with the `TallyArrive` cue); a loaded save has it.
-## TO SPACE (`SpaceButton`, the same button, above TO FARM; with the tally, standing at its console's
-## top end) is there once the telescope is (Telescope.bought: its card, nothing to buy). A click on it
+## The buttons stand top to bottom in FarmTv.VIEW_ORDER, as on every view switcher: TO DESK, TO FARM, TO SPACE
+## (with the tally TO DESK stands at its console's top end, the other two in the deck's sockets below).
+## TO SPACE (`SpaceButton`, the same button, below TO FARM) is there once the telescope is (Telescope.bought: its card, nothing to buy). A click on it
 ## (to_space) goes to the telescope's view in the farm TV's dip to dark, the camera home at the desk
 ## behind it (Telescope.look, as a click on the telescope; its TO DESK leaves to the desk).
-## Above TO DESK stands TO FARM (`FarmButton`, the same button), once the shortcut card is stamped
-## (SHORTCUT_CARD). Once the tally has landed both buttons sit on its console instead (`Tally/Console`,
-## on_console: the loose plinths blink off at its thud); there TO FARM's socket is blanked off (no cap,
-## a bare plate) until its card. The click plates are the buttons' own (`Plate`), of whichever set stands.
+## Below TO DESK stands TO FARM (`FarmButton`, the same button), once the shortcut card is stamped
+## (SHORTCUT_CARD). Once the tally has landed the buttons sit on its console instead (`Tally/Console`,
+## on_console: the loose plinths blink off at its thud); there TO FARM's and TO SPACE's sockets are
+## blanked off (no cap, a bare plate) until their cards. The click plates are the buttons' own (`Plate`), of whichever set stands.
 ## to_farm(): to_farm() hands the camera to the farm TV (`farm_tv`, FarmTv.go_to_tv) in a dip
 ## to dark (FarmTv.dip: no flight across the room); arrive() is the way back (the TV's TO MAP half).
 ## go_to_map() glides the camera over the sheet like the farm TV's pan (FarmTv.view_at) and
@@ -511,7 +512,7 @@ static func unlocked(save: SaveGame) -> bool:
 	return Events.chapter_3(save)
 
 
-## Whether TO FARM stands above TO DESK (and the TV's back key is split) for `save`: its card is stamped.
+## Whether TO FARM stands below TO DESK (and the TV's back key is split) for `save`: its card is stamped.
 static func shortcut(save: SaveGame) -> bool:
 	return save.stamped.has(SHORTCUT_CARD)
 
@@ -547,17 +548,18 @@ func buttons() -> Array[Node3D]:
 	return _docked if _on_console else _loose
 
 
-## The loose buttons stand until the tally's console carries them; TO FARM only with its card (on the
-## console its socket stays, blanked off: no cap, a bare plate).
+## The loose buttons stand until the tally's console carries them; TO FARM and TO SPACE only with their
+## cards (on the console their sockets stay, blanked off: no cap, a bare plate).
 func _show_buttons() -> void:
 	var farm := shortcut(SaveManager.save)
+	var space := Telescope.bought(SaveManager.save)
 	_loose[0].visible = not _on_console
 	_loose[1].visible = farm and not _on_console
-	_docked[1].get_node(^"Button").visible = farm
-	_docked[1].get_node(^"Stencil").visible = farm
-	var space := Telescope.bought(SaveManager.save)
 	_loose[2].visible = space and not _on_console
-	_docked[2].visible = space and _on_console
+	for at: int in [1, 2]:
+		var on := farm if at == 1 else space
+		_docked[at].get_node(^"Button").visible = on
+		_docked[at].get_node(^"Stencil").visible = on
 
 
 ## Whether the tally belongs on the table for `save`: its card (TALLY_CARD) is stamped.

@@ -433,7 +433,7 @@ func _tv_and_telescope(stamped: bool) -> FarmTv:
 	return set_scene
 
 
-func test_to_space_is_hidden_before_the_telescope_and_on_the_set_after_it_without_buying_anything() -> void:
+func test_a_key_comes_onto_the_set_with_the_telescope_without_buying_anything_and_to_space_goes_below_to_desk() -> void:
 	var set_scene := _tv_and_telescope(false)
 	assert_bool(set_scene.get_node("Corner/Tv/Space").visible).is_false()
 	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_true()
@@ -442,12 +442,14 @@ func test_to_space_is_hidden_before_the_telescope_and_on_the_set_after_it_withou
 	set_scene._process(0.0)
 	assert_bool(set_scene.get_node("Corner/Tv/Space").visible).is_true()
 	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_false()  # The key takes the lamp's place.
-	assert_str((set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D).text).is_equal("TO SPACE")
+	# TO DESK stays on top (FarmTv.VIEW_ORDER): the new key on top is TO DESK, the BACK key below it TO SPACE.
+	assert_str((set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D).text).is_equal("TO DESK")
+	assert_str((set_scene.get_node("Corner/Tv/Stencil") as Label3D).text).is_equal("TO SPACE")
 	assert_object((set_scene.get_node("Corner/Tv/Space/Arrow") as MeshInstance3D).mesh).is_same((set_scene.get_node("Corner/Tv/Split/MapArrow") as MeshInstance3D).mesh)  # Built like TO MAP.
 	assert_int(SaveManager.save.coins).is_equal(coins)
 
 
-func test_to_space_sits_right_above_back_below_ch_2_on_their_column_without_touching_them() -> void:
+func test_the_lamp_place_key_sits_right_above_back_below_ch_2_on_their_column_without_touching_them() -> void:
 	assert_float(FarmTv.SPACE_CENTRE.x).is_equal_approx(FarmTv.BACK_CENTRE.x, 0.0001)
 	assert_float(FarmTv.SPACE_CENTRE.y + FarmTv.SPACE_HALF.y).is_less_equal(FarmTv.CHANNEL_CENTRES[1].y - FarmTv.CHANNEL_HALF.y)
 	assert_float(FarmTv.SPACE_CENTRE.y - FarmTv.SPACE_HALF.y).is_greater_equal(FarmTv.BACK_CENTRE.y + FarmTv.BACK_HALF.y)
@@ -457,7 +459,7 @@ func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera
 	var set_scene := _tv_and_telescope(true)
 	set_scene._pan(true)
 	set_scene._tween.custom_step(10.0)
-	var key := set_scene.space_frame()
+	var key := set_scene.view_frame(FarmTv.VIEW_SPACE)
 	var camera := get_viewport().get_camera_3d()
 	var at := camera.unproject_position(key.origin)
 	var click := InputEventMouseButton.new()
@@ -471,7 +473,7 @@ func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera
 	assert_bool(FarmTv.away).is_false()
 
 
-func test_to_space_is_exactly_the_size_of_the_to_desk_key_plate_rim_arrow_and_stencil() -> void:
+func test_the_lamp_place_key_is_exactly_the_size_of_the_to_desk_key_plate_rim_arrow_and_stencil() -> void:
 	const RIM := 0.005  # The chrome rim round a key's plate (table.blend: 4 mm rim, 1 mm bevel).
 	var set_scene: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
 	var plate := (set_scene.get_node("Corner/Tv/Space/Plate") as MeshInstance3D).mesh as BoxMesh

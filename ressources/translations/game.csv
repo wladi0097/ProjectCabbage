@@ -2324,9 +2324,9 @@ Declare victory. Cost: %s. Short: %s.,Declare victory. Cost: %s. Short: %s.,Sieg
 Hostile acquisition in progress. Owners notified by other means.,Hostile acquisition in progress. Owners notified by other means.,Feindliche Übernahme läuft. Eigentümer anderweitig benachrichtigt.
 FASTER TO OUR FARMS,FASTER TO OUR FARMS,SCHNELLER ZU UNSEREN HÖFEN
 "Time spent in corridors is not billable. The corridors have been shortened.
-A TO FARM button stands above TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk.","Time spent in corridors is not billable. The corridors have been shortened.
-A TO FARM button stands above TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk.","Zeit auf den Fluren ist nicht abrechenbar. Die Flure wurden gekürzt.
-Am Kartentisch steht über ZUM TISCH ein Knopf ZUM HOF, und die Zurück-Taste am Fernseher bekommt eine Hälfte ZUR KARTE: von der Karte zum Hof und zurück, ohne Umweg über den Tisch."
+A TO FARM button stands below TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk.","Time spent in corridors is not billable. The corridors have been shortened.
+A TO FARM button stands below TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk.","Zeit auf den Fluren ist nicht abrechenbar. Die Flure wurden gekürzt.
+Am Kartentisch steht unter ZUM TISCH ein Knopf ZUM HOF, und die Zurück-Taste am Fernseher bekommt eine Hälfte ZUR KARTE: von der Karte zum Hof und zurück, ohne Umweg über den Tisch."
 TO FARM,TO FARM,ZUM HOF
 TO MAP,TO MAP,ZUR KARTE
 Straight to the farm,Straight to the farm,Direkt zum Hof
@@ -2365,19 +2365,19 @@ Every fight lasts 135 s, not 120 s.","Ein Enddatum wurde nie vereinbart. Mit Abs
 Jeder Kampf dauert 135 s statt 120 s."
 INDUCTION BOOKLET,INDUCTION BOOKLET,EINARBEITUNGSHEFT
 "Forty pages. Nobody reads past the first.
-Staff train 25% faster at the personnel depot.","Forty pages. Nobody reads past the first.
-Staff train 25% faster at the personnel depot.","Vierzig Seiten. Niemand liest über die erste hinaus.
-Mitarbeiter lernen im Personaldepot 25% schneller."
+Training at the personnel depot takes 25% less time.","Forty pages. Nobody reads past the first.
+Training at the personnel depot takes 25% less time.","Vierzig Seiten. Niemand liest über die erste hinaus.
+Die Ausbildung im Personaldepot braucht 25% weniger Zeit."
 ON-THE-JOB TRAINING,ON-THE-JOB TRAINING,TRAINING AM ARBEITSPLATZ
 "The job is the training. The training is the job.
-Staff train another 25% faster.","The job is the training. The training is the job.
-Staff train another 25% faster.","Die Arbeit ist das Training. Das Training ist die Arbeit.
-Mitarbeiter lernen noch einmal 25% schneller."
+Training takes another 25% less time.","The job is the training. The training is the job.
+Training takes another 25% less time.","Die Arbeit ist das Training. Das Training ist die Arbeit.
+Die Ausbildung braucht noch einmal 25% weniger Zeit."
 ACCELERATED ONBOARDING,ACCELERATED ONBOARDING,BESCHLEUNIGTES ONBOARDING
 "Hired on Monday, deployed on Monday.
-Staff train another 25% faster.","Hired on Monday, deployed on Monday.
-Staff train another 25% faster.","Montags eingestellt, montags eingesetzt.
-Mitarbeiter lernen noch einmal 25% schneller."
+Training takes another 25% less time.","Hired on Monday, deployed on Monday.
+Training takes another 25% less time.","Montags eingestellt, montags eingesetzt.
+Die Ausbildung braucht noch einmal 25% weniger Zeit."
 FIELD HEADCOUNT,FIELD HEADCOUNT,FELDPERSONALSTAND
 "The field has been found to hold more staff.
 The army cap is raised by 2.","The field has been found to hold more staff.
@@ -3208,6 +3208,7 @@ OVERWRITE SAVE,OVERWRITE SAVE,SPIELSTAND ÜBERSCHREIBEN
 UNIVERSE CONVERTED TO CABBAGE,UNIVERSE CONVERTED TO CABBAGE,UNIVERSUM IN KOHLKÖPFE UMGEWANDELT
 NON-CABBAGE ITEMS REMAINING: %d,NON-CABBAGE ITEMS REMAINING: %d,VERBLEIBENDE NICHT-KOHLKOPF-GEGENSTÄNDE: %d
 AUTHORISED SIGNATORY: THE DIRECTOR,AUTHORISED SIGNATORY: THE DIRECTOR,ZEICHNUNGSBERECHTIGT: DER DIREKTOR
+VALID WITHOUT SIGNATURE,VALID WITHOUT SIGNATURE,OHNE UNTERSCHRIFT GÜLTIG
 PRESS LEFT MOUSE BUTTON TO CONVERT TO CABBAGE,PRESS LEFT MOUSE BUTTON TO CONVERT TO CABBAGE,LINKE MAUSTASTE DRÜCKEN: IN KOHLKOPF UMWANDELN
 THANK YOU FOR YOUR COOPERATION.,THANK YOU FOR YOUR COOPERATION.,VIELEN DANK FÜR IHRE KOOPERATION.
 THE DESK AND THE WALLS ARE NOT CABBAGE.,THE DESK AND THE WALLS ARE NOT CABBAGE.,DER TISCH UND DIE WÄNDE SIND KEIN KOHL.
@@ -4155,10 +4156,7 @@ Das Lager fasst 8,5M Kohlköpfe statt 7M."
 Storage holds 10M cabbages instead of 8.5M.","Nobody lives within thirty kilometres. The cabbages do.
 Storage holds 10M cabbages instead of 8.5M.","Im Umkreis von dreißig Kilometern wohnt niemand. Die Kohlköpfe schon.
 Das Lager fasst 10M Kohlköpfe statt 8,5M."
-"The street now pays 15% more without refusing.
-Raise your price on the slate to cash in.","The street now pays 15% more without refusing.
-Raise your price on the slate to cash in.","Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+"The street now pays 15% more without refusing. Raise your price on the slate to cash in.","The street now pays 15% more without refusing. Raise your price on the slate to cash in.","Die Straße zahlt jetzt 15% mehr, ohne abzulehnen. Erhöhen Sie Ihren Preis an der Tafel."
 "Every price is split in two. Both halves are charged.
 The street now pays 15% more without refusing.
 Raise your price on the slate to cash in.","Every price is split in two. Both halves are charged.
@@ -4362,18 +4360,14 @@ Cabbages you sell yourself pay 8.1× your price, not
 6.6×, and those you flick into the research lab give
 8.1× the Findings, not 6.6×.","Ihr Schreibtisch wurde versiegelt. Sie sitzen darin.
 Kohlköpfe, die Sie selbst verkaufen, bringen das 8,1-Fache Ihres Preises statt das 6,6-Fache, und die, die Sie selbst ins Forschungslabor schnippen, das 8,1-Fache an Befunden statt das 6,6-Fache."
-"A golden cabbage in the research lab gives 28×
-the Findings, not 25×.","A golden cabbage in the research lab gives 28×
-the Findings, not 25×.","Ein goldener Kohlkopf im Forschungslabor bringt das 28-Fache an Befunden, nicht das 25-Fache."
+"A golden cabbage in the research lab gives 28× the Findings, not 25×.","A golden cabbage in the research lab gives 28× the Findings, not 25×.","Ein goldener Kohlkopf im Forschungslabor bringt das 28-Fache an Befunden, nicht das 25-Fache."
 "Golden cabbages are tested for their half-life. The test bills by the hour.
 A golden cabbage in the research lab gives 32×
 the Findings, not 28×.","Golden cabbages are tested for their half-life. The test bills by the hour.
 A golden cabbage in the research lab gives 32×
 the Findings, not 28×.","Goldene Kohlköpfe werden auf ihre Halbwertszeit geprüft. Die Prüfung rechnet stundenweise ab.
 Ein goldener Kohlkopf im Forschungslabor bringt das 32-Fache an Befunden, nicht das 28-Fache."
-"A golden cabbage in the research lab gives 36×
-the Findings, not 32×.","A golden cabbage in the research lab gives 36×
-the Findings, not 32×.","Ein goldener Kohlkopf im Forschungslabor bringt das 36-Fache an Befunden, nicht das 32-Fache."
+"A golden cabbage in the research lab gives 36× the Findings, not 32×.","A golden cabbage in the research lab gives 36× the Findings, not 32×.","Ein goldener Kohlkopf im Forschungslabor bringt das 36-Fache an Befunden, nicht das 32-Fache."
 DECAY PREMIUM: LAB IV,DECAY PREMIUM: LAB IV,ZERFALLSPRÄMIE: LABOR IV
 "The gold decays into something more valuable. Research is pleased.
 A golden cabbage in the research lab gives 40×
@@ -4382,9 +4376,7 @@ A golden cabbage in the research lab gives 40×
 the Findings, not 36×.","Das Gold zerfällt in etwas Wertvolleres. Die Forschung ist zufrieden.
 Ein goldener Kohlkopf im Forschungslabor bringt das 40-Fache an Befunden, nicht das 36-Fache."
 DECAY PREMIUM: LAB V,DECAY PREMIUM: LAB V,ZERFALLSPRÄMIE: LABOR V
-"A golden cabbage in the research lab gives 45×
-the Findings, not 40×.","A golden cabbage in the research lab gives 45×
-the Findings, not 40×.","Ein goldener Kohlkopf im Forschungslabor bringt das 45-Fache an Befunden, nicht das 40-Fache."
+"A golden cabbage in the research lab gives 45× the Findings, not 40×.","A golden cabbage in the research lab gives 45× the Findings, not 40×.","Ein goldener Kohlkopf im Forschungslabor bringt das 45-Fache an Befunden, nicht das 40-Fache."
 DECAY PREMIUM: LAB VI,DECAY PREMIUM: LAB VI,ZERFALLSPRÄMIE: LABOR VI
 "Each golden cabbage is now a reference isotope.
 A golden cabbage in the research lab gives 50×
@@ -4704,9 +4696,9 @@ The army cap is raised by 2 more.","Alle haben sich freiwillig gemeldet. Das For
 Die Truppenobergrenze steigt um weitere 2."
 WEEKEND SEMINAR,WEEKEND SEMINAR,WOCHENENDSEMINAR
 "Attendance is optional. Absence is noted.
-Staff train another 25% faster.","Attendance is optional. Absence is noted.
-Staff train another 25% faster.","Die Teilnahme ist freiwillig. Abwesenheit wird vermerkt.
-Mitarbeiter lernen noch einmal 25% schneller."
+Training takes another 25% less time.","Attendance is optional. Absence is noted.
+Training takes another 25% less time.","Die Teilnahme ist freiwillig. Abwesenheit wird vermerkt.
+Die Ausbildung braucht noch einmal 25% weniger Zeit."
 MORNING DRILL,MORNING DRILL,MORGENAPPELL
 "Calisthenics at six. Coffee at never.
 All staff hit 15% harder.","Calisthenics at six. Coffee at never.

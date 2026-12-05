@@ -53,6 +53,10 @@ const NEEDLE_STOPS := Vector2(-0.02, 1.02)
 ## Below this (speed and distance to the acceptance) the needle is at rest and isn't re-posed.
 const NEEDLE_REST := 0.001
 const GAUGE_DROP := 0.6
+## The price's chalk is PRICE_SIZE big, and smaller once it would be wider than PRICE_ROOM px (at
+## the label's pixel size: the slate between the two arrows), so "$25.3K" stays on the board.
+const PRICE_SIZE := 96
+const PRICE_ROOM := 195.0
 ## What hovering the slate and the gauge explains; the gauge's dial (its own space) is hoverable.
 const BOARD_TIP := "Your price per cabbage. Click \"<\" or \">\" to change it by $1. Higher pays more per sale, but the street refuses more cabbages."
 ## The slate's tip by the forecast halves bought, at 2 * way + time: none, time, way, both.
@@ -74,6 +78,8 @@ var _step := 0
 var _wait := 0.0
 var _needle := 0.0
 var _needle_speed := 0.0
+## The price the chalk shows: when the save's price changes elsewhere (the NO TAXES card) it is rewritten.
+var _shown_price := 0
 
 @onready var _price: Label3D = $Price
 @onready var _rest := position
@@ -103,7 +109,7 @@ func _ready() -> void:
 		interactable.grabbed.connect(_press.bind(arrow[1]))
 		interactable.released.connect(func() -> void: _step = 0)
 		label.modulate = CHALK
-	_price.text = "$" + Num.text(SaveManager.save.sale_price)
+	_show_price(SaveManager.save.sale_price)
 	Interactable.hover_box(_gauge, GAUGE_BOX, GAUGE_TIP)
 	_gauge.visible = SaveManager.save.stamped.has("acceptance_meter")
 	_needle = acceptance(SaveManager.save)
@@ -119,6 +125,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var save := SaveManager.save
+	if save.sale_price != _shown_price:
+		_show_price(save.sale_price)
 	if save.slate_unlocked and not visible:
 		_drop()
 	if not _gauge.visible and save.stamped.has("acceptance_meter"):
@@ -227,8 +235,19 @@ func _rewrite(step: int) -> void:
 	if price == save.sale_price:
 		return
 	save.sale_price = price
-	_price.text = "$" + Num.text(price)
+	_show_price(price)
 	$Tap.cue(_price.global_position)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_price(SaveManager.save.sale_price)  # The decimal mark ("10.5K" / "10,5K").
+
+
+func _show_price(price: int) -> void:
+	_shown_price = price
+	_price.text = "$" + Num.text(price)
+	_price.font_size = Num.fit_size(_price.font, _price.text, PRICE_ROOM, PRICE_SIZE)
 
 
 ## The street threw a refused cabbage back onto the desk: the price shakes a little and blushes red, as if it knows, and

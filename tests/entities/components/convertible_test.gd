@@ -58,6 +58,22 @@ func test_the_hit_box_covers_the_parents_meshes() -> void:
 	assert_int(convertible.body.collision_layer).is_equal(Convertible.LAYER)
 
 
+func test_a_scene_shown_in_a_sub_viewport_under_the_prop_does_not_widen_its_hit_box_or_wear_its_skin() -> void:
+	var convertible := thing(Convertible.Mode.MATERIAL)
+	var lens := SubViewport.new()  # The telescope's launch site and universe: their own world, far away.
+	var far := MeshInstance3D.new()
+	var sea := PlaneMesh.new()
+	sea.size = Vector2(400.0, 400.0)
+	far.mesh = sea
+	far.position = Vector3(0.0, -20.0, 50.0)
+	lens.add_child(far)
+	convertible.get_parent().add_child(lens)
+	assert_vector(Convertible.bounds(convertible.get_parent()).size).is_equal_approx(Vector3(0.6, 0.4, 0.6), Vector3.ONE * 0.001)
+	convertible.convert_at(Vector3(1.0, 0.5, -2.0), true)
+	assert_object((convertible.get_parent().get_child(0) as MeshInstance3D).material_overlay).is_not_null()
+	assert_object(far.material_overlay).is_null()  # The other world's scene keeps its own look.
+
+
 func test_only_the_guns_ray_meets_the_hit_box() -> void:
 	thing(Convertible.Mode.POP, Vector3(0.0, 0.0, -3.0), false)
 	await await_idle_frame()

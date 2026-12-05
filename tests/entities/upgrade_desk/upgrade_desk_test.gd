@@ -1273,6 +1273,43 @@ func test_the_nudged_form_lifts_and_slides_toward_the_pad_then_settles_back() ->
 	assert_vector(look.position).is_equal_approx(Vector3.ZERO, Vector3.ONE * 0.001)
 
 
+func test_a_form_leaving_hover_in_the_tray_never_sinks_below_its_rest_into_the_tray() -> void:
+	var desk := _first_desk(UpgradeDesk.TRAY_COINS)
+	var card := desk._offered[0]
+	var look: Node3D = card.get_node("Look")
+	card.lift(true)
+	card._lifting.custom_step(UpgradeCard.HOVER_TIME + 0.01)
+	assert_float(look.position.y).is_equal_approx(UpgradeCard.HOVER_LIFT, 0.0001)
+	card.lift(false)
+	var lowest := look.position.y
+	for i in 40:
+		card._lifting.custom_step(UpgradeCard.HOVER_TIME / 30.0)
+		lowest = minf(lowest, look.position.y)
+	assert_float(lowest).is_greater_equal(-0.00001)
+	assert_float(look.position.y).is_equal_approx(0.0, 0.0001)
+
+
+func test_the_spiked_stack_leaving_hover_never_sinks_below_its_rest() -> void:
+	var desk := _first_desk(UpgradeDesk.TRAY_COINS)
+	if desk._top == null:  # A paper on the spike, so its top paper settles too.
+		var card := UpgradeCard.create(UpgradeDesk.CARDS[0])
+		desk.add_child(card)
+		card.position = desk._spike_spot(UpgradeDesk.sheets_under(desk._spiked))
+		desk._land(card)
+	desk._riffle(true)
+	desk._riffling.custom_step(UpgradeDesk.RIFFLE_TIME + 0.01)
+	desk._riffle(false)
+	var top_rest := desk._spike_spot(UpgradeDesk.sheets_under(desk._spiked)).y
+	var lowest := desk._stack.position.y
+	var top_lowest := desk._top.position.y - top_rest
+	for i in 40:
+		desk._riffling.custom_step(UpgradeDesk.RIFFLE_TIME / 30.0)
+		lowest = minf(lowest, desk._stack.position.y)
+		top_lowest = minf(top_lowest, desk._top.position.y - top_rest)
+	assert_float(lowest).is_greater_equal(-0.00001)
+	assert_float(top_lowest).override_failure_message("top paper").is_greater_equal(-0.00001)
+
+
 func test_the_stamp_tag_tells_the_player_to_pull_the_handle() -> void:
 	var desk := _first_desk(UpgradeDesk.TRAY_COINS)
 	assert_str((desk._tag as Label3D).text).is_equal("PULL TO STAMP")

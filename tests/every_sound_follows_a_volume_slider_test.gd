@@ -1,0 +1,96 @@
+extends GdUnitTestSuite
+## Every sound must answer to the Music or the SFX slider. A player left on Master (Godot's default)
+## or a bus that bypasses both sliders plays at full volume whatever the settings say.
+
+const LOCK := preload("res://tests/gdmaim_lock_test.gd")
+const PLAYER := r'^node name="([^"]+)" type="AudioStreamPlayer(?:2D|3D)?"'
+## The settings' master test tone is the one sound meant for the Master slider alone.
+const ON_MASTER := ["res://ui/sub/settings_ui.tscn:MasterAudioTest"]
+
+
+func test_every_audio_player_in_a_scene_sits_on_a_real_bus_other_than_master() -> void:
+	var header := RegEx.create_from_string(PLAYER)
+	var bus_line := RegEx.create_from_string(r'(?m)^bus = &"([^"]+)"')
+	var bad: Array[String] = []
+	var seen := 0
+	for path in scenes():
+		for section in FileAccess.get_file_as_string(path).split("\n["):
+			var m := header.search(section)
+			if m == null:
+				continue
+			seen += 1
+			var where := "%s:%s" % [path, m.get_string(1)]
+			var b := bus_line.search(section)
+			var bus := b.get_string(1) if b != null else "Master"
+			if where in ON_MASTER:
+				continue
+			if bus == "Master" or AudioServer.get_bus_index(bus) < 0:
+				bad.append("%s (bus %s)" % [where, bus])
+	assert_int(seen).is_greater(100)
+	assert_array(bad).override_failure_message("Put these on Music, SFX, Radio, War or WarMusic:\n" + "\n".join(bad)).is_empty()
+
+
+func test_every_audio_player_made_in_code_gets_a_bus() -> void:
+	var made := RegEx.create_from_string(r'AudioStreamPlayer(?:2D|3D)?\.new\(\)')
+	var bad: Array[String] = []
+	for path in scripts():
+		var source := FileAccess.get_file_as_string(path)
+		# ponytail: per file, not per player; a file making two players with one .bus line slips by.
+		if made.search(source) != null and not ".bus = " in source:
+			bad.append(path)
+	assert_array(bad).is_empty()
+
+
+## Each bus but Master moves with exactly one slider: by sending into Music or SFX, or (War, WarMusic,
+## kept clear of the war's duck) because the slider's setter drives it too.
+func test_every_bus_follows_exactly_one_volume_slider() -> void:
+	var settings := SettingsResource.new()
+	settings.music_volume = 1.0
+	settings.sfx_volume = 1.0
+	var at_full := chain_gains()
+	settings.music_volume = 0.5
+	settings.sfx_volume = 0.25
+	var turned_down := chain_gains()
+	settings.music_volume = 1.0
+	settings.sfx_volume = 1.0
+	var bad: Array[String] = []
+	for bus: String in at_full:
+		var moved: float = turned_down[bus] - at_full[bus]
+		if not (is_equal_approx(moved, linear_to_db(0.5)) or is_equal_approx(moved, linear_to_db(0.25))):
+			bad.append("%s moved %.1f dB" % [bus, moved])
+	assert_array(bad).override_failure_message("Route these into Music or SFX:\n" + "\n".join(bad)).is_empty()
+
+
+## bus name -> summed volume (dB) along its sends down to (not counting) Master.
+static func chain_gains() -> Dictionary:
+	var gains := {}
+	for i in range(1, AudioServer.bus_count):
+		var db := 0.0
+		var at := i
+		while at > 0:
+			db += AudioServer.get_bus_volume_db(at)
+			at = AudioServer.get_bus_index(AudioServer.get_bus_send(at))
+		gains[AudioServer.get_bus_name(i)] = db
+	return gains
+
+
+static func scenes() -> Array[String]:
+	var out: Array[String] = []
+	for dir: String in LOCK.SOURCE_DIRS:
+		collect_files(dir, ".tscn", out)
+	return out
+
+
+static func scripts() -> Array[String]:
+	var out: Array[String] = []
+	for dir: String in LOCK.SOURCE_DIRS:
+		LOCK.collect_scripts(dir, out)
+	return out
+
+
+static func collect_files(dir: String, ext: String, into: Array[String]) -> void:
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(ext):
+			into.append(dir.path_join(file))
+	for sub in DirAccess.get_directories_at(dir):
+		collect_files(dir.path_join(sub), ext, into)

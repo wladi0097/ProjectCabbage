@@ -732,6 +732,20 @@ func test_a_figure_dropped_in_a_zone_stands_there_and_the_glove_lets_go() -> voi
 	assert_bool(sheet.in_zone(holder)).is_true()
 
 
+func test_a_figure_set_down_comes_down_onto_the_paper_without_sinking_into_it() -> void:
+	var sheet := _sheet()
+	var holder := _figure(sheet)
+	var to := holder.position
+	holder.position.y = to.y + WarSheet.CARRY
+	var tween := sheet._settle(holder, to)
+	var lowest := holder.position.y
+	for i in 40:
+		tween.custom_step(WarSheet.SETTLE_TIME / 30.0)
+		lowest = minf(lowest, holder.position.y)
+	assert_float(lowest).is_greater_equal(to.y - 0.00001)
+	assert_float(holder.position.y).is_equal_approx(to.y, 0.0001)
+
+
 ## The table at war, the camera at the map: the war sheet takes the mouse.
 func _war_at_map() -> WarSheet:
 	var table := _table_at_war()

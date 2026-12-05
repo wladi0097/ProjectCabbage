@@ -120,7 +120,7 @@ mesh = ExtResource("6_token_look")
 [node name="Console" type="Node3D" parent="."]
 
 [node name="DeskButton" parent="Console" instance=ExtResource("7_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.535)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.85)
 
 [node name="FarmButton" parent="Console" instance=ExtResource("7_button")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.675)
@@ -129,8 +129,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.675)
 text = "TO FARM"
 
 [node name="SpaceButton" parent="Console" instance=ExtResource("7_button")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.85)
-visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, -0.535)
 
 [node name="Stencil" parent="Console/SpaceButton"]
 text = "TO SPACE"

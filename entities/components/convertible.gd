@@ -68,15 +68,24 @@ static func targetable(convertible: Node) -> bool:
 	return parent == null or (parent.is_visible_in_tree())
 
 
-## The box round every mesh under `root` (and root itself), in root's own space.
+## Every mesh under `root` (and root itself) in root's own world: a SubViewport's scene is left out.
+static func meshes(root: Node3D) -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	for node: Node in [root] + root.find_children("*", "GeometryInstance3D", true, false):
+		if (node is MeshInstance3D or node is MultiMeshInstance3D) and node.get_viewport() == root.get_viewport():
+			out.append(node as GeometryInstance3D)
+	return out
+
+
+## The box round every mesh under `root` (and root itself), in root's own space. Meshes in a
+## SubViewport under it (the telescope's launch site and universe) live in another world and are
+## left out: counted, they made the telescope's box kilometres wide, round the camera, and a ray
+## from inside a box never hits it, so the telescope could not be shot and the ending stuck.
 static func bounds(root: Node3D) -> AABB:
 	var box := AABB()
 	var first := true
 	var to_root := root.global_transform.affine_inverse()
-	for node: Node in [root] + root.find_children("*", "GeometryInstance3D", true, false):
-		if not (node is MeshInstance3D or node is MultiMeshInstance3D):
-			continue
-		var geometry := node as GeometryInstance3D
+	for geometry in meshes(root):
 		var local := to_root * geometry.global_transform * geometry.get_aabb()
 		box = local if first else box.merge(local)
 		first = false
@@ -166,9 +175,8 @@ func _ripple(point: Vector3, instant := false) -> void:
 	var reach := 0.0
 	for i in 8:
 		reach = maxf(reach, point.distance_to(box.get_endpoint(i)))
-	for node: Node in [parent] + parent.find_children("*", "GeometryInstance3D", true, false):
-		if node is MeshInstance3D or node is MultiMeshInstance3D:
-			(node as GeometryInstance3D).material_overlay = skin
+	for geometry in meshes(parent):
+		geometry.material_overlay = skin
 	if instant:
 		skin.set_shader_parameter(&"radius", reach + 0.2)
 		return

@@ -608,7 +608,7 @@ Their grid feeds the compactor. Every plain cabbage from the chute holds 12 cabb
 	# from stock: a comfort, under a minute of the farms' harvest then (tools/pace.py `ch3`).
 	{id = "farm_shortcut", price = 1000, currency = "stock", title = "FASTER TO OUR FARMS", needs = ["negotiation"],
 		body = "Time spent in corridors is not billable. The corridors have been shortened.
-A TO FARM button stands above TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk."},
+A TO FARM button stands below TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk."},
 	# Merging (optional, GameEvents.DRY_LEFT; chapter 3, where the coins pile up): no effect here,
 	# entities/coins/ (CoinPile.MERGE_CARD) merges the coins lying on the desk once coin_merge is
 	# stamped, entities/qa_bay/ (QaBay.MERGE_CARD) the Findings tokens once token_merge is. How often
@@ -1489,11 +1489,12 @@ static func stack_mesh(sheets: int) -> Mesh:
 
 
 ## Hovered, the top paper rides up the spike and tips, and the stack under it lifts a touch, so the
-## pile reads as clickable; unhovered they settle back down.
+## pile reads as clickable; unhovered they settle back down, without overshoot (it would sink them
+## into the spike base and the paper below).
 func _riffle(on: bool) -> void:
 	if _riffling != null:
 		_riffling.kill()
-	_riffling = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_riffling = create_tween().set_parallel().set_trans(Tween.TRANS_BACK if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_riffling.tween_property(_stack, "position:y", STACK_LIFT if on else 0.0, RIFFLE_TIME)
 	if _top != null:
 		var rest := _spike_spot(sheets_under(_spiked)).y

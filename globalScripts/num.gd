@@ -32,6 +32,15 @@ static func text(n: int, locale := TranslationServer.get_locale()) -> String:
 	return minus + digits
 
 
+## The font size `line` is printed at on a fixed surface `width` px wide: `most`, or smaller until
+## it fits (never under `least`), so a big number shrinks instead of running off its object.
+static func fit_size(font: Font, line: String, width: float, most: int, least := 8) -> int:
+	var px := most
+	while px > least and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
+
+
 ## The raised digits a power of ten is written with (OswaldSuperscripts.ttf fills in what Oswald lacks).
 const SUPERSCRIPT := "⁰¹²³⁴⁵⁶⁷⁸⁹"
 

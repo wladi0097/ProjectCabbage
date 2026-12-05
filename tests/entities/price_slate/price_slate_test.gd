@@ -262,3 +262,48 @@ func test_mandatory_consumption_keeps_what_a_good_mood_adds() -> void:
 	save.demand_mood = 1.3
 	save.tree_bought.append(Slate.MANDATORY)
 	assert_float(Slate.street_mood(save)).is_equal(1.3)
+
+
+## Every marketing multiplier in the game together (desk cards, projector slogans, milestones) comes
+## to about x2110 (the chalked price then tops out near $25.3K): this is a little over it.
+const MOST_MARKETING := 2200.0
+
+
+func test_the_dearest_price_the_slate_ever_takes_fits_between_its_arrows_in_every_language() -> void:
+	var locale := TranslationServer.get_locale()
+	for lang in ["en", "de"]:
+		TranslationServer.set_locale(lang)
+		for price in [10500, 25300, Slate.max_price(MOST_MARKETING)]:
+			_slate_save().sale_price = price
+			var label: Label3D = _slate().get_node("Price")
+			var wide := label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+			assert_float(wide).override_failure_message("%s at %d" % [label.text, label.font_size]).is_less_equal(Slate.PRICE_ROOM)
+			assert_int(label.font_size).is_greater_equal(60)  # Still read from across the desk.
+	TranslationServer.set_locale(locale)
+
+
+func test_an_everyday_price_keeps_its_full_size_chalk() -> void:
+	for price in [2, 26, 999]:
+		_slate_save().sale_price = price
+		assert_int((_slate().get_node("Price") as Label3D).font_size).is_equal(Slate.PRICE_SIZE)
+
+
+func test_the_price_room_lies_between_the_two_arrows() -> void:
+	_slate_save()
+	var slate := _slate()
+	var label: Label3D = slate.get_node("Price")
+	var inner := (slate.get_node("Up") as Node3D).position.x - 0.03  # The ">" chalk's half width.
+	assert_float(Slate.PRICE_ROOM * label.pixel_size * 0.5).is_less(inner)
+
+
+func test_a_price_changed_off_the_slate_like_the_no_taxes_card_is_chalked_anew() -> void:
+	var save := _slate_save()
+	save.marketing = 2000.0
+	save.sale_price = 10000
+	var slate := _slate()
+	var label: Label3D = slate.get_node("Price")
+	UpgradeDesk.apply("no_taxes", save)
+	assert_int(save.sale_price).is_equal(11900)
+	slate._process(0.0)
+	assert_str(label.text).is_equal("$" + Num.text(11900))
+	assert_float(label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x).is_less_equal(Slate.PRICE_ROOM)
