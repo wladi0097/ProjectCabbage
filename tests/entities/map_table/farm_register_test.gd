@@ -665,10 +665,45 @@ func test_the_hint_names_the_site_with_its_price_and_what_is_ours_never_what_is_
 	assert_str(sheet.hint(&"K-2")).is_equal(called + ". Company property.")
 
 
+func test_a_farm_goes_by_one_translated_name_on_its_tag_hint_deed_and_war_report() -> void:
+	TranslationServer.set_locale("ru")
+	var sheet := _register()
+	var tag: Label
+	for label in sheet.get_node("Page/Sheet").get_children():
+		if label is Label and label.text == "Kohlrabach Holding":
+			tag = label
+	assert_str(tag.tr(tag.text)).is_equal("Холдинг Кольрабах")
+	assert_str(sheet.site_title(&"K-2")).is_equal("Холдинг Кольрабах")
+	assert_str(sheet.hint(&"K-2")).starts_with("Холдинг Кольрабах. ")
+	sheet.press(&"K-2")
+	assert_str((sheet.get_node("Deed/Page/Form/Title") as Label).text).is_equal("Холдинг Кольрабах")
+	TranslationServer.set_locale("en")
+
+
+func test_every_farm_name_fits_its_deed_on_one_line_and_its_war_report_in_every_language() -> void:
+	var deed: FarmDeed = auto_free(load("res://entities/map_table/farm_deed.tscn").instantiate())
+	add_child(deed)
+	var report: WarReport = auto_free(load("res://entities/map_table/war_report.tscn").instantiate())
+	add_child(report)
+	var on_deed := deed.get_node("Page/Form/Title") as FitLabel
+	var on_report := report.get_node("Page/Form/Title") as FitLabel
+	for country: StringName in WorldRegister.COUNTRIES:
+		var sheet := _register(country)
+		for locale: String in GameLocales.all():
+			TranslationServer.set_locale(locale)
+			for spot: StringName in sheet._sites:
+				var called := sheet.site_title(spot)
+				for title: FitLabel in [on_deed, on_report]:
+					var px := title.size_for(called)
+					var wide := title.get_theme_font(&"font").get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+					assert_float(wide).override_failure_message("%s %s: %s (%d px)" % [title.owner.name, locale, called, wide]).is_less(title.size.x)
+	TranslationServer.set_locale("en")
+
+
 func test_the_tags_and_the_hint_are_german_in_german() -> void:
 	TranslationServer.set_locale("de")
 	var sheet := _register()
-	assert_str(sheet.hint(&"K-2")).is_equal(_building(sheet, "K-2").title + ". Preis: $60K. Klicken für die Urkunde.")
+	assert_str(sheet.hint(&"K-2")).is_equal("Holding Kohlrabach. Preis: $60K. Klicken für die Urkunde.")  # The name in German too.
 	_buy(sheet, "K-1")
 	assert_str(_tag(sheet, "K-1").text).is_equal("ERWORBEN")
 	SaveManager.save.farms_owned = PackedStringArray(["K-1", "K-2", "K-3", "K-4", "K-5"])

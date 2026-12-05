@@ -791,7 +791,7 @@ func lifted(pixel: Vector2, height: float) -> Vector2:
 
 ## Nothing while a deed lies on the sheet: it says all of it, and the slip would lie on it.
 func hint(spot: StringName) -> String:
-	return hint_text(SaveManager.save, spot, _sites[spot].title) if _sites.has(spot) and _deed_site == &"" else ""
+	return hint_text(SaveManager.save, spot, site_title(spot)) if _sites.has(spot) and _deed_site == &"" else ""
 
 
 func hover(spot: StringName) -> void:
@@ -895,7 +895,7 @@ func _print_deed() -> void:
 	var war := war_ready(save, _deed_site)
 	var bill := _deed_bill()
 	_deed_lacks = lacks(save, bill, _out())
-	_deed.fill(_sites[_deed_site].title, _deed_site, bill, _deed_lacks,
+	_deed.fill(site_title(_deed_site), _deed_site, bill, _deed_lacks,
 			World.reason(save, id) if war else reason(save, _deed_site))
 	_deed.letter(&"war" if war else &"deed", World.reach(save, id) if war else "")  # Before the band: its note is the haggle's.
 	var what := tender(save, _deed_site)
@@ -1126,9 +1126,10 @@ func celebrate(spot: StringName) -> void:
 	_dealing.tween_callback(_offer_done)
 
 
-## The name of farm site `spot` on this sheet.
+## The name of farm site `spot` on this sheet, translated: the one name its tag, hint, deed and war
+## report all print.
 func site_title(spot: StringName) -> String:
-	return _sites[spot].title
+	return tr(_sites[spot].title)
 
 
 func hint_title() -> String:

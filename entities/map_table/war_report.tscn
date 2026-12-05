@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://entities/map_table/war_report.gd" id="1_report"]
 [ext_resource type="Shader" path="res://assets/shaders/map_sheet.gdshader" id="2_shader"]
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="sfx_cue"]
+[ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="fit_2d"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_1.wav" id="sfx_deed_slide_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_2.wav" id="sfx_deed_slide_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_3.wav" id="sfx_deed_slide_3"]
@@ -114,6 +115,7 @@ text = "Ballhead Moor Holding"
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
+script = ExtResource("fit_2d")
 
 [node name="Site" type="Label" parent="Page/Form"]
 layout_mode = 0

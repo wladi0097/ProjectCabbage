@@ -234,6 +234,8 @@ theme_override_constants/line_spacing = -10
 text = "Ballhead Moor Holding"
 vertical_alignment = 1
 autowrap_mode = 2
+script = ExtResource("fit_2d")
+lines = 1
 
 [node name="Site" type="Label" parent="Page/Form"]
 layout_mode = 0

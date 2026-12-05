@@ -171,11 +171,25 @@ static func is_lettering(label: Label) -> bool:
 
 
 ## The size map lettering `label` prints at in the current language: its drawn size, smaller for a
-## translation wider than its English or German (Num.home_size).
+## translation wider than its English or German (Num.home_size); a farm's name tag only for a name
+## wider than the tag (NAME_TAG_ROOM), never under Num.HOME_LEAST of it either way.
 static func lettering_size(label: Label) -> int:
 	var drawn: int = label.get_meta(&"drawn_size", label.get_theme_font_size(&"font_size"))
 	label.set_meta(&"drawn_size", drawn)
+	if is_name_tag(label):
+		return Num.fit_size(label.get_theme_font(&"font"), TranslationServer.translate(label.text), NAME_TAG_ROOM, drawn, ceili(drawn * Num.HOME_LEAST))
 	return Num.home_size(label.text, drawn, label.get_theme_font(&"font"))
+
+
+## The room a farm's name prints in on its name tag (px): the tag's 230 px, a hair inside.
+const NAME_TAG_ROOM := 224.0
+
+
+## Whether `label` is a farm's name tag: the lettering right before the site's price tag (Price_<site>).
+static func is_name_tag(label: Label) -> bool:
+	var parent := label.get_parent()
+	var next := label.get_index() + 1
+	return parent != null and next < parent.get_child_count() and String(parent.get_child(next).name).begins_with("Price_")
 
 
 ## What can be pointed at on the open sheet at art pixel `pixel` (a farm site's id), or nothing.

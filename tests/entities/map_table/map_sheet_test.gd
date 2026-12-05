@@ -150,12 +150,46 @@ func test_the_product_is_called_cabbage_on_every_sheet_never_unit() -> void:
 			assert_bool(text.to_lower().contains("unit")).override_failure_message(text).is_false()
 
 
-func test_names_and_numbers_are_left_as_they_are_in_every_language() -> void:
+func test_numbers_and_grid_letters_are_left_as_they_are_and_names_are_translated() -> void:
 	for label in _labels(_sheet("kohlmark")):
-		if label.text in ["Rotkohlheim Holding", "WIRSINGEN", "N", "20 km", "1 : 240 000"]:
+		if label.text in ["N", "A", "5", "20 km", "1 : 240 000"]:
 			assert_int(label.auto_translate_mode).override_failure_message(label.text).is_equal(Node.AUTO_TRANSLATE_MODE_DISABLED)
-		if label.text in ["KOHLMARK - NATIONAL FARM REGISTER", "SHEET", "Trunk Road B-12"]:
+		if label.text in ["KOHLMARK - NATIONAL FARM REGISTER", "SHEET", "STATUS", "Trunk Road B-12", "Rotkohlheim Holding",
+				"WIRSINGEN", "I. Rotkohlheim", "The Sennick", "KAPUSTRIA"]:
 			assert_int(label.auto_translate_mode).override_failure_message(label.text).is_not_equal(Node.AUTO_TRANSLATE_MODE_DISABLED)
+	for label in _labels(_sheet("world")):
+		if label.text in ["Kohlmark", "Ostrevia", "Veldmark", "Sulvania", "Grauland"]:
+			assert_int(label.auto_translate_mode).override_failure_message(label.text).is_not_equal(Node.AUTO_TRANSLATE_MODE_DISABLED)
+
+
+func test_every_place_name_on_every_sheet_reads_in_every_language_latin_scripts_keep_it_the_others_transliterate() -> void:
+	# A name's place part stays as it is in the Latin-script languages and is written in the
+	# language's own script in the others: never left in Latin letters there.
+	var latin := RegEx.create_from_string("[A-Za-z]{3,}")
+	var numeral := RegEx.create_from_string("^[IVX]+\\. ")  # A district's number: I. Rotkohlheim.
+	var keys: Array[String] = []
+	for id: String in ["world"] + SHEETS.slice(2):
+		for label in _labels(_sheet(id)):
+			if label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED and not label.name.begins_with("Price_"):
+				keys.append(label.text)
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for key in keys:
+			var shown := tr(key)
+			assert_str(shown).override_failure_message("%s has no %s" % [key, locale]).is_not_empty()
+			if locale in ["ru", "uk", "zh", "ja", "ko"] and not key.contains("B-") and not key.contains("FORM"):
+				assert_object(latin.search(numeral.sub(shown, ""))).override_failure_message("%s: %s" % [locale, shown]).is_null()
+	TranslationServer.set_locale("en")
+	assert_str(_tr_in("ru", "Rotkohlheim Holding")).is_equal("Холдинг Роткольхайм")
+	assert_str(_tr_in("fr", "Spitzfurt Estate")).is_equal("Domaine de Spitzfurt")
+	assert_str(_tr_in("de", "Grünkohlen Holding")).is_equal("Holding Grünkohlen")
+
+
+func _tr_in(locale: String, key: String) -> String:
+	TranslationServer.set_locale(locale)
+	var shown := tr(key)
+	TranslationServer.set_locale("en")
+	return shown
 
 
 func test_every_translated_piece_of_lettering_is_in_the_translation_table() -> void:
@@ -215,6 +249,25 @@ func test_a_farm_sites_name_fits_its_name_tag_without_being_set_smaller_than_it_
 			var width := label.get_theme_font(&"font").get_string_size(site.name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 			assert_float(width).override_failure_message("%s overflows its tag" % site.name).is_less(site.name_tag.w)
 			assert_int(size).override_failure_message("%s is set too small" % site.name).is_greater_equal(24)
+
+
+func test_a_farm_sites_name_fits_its_name_tag_in_every_language_never_shrunk_past_readable() -> void:
+	for id: String in SHEETS.slice(2):
+		var sheet := _sheet(id)
+		var by_text := {}
+		for label in _labels(sheet):
+			by_text[label.text] = label
+		for locale: String in GameLocales.all():
+			TranslationServer.set_locale(locale)
+			for site: Dictionary in _farm_sites(id):
+				var label: Label = by_text[site.name]
+				assert_bool(MapSheet.is_name_tag(label)).override_failure_message(site.name).is_true()
+				var shown := tr(site.name)
+				var size := MapSheet.lettering_size(label)
+				var width := label.get_theme_font(&"font").get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+				assert_float(width).override_failure_message("%s %s overflows its tag (%d px)" % [locale, shown, width]).is_less(site.name_tag.w)
+				assert_int(size).override_failure_message("%s %s is set too small" % [locale, shown]).is_greater_equal(19)
+			TranslationServer.set_locale("en")
 
 
 func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_lines_in_every_language() -> void:
