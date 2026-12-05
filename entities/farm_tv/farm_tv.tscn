@@ -107,13 +107,17 @@ uv1_scale = Vector3(2, 2, 2)
 material = SubResource("SpaceRim")
 size = Vector3(0.046, 0.048, 0.006)
 
-[sub_resource type="StandardMaterial3D" id="SplitLine"]
-albedo_color = Color(0.1, 0.11, 0.1, 1)
-roughness = 0.8
+[sub_resource type="BoxMesh" id="SurroundMesh"]
+material = SubResource("SpaceRim")
+size = Vector3(0.056, 0.174, 0.0045)
 
-[sub_resource type="BoxMesh" id="SplitLineMesh"]
-material = SubResource("SplitLine")
-size = Vector3(0.042, 0.0016, 0.001)
+[sub_resource type="StandardMaterial3D" id="Well"]
+albedo_color = Color(0.03, 0.032, 0.03, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="WellMesh"]
+material = SubResource("Well")
+size = Vector3(0.05, 0.168, 0.002)
 
 [sub_resource type="StyleBoxFlat" id="HintPaper"]
 content_margin_left = 10.0
@@ -209,13 +213,37 @@ material_override = SubResource("Led")
 [node name="Screen" parent="Corner/Tv" index="5"]
 material_override = SubResource("Glass")
 
+[node name="Frame" type="Node3D" parent="Corner/Tv"]
+
+[node name="Surround" type="MeshInstance3D" parent="Corner/Tv/Frame"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.243, 0.2565)
+mesh = SubResource("SurroundMesh")
+
+[node name="Well" type="MeshInstance3D" parent="Corner/Tv/Frame"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.243, 0.2585)
+mesh = SubResource("WellMesh")
+
+[node name="Desk" type="Node3D" parent="Corner/Tv"]
+
+[node name="Rim" type="MeshInstance3D" parent="Corner/Tv/Desk"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.299, 0.259)
+mesh = SubResource("SpaceRimMesh")
+
+[node name="Plate" type="MeshInstance3D" parent="Corner/Tv/Desk"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.299, 0.2625)
+mesh = SubResource("SpacePlateMesh")
+
 [node name="Stencil" type="Label3D" parent="Corner/Tv"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.19, 0.265)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.311, 0.2668)
 pixel_size = 0.00015
 modulate = Color(0.1, 0.11, 0.1, 1)
 text = "TO DESK"
 font = ExtResource("7_font")
-font_size = 64
+font_size = 48
 outline_size = 0
 line_spacing = -14.0
 autowrap_mode = 3
@@ -225,32 +253,25 @@ box = 0.036
 lines = 2
 
 [node name="Split" type="Node3D" parent="Corner/Tv"]
-visible = false
 
-[node name="Divider" type="MeshInstance3D" parent="Corner/Tv/Split"]
+[node name="Rim" type="MeshInstance3D" parent="Corner/Tv/Split"]
 gi_mode = 0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.21, 0.2635)
-mesh = SubResource("SplitLineMesh")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.243, 0.259)
+mesh = SubResource("SpaceRimMesh")
 
-[node name="DeskStencil" type="Label3D" parent="Corner/Tv/Split"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.2425, 0.265)
-pixel_size = 0.00015
-modulate = Color(0.1, 0.11, 0.1, 1)
-text = "TO DESK"
-font = ExtResource("7_font")
-font_size = 48
-outline_size = 0
-script = ExtResource("fit_3d")
-box = 0.042
+[node name="Plate" type="MeshInstance3D" parent="Corner/Tv/Split"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.243, 0.2625)
+mesh = SubResource("SpacePlateMesh")
 
 [node name="MapArrow" type="MeshInstance3D" parent="Corner/Tv/Split"]
 gi_mode = 0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.043, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0125, 0.0025)
 mesh = ExtResource("10_arrow")
 material_override = SubResource("MapArrow")
 
 [node name="MapStencil" type="Label3D" parent="Corner/Tv/Split"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.1995, 0.265)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.255, 0.2668)
 pixel_size = 0.00015
 modulate = Color(0.1, 0.11, 0.1, 1)
 text = "TO MAP"
@@ -289,26 +310,25 @@ font_size = 64
 outline_size = 0
 
 [node name="Space" type="Node3D" parent="Corner/Tv"]
-visible = false
 
 [node name="Rim" type="MeshInstance3D" parent="Corner/Tv/Space"]
 gi_mode = 0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.3, 0.259)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.187, 0.259)
 mesh = SubResource("SpaceRimMesh")
 
 [node name="Plate" type="MeshInstance3D" parent="Corner/Tv/Space"]
 gi_mode = 0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.3, 0.2625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.187, 0.2625)
 mesh = SubResource("SpacePlateMesh")
 
 [node name="Arrow" type="MeshInstance3D" parent="Corner/Tv/Space"]
 gi_mode = 0
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0695, 0.0025)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0435, 0.0025)
 mesh = ExtResource("10_arrow")
 material_override = SubResource("SpaceArrow")
 
 [node name="Stencil" type="Label3D" parent="Corner/Tv/Space"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.312, 0.2668)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.199, 0.2668)
 pixel_size = 0.00015
 modulate = Color(0.1, 0.11, 0.1, 1)
 text = "TO SPACE"

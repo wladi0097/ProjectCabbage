@@ -12,17 +12,16 @@ extends Node3D
 ## are their pilot windows, lit for the channel showing) switch the glass
 ## between `screen_scene` (the fields) and `tree_scene` (the farm tree, locked until its card) with
 ## STATIC_TIME of static; the channel is kept in save.farm_channel.
-## The view keys under the CH keys, top to bottom (keys(), KEY_*): with the telescope (Telescope.bought: its
-## card, nothing to buy) a key built like BACK in the power lamp's place (`Corner/Tv/Space`: the same plate
-## in a chrome rim, the BACK arrow, a stencil; the arrow lit and the stencil inked oxblood on hover; the
-## lamp's jewel hides, its bezel under the key); the BACK key; once the shortcut card is stamped
-## (MapTable.shortcut) BACK is split in two (`Corner/Tv/Split` shows, the plain `Stencil` hides), its
-## bottom half a key of its own. Where each goes reads top to bottom in VIEW_ORDER like every view
-## switcher (key_view, the stencils written to match): TO DESK always first (Esc too: back to the desk),
-## then TO MAP (to_map: a dip to dark, `Dip`, the camera at the map table, `map`, the set off), then
-## TO SPACE (to_space: the same dip, the set off, the camera home at the desk and the telescope's view
-## open, Telescope.look). So with the telescope the lamp-place key is TO DESK and BACK goes on to the
-## map or space; the node names (Space, MapStencil, space_frame...) name the keys, not where they go.
+## The view keys under the CH keys: one framed block (`Corner/Tv/Frame`: a chrome surround round a dark
+## well), three keys of one size (KEY_HALF) evenly spaced (KEY_CENTRES), built like the CH keys (a pale
+## plate in a chrome rim, the arrow lit and the stencil inked oxblood on hover). Top to bottom they read
+## in VIEW_ORDER like every view switcher, each always in its own place (KEY_VIEWS): TO DESK (`Desk`, the
+## model's BackArrow, `Stencil`; Esc too: back to the desk), TO MAP (`Split`: to_map, a dip to dark, `Dip`,
+## the camera at the map table, `map`, the set off; once the shortcut card is stamped, MapTable.shortcut),
+## TO SPACE (`Space`: to_space, the same dip, the set off, the camera home at the desk and the telescope's
+## view open, Telescope.look; with the telescope, Telescope.bought: its card, nothing to buy). A key not
+## open yet stands blank in its place (plate and rim, no arrow, no stencil, not pressable), as the map
+## table's console blanks its sockets. The power lamp sits on the case under the panel.
 ## go_to_tv() is the map's way here (its TO FARM button, in the same dip).
 
 const CARD := "family_farm"
@@ -36,11 +35,11 @@ const VIEW_SPACE := &"space"
 const VIEW_ORDER: Array[StringName] = [VIEW_DESK, VIEW_FARM, VIEW_MAP, VIEW_SPACE]
 ## Each view's stencil on a switcher's button.
 const VIEW_LABELS := {VIEW_DESK: "TO DESK", VIEW_FARM: "TO FARM", VIEW_MAP: "TO MAP", VIEW_SPACE: "TO SPACE"}
-## The view keys (keys()): the key in the power lamp's place, the BACK key (its top half once split),
-## the split key's bottom half.
-const KEY_TOP := 0
-const KEY_BACK := 1
-const KEY_LOW := 2
+## The view keys (keys()), top to bottom, and where each goes (in VIEW_ORDER).
+const KEY_DESK := 0
+const KEY_MAP := 1
+const KEY_SPACE := 2
+const KEY_VIEWS: Array[StringName] = [VIEW_DESK, VIEW_MAP, VIEW_SPACE]
 ## The hint slip under a view key, by where it goes.
 const HINTS := {VIEW_DESK: "Back to the desk", VIEW_MAP: "Straight to the map", VIEW_SPACE: "Straight to the telescope"}
 ## The glass in the model: centre, normal +Z, half size (m), and the viewport it shows (px).
@@ -49,24 +48,15 @@ const SCREEN_HALF := Vector2(0.374063, 0.19)
 const SCREEN_PIXELS := Vector2(1512, 768)
 ## Barrel warp of the glass; the same as WARP in crt_screen.gdshader.
 const WARP := 0.06
-## The BACK button at the foot of the set's narrow right panel (the CH 1 / CH 2 keys above it): front
-## face centre and half size (m), as the glass; the click target takes in its chrome rim.
-const BACK_CENTRE := Vector3(0.404063, 0.21, 0.263)
-const BACK_HALF := Vector2(0.024, 0.045)
-## The split BACK key's halves (MapTable.shortcut): TO DESK on top, TO MAP below, each this half size.
-const SPLIT_BACK_CENTRE := Vector3(0.404063, 0.2325, 0.263)
-const MAP_CENTRE := Vector3(0.404063, 0.1875, 0.263)
-const SPLIT_HALF := Vector2(0.024, 0.0225)
-## The TO MAP stencil hovered: the oxblood of the map table's buttons (pale ink would vanish on the key).
+## The view keys' faces (KEY_*, top to bottom, the block under the CH keys on the narrow right panel)
+## and the half size of each, rim included (the click target), as the glass.
+const KEY_CENTRES: Array[Vector3] = [Vector3(0.404063, 0.299, 0.2655), Vector3(0.404063, 0.243, 0.2655), Vector3(0.404063, 0.187, 0.2655)]
+const KEY_HALF := Vector2(0.023, 0.024)
+## A view key's stencil hovered: the oxblood of the map table's buttons (pale ink would vanish on the key).
 const MAP_HOVER_INK := Color(0.6, 0.1, 0.08)
 ## The CH 1 / CH 2 keys at the top of the panel, as BACK (the model's CZ), rim included.
 const CHANNEL_CENTRES: Array[Vector3] = [Vector3(0.404063, 0.47, 0.263), Vector3(0.404063, 0.385, 0.263)]
 const CHANNEL_HALF := Vector2(0.023, 0.039)
-## TO SPACE: its face right above BACK, where the power lamp sat (a hair prouder than the other keys,
-## centred on the lamp's bezel, which it hides), and its click target's half size, rim included: the size of
-## the TO DESK / TO MAP halves of the BACK key, its arrow and stencil set as on TO MAP.
-const SPACE_CENTRE := Vector3(0.404063, 0.3, 0.2655)
-const SPACE_HALF := SPLIT_HALF
 ## The power lamp's glow at full power; dark (0) with the set off, i.e. while the camera is on the desk.
 const LAMP_GLOW := 1.1
 ## The TV view: the set's case (CASE_HALF_W either side of the glass's centre + VIEW_SHIFT) fills
@@ -166,23 +156,18 @@ var _desk_view: Transform3D
 @onready var _dark: ColorRect = $Dip/Dark
 ## The hint slip that follows the mouse over a view key (HINTS: where it goes).
 @onready var _hint: Label = $HintLayer/Hint
-## The plain TO DESK stencil, and the split key's divider and two stencils (shown instead once split).
-@onready var _stencil: Label3D = $Corner/Tv/Stencil
-@onready var _split: Node3D = $Corner/Tv/Split
-@onready var _desk_stencil: Label3D = $Corner/Tv/Split/DeskStencil
+## TO MAP's stencil and arrow (the BACK arrow's mesh), shown once it is open.
 @onready var _map_stencil: Label3D = $Corner/Tv/Split/MapStencil
 @onready var _map_ink := _map_stencil.modulate
-## The TO MAP half's arrow (the BACK arrow's mesh), lit like it on hover.
 @onready var _map_arrow: MeshInstance3D = $Corner/Tv/Split/MapArrow
+@onready var _map_rest := _map_arrow.position
 ## The burst of static over the glass on a channel switch, and the channel buttons.
 @onready var _static: CanvasItem = $ScreenViewport/Static
 @onready var _buttons: Array[MeshInstance3D] = [$Corner/Tv/Channel1, $Corner/Tv/Channel2]  # their pilot windows
-## TO SPACE (shown with the telescope), its arrow and stencil, and the power lamp's jewel it takes the place of.
-@onready var _space_key: Node3D = $Corner/Tv/Space
+## TO SPACE's arrow and stencil, shown with the telescope.
 @onready var _space_arrow: MeshInstance3D = $Corner/Tv/Space/Arrow
 @onready var _space_rest := _space_arrow.position
 @onready var _space_stencil: Label3D = $Corner/Tv/Space/Stencil
-@onready var _led_mesh: Node3D = $Corner/Tv/Led
 
 
 func _ready() -> void:
@@ -208,15 +193,11 @@ func _ready() -> void:
 	_remote.visible = owned
 	_corner.visible = owned
 	_set_power(0.0)
-	_show_split()
-	_show_space()
-	_label_keys()
+	_show_keys()
 
 
 func _process(delta: float) -> void:
-	_show_split()
-	_show_space()
-	_label_keys()
+	_show_keys()
 	if _at_tv:
 		SaveManager.save.tv_seconds += delta
 	_static_left = maxf(_static_left - delta, 0.0)
@@ -227,8 +208,8 @@ func _process(delta: float) -> void:
 	_light_corner()
 	_hint.visible = hint_shown(_back_hover or _map_hover or _space_hover, BossReport.up)
 	if _hint.visible:
-		var key := map_frame() if _map_hover else space_frame() if _space_hover else back_frame()
-		var below := _camera.unproject_position(key * Vector3(0.0, -back_half().y - 0.07, 0.0))
+		var key := key_frame(KEY_MAP if _map_hover else KEY_SPACE if _space_hover else KEY_DESK)
+		var below := _camera.unproject_position(key * Vector3(0.0, -KEY_HALF.y - 0.07, 0.0))
 		_hint.position = below - Vector2(_hint.size.x / 2.0, 0.0)
 	_screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _view > 0.0 else SubViewport.UPDATE_DISABLED
 	var hum := _view * _power
@@ -260,9 +241,9 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	var from := _camera.project_ray_origin(mouse.position)
 	var dir := _camera.project_ray_normal(mouse.position)
-	_hover_back(on_glass(rect_uv(back_frame(), back_half(), from, dir)))
-	_hover_map(split() and on_glass(rect_uv(map_frame(), SPLIT_HALF, from, dir)))
-	_hover_space(space_shown() and on_glass(rect_uv(space_frame(), SPACE_HALF, from, dir)))
+	_hover_back(_on_key(KEY_DESK, from, dir))
+	_hover_map(_on_key(KEY_MAP, from, dir))
+	_hover_space(_on_key(KEY_SPACE, from, dir))
 	_hover_channel(_channel_at(from, dir))
 	var uv := glass_uv(screen_frame(), from, dir)
 	var was_on := _on_glass
@@ -282,17 +263,17 @@ func _input(event: InputEvent) -> void:
 	var button := mouse as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		if _map_hover:
-			_press(KEY_LOW)
+			_press(KEY_MAP)
 			return
 		if _space_hover:
-			_press(KEY_TOP)
+			_press(KEY_SPACE)
 			return
 		if _channel_hover > 0:
 			$Click.cue(channel_frame(_channel_hover).origin)
 			_switch(_channel_hover)
 			return
 		if leaves_tv(_back_hover):
-			_press(KEY_BACK)
+			_press(KEY_DESK)
 
 
 ## The views `shown` maps to true, in VIEW_ORDER.
@@ -316,46 +297,39 @@ func _press(key: int) -> void:
 			to_space()
 
 
-## The view keys standing on the set, top to bottom (KEY_*): the lamp-place key with the telescope,
-## BACK always, the split key's bottom half once split.
+## The view keys open on the set, top to bottom (KEY_*): TO DESK always, TO MAP and TO SPACE once open.
 func keys() -> Array[int]:
-	var on: Array[int] = []
+	var on: Array[int] = [KEY_DESK]
+	if map_shown():
+		on.append(KEY_MAP)
 	if space_shown():
-		on.append(KEY_TOP)
-	on.append(KEY_BACK)
-	if split():
-		on.append(KEY_LOW)
+		on.append(KEY_SPACE)
 	return on
 
 
-## Where the set's keys go, in VIEW_ORDER: the desk, the map once split, space with the telescope.
+## Where the set's open keys go, in VIEW_ORDER: the desk, the map with the shortcut, space with the telescope.
 func views() -> Array[StringName]:
-	return views_listed({VIEW_DESK: true, VIEW_MAP: split(), VIEW_SPACE: space_shown()})
+	return views_listed({VIEW_DESK: true, VIEW_MAP: map_shown(), VIEW_SPACE: space_shown()})
 
 
-## Where view key `key` goes: the views laid on the standing keys top to bottom; &"" if it is not on the set.
+## Where view key `key` goes (KEY_VIEWS); &"" while it stands blank.
 func key_view(key: int) -> StringName:
-	var at := keys().find(key)
-	return views()[at] if at >= 0 else &""
+	return KEY_VIEWS[key] if keys().has(key) else &""
 
 
 ## View key `key`'s face in the world, as screen_frame.
 func key_frame(key: int) -> Transform3D:
-	return space_frame() if key == KEY_TOP else map_frame() if key == KEY_LOW else back_frame()
+	return _corner.global_transform * Transform3D(Basis(), KEY_CENTRES[key])
 
 
 ## The face of the key that goes to `view`, as screen_frame.
 func view_frame(view: StringName) -> Transform3D:
-	return key_frame(keys()[views().find(view)])
+	return key_frame(KEY_VIEWS.find(view))
 
 
-## Writes on each standing key where it goes (VIEW_LABELS; a Label3D translates it).
-func _label_keys() -> void:
-	for pair: Array in [[_stencil, KEY_BACK], [_desk_stencil, KEY_BACK], [_map_stencil, KEY_LOW], [_space_stencil, KEY_TOP]]:
-		var view := key_view(pair[1])
-		var label: Label3D = pair[0]
-		if view != &"" and label.text != VIEW_LABELS[view]:
-			label.text = VIEW_LABELS[view]
+## Whether a ray from `from` along `dir` hits view key `key` while it is open.
+func _on_key(key: int, from: Vector3, dir: Vector3) -> bool:
+	return keys().has(key) and on_glass(rect_uv(key_frame(key), KEY_HALF, from, dir))
 
 
 ## Whether a click off the glass presses the BACK key (TO DESK, or where key_view sends it): only on
@@ -398,11 +372,6 @@ func channel_frame(channel: int) -> Transform3D:
 	return _corner.global_transform * Transform3D(Basis(), CHANNEL_CENTRES[channel - 1])
 
 
-## TO SPACE's key face in the world, as screen_frame.
-func space_frame() -> Transform3D:
-	return _corner.global_transform * Transform3D(Basis(), SPACE_CENTRE)
-
-
 ## The channel key a ray hits (1, 2), or 0.
 func _channel_at(from: Vector3, dir: Vector3) -> int:
 	for i in CHANNEL_CENTRES.size():
@@ -416,11 +385,14 @@ func space_shown() -> bool:
 	return telescope != null and Telescope.bought(SaveManager.save)
 
 
-## TO SPACE shows (and the power lamp's jewel hides) once the telescope is there.
-func _show_space() -> void:
-	var on := space_shown()
-	_space_key.visible = on
-	_led_mesh.visible = not on
+## A key's arrow and stencil show once it is open; until then it stands blank.
+func _show_keys() -> void:
+	var map_on := map_shown()
+	_map_arrow.visible = map_on
+	_map_stencil.visible = map_on
+	var space_on := space_shown()
+	_space_arrow.visible = space_on
+	_space_stencil.visible = space_on
 
 
 ## TO SPACE: the screen dips to dark, the set is off, the camera home at the desk and the telescope's view
@@ -490,24 +462,8 @@ func screen_frame() -> Transform3D:
 	return _corner.global_transform * Transform3D(Basis(), SCREEN_CENTRE)
 
 
-## The BACK button's face in the world (its top half once split), as screen_frame.
-func back_frame() -> Transform3D:
-	return _corner.global_transform * Transform3D(Basis(), SPLIT_BACK_CENTRE if split() else BACK_CENTRE)
-
-
-## The BACK button's click target's half size: the whole key, or its top half once split.
-func back_half() -> Vector2:
-	return SPLIT_HALF if split() else BACK_HALF
-
-
-## The TO MAP half's face in the world (the split key's bottom half), as screen_frame.
-func map_frame() -> Transform3D:
-	return _corner.global_transform * Transform3D(Basis(), MAP_CENTRE)
-
-
-## Whether the BACK key is split into TO DESK and TO MAP: the shortcut card is stamped and there is a
-## map table to go to.
-func split() -> bool:
+## Whether TO MAP is open: the shortcut card is stamped and there is a map table to go to.
+func map_shown() -> bool:
 	return map != null and MapTable.shortcut(SaveManager.save)
 
 
@@ -523,7 +479,7 @@ func go_to_tv() -> void:
 
 ## TO MAP: the screen dips to dark, the set is off and the camera at the map table (MapTable.arrive).
 func to_map() -> void:
-	if not _at_tv or not split() or dipping():
+	if not _at_tv or not map_shown() or dipping():
 		return
 	_at_tv = false  # Takes nothing meanwhile (the dip eats Esc and the mouse).
 	dip(func() -> void:
@@ -703,7 +659,7 @@ func _hover_back(on: bool) -> void:
 	_arrow.emission_energy_multiplier = 2.4 if on else 0.0
 	_arrow_mesh.position.z = ARROW_LIFT if on else 0.0
 	if on:
-		_hint.text = HINTS[key_view(KEY_BACK)]
+		_hint.text = HINTS[VIEW_DESK]
 	_set_cursor()
 
 
@@ -714,9 +670,9 @@ func _hover_map(on: bool) -> void:
 	_map_hover = on
 	_map_stencil.modulate = MAP_HOVER_INK if on else _map_ink
 	(_map_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
-	_map_arrow.position.z = ARROW_LIFT if on else 0.0
+	_map_arrow.position.z = _map_rest.z + (ARROW_LIFT if on else 0.0)
 	if on:
-		_hint.text = HINTS[key_view(KEY_LOW)]
+		_hint.text = HINTS[VIEW_MAP]
 	_set_cursor()
 
 
@@ -730,11 +686,5 @@ func _hover_space(on: bool) -> void:
 	(_space_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
 	_space_arrow.position.z = _space_rest.z + (ARROW_LIFT if on else 0.0)
 	if on:
-		_hint.text = HINTS[key_view(KEY_TOP)]
+		_hint.text = HINTS[VIEW_SPACE]
 	_set_cursor()
-
-
-func _show_split() -> void:
-	var on := split()
-	_split.visible = on
-	_stencil.visible = not on

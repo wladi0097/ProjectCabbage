@@ -73,7 +73,8 @@ func _check_map(shortcut: bool, telescope: bool, tally: bool) -> void:
 	scope.free()
 
 
-## The farm TV's standing view keys, top down, carry the labels in FarmTv.VIEW_ORDER, and each goes where it reads.
+## The farm TV's view keys, top down: the open ones carry the labels in FarmTv.VIEW_ORDER and each goes
+## where it reads; the rest stand blank in their places (no stencil, going nowhere); all three always stand.
 func _check_tv(shortcut: bool, telescope: bool) -> void:
 	_save(shortcut, telescope)
 	var scope: Telescope = load("res://entities/telescope/telescope.tscn").instantiate()
@@ -85,20 +86,22 @@ func _check_tv(shortcut: bool, telescope: bool) -> void:
 	tv.map = map
 	add_child(tv)
 	tv._process(0.0)
-	var split := (tv.get_node("Corner/Tv/Split") as Node3D).visible
-	var keys := []  # [centre y, stencil, key]
-	if (tv.get_node("Corner/Tv/Space") as Node3D).visible:
-		keys.append([FarmTv.SPACE_CENTRE.y, tv.get_node("Corner/Tv/Space/Stencil"), FarmTv.KEY_TOP])
-	keys.append([FarmTv.SPLIT_BACK_CENTRE.y if split else FarmTv.BACK_CENTRE.y,
-			tv.get_node("Corner/Tv/Split/DeskStencil" if split else "Corner/Tv/Stencil"), FarmTv.KEY_BACK])
-	if split:
-		keys.append([FarmTv.MAP_CENTRE.y, tv.get_node("Corner/Tv/Split/MapStencil"), FarmTv.KEY_LOW])
-	keys.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
-	var read := keys.map(func(key: Array) -> String: return (key[1] as Label3D).text)
-	assert_array(read).override_failure_message("tv, shortcut %s telescope %s: %s" % [shortcut, telescope, read]) \
-			.is_equal(_labels({FarmTv.VIEW_DESK: true, FarmTv.VIEW_MAP: shortcut, FarmTv.VIEW_SPACE: telescope}))
-	for key: Array in keys:
-		assert_str(FarmTv.VIEW_LABELS[tv.key_view(key[2])]).is_equal((key[1] as Label3D).text)
+	var stencils := [tv.get_node("Corner/Tv/Stencil"), tv.get_node("Corner/Tv/Split/MapStencil"), tv.get_node("Corner/Tv/Space/Stencil")]
+	var plates := [tv.get_node("Corner/Tv/Desk/Plate"), tv.get_node("Corner/Tv/Split/Plate"), tv.get_node("Corner/Tv/Space/Plate")]
+	var top_down := range(FarmTv.KEY_CENTRES.size())
+	top_down.sort_custom(func(a: int, b: int) -> bool: return tv.key_frame(a).origin.y > tv.key_frame(b).origin.y)
+	var read := []
+	for key: int in top_down:
+		assert_bool((plates[key] as Node3D).is_visible_in_tree()).is_true()
+		var label: Label3D = stencils[key]
+		if label.is_visible_in_tree():
+			read.append(label.text)
+			assert_str(FarmTv.VIEW_LABELS[tv.key_view(key)]).is_equal(label.text)
+		else:
+			assert_str(tv.key_view(key)).is_equal("")
+	var state := "tv, shortcut %s telescope %s: %s" % [shortcut, telescope, read]
+	assert_array(read).override_failure_message(state) 			.is_equal(_labels({FarmTv.VIEW_DESK: true, FarmTv.VIEW_MAP: shortcut, FarmTv.VIEW_SPACE: telescope}))
+	assert_array(top_down).override_failure_message(state).is_equal([FarmTv.KEY_DESK, FarmTv.KEY_MAP, FarmTv.KEY_SPACE])  # Each in its own place.
 	tv.free()
 	map.free()
 	scope.free()

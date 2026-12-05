@@ -68,11 +68,11 @@ func test_a_ray_along_the_glass_misses_it() -> void:
 	assert_vector(FarmTv.glass_uv(screen, tv.origin, tv.basis.x)).is_equal(Vector2(-1, -1))
 
 
-func test_the_back_button_is_hit_at_its_centre_and_not_from_the_glass_or_the_views_centre() -> void:
-	var back := Transform3D(screen.basis, screen * (FarmTv.BACK_CENTRE - FarmTv.SCREEN_CENTRE))
-	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(back, FarmTv.BACK_HALF, tv.origin, back.origin - tv.origin))).is_true()
-	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(back, FarmTv.BACK_HALF, tv.origin, screen.origin - tv.origin))).is_false()
-	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(back, FarmTv.BACK_HALF, tv.origin, -tv.basis.z))).is_false()
+func test_the_to_desk_key_is_hit_at_its_centre_and_not_from_the_glass_or_the_views_centre() -> void:
+	var back := Transform3D(screen.basis, screen * (FarmTv.KEY_CENTRES[FarmTv.KEY_DESK] - FarmTv.SCREEN_CENTRE))
+	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(back, FarmTv.KEY_HALF, tv.origin, back.origin - tv.origin))).is_true()
+	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(back, FarmTv.KEY_HALF, tv.origin, screen.origin - tv.origin))).is_false()
+	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(back, FarmTv.KEY_HALF, tv.origin, -tv.basis.z))).is_false()
 
 
 func test_the_crt_warp_keeps_the_centre_and_mid_edges_and_pushes_corners_out() -> void:
@@ -81,9 +81,10 @@ func test_the_crt_warp_keeps_the_centre_and_mid_edges_and_pushes_corners_out() -
 	assert_float(FarmTv.screen_pixel(Vector2(1.0, 1.0)).x).is_greater(FarmTv.SCREEN_PIXELS.x)
 
 
-func test_the_back_button_sits_on_the_narrow_panel_right_of_the_glass() -> void:
-	assert_float(FarmTv.BACK_CENTRE.x - FarmTv.BACK_HALF.x).is_greater(FarmTv.SCREEN_CENTRE.x + FarmTv.SCREEN_HALF.x)
-	assert_float(FarmTv.BACK_HALF.x).is_less(0.03)
+func test_the_view_keys_sit_on_the_narrow_panel_right_of_the_glass() -> void:
+	for centre: Vector3 in FarmTv.KEY_CENTRES:
+		assert_float(centre.x - FarmTv.KEY_HALF.x).is_greater(FarmTv.SCREEN_CENTRE.x + FarmTv.SCREEN_HALF.x)
+	assert_float(FarmTv.KEY_HALF.x).is_less(0.03)
 
 
 func test_the_tv_lets_the_mouse_through_to_an_open_menu_or_a_boss_report() -> void:
@@ -117,8 +118,8 @@ func test_a_ray_at_a_channel_keys_face_hits_it_and_one_at_the_glass_or_the_other
 		assert_bool(FarmTv.on_glass(FarmTv.rect_uv(key, FarmTv.CHANNEL_HALF, tv.origin, other - tv.origin))).is_false()
 
 
-func test_the_channel_keys_sit_at_the_top_of_the_right_panel_above_back_inside_the_glass_height() -> void:
-	var back_top := FarmTv.BACK_CENTRE.y + FarmTv.BACK_HALF.y
+func test_the_channel_keys_sit_at_the_top_of_the_right_panel_above_the_view_keys_inside_the_glass_height() -> void:
+	var back_top := FarmTv.KEY_CENTRES[0].y + FarmTv.KEY_HALF.y
 	var last_bottom := FarmTv.SCREEN_CENTRE.y + FarmTv.SCREEN_HALF.y  # The TV view frames the glass's height.
 	for centre: Vector3 in FarmTv.CHANNEL_CENTRES:
 		assert_float(centre.x - FarmTv.CHANNEL_HALF.x).is_greater(FarmTv.SCREEN_CENTRE.x + FarmTv.SCREEN_HALF.x)
@@ -127,11 +128,10 @@ func test_the_channel_keys_sit_at_the_top_of_the_right_panel_above_back_inside_t
 	assert_float(last_bottom).is_greater(back_top)
 
 
-func test_the_channel_keys_are_built_like_back_on_the_same_column_and_face() -> void:
+func test_the_channel_keys_are_built_like_the_view_keys_on_the_same_column() -> void:
 	for centre: Vector3 in FarmTv.CHANNEL_CENTRES:
-		assert_float(centre.x).is_equal_approx(FarmTv.BACK_CENTRE.x, 0.0001)
-		assert_float(centre.z).is_equal_approx(FarmTv.BACK_CENTRE.z, 0.0001)
-	assert_float(FarmTv.CHANNEL_HALF.x).is_equal_approx(FarmTv.BACK_HALF.x, 0.002)
+		assert_float(centre.x).is_equal_approx(FarmTv.KEY_CENTRES[0].x, 0.0001)
+	assert_float(FarmTv.CHANNEL_HALF.x).is_equal_approx(FarmTv.KEY_HALF.x, 0.002)
 
 
 func test_the_power_lamp_is_lit_only_while_the_camera_is_at_the_tv() -> void:
@@ -188,9 +188,9 @@ func test_the_power_lamp_is_dark_with_the_set_off_and_lit_once_it_is_on() -> voi
 	assert_bool(led.emission_enabled).is_true()
 
 
-func test_back_sits_at_the_foot_of_the_panel_inside_the_glass_height() -> void:
-	assert_float(FarmTv.BACK_CENTRE.y - FarmTv.BACK_HALF.y).is_greater_equal(FarmTv.SCREEN_CENTRE.y - FarmTv.SCREEN_HALF.y)
-	assert_float(FarmTv.BACK_CENTRE.y).is_less(FarmTv.SCREEN_CENTRE.y)
+func test_the_view_keys_sit_at_the_foot_of_the_panel_inside_the_glass_height() -> void:
+	assert_float(FarmTv.KEY_CENTRES[-1].y - FarmTv.KEY_HALF.y).is_greater_equal(FarmTv.SCREEN_CENTRE.y - FarmTv.SCREEN_HALF.y)
+	assert_float(FarmTv.KEY_CENTRES[0].y).is_less(FarmTv.SCREEN_CENTRE.y)
 
 
 func test_only_the_back_button_takes_the_camera_back_to_the_desk() -> void:
@@ -276,51 +276,101 @@ func _hits(frame: Transform3D, half: Vector2) -> bool:
 	return FarmTv.on_glass(FarmTv.rect_uv(frame, half, frame.origin + frame.basis.z, -frame.basis.z))
 
 
-func test_the_back_key_is_split_into_to_desk_and_to_map_only_once_the_farm_shortcut_card_is_stamped() -> void:
+func test_to_map_stands_blank_in_its_place_until_the_farm_shortcut_card_is_stamped() -> void:
 	var plain: FarmTv = _tv_and_map(false)[0]
-	assert_bool(plain.split()).is_false()
-	assert_bool(plain.get_node("Corner/Tv/Split").visible).is_false()
-	assert_bool(plain.get_node("Corner/Tv/Stencil").visible).is_true()
-	assert_vector(plain.back_half()).is_equal(FarmTv.BACK_HALF)  # The whole key is TO DESK.
+	assert_bool(plain.map_shown()).is_false()
+	assert_bool(plain.get_node("Corner/Tv/Split/Plate").is_visible_in_tree()).is_true()  # The blank key stands.
+	assert_bool(plain.get_node("Corner/Tv/Split/MapStencil").is_visible_in_tree()).is_false()
+	assert_bool(plain.get_node("Corner/Tv/Split/MapArrow").is_visible_in_tree()).is_false()
+	assert_str(plain.key_view(FarmTv.KEY_MAP)).is_equal("")
 	SaveManager.save.stamped.append(MapTable.SHORTCUT_CARD)
 	plain._process(0.0)
-	assert_bool(plain.split()).is_true()
-	assert_bool(plain.get_node("Corner/Tv/Split").visible).is_true()
-	assert_bool(plain.get_node("Corner/Tv/Stencil").visible).is_false()
-	assert_str((plain.get_node("Corner/Tv/Split/DeskStencil") as Label3D).text).is_equal("TO DESK")
+	assert_bool(plain.map_shown()).is_true()
+	assert_bool(plain.get_node("Corner/Tv/Split/MapStencil").is_visible_in_tree()).is_true()
+	assert_bool(plain.get_node("Corner/Tv/Split/MapArrow").is_visible_in_tree()).is_true()
+	assert_str((plain.get_node("Corner/Tv/Stencil") as Label3D).text).is_equal("TO DESK")
 	assert_str((plain.get_node("Corner/Tv/Split/MapStencil") as Label3D).text).is_equal("TO MAP")
 
 
-func test_the_split_keys_halves_share_the_old_key_top_to_desk_bottom_to_map() -> void:
-	var top := FarmTv.BACK_CENTRE.y + FarmTv.BACK_HALF.y
-	var bottom := FarmTv.BACK_CENTRE.y - FarmTv.BACK_HALF.y
-	assert_float(FarmTv.SPLIT_BACK_CENTRE.y + FarmTv.SPLIT_HALF.y).is_equal_approx(top, 0.0001)
-	assert_float(FarmTv.MAP_CENTRE.y - FarmTv.SPLIT_HALF.y).is_equal_approx(bottom, 0.0001)
-	assert_float(FarmTv.SPLIT_BACK_CENTRE.y - FarmTv.SPLIT_HALF.y).is_equal_approx(FarmTv.MAP_CENTRE.y + FarmTv.SPLIT_HALF.y, 0.0001)
-	assert_float(FarmTv.MAP_CENTRE.x).is_equal(FarmTv.BACK_CENTRE.x)
+func test_each_view_key_is_hit_on_its_own_face_and_not_on_a_neighbours() -> void:
 	var tv_set: FarmTv = _tv_and_map(true)[0]
-	assert_bool(_hits(tv_set.map_frame(), FarmTv.SPLIT_HALF)).is_true()
-	assert_bool(_hits(tv_set.back_frame(), tv_set.back_half())).is_true()
-	var map_face := tv_set.map_frame()  # The TO MAP half's centre is not on the TO DESK half.
-	assert_bool(FarmTv.on_glass(FarmTv.rect_uv(tv_set.back_frame(), tv_set.back_half(), map_face.origin + map_face.basis.z, -map_face.basis.z))).is_false()
+	for key in FarmTv.KEY_CENTRES.size():
+		var face := tv_set.key_frame(key)
+		assert_bool(_hits(face, FarmTv.KEY_HALF)).is_true()
+		for other in FarmTv.KEY_CENTRES.size():
+			if other != key:
+				var at := tv_set.key_frame(other)
+				assert_bool(FarmTv.on_glass(FarmTv.rect_uv(face, FarmTv.KEY_HALF, at.origin + at.basis.z, -at.basis.z))).is_false()
 
 
-func test_each_split_half_shows_its_stencil_over_the_same_arrow_inside_its_own_half() -> void:
-	var tv_set: FarmTv = _tv_and_map(true)[0]
-	var halves := [
-		[FarmTv.SPLIT_BACK_CENTRE, tv_set.get_node("Corner/Tv/BackArrow"), tv_set.get_node("Corner/Tv/Split/DeskStencil")],
-		[FarmTv.MAP_CENTRE, tv_set.get_node("Corner/Tv/Split/MapArrow"), tv_set.get_node("Corner/Tv/Split/MapStencil")],
+func test_a_blank_key_is_not_pressable() -> void:
+	var tv_set: FarmTv = _tv_and_map(false)[0]
+	var face := tv_set.key_frame(FarmTv.KEY_MAP)
+	assert_bool(tv_set._on_key(FarmTv.KEY_MAP, face.origin + face.basis.z, -face.basis.z)).is_false()
+	assert_bool(tv_set._on_key(FarmTv.KEY_DESK, face.origin + face.basis.z, -face.basis.z)).is_false()
+	var desk_face := tv_set.key_frame(FarmTv.KEY_DESK)
+	assert_bool(tv_set._on_key(FarmTv.KEY_DESK, desk_face.origin + desk_face.basis.z, -desk_face.basis.z)).is_true()
+
+
+## The view keys' parts top to bottom: [rim, plate, arrow, stencil].
+func _key_parts(tv_set: Node) -> Array:
+	return [
+		[tv_set.get_node("Corner/Tv/Desk/Rim"), tv_set.get_node("Corner/Tv/Desk/Plate"), tv_set.get_node("Corner/Tv/BackArrow"), tv_set.get_node("Corner/Tv/Stencil")],
+		[tv_set.get_node("Corner/Tv/Split/Rim"), tv_set.get_node("Corner/Tv/Split/Plate"), tv_set.get_node("Corner/Tv/Split/MapArrow"), tv_set.get_node("Corner/Tv/Split/MapStencil")],
+		[tv_set.get_node("Corner/Tv/Space/Rim"), tv_set.get_node("Corner/Tv/Space/Plate"), tv_set.get_node("Corner/Tv/Space/Arrow"), tv_set.get_node("Corner/Tv/Space/Stencil")],
 	]
-	var size := (halves[0][1] as MeshInstance3D).get_aabb().size
-	for half: Array in halves:
-		var centre: Vector3 = half[0]
-		var arrow: MeshInstance3D = half[1]
+
+
+func test_the_three_view_keys_share_one_size_and_style_each_stencil_over_its_arrow_on_its_plate() -> void:
+	var tv_set: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
+	var parts := _key_parts(tv_set)
+	var first: Array = parts[0]
+	var rim_size := ((first[0] as MeshInstance3D).mesh as BoxMesh).size
+	var plate_size := ((first[1] as MeshInstance3D).mesh as BoxMesh).size
+	assert_vector(Vector2(rim_size.x, rim_size.y)).is_equal_approx(Vector2(plate_size.x, plate_size.y) + Vector2(0.008, 0.008), Vector2(0.0001, 0.0001))
+	assert_vector(FarmTv.KEY_HALF).is_equal_approx(Vector2(rim_size.x, rim_size.y) / 2.0, Vector2(0.0011, 0.0011))  # The click target is the key.
+	var arrow_size := (first[2] as MeshInstance3D).get_aabb().size
+	for i in parts.size():
+		var key: Array = parts[i]
+		var centre := FarmTv.KEY_CENTRES[i]
+		for part: MeshInstance3D in [key[0], key[1]]:
+			assert_vector(Vector2(part.position.x, part.position.y)).is_equal_approx(Vector2(centre.x, centre.y), Vector2(0.0001, 0.0001))
+		assert_object((key[0] as MeshInstance3D).mesh).is_same((first[0] as MeshInstance3D).mesh)
+		assert_object((key[1] as MeshInstance3D).mesh).is_same((first[1] as MeshInstance3D).mesh)
+		var arrow: MeshInstance3D = key[2]
 		var box := arrow.get_aabb()
 		box.position += arrow.position
-		assert_vector(box.size).is_equal_approx(size, Vector3.ONE * 0.0001)  # The same arrow.
-		assert_float(box.position.y).is_greater(centre.y - FarmTv.SPLIT_HALF.y)
-		assert_float(box.end.y).is_less((half[2] as Label3D).position.y - 0.003)  # Under its stencil...
-		assert_float((half[2] as Label3D).position.y).is_less(centre.y + FarmTv.SPLIT_HALF.y - 0.005)  # ...both on the key.
+		assert_vector(box.size).is_equal_approx(arrow_size, Vector3.ONE * 0.0001)  # The same arrow...
+		assert_float(box.get_center().y - centre.y).is_equal_approx(-0.0065, 0.0005)  # ...in the same place on each key,
+		var stencil: Label3D = key[3]
+		assert_float(box.end.y).is_less(stencil.position.y - 0.003)  # under its stencil...
+		assert_float(stencil.position.y - centre.y).is_equal_approx(0.012, 0.0005)
+		assert_float(stencil.position.y).is_less(centre.y + FarmTv.KEY_HALF.y - 0.005)  # ...both on the key.
+		assert_float(box.position.y).is_greater(centre.y - FarmTv.KEY_HALF.y)
+		assert_int(stencil.font_size).is_equal((first[3] as Label3D).font_size)
+		assert_float(stencil.pixel_size).is_equal((first[3] as Label3D).pixel_size)
+
+
+func test_the_view_keys_form_one_evenly_spaced_framed_block_under_ch_2() -> void:
+	var step := FarmTv.KEY_CENTRES[0].y - FarmTv.KEY_CENTRES[1].y
+	assert_float(step).is_greater(FarmTv.KEY_HALF.y * 2.0)  # They never touch...
+	for i in FarmTv.KEY_CENTRES.size() - 1:
+		assert_float(FarmTv.KEY_CENTRES[i].y - FarmTv.KEY_CENTRES[i + 1].y).is_equal_approx(step, 0.0001)  # ...and are evenly spaced
+		assert_float(FarmTv.KEY_CENTRES[i + 1].x).is_equal(FarmTv.KEY_CENTRES[0].x)  # on one column.
+	assert_float(FarmTv.KEY_CENTRES[0].y + FarmTv.KEY_HALF.y).is_less(FarmTv.CHANNEL_CENTRES[1].y - FarmTv.CHANNEL_HALF.y)
+	# One frame round the block: its surround and well take in every key, centred on the column.
+	var tv_set: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
+	var middle := (FarmTv.KEY_CENTRES[0] + FarmTv.KEY_CENTRES[-1]) / 2.0
+	var block := Vector2(FarmTv.KEY_HALF.x, FarmTv.KEY_CENTRES[0].y - middle.y + FarmTv.KEY_HALF.y)
+	var surround: MeshInstance3D = tv_set.get_node("Corner/Tv/Frame/Surround")
+	var well: MeshInstance3D = tv_set.get_node("Corner/Tv/Frame/Well")
+	var surround_half := Vector2((surround.mesh as BoxMesh).size.x, (surround.mesh as BoxMesh).size.y) / 2.0
+	var well_half := Vector2((well.mesh as BoxMesh).size.x, (well.mesh as BoxMesh).size.y) / 2.0
+	for part: MeshInstance3D in [surround, well]:
+		assert_vector(Vector2(part.position.x, part.position.y)).is_equal_approx(Vector2(middle.x, middle.y), Vector2(0.0001, 0.0001))
+	assert_bool(well_half.x > block.x and well_half.y > block.y).is_true()
+	assert_bool(surround_half.x > well_half.x and surround_half.y > well_half.y).is_true()
+	assert_float(middle.y + surround_half.y).is_less(FarmTv.CHANNEL_CENTRES[1].y - FarmTv.CHANNEL_HALF.y)
 
 
 ## The farm TV, the map and the camera with the camera at the TV.
@@ -433,26 +483,20 @@ func _tv_and_telescope(stamped: bool) -> FarmTv:
 	return set_scene
 
 
-func test_a_key_comes_onto_the_set_with_the_telescope_without_buying_anything_and_to_space_goes_below_to_desk() -> void:
+func test_to_space_comes_onto_its_blank_key_with_the_telescope_without_buying_anything() -> void:
 	var set_scene := _tv_and_telescope(false)
-	assert_bool(set_scene.get_node("Corner/Tv/Space").visible).is_false()
-	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_true()
+	assert_bool(set_scene.get_node("Corner/Tv/Space/Plate").is_visible_in_tree()).is_true()  # The blank key stands.
+	assert_bool(set_scene.get_node("Corner/Tv/Space/Stencil").is_visible_in_tree()).is_false()
+	assert_bool(set_scene.get_node("Corner/Tv/Space/Arrow").is_visible_in_tree()).is_false()
 	var coins := SaveManager.save.coins
 	SaveManager.save.stamped.append(Telescope.CARD)  # The telescope's card, nothing else.
 	set_scene._process(0.0)
-	assert_bool(set_scene.get_node("Corner/Tv/Space").visible).is_true()
-	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_false()  # The key takes the lamp's place.
-	# TO DESK stays on top (FarmTv.VIEW_ORDER): the new key on top is TO DESK, the BACK key below it TO SPACE.
-	assert_str((set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D).text).is_equal("TO DESK")
-	assert_str((set_scene.get_node("Corner/Tv/Stencil") as Label3D).text).is_equal("TO SPACE")
-	assert_object((set_scene.get_node("Corner/Tv/Space/Arrow") as MeshInstance3D).mesh).is_same((set_scene.get_node("Corner/Tv/Split/MapArrow") as MeshInstance3D).mesh)  # Built like TO MAP.
+	assert_bool(set_scene.get_node("Corner/Tv/Space/Stencil").is_visible_in_tree()).is_true()
+	assert_bool(set_scene.get_node("Corner/Tv/Space/Arrow").is_visible_in_tree()).is_true()
+	assert_bool(set_scene.get_node("Corner/Tv/Led").visible).is_true()  # The power lamp stays, under the panel.
+	assert_str((set_scene.get_node("Corner/Tv/Stencil") as Label3D).text).is_equal("TO DESK")
+	assert_str((set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D).text).is_equal("TO SPACE")
 	assert_int(SaveManager.save.coins).is_equal(coins)
-
-
-func test_the_lamp_place_key_sits_right_above_back_below_ch_2_on_their_column_without_touching_them() -> void:
-	assert_float(FarmTv.SPACE_CENTRE.x).is_equal_approx(FarmTv.BACK_CENTRE.x, 0.0001)
-	assert_float(FarmTv.SPACE_CENTRE.y + FarmTv.SPACE_HALF.y).is_less_equal(FarmTv.CHANNEL_CENTRES[1].y - FarmTv.CHANNEL_HALF.y)
-	assert_float(FarmTv.SPACE_CENTRE.y - FarmTv.SPACE_HALF.y).is_greater_equal(FarmTv.BACK_CENTRE.y + FarmTv.BACK_HALF.y)
 
 
 func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera_home_at_the_desk() -> void:
@@ -471,25 +515,3 @@ func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera
 	set_scene._dip_tween.custom_step(10.0)
 	assert_bool(set_scene.telescope.is_looking()).is_true()
 	assert_bool(FarmTv.away).is_false()
-
-
-func test_the_lamp_place_key_is_exactly_the_size_of_the_to_desk_key_plate_rim_arrow_and_stencil() -> void:
-	const RIM := 0.005  # The chrome rim round a key's plate (table.blend: 4 mm rim, 1 mm bevel).
-	var set_scene: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
-	var plate := (set_scene.get_node("Corner/Tv/Space/Plate") as MeshInstance3D).mesh as BoxMesh
-	var rim := (set_scene.get_node("Corner/Tv/Space/Rim") as MeshInstance3D).mesh as BoxMesh
-	var desk_plate := Vector2(FarmTv.SPLIT_HALF.x - RIM, FarmTv.SPLIT_HALF.y - RIM / 2.0) * 2.0  # TO DESK's half of the BACK plate.
-	assert_vector(Vector2(plate.size.x, plate.size.y)).is_equal_approx(desk_plate, Vector2(0.001, 0.001))
-	assert_vector(Vector2(rim.size.x, rim.size.y)).is_equal_approx(Vector2(plate.size.x, plate.size.y) + Vector2(0.008, 0.008), Vector2(0.0001, 0.0001))
-	assert_vector(FarmTv.SPACE_HALF).is_equal(FarmTv.SPLIT_HALF)
-	var arrow := set_scene.get_node("Corner/Tv/Space/Arrow") as MeshInstance3D
-	var map_arrow := set_scene.get_node("Corner/Tv/Split/MapArrow") as MeshInstance3D
-	assert_object(arrow.mesh).is_same(map_arrow.mesh)
-	assert_vector(arrow.scale).is_equal(map_arrow.scale)
-	var stencil := set_scene.get_node("Corner/Tv/Space/Stencil") as Label3D
-	var map_stencil := set_scene.get_node("Corner/Tv/Split/MapStencil") as Label3D
-	assert_int(stencil.font_size).is_equal(map_stencil.font_size)
-	assert_float(stencil.pixel_size).is_equal(map_stencil.pixel_size)
-	# Arrow and stencil sit on its plate as TO MAP's sit on its half (the arrow mesh's centre: MAP_CENTRE - 0.0065).
-	assert_float(stencil.position.y - FarmTv.SPACE_CENTRE.y).is_equal_approx(map_stencil.position.y - FarmTv.MAP_CENTRE.y, 0.0005)
-	assert_float(arrow.position.y - map_arrow.position.y).is_equal_approx(FarmTv.SPACE_CENTRE.y - FarmTv.MAP_CENTRE.y, 0.0005)

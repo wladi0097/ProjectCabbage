@@ -61,12 +61,10 @@ static func _plates() -> Array[Dictionary]:
 		{scene = "res://entities/upgrade_desk/upgrade_desk.tscn", label = "Press/Plate", texts = ["APPROVALS"], box = 0.13},
 		# The press's empty bed (36 cm), two lines at most.
 		{scene = "res://entities/upgrade_desk/upgrade_desk.tscn", label = "Press/Ghost/Words", texts = ["PLACE FORM HERE"], box = 0.34, lines = 2},
-		# The farm TV's view keys: any key may show any view. The wrapped ones on a 3.8 cm plate, two lines;
-		# the split key's top half unwrapped across its 4.2 cm divider.
+		# The farm TV's three view keys, one size: each wrapped on its 3.8 cm plate, two lines.
 		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Stencil", texts = views, box = 0.036, lines = 2},
 		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Split/MapStencil", texts = views, box = 0.036, lines = 2},
 		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Space/Stencil", texts = views, box = 0.036, lines = 2},
-		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Split/DeskStencil", texts = views, box = 0.042},
 		# The frames of the earlier games on the back wall: the brass plate on the bottom rail, about 29 cm.
 		{scene = "res://worlds/components/prior_venture_frame.tscn", label = "Plate",
 				texts = ["PRIOR VENTURE No. 1", "PRIOR VENTURE No. 2", "PRIOR VENTURE No. 3"], box = 0.27},
