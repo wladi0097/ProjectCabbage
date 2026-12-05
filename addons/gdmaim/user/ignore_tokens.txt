@@ -560,6 +560,7 @@ _slide
 amp
 freq
 hand
+bbcode
 font_size
 logo_full
 logo_in

@@ -266,6 +266,17 @@ func test_hedges_join_toward_hedge_neighbours_and_a_bridge_deck_crosses_its_rive
 	assert_float(deck.call(Vector2i(9, 6))).is_equal(0.0)
 
 
+func test_a_bridge_on_a_two_cell_wide_river_still_crosses_it_not_runs_along_it() -> void:
+	var river := {}
+	for y in 11:
+		for x in [8, 9]:
+			river[Vector2i(x, y)] = true  # THE TOLL BRIDGES: a north-south river two cells wide.
+	assert_bool(WarMap.river_runs_north_south(Vector2i(8, 2), river)).is_true()
+	assert_bool(WarMap.river_runs_north_south(Vector2i(9, 8), river)).is_true()
+	var east_west := {Vector2i(3, 4): true, Vector2i(4, 4): true, Vector2i(5, 4): true, Vector2i(3, 5): true, Vector2i(4, 5): true, Vector2i(5, 5): true}
+	assert_bool(WarMap.river_runs_north_south(Vector2i(4, 4), east_west)).is_false()
+
+
 func test_a_wall_with_no_wall_neighbour_stands_as_a_segment_across_its_cell_not_a_lone_post() -> void:
 	assert_array(WarMap.wall_arms(Vector2i(4, 4), {Vector2i(4, 4): true})).is_equal(["North", "South"])
 	assert_array(WarMap.wall_arms(Vector2i(4, 4), {Vector2i(4, 4): true, Vector2i(5, 4): true})).is_equal(["East"])

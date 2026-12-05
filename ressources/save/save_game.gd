@@ -9,7 +9,7 @@ extends Resource
 @export var play_seconds := 0
 @export var coins := 0
 ## The most coins and Findings the save may hold (earn): what comes in past it is lost, so nothing
-## is hoarded through a chapter's end. $40,000 and ¶8,000 at the start; chapter 3's desk cards
+## is hoarded through a chapter's end. $40,000 and ¶8,000 from the family farm on (before it DESK_LIMITS cap them: limit()); chapter 3's desk cards
 ## cash_holding and archive_capacity multiply them by 5, then the projector's TREASURY chain
 ## (coin_limit_1..5, to $16M) and ARCHIVE chain (archive_1..5, in Findings) raise them. A save holding more
 ## (an old one) keeps it and earns nothing until it is under the limit again.
@@ -444,7 +444,7 @@ extends Resource
 @export var drones_built := 0.0
 @export var bodies_converted := 0
 ## THE SURVEY's first move has been made by hand: drones sent from Earth to the Moon (the first open's
-## lesson, Survey.teaching, is over; the operating instructions come after it).
+## lesson, Survey.teaching, is over).
 @export var survey_taught := false
 @export var replacements := 0
 ## THE SURVEY's upgrade tree in the telescope (entities/telescope/survey_tree.gd, SurveyTree): each
@@ -552,9 +552,24 @@ func return_war_pending() -> void:
 	war_fee = 0
 
 
+## Chapter 1's desk limits: until the family farm (DESK_CARD) is stamped the purse holds at most $5,000
+## and the archive ¶1,000, whatever coin_limit and findings_limit say, so chapter 1 is not hoarded
+## into chapter 2 (a full $40K paid for chapter 2's first 56 minutes of buys at once, ¶8K for 69;
+## at $5K / ¶1K it is 12 and 17, and the paced player never fills them: tools/pace.py).
+const DESK_LIMITS := {&"coins": 5000, &"findings": 1000}
+const DESK_CARD := "family_farm"
+
+
+## The most of `field` ("coins", "findings") the save may hold now: its limit field, and before the
+## family farm at most DESK_LIMITS. The tally machines print it.
+func limit(field: StringName) -> int:
+	var most: int = get(LIMITS[field])
+	return most if stamped.has(DESK_CARD) else mini(most, DESK_LIMITS[field])
+
+
 ## How much more of `field` ("coins", "findings") fits under its limit: 0 at the limit or over it.
 func room(field: StringName) -> int:
-	return maxi(get(LIMITS[field]) - get(field), 0)
+	return maxi(limit(field) - get(field), 0)
 
 
 ## Adds what fits of `amount` to `field` and returns it: the only way coins and Findings come in.

@@ -406,7 +406,7 @@ func test_survivors_of_a_won_war_go_back_into_the_army_and_the_farm_is_ours() ->
 	assert_int(SaveManager.save.army[FA]).is_equal(survivors + 1)  # And the one never placed.
 	assert_dict(SaveManager.save.war_pending).is_empty()
 	assert_bool(SaveManager.save.farms_owned.has("K-6")).is_true()
-	assert_bool((sheet.get_node("Page/Sheet/Imprint") as Label).visible).is_false()  # No victory stamp on the paper.
+	assert_bool(sheet.has_node("Page/Sheet/Imprint")).is_false()  # No stamp on the paper: the report says it.
 	assert_int(SaveManager.save.wars_won).is_equal(1)  # Counted for the memos.
 	assert_bool(FarmRegister.lamp_held).is_true()  # The Field Line waits for the farm's moment.
 	assert_array(wanted).is_empty()
@@ -441,7 +441,6 @@ func test_a_lost_war_leaves_the_farm_unowned_and_the_placed_figures_gone() -> vo
 	assert_int(sheet.fight.state).is_equal(WarFight.State.LOST)
 	assert_int(SaveManager.save.army[FA]).is_equal(2)  # Only the two never placed.
 	assert_bool(SaveManager.save.farms_owned.has("K-7")).is_false()
-	assert_bool((sheet.get_node("Page/Sheet/Imprint") as Label).visible).is_false()  # No stamp on the paper: the report says it.
 	assert_bool(FarmRegister.lamp_held).is_false()
 	_report_in(sheet, WarSheet.LOST_AFTER)
 	assert_array(wanted).is_empty()
@@ -461,7 +460,6 @@ func test_a_retreat_brings_its_share_of_the_figures_placed_home() -> void:
 	assert_bool(sheet.abort()).is_true()
 	sheet._process(0.0)
 	assert_int(SaveManager.save.army[FA]).is_equal(1 + 1)  # floor(4 * 30%), and the one never placed.
-	assert_str(_text(sheet, "Imprint")).is_equal("WITHDRAWN")
 	assert_str(SaveManager.save.war_grades[&"K-8"]).is_equal(WarReport.REGRETTABLE)
 	assert_int(SaveManager.save.wars_lost).is_equal(1)
 	assert_int(SaveManager.save.quick_retreats).is_equal(1)  # Half a second in: a quick one.

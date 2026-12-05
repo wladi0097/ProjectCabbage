@@ -22,6 +22,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_pick_up_1.wav" id="20_lift"]
 [ext_resource type="Theme" path="res://ressources/theme/main_theme.tres" id="21_theme"]
 [ext_resource type="PackedScene" path="res://entities/hand/hand_model.tscn" id="22_hand"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/launch_countdown.wav" id="23_voice"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ending_hum.wav" id="24_rumble"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_1.wav" id="25_lift_off"]
 
 [sub_resource type="StyleBoxFlat" id="NoticePaper"]
 content_margin_left = 20.0
@@ -445,4 +448,19 @@ bus = &"War"
 
 [node name="Ignite" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("19_ignite")
+bus = &"War"
+
+[node name="LiftOff" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("25_lift_off")
+pitch_scale = 0.55
+bus = &"War"
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("24_rumble")
+volume_db = -30.0
+pitch_scale = 0.6
+bus = &"War"
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("23_voice")
 bus = &"War"

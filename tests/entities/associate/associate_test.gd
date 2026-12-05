@@ -455,7 +455,7 @@ func test_the_associates_grab_sound_waits_a_tenth_of_a_second_between_plays() ->
 func test_two_handed_policy_makes_each_hand_throw_two_cabbages_a_trip() -> void:
 	var save := SaveGame.new()
 	assert_bool(Associate.throws_again(1, save.hand_trip, false)).is_false()  # One a trip to start.
-	save.stamped = PackedStringArray(["projector", "junior_associate", "big_ideas"])
+	save.stamped = PackedStringArray(["projector", "junior_associate", "family_farm", "big_ideas"])
 	save.tree_bought = PackedStringArray(["hire_associate_2", "hire_associate_3", "hire_associate_4", "hire_associate_5",
 			"hire_associate_6", "hire_associate_7", "headcount_2"])
 	save.coins = Projector.node_data("two_handed").price

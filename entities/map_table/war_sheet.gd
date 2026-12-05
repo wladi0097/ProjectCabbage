@@ -23,7 +23,7 @@ extends MapSheet
 ## The end: WON (farmhouse down) the survivors go back into save.army, the farm is ours (win) and the
 ## sheet asks for its country's sheet again (`sheet_wanted`), where the farm's moment plays
 ## (FarmRegister.celebrate); no stamp on the paper (the report says it). LOST (time out, every figure
-## down, retreat): no stamp on the paper but WITHDRAWN after a retreat (the report says the rest), the retreat's share
+## down, retreat): no stamp on the paper either (the report says it), the retreat's share
 ## goes back into save.army, the placed figures are gone, the farm stays as it was. Figures never
 ## placed always go back. After the end's stamp (won or lost, never after an ABORT before START) the
 ## after-action report (`Report`, WarReport) slides in over the sheet with its grade (kept in
@@ -178,7 +178,6 @@ var _buff := 1.0
 @onready var _map: WarMap = $Things/Board/Map
 @onready var _view: FightView = $Field
 @onready var _control: WarControl = $Control
-@onready var _imprint: Label = $Page/Sheet/Imprint
 @onready var _won_sound: SoundCue = $Won
 @onready var _lost_sound: SoundCue = $Lost
 @onready var _pick_up_sound: SoundCue = $PickUp
@@ -322,7 +321,6 @@ func begin(farm_id: StringName, chosen: Dictionary) -> void:
 		_lay_map(WarMap.scene_for(farm, SaveManager.save))
 	_buff = BanditCamp.buff(SaveManager.save) if camp else 1.0
 	_view.setup(_map)
-	_imprint.hide()
 	_report.put_away()
 	_held = null
 	_unhover()
@@ -999,7 +997,6 @@ func _end() -> void:
 	SaveManager.autosave()
 	(_won_sound if won else _lost_sound).cue(global_position)
 	_fade_music()
-	_imprint.visible = fight.end == WarFight.End.RETREAT  # A win or a loss is stamped on the report alone.
 	_unhover()
 	_show_control()
 	reprint()

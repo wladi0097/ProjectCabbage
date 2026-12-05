@@ -63,22 +63,13 @@ gi_mode = 0
 mesh = SubResource("IndexCard")
 
 [node name="Tag" type="Label3D" parent="Filed"]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.002, -0.095)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.002, 0)
 pixel_size = 0.0005
 modulate = Color(0.13, 0.15, 0.14, 0.75)
 outline_size = 0
 text = "ARCHIVED: EARTH"
 font = ExtResource("12_font")
-font_size = 48
-
-[node name="Stamp" type="Label3D" parent="Filed"]
-transform = Transform3D(0.9945, -0.1045, 0, 0, 0, 1, -0.1045, -0.9945, 0, 0, 0.002, 0.025)
-pixel_size = 0.0005
-modulate = Color(0.24, 0.27, 0.25, 0.9)
-outline_size = 0
-text = "FILED"
-font = ExtResource("12_font")
-font_size = 260
+font_size = 72
 
 [node name="Holder" type="Node3D" parent="." unique_id=672634204]
 

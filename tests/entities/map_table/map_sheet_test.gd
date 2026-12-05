@@ -126,9 +126,9 @@ func test_the_sheets_carry_their_title_blocks_farm_names_and_country_names_and_t
 	assert_array(_texts(_sheet("kohlmark"))).contains(["KOHLMARK - NATIONAL FARM REGISTER", "WIRSINGEN"])
 	assert_array(_texts(_sheet("world"))).contains(
 			["WORLD MARKETS - GENERAL CHART", "Kohlmark", "The Lower Provinces", "Endmark Isle", "Grey Sea"])
-	var war := _sheet("war")  # The paper is the battlefield: only a retreat's stamp and the small title block in its corner.
+	var war := _sheet("war")  # The paper is the battlefield: only the small title block in its corner, no stamp.
 	var block := war.get_node("Page/Sheet/TitleBlock")
-	assert_array(_labels(war).filter(func(l: Label) -> bool: return not block.is_ancestor_of(l)).map(func(l: Label) -> String: return l.text)) 			.is_equal(["WITHDRAWN"])
+	assert_array(_labels(war).filter(func(l: Label) -> bool: return not block.is_ancestor_of(l)).map(func(l: Label) -> String: return l.text)).is_empty()
 
 
 func test_lettering_too_small_to_read_from_the_map_camera_is_left_off_outside_the_title_block() -> void:
@@ -216,10 +216,10 @@ func test_a_farm_sites_name_fits_its_name_tag_without_being_set_smaller_than_it_
 			assert_int(size).override_failure_message("%s is set too small" % site.name).is_greater_equal(24)
 
 
-func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_and_stamp_in_english_and_german() -> void:
-	# The block's top two rows (tools/make_maps.py title_block: y 1360 .. 1565) run from the frame's
-	# inner line to the stamp's column at x 2938; each line is centred in its row.
-	const STAMP_COLUMN := 2938.0
+func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_lines_in_english_and_german() -> void:
+	# The block's top two rows (y 1360 .. 1565) run the block's full width, to the frame's inner line
+	# at x 3080 (no stamp column); each line is centred in its row.
+	const FRAME_RIGHT := 3080.0
 	const MARGIN := 14.0
 	for id: String in ["world"] + SHEETS.slice(2):
 		var sheet := _sheet(id)
@@ -227,12 +227,43 @@ func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_
 			TranslationServer.set_locale(locale)
 			for label in _labels(sheet):
 				var middle := label.position + label.size / 2.0
-				if middle.x < 2200.0 or middle.x > STAMP_COLUMN or middle.y < 1360.0 or middle.y > 1565.0:
+				if middle.x < 2200.0 or middle.x > FRAME_RIGHT or middle.y < 1360.0 or middle.y > 1565.0:
 					continue
 				var text := tr(label.text) if label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else label.text
 				var wide := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
-				assert_float(wide / 2.0).override_failure_message("%s: %s (%d px)" % [id, text, wide]).is_less_equal(STAMP_COLUMN - middle.x - MARGIN)
+				assert_float(wide / 2.0).override_failure_message("%s: %s (%d px)" % [id, text, wide]).is_less_equal(FRAME_RIGHT - middle.x - MARGIN)
 	TranslationServer.set_locale("en")
+
+
+## Whether `label` prints in red ink (the oxblood the old stamps used), not the black of the lettering.
+func _red(label: Label) -> bool:
+	var ink := label.get_theme_color(&"font_color")
+	return ink.r > 0.3 and ink.r > ink.g * 1.8
+
+
+func test_no_paper_carries_a_tilted_red_stamp_or_the_filed_seal() -> void:
+	# User feedback: tilted text in a box reads as filler. Red words on the papers lie level, and the
+	# title blocks lost their FILED seal.
+	var papers: Array[Node] = []
+	for id: String in SHEETS:
+		papers.append(_sheet(id))
+	for path: String in ["res://entities/war/depot/depot_sheet.tscn", "res://entities/map_table/farm_deed.tscn",
+			"res://entities/map_table/reply_slip.tscn", "res://entities/map_table/war_report.tscn",
+			"res://entities/hand_schedule/schedule_cell.tscn"]:
+		var paper: Node = auto_free(load(path).instantiate())
+		add_child(paper)
+		papers.append(paper)
+	for paper in papers:
+		for label: Label in paper.find_children("*", "Label", true, false):
+			assert_str(label.text).override_failure_message(paper.name).is_not_equal("FILED")
+		for node: Control in paper.find_children("*", "Control", true, false):
+			if is_zero_approx(node.rotation):
+				continue
+			var inside: Array = node.find_children("*", "Label", true, false)
+			if node is Label:
+				inside.append(node)
+			for label: Label in inside:
+				assert_bool(_red(label)).override_failure_message("%s: %s is tilted red ink" % [paper.name, label.text]).is_false()
 
 
 func test_more_art_can_be_laid_over_a_sheets_base_under_its_lettering() -> void:

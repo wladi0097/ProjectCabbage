@@ -213,3 +213,11 @@ func test_loading_any_start_files_no_memo_for_free_and_applies_each_bonus_once()
 			if m.get("key", "") == "marketing" and not raw.milestones.has(m.id) and save.milestones.has(m.id):
 				street *= m.mul
 		assert_float(save.marketing).override_failure_message(path).is_equal_approx(raw.marketing * street, 0.0001)
+
+
+func test_no_chapter_or_debug_start_holds_more_coins_or_findings_than_its_limit() -> void:
+	var paths := Array(DebugStarts.entries()) + Array(ChapterSelect.STARTS).filter(func(p: String) -> bool: return not p.is_empty())
+	for path: String in paths:
+		var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+		for field: StringName in SaveGame.LIMITS:
+			assert_int(save.get(field)).override_failure_message("%s: %s over its limit" % [path, field]).is_less_equal(save.limit(field))

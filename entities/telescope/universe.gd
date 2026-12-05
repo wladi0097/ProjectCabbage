@@ -193,6 +193,9 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 		$Tiers/Universe/QueueTag3]
 @onready var _reveal: AudioStreamPlayer = $Tiers/Universe/Sounds/Reveal
 @onready var _reveal_hum: AudioStreamPlayer = $Tiers/Universe/Sounds/RevealHum
+## The reveal hum's own level (the scene's), and its running fade.
+@onready var _hum_db := _reveal_hum.volume_db
+var _hum_fade: Tween
 @onready var _charge_sound: AudioStreamPlayer = $Tiers/Universe/Sounds/Charge
 @onready var _impact: AudioStreamPlayer = $Tiers/Universe/Sounds/Impact
 @onready var _impact_grab: AudioStreamPlayer = $Tiers/Universe/Sounds/ImpactGrab
@@ -1002,6 +1005,8 @@ var _was_charging := false
 ## The servo whine and the beam's buzz loop while the station turns / fires and stop LOOP_HOLD s after
 ## the last frame that did (a frame with no step between two that turn does not cut them).
 const LOOP_HOLD := 0.15
+## The commissioning hum fades this far over the OPEN_SECONDS after the leaves open, then stops.
+const REVEAL_HUM_FADE_DB := 40.0
 var _servo_left := 0.0
 var _buzz_left := 0.0
 
@@ -1047,7 +1052,17 @@ func commission() -> void:
 		_opening.kill()
 	_opening = station.open_leaves(1.0, HeadOffice.OPEN_SECONDS)
 	_reveal.play()
+	# The hum's file loops (the ending holds it): here it holds while the leaves open, then fades and stops.
+	if _hum_fade != null:
+		_hum_fade.kill()
+	_reveal_hum.volume_db = _hum_db
 	_reveal_hum.play()
+	_hum_fade = create_tween()
+	_hum_fade.tween_property(_reveal_hum, "volume_db", _hum_db - REVEAL_HUM_FADE_DB, HeadOffice.OPEN_SECONDS) \
+			.set_delay(HeadOffice.OPEN_SECONDS)
+	_hum_fade.tween_callback(func() -> void:
+		_reveal_hum.stop()
+		_reveal_hum.volume_db = _hum_db)
 
 
 func commissioning() -> bool:

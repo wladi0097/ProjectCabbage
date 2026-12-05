@@ -222,8 +222,47 @@ func test_a_new_game_may_hold_40000_coins_and_8000_findings() -> void:
 	assert_int(save.findings_limit).is_equal(8000)
 
 
-func test_coins_stop_at_the_cash_limit() -> void:
+## A save past the family farm, where coin_limit and findings_limit count in full (SaveGame.limit).
+func _farmed() -> SaveGame:
 	var save := SaveGame.new()
+	save.stamped.append(SaveGame.DESK_CARD)
+	return save
+
+
+func test_chapter_1_holds_at_most_5000_coins_and_1000_findings_until_the_family_farm() -> void:
+	var save := SaveGame.new()
+	assert_int(save.earn(&"coins", 7000)).is_equal(5000)
+	assert_int(save.earn(&"findings", 1500)).is_equal(1000)
+	assert_int(save.limit(&"coins")).is_equal(5000)
+	assert_int(save.room(&"findings")).is_equal(0)
+	UpgradeDesk.apply(SaveGame.DESK_CARD, save)
+	save.stamped.append(SaveGame.DESK_CARD)
+	assert_int(save.limit(&"coins")).is_equal(40000)  # The farm's stamp: the full purse and archive.
+	assert_int(save.limit(&"findings")).is_equal(8000)
+	assert_int(save.earn(&"coins", 7000)).is_equal(7000)
+
+
+func test_the_desk_limits_never_raise_a_smaller_stored_limit() -> void:
+	var save := SaveGame.new()
+	save.coin_limit = 3000
+	assert_int(save.limit(&"coins")).is_equal(3000)
+
+
+func test_a_chapter_1_save_holding_more_than_the_desk_limit_keeps_it_and_earns_nothing() -> void:
+	var save := SaveGame.new()
+	save.coins = 20000  # An old save from before the desk limits.
+	assert_int(save.earn(&"coins", 100)).is_equal(0)
+	assert_int(save.coins).is_equal(20000)
+
+
+func test_the_family_farm_card_names_the_limits_it_lifts() -> void:
+	var body: String = UpgradeDesk.card_data(SaveGame.DESK_CARD).body
+	assert_str(body).contains("$" + Num.text(SaveGame.DESK_LIMITS[&"coins"], "en")).contains("¶" + Num.text(SaveGame.DESK_LIMITS[&"findings"], "en"))
+	assert_str(body).contains("$" + Num.text(SaveGame.new().coin_limit, "en")).contains("¶" + Num.text(SaveGame.new().findings_limit, "en"))
+
+
+func test_coins_stop_at_the_cash_limit() -> void:
+	var save := _farmed()
 	save.coins = save.coin_limit - 10
 	assert_int(save.earn(&"coins", 25)).is_equal(10)
 	assert_int(save.coins).is_equal(save.coin_limit)
@@ -232,7 +271,7 @@ func test_coins_stop_at_the_cash_limit() -> void:
 
 
 func test_findings_stop_at_the_research_limit() -> void:
-	var save := SaveGame.new()
+	var save := _farmed()
 	assert_int(save.earn(&"findings", 7990)).is_equal(7990)
 	assert_int(save.earn(&"findings", 500)).is_equal(10)
 	assert_int(save.findings).is_equal(8000)
@@ -240,7 +279,7 @@ func test_findings_stop_at_the_research_limit() -> void:
 
 
 func test_an_old_save_above_the_limit_keeps_its_coins_and_earns_nothing_until_it_is_under_again() -> void:
-	var save := SaveGame.new()
+	var save := _farmed()
 	save.coins = 2500000
 	save.findings = 60000
 	assert_int(save.earn(&"coins", 100)).is_equal(0)
@@ -252,7 +291,7 @@ func test_an_old_save_above_the_limit_keeps_its_coins_and_earns_nothing_until_it
 
 
 func test_a_raised_limit_lets_a_full_purse_earn_again() -> void:
-	var save := SaveGame.new()
+	var save := _farmed()
 	save.coins = save.coin_limit
 	assert_int(save.earn(&"coins", 100)).is_equal(0)
 	UpgradeDesk.apply("cash_holding", save)

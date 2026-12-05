@@ -788,9 +788,9 @@ Hilfskräfte werfen faule Kohlköpfe in den Eimer,
 statt sie zu verkaufen oder liegen zu lassen."
 BROADER FLOODLIGHT,BROADER FLOODLIGHT,BREITERER SCHEINWERFER
 "The street lamp is pointed less carefully.
-Lit crates are 50% wider: more sales land in them.","The street lamp is pointed less carefully.
-Lit crates are 50% wider: more sales land in them.","Die Straßenlampe wird weniger sorgfältig gerichtet.
-Beleuchtete Kisten sind 50% breiter: mehr Verkäufe landen darin."
+The catch area of lit crates is 34% wider: more sales land in them.","The street lamp is pointed less carefully.
+The catch area of lit crates is 34% wider: more sales land in them.","Die Straßenlampe wird weniger sorgfältig gerichtet.
+Der Fangbereich beleuchteter Kisten ist 34% breiter: mehr Verkäufe landen darin."
 STREET COOPERATION,STREET COOPERATION,MITWIRKUNG DER STRASSE
 "The street has been asked to stand still.
 A crate lights about every 36 s, not 60 s.","The street has been asked to stand still.
@@ -1311,9 +1311,9 @@ und wartet nur halb so lange, wenn ein Kohlkopf die Matte verlässt."
 MAT ALLOWANCE,MAT ALLOWANCE,MATTENKONTINGENT
 APPLY FOR AN EXTENDED MAT ALLOWANCE,APPLY FOR AN EXTENDED MAT ALLOWANCE,ERWEITERTES MATTENKONTINGENT BEANTRAGEN
 "Your uncle is selling. Family rates apply.
-A TV and a remote arrive. Click the remote to see the farm.","Your uncle is selling. Family rates apply.
-A TV and a remote arrive. Click the remote to see the farm.","Ihr Onkel verkauft. Es gelten Familienpreise.
-Ein Fernseher und eine Fernbedienung kommen. Klicken Sie auf die Fernbedienung, um den Hof zu sehen."
+A TV and a remote arrive. Click the remote to see the farm. The desk may now hold $40K and ¶8K instead of $5K and ¶1K.","Your uncle is selling. Family rates apply.
+A TV and a remote arrive. Click the remote to see the farm. The desk may now hold $40K and ¶8K instead of $5K and ¶1K.","Ihr Onkel verkauft. Es gelten Familienpreise.
+Ein Fernseher und eine Fernbedienung kommen. Klicken Sie auf die Fernbedienung, um den Hof zu sehen. Auf dem Schreibtisch dürfen jetzt $40K und ¶8K liegen statt $5K und ¶1K."
 WHOLESALE PRICES WILL SPIKE,WHOLESALE PRICES WILL SPIKE,DIE GROSSHANDELSPREISE WERDEN STEIGEN
 I have it from a reliable source that wholesale prices will spike soon. Crates still cost what they cost today. For now. My uncle is selling his farm at family rates. The offer is in your tray. A desk that grows its own does not care what the wholesalers think.,I have it from a reliable source: wholesale prices will spike soon. Crates still cost what they cost today. For now. My uncle is selling his farm at family rates. The offer is in your tray. A desk that grows its own does not care what the wholesalers think.,"Ich weiß aus zuverlässiger Quelle: Die Großhandelspreise steigen bald. Kisten kosten noch, was sie heute kosten. Noch. Mein Onkel verkauft seinen Hof zu Familienpreisen. Das Angebot liegt in Ihrer Ablage. Ein Tisch, der selbst anbaut, muss sich um die Großhändler nicht kümmern."
 "As foreseen, the wholesalers have raised their prices. A cabbage from a crate now costs 60% of what the street pays for it. Margins are thin. Your standing order is paused; switch it back on at the supply console if you must. If you have not bought my uncle's farm yet, the offer is still in your tray. We grow our own.","As foreseen, the wholesalers have raised their prices. A cabbage from a crate now costs 60% of what the street pays for it. Margins are thin. Your standing order is paused; switch it back on at the supply console if you must. If you have not bought my uncle's farm yet, the offer is still in your tray. We grow our own.","Wie vorhergesehen haben die Großhändler ihre Preise erhöht. Ein Kohlkopf aus der Kiste kostet jetzt 60 % dessen, was die Straße dafür zahlt. Die Margen sind dünn. Ihre Dauerbestellung ist pausiert; schalten Sie sie am Bestellpult wieder ein, wenn es sein muss. Falls Sie den Hof meines Onkels noch nicht gekauft haben: Das Angebot liegt weiter in Ihrer Ablage. Wir bauen selbst an."
@@ -1819,7 +1819,6 @@ SHEET,SHEET,BLATT
 1 of 3,1 of 3,1 von 3
 SCALE,SCALE,MASSSTAB
 The Board,The Board,Vorstand
-FILED,FILED,ABGELEGT
 Nordhal Protectorate,Kaalheim Protectorate,Protektorat Kaalheim
 Federated Morrow,Federated Kohlrabia,Kohlrabund
 The Lower Provinces,The Lower Savoys,Niederwirsing
@@ -1898,7 +1897,7 @@ Every farm square harvests 30× a plain square's cabbages, not 20×.","The farm 
 Every farm square harvests 30× a plain square's cabbages, not 20×.","Der Hof berichtet jetzt an sich selbst.
 Jedes Hoffeld erntet 30× die Kohlköpfe eines einfachen Feldes, nicht 20×."
 YOU ARE PROMOTED AGAIN,YOU ARE PROMOTED AGAIN,SIE WERDEN ERNEUT BEFÖRDERT
-"The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right.","The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right.","Der Vorstand hat Ihre Zahlen geprüft. Sie sind ab sofort Leiter Übernahmen, Schreibtisch 4. Ihr Gehalt wurde geprüft und für angemessen befunden. Wir expandieren nicht schnell genug: Kohl wächst mit der Geschwindigkeit von Kohl, und darauf wartet der Vorstand nicht. Ab heute wachsen wir, indem wir andere Höfe aufkaufen. Ein Formular liegt in Ihrer Ablage. Rechts von Ihnen steht nun ein Kartentisch."
+"The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk.","The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk.","Der Vorstand hat Ihre Zahlen geprüft. Sie sind ab sofort Leiter Übernahmen, Schreibtisch 4. Ihr Gehalt wurde geprüft und für angemessen befunden. Wir expandieren nicht schnell genug: Kohl wächst mit der Geschwindigkeit von Kohl, und darauf wartet der Vorstand nicht. Ab heute wachsen wir, indem wir andere Höfe aufkaufen. Ein Formular liegt in Ihrer Ablage. Rechts von Ihnen steht nun ein Kartentisch; genehmigen Sie das Formular, und eine Leitung dorthin wird auf Ihrem Schreibtisch installiert."
 A FARM HAS BEEN ACQUIRED,A FARM HAS BEEN ACQUIRED,EIN HOF WURDE ERWORBEN
 "The company now owns a farm it has never seen. To keep a clean overview, check the TV, channel 1: green arrows mark your fields. Click one to upgrade it to a farm. It will produce accordingly. One field for every farm we own. Head office likes to see on a screen what is ours.","The company now owns a farm it has never seen. To keep a clean overview, check the TV, channel 1: green arrows mark your fields. Click one to upgrade it to a farm. It will produce accordingly. One field for every farm we own. Head office likes to see on a screen what is ours.","Die Firma besitzt nun einen Hof, den sie nie gesehen hat. Für einen sauberen Überblick sehen Sie auf dem Fernseher nach, Kanal 1: Grüne Pfeile markieren Ihre Felder. Klicken Sie eines an, um es zu einem Hof aufzuwerten. Es wird entsprechend liefern. Ein Feld für jeden Hof, den wir besitzen. Die Zentrale sieht gern auf einem Bildschirm, was uns gehört."
 THIS MEANS WAR,THIS MEANS WAR,DAS BEDEUTET KRIEG
@@ -5649,3 +5648,8 @@ The camp has been returned to its rightful owner. That is also us.,The camp has 
 NO FURTHER QUESTIONS,NO FURTHER QUESTIONS,KEINE WEITEREN FRAGEN
 "At the very end, click within 2 seconds.","At the very end, click within 2 seconds.",Ganz am Ende innerhalb von 2 Sekunden klicken.
 You did not hesitate. This has also been noted.,You did not hesitate. This has also been noted.,Sie haben nicht gezögert. Auch das wurde vermerkt.
+T-MINUS %d,T-MINUS %d,T-MINUS %d
+Launch sequence initiated. Please remain at your desk.,Launch sequence initiated. Please remain at your desk.,Startsequenz eingeleitet. Bitte bleiben Sie an Ihrem Schreibtisch.
+Venting. This is normal.,Venting. This is normal.,Druckablass. Das ist normal.
+Ignition. Do not press the button again.,Ignition. Do not press the button again.,Zündung. Bitte den Knopf nicht erneut drücken.
+LIFT-OFF. No further action is required.,LIFT-OFF. No further action is required.,START. Weitere Maßnahmen sind nicht erforderlich.

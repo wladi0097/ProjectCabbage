@@ -41,6 +41,20 @@ func test_a_bigger_target_size_catches_sales_a_standard_one_misses() -> void:
 	assert_bool(Targets.hits(x, Targets.CRATE_X[1], Targets.WIDTH * 2.0)).is_true()
 
 
+func test_a_cabbage_half_over_the_lit_crate_lands_in_it_at_the_base_size() -> void:
+	var edge := Targets.CRATE_X[1] + Targets.WIDTH / 2.0 + 0.08  # Its centre just past the crate, its body over it.
+
+	assert_bool(Targets.hits(edge, Targets.CRATE_X[1], Targets.span_width(1.0))).is_true()
+
+
+func test_the_base_catch_span_is_wider_than_the_visible_crate_by_a_cabbage_each_side() -> void:
+	assert_float(Targets.span_width(1.0)).is_greater_equal(Targets.WIDTH + 2.0 * 0.11)
+
+
+func test_the_broader_floodlight_still_widens_the_catch_span_by_a_quarter_or_more() -> void:
+	assert_float(Targets.span_width(1.5) / Targets.span_width(1.0)).is_greater_equal(1.25)
+
+
 func test_no_target_lights_on_the_window_once_the_gun_is_bought() -> void:
 	var save := SaveGame.new()
 	save.stamped.append(Targets.CARD)

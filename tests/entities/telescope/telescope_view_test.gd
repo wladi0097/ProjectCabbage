@@ -14,6 +14,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	BossReport.hold = 0.0  # Static: a launch here must not hold the next suite's papers.
 	SaveManager.save = _real_save
 	TranslationServer.set_locale(_locale)
 
@@ -68,6 +69,14 @@ func test_the_rocket_flying_off_books_the_launch_and_refocuses_the_telescope_on_
 	assert_bool(view.showing_universe()).is_false()  # Not yet: behind the shut iris.
 	await await_millis(int((TelescopeView.CLOSE_TIME + 0.1) * 1000))
 	assert_bool(view.showing_universe()).is_true()
+
+
+func test_the_operating_instructions_wait_for_the_launch_refocus_to_finish() -> void:
+	var view := _view()
+	view.open()
+	BossReport.hold = 0.0
+	(view.get_node("%World/LaunchSite") as LaunchSite).launched.emit()
+	assert_float(BossReport.hold).is_equal_approx(TelescopeView.CLOSE_TIME + TelescopeView.HOLD_TIME + TelescopeView.OPEN_TIME, 0.001)
 
 
 func test_the_slip_at_the_top_shows_the_universe_owned_to_thirty_decimals() -> void:
@@ -1185,3 +1194,33 @@ func test_a_burst_of_standing_orders_plays_at_most_one_sound_per_beat() -> void:
 	view.close()
 	view.hide()
 	view._process(TelescopeView.DAMP_OUT)
+
+
+func test_the_view_cannot_be_left_while_the_rocket_launches_and_the_refocus_after_it_runs() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(RocketSite.PARTS + [UpgradeDesk.LAUNCH_CARD])
+	save.rocket_assembled = PackedStringArray(RocketSite.PARTS)
+	save.survey_taught = true
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(SCENE.instantiate())
+	add_child(layer)
+	var view := layer.get_node("View") as TelescopeView
+	var back := view.get_node("%Back") as Button
+	var rocket := view.get_node("%World/LaunchSite/RocketSite/Rocket") as RocketSite
+	rocket.countdown_step = 0.05
+	rocket.flight_time = 0.1
+	view.open()
+	rocket.press()
+	await await_idle_frame()
+	assert_bool(view.launch_locked()).is_true()
+	assert_bool(back.visible).is_false()
+	view._input(_esc())
+	view.close()
+	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	assert_bool(view.visible).is_true()
+	await await_millis(int((TelescopeView.CLOSE_TIME + TelescopeView.HOLD_TIME + TelescopeView.OPEN_TIME + 1.0) * 1000))
+	assert_bool(view.launch_locked()).is_false()
+	assert_bool(back.visible).is_true()
+	view._input(_esc())
+	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	assert_bool(view.visible).is_false()

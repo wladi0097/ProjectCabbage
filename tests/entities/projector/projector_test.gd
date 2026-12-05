@@ -142,7 +142,7 @@ func test_the_qa_department_waits_for_its_research_then_opens_faster_analysis() 
 
 
 func test_the_lab_grows_one_bench_at_a_time_to_five_each_waiting_for_the_one_before() -> void:
-	var save := _save(["projector", "quality_assurance", "research_inspection"], 100000000)
+	var save := _save(["projector", "quality_assurance", "research_inspection", "family_farm"], 100000000)  # The farm: benches past $5K.
 	assert_bool(Projector.buy("qa_time", save)).is_true()
 	assert_bool(Projector.buy("qa_slot_4", save)).is_false()
 	for bench: int in [2, 3, 4, 5]:
@@ -270,7 +270,7 @@ func test_research_lab_and_mini_upgrades_wait_for_their_desk_cards() -> void:
 
 
 func test_each_hire_adds_one_hand_and_costs_over_thirty_percent_more_than_the_last() -> void:
-	var save := _save(["projector", "junior_associate", "performance_review", "big_ideas", "cash_holding"], 10000000)
+	var save := _save(["projector", "junior_associate", "performance_review", "family_farm", "big_ideas", "cash_holding"], 10000000)
 	var last := 0
 	for n in range(2, 11):
 		var id := "hire_associate_%d" % n
@@ -435,7 +435,7 @@ func test_conveyor_ii_costs_less_than_the_mats_sixth_cabbage_so_the_cabbages_pas
 
 
 func test_each_mat_step_costs_more_than_the_last_starting_at_the_old_fourth_unit_price() -> void:
-	var save := _save(["projector", "mat_allowance", "big_ideas", "cash_holding"], 1000000000)
+	var save := _save(["projector", "mat_allowance", "family_farm", "big_ideas", "cash_holding"], 1000000000)
 	save.desk_capacity = 3
 	var last := 0
 	for id in _mat_chain():
@@ -449,7 +449,7 @@ func test_each_mat_step_costs_more_than_the_last_starting_at_the_old_fourth_unit
 
 
 func test_a_bought_mat_step_is_never_bought_again() -> void:
-	var save := _save(["projector", "mat_allowance"], 1000000000)
+	var save := _save(["projector", "family_farm", "mat_allowance"], 1000000000)
 	save.desk_capacity = 3
 	assert_bool(Projector.buy("mat_4", save)).is_true()
 	var coins := save.coins
@@ -479,7 +479,7 @@ func test_storage_is_its_own_branch_off_manual_handling_with_its_own_heading_not
 
 
 func test_storage_grows_from_20_to_999999_in_many_steps_each_at_least_a_quarter_more_room() -> void:
-	var save := _save(["projector", "offsite_storage", "big_ideas", "cash_holding"], 1000000000)
+	var save := _save(["projector", "offsite_storage", "family_farm", "big_ideas", "cash_holding"], 1000000000)
 	var caps := [save.storage_cap]
 	var prices := [0]
 	for id: String in _storage_chain().filter(func(id: String) -> bool: return not id.begins_with("lead_lining_")):  # Chapter 4's go on past it.
@@ -567,7 +567,7 @@ func test_an_old_save_with_container_orders_gets_the_stock_room_and_the_steps_be
 
 
 func test_an_old_save_holding_a_storage_step_counts_every_earlier_step_bought_and_keeps_its_room() -> void:
-	var save := _save(["projector", "offsite_storage"], 1000000000)
+	var save := _save(["projector", "family_farm", "offsite_storage"], 1000000000)
 	save.tree_bought = PackedStringArray(["pack_1", "storage_1", "storage_2", "storage_3"])
 	save.storage_cap = 500
 	Projector.migrate_storage(save)
@@ -613,7 +613,7 @@ func test_a_save_without_storage_keeps_its_twenty() -> void:
 
 
 func test_an_old_save_counts_its_mat_units_as_bought_chain_nodes_and_pays_for_the_next_from_there() -> void:
-	var save := _save(["projector", "mat_allowance"], 1000000000)
+	var save := _save(["projector", "family_farm", "mat_allowance"], 1000000000)
 	save.desk_capacity = 8
 	Projector.migrate_mat(save)
 	assert_int(save.desk_capacity).is_equal(8)
@@ -1082,7 +1082,7 @@ func test_the_pull_word_fits_its_pennant_in_english_and_german() -> void:
 
 
 func test_an_old_mat_of_four_stamping_the_allowance_keeps_its_units_and_tops_out_at_ten() -> void:
-	var save := _save(["projector", "coin_collector", "desk_space", "big_ideas", "cash_holding"], 1000000000)
+	var save := _save(["projector", "family_farm", "coin_collector", "desk_space", "big_ideas", "cash_holding"], 1000000000)
 	save.desk_capacity = 4
 	save.stamped.append("mat_allowance")
 	UpgradeDesk.apply("mat_allowance", save)
@@ -1133,7 +1133,7 @@ func test_an_edge_to_a_branchs_first_node_is_routed_through_its_heading() -> voi
 
 
 func test_the_golden_value_nodes_wait_for_the_golden_card_and_raise_sale_and_lab_by_at_least_a_quarter_each() -> void:
-	var save := _save(["projector", "offsite_storage"], 10000000)
+	var save := _save(["projector", "family_farm", "offsite_storage"], 10000000)
 	save.tree_bought = PackedStringArray(["storage_2"])
 	assert_bool(Projector.is_shown("gold_sale_1", save)).is_false()
 	save.stamped.append("golden_cabbage")
@@ -1151,7 +1151,7 @@ func test_the_golden_value_nodes_wait_for_the_golden_card_and_raise_sale_and_lab
 
 
 func test_gold_standard_only_shows_once_premium_cabbages_and_the_golden_lamp_exist() -> void:
-	var save := _save(["projector", "golden_cabbage", "big_ideas", "cash_holding"], 10000000)
+	var save := _save(["projector", "family_farm", "golden_cabbage", "big_ideas", "cash_holding"], 10000000)
 	assert_bool(Projector.is_shown(SaleWindow.GOLD_AGE, save)).is_false()
 	save.stamped.append("golden_lamp")
 	assert_bool(Projector.is_shown(SaleWindow.GOLD_AGE, save)).is_true()
@@ -1698,7 +1698,7 @@ func test_the_merging_chains_wait_for_the_coin_merging_card_and_halve_the_wait_a
 	assert_bool(Projector.is_shown("merge_speed_1", _save(["projector", "coin_collector"]))).is_false()
 	for id: String in ["merge_speed_1", "merge_top_1"]:  # Chapter 3's only: none shows before the wide sheet.
 		assert_bool(Projector.is_shown(id, _stamped_but(["big_ideas", "stars"]))).override_failure_message(id).is_false()
-	var save := _save(["projector", "coin_collector", "coin_merge", "big_ideas", "cash_holding"], 1000000000)
+	var save := _save(["projector", "family_farm", "coin_collector", "coin_merge", "big_ideas", "cash_holding"], 1000000000)
 	save.tree_bought = PackedStringArray(["vacuum_speed_1", "vacuum_hopper_1", "vacuum_2", "vacuum_nozzle_1"])
 	assert_float(save.merge_every).is_equal(2.0)
 	assert_int(save.merge_top).is_equal(100)
@@ -2092,3 +2092,39 @@ func test_every_street_price_upgrade_states_the_share_it_really_adds_in_both_lan
 		TranslationServer.set_locale("de")
 		assert_str(TranslationServer.translate(node.body)).override_failure_message(node.id).contains("zahlt jetzt %d%% mehr" % pct)
 	TranslationServer.set_locale(locale)
+
+
+## The desk cards dealt before the family farm: no `event`, and no `needs` leading to the farm card.
+static func before_the_farm() -> Array[String]:
+	var later := {SaveGame.DESK_CARD: true}
+	var grew := true
+	while grew:
+		grew = false
+		for card: Dictionary in UpgradeDesk.CARDS:
+			if not later.has(card.id) and (card.has("event") or card.get("needs", []).any(func(n: String) -> bool: return later.has(n))):
+				later[card.id] = true
+				grew = true
+	var out: Array[String] = []
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if not later.has(card.id):
+			out.append(card.id)
+	return out
+
+
+func test_before_the_family_farm_every_node_dearer_than_the_desk_limits_is_padlocked_by_the_farm_card() -> void:
+	var save := SaveGame.new()
+	for id: String in before_the_farm():
+		save.stamped.append(id)
+	var locked := 0
+	for node: Dictionary in Projector.NODES:
+		if node.get("dept", false) or not Projector.is_shown(node.id, save):
+			continue
+		if node.get("price", 0) > save.limit(StringName(UpgradeTree.currency_of(node))):
+			assert_str(Projector.locked_by(node.id, save)).override_failure_message(node.id).is_not_empty()
+			locked += 1
+	assert_int(locked).is_greater(0)  # mat_7 to mat_10, SLOGAN IV and the rest of chapter 1's dear nodes.
+	assert_str(Projector.locked_by("mat_7", save)).is_equal(SaveGame.DESK_CARD)
+	save.tree_bought = PackedStringArray(["mat_4", "mat_5", "mat_6"])  # Reachable: its popup names the farm card.
+	assert_array(Projector.requirement("mat_7", save)).contains([UpgradeDesk.card_data(SaveGame.DESK_CARD).get("title")])
+	save.stamped.append(SaveGame.DESK_CARD)
+	assert_str(Projector.locked_by("mat_7", save)).is_empty()

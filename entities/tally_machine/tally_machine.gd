@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	var save := SaveManager.save
 	_quiet = maxf(_quiet - delta, 0.0)
 	_set_full(save.room(field) <= unbanked())
-	var limit := limit_text(mark, save.get(SaveGame.LIMITS[field]), _is_full)
+	var limit := limit_text(mark, save.limit(field), _is_full)
 	var lettering := _full if _is_full else _limit
 	if lettering.text != limit:
 		lettering.text = limit

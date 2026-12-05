@@ -395,7 +395,7 @@ func _process(delta: float) -> void:
 	_show_buttons()
 	_cursor.visible = _view > 0.0
 	_follow_focus()
-	$Filed.visible = _bare() and not swapping  # The bare table's FILED index card.
+	$Filed.visible = _bare() and not swapping  # The bare table's ARCHIVED index card.
 	if not _archived and visible and archived(SaveManager.save) and not swapping and shown != WAR and _arrive_tween == null:
 		_archive(false)  # Not under a war: its sheet plays out first.
 	if _view >= 1.0 and _arrive_tween == null and not swapping and not _bare():

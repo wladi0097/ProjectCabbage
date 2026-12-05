@@ -27,7 +27,7 @@ extends MapSheet
 ## The mouse on a column (its figure, name or plates: spot "figure:<unit>") shows its personnel file
 ## in the table's hint slip beside the column (file_text): what the unit does and how best to use it.
 ## Below the columns, the one DEVELOPMENT PROGRAMME, beside the title block of the same height (bottom
-## right: PERSONNEL DEPOT, the form line, the FILED stamp, STAFF n / cap): the shared upgrade tree
+## right: PERSONNEL DEPOT, the form line, STAFF n / cap): the shared upgrade tree
 ## (UpgradeTree, `Tree`, rules DepotResearch: an org chart, the hub on top, a department per hired
 ## unit in a row below it, each unit's research going down under its plate, the GENERAL programme
 ## above the hub; Findings or coins, parent first, held to buy; panned and zoomed and hovered like the

@@ -26,7 +26,7 @@ func after_test() -> void:
 
 func _chapter_3() -> SaveGame:
 	var save := SaveGame.new()
-	save.stamped = PackedStringArray(["consolidation"])
+	save.stamped = PackedStringArray([SaveGame.DESK_CARD, "consolidation"])
 	save.coin_limit = 200000  # The cash holding card: the purse is not full.
 	save.coins = 84250
 	save.storage_cap = 2000

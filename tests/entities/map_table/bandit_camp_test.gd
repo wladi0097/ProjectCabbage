@@ -11,8 +11,9 @@ func _save(card := true) -> SaveGame:
 	save.coin_limit = 2000000000
 	save.findings_limit = 20000000
 	save.storage_cap = 5000000
+	save.stamped = PackedStringArray([SaveGame.DESK_CARD])  # Chapter 4: long past the desk limits.
 	if card:
-		save.stamped = PackedStringArray([BanditCamp.CARD])
+		save.stamped.append(BanditCamp.CARD)
 	return save
 
 

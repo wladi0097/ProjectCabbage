@@ -393,9 +393,9 @@ vertical_alignment = 1
 
 [node name="L24" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 1919.0
+offset_left = 1990.0
 offset_top = 1366.0
-offset_right = 3319.0
+offset_right = 3390.0
 offset_bottom = 1486.0
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
@@ -407,9 +407,9 @@ vertical_alignment = 1
 
 [node name="L25" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 1919.0
+offset_left = 1990.0
 offset_top = 1468.0
-offset_right = 3319.0
+offset_right = 3390.0
 offset_bottom = 1588.0
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
@@ -531,21 +531,6 @@ theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 34
 text = "Foreign"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="L34" type="Label" parent="Page/Sheet"]
-layout_mode = 0
-offset_left = 2309.0
-offset_top = 1407.0
-offset_right = 3709.0
-offset_bottom = 1527.0
-rotation = -0.24435
-pivot_offset = Vector2(700, 60)
-theme_type_variation = &"FormLabel"
-theme_override_colors/font_color = Color(0.416, 0.169, 0.157, 1)
-theme_override_font_sizes/font_size = 31
-text = "FILED"
 horizontal_alignment = 1
 vertical_alignment = 1
 

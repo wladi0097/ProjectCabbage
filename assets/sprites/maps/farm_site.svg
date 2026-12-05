@@ -154,15 +154,9 @@
 <rect x="2290" y="1350" width="790" height="310" fill="none" stroke="#1c201e" stroke-width="1.5"/>
 <line x1="2290" y1="1472" x2="3080" y2="1472" stroke="#1c201e" stroke-width="2.5"/>
 <line x1="2290" y1="1544.6" x2="3080" y2="1544.6" stroke="#1c201e" stroke-width="2.5"/>
-<line x1="2938" y1="1350" x2="2938" y2="1544.6" stroke="#1c201e" stroke-width="1.5"/>
 <line x1="2487.5" y1="1544.6" x2="2487.5" y2="1660" stroke="#1c201e" stroke-width="1.5"/>
 <line x1="2685" y1="1544.6" x2="2685" y2="1660" stroke="#1c201e" stroke-width="1.5"/>
 <line x1="2882.5" y1="1544.6" x2="2882.5" y2="1660" stroke="#1c201e" stroke-width="1.5"/>
-<g opacity="0.55" transform="rotate(-14 3009 1447.3)">
-<circle cx="3009" cy="1447.3" r="56.8" fill="none" stroke="#1c201e" stroke-width="5"/>
-<circle cx="3009" cy="1447.3" r="44.8" fill="none" stroke="#1c201e" stroke-width="2"/>
-<rect x="2944.2" y="1429.3" width="129.6" height="36" fill="#dfe2d9" stroke="#1c201e" stroke-width="3"/>
-</g>
 <rect x="34" y="34" width="3132" height="1732" fill="none" stroke="#1c201e" stroke-width="7"/>
 <rect x="74" y="74" width="3052" height="1652" fill="none" stroke="#1c201e" stroke-width="2.5"/>
 <path d="M455.5 34V74M455.5 1726V1766M837 34V74M837 1726V1766M1218.5 34V74M1218.5 1726V1766M1600 34V74M1600 1726V1766M1981.5 34V74M1981.5 1726V1766M2363 34V74M2363 1726V1766M2744.5 34V74M2744.5 1726V1766M34 404.4H74M3126 404.4H3166M34 734.8H74M3126 734.8H3166M34 1065.2H74M3126 1065.2H3166M34 1395.6H74M3126 1395.6H3166" stroke="#1c201e" stroke-width="2.5" fill="none"/>

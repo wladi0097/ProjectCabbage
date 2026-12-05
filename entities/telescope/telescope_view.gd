@@ -39,7 +39,7 @@ const SHEET_TIME := 0.25
 const TURN_TIME := 2.5
 ## The first open's lesson (Survey.teaching): the view starts close on Earth, a ghost drag runs to the
 ## Moon (Universe) and HINT_DRAG stands over the controls (`Lesson`) until drones are sent there by hand;
-## then the camera eases out to the whole system, and the operating instructions wait LESSON_OUT s for it.
+## then the camera eases out to the whole system, and boss papers wait LESSON_OUT s for it.
 ## Until LAUNCH PAYLOAD is stamped there is no drone to drag: HINT_PAYLOAD stands there instead.
 const HINT_DRAG := "DRAG FROM EARTH TO THE MOON. THE DRONE WILL HANDLE THE REST."
 const HINT_PAYLOAD := "DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY."
@@ -136,6 +136,8 @@ var _fade: Tween
 ## The view has switched the desk's 3D off (_cover_desk).
 var _covering := false
 var _refocus: Tween
+## The refocus started by the launch (launch_locked holds the view until it ends).
+var _launch_refocus: Tween
 var _slide: Tween
 ## How far the desk is damped (0..1).
 var _damped := 0.0
@@ -219,6 +221,7 @@ func _process(delta: float) -> void:
 	_raid_warned = raid
 	if not visible:
 		return
+	_back.visible = not finale and not launch_locked()
 	if SaveManager.save.rocket_launched:
 		_universe.sync(survey)
 		_reveal_station()
@@ -287,7 +290,7 @@ func open() -> void:
 
 ## Leaves for the desk; an open SURVEY sheet is put away, so the next look opens on the board.
 func close() -> void:
-	if not visible:
+	if not visible or launch_locked():
 		return
 	open_sheet(false)
 	_fade_to(0.0).tween_callback(hide)
@@ -345,7 +348,16 @@ func showing_universe() -> bool:
 ## refocuses onto the universe.
 func rocket_launched() -> void:
 	UpgradeDesk.launch(SaveManager.save)
+	BossReport.hold = maxf(BossReport.hold, CLOSE_TIME + HOLD_TIME + OPEN_TIME)  # The instructions wait for the refocus.
 	_refocus_to(_show_universe.bind(true))
+	_launch_refocus = _refocus
+
+
+## The rocket is counting down or climbing, or the refocus after it still runs: the view cannot be
+## left (no TO DESK, no Esc), so the launch is seen through and never heard over the desk.
+func launch_locked() -> bool:
+	var rocket := _site.get_node_or_null(^"RocketSite/Rocket") as RocketSite
+	return (rocket != null and rocket.launching()) or (_launch_refocus != null and _launch_refocus.is_running())
 
 
 ## A sealed tier files itself (Survey.sealed, no dial): the survey advances onto the next tier's
@@ -731,8 +743,8 @@ func _fade_to(alpha: float) -> Tween:
 ## focused body, else leaves; in _input so it gets Esc before the in-game menu (unhandled) opens. A click
 ## outside the open ? panel (and off its button) closes it too, and still does what it does.
 func _input(event: InputEvent) -> void:
-	if visible and finale and event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()  # The directive is not interrupted.
+	if visible and (finale or launch_locked()) and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()  # The directive and the launch are not interrupted.
 		return
 	var click := event as InputEventMouseButton
 	if help_open() and click != null and click.pressed and not _help.get_global_rect().has_point(click.position) \

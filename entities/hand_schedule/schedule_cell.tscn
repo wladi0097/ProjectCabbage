@@ -4,18 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="2_cabbage"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/padlock.svg" id="3_padlock"]
 
-[sub_resource type="StyleBoxFlat" id="StampBox"]
-content_margin_left = 4.0
-content_margin_top = 1.0
-content_margin_right = 4.0
-content_margin_bottom = 2.0
-bg_color = Color(0.78, 0.78, 0.72, 0.55)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.13, 0.11, 0.9)
-
 [node name="ScheduleCell" type="Button"]
 custom_minimum_size = Vector2(108, 118)
 focus_mode = 0
@@ -64,13 +52,10 @@ offset_left = 5.0
 offset_top = 20.0
 offset_right = 103.0
 offset_bottom = 62.0
-rotation = -0.2
-pivot_offset = Vector2(49, 21)
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.62, 0.13, 0.11, 1)
 theme_override_constants/line_spacing = -5
 theme_override_font_sizes/font_size = 14
-theme_override_styles/normal = SubResource("StampBox")
 text = "NOT TO BE
 HANDLED"
 horizontal_alignment = 1

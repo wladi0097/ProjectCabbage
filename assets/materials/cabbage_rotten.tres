@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/cabbage/cabbage_orm.png" id="3_packed"]
 
 [resource]
+albedo_color = Color(0.66, 0.67, 0.62, 1)
 albedo_texture = ExtResource("1_albedo")
 roughness = 1.0
 roughness_texture = ExtResource("3_packed")
@@ -14,4 +15,4 @@ normal_texture = ExtResource("2_normal")
 ao_enabled = true
 ao_texture = ExtResource("3_packed")
 ao_texture_channel = 0
-metallic_specular = 0.1
+metallic_specular = 0.0

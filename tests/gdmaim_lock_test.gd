@@ -77,6 +77,20 @@ func test_a_string_subscript_counts_as_named_in_a_string_but_a_one_string_array_
 	assert_array(found).contains_exactly_in_any_order(["t", "combo", "x"])
 
 
+func test_a_rich_text_effects_tag_name_is_kept_by_the_obfuscator() -> void:
+	assert_array(engine_reads(_script("extends RichTextEffect\nvar bbcode := \"x\""))).contains_exactly(["bbcode"])
+	assert_array(engine_reads(_script("extends TremorEffect"))).contains_exactly(["bbcode"])  # A subclass.
+	assert_array(engine_reads(_script("extends Node\nvar bbcode := \"x\""))).is_empty()
+	assert_array(required_names()).contains(["bbcode"])  # The boss card's TremorEffect.
+
+
+func _script(source: String) -> GDScript:
+	var script := GDScript.new()
+	script.source_code = source
+	script.reload()
+	return script
+
+
 func test_dictionary_keys_are_found_in_both_spellings_and_only_inside_braces() -> void:
 	var keys := dictionary_keys('var x = 1\nconst A := {id = "a", "body": "x = 2", n = {flag = true}}\n'
 			+ '# {commented = 1}\nfunc f(a, b = 2) -> void:\n\tpass\n')
@@ -126,6 +140,8 @@ static func required_names() -> Array[String]:
 		collect_scripts(dir, scripts)
 	for path in scripts:
 		var source := FileAccess.get_file_as_string(path)
+		for key in engine_reads(load(path) as Script):
+			names[key] = true
 		for key in dictionary_keys(source):
 			names[key] = true
 		for regex in patterns:
@@ -133,6 +149,16 @@ static func required_names() -> Array[String]:
 				names[found.get_string(1)] = true
 	var out: Array[String] = []
 	out.assign(names.keys())
+	return out
+
+
+## Script members the engine itself reads by name: a RichTextEffect's tag is its `bbcode` var (renamed,
+## the label no longer knows the tag and prints it raw: the boss card's [tremor] in the 2026-12 build).
+## By the script's native base, so a one-line `class_name X extends RichTextEffect` and a subclass count.
+static func engine_reads(script: Script) -> Array[String]:
+	var out: Array[String] = []
+	if script != null and ClassDB.is_parent_class(script.get_instance_base_type(), &"RichTextEffect"):
+		out.append("bbcode")
 	return out
 
 

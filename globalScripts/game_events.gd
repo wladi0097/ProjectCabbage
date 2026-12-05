@@ -52,7 +52,7 @@ const EVENTS := {
 	## (buying out other farms on the map table) starts from here: chapter_3(save). The player is
 	## promoted again, and the PROCURE MARKET INTELLIGENCE card is dealt (UpgradeDesk, `event`).
 	invest_in_growth = {card = "consolidation", report = {re = "YOU ARE PROMOTED AGAIN",
-		body = "The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right."}},
+		body = "The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk."}},
 	## Chapter 3: the company owns its first farm (`farms`: at least that many in save.farms_owned).
 	## The TV's channel 1 lets the player make one of their fields a farm square (entities/farm_screen/).
 	first_farm = {farms = 1, report = {re = "A FARM HAS BEEN ACQUIRED",
@@ -76,10 +76,11 @@ const EVENTS := {
 	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
 	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached. Every survey
 	## paper is a milestone and comes `centred` (user 2026-11-28), never docked in the corner.
-	## The survey's instructions, once, after the first open's lesson (save.survey_taught: the first drones
-	## sent to the Moon by hand), big in the middle (`centred`: BossReport never docks it over the board);
+	## The survey's instructions, once, as the survey first opens (save.rocket_launched; the paper waits for
+	## the refocus, TelescopeView.rocket_launched), before the first open's lesson, so they are read before
+	## they are needed; big in the middle (`centred`: BossReport never docks it over the board);
 	## stale once the survey is past SYSTEM (a chapter start further on never shows them).
-	survey_open = {flag = "survey_taught", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS", centred = true,
+	survey_open = {flag = "rocket_launched", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS", centred = true,
 		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet; interns on a grey body convert it. Click a body of ours and three handles fan out: 100, 50 and 25 %. Drag one onto another body and that share of its interns goes there. An intern sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom, double-click a body to look closer. For now, the interns you have are all you get. The controls are on file under the HELP tab, bottom right."}},
 	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET", centred = true,
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},

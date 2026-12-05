@@ -35,6 +35,7 @@ func test_debug_key_2_yields_the_findings_of_100_condensed_research_cabbages() -
 	var save := SaveGame.new()
 	save.findings_per_cabbage = 3
 	save.research_condense = 4
+	save.stamped.append(SaveGame.DESK_CARD)  # Past the desk limits.
 	var coins := save.coins
 
 	DebugKeys.press(KEY_2, save)
@@ -45,6 +46,7 @@ func test_debug_key_2_yields_the_findings_of_100_condensed_research_cabbages() -
 
 func test_debug_money_and_research_stay_under_their_limits() -> void:
 	var save := SaveGame.new()
+	save.stamped.append(SaveGame.DESK_CARD)  # The stored limits count from the farm on.
 	save.sale_price = 1000000
 	save.findings_per_cabbage = 1000000
 	DebugKeys.press(KEY_1, save)

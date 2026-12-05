@@ -4,7 +4,7 @@ extends Node3D
 ## seconds a work lamp lights one of the three crates in the street behind the window gap for LIT_TIME
 ## seconds. A sale that goes out through the gap within its x span lands in it: the street
 ## throws save.target_shower times that sale's coins back on top, the bell rings and the lamp goes
-## out. The span is WIDTH × save.target_size wide, centred on the lit crate.
+## out. The span is span_width(save.target_size) wide, centred on the lit crate.
 
 const CARD := "window_targets"
 const Events := preload("res://globalScripts/game_events.gd")
@@ -12,6 +12,9 @@ const Events := preload("res://globalScripts/game_events.gd")
 ## sell span right of the QA bay.
 const CRATE_X: Array[float] = [0.60, 1.11, 1.62]
 const WIDTH := 0.48
+## A cabbage's radius: a sale counts once the cabbage's edge is over the lit span, not only its
+## centre (playtest: at the base size a cabbage half over the crate missed, which read as unfair).
+const CATCH_MARGIN := 0.11
 const LIT_TIME := 15.0
 ## The first target after it arrives (or after loading) comes sooner.
 const FIRST_WAIT := 15.0
@@ -88,6 +91,11 @@ static func hits(x: float, at: float, width: float) -> bool:
 	return absf(x - at) <= width / 2.0
 
 
+## How wide (m) a target catches sales at `target_size`: the lit span, plus a cabbage's radius each side.
+static func span_width(target_size: float) -> float:
+	return WIDTH * target_size + 2.0 * CATCH_MARGIN
+
+
 ## SYNERGY: a sale's `boosts` (SaleWindow.boosts) hold a Golden Age ("lamp") and the catch combo at `cap`.
 static func synergy(boosts: Dictionary, cap: float) -> bool:
 	return boosts.has("lamp") and float(boosts.get("combo", 0.0)) >= cap
@@ -117,7 +125,7 @@ func _on_sold(cabbage: Cabbage, coins: int) -> void:
 	var save := SaveManager.save
 	var span := _window.sell_span()
 	var x := clampf(cabbage.global_position.x, span.x, span.y)
-	if not lit or not hits(x, centre, WIDTH * save.target_size):
+	if not lit or not hits(x, centre, span_width(save.target_size)):
 		return
 	_go_out(save)
 	save.target_hits += 1

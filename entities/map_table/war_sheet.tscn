@@ -240,23 +240,6 @@ roll_name = "WAR"
 [node name="Art" parent="Page/Sheet" index="0"]
 texture = ExtResource("2_art")
 
-[node name="Imprint" type="Label" parent="Page/Sheet"]
-visible = false
-layout_mode = 0
-offset_left = 2080.0
-offset_top = 150.0
-offset_right = 3080.0
-offset_bottom = 510.0
-rotation = -0.20944
-autowrap_mode = 3
-pivot_offset = Vector2(500, 180)
-theme_type_variation = &"FormLabel"
-theme_override_colors/font_color = Color(0.416, 0.169, 0.157, 1)
-theme_override_font_sizes/font_size = 104
-text = "WITHDRAWN"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Ink" type="Control" parent="Page/Sheet"]
 layout_mode = 0
 offset_right = 3200.0

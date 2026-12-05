@@ -40,18 +40,6 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(0.11, 0.125, 0.118, 1)
 
-[sub_resource type="StyleBoxFlat" id="ImprintLine"]
-draw_center = false
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(0.416, 0.169, 0.157, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [sub_resource type="PlaneMesh" id="ReportPlane"]
 size = Vector2(0.86, 1.2)
 subdivide_width = 1
@@ -422,17 +410,16 @@ theme_override_font_sizes/font_size = 30
 text = "Losses within tolerance. The tolerance has been lowered."
 autowrap_mode = 2
 
-[node name="Grade" type="Panel" parent="Page/Form"]
+[node name="Grade" type="Control" parent="Page/Form"]
 visible = false
-layout_mode = 0
+layout_mode = 3
+anchors_preset = 0
 offset_left = 486.0
 offset_top = 908.0
 offset_right = 816.0
 offset_bottom = 1028.0
-rotation = -0.14
 pivot_offset = Vector2(165, 60)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("ImprintLine")
 
 [node name="Word" type="Label" parent="Page/Form/Grade"]
 layout_mode = 0

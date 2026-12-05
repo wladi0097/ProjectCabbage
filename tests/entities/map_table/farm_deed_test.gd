@@ -387,6 +387,8 @@ func test_the_stamp_prints_acquired_in_place_of_the_box() -> void:
 	assert_bool(deed.stamped).is_true()
 	assert_bool((deed.get_node("Page/Form/Imprint") as Control).visible).is_true()
 	assert_str(_text(deed, "Imprint/Word")).is_equal("ACQUIRED")
+	assert_float((deed.get_node("Page/Form/Imprint") as Control).rotation).is_equal(0.0)  # A level word, no tilted box.
+	assert_bool(deed.get_node("Page/Form/Imprint") is Panel).is_false()
 	assert_bool((deed.get_node("Page/Form/Box") as Control).visible).is_false()
 	assert_bool((deed.get_node("Ring") as Node3D).visible).is_true()
 	deed.fill("Kaletten Farm", &"K-7", {coins = 60000, stock = 800})  # The next deed is a fresh form.

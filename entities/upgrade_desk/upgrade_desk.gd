@@ -108,7 +108,7 @@ A switch at the bottom of the desk, between the lab hands and the hired hands, o
 		needs = ["managerial_oversight"], body = "Someone may read it.\nA binder on the left of the desk: click it to read your sales, earnings per minute worked, staff and approvals. No other effect."},
 	{id = "research_sentiment", price = 400, currency = "findings", research = true, title = "RESEARCH: CONSUMER SENTIMENT",
 		needs = ["research_materials"], body = "The street is asked how it feels.\nUnlocks Slogan IV and Brassica for the Masses on the projector (each: the street pays 25% more without refusing)."},
-	{id = "golden_lamp", price = 2000, currency = "findings", title = "DECLARE A GOLDEN AGE",
+	{id = "golden_lamp", price = 1000, currency = "findings", title = "DECLARE A GOLDEN AGE",
 		needs = ["coin_collector"], body = "Nobody knows why.\nAbout every 150 s a Golden Age dawns for 20 s and the lamp at the back right glows gold. While it lasts, every sale pays 5× (golden cabbages excluded)."},
 	# One more unit on the mat now (apply), and the projector's mat chain (Projector.MAT_FIRST..MAT_MAX) for the rest.
 	{id = "mat_allowance", price = 3000, title = "APPLY FOR AN EXTENDED MAT ALLOWANCE",
@@ -116,7 +116,7 @@ A switch at the bottom of the desk, between the lab hands and the hired hands, o
 	# Stage 2 (GameEvents "supply_warning"): only dealt once that event has started (`event`), into a
 	# free tray slot. entities/farm_tv/ shows the remote and the TV, entities/farm_screen/ the farm.
 	{id = "family_farm", price = 1600, title = "ACQUIRE THE FAMILY FARM", event = "supply_warning", priority = true,
-		body = "Your uncle is selling. Family rates apply.\nA TV and a remote arrive. Click the remote to see the farm."},
+		body = "Your uncle is selling. Family rates apply.\nA TV and a remote arrive. Click the remote to see the farm. The desk may now hold $40K and ¶8K instead of $5K and ¶1K."},
 	# Dealt with the farm, before any card paid in units, and itself paid in Findings: only units in
 	# stock pay those (UpgradeDesk.spendable), and with the chute open stock keeps rolling out onto the
 	# mat, so every "stock" card needs this one (in its `needs` or through their chain). No effect here:

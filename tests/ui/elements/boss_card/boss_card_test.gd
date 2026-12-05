@@ -49,6 +49,21 @@ func test_the_directors_text_cannot_break_the_wiggle() -> void:
 	assert_str(BossCard.bbcode("[b]MORE[/b]", 0)).is_equal("[tremor amp=0.6 freq=3.0 hand=0][lb]b]MORE[lb]/b][/tremor]")
 
 
+## Unparsed, the tag shows raw on the card (a playtest, German build): the body must know the tremor in
+## every language and at every level.
+func test_the_body_shows_the_directors_words_never_the_tremor_tag() -> void:
+	var card := _card()
+	var body: RichTextLabel = card.get_node("Paper/Body")
+	assert_bool(body.bbcode_enabled).is_true()
+	var tags: Array[String] = []
+	for effect in body.custom_effects:
+		tags.append(str(effect.get("bbcode")))
+	assert_array(tags).contains(["tremor"])
+	for level in 5:
+		body.text = BossCard.bbcode("ALLES IST KOHL. [AUSSER] UNSEREM BÜRO.", level)
+		assert_str(body.get_parsed_text()).is_equal("ALLES IST KOHL. [AUSSER] UNSEREM BÜRO.")
+
+
 func test_a_card_plays_its_voice_line_and_returns_once_clicked_away() -> void:
 	var card := _card()
 	var state := {done = false}

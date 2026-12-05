@@ -92,7 +92,7 @@ func _counter(path: String) -> TallyMachine:
 
 func _fill(machine: TallyMachine, full := true) -> void:
 	var save := SaveManager.save
-	save.set(machine.field, save.get(SaveGame.LIMITS[machine.field]) if full else 0)
+	save.set(machine.field, save.limit(machine.field) if full else 0)
 	machine._process(0.0)
 
 
@@ -106,7 +106,7 @@ func _buzzed(machine: TallyMachine) -> bool:
 func test_both_counters_show_their_limit_and_light_full_only_at_it() -> void:
 	for path in COUNTERS:
 		var machine := _counter(path)
-		var limit: int = SaveManager.save.get(SaveGame.LIMITS[machine.field])
+		var limit: int = SaveManager.save.limit(machine.field)
 		assert_bool(machine._limit.visible).override_failure_message(path).is_true()
 		assert_bool(machine._full.visible).is_false()
 		assert_str(machine._limit.text).is_equal(TallyMachine.limit_text(machine.mark, limit))
@@ -114,6 +114,18 @@ func test_both_counters_show_their_limit_and_light_full_only_at_it() -> void:
 		assert_bool(machine._full.visible).override_failure_message(path).is_true()
 		assert_bool(machine._limit.visible).is_false()
 		assert_str(machine._full.text).is_equal(TallyMachine.limit_text(machine.mark, limit, true))
+
+
+func test_before_the_family_farm_the_counters_read_the_desk_limits_and_after_it_the_full_ones() -> void:
+	var coins := _counter(COUNTERS[0])
+	var findings := _counter(COUNTERS[1])
+	assert_str(coins._limit.text).is_equal("MAX $5K")
+	assert_str(findings._limit.text).is_equal("MAX ¶1K")
+	SaveManager.save.stamped.append(SaveGame.DESK_CARD)
+	coins._process(0.0)
+	findings._process(0.0)
+	assert_str(coins._limit.text).is_equal("MAX $40K")
+	assert_str(findings._limit.text).is_equal("MAX ¶8K")
 
 
 func test_the_full_buzzer_sounds_once_when_the_purse_fills_and_not_again_while_it_stays_full() -> void:
@@ -150,7 +162,7 @@ func test_a_full_counter_says_so_in_red_letters_only_with_no_warning_light() -> 
 func test_income_refused_because_unbanked_pieces_fill_the_purse_buzzes_once_and_shows_full_until_they_no_longer_fill_it() -> void:
 	for path in COUNTERS:
 		var machine := _counter(path)
-		var limit: int = SaveManager.save.get(SaveGame.LIMITS[machine.field])
+		var limit: int = SaveManager.save.limit(machine.field)
 		_unbanked = limit  # All of it lies on the desk: the save itself is empty.
 		machine.refuse()
 		assert_bool(_buzzed(machine)).override_failure_message(path).is_true()

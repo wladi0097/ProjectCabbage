@@ -601,7 +601,7 @@ when the target is at least $10 away."},
 		body = "Associates are shown where the bin is.\nHired hands throw rotten cabbages into the bin\ninstead of selling them or leaving them."},
 	{id = "target_size", parent = "dept_manual", at = Vector2(2.53, 0.76), icon = "lens", price = 575,
 		needs = ["window_targets"], mul = {target_size = 1.5}, title = "BROADER FLOODLIGHT",
-		body = "The street lamp is pointed less carefully.\nLit crates are 50% wider: more sales land in them."},
+		body = "The street lamp is pointed less carefully.\nThe catch area of lit crates is 34% wider: more sales land in them."},
 	{id = "target_every", parent = "target_size", at = Vector2(3.04, 0.43), icon = "clock", price = 575,
 		mul = {target_every = 0.6}, title = "STREET COOPERATION",
 		body = "The street has been asked to stand still.\nA crate lights about every 36 s, not 60 s."},
@@ -1689,13 +1689,19 @@ static func is_open(id: String, save: SaveGame) -> bool:
 
 ## What node `id` still waits for although reachable: "demo" if the demo locks it (dearer than
 ## Demo.NODE_PRICE_CAP), its `research` or `lock` desk card not stamped yet, its `after` node not
-## bought yet, or "" (none, all in, or the node already bought).
+## bought yet, the family farm card while it costs more than the desk limits, or "" (none, all in,
+## or the node already bought).
 static func locked_by(id: String, save: SaveGame) -> String:
 	if save.tree_bought.has(id):
 		return ""
 	if Events.Demo.active() and price_of(id, save) > Events.Demo.NODE_PRICE_CAP:
 		return "demo"
 	var node := node_data(id)
+	# Dearer than chapter 1's desk limits (SaveGame.DESK_LIMITS): padlocked by the family farm card,
+	# which lifts them, so nothing on show is a price the purse can never hold.
+	var currency := StringName(UpgradeTree.currency_of(node))
+	if not save.stamped.has(SaveGame.DESK_CARD) and SaveGame.LIMITS.has(currency) and price_of(id, save) > save.limit(currency):
+		return SaveGame.DESK_CARD
 	for card: String in [node.get("research", ""), node.get("lock", "")]:
 		if card != "" and not save.stamped.has(card):
 			return card

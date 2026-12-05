@@ -199,6 +199,7 @@ func _bay_in_tree() -> QaBay:
 
 func test_a_finished_cabbage_ejects_only_the_findings_that_still_fit_under_the_research_limit() -> void:
 	var bay := _bay_in_tree()
+	_save.stamped.append(SaveGame.DESK_CARD)  # Past the farm: the full archive counts.
 	_save.findings = _save.findings_limit - 7
 	bay._eject(5)
 	assert_int(bay.pending_findings()).is_equal(5)
@@ -315,6 +316,7 @@ func test_findings_count_as_earned_when_they_are_filed_and_only_what_fit_under_t
 	var bay := _bay_in_tree()
 	bay._take(_unit())
 	assert_int(_save.findings_earned).is_equal(0)  # On the bench: not earned yet.
+	_save.stamped.append(SaveGame.DESK_CARD)  # Past the farm: the full archive counts.
 	_save.findings = _save.findings_limit - 7
 	bay._eject(5)
 	bay._eject(5)  # Only 2 more fit: 3 are lost.
@@ -494,6 +496,7 @@ func test_a_big_findings_payout_comes_as_a_handful_of_high_tokens_each_bigger_th
 		var look: Material = (bay.get_node(high) as MeshInstance3D).get_surface_override_material(0)
 		assert_str(look.resource_path).starts_with("res://assets/materials/findings_token_")
 	_save.findings_limit = 40000  # Room for it (the archive card's limit).
+	_save.stamped.append(SaveGame.DESK_CARD)
 	bay._eject(10000)
 	assert_array(bay._slips).has_size(20)
 	var total := 0

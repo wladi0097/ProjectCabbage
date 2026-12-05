@@ -109,18 +109,6 @@ border_width_right = 9
 border_width_bottom = 9
 border_color = Color(0.416, 0.169, 0.157, 1)
 
-[sub_resource type="StyleBoxFlat" id="ImprintLine"]
-draw_center = false
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(0.416, 0.169, 0.157, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [sub_resource type="PlaneMesh" id="DeedPlane"]
 size = Vector2(0.82, 1.04)
 subdivide_width = 1
@@ -460,17 +448,16 @@ offset_right = 494.0
 offset_bottom = 996.0
 mouse_filter = 2
 
-[node name="NoStaff" type="Panel" parent="Page/Form"]
+[node name="NoStaff" type="Control" parent="Page/Form"]
 visible = false
-layout_mode = 0
+layout_mode = 3
+anchors_preset = 0
 offset_left = 52.0
 offset_top = 560.0
 offset_right = 486.0
 offset_bottom = 880.0
-rotation = -0.04
 pivot_offset = Vector2(217, 160)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("ImprintLine")
 
 [node name="Head" type="Label" parent="Page/Form/NoStaff"]
 layout_mode = 0
@@ -705,17 +692,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="Imprint" type="Panel" parent="Page/Form"]
+[node name="Imprint" type="Control" parent="Page/Form"]
 visible = false
-layout_mode = 0
+layout_mode = 3
+anchors_preset = 0
 offset_left = 486.0
 offset_top = 836.0
 offset_right = 794.0
 offset_bottom = 954.0
-rotation = -0.14
 pivot_offset = Vector2(154, 59)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("ImprintLine")
 
 [node name="Word" type="Label" parent="Page/Form/Imprint"]
 layout_mode = 0
@@ -735,7 +721,6 @@ offset_left = -60.0
 offset_top = 400.0
 offset_right = 880.0
 offset_bottom = 560.0
-rotation = -0.17
 pivot_offset = Vector2(470, 80)
 mouse_filter = 2
 color = Color(0.416, 0.169, 0.157, 1)

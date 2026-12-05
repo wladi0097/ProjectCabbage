@@ -95,6 +95,20 @@ func _authorised() -> Array:
 	return RocketSite.PARTS + [UpgradeDesk.LAUNCH_CARD]
 
 
+func test_nothing_square_stands_on_the_round_pads_rim_the_gantry_footing_sits_beside_it() -> void:
+	# Playtest: the gantry's square footing cut into the hazard-striped rim. Between the launch table
+	# and just past the rim, nothing of the pad mesh may rise above the deck (the service arms pass high over).
+	var mesh: Mesh = load("res://assets/meshes/Rocket/rocket_pad.res")
+	var rim := 2.25  # The pad's radius in the model (PAD_R in tools/rocket/rocket_geo.py).
+	var crossing := 0
+	for k in mesh.get_surface_count():
+		for v: Vector3 in mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+			var r := Vector2(v.x, v.z).length()
+			if r > 1.5 and r < rim + 0.03 and v.y > 0.305 and v.y < 1.0:
+				crossing += 1
+	assert_int(crossing).is_zero()
+
+
 func test_the_launch_button_is_there_only_with_all_six_parts_on() -> void:
 	var five := RocketSite.PARTS.slice(0, 5)
 	assert_bool(RocketSite.can_launch(_save(_authorised(), five))).is_false()
@@ -259,3 +273,36 @@ func test_the_rocket_waits_on_no_clock_under_a_boss_report_or_the_menu() -> void
 	site._process(2.0)
 	assert_float(save.pad_seconds).is_equal_approx(2.0, 0.001)
 	SaveManager.save = kept
+
+
+func test_the_countdown_voice_starts_with_the_count_and_its_lift_off_lands_ten_seconds_later() -> void:
+	var site := _site(_save(_authorised(), RocketSite.PARTS))
+	assert_int(RocketSite.COUNT_FROM).is_equal(10)
+	assert_float(site.lift_off_time()).is_equal(10.0)  # The recording's contract: "lift-off" at 10.0 s.
+	var voice := site.get_node("Voice") as AudioStreamPlayer
+	assert_object(voice.stream).is_not_null()
+	assert_str(String(voice.bus)).is_equal("War")
+	site.press()
+	assert_bool(voice.playing).is_true()
+	assert_str((site.get_node("Notice/Text") as Label).text).contains("10")
+
+
+func test_the_rocket_holds_on_the_pad_through_the_count_and_climbs_on_zero() -> void:
+	var site := _site(_save(_authorised(), RocketSite.PARTS))
+	site.countdown_step = 0.1
+	site.flight_time = 2.0
+	var stack := site.get_node("Stack") as Node3D
+	site.press()
+	await await_millis(600)
+	assert_float(stack.position.y).is_equal_approx(RocketSite.PAD_TOP, 0.001)
+	await await_millis(1000)
+	assert_float(stack.position.y).is_greater(RocketSite.PAD_TOP + 0.05)
+
+
+func test_the_slip_counts_down_with_its_notes_and_says_lift_off_on_zero() -> void:
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_str(RocketSite.countdown_line(3)).is_equal("T-MINUS 3")
+	assert_str(RocketSite.countdown_line(10)).is_equal("T-MINUS 10\n" + RocketSite.COUNT_NOTES[10])
+	assert_str(RocketSite.countdown_line(0)).is_equal(RocketSite.LIFT_OFF_LINE)
+	TranslationServer.set_locale(was)

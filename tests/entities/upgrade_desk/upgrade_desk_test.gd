@@ -2846,3 +2846,14 @@ func test_every_finale_paper_reads_in_english_and_german() -> void:
 		for text: String in texts:
 			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
 			assert_bool(text.to_lower().contains("unit")).override_failure_message(id + " says units").is_false()
+
+
+func test_no_card_dealt_before_the_family_farm_costs_more_than_the_desk_limits() -> void:
+	var cards: Array[String] = preload("res://tests/entities/projector/projector_test.gd").before_the_farm()
+	assert_bool(cards.has("golden_lamp")).is_true()  # ¶1,000: just fits the desk archive.
+	assert_bool(cards.has("mat_allowance")).is_true()
+	for id: String in cards:
+		var bill := UpgradeDesk.costs(UpgradeDesk.card_data(id))
+		for field: StringName in SaveGame.LIMITS:
+			assert_int(int(bill.get(String(field), 0))).override_failure_message("%s: %s" % [id, field]) \
+					.is_less_equal(SaveGame.DESK_LIMITS[field])

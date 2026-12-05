@@ -487,7 +487,23 @@ func test_a_mini_leaving_the_mat_is_no_stock_at_all() -> void:
 func test_a_golden_unit_is_drawn_in_cold_metallic_gold() -> void:
 	var gold := spawn(func(c: Cabbage) -> void: c.golden = true)
 	assert_object(gold.get_node("Mesh").material_override).is_equal(CabbageScript.GOLD_MATERIAL)
-	assert_float((CabbageScript.GOLD_MATERIAL as StandardMaterial3D).metallic).is_greater(0.5)
+	var material := CabbageScript.GOLD_MATERIAL as StandardMaterial3D
+	assert_float(material.metallic).is_greater(0.5)
+	# Cold, pale gold: never a second saturated focal point beside the green cabbage.
+	for colour: Color in [material.albedo_color, material.emission]:
+		assert_float(colour.s).is_less_equal(0.55)
+	assert_float(material.albedo_color.s).is_less(Color(0.42, 0.72, 0.25).s)  # Well under the fresh green's.
+
+
+func test_under_the_golden_age_light_a_golden_unit_glows_and_a_rotten_one_stays_dull_and_dark() -> void:
+	# Playtest: in a Golden Age the warm light turned rotten units gold-ish and shaded golden ones grey.
+	var gold := CabbageScript.GOLD_MATERIAL as StandardMaterial3D
+	var rotten := CabbageScript.ROTTEN_MATERIAL as StandardMaterial3D
+	assert_bool(gold.emission_enabled).is_true()
+	assert_float(gold.emission_energy_multiplier).is_greater_equal(0.5)  # Never grey in shade.
+	assert_float(rotten.albedo_color.get_luminance()).is_less(0.75)  # Darker than its own grey texture.
+	assert_float(rotten.metallic_specular).is_equal(0.0)  # No warm highlight to read as gold.
+	assert_bool(rotten.emission_enabled).is_false()
 
 
 func test_a_cabbage_counts_as_the_players_unless_a_hand_lobbed_it_or_the_tube_sent_it() -> void:

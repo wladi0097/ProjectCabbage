@@ -9,7 +9,10 @@ extends Node3D
 ## toward or away from it), so it is put on top of the stack where it is seen. With all six on and the
 ## desk card LAUNCH AUTHORISATION stamped (UpgradeDesk.LAUNCH_CARD, dealt once the six are on), the
 ## red launch button rises out of the ground the next time the site is on screen; pressing it counts
-## down, the rocket lifts off and flies out of sight, then `launched` is emitted (the telescope sets save.rocket_launched).
+## down from COUNT_FROM on a paper slip over the launch post (one count per countdown_step, the Voice
+## slot starting with the first), vents at VENT_AT, lights the three lamps on the last three counts,
+## ignites at IGNITION_AT (exhaust, rumble, shake) and lifts off on zero: the camera shakes and tips up
+## after the slow first climb, then `launched` is emitted (the telescope sets save.rocket_launched).
 ## Front is +z: stencils and the launch post face that way.
 
 signal launched
@@ -51,9 +54,31 @@ const LAMP_LIT := 3.5
 ## Where the glove's knuckles sit on a held part (see _hold).
 const GRIP := Vector3(-0.6, 0.95, 0.5)
 
-## Seconds per countdown lamp and of the climb out of sight; how high it climbs.
-@export var countdown_step := 0.9
-@export var flight_time := 5.0
+## The countdown: from COUNT_FROM to lift-off on zero. Venting starts VENT_AT counts out, the engine
+## lights IGNITION_AT counts out, the three lamps light on the last three counts.
+## The Voice slot (a recorded countdown) starts with COUNT_FROM, so its "lift-off" lands at
+## lift_off_time() (10.0 s): the recording's contract.
+const COUNT_FROM := 10
+const VENT_AT := 5
+const IGNITION_AT := 2
+## Extra lines on the slip under the count, by counts left.
+const COUNT_NOTES := {
+	10: "Launch sequence initiated. Please remain at your desk.",
+	5: "Venting. This is normal.",
+	2: "Ignition. Do not press the button again.",
+}
+const LIFT_OFF_LINE := "LIFT-OFF. No further action is required."
+## Where the countdown slip stands, from the launch post: off to its right, clear of the rocket.
+const COUNT_SLIP := Vector3(3.4, 1.4, 0)
+## The camera shakes this many times as far as the stack, and tips up this far (rad) after it.
+const CAMERA_SHAKE := 4.0
+const FOLLOW_TILT := 0.55
+## The engine's rumble at full, once it is lit.
+const RUMBLE_DB := -6.0
+
+## Seconds per count and of the climb out of sight; how high it climbs.
+@export var countdown_step := 1.0
+@export var flight_time := 6.0
 @export var flight_height := 90.0
 
 var save: SaveGame
@@ -66,6 +91,9 @@ var _drag_normal := Vector3.BACK
 var _grab_offset := Vector3.ZERO
 var _busy := -1
 var _launching := false
+var _flown := false
+## The site's camera, taken at the press: the one the launch shakes and tips up.
+var _camera: Camera3D
 var _shake := 0.0
 var _notice_left := 0.0
 var _menu: CanvasItem
@@ -77,6 +105,8 @@ var _menu: CanvasItem
 @onready var _lamps: Array[MeshInstance3D] = [$Console/Lamp1, $Console/Lamp2, $Console/Lamp3]
 @onready var _dust: CPUParticles3D = $Dust
 @onready var _smoke: CPUParticles3D = $Smoke
+@onready var _voice: AudioStreamPlayer = $Voice
+@onready var _rumble: AudioStreamPlayer = $Rumble
 ## The notice is a paper slip in the game's own type (main theme), pinned over its spot on screen.
 @onready var _notice: Control = $Notice
 @onready var _notice_text: Label = $Notice/Text
@@ -212,6 +242,14 @@ func _process(delta: float) -> void:
 		_notice.visible = _notice_left > 0.0
 		_pin_notice()
 	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
+	if launching() and _camera != null:  # Only the site's own camera, grabbed at the press.
+		_camera.h_offset = randf_range(-1, 1) * _shake * CAMERA_SHAKE
+		_camera.v_offset = randf_range(-1, 1) * _shake * CAMERA_SHAKE
+
+
+## The button is pressed and the rocket has not flown off yet (countdown, climb, the beat after).
+func launching() -> bool:
+	return _launching and not _flown
 
 
 ## Someone is looking at the pad: the telescope view showing the site (the lens this site renders
@@ -420,36 +458,79 @@ func _raise_console() -> void:
 	tween.tween_callback(_set_console_live.bind(true))
 
 
-## The red button: counts down on the three lamps, then the rocket lifts off and flies out of
-## sight, and `launched` is emitted. Only once, and only with all six parts on.
+## Seconds from the press to lift-off (the Voice recording's "lift-off").
+func lift_off_time() -> float:
+	return COUNT_FROM * countdown_step
+
+
+## The slip's text with `left` counts to go: the count (and its note), LIFT_OFF_LINE on zero.
+static func countdown_line(left: int) -> String:
+	if left <= 0:
+		return TranslationServer.translate(LIFT_OFF_LINE)
+	var line := TranslationServer.translate("T-MINUS %d") % left
+	if COUNT_NOTES.has(left):
+		line += "\n" + TranslationServer.translate(COUNT_NOTES[left])
+	return line
+
+
+## The red button: counts down from COUNT_FROM (see the class notes), the rocket lifts off on zero
+## and flies out of sight, and `launched` is emitted. Only once, and only with all six parts on.
 func press() -> void:
 	if _launching or not can_launch(save) or save.rocket_launched:
 		return
 	_launching = true
+	_camera = get_viewport().get_camera_3d()
 	_set_console_live(false)
 	$Press.play()
+	_voice.play()
+	var cap := create_tween()
+	cap.tween_property(_cap, "position:y", -0.04, 0.08)
+	cap.tween_property(_cap, "position:y", 0.0, 0.2)
+	_count(COUNT_FROM)
 	var tween := create_tween()
-	tween.tween_property(_cap, "position:y", -0.04, 0.08)
-	tween.tween_property(_cap, "position:y", 0.0, 0.2)
-	for lamp in _lamps:
+	for left in range(COUNT_FROM - 1, -1, -1):
 		tween.tween_interval(countdown_step)
-		tween.tween_callback(func() -> void:
-			(lamp.get_surface_override_material(0) as StandardMaterial3D).emission_energy_multiplier = LAMP_LIT
-			$Tick.play()
-			_shake += 0.012
-			_smoke.emitting = true)
-	tween.tween_interval(countdown_step * 0.5)
-	tween.tween_callback(func() -> void:
-		$Ignite.play()
-		_exhaust.emitting = true
-		_shake = 0.05)
-	tween.tween_interval(countdown_step * 0.6)
-	tween.tween_callback(func() -> void: _shake = 0.02)
+		tween.tween_callback(_count.bind(left))
 	tween.tween_property(_stack, "position:y", PAD_TOP + flight_height, flight_time) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.parallel().tween_property(self, "_shake", 0.0, flight_time)
+	tween.parallel().tween_property(_rumble, "volume_db", -40.0, flight_time).set_ease(Tween.EASE_IN)
+	if _camera != null:  # Held on the pad through the slow first climb, then it looks up after the rocket.
+		tween.parallel().tween_property(_camera, "rotation:x", _camera.rotation.x + FOLLOW_TILT, flight_time * 0.75) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(flight_time * 0.15)
+	tween.tween_interval(countdown_step)  # The smoke hangs a beat over the empty pad.
 	tween.tween_callback(func() -> void:
 		_stack.visible = false
 		_exhaust.emitting = false
 		_smoke.emitting = false
+		_rumble.stop()
+		_flown = true
+		if _camera != null:
+			_camera.h_offset = 0.0
+			_camera.v_offset = 0.0
 		launched.emit())
+
+
+## One count of the countdown, `left` to go: the slip, the tick, and what happens on that count.
+func _count(left: int) -> void:
+	_say(countdown_line(left), _console.position + COUNT_SLIP)
+	if left > 0:
+		$Tick.play()
+	if left == VENT_AT:
+		_smoke.emitting = true
+		_shake = 0.006
+	if left > 0 and left <= _lamps.size():
+		var lamp := _lamps[_lamps.size() - left]
+		(lamp.get_surface_override_material(0) as StandardMaterial3D).emission_energy_multiplier = LAMP_LIT
+		_shake += 0.008
+	if left == IGNITION_AT:
+		$Ignite.play()
+		_exhaust.emitting = true
+		_rumble.volume_db = -30.0
+		_rumble.play()
+		create_tween().tween_property(_rumble, "volume_db", RUMBLE_DB, IGNITION_AT * countdown_step)
+		_shake += 0.02
+	if left == 0:
+		$LiftOff.play()
+		_puff(Vector3(0, PAD_TOP, 0), 3.0)
+		_shake = 0.07

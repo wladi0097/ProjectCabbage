@@ -447,9 +447,9 @@ func test_banked_coins_count_towards_the_coins_ever_earned_and_spending_never_lo
 
 func test_banked_coins_never_pass_the_cash_limit_and_only_what_fits_counts_as_earned() -> void:
 	var save := SaveGame.new()
-	save.coins = save.coin_limit - 3
+	save.coins = save.limit(&"coins") - 3
 	CoinPile.bank(save, 12)
-	assert_int(save.coins).is_equal(save.coin_limit)
+	assert_int(save.coins).is_equal(save.limit(&"coins"))
 	assert_int(save.coins_earned).is_equal(3)
 
 
@@ -469,7 +469,7 @@ func test_a_payout_brings_in_only_what_still_fits_under_the_limit() -> void:
 func test_a_payout_at_a_full_purse_throws_no_coin_onto_the_mat_and_says_so() -> void:
 	var real := SaveManager.save
 	var save := SaveGame.new()
-	save.coins = save.coin_limit
+	save.coins = save.limit(&"coins")
 	SaveManager.save = save
 	var pile: CoinPile = auto_free(CoinPile.new())
 	pile.multimesh = MultiMesh.new()

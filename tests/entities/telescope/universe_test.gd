@@ -5,6 +5,10 @@ const SCENE := preload("res://entities/telescope/universe.tscn")
 const TIER_MASS: Array[float] = [333450.0, 5e17, 1e30]
 
 
+func after_test() -> void:
+	Engine.time_scale = 1.0
+
+
 func _universe() -> Universe:
 	var universe: Universe = auto_free(SCENE.instantiate())
 	add_child(universe)
@@ -1755,3 +1759,21 @@ func test_a_hidden_universe_count_shows_on_hover_and_every_count_shows_once_zoom
 	for planet in universe.board(2):
 		if survey.owner[planet.index] == Survey.OURS:
 			assert_str(planet.count_shown()).override_failure_message(planet.title).is_not_empty()
+
+
+func test_the_commissioning_hum_fades_out_and_stops_once_the_leaves_are_open() -> void:
+	var universe := _universe()
+	var hum := universe.get_node("Tiers/Universe/Sounds/RevealHum") as AudioStreamPlayer
+	var loud := hum.volume_db
+	universe.commission()
+	assert_bool(hum.playing).is_true()
+	Engine.time_scale = 10.0  # after_test sets it back, also when the test aborts.
+	await await_millis(8000)  # Game time (the timer runs at time_scale too): past the open and the fade.
+	assert_bool(hum.playing).is_false()
+	assert_float(hum.volume_db).is_equal(loud)
+
+
+func test_the_head_offices_long_whine_and_buzz_sit_well_under_its_one_shots() -> void:
+	var sounds := _universe().get_node("Tiers/Universe/Sounds")
+	for loop: String in ["Servo", "BeamBuzz", "Charge"]:
+		assert_float((sounds.get_node(loop) as AudioStreamPlayer).volume_db).is_less_equal(-12.0)

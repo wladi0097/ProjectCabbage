@@ -1539,13 +1539,14 @@ func test_a_save_past_the_first_memo_opens_with_the_world_archived_in_the_holder
 	assert_str((world.get_node("Core/Tag/Name") as Label3D).text).is_equal("ARCHIVED: EARTH")
 
 
-func test_the_bare_archived_table_shows_a_filed_index_card_gone_while_the_world_lies_open() -> void:
+func test_the_bare_archived_table_shows_an_archived_index_card_gone_while_the_world_lies_open() -> void:
 	SaveManager.save.stamped.append_array(["world_map", MapTable.ARCHIVE_CARD, BanditCamp.CARD])
 	var table := _table()
 	var filed := table.get_node("Filed") as Node3D
 	table._process(0.0)
 	assert_bool(filed.visible).is_true()
-	assert_str((filed.get_node("Stamp") as Label3D).text).is_equal("FILED")
+	assert_str((filed.get_node("Tag") as Label3D).text).is_equal("ARCHIVED: EARTH")
+	assert_bool(filed.has_node("Stamp")).override_failure_message("no tilted FILED stamp on the card").is_false()
 	_at_map(table)
 	var slot: Vector3 = table.get_node("Holder/Slot").global_position
 	_click(table, _camera.unproject_position(slot))  # The camps' world sheet unrolls over it.

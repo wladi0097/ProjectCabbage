@@ -1802,7 +1802,7 @@ bus = &"War"
 
 [node name="Charge" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("13_charge")
-volume_db = -4.0
+volume_db = -12.0
 pitch_scale = 0.7
 bus = &"War"
 
@@ -1822,12 +1822,13 @@ bus = &"War"
 
 [node name="Servo" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("22_servo")
-volume_db = -4.0
+volume_db = -18.0
+pitch_scale = 0.8
 bus = &"War"
 
 [node name="BeamBuzz" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("23_beam")
-volume_db = -2.0
+volume_db = -12.0
 bus = &"War"
 
 [node name="Fleets" type="MultiMeshInstance3D" parent="."]

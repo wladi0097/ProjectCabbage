@@ -519,13 +519,12 @@ func test_the_bigger_armies_paper_comes_after_the_home_country_is_ours_and_befor
 	assert_int(Events.BIGGER_ARMIES).is_less(Events.FARMS)
 
 
-func test_the_survey_instructions_come_after_the_first_send_to_the_moon_and_not_past_the_system() -> void:
+func test_the_survey_instructions_come_as_the_survey_first_opens_and_not_past_the_system() -> void:
 	var save := SaveGame.new()
 	assert_bool(Events.due("survey_open", save)).is_false()
 	save.rocket_launched = true
-	assert_bool(Events.due("survey_open", save)).is_false()  # The lesson first: the drag is taught by doing.
-	save.survey_taught = true
-	assert_bool(Events.due("survey_open", save)).is_true()
+	assert_bool(save.survey_taught).is_false()
+	assert_bool(Events.due("survey_open", save)).is_true()  # Before the lesson's first send: read before needed.
 	assert_bool(Report.due(save).has("survey_open")).is_true()
 	save.reports.append("survey_open")  # Signed: never again.
 	assert_bool(Report.due(save).has("survey_open")).is_false()

@@ -2,11 +2,11 @@ class_name ScheduleCell
 extends Button
 ## One picture on the handling schedule: a cabbage kind (`kind`, HandSchedule.KINDS) in the lab
 ## hands' (`research`) or hired hands' half. Clicked, the sheet strikes or clears it. Struck: the
-## picture pales under a red rubber stamp, NOT TO BE HANDLED. A kind the schedule does not list yet is
+## picture pales under a red NOT TO BE HANDLED. A kind the schedule does not list yet is
 ## faint, with a padlock, and takes no click. Instance schedule_cell.tscn and set kind, research,
 ## caption, ink and picture_scale.
 
-## The printed cabbage's ink when the kind is not listed yet, and how much of it shows under the stamp.
+## The printed cabbage's ink when the kind is not listed yet, and how much of it shows when struck.
 const FAINT := Color(0.13, 0.14, 0.14, 0.2)
 const STRUCK := 0.4
 

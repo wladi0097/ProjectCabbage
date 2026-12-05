@@ -235,8 +235,24 @@ func show_terrain() -> void:
 			for arm: String in ARMS:
 				(node.get_node("Arms/" + arm) as Node3D).visible = hedges.has(cell + ARMS[arm])
 		elif kind == "bridge":
-			var along_y: bool = (river.has(cell + Vector2i.UP) or river.has(cell + Vector2i.DOWN)) 					and not (river.has(cell + Vector2i.LEFT) or river.has(cell + Vector2i.RIGHT))
-			(node.get_node("Deck") as Node3D).rotation.y = PI / 2.0 if along_y else 0.0
+			(node.get_node("Deck") as Node3D).rotation.y = PI / 2.0 if river_runs_north_south(cell, river) else 0.0
+
+
+## Whether the river through `cell` runs north-south: its unbroken run of `river` cells is longer
+## along y than along x there (a river two or more cells wide still runs the long way).
+static func river_runs_north_south(cell: Vector2i, river: Dictionary) -> bool:
+	return _run(cell, Vector2i.DOWN, river) > _run(cell, Vector2i.RIGHT, river)
+
+
+## How many `river` cells in a row pass through `cell` along `step` (both ways, `cell` included).
+static func _run(cell: Vector2i, step: Vector2i, river: Dictionary) -> int:
+	var count := 1
+	for dir: Vector2i in [step, -step]:
+		var at := cell + dir
+		while river.has(at):
+			count += 1
+			at += dir
+	return count
 
 
 ## Building `node` as rubble (`down`) or standing.
