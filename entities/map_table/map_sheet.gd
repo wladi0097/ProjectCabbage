@@ -136,8 +136,13 @@ func retag(roll: String) -> void:
 
 func _print_tag() -> void:
 	_roll_tag_text.text = tag_name()
-	var letters := maxi(_roll_tag_text.text.length(), 1)
-	_roll_tag_text.font_size = roundi(TAG_FONT * minf(TAG_CHARS, letters) / letters)
+	_roll_tag_text.font_size = tag_size(_roll_tag_text.text)
+
+
+## The tag lettering's font size for `shown`: TAG_FONT, smaller for a name longer than TAG_CHARS.
+static func tag_size(shown: String) -> int:
+	var letters := maxi(shown.length(), 1)
+	return roundi(TAG_FONT * minf(TAG_CHARS, letters) / letters)
 
 
 ## What can be pointed at on the open sheet at art pixel `pixel` (a farm site's id), or nothing.

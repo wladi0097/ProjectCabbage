@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 var _locale: String
 
 
@@ -271,7 +273,7 @@ func test_a_bribe_reads_in_coins_with_its_own_five_moods() -> void:
 		assert_bool((bundle as OfferBundle).coins).is_true()
 
 
-func test_everything_the_negotiation_prints_fits_in_english_and_german_and_says_cabbages() -> void:
+func test_everything_the_negotiation_prints_fits_in_every_language_and_says_cabbages() -> void:
 	var deed := _deed()
 	deed.print_haggle("stock", 25, "R. Rübsam", [{offered = 1, mood = "INSULTED", line = "x"}], 4, 200000, 30000)
 	var slip := deed.get_node("Haggle/Page/Form/Slips").get_child(0)
@@ -283,7 +285,7 @@ func test_everything_the_negotiation_prints_fits_in_english_and_german_and_says_
 	var lines_fit := func(label: Label, text: String) -> void:
 		var height := label.get_theme_font(&"font").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, label.get_theme_font_size(&"font_size")).y
 		assert_float(height).override_failure_message("%s (%d px of %d)" % [text, height, label.size.y]).is_less_equal(label.size.y)
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for paid_in: String in FarmDeed.MOODS:
 			for mood: String in FarmDeed.MOODS[paid_in]:
@@ -317,7 +319,7 @@ func test_everything_the_negotiation_prints_fits_in_english_and_german_and_says_
 			assert_bool(tr(line[1]).to_lower().contains("einheit") or tr(line[1]).to_lower().contains("unit")).is_false()
 
 
-func test_every_reply_line_fits_its_slip_in_full_in_english_and_german() -> void:
+func test_every_reply_line_fits_its_slip_in_full_in_every_language() -> void:
 	var deed := _deed()
 	deed.print_haggle("stock", 25, "R. Rübsam", [{offered = 1, mood = "INSULTED", line = "x"}], 4, 200000, 30000)
 	var said := deed.get_node("Haggle/Page/Form/Slips").get_child(0).get_node("Line") as Label
@@ -325,7 +327,7 @@ func test_every_reply_line_fits_its_slip_in_full_in_english_and_german() -> void
 	var size := said.get_theme_font_size(&"font_size")
 	var tallest := 0.0
 	var longest := ""
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for paid_in: String in FarmRegister.REPLIES:
 			for lines: Array in FarmRegister.REPLIES[paid_in]:
@@ -340,7 +342,7 @@ func test_every_reply_line_fits_its_slip_in_full_in_english_and_german() -> void
 	assert_float(tallest).is_less_equal(said.size.y)
 
 
-func test_the_price_step_fits_its_column_right_of_the_reply_in_english_and_german() -> void:
+func test_the_price_step_fits_its_column_right_of_the_reply_in_every_language() -> void:
 	var deed := _deed()
 	deed.print_haggle("coins", 15000, "R. Rübsam", [{offered = 225000, mood = "WEIGHED", line = "x", step = "+$1M", up = true}], 4, 1600000, 3000000)
 	var slip := deed.get_node("Haggle/Page/Form/Slips").get_child(0) as Control
@@ -350,7 +352,7 @@ func test_the_price_step_fits_its_column_right_of_the_reply_in_english_and_germa
 	assert_float(step.position.x + step.size.x).is_less_equal(slip.size.x)
 	var font := step.get_theme_font(&"font")
 	var size := step.get_theme_font_size(&"font_size")
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for text: String in [FarmRegister.step_text(-1240000), FarmRegister.step_text(1600000), FarmRegister.step_text(0)]:
 			assert_float(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_RIGHT, step.size.x, size).y).override_failure_message("%s in %s" % [text, locale]).is_less_equal(slip.size.y)
@@ -414,7 +416,7 @@ func test_the_deed_rolls_itself_up_and_is_gone() -> void:
 
 
 
-func test_five_unit_rows_fit_the_declaration_legibly_in_english_and_german() -> void:
+func test_five_unit_rows_fit_the_declaration_legibly_in_every_language() -> void:
 	var deed := _deed()
 	deed.letter(&"war")
 	deed.fill("Filderau Holding", &"K-7", {coins = 3000000})
@@ -423,7 +425,7 @@ func test_five_unit_rows_fit_the_declaration_legibly_in_english_and_german() -> 
 		rows.append({unit = unit, name = DepotSheet.NAMES[unit], have = 12, take = 12})
 	assert_int(rows.size()).is_equal(FarmDeed.MAX_ROWS)
 	var frame := Rect2(44, 44, 732, 1000 - 44 + 4)  # Inside the frame, beside the stamp box.
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for row: Dictionary in rows:
 			row.name = TranslationServer.translate(DepotSheet.NAMES[row.unit])
@@ -551,11 +553,11 @@ func test_the_declaration_prints_the_maps_site_name_and_briefing_under_the_farms
 	assert_bool((deed.get_node("Page/Form/Site") as Control).visible).is_true()  # And its code is back.
 
 
-func test_every_maps_site_name_and_briefing_fit_the_declaration_in_english_and_german() -> void:
+func test_every_maps_site_name_and_briefing_fit_the_declaration_in_every_language() -> void:
 	var deed := _deed()
 	var name_label := deed.get_node("Page/Form/SiteName") as Label
 	var line := deed.get_node("Page/Form/Briefing") as Label
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for path in WarMap.map_paths():
 			var map: WarMap = load(path).instantiate()

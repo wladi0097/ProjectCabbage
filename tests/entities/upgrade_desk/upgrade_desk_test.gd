@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const DESK_SCENE := preload("res://entities/upgrade_desk/upgrade_desk.tscn")
 const WorldRegister := preload("res://entities/map_table/world_register.gd")
 
@@ -1130,12 +1131,12 @@ func test_a_desk_that_never_got_the_warning_has_no_slip() -> void:
 	assert_bool(UpgradeDesk.slip_shown(SaveGame.new())).is_false()
 
 
-func test_the_reminder_slips_big_word_stays_inside_the_slip_in_english_and_german() -> void:
+func test_the_reminder_slips_big_word_stays_inside_the_slip_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
 	var desk := _progress_desk()
 	var word: Label3D = desk.get_node("Tray/Slip/Word")
 	var slip: Vector2 = (desk._slip.mesh as PlaneMesh).size
-	for lang in ["en", "de"]:
+	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		var drawn := UpgradeCard.TITLE_FONT.get_string_size(tr(word.text), HORIZONTAL_ALIGNMENT_LEFT, -1, word.font_size) * word.pixel_size
 		assert_float(drawn.x).override_failure_message(lang).is_less_equal(UpgradeDesk.SLIP_BOX.x)
@@ -1314,7 +1315,7 @@ func test_the_stamp_tag_tells_the_player_to_pull_the_handle() -> void:
 	assert_str((desk._tag as Label3D).text).is_equal("PULL TO STAMP")
 
 
-func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_german_and_english() -> void:
+func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 	# 16:9 is the narrowest view (FramedCamera keeps that width on narrower screens). The tag is a
 	# billboard and the world camera has no yaw, so its text runs along world X.
 	var state := (load("res://worlds/MainStoryWorld.tscn") as PackedScene).get_state()
@@ -1330,7 +1331,7 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_german_and_english() -> voi
 	var desk := _first_desk(UpgradeDesk.TRAY_COINS)
 	var tag := desk._tag as Label3D
 	var was := TranslationServer.get_locale()
-	for lang in ["en", "de"]:
+	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		var width := (tag.font.get_string_size(TranslationServer.translate(tag.text), HORIZONTAL_ALIGNMENT_LEFT, -1,
 				tag.font_size).x + tag.outline_size) * tag.pixel_size

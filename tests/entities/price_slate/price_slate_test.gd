@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const Slate := preload("res://entities/price_slate/price_slate.gd")
 const PRICE_SLATE := preload("res://entities/price_slate/price_slate.tscn")
 
@@ -271,7 +272,7 @@ const MOST_MARKETING := 2200.0
 
 func test_the_dearest_price_the_slate_ever_takes_fits_between_its_arrows_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
-	for lang in ["en", "de"]:
+	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		for price in [10500, 25300, Slate.max_price(MOST_MARKETING)]:
 			_slate_save().sale_price = price

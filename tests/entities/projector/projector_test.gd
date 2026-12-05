@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const SALES_NODES: Array[String] = ["combo_window", "combo_cap",
 		"combo_step", "bin_mouth", "bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4", "bin_rebate_5",
 		"hands_bin", "target_size", "target_every", "target_shower"]
@@ -1072,8 +1073,8 @@ func test_every_popup_body_wraps_to_the_popup_width_in_english_and_german() -> v
 						.is_less_equal(UpgradeTree.POPUP_TEXT)
 
 
-func test_the_pull_word_fits_its_pennant_in_english_and_german() -> void:
-	for locale: String in ["en", "de"]:
+func test_the_pull_word_fits_its_pennant_in_every_language() -> void:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		var word := TranslationServer.translate("PULL")
 		var wide := Projector.FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, Projector.pull_size(word)).x * Projector.PULL_PIXEL
