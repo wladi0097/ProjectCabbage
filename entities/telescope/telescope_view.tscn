@@ -555,7 +555,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
-text = "Ours. Hires interns after SELF-REPLICATION CLAUSE."
+text = "Ours. Hires interns once SELF-REPLICATION CLAUSE is stamped."
 autowrap_mode = 3
 
 [node name="GreyChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]

@@ -47,7 +47,7 @@ const CARDS := [
 	# Manager + pricing consultant: no effect here, entities/manager/ and entities/consultant/ start
 	# once stamped; their small upgrades are projector nodes.
 	{id = "pricing_consultant", price = 15, currency = "findings", title = "RETAIN A PRICING CONSULTANT",
-		needs = ["projector", "street_posters"], body = "Billed by the hour.\nIt sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where 10% of cabbages are refused. Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE."},
+		needs = ["projector", "street_posters"], body = "Billed by the hour.\nIt sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where the street refuses the share set in its mandate (10% at first). Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE."},
 	# Sales events: no effect here, entities/golden_lamp/, catch_combo/ and window_targets/ start
 	# once stamped; their small upgrades are projector nodes. Stamping catch_combo also starts rotten
 	# units and drops the free waste bin (GameEvents "rotten_units", entities/rotten_bin/).
@@ -64,11 +64,11 @@ const CARDS := [
 	# Hired hands sell rotten units (fined) until this memo, then leave them on the mat until
 	# WASTE HANDLING PROTOCOL (projector) has them bin them: entities/associate/ (pick_target).
 	{id = "spoilage_memo", price = 40, title = "MEMO: DO NOT HANDLE SPOILED CABBAGES",
-		needs = ["catch_combo"], body = "Spoilage is not your concern.\nNo more fines from your hired hands: they leave rotten (grey) cabbages on the mat. Each one thrown out of the window costs a fine of 10× your price."},
+		needs = ["catch_combo"], body = "Spoilage is not your concern.\nHired hands stop throwing rotten (grey) cabbages out of the window, so they cause no fines: they leave them on the mat. A rotten one you throw out still costs a fine of 10× your price."},
 	{id = "research_assistant", price = 250, title = "HIRE A LAB ASSISTANT", needs = ["research_cabbage"],
 		body = "The lab coat is deducted from pay.\nA lab hand (blue cuff) earns Findings for you: each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room."},
 	{id = "tube_lever", price = 350, title = "TUBE DIVERSION LEVER", needs = ["mini_tube"],
-		body = "Some cabbages are worth more as data.\nTurn minis into Findings: a lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat."},
+		body = "Some cabbages are worth more as data.\nTurn minis into Findings: the tube lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat."},
 	# No effect here: once it is stamped rotten and regular cabbages pass through each other
 	# (Cabbage.SHIELD_CARD, quarantine), so the hands' throws stop knocking a rotten one out of the
 	# window. Hands treat rotten ones exactly as without it. Optional (GameEvents.DRY_LEFT). Paced in
@@ -109,7 +109,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	{id = "research_sentiment", price = 400, currency = "findings", research = true, title = "RESEARCH: CONSUMER SENTIMENT",
 		needs = ["research_materials"], body = "The street is asked how it feels.\nUnlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher)."},
 	{id = "golden_lamp", price = 1000, currency = "findings", title = "DECLARE A GOLDEN AGE",
-		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 5× during a Golden Age: about every 150 s for 20 s, while the lamp at the back right glows gold (golden cabbages excluded)."},
+		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s."},
 	# One more unit on the mat now (apply), and the projector's mat chain (Projector.MAT_FIRST..MAT_MAX) for the rest.
 	{id = "mat_allowance", price = 3000, title = "APPLY FOR AN EXTENDED MAT ALLOWANCE",
 		needs = ["coin_collector", "desk_space"], body = "Floor space is a privilege, not a right.\nOne more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last."},
@@ -353,7 +353,7 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 1200000, also = {findings = 10000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
 		body = "Every wall is a regulatory matter. Some are settled on contact.
-Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two."},
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two charges."},
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},

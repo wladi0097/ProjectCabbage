@@ -2090,7 +2090,7 @@ func test_every_street_price_upgrade_states_the_share_it_really_adds_in_both_lan
 		TranslationServer.set_locale("en")
 		assert_str(TranslationServer.translate(node.body)).override_failure_message(node.id).contains("The street accepts prices %d%% higher" % pct)
 		TranslationServer.set_locale("de")
-		assert_str(TranslationServer.translate(node.body)).override_failure_message(node.id).contains("zahlt jetzt %d%% mehr" % pct)
+		assert_str(TranslationServer.translate(node.body)).override_failure_message(node.id).contains("akzeptiert %d%% höhere Preise" % pct)
 	TranslationServer.set_locale(locale)
 
 

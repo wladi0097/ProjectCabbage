@@ -511,11 +511,11 @@ func test_a_deed_not_for_sale_says_a_desk_form_will_open_it_until_the_card_and_u
 	assert_str(FarmRegister.reason(save)).is_equal("Der Eigentümer ist nicht erreichbar.")
 	save.farms_owned = PackedStringArray(["K-1"])
 	save.stamped = PackedStringArray(["consolidation"])
-	assert_str(FarmRegister.reason(save)).is_equal("Die Eigentümer müssen erst überzeugt werden.")
+	assert_str(FarmRegister.reason(save)).is_equal("Ein Formular gibt ihn zum Verkauf frei.")
 	SaveManager.save = save
 	var sheet := _register()
 	sheet.press(&"K-2")
-	assert_str((sheet.get_node("Deed/Page/Form/Reason") as Label).text).is_equal("Die Eigentümer müssen erst überzeugt werden.")
+	assert_str((sheet.get_node("Deed/Page/Form/Reason") as Label).text).is_equal("Ein Formular gibt ihn zum Verkauf frei.")
 	assert_bool((sheet.get_node("Deed/Page/Form/Reason") as Label).visible).is_true()
 
 
@@ -651,7 +651,7 @@ func test_the_hint_of_a_farm_not_for_sale_gives_the_same_reason_as_its_deed() ->
 	assert_str(sheet.hint(&"K-2")).is_equal(_building(sheet, "K-2").title + ". Not for sale. " + FarmRegister.reason(SaveManager.save))
 	assert_str(sheet.hint(&"K-2")).contains("A desk form will put it up for sale.")
 	TranslationServer.set_locale("de")
-	assert_str(sheet.hint(&"K-2")).ends_with("Unverkäuflich. Die Eigentümer müssen erst überzeugt werden.")
+	assert_str(sheet.hint(&"K-2")).ends_with("Unverkäuflich. Ein Formular gibt ihn zum Verkauf frei.")
 
 
 func test_the_hint_names_the_site_with_its_price_and_what_is_ours_never_what_is_short() -> void:
@@ -1687,7 +1687,7 @@ func test_a_farm_that_waits_for_its_card_says_not_for_sale_in_german_too() -> vo
 	var save := _rich([])
 	save.farms_owned = PackedStringArray(["K-1"])
 	assert_str(FarmRegister.tag_text(save, &"K-2")).is_equal("UNVERKÄUFLICH")
-	assert_str(FarmRegister.hint_text(save, &"K-2", "X")).is_equal("X. Unverkäuflich. Die Eigentümer müssen erst überzeugt werden.")
+	assert_str(FarmRegister.hint_text(save, &"K-2", "X")).is_equal("X. Unverkäuflich. Ein Formular gibt ihn zum Verkauf frei.")
 
 
 func test_the_home_country_is_ours_once_its_last_three_farms_are_won_in_war() -> void:

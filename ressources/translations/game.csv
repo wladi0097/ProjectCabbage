@@ -3,7 +3,7 @@ PRICE SLATE,PRICE SLATE,PREISTAFEL
 "Pricing is your responsibility.
 Set your own price per cabbage: higher pays more per sale. Click ""<"" or "">"" to change it by $1. Up to ~$3, every cabbage sells. Above that, more get refused.","Pricing is your responsibility.
 Set your own price per cabbage: higher pays more per sale. Click ""<"" or "">"" to change it by $1. Up to ~$3, every cabbage sells. Above that, more get refused.","Die Preisgestaltung obliegt Ihnen.
-Die Tafel zeigt Ihren Preis pro Kohlkopf. Klicken Sie „<“ oder „>“, um ihn um $1 zu ändern. Bis ~$3 wird jeder Kohlkopf gekauft, darüber immer weniger."
+Legen Sie Ihren Preis pro Kohlkopf selbst fest: Je höher, desto mehr bringt jeder Verkauf. Klicken Sie „<“ oder „>“, um ihn um $1 zu ändern. Bis ~$3 wird jeder Kohlkopf verkauft, darüber immer weniger."
 REQUISITION A DESK RADIO,REQUISITION A DESK RADIO,TISCHRADIO BEANTRAGEN
 "Morale is a deliverable.
 A radio on the desk. Top key: play or stop. Bottom key: next song. No other effect.","Morale is a deliverable.
@@ -13,22 +13,22 @@ DESK SPACE REALLOCATION,DESK SPACE REALLOCATION,NEUZUWEISUNG DER TISCHFLÄCHE
 "The mat has been re-zoned.
 The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws.","The mat has been re-zoned.
 The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws.","Die Matte wurde umgewidmet.
-Die Rutsche (Rampe unten rechts) hält 2 Kohlköpfe auf der Matte bereit statt 1."
+Die Rutsche hält 2 Kohlköpfe auf der Matte bereit statt 1: weniger Wartezeit zwischen den Würfen."
 HIRE A JUNIOR ASSOCIATE,HIRE A JUNIOR ASSOCIATE,HILFSKRAFT EINSTELLEN
 "Unpaid. Grateful.
 A hired hand sells for you: every 8 s it throws a cabbage from the mat out of the window, at your price.","Unpaid. Grateful.
 A hired hand sells for you: every 8 s it throws a cabbage from the mat out of the window, at your price.","Unbezahlt. Dankbar.
-Eine Hilfskraft wartet unten am Tisch. Alle 8 s wirft sie einen Kohlkopf von der Matte aus dem Fenster. Er wird zu Ihrem Preis verkauft."
+Eine Hilfskraft verkauft für Sie: Alle 8 s wirft sie einen Kohlkopf von der Matte aus dem Fenster, zu Ihrem Preis."
 ACCEPTANCE METER,ACCEPTANCE METER,AKZEPTANZMESSER
 "Measured. Managed.
 The street accepts prices 20% higher. A gauge on the slate also shows how likely a cabbage sells at your price.","Measured. Managed.
 The street accepts prices 20% higher. A gauge on the slate also shows how likely a cabbage sells at your price.","Gemessen. Gesteuert.
-Eine Anzeige an der Tafel zeigt, wie wahrscheinlich ein Verkauf zu Ihrem Preis ist. Außerdem zahlt die Straße jetzt 20% mehr, ohne abzulehnen."
+Die Straße akzeptiert 20% höhere Preise. Eine Anzeige an der Tafel zeigt zudem die Verkaufschance zu Ihrem Preis."
 ESTABLISH A RESEARCH LAB,ESTABLISH A RESEARCH LAB,FORSCHUNGSLABOR EINRICHTEN
 "Every cabbage is a lesson.
 Earn Findings (¶), a second currency for forms. Flick a cabbage into the lab (left third of the window): 5 s later a Finding token pops out. Move your hand over it to collect it.","Every cabbage is a lesson.
 Earn Findings (¶), a second currency for forms. Flick a cabbage into the lab (left third of the window): 5 s later a Finding token pops out. Move your hand over it to collect it.","Aus jedem Kohlkopf wird gelernt.
-Ein Forschungslabor füllt das linke Fensterdrittel. Werfen Sie einen Kohlkopf hinein (er wird verbraucht). 5 s später fällt eine Befundmarke (¶) heraus. Fahren Sie mit der Hand darüber, um sie einzusammeln."
+Sie erhalten Befunde (¶), eine zweite Währung für Formulare. Werfen Sie einen Kohlkopf ins Labor (linkes Fensterdrittel): 5 s später fällt eine Befundmarke heraus. Fahren Sie mit der Hand darüber, um sie einzusammeln."
 PILOT SCHEME: MINI CABBAGES,PILOT SCHEME: MINI CABBAGES,PILOTPROJEKT: MINI-KOHLKÖPFE
 "Smaller cabbages. Same paperwork.
 About every 20 s a free mini cabbage drops onto the mat (6 at most). It uses no stock and sells for 1/4 of your price.","Smaller cabbages. Same paperwork.
@@ -38,12 +38,12 @@ STREET POSTER CAMPAIGN,STREET POSTER CAMPAIGN,PLAKATKAMPAGNE
 "Findings show the street wants cabbage.
 The street accepts prices 50% higher. Raise your price to collect it.","Findings show the street wants cabbage.
 The street accepts prices 50% higher. Raise your price to collect it.","Befunde belegen: Die Straße will Kohl.
-Die Straße zahlt jetzt 50% mehr, ohne abzulehnen. Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 50% höhere Preise. Erhöhen Sie dafür Ihren Preis."
 REQUISITION A PROJECTOR,REQUISITION A PROJECTOR,PROJEKTOR BEANTRAGEN
 "Attendance is mandatory.
 A PULL tab hangs from the top of the screen: drag it down to open the upgrade tree. Hold the mouse on an upgrade to buy it with coins.","Attendance is mandatory.
 Spend coins on projector upgrades that make the desk earn more. Drag the PULL tab at the top of the screen down, then hold the mouse on an upgrade to buy it.","Anwesenheit ist Pflicht.
-Ziehen Sie die Lasche ZIEHEN oben am Bildschirm nach unten: Der Upgrade-Baum öffnet sich. Halten Sie die Maustaste auf einem Upgrade, um es mit Münzen zu kaufen."
+Kaufen Sie mit Münzen Projektor-Upgrades, damit der Tisch mehr einbringt. Ziehen Sie die Lasche ZIEHEN oben am Bildschirm herunter und halten Sie die Maus auf einem Upgrade, um es zu kaufen."
 RESEARCH: INSPECTION METHODOLOGY,RESEARCH: INSPECTION METHODOLOGY,FORSCHUNG: PRÜFMETHODIK
 "The inspection is inspected.
 Opens the RESEARCH LAB department on the projector: faster analysis, more Findings, more benches.","The inspection is inspected.
@@ -51,14 +51,14 @@ Adds the RESEARCH LAB section to the projector: faster analysis, more Findings, 
 Der Projektor erhält die Abteilung FORSCHUNGSLABOR: schnellere Prüfung, mehr Befunde, mehr Prüftische."
 RETAIN A PRICING CONSULTANT,RETAIN A PRICING CONSULTANT,PREISBERATER BEAUFTRAGEN
 "Billed by the hour.
-It sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where 10% of cabbages are refused. Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE.","Billed by the hour.
-It sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where 10% of cabbages are refused. Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE.","Wird stundenweise abgerechnet.
-Alle 4 s ändert er Ihren Preis um $1 in Richtung des Preises, zu dem der im Mandat festgelegte Anteil der Kohlköpfe abgelehnt wird (anfangs 10%). Ändern Sie den Preis selbst, wird er zum Mandat: Der Berater hält von da an Ihre Ablehnungsquote. Sein Schalter an der Tafel öffnet das Mandat."
+It sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where the street refuses the share set in its mandate (10% at first). Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE.","Billed by the hour.
+It sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where the street refuses the share set in its mandate (10% at first). Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE.","Wird stundenweise abgerechnet.
+Er passt Ihren Preis an die Stimmung der Straße an: Alle 4 s verschiebt er ihn um $1 in Richtung des Preises, bei dem die Straße den im Mandat festgelegten Anteil ablehnt (anfangs 10%). Setzen Sie selbst einen Preis, hält er stattdessen diese Ablehnungsquote. Der Schalter an der Tafel öffnet sein PREISMANDAT."
 INTERCEPTION INCENTIVE SCHEME,INTERCEPTION INCENTIVE SCHEME,FANGPRÄMIE
 "Initiative is rewarded.
 Every sale pays +10% for each cabbage you catch in mid-air, up to +50% after 5 catches. A cabbage you let land ends the bonus.","Initiative is rewarded.
 Every sale pays +10% for each cabbage you catch in mid-air, up to +50% after 5 catches. A cabbage you let land ends the bonus.","Eigeninitiative wird belohnt.
-Fangen Sie einen Kohlkopf in der Luft: Jeder Verkauf bringt +10%, nach 5 Fängen bis +50%. Ein Kohlkopf, den Sie landen lassen, beendet den Bonus."
+Jeder Verkauf bringt +10% für jeden Kohlkopf, den Sie in der Luft fangen, bis +50% nach 5 Fängen. Ein Kohlkopf, den Sie landen lassen, beendet den Bonus."
 REQUISITION RESEARCH CABBAGES,REQUISITION RESEARCH CABBAGES,FORSCHUNGSKOHL BEANTRAGEN
 "Some cabbages are set aside for study.
 1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage.","Some cabbages are set aside for study.
@@ -68,37 +68,37 @@ PNEUMATIC DELIVERY TUBE,PNEUMATIC DELIVERY TUBE,ROHRPOSTANLAGE
 "Minis no longer touch the desk.
 Minis fall into a tube instead and roll out of the window by themselves. Refused ones still land on the mat.","Minis no longer touch the desk.
 Minis sell themselves: they fall into a tube and roll out of the window on their own. Refused ones still land on the mat.","Minis berühren den Tisch nicht mehr.
-Minis fallen in ein Rohr und rollen von selbst aus dem Fenster. Abgelehnte landen weiterhin auf der Matte."
+Minis verkaufen sich selbst: Sie fallen in ein Rohr und rollen von allein aus dem Fenster. Abgelehnte landen weiterhin auf der Matte."
 RESEARCH: TIME-AND-MOTION STUDY,RESEARCH: TIME-AND-MOTION STUDY,FORSCHUNG: ZEITSTUDIE
 "Every motion is timed.
 Hired hands and lab hands set off every 4 s instead of 8 s. Unlocks Hire Associate V and Brisk Walk II on the projector.","Every motion is timed.
 Hired hands and lab hands work twice as fast: every 4 s instead of 8 s. Also unlocks Hire Associate V and Brisk Walk II on the projector.","Jeder Handgriff wird gestoppt.
-Hilfs- und Laborkräfte werfen alle 4 s statt alle 8 s. Schaltet HILFSKRAFT V und ZÜGIGER GANG II am Projektor frei."
+Hilfs- und Laborkräfte arbeiten doppelt so schnell: alle 4 s statt alle 8 s. Schaltet außerdem HILFSKRAFT V und ZÜGIGER GANG II am Projektor frei."
 MEMO: DO NOT HANDLE SPOILED CABBAGES,MEMO: DO NOT HANDLE SPOILED CABBAGES,AKTENNOTIZ: FAULES LIEGEN LASSEN
 "Spoilage is not your concern.
-No more fines from your hired hands: they leave rotten (grey) cabbages on the mat. Each one thrown out of the window costs a fine of 10× your price.","Spoilage is not your concern.
-No more fines from your hired hands: they leave rotten (grey) cabbages on the mat. Each one thrown out of the window costs a fine of 10× your price.","Verderb ist nicht Ihre Angelegenheit.
-Hilfskräfte lassen faule (graue) Kohlköpfe auf der Matte liegen. Aus dem Fenster geworfen kostet jeder 10× Ihren Preis Strafe."
+Hired hands stop throwing rotten (grey) cabbages out of the window, so they cause no fines: they leave them on the mat. A rotten one you throw out still costs a fine of 10× your price.","Spoilage is not your concern.
+Hired hands stop throwing rotten (grey) cabbages out of the window, so they cause no fines: they leave them on the mat. A rotten one you throw out still costs a fine of 10× your price.","Verderb ist nicht Ihre Angelegenheit.
+Hilfskräfte werfen keine faulen (grauen) Kohlköpfe mehr aus dem Fenster und verursachen so keine Strafen: Sie lassen sie auf der Matte liegen. Werfen Sie selbst einen faulen hinaus, kostet das weiterhin 10× Ihren Preis als Strafe."
 HIRE A LAB ASSISTANT,HIRE A LAB ASSISTANT,LABORKRAFT EINSTELLEN
 "The lab coat is deducted from pay.
 A lab hand (blue cuff) earns Findings for you: each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room.","The lab coat is deducted from pay.
 A lab hand (blue cuff) earns Findings for you: each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room.","Der Kittel wird vom Lohn abgezogen.
-Eine Laborkraft (blaue Manschette) kommt unten links dazu. Immer wenn die Hilfskräfte werfen (anfangs alle 8 s), wirft sie einen Kohlkopf von der Matte ins Forschungslabor, sofern dort Platz ist."
+Eine Laborkraft (blaue Manschette) bringt Ihnen Befunde: Immer wenn die Hilfskräfte werfen (anfangs alle 8 s), wirft sie einen Kohlkopf von der Matte ins Forschungslabor, sofern dort Platz ist."
 TUBE DIVERSION LEVER,TUBE DIVERSION LEVER,ROHRPOST-WEICHE
 "Some cabbages are worth more as data.
-Turn minis into Findings: a lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat.","Some cabbages are worth more as data.
-Turn minis into Findings: a lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat.","Manche Kohlköpfe sind als Daten mehr wert.
-Ein Hebel am Eimer: VERKAUF / TEILEN / FORSCHUNG (ziehen oder klicken). FORSCHUNG schickt Rohr-Minis ins Forschungslabor (ist es voll, auf die Matte). TEILEN schickt jede zweite."
+Turn minis into Findings: the tube lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat.","Some cabbages are worth more as data.
+Turn minis into Findings: the tube lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat.","Manche Kohlköpfe sind als Daten mehr wert.
+Machen Sie Minis zu Befunden: Die Rohrpost-Weiche am Eimer schickt die Minis aus dem Rohr ins Forschungslabor (FORSCHUNG), jeden zweiten (TEILEN) oder alle aus dem Fenster (VERKAUF). Ist das Labor voll, landen sie auf der Matte."
 MEMO: LAB PRIORITY,MEMO: LAB PRIORITY,AKTENNOTIZ: LABOR ZUERST
 "Research cabbages are not for sale.
 More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them.","Research cabbages are not for sale.
 More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them.","Forschungskohl ist unverkäuflich.
-Laborkräfte nehmen zuerst blaue Forschungskohlköpfe. Andere Hilfskräfte verkaufen sie nicht mehr."
+Mehr Befunde aus blauen Kohlköpfen: Laborkräfte nehmen sie zuerst, und Hilfskräfte verkaufen sie nicht mehr."
 REQUEST MANAGERIAL OVERSIGHT,REQUEST MANAGERIAL OVERSIGHT,FÜHRUNGSKRAFT ANFORDERN
 "Someone will be checking.
 Every 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Someone will be checking.
 Every 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Es wird kontrolliert.
-Alle 2,5-4 min klopft ein Manager ans Fenster und setzt eine Vorgabe: so viele Kohlköpfe in 45 s verkaufen (Ihr Tempo der letzten 5 min plus 25%, aber nie mehr, als die Rutsche in der Zeit liefern kann). Erfüllt: Sie erhalten Vorgabe × Ihr Preis in Münzen. Verfehlt: nur eine Aktennotiz."
+Alle 2,5-4 min bringt ein Manager eine Vorgabe für Bonusmünzen. Verkaufen Sie in 45 s so viele Kohlköpfe, erhalten Sie Vorgabe × Ihr Preis in Münzen. Verfehlt: nur eine Aktennotiz. Die Vorgabe ist Ihr Tempo der letzten 5 min plus 25%, nie mehr, als die Rutsche in der Zeit liefern kann."
 STREET TARGET PRACTICE,STREET TARGET PRACTICE,ZIELÜBUNG AUF DER STRASSE
 "The street is given a target.
 About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","The street is given a target.
@@ -108,22 +108,22 @@ RESEARCH: MATERIALS HANDLING,RESEARCH: MATERIALS HANDLING,FORSCHUNG: MATERIALFLU
 "Cabbages are found to be heavy.
 Faster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s).","Cabbages are found to be heavy.
 Faster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s).","Kohlköpfe erweisen sich als schwer.
-Schaltet FÖRDERBAND-NACHRÜSTUNG am Projektor frei (alle 0,5 s ein Kohlkopf aus der Rutsche)."
+Schnellerer Nachschub. Schaltet FÖRDERBAND-NACHRÜSTUNG am Projektor frei (alle 0,5 s ein Kohlkopf aus der Rutsche)."
 STANDING PURCHASE ORDER,STANDING PURCHASE ORDER,DAUERBESTELLUNG
 "Nobody signs anything.
 Packs reorder themselves. When stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off.","Nobody signs anything.
 Packs reorder themselves. When stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off.","Niemand unterschreibt etwas.
-Sinkt der Bestand auf 3 Kohlköpfe oder weniger, wird automatisch eine Lieferung gekauft, sofern Sie zahlen können. Der Schalter neben der AUTO-Lampe am Bestellpult schaltet das ein und aus."
+Lieferungen bestellen sich selbst nach. Sinkt der Bestand auf 3 Kohlköpfe oder weniger, wird automatisch eine Lieferung gekauft, sofern Sie zahlen können. Der Schalter neben der AUTO-Lampe am Bestellpult schaltet das ein und aus."
 AUTOMATED COIN RECOVERY UNIT,AUTOMATED COIN RECOVERY UNIT,AUTOMATISCHER MÜNZSAMMLER
 "It does not ask why.
 A robot docks at the mat's left edge. It gathers up to 8 coins per trip off the mat and banks them, so you don't have to sweep.","It does not ask why.
 A robot at the mat's left edge collects coins for you, up to 8 per trip, and banks them.","Er fragt nicht, warum.
-Ein Roboter dockt am linken Rand der Matte an. Er sammelt bis zu 8 Münzen pro Fahrt ein und verbucht sie. Sie müssen nicht mehr selbst einsammeln."
+Ein Roboter am linken Rand der Matte sammelt Münzen für Sie ein, bis zu 8 pro Fahrt, und verbucht sie."
 EXPANDED RECOVERY MANDATE,EXPANDED RECOVERY MANDATE,ERWEITERTER SAMMELAUFTRAG
 "Paper is also money, eventually.
 The robots also pick up Findings tokens in front of the research lab (each takes up one coin's space in the bag) and bank them as Findings when they dock.","Paper is also money, eventually.
 The robots now collect Findings too: they pick up Findings tokens in front of the research lab (each takes one coin's space in the bag) and bank them when they dock.","Papier ist irgendwann auch Geld.
-Die Roboter sammeln auch Befundmarken vor dem Forschungslabor ein. Jede belegt im Beutel den Platz einer Münze. Beim Andocken werden sie als Befunde verbucht."
+Die Roboter sammeln jetzt auch Befunde: Sie heben Befundmarken vor dem Forschungslabor auf (jede belegt im Beutel den Platz einer Münze) und verbuchen sie beim Andocken."
 REQUISITION A LEDGER,REQUISITION A LEDGER,HAUPTBUCH BEANTRAGEN
 "Someone may read it.
 A binder on the left of the desk: click it to read your sales, earnings per minute worked, staff and approvals. No other effect.","Someone may read it.
@@ -133,12 +133,12 @@ RESEARCH: CONSUMER SENTIMENT,RESEARCH: CONSUMER SENTIMENT,FORSCHUNG: VERBRAUCHER
 "The street is asked how it feels.
 Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher).","The street is asked how it feels.
 Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher).","Die Straße wird nach ihrem Befinden gefragt.
-Schaltet SLOGAN IV und BRASSICA FÜR DIE MASSEN am Projektor frei (je: Die Straße zahlt 25% mehr, ohne abzulehnen)."
+Schaltet SLOGAN IV und BRASSICA FÜR DIE MASSEN am Projektor frei (je: Die Straße akzeptiert 25% höhere Preise)."
 DECLARE A GOLDEN AGE,DECLARE A GOLDEN AGE,GOLDENES ZEITALTER AUSRUFEN
 "Nobody knows why.
-Every sale pays 5× during a Golden Age: about every 150 s for 20 s, while the lamp at the back right glows gold (golden cabbages excluded).","Nobody knows why.
-Every sale pays 5× during a Golden Age: about every 150 s for 20 s, while the lamp at the back right glows gold (golden cabbages excluded).","Niemand weiß, warum.
-Etwa alle 150 s bricht für 20 s ein Goldenes Zeitalter an, und die Lampe hinten rechts leuchtet golden. Solange es währt, bringt jeder Verkauf das 5-Fache (goldene Kohlköpfe ausgenommen)."
+Every sale pays 5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s.","Nobody knows why.
+Every sale pays 5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s.","Niemand weiß, warum.
+Im Goldenen Zeitalter bringt jeder Verkauf das 5-Fache, solange die Lampe hinten rechts golden leuchtet (goldene Kohlköpfe ausgenommen). Eines beginnt etwa alle 150 s und dauert 20 s."
 ACQUIRE THE FAMILY FARM,ACQUIRE THE FAMILY FARM,FAMILIENHOF ÜBERNEHMEN
 MARKETING,MARKETING,MARKETING
 "The street is told what it wants.
@@ -146,23 +146,23 @@ Slogans and campaigns: each one lets you charge
 more before the street refuses.","The street is told what it wants.
 Slogans and campaigns: each one lets you charge
 more before the street refuses.","Der Straße wird gesagt, was sie will.
-Slogans und Kampagnen. Jede erhöht den Preis,
-den die Straße zahlt, ohne abzulehnen."
+Slogans und Kampagnen: Mit jeder können Sie mehr verlangen,
+bevor die Straße ablehnt."
 MANUAL HANDLING,MANUAL HANDLING,HANDARBEIT
 "Work you still do yourself.
 Gets more out of your own hands: bigger packs,
 more room, minis, catches, the bin and quotas.","Work you still do yourself.
 Gets more out of your own hands: bigger packs,
 more room, minis, catches, the bin and quotas.","Arbeit, die Sie noch selbst erledigen.
-Lieferungen, Tischfläche, Minis, Fänge, Eimer,
-Ziele und Vorgaben des Managers."
+Holt mehr aus Ihren Händen heraus: größere Lieferungen,
+mehr Platz, Minis, Fänge, Eimer und Vorgaben."
 RESEARCH LAB,RESEARCH LAB,FORSCHUNGSLABOR
 "Every cabbage is a lesson.
 More Findings (¶) from the lab: faster analysis,
 more benches, research cabbages, lab hands.","Every cabbage is a lesson.
 More Findings (¶) from the lab: faster analysis,
 more benches, research cabbages, lab hands.","Aus jedem Kohlkopf wird gelernt.
-Schnellere Prüfung, mehr Befunde (¶) pro Kohlkopf,
+Mehr Befunde (¶) aus dem Labor: schnellere Prüfung,
 mehr Prüftische, Forschungskohl, Laborkräfte."
 AUTOMATION,AUTOMATION,AUTOMATISIERUNG
 "Work that no longer needs you.
@@ -170,56 +170,56 @@ Machines and staff that do it for you: hired hands,
 conveyors, auto-buy, coin robots and the consultant.","Work that no longer needs you.
 Machines and staff that do it for you: hired hands,
 conveyors, auto-buy, coin robots and the consultant.","Arbeit, die Sie nicht mehr braucht.
-Hilfskräfte, Förderbänder, Autokauf, Münzroboter,
-der Berater und das Abfallprotokoll."
+Maschinen und Personal erledigen es für Sie: Hilfskräfte,
+Förderbänder, Autokauf, Münzroboter und der Berater."
 SLOGAN I,SLOGAN I,SLOGAN I
 """Cabbage. Because you have to eat.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage. Because you have to eat.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl. Weil man ja essen muss.""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 SLOGAN II,SLOGAN II,SLOGAN II
 """Cabbage. Compliance tastes green.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage. Compliance tastes green.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl. Gehorsam schmeckt grün.""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 SLOGAN III,SLOGAN III,SLOGAN III
 """Cabbage. You were expecting something else?""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage. You were expecting something else?""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl. Hatten Sie etwas anderes erwartet?""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 SLOGAN IV,SLOGAN IV,SLOGAN IV
 """Cabbage. It has been decided.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage. It has been decided.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl. Es wurde so beschlossen.""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 SLOGAN V,SLOGAN V,SLOGAN V
 """Cabbage. Your household quota is attached.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage. Your household quota is attached.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl. Ihr Haushaltskontingent liegt bei.""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 SLOGAN VI,SLOGAN VI,SLOGAN VI
 """Cabbage.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl.""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 BULK PROCUREMENT,BULK PROCUREMENT,MENGENBESCHAFFUNG
 "Volume is policy.
 Every pack from the supply console holds 3 more
@@ -405,13 +405,11 @@ Das Forschungslabor prüft einen Kohlkopf in 3,75 s statt 5 s."
 MORE FINDINGS,MORE FINDINGS,MEHR BEFUNDE
 "Standards are revised.
 Each analysed cabbage gives 1 more Finding:
-2 instead of 1, or 3 instead of 2 once you have
-sold 100 cabbages.","Standards are revised.
+3 instead of 2.","Standards are revised.
 Each analysed cabbage gives 1 more Finding:
-2 instead of 1, or 3 instead of 2 once you have
-sold 100 cabbages.","Die Standards werden überarbeitet.
+3 instead of 2.","Die Standards werden überarbeitet.
 Jeder geprüfte Kohlkopf bringt 1 Befund mehr:
-2 statt 1, oder 3 statt 2 nach der 100-Kohlköpfe-Notiz."
+3 statt 2."
 LAB FAST TRACK,LAB FAST TRACK,LABOR-SCHNELLVERFAHREN
 "Analysis is now a formality.
 The research lab analyses a cabbage in 1.9 s, not 3.75 s.","Analysis is now a formality.
@@ -434,8 +432,8 @@ Auto-buy pays less: it waits for the base pack
 price or lower (not up to 150%), unless stock runs out.","The order waits for a fair price.
 Auto-buy pays less: it waits for the base pack
 price or lower (not up to 150%), unless stock runs out.","Die Bestellung wartet auf einen fairen Preis.
-Autokauf zahlt nur noch den Grundpreis oder weniger
-(bisher bis 150%), außer wenn der Bestand ausgeht."
+Autokauf zahlt weniger: Er wartet auf den Grundpreis
+oder weniger (nicht bis 150%), außer der Bestand geht aus."
 HIRE ASSOCIATE IX,HIRE ASSOCIATE IX,HILFSKRAFT IX
 "Desks are now shared in shifts.
 One more hired hand throws cabbages out of the
@@ -458,8 +456,8 @@ Hired hands and lab hands set off 50% more often
 (e.g. every 5.3 s, not 8 s).","The walls between associates come down.
 Hired hands and lab hands set off 50% more often
 (e.g. every 5.3 s, not 8 s).","Die Wände zwischen den Mitarbeitern fallen.
-Hilfs- und Laborkräfte werfen 50% öfter:
-alle 5,3 s statt 8 s (nach der Zeitstudie 2,7 s statt 4 s)."
+Hilfs- und Laborkräfte werfen 50% öfter
+(z. B. alle 5,3 s statt 8 s)."
 OPEN-PLAN SEATING II,OPEN-PLAN SEATING II,GROSSRAUMBÜRO II
 "Chairs are replaced with a bench.
 Hired hands and lab hands set off 50% more often
@@ -474,48 +472,48 @@ The street accepts prices 25% higher.
 Raise your price to collect it.","Four notes. Staff are asked to hum them.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Vier Töne. Das Personal soll sie summen.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 LEAF IT TO US,LEAF IT TO US,KOHL-LEKTIV ERFOLGREICH
 "Legal approved the pun.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Legal approved the pun.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Die Rechtsabteilung hat das Wortspiel genehmigt.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 CRUCIFEROUS EXCELLENCE,CRUCIFEROUS EXCELLENCE,KREUZBLÜTLER-EXZELLENZ
 "Nobody knows the word. Everyone trusts it.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Nobody knows the word. Everyone trusts it.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Niemand kennt das Wort. Alle vertrauen ihm.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 BRASSICA FOR THE MASSES,BRASSICA FOR THE MASSES,BRASSICA FÜR DIE MASSEN
 "Posters in every stairwell.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Posters in every stairwell.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Plakate in jedem Treppenhaus.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 TRUSTED BY THE MINISTRY,TRUSTED BY THE MINISTRY,VOM MINISTERIUM EMPFOHLEN
 "The Ministry has not denied it.
 The street accepts prices 25% higher.
 Raise your price to collect it.","The Ministry has not denied it.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Das Ministerium hat es nicht dementiert.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 THE ONLY VEGETABLE,THE ONLY VEGETABLE,DAS EINZIGE GEMÜSE
 "Other vegetables are under review.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Other vegetables are under review.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Anderes Gemüse wird derzeit überprüft.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 FIRMWARE UPDATE,FIRMWARE UPDATE,FIRMWARE-UPDATE
 "The unit is told to hurry.
 Coin robots drive 50% faster.","The unit is told to hurry.
@@ -673,9 +671,9 @@ averaged over the last 5 minutes. Minis don't count.","Ambition is capped by mem
 Easier quotas: at most your pace +15%, not +25%.
 Your pace: full cabbages sold per quota window,
 averaged over the last 5 minutes. Minis don't count.","Ehrgeiz wird per Aktennotiz gedeckelt.
-Vorgaben verlangen höchstens Ihr Tempo plus 15% statt plus 25%.
-Tempo: volle Kohlköpfe, die Sie pro Vorgabefrist verkaufen,
-gemittelt über Ihre letzten 5 Minuten. Minis zählen nicht."
+Leichtere Vorgaben: höchstens Ihr Tempo +15% statt +25%.
+Ihr Tempo: verkaufte volle Kohlköpfe pro Vorgabefrist,
+gemittelt über die letzten 5 Minuten. Minis zählen nicht."
 EMPLOYEE OF THE QUARTER,EMPLOYEE OF THE QUARTER,MITARBEITER DES QUARTALS
 "A frame is purchased. It stays empty.
 Met quotas pay quota × price × 2.25, not × 1.5.","A frame is purchased. It stays empty.
@@ -814,16 +812,16 @@ Minis drop 43% more often
 (e.g. every 9.8 s, not 14 s).","Nobody measured the old ones.
 Minis drop 43% more often
 (e.g. every 9.8 s, not 14 s).","Die alten hat niemand vermessen.
-Minis fallen 43% öfter (Wartezeit ×0,7,
-z. B. alle 9,8 s statt 14 s)."
+Minis fallen 43% öfter
+(z. B. alle 9,8 s statt 14 s)."
 MINIATURISATION III,MINIATURISATION III,MINIATURISIERUNG III
 "The cabbages are now a rounding error.
 Minis drop 43% more often
 (e.g. every 6.9 s, not 9.8 s).","The cabbages are now a rounding error.
 Minis drop 43% more often
 (e.g. every 6.9 s, not 9.8 s).","Die Kohlköpfe sind jetzt ein Rundungsfehler.
-Minis fallen 43% öfter (Wartezeit ×0,7,
-z. B. alle 6,9 s statt 9,8 s)."
+Minis fallen 43% öfter
+(z. B. alle 6,9 s statt 9,8 s)."
 PORTION REVIEW,PORTION REVIEW,PORTIONSPRÜFUNG
 "A mini is reclassified as a third.
 Minis sell for 1/3 of your price, not 1/4.","A mini is reclassified as a third.
@@ -841,7 +839,7 @@ Minis roll through the tube 50% faster and drop
 Minis roll through the tube 50% faster and drop
 25% more often.","Der Kompressor läuft über dem Nennwert.
 Minis rollen 50% schneller durchs Rohr und fallen
-25% öfter (Wartezeit ×0,8)."
+25% öfter."
 PEER REVIEW,PEER REVIEW,PEER-REVIEW
 "Each research cabbage is read by two people.
 Blue research cabbages give 5× the Findings, not 3×.","Each research cabbage is read by two people.
@@ -980,7 +978,7 @@ It was blue. It is now data.,It was blue. It is now data.,Er war blau. Jetzt ist
 Sell 1K mini cabbages.,Sell 1K mini cabbages.,1K Mini-Kohlköpfe verkaufen.
 The cabbages are small. So are the margins.,The cabbages are small. So are the margins.,Die Kohlköpfe sind klein. Die Margen auch.
 OUTPUT DIVERTED,OUTPUT DIVERTED,AUSSTOSS UMGELEITET
-Send mini cabbages to research (tube lever on SPLIT or RESEARCH).,Send mini cabbages to research (tube lever on SPLIT or RESEARCH).,Rohr-Minis in die Forschung umleiten (Hebel auf TEILEN oder FORSCHUNG).
+Send mini cabbages to research (tube lever on SPLIT or RESEARCH).,Send mini cabbages to research (tube lever on SPLIT or RESEARCH).,Rohr-Minis in die Forschung umleiten (Rohrpost-Weiche auf TEILEN oder FORSCHUNG).
 Half of everything now goes somewhere else.,Half of everything now goes somewhere else.,Die Hälfte von allem geht jetzt woandershin.
 FIRST FINE,FIRST FINE,ERSTE STRAFE
 Sell a rotten cabbage.,Sell a rotten cabbage.,Einen faulen Kohlkopf verkaufen.
@@ -1028,14 +1026,14 @@ THE STREET HAS MOODS,THE STREET HAS MOODS,DIE STRASSE HAT LAUNEN
 WHOLESALE PRICES REACT TO YOU,WHOLESALE PRICES REACT TO YOU,DER GROSSHANDEL REAGIERT AUF SIE
 You may now order packs at the supply console. Every pack you order pushes next minute's pack price up. Panic buying will be invoiced accordingly. Spread your orders and watch the ticker.,You may now order packs at the supply console. Each pack you buy raises the pack price for the next minute. Panic buying will be invoiced accordingly. Spread out your orders and watch the ticker.,Sie dürfen jetzt am Bestellpult Lieferungen bestellen. Jede Bestellung erhöht den Preis für die nächste Minute. Panikkäufe werden entsprechend berechnet. Verteilen Sie Ihre Bestellungen und beobachten Sie die Preisanzeige.
 THE RESEARCH LAB TAKES THE WINDOW,THE RESEARCH LAB TAKES THE WINDOW,DAS LABOR BEANSPRUCHT EIN FENSTERDRITTEL
-"The research lab now takes up the left third of the window. Cabbages only sell through the right two thirds. Aim accordingly. Cabbages thrown into the lab are studied, not sold. A form for a projector will reach your tray. Its upgrades are optional. The forms on your desk come first.","The research lab now takes up the left third of the window. Cabbages only sell through the right two thirds. Aim accordingly. Cabbages thrown into the lab are studied, not sold. A form for a projector will reach your tray. Its upgrades are optional. The forms on your desk come first.","Das Forschungslabor belegt ab sofort das linke Drittel des Fensters. Verkauft wird nur noch über die rechten zwei Drittel. Zielen Sie entsprechend. Was im Labor landet, wird geprüft, nicht verkauft. Ein Antrag auf einen Projektor wird Ihre Ablage erreichen. Was er zeigt, sind freiwillige Ausgaben. Die Formulare auf Ihrem Tisch haben Vorrang."
+"The research lab now takes up the left third of the window. Cabbages only sell through the right two thirds. Aim accordingly. Cabbages thrown into the lab are studied, not sold. A form for a projector will reach your tray. Its upgrades are optional. The forms on your desk come first.","The research lab now takes up the left third of the window. Cabbages only sell through the right two thirds. Aim accordingly. Cabbages thrown into the lab are studied, not sold. A form for a projector will reach your tray. Its upgrades are optional. The forms on your desk come first.","Das Forschungslabor belegt ab sofort das linke Drittel des Fensters. Verkauft wird nur noch über die rechten zwei Drittel. Zielen Sie entsprechend. Was im Labor landet, wird geprüft, nicht verkauft. Ein Formular für einen Projektor wird Ihre Ablage erreichen. Seine Upgrades sind freiwillig. Die Formulare auf Ihrem Tisch haben Vorrang."
 YOU WILL BE MANAGED,YOU WILL BE MANAGED,SIE WERDEN GEFÜHRT
 "As requested, a manager will come to your window every few minutes with a quota: sell that many cabbages in 45 s. Meet it and you get paid. Miss it and it goes in your file.","As requested, a manager will come to your window every few minutes with a quota: sell that many cabbages in 45 s. Meet it and you get paid. Miss it and it goes in your file.","Wie beantragt, kommt alle paar Minuten ein Manager an Ihr Fenster und setzt eine Vorgabe: so viele Kohlköpfe in 45 s verkaufen. Erfüllen Sie sie, werden Sie bezahlt. Verfehlen Sie sie, kommt es in Ihre Akte."
 WHOLESALE PRICES EXPLODE,WHOLESALE PRICES EXPLODE,GROSSHANDELSPREISE EXPLODIEREN
 THE WHOLESALERS RETALIATE,THE WHOLESALERS RETALIATE,DER GROSSHANDEL SCHLÄGT ZURÜCK
 "Word of the farm got out. Crates now cost more than a cabbage sells for. This is not a phase. The standing order will not buy at a loss, and neither should you. Live off the farm: the remote on your desk switches to it.","Word of the farm got out. Crates now cost more than a cabbage sells for. This is not a phase. The standing order will not buy at a loss, and neither should you. Live off the farm: the remote on your desk switches to it.","Das mit dem Hof hat sich herumgesprochen. Ein Kohlkopf aus der Kiste kostet jetzt mehr, als er im Verkauf bringt. Das bleibt so. Die Dauerbestellung kauft nicht mit Verlust, und Sie sollten es auch nicht. Leben Sie vom Hof: Die Fernbedienung auf Ihrem Tisch schaltet dorthin."
 WELCOME TO DESK 4,WELCOME TO DESK 4,WILLKOMMEN AN TISCH 4
-"You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders, and each one you approve gives the desk something new: approve every one you can afford. Sign below to confirm you have understood.","You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders, and each one you approve gives the desk something new: approve every one you can afford. Sign below to confirm you have understood.","Ihnen wurden ein Tisch, ein Fenster und ein Vorrat an Kohlköpfen zugewiesen. Werfen Sie Kohlköpfe aus dem Fenster, um sie zu verkaufen. Die Straße zahlt in Münzen. Fahren Sie mit der Hand über die Münzen auf der Matte, um sie einzusammeln. Auf Ihrem Tisch werden Formulare eintreffen. Es sind Anweisungen. Mit jeder Genehmigung wächst die Firma: Genehmigen Sie jedes, das Sie sich leisten können. Bestätigen Sie mit Ihrer Unterschrift, dass Sie verstanden haben."
+"You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders, and each one you approve gives the desk something new: approve every one you can afford. Sign below to confirm you have understood.","You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders, and each one you approve gives the desk something new: approve every one you can afford. Sign below to confirm you have understood.","Ihnen wurden ein Tisch, ein Fenster und ein Vorrat an Kohlköpfen zugewiesen. Werfen Sie Kohlköpfe aus dem Fenster, um sie zu verkaufen. Die Straße zahlt in Münzen. Fahren Sie mit der Hand über die Münzen auf der Matte, um sie einzusammeln. Auf Ihrem Tisch werden Formulare eintreffen. Es sind Anweisungen, und jedes genehmigte bringt dem Tisch etwas Neues: Genehmigen Sie jedes, das Sie sich leisten können. Bestätigen Sie mit Ihrer Unterschrift, dass Sie verstanden haben."
 OFFICE OF THE DIRECTOR,OFFICE OF THE DIRECTOR,BÜRO DES DIREKTORS
 SIGNATURE OF EMPLOYEE,SIGNATURE OF EMPLOYEE,UNTERSCHRIFT DES MITARBEITERS
 Sign here,Sign here,Hier unterschreiben
@@ -1207,8 +1205,8 @@ Longer and lower quotas, bigger bonuses, and more for cabbages you sell yourself
 Längere und niedrigere Vorgaben, höhere Prämien und mehr für Kohlköpfe, die Sie selbst verkaufen."
 "Pricing, outsourced and billed by the tap.
 How fast the consultant sets your price, and how far ahead it reads the street.","Pricing, outsourced and billed by the tap.
-How fast the consultant sets your price, and how far ahead it reads the street.","Preisgestaltung, ausgelagert und pro Tippen abgerechnet.
-Wie schnell der Berater die Tafel bearbeitet und wie weit er die Straße vorausliest."
+How fast the consultant sets your price, and how far ahead it reads the street.","Preisgestaltung, ausgelagert und pro Antippen abgerechnet.
+Wie schnell der Berater Ihren Preis setzt und wie weit er die Straße vorausliest."
 "Logistics nobody has to think about.
 When and at what price auto-buy orders, and how fast the chute rolls out cabbages.","Logistics nobody has to think about.
 When and at what price auto-buy orders, and how fast the chute rolls out cabbages.","Logistik, über die niemand nachdenken muss.
@@ -1396,11 +1394,11 @@ INSTALL A SUPPLY INTERRUPTION LEVER,INSTALL A SUPPLY INTERRUPTION LEVER,VERSORGU
 "The street will adjust.
 Lets you save up stock: pull the lever on the back of the chute down and no cabbages come down. Pull it up to reopen.","The street will adjust.
 Lets you save up stock: pull the lever on the back of the chute down and no cabbages come down. Pull it up to reopen.","Die Straße wird sich anpassen.
-Ein schwerer Hebel hinten an der Rutsche. Nach unten gezogen, sperrt eine Stahlplatte die Rutsche: Es kommen keine Kohlköpfe mehr, der Bestand stapelt sich. Nach oben gezogen, ist sie wieder offen."
+So sparen Sie Bestand an: Hebel hinten an der Rutsche nach unten, und es kommen keine Kohlköpfe mehr. Nach oben: wieder offen."
 "Supply interruption lever.
 Pull down to shut the chute and keep cabbages in stock. Pull up to reopen.","Supply interruption lever.
 Pull down to shut the chute and keep cabbages in stock. Pull up to reopen.","Versorgungsunterbrechungshebel.
-Nach unten: Rutsche zu. Nach oben: wieder offen."
+Nach unten: Rutsche zu, die Kohlköpfe bleiben im Lager. Nach oben: wieder offen."
 Seed back in the box.,Seed back in the box.,Samen zurück in der Kiste.
 No seeds. Buy a pack under the seed box.,No seeds. Buy a pack under the seed box.,Keine Samen. Unter der Kiste ein Paket kaufen.
 Clear the squares in order.,Clear the squares in order.,Die Felder der Reihe nach roden.
@@ -1416,7 +1414,7 @@ INSTALL A CABBAGE GROWING STATION,INSTALL A CABBAGE GROWING STATION,WACHSTUMSSTA
 "Small cabbages are a temporary condition.
 1 mini in 20 grows into a full cabbage: it uses no stock, sells at your full price and counts as sold. The growing chamber sits over the tube's intake.","Small cabbages are a temporary condition.
 1 mini in 20 grows into a full cabbage: it uses no stock, sells at your full price and counts as sold. The growing chamber sits over the tube's intake.","Kleine Kohlköpfe sind ein vorübergehender Zustand.
-Über dem Einlass des Rohrs wird eine Wachstumskammer verschraubt. 1 Mini von 20 kommt als ganzer Kohlkopf heraus: kein Lager, voller Preis, zählt als verkauft."
+1 Mini von 20 wächst zu einem ganzen Kohlkopf heran: Er verbraucht kein Lager, bringt Ihren vollen Preis und zählt als verkauft. Die Wachstumskammer sitzt über dem Einlass des Rohrs."
 FARM ADMINISTRATION TERMINAL,FARM ADMINISTRATION TERMINAL,FARMVERWALTUNGSTERMINAL
 AUTHORISE A SEASONAL WORKFORCE,AUTHORISE A SEASONAL WORKFORCE,SAISONKRÄFTE GENEHMIGEN
 MECHANISATION PROGRAMME,MECHANISATION PROGRAMME,MECHANISIERUNGSPROGRAMM
@@ -1498,7 +1496,7 @@ CHANNEL 2 — SUBSCRIPTION PENDING,CHANNEL 2 — SUBSCRIPTION PENDING,KANAL 2 �
 "Farm administration is reserved for approved desks.
 Stamp the FARM ADMINISTRATION TERMINAL form to open this channel.","Farm administration is reserved for approved desks.
 Stamp the FARM ADMINISTRATION TERMINAL form to open this channel.","Die Farmverwaltung ist genehmigten Schreibtischen vorbehalten.
-Beantrage ein Terminal auf dem üblichen Dienstweg."
+Stempeln Sie das Formular FARMVERWALTUNGSTERMINAL, um diesen Kanal freizuschalten."
 CH 1,CH 1,K 1
 CH 2,CH 2,K 2
 NUTRIENT MIST,NUTRIENT MIST,NÄHRNEBEL
@@ -1542,15 +1540,15 @@ REQUISITION OFF-SITE STORAGE,REQUISITION OFF-SITE STORAGE,AUSLAGERUNGSFLÄCHE AN
 "Space is allocated to those who can prove they need it.
 Unlocks more storage on the projector, past the stock room. Paid in cabbages from your stock, not coins: fill the stock room first.","Space is allocated to those who can prove they need it.
 Unlocks more storage on the projector, past the stock room. Paid in cabbages from your stock, not coins: fill the stock room first.","Platz erhält, wer nachweist, dass er ihn braucht.
-Bezahlt mit Kohlköpfen aus Ihrem Lager, nicht mit Münzen: Füllen Sie zuerst den Lagerraum. Gibt am Projektor das Lager hinter dem Lagerraum frei."
+Gibt am Projektor mehr Lager frei, über den Lagerraum hinaus. Bezahlt mit Kohlköpfen aus Ihrem Lager, nicht mit Münzen: Füllen Sie zuerst den Lagerraum."
 GREEN THUMB COMMENDATION,GREEN THUMB COMMENDATION,BELOBIGUNG: GRÜNER DAUMEN
 PILOT SCHEME: PREMIUM CABBAGES,PILOT SCHEME: PREMIUM CABBAGES,PILOTPROJEKT: PREMIUM-KOHLKÖPFE
 "Some cabbages are better than others. Officially.
 About 1 farm square in 40 grows golden cabbages. Each sells for 10× your price, or gives 10× the Findings in the research lab.","Some cabbages are better than others. Officially.
 About 1 farm square in 40 grows golden cabbages. Each sells for 10× your price, or gives 10× the Findings in the research lab.","Manche Kohlköpfe sind besser als andere. Offiziell.
-Etwa 1 von 40 bepflanzten Feldern auf dem Hof wächst golden. Seine Kohlköpfe kommen golden die Rutsche herunter: verkauft bringt jeder das 10-Fache Ihres Preises, ins Forschungslabor geschnippt das 10-Fache an Befunden."
+Etwa 1 Hoffeld von 40 trägt goldene Kohlköpfe. Jeder bringt verkauft das 10-Fache Ihres Preises oder im Forschungslabor das 10-Fache an Befunden."
 SPOILAGE ON THE FARM,SPOILAGE ON THE FARM,VERDERB AUF DEM HOF
-"Premium cabbages have raised expectations. The farm no longer meets them. From today a ripe square left unharvested for 3 minutes rots: it yields nothing and blocks the square until you clear it. Farm hands will not touch it. Tractors from the mechanisation programme harvest in time, and COLD FRAMES on channel 2 keep ripe squares longer. Compost is not a product category.","Premium cabbages have raised expectations. The farm no longer meets them. From today a ripe square left unharvested for 3 minutes rots: it yields nothing and blocks the square until you clear it. Farm hands will not touch it. Tractors from the mechanisation programme harvest in time, and COLD FRAMES on channel 2 keep ripe squares longer. Compost is not a product category.","Premium-Kohlköpfe haben die Erwartungen gehoben. Der Hof erfüllt sie nicht mehr. Ab heute verrottet ein reifes Feld, das 3 Minuten nicht geerntet wird: Es bringt nichts und blockiert das Feld, bis Sie es räumen. Die Knechte fassen es nicht an. Das Mechanisierungsprogramm ist die Abhilfe; Kühllager können auf Kanal 2 angefordert werden. Kompost ist keine Produktkategorie."
+"Premium cabbages have raised expectations. The farm no longer meets them. From today a ripe square left unharvested for 3 minutes rots: it yields nothing and blocks the square until you clear it. Farm hands will not touch it. Tractors from the mechanisation programme harvest in time, and COLD FRAMES on channel 2 keep ripe squares longer. Compost is not a product category.","Premium cabbages have raised expectations. The farm no longer meets them. From today a ripe square left unharvested for 3 minutes rots: it yields nothing and blocks the square until you clear it. Farm hands will not touch it. Tractors from the mechanisation programme harvest in time, and COLD FRAMES on channel 2 keep ripe squares longer. Compost is not a product category.","Premium-Kohlköpfe haben die Erwartungen gehoben. Der Hof erfüllt sie nicht mehr. Ab heute verrottet ein reifes Feld, das 3 Minuten nicht geerntet wird: Es bringt nichts und blockiert das Feld, bis Sie es räumen. Die Knechte fassen es nicht an. Traktoren aus dem Mechanisierungsprogramm ernten rechtzeitig, und FRÜHBEETKÄSTEN auf Kanal 2 halten reife Felder länger. Kompost ist keine Produktkategorie."
 Rotten square cleared.,Rotten square cleared.,Verrottetes Feld geräumt.
 Golden harvest: +%s golden cabbages to stock.,Golden harvest: +%s golden cabbages to stock.,Goldene Ernte: +%s goldene Kohlköpfe in den Bestand.
 Harvested by hand: +%s cabbages (GREEN THUMB ×%s).,Harvested by hand: +%s cabbages (GREEN THUMB ×%s).,Von Hand geerntet: +%s Kohlköpfe (GRÜNER DAUMEN ×%s).
@@ -1564,7 +1562,7 @@ Ein Feld, das Sie von Hand ziehen, bringt 3× statt 2×."
 "The hole is never left empty. It is policy.
 Squares you pull by hand are replanted at once from the crate (a farm square once its last batch is pulled). Tractor harvests still wait for a farm hand.","The hole is never left empty. It is policy.
 Squares you pull by hand are replanted at once from the crate (a farm square once its last batch is pulled). Tractor harvests still wait for a farm hand.","Das Loch bleibt nie leer. So ist die Vorschrift.
-Ein Feld, das Sie selbst ziehen, wird sofort aus der Kiste neu bepflanzt. Ein Hoffeld erst, wenn Sie seine letzte Ernte ziehen. Traktorernten warten weiter auf einen Erntehelfer."
+Felder, die Sie von Hand ernten, werden sofort aus der Kiste neu bepflanzt (ein Hoffeld, sobald seine letzte Ernte gezogen ist). Traktorernten warten weiter auf einen Knecht."
 SELECTIVE BREEDING,SELECTIVE BREEDING,SELEKTIVE ZUCHT
 "Only the promising seeds are spoken to.
 1 square in 25 grows golden, not 1 in 40.","Only the promising seeds are spoken to.
@@ -1645,7 +1643,7 @@ CONSOLIDATED GROWTH REQUISITION,CONSOLIDATED GROWTH REQUISITION,ANFORDERUNG: KON
 "The desk has outgrown the desk.
 Approve it to open the next chapter. Paid in cabbages from stock, more than the regional depot holds: add storage, shut the chute and let the farm fill it.","The desk has outgrown the desk.
 Approve it to open the next chapter. Paid in cabbages from stock, more than the regional depot holds: add storage, shut the chute and let the farm fill it.","Der Schreibtisch ist dem Schreibtisch entwachsen.
-Bezahlt in Kohlköpfen aus dem Lager, mehr als das Regionallager fasst: Lager ausbauen, Rutsche schließen, den Hof es füllen lassen. Abgestempelt prüft der Vorstand die Zukunft des Schreibtischs."
+Genehmigen Sie es, um das nächste Kapitel zu öffnen. Bezahlt in Kohlköpfen aus dem Lager, mehr als das Regionallager fasst: Lager ausbauen, Rutsche schließen, den Hof liefern lassen."
 MEMORANDUM · ALPHA BUILD,MEMORANDUM · ALPHA BUILD,MEMORANDUM · ALPHA-VERSION
 THANKS FOR PLAYING THE ALPHA,THANKS FOR PLAYING THE ALPHA,DANKE FÜRS SPIELEN DER ALPHA
 Chapter 3 is still under review. You will be notified in writing.,Chapter 3 is still under review. You will be notified in writing.,Kapitel 3 befindet sich noch in Prüfung. Sie werden schriftlich benachrichtigt.
@@ -1725,22 +1723,22 @@ Ein reifes Feld verrottet nach 12 Min. statt nach 8."
 THE STREET HAS BECOME VOLATILE,THE STREET HAS BECOME VOLATILE,DIE STRASSE IST VOLATIL GEWORDEN
 "Analysts report that the street now overreacts. From today its prices jump hard every minute, and the jumps may get wild. A price left alone will soon be refused. A pricing consultant is very useful here: click the switch beside the slate to set its mandate. If none is retained yet, one can still be requisitioned. Panic is not a pricing strategy.","Analysts report that the street now overreacts. From today its prices jump hard every minute, and the jumps may get wild. A price left alone will soon be refused. A pricing consultant is very useful here: click the switch beside the slate to set its mandate. If none is retained yet, one can still be requisitioned. Panic is not a pricing strategy.","Analysten melden, dass die Straße jetzt überreagiert. Ab heute springen ihre Preise jede Minute heftig, und die Sprünge können wild werden. Ein Preis, den niemand anpasst, wird bald abgelehnt. Ein Preisberater ist hier sehr nützlich: Klicken Sie auf den Schalter neben der Tafel, um sein Mandat festzulegen. Wer noch keinen hat, kann ihn weiterhin anfordern. Panik ist keine Preisstrategie."
 "Your price per cabbage. Click ""<"" or "">"" to change it by $1. Under it: when the street's mood next moves, and which way.","Your price per cabbage. Click ""<"" or "">"" to change it by $1. Under it: when the street's mood next moves, and which way.","Ihr Preis pro Kohlkopf. Klicken Sie auf ""<"" oder "">"", um ihn um $1 zu ändern. Darunter: wann sich die Laune der Straße als Nächstes ändert, und in welche Richtung."
-"Pricing consultant: it sets your price for you. Click to open its mandate: on or off, refusals allowed, lowest and highest price. The lamp is lit while it is on duty.","Pricing consultant: it sets your price for you. Click to open its mandate: on or off, refusals allowed, lowest and highest price. The lamp is lit while it is on duty.","Schalter des Preisberaters. Klicken öffnet sein Mandat: an oder aus, wie viele Kohlköpfe die Straße ablehnen darf, sein niedrigster und höchster Preis. Die Lampe leuchtet, solange er im Dienst ist."
+"Pricing consultant: it sets your price for you. Click to open its mandate: on or off, refusals allowed, lowest and highest price. The lamp is lit while it is on duty.","Pricing consultant: it sets your price for you. Click to open its mandate: on or off, refusals allowed, lowest and highest price. The lamp is lit while it is on duty.","Preisberater: Er setzt Ihren Preis für Sie. Klicken öffnet sein Mandat: an oder aus, erlaubte Ablehnungen, niedrigster und höchster Preis. Die Lampe leuchtet, solange er im Dienst ist."
 "The consultant reads the room in advance.
 See which way the street's prices move next,
 under your price and on the mandate.","The consultant reads the room in advance.
 See which way the street's prices move next,
 under your price and on the mandate.","Der Berater spürt die Stimmung im Voraus.
-Tafel und Mandat zeigen, in welche Richtung
-die Straße ihre Preise als Nächstes ändert."
+Sehen Sie, wohin die Straßenpreise als Nächstes gehen,
+unter Ihrem Preis und im Mandat."
 STREET TIMETABLE,STREET TIMETABLE,STRASSENFAHRPLAN
 "The street's mood swings are scheduled by memo.
 See when the street's prices move next: a
 countdown under your price and on the mandate.","The street's mood swings are scheduled by memo.
 See when the street's prices move next: a
 countdown under your price and on the mandate.","Die Launen der Straße werden per Memo terminiert.
-Tafel und Mandat zählen die Zeit bis zur
-nächsten Preisbewegung der Straße herunter."
+Sehen Sie, wann die Straßenpreise sich als Nächstes
+bewegen: ein Countdown unter Ihrem Preis und im Mandat."
 "Your price per cabbage. Click ""<"" or "">"" to change it by $1. Under it: when the street's mood next moves.","Your price per cabbage. Click ""<"" or "">"" to change it by $1. Under it: when the street's mood next moves.","Ihr Preis pro Kohlkopf. Klicken Sie auf ""<"" oder "">"", um ihn um $1 zu ändern. Darunter: wann sich die Laune der Straße als Nächstes ändert."
 "Your price per cabbage. Click ""<"" or "">"" to change it by $1. Under it: which way the street's mood moves next.","Your price per cabbage. Click ""<"" or "">"" to change it by $1. Under it: which way the street's mood moves next.","Ihr Preis pro Kohlkopf. Klicken Sie auf ""<"" oder "">"", um ihn um $1 zu ändern. Darunter: in welche Richtung sich die Laune der Straße als Nächstes ändert."
 "Billed per tap, delivered in one.
@@ -1748,8 +1746,8 @@ The consultant sets your price to its target in one
 tap instead of step by step, even on a wild street.","Billed per tap, delivered in one.
 The consultant sets your price to its target in one
 tap instead of step by step, even on a wild street.","Abgerechnet pro Tipp, geliefert in einem.
-Der Berater schreibt seinen Zielpreis mit einem
-Tipp an statt Schritt für Schritt. Wilde Straßen, sofort bedient."
+Der Berater setzt Ihren Preis mit einem Tipp auf sein
+Ziel statt Schritt für Schritt, auch bei wilder Straße."
 PRICING MANDATE,PRICING MANDATE,PREISMANDAT
 "Standing instructions to the retained pricing consultant, Desk 4. Effective on signature. Signed already.","Standing instructions to the retained pricing consultant, Desk 4. Effective on signature. Signed already.","Dauerweisung an den beauftragten Preisberater, Schreibtisch 4. Gültig ab Unterschrift. Bereits unterschrieben."
 Consultant on duty,Consultant on duty,Berater im Dienst
@@ -1832,7 +1830,7 @@ Survey Office,Survey Office,Vermessungsamt
 "Field line.
 Lift the handset to go to the map table, where farms are acquired. One lamp for every farm you own.","Field line.
 Lift the handset to go to the map table, where farms are acquired. One lamp for every farm you own.","Feldleitung.
-Hörer abheben, um zu den Karten durchgestellt zu werden. Eine Lampe für jeden Hof im Besitz der Firma."
+Hörer abheben, um zum Kartentisch zu gehen, wo Höfe erworben werden. Eine Lampe für jeden Hof, den Sie besitzen."
 Price: ____,Price: ____,Preis: ____
 HEAD OFFICE (company freehold),HEAD OFFICE (company freehold),ZENTRALE (Firmengrund)
 River Grau,River Grau,Fluss Grau
@@ -1845,7 +1843,7 @@ Domestic farm sites eligible for acquisition. Prices per Schedule C.,Domestic fa
 FARM SITES,FARM SITES,HOFSTANDORTE
 Domestic,Domestic,Inland
 A farm is waiting for its field: click a square under a green arrow.,A farm is waiting for its field: click a square under a green arrow.,Ein Hof wartet auf sein Feld: Klicke auf ein Feld unter einem grünen Pfeil.
-Farm established: this square now harvests %d× the cabbages.,Farm established: this square now harvests %d× the cabbages.,Hof auf diesem Feld eingerichtet: %d× so viele Kohlköpfe.
+Farm established: this square now harvests %d× the cabbages.,Farm established: this square now harvests %d× the cabbages.,Hof eingerichtet: Dieses Feld erntet jetzt %d× so viele Kohlköpfe.
 FARM OUTPUT,FARM OUTPUT,HOFERTRAG
 "Acquired farms are held to the same targets.
 Every farm square harvests more cabbages.","Acquired farms are held to the same targets.
@@ -1869,14 +1867,14 @@ Jedes Hoffeld erntet 30× die Kohlköpfe eines einfachen Feldes, nicht 20×."
 YOU ARE PROMOTED AGAIN,YOU ARE PROMOTED AGAIN,SIE WERDEN ERNEUT BEFÖRDERT
 "The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk.","The board has reviewed your figures. You are now Head of Acquisitions, Desk 4. Your salary has been reviewed and found adequate. We are not expanding fast enough: cabbage grows at the speed of cabbage, and the board will not wait for it. From today we grow by buying out other farms. A form is in your tray. A map table has been set up to your right; approve the form and a line to it is installed on your desk.","Der Vorstand hat Ihre Zahlen geprüft. Sie sind ab sofort Leiter Übernahmen, Schreibtisch 4. Ihr Gehalt wurde geprüft und für angemessen befunden. Wir expandieren nicht schnell genug: Kohl wächst mit der Geschwindigkeit von Kohl, und darauf wartet der Vorstand nicht. Ab heute wachsen wir, indem wir andere Höfe aufkaufen. Ein Formular liegt in Ihrer Ablage. Rechts von Ihnen steht nun ein Kartentisch; genehmigen Sie das Formular, und eine Leitung dorthin wird auf Ihrem Schreibtisch installiert."
 A FARM HAS BEEN ACQUIRED,A FARM HAS BEEN ACQUIRED,EIN HOF WURDE ERWORBEN
-"The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","Die Firma besitzt nun einen Hof, den sie nie gesehen hat. Für einen sauberen Überblick sehen Sie auf dem Fernseher nach, Kanal 1: Grüne Pfeile markieren Ihre Felder. Klicken Sie eines an, um es zu einem Hof aufzuwerten. Es wird entsprechend liefern. Ein Feld für jeden Hof, den wir besitzen. Die Zentrale sieht gern auf einem Bildschirm, was uns gehört."
+"The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","The company now owns a farm it has never seen. For every farm we own, one of your fields can become a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours.","Die Firma besitzt nun einen Hof, den sie nie gesehen hat. Für jeden Hof, den wir besitzen, kann eines Ihrer Felder zu einem Hoffeld werden, das 10-mal so viele Kohlköpfe erntet. Sehen Sie auf dem Fernseher nach, Kanal 1: Grüne Pfeile markieren die Felder, die infrage kommen. Klicken Sie eines an. Die Zentrale sieht gern auf einem Bildschirm, was uns gehört."
 THIS MEANS WAR,THIS MEANS WAR,DAS BEDEUTET KRIEG
-"The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course.","The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course.","Die übrigen Eigentümer beantworten unsere Angebote nicht mehr. Der Vorstand hat die Angelegenheit geprüft. Das bedeutet Krieg. Die Genehmigung liegt in Ihrer Ablage. Sobald sie gestempelt ist, wird an Ihrem Kartentisch ein Personaldepot eingerichtet. Stellen Sie dort eine Armee auf und nehmen Sie sich, was uns gehört. Ihre Karten werden zu gegebener Zeit über die Grenze hinaus erweitert."
+"The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course.","The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course.","Die übrigen Eigentümer beantworten unsere Angebote nicht mehr. Der Vorstand hat die Angelegenheit geprüft. Das bedeutet Krieg. Die Genehmigung liegt in Ihrer Ablage. Sobald sie gestempelt ist, wird an Ihrem Kartentisch ein Personaldepot eingerichtet. Stellen Sie dort Personal ein und nehmen Sie sich, was uns gehört: die Höfe, die niemand verkaufen will. Ihre Karten werden zu gegebener Zeit über die Grenze hinaus erweitert."
 PROCURE MARKET INTELLIGENCE,PROCURE MARKET INTELLIGENCE,MARKTINFORMATIONEN BESCHAFFEN
 "We no longer buy cabbages. We buy what is known about those who grow them.
 Opens the map table, where you buy farms. A field line replaces the supply console, so no more crates: its lamps count the farms you own, of 24. Lift its handset to go there.","We no longer buy cabbages. We buy what is known about those who grow them.
 Opens the map table, where you buy farms. A field line replaces the supply console, so no more crates: its lamps count the farms you own, of 24. Lift its handset to go there.","Wir kaufen keine Kohlköpfe mehr. Wir kaufen, was man über jene weiß, die sie anbauen.
-Das Bestellpult wird endgültig entfernt: keine Kisten mehr. An seine Stelle tritt eine Feldleitung: Ihre Lampen zählen die Höfe, die Ihnen gehören, von 24. Heben Sie den Hörer ab, um zum Kartentisch zu gelangen."
+Öffnet den Kartentisch, an dem Sie Höfe kaufen. Eine Feldleitung ersetzt das Bestellpult, also keine Kisten mehr: Die Lampen zählen die Höfe, die Ihnen gehören, von 24. Heben Sie den Hörer ab, um dorthin zu gelangen."
 WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS,WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS,DIE WELT GEHÖRT UNS. WEITER GEHT ES IN DEN STERNEN
 ACQUIRED,ACQUIRED,ERWORBEN
 NOT FOR SALE,NOT FOR SALE,UNVERKÄUFLICH
@@ -1894,7 +1892,7 @@ CONDENSE CABBAGES,CONDENSE CABBAGES,KOHLKÖPFE VERDICHTEN
 "Two cabbages now occupy the space of one. Physics has been informed.
 Every plain cabbage from the chute now counts as 2 wherever it goes (sold, paid, researched) and takes 2 from stock. Research and golden cabbages follow on the projector.","Two cabbages now occupy the space of one. Physics has been informed.
 Every plain cabbage from the chute now counts as 2 wherever it goes (sold, paid, researched) and takes 2 from stock. Research and golden cabbages follow on the projector.","Zwei Kohlköpfe nehmen jetzt den Platz von einem ein. Die Physik wurde informiert.
-Jeder gewöhnliche Kohlkopf aus der Rutsche ist verdichtet: Er nimmt 2 Kohlköpfe aus dem Lager und zählt überall als 2 (verkauft, bezahlt, erforscht). Forschungs- und goldene Kohlköpfe folgen am Projektor."
+Jeder gewöhnliche Kohlkopf aus der Rutsche zählt jetzt überall als 2 (verkauft, bezahlt, erforscht) und nimmt 2 aus dem Lager. Forschungs- und goldene Kohlköpfe folgen am Projektor."
 BOARD-APPROVED SLOGAN,BOARD-APPROVED SLOGAN,GENEHMIGTER SLOGAN
 NATIONAL CAMPAIGN,NATIONAL CAMPAIGN,LANDESWEITE KAMPAGNE
 MANDATORY CONSUMPTION,MANDATORY CONSUMPTION,VERZEHRPFLICHT
@@ -1914,22 +1912,22 @@ The street accepts prices 25% higher.
 Raise your price to collect it.","""Cabbage. Approved by the board.""
 The street accepts prices 25% higher.
 Raise your price to collect it.","""Kohl. Vom Vorstand genehmigt.""
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 "Every wall, every wireless, every hour.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Every wall, every wireless, every hour.
 The street accepts prices 25% higher.
 Raise your price to collect it.","Jede Wand, jeder Rundfunk, jede Stunde.
-Die Straße zahlt jetzt 25% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 25% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 "Demand is no longer a matter of opinion.
 Bad street moods no longer cut its price: it pays
 at least its normal price, more in a good mood.","Demand is no longer a matter of opinion.
 Bad street moods no longer cut its price: it pays
 at least its normal price, more in a good mood.","Nachfrage ist keine Ansichtssache mehr.
-Schlechte Laune der Straße zählt nicht mehr: Sie
-zahlt wie bei normaler Laune, bei guter mehr."
+Schlechte Laune senkt den Preis der Straße nicht mehr:
+Sie zahlt mindestens normal, bei guter Laune mehr."
 "A second department is opened to manage the first.
 Two more hired hands throw cabbages out of the
 window.","A second department is opened to manage the first.
@@ -1992,7 +1990,7 @@ EXTEND THE MAPS BEYOND THE BORDER,EXTEND THE MAPS BEYOND THE BORDER,KARTEN ÜBER
 "The home market is settled. Abroad has not been consulted.
 Opens the 16 farms abroad, each taken by war. A world chart arrives in the holder at your map table: click its roll to lay it out, then click a country for its map.","The home market is settled. Abroad has not been consulted.
 Opens the 16 farms abroad, each taken by war. A world chart arrives in the holder at your map table: click its roll to lay it out, then click a country for its map.","Der Heimatmarkt ist geregelt. Das Ausland wurde nicht gefragt.
-Die Kartografen werden in Kohlköpfen bezahlt. Eine Karte der Weltmärkte wird in die Halterung an Ihrem Kartentisch geliefert: Klicken Sie auf die Rolle, um sie auszulegen, dann auf ein Land für dessen eigene Karte. Jeder Hof im Ausland wird durch Krieg genommen."
+Öffnet die 16 Höfe im Ausland, jeder wird durch Krieg genommen. Eine Weltkarte kommt in die Halterung an Ihrem Kartentisch: Klicken Sie auf die Rolle, um sie auszulegen, dann auf ein Land für dessen Karte."
 THE COUNTRY IS OURS,THE COUNTRY IS OURS,DAS LAND GEHÖRT UNS
 "Every farm in Kohlmark now belongs to the company. A country that grows nothing but our cabbages is, for practical purposes, ours. The board has reviewed the constitution and found it amendable. From today we write the laws. The first one is on your desk.","Every farm in Kohlmark now belongs to the company. A country that grows nothing but our cabbages is, for practical purposes, ours. The board has reviewed the constitution and found it amendable. From today we write the laws. The first one is on your desk.","Jeder Hof in Kohlmark gehört nun dem Unternehmen. Ein Land, das nur noch unsere Kohlköpfe anbaut, gehört praktisch uns. Der Vorstand hat die Verfassung geprüft und für änderbar befunden. Ab heute schreiben wir die Gesetze. Das erste liegt auf Ihrem Tisch."
 NO MORE TAXES ON CABBAGES,NO MORE TAXES ON CABBAGES,KEINE STEUERN MEHR AUF KOHLKÖPFE
@@ -2007,7 +2005,7 @@ PURCHASE PRICE,PURCHASE PRICE,KAUFPREIS
 SHORT %s,SHORT %s,ES FEHLEN %s
 STAMP HERE,STAMP HERE,HIER STEMPELN
 The seller confirms that the transfer is voluntary.,The seller confirms that the transfer is voluntary.,"Der Verkäufer bestätigt, dass die Übertragung freiwillig erfolgt."
-A desk form will put it up for sale.,A desk form will put it up for sale.,Die Eigentümer müssen erst überzeugt werden.
+A desk form will put it up for sale.,A desk form will put it up for sale.,Ein Formular gibt ihn zum Verkauf frei.
 The owner is unavailable.,The owner is unavailable.,Der Eigentümer ist nicht erreichbar.
 ASKED %s,ASKED %s,VERLANGT %s
 CABBAGES OFFERED,CABBAGES OFFERED,KOHLKÖPFE GEBOTEN
@@ -2042,15 +2040,16 @@ HANDLING ASSIGNMENT SCHEDULE,HANDLING ASSIGNMENT SCHEDULE,ZUTEILUNGSPLAN HANDHAB
 "Every cabbage has a rightful hand. This is now on file.
 Choose which cabbages each kind of hand may touch. The switch between the lab hands and the hired hands opens the schedule (lab hands left, hired hands right): click a cabbage there to keep that kind of hand off it. Plain cabbages to start; more kinds as the paperwork allows.","Every cabbage has a rightful hand. This is now on file.
 Choose which cabbages each kind of hand may touch. The switch between the lab hands and the hired hands opens the schedule (lab hands left, hired hands right): click a cabbage there to keep that kind of hand off it. Plain cabbages to start; more kinds as the paperwork allows.","Jeder Kohlkopf hat eine zuständige Hand. Das ist jetzt aktenkundig.
-Ein Schalter am unteren Rand des Schreibtischs, zwischen den Laborkräften und den Hilfskräften, öffnet einen Plan: links Laborkräfte, rechts Hilfskräfte. Klicken Sie dort einen Kohlkopf an, und diese Kräfte fassen die Sorte nicht mehr an. Zunächst nur normale Kohlköpfe, weitere Sorten, sobald der Papierkram es erlaubt."
+Legen Sie fest, welche Kohlköpfe Labor- und Hilfskräfte jeweils anfassen dürfen. Der Schalter zwischen den Laborkräften und den Hilfskräften öffnet den Plan (links Laborkräfte, rechts Hilfskräfte): Klicken Sie dort einen Kohlkopf an, und diese Kräfte lassen ihn liegen. Zunächst nur gewöhnliche Kohlköpfe, weitere Sorten, sobald der Papierkram es erlaubt."
 ANNEX: GOLD,ANNEX: GOLD,ANHANG: GOLD
 "Clearance was the easy part.
 Golden cabbages join the handling schedule: strike
 them there to keep hands off them.","Clearance was the easy part.
 Golden cabbages join the handling schedule: strike
 them there to keep hands off them.","Die Freigabe war der leichte Teil.
-Der Zuteilungsplan führt auch goldene Kohlköpfe. Er entzieht nur: Freigaben gelten weiter."
-Handling schedule. Click to choose which cabbages your lab hands and hired hands leave alone. The lamp is lit while any are struck off.,Handling schedule. Click to choose which cabbages your lab hands and hired hands leave alone. The lamp is lit while any are struck off.,"Schalter des Zuteilungsplans. Klicken öffnet den Plan: welche Kohlköpfe Laborkräfte und Hilfskräfte nicht anfassen dürfen. Die Lampe leuchtet, solange etwas gestrichen ist."
+Goldene Kohlköpfe kommen in den Zuteilungsplan:
+Streichen Sie sie dort, damit keine Hand sie anfasst."
+Handling schedule. Click to choose which cabbages your lab hands and hired hands leave alone. The lamp is lit while any are struck off.,Handling schedule. Click to choose which cabbages your lab hands and hired hands leave alone. The lamp is lit while any are struck off.,"Zuteilungsplan. Klicken Sie, um festzulegen, welche Kohlköpfe Labor- und Hilfskräfte liegen lassen. Die Lampe leuchtet, solange etwas gestrichen ist."
 "Form 9-C, in duplicate. Which hands may touch which cabbages. Click a cabbage to strike it for that column; click again to clear it.","Form 9-C, in duplicate. Which hands may touch which cabbages. Click a cabbage to strike it for that column; click again to clear it.","Formular 9-C, in doppelter Ausfertigung. Welche Hände welche Kohlköpfe anfassen dürfen. Ein Klick auf einen Kohlkopf streicht ihn für diese Spalte, ein weiterer gibt ihn wieder frei."
 HIRED HANDS,HIRED HANDS,HILFSKRÄFTE
 Blue cuff. They throw into the research lab.,Blue cuff. They throw into the research lab.,Blaue Manschette. Sie werfen ins Forschungslabor.
@@ -2205,12 +2204,12 @@ SEA LANES,SEA LANES,SEEWEGE
 "Water is not a border. It is a delay.
 You can now attack farms across the sea: in any country that a sea lane on the world chart links to one that is wholly ours.","Water is not a border. It is a delay.
 You can now attack farms across the sea: in any country that a sea lane on the world chart links to one that is wholly ours.","Wasser ist keine Grenze. Es ist eine Verzögerung.
-Die auf der Weltkarte eingezeichneten Seewege werden geöffnet: Höfe in einem Land, das über einen Seeweg an ein Land grenzt, das ganz uns gehört, können angegriffen werden."
+Sie können jetzt Höfe in Übersee angreifen: in jedem Land, das ein Seeweg auf der Weltkarte mit einem Land verbindet, das ganz uns gehört."
 REQUISITION A HOLDINGS INDICATOR,REQUISITION A HOLDINGS INDICATOR,BESTANDSANZEIGER ANFORDERN
 "Holdings were counted by walking back to the desk. Walking has been discontinued.
 Keep your coins, cabbages in stock, Findings and farms owned in view while you read the maps: a tally machine is bolted to the edge of the map table.","Holdings were counted by walking back to the desk. Walking has been discontinued.
 Keep your coins, cabbages in stock, Findings and farms owned in view while you read the maps: a tally machine is bolted to the edge of the map table.","Bestände wurden bisher durch den Gang zurück zum Schreibtisch gezählt. Der Gang wurde eingestellt.
-Ein Zählwerk wird an die Kante des Kartentischs geschraubt: Ihre Münzen, Kohlköpfe im Lager, Befunde und Höfe, im Blick, während Sie die Karten lesen."
+Behalten Sie Münzen, Kohlköpfe im Lager, Befunde und Ihre Höfe im Blick, während Sie die Karten lesen: Ein Zählwerk ist an die Kante des Kartentischs geschraubt."
 Index,Index,Übersicht
 WAR,WAR,KRIEG
 Plan of battle to follow.,Plan of battle to follow.,Schlachtplan folgt.
@@ -2276,12 +2275,12 @@ HOME PORTFOLIO REVIEW,HOME PORTFOLIO REVIEW,PRÜFUNG DES INLANDSPORTFOLIOS
 "Five farms is a portfolio. Portfolios are reviewed.
 Costs nothing: the farms are counted, not spent. Stamped, the board decides what to do about the farms at home that nobody will sell.","Five farms is a portfolio. Portfolios are reviewed.
 Costs nothing: the farms are counted, not spent. Stamped, the board decides what to do about the farms at home that nobody will sell.","Fünf Höfe sind ein Portfolio. Portfolios werden geprüft.
-Kostet nichts. Die Höfe werden nur gezählt. Abgestempelt prüft der Vorstand, was im Inland noch zu verkaufen ist."
+Kostet nichts: Die Höfe werden gezählt, nicht ausgegeben. Abgestempelt entscheidet der Vorstand, was mit den Höfen im Inland geschieht, die niemand verkaufen will."
 AUTHORISE HOSTILE ACQUISITIONS,AUTHORISE HOSTILE ACQUISITIONS,FEINDLICHE ÜBERNAHMEN GENEHMIGEN
 "They will not sell. Selling was a courtesy.
 You can now take the farms nobody will sell by war, starting with Kohlmark's last three. Click one on its country's map for a war order, then stamp the order to roll out its war sheet.","They will not sell. Selling was a courtesy.
 You can now take the farms nobody will sell by war, starting with Kohlmark's last three. Click one on its country's map for a war order, then stamp the order to roll out its war sheet.","Sie verkaufen nicht. Verkaufen war eine Höflichkeit.
-Ein unverkäuflicher Hof kann durch Krieg genommen werden: Klicken Sie ihn auf der Karte seines Landes an, um den Kriegsbefehl zu erhalten. Stempeln Sie den Befehl, und die Kriegskarte für diesen Hof wird ausgerollt. In Kohlmark sind das die letzten drei Höfe."
+Unverkäufliche Höfe können Sie jetzt durch Krieg nehmen, zuerst die letzten drei in Kohlmark. Klicken Sie einen auf der Karte seines Landes für einen Kriegsbefehl an und stempeln Sie ihn, um die Kriegskarte auszurollen."
 FORM 9-W  WAR ORDER,FORM 9-W  WAR ORDER,FORMULAR 9-W  KRIEGSBEFEHL
 ESTIMATED COST OF VICTORY,ESTIMATED COST OF VICTORY,GESCHÄTZTE KOSTEN DES SIEGES
 No country next to this one is wholly ours. Yet.,No country next to this one is wholly ours. Yet.,Kein Nachbarland gehört uns ganz. Noch nicht.
@@ -2295,18 +2294,18 @@ FASTER TO OUR FARMS,FASTER TO OUR FARMS,SCHNELLER ZU UNSEREN HÖFEN
 "Time spent in corridors is not billable. The corridors have been shortened.
 Go between map and farm without passing the desk: a TO FARM button below TO DESK at the map table, and a TO MAP half on the TV's back key.","Time spent in corridors is not billable. The corridors have been shortened.
 Go between map and farm without passing the desk: a TO FARM button below TO DESK at the map table, and a TO MAP half on the TV's back key.","Zeit auf den Fluren ist nicht abrechenbar. Die Flure wurden gekürzt.
-Am Kartentisch steht unter ZUM TISCH ein Knopf ZUM HOF, und die Zurück-Taste am Fernseher bekommt eine Hälfte ZUR KARTE: von der Karte zum Hof und zurück, ohne Umweg über den Tisch."
+Wechseln Sie zwischen Karte und Hof ohne Umweg über den Tisch: ein Knopf ZUM HOF unter ZUM TISCH am Kartentisch und eine Hälfte ZUR KARTE auf der Zurück-Taste des Fernsehers."
 TO FARM,TO FARM,ZUM HOF
 TO MAP,TO MAP,ZUR KARTE
 Straight to the farm,Straight to the farm,Direkt zum Hof
 Straight to the map,Straight to the map,Direkt zur Karte
 WE NEED BIGGER ARMIES,WE NEED BIGGER ARMIES,WIR BRAUCHEN GRÖSSERE ARMEEN
-The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The form in your tray raises your staff limit. Keep the paperwork for the fallen in order.,The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The form in your tray raises your staff limit. Keep the paperwork for the fallen in order.,Der Vorstand hat die Kriegsberichte geprüft. Die Siege sind ausreichend. Die Armeen sind es nicht: Ein Krieg mit einer Handvoll Mitarbeitern ist eine Besprechung. Die Feldbelegschaft wird aufgestockt. Die Anforderung liegt in Ihrem Eingangskorb. Halten Sie die Unterlagen der Gefallenen in Ordnung.
+The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The form in your tray raises your staff limit. Keep the paperwork for the fallen in order.,The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The form in your tray raises your staff limit. Keep the paperwork for the fallen in order.,Der Vorstand hat die Kriegsberichte geprüft. Die Siege sind ausreichend. Die Armeen sind es nicht: Ein Krieg mit einer Handvoll Mitarbeitern ist eine Besprechung. Das Formular in Ihrer Ablage hebt Ihre Personalobergrenze an. Halten Sie die Unterlagen der Gefallenen in Ordnung.
 EXPAND THE FIELD WORKFORCE,EXPAND THE FIELD WORKFORCE,DIE FELDBELEGSCHAFT AUFSTOCKEN
 "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2.","Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2.","Personalstärke ist die einzige Strategie, die der Vorstand versteht.
-In jedem Krieg dürfen zwei Mitarbeiter mehr ins Feld, gleich welcher Art."
+In jedem Krieg steigt Ihre Personalobergrenze um 2."
 AUTHORISE TACTICAL ADJUSTMENTS,AUTHORISE TACTICAL ADJUSTMENTS,TAKTISCHE ANPASSUNGEN GENEHMIGEN
 "The plan may now be revised while it fails.
 You can keep placing staff in a hatched zone after the attack has started.","The plan may now be revised while it fails.
@@ -2351,17 +2350,17 @@ FIELD HEADCOUNT,FIELD HEADCOUNT,FELDPERSONALSTAND
 "The field has been found to hold more staff.
 Your staff limit rises by 2.","The field has been found to hold more staff.
 Your staff limit rises by 2.","Ins Feld passen nachweislich mehr Mitarbeiter.
-Die Truppenobergrenze steigt um 2."
+Die Personalobergrenze steigt um 2."
 REGIONAL DIVISION,REGIONAL DIVISION,REGIONALE DIVISION
 "A division needs a regional manager. You.
 Your staff limit rises by 2 more.","A division needs a regional manager. You.
 Your staff limit rises by 2 more.","Eine Division braucht einen Regionalleiter. Sie.
-Die Truppenobergrenze steigt um weitere 2."
+Die Personalobergrenze steigt um weitere 2."
 STANDING WORKFORCE,STANDING WORKFORCE,STEHENDE BELEGSCHAFT
 "They are never sent home. There is no home.
 Your staff limit rises by 2 more.","They are never sent home. There is no home.
 Your staff limit rises by 2 more.","Sie werden nie heimgeschickt. Es gibt kein Heim.
-Die Truppenobergrenze steigt um weitere 2."
+Die Personalobergrenze steigt um weitere 2."
 EXIT INTERVIEWS,EXIT INTERVIEWS,AUSTRITTSGESPRÄCHE
 "Leaving is a process. The process saves lives.
 A retreat brings 40% of the placed staff home,
@@ -2410,7 +2409,7 @@ START,START,EINSATZBEGINN
 Commits all staff placed. No refunds.,Commits all staff placed. No refunds.,Bindet alles eingesetzte Personal. Keine Erstattung.
 ENGAGED,ENGAGED,IM EINSATZ
 RETREAT,RETREAT,RÜCKZUG
-No retreat yet. A later desk form allows it.,No retreat yet. A later desk form allows it.,Nicht genehmigt.
+No retreat yet. A later desk form allows it.,No retreat yet. A later desk form allows it.,Noch kein Rückzug. Ein späteres Formular am Schreibtisch erlaubt ihn.
 %d%% of staff placed return,%d%% of staff placed return,%d%% des eingesetzten Personals kehren zurück
 ACQUISITION UNSUCCESSFUL,ACQUISITION UNSUCCESSFUL,ÜBERNAHME GESCHEITERT
 WITHDRAWN,WITHDRAWN,ZURÜCKGEZOGEN
@@ -2453,7 +2452,7 @@ NEXT READY IN %d s,NEXT READY IN %d s,NÄCHSTER BEREIT IN %d s
 STAFF AT CAPACITY,STAFF AT CAPACITY,PERSONALOBERGRENZE ERREICHT
 NOT ENOUGH CABBAGES,NOT ENOUGH CABBAGES,NICHT GENUG KOHLKÖPFE
 STAFF %d / %d,STAFF %d / %d,PERSONAL %d / %d
-"Hire one %s: %s cabbages, %d s of training.","Hire one %s: %s cabbages, %d s of training.","Anfordern, 1 × %s: %s Kohlköpfe, %d s Ausbildung."
+"Hire one %s: %s cabbages, %d s of training.","Hire one %s: %s cabbages, %d s of training.","1 × %s anfordern: %s Kohlköpfe, %d s Ausbildung."
 Staff at capacity: %d / %d.,Staff at capacity: %d / %d.,Personalobergrenze erreicht: %d / %d.
 Short: %s cabbages.,Short: %s cabbages.,Es fehlen %s Kohlköpfe.
 %s for every %s: ¶%s.,%s for every %s: ¶%s.,%s für jeden %s: ¶%s.
@@ -2538,33 +2537,33 @@ BUTTON START,START,START
 ABORT,ABORT,ABBRUCH
 "Staff are standing outside the hatched zones. Move them in, or back onto the desk.","Staff are standing outside the hatched zones. Move them in, or back onto the desk.",Personal steht außerhalb der schraffierten Zonen. Hineinstellen oder zurück auf den Schreibtisch.
 Set staff down in a hatched zone first.,Set staff down in a hatched zone first.,Zuerst Personal in eine schraffierte Zone stellen.
-Start the fight. Win and survivors come home. Lose and the staff placed are gone.,Start the fight. Win and survivors come home. Lose and the staff placed are gone.,Einsatz beginnen. Eingesetztes Personal ist gebunden.
+Start the fight. Win and survivors come home. Lose and the staff placed are gone.,Start the fight. Win and survivors come home. Lose and the staff placed are gone.,"Kampf beginnen. Bei Sieg kehren die Überlebenden heim, bei Niederlage ist das Personal verloren."
 Call it off. Staff and the war's fee are refunded.,Call it off. Staff and the war's fee are refunded.,Abblasen. Personal und Kriegsgebühr werden erstattet.
 AUTHORISE RESTRUCTURING CHARGES,AUTHORISE RESTRUCTURING CHARGES,UMSTRUKTURIERUNGSLADUNGEN GENEHMIGEN
 "Every wall is a regulatory matter. Some are settled on contact.
-Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two.","Every wall is a regulatory matter. Some are settled on contact.
-Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two.","Jede Mauer ist eine Regelungsfrage. Manche werden bei Berührung geklärt.
-Umstrukturierungsladungen kommen ins Personaldepot. Jede geht geradewegs auf den ersten Zaun zwischen sich und der nächsten Verteidigung zu und klärt ihn bei Berührung, sich selbst eingeschlossen. Die Sicherheitsstufe braucht zwei."
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two charges.","Every wall is a regulatory matter. Some are settled on contact.
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two charges.","Jede Mauer ist eine Regelungsfrage. Manche werden bei Berührung geklärt.
+Im Personaldepot können Sie Umstrukturierungsladungen anfordern. Jede geht zum ersten Zaun zwischen sich und der nächsten Verteidigung und sprengt ihn bei Berührung, sich selbst gleich mit. Ein Sicherheitszaun braucht zwei Ladungen."
 PROMOTE SENIOR ASSETS,PROMOTE SENIOR ASSETS,LEITENDE MITARBEITER BEFÖRDERN
 "Slow, expensive and very hard to remove. Like all senior staff.
 Hire senior assets at the personnel depot. They take a great deal of punishment and go for the defences only. Each counts as two staff.","Slow, expensive and very hard to remove. Like all senior staff.
 Hire senior assets at the personnel depot. They take a great deal of punishment and go for the defences only. Each counts as two staff.","Langsam, teuer und kaum zu entfernen. Wie alle leitenden Mitarbeiter.
-Leitende Mitarbeiter kommen ins Personaldepot. Sie gehen nur auf die Verteidigung los, stecken unterwegs sehr viel ein und zählen im Feld doppelt."
+Im Personaldepot können Sie leitende Mitarbeiter anfordern. Sie stecken sehr viel ein und gehen nur auf die Verteidigung los. Jeder zählt als zwei Mitarbeiter."
 COMMISSION CABBAGE-PULT CREWS,COMMISSION CABBAGE-PULT CREWS,KOHLSCHLEUDER-TRUPPS BEAUFTRAGEN
 "The cabbage has always been a projectile. Now it is a budget line.
 Hire cabbage-pult crews at the personnel depot. They lob cabbages over any fence at the nearest defence and hit whatever stands next to it. Each counts as two staff.","The cabbage has always been a projectile. Now it is a budget line.
 Hire cabbage-pult crews at the personnel depot. They lob cabbages over any fence at the nearest defence and hit whatever stands next to it. Each counts as two staff.","Der Kohlkopf war schon immer ein Geschoss. Jetzt ist er ein Haushaltsposten.
-Kohlschleuder-Trupps kommen ins Personaldepot. Sie werfen Kohlköpfe aus der Distanz auf die nächste Verteidigung, über jeden Zaun hinweg, und treffen, was daneben steht."
+Im Personaldepot können Sie Kohlschleuder-Trupps anfordern. Sie werfen Kohlköpfe über jeden Zaun auf die nächste Verteidigung und treffen, was daneben steht. Jeder zählt als zwei Mitarbeiter."
 ENGAGE EXPRESS COURIERS,ENGAGE EXPRESS COURIERS,EILKURIERE BEAUFTRAGEN
 "Next-day delivery. Signature not required.
 Hire express couriers at the personnel depot. They ride fast, hop any fence without breaking it and deliver themselves to the nearest defence.","Next-day delivery. Signature not required.
 Hire express couriers at the personnel depot. They ride fast, hop any fence without breaking it and deliver themselves to the nearest defence.","Zustellung am nächsten Tag. Unterschrift nicht erforderlich.
-Eilkuriere kommen ins Personaldepot. Sie fahren schnell, springen über jeden Zaun und lassen ihn stehen, und stellen sich selbst bei der nächsten Verteidigung zu."
+Im Personaldepot können Sie Eilkuriere anfordern. Sie fahren schnell, springen über jeden Zaun, ohne ihn zu beschädigen, und stellen sich selbst bei der nächsten Verteidigung zu."
 ANNEXED POWER GRID: COMPACTOR SUPPLY,ANNEXED POWER GRID: COMPACTOR SUPPLY,ANNEKTIERTES NETZ: STROM FÜR DEN VERDICHTER
 "The annexed countries had a power grid. It now has one customer.
 Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage.","The annexed countries had a power grid. It now has one customer.
 Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage.","Die annektierten Länder hatten ein Stromnetz. Es hat jetzt einen Abnehmer.
-Ihr Netz speist den Verdichter. Jeder gewöhnliche Kohlkopf aus der Rutsche fasst 12 Kohlköpfe. VERDICHTEN VII, VIII und IX erscheinen am Projektor: 16, 24 und 32 pro Kohlkopf."
+Jeder gewöhnliche Kohlkopf aus der Rutsche fasst jetzt 12 Kohlköpfe. Am Projektor öffnen VERDICHTEN VII, VIII und IX: 16, 24 und 32 pro Kohlkopf."
 RESTRUCTURING CHARGE,RESTRUCTURING CHARGE,UMSTRUKTURIERUNGSLADUNG
 restructuring charge,restructuring charge,Umstrukturierungsladung
 SENIOR ASSET,SENIOR ASSET,LEITENDER MITARBEITER
@@ -2582,7 +2581,7 @@ STRUCTURAL ASSESSMENT,STRUCTURAL ASSESSMENT,STATISCHES GUTACHTEN
 "Every fence has a weak point. It has been found.
 Restructuring charges do another 22% more damage to fences. With SITE SURVEY too, one charge breaks a security-grade fence.","Every fence has a weak point. It has been found.
 Restructuring charges do another 22% more damage to fences. With SITE SURVEY too, one charge breaks a security-grade fence.","Jeder Zaun hat eine Schwachstelle. Sie wurde gefunden.
-Umstrukturierungsladungen richten an Zäunen weitere 22 % mehr Schaden an: Mit der Geländeaufnahme fällt die Sicherheitsstufe mit einer Ladung."
+Umstrukturierungsladungen richten an Zäunen weitere 22 % mehr Schaden an. Zusammen mit GELÄNDEAUFNAHME bricht eine Ladung einen Sicherheitszaun."
 WIDER REMIT,WIDER REMIT,ERWEITERTES MANDAT
 "The restructuring now covers the adjoining departments.
 Restructuring charges blast 30% wider.","The restructuring now covers the adjoining departments.
@@ -2787,7 +2786,7 @@ NOT YET REACHABLE. Requires sea lanes.,NOT YET REACHABLE. Requires sea lanes.,NO
 NOT YET REACHABLE. Pending the full acquisition of Kaalheim.,NOT YET REACHABLE. Pending the full acquisition of Kaalheim.,NOCH NICHT ERREICHBAR. Vorbehaltlich der vollständigen Übernahme von Kaalheim.
 "The last address here that is not ours. A yard, a mailing list.","The last address here that is not ours. A yard, a mailing list.","Die letzte Adresse hier, die nicht uns gehört. Hof und Verteiler."
 Visitors are logged once visible. They are visible on arrival.,Visitors are logged once visible. They are visible on arrival.,"Besucher werden erfasst, sobald sichtbar. Sichtbar ab Ankunft."
-You have the Findings for at least one upgrade below.,You have the Findings for at least one upgrade below.,Weiterbildung verfügbar: Die vorhandenen Befunde decken mindestens einen Punkt dieses Programms unten.
+You have the Findings for at least one upgrade below.,You have the Findings for at least one upgrade below.,Ihre Befunde reichen für mindestens ein Upgrade unten.
 ISSUE PROJECTED ROUTE OVERLAYS,ISSUE PROJECTED ROUTE OVERLAYS,PROJIZIERTE ROUTENÜBERLAGEN AUSGEBEN
 "Staff routes are pencilled on the site plan before deployment. Deviations are noted.
 While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target.","Staff routes are pencilled on the site plan before deployment. Deviations are noted.
@@ -2815,7 +2814,7 @@ QUARANTINE PROTOCOL,QUARANTINE PROTOCOL,QUARANTÄNEPROTOKOLL
 "Spoilage is to be isolated, not relocated.
 Rotten (grey) cabbages can no longer be knocked out of the window: other cabbages pass straight through them. Hands handle them exactly as before.","Spoilage is to be isolated, not relocated.
 Rotten (grey) cabbages can no longer be knocked out of the window: other cabbages pass straight through them. Hands handle them exactly as before.","Verderb wird isoliert, nicht verlagert.
-Verdorbene (graue) Kohlköpfe stehen unter Quarantäne: Andere Kohlköpfe gehen glatt durch sie hindurch, sodass kein Wurf und kein Rollen einen aus dem Fenster stößt. Die Hände behandeln sie genau wie zuvor."
+Faule (graue) Kohlköpfe lassen sich nicht mehr aus dem Fenster stoßen: Andere Kohlköpfe gehen glatt durch sie hindurch. Die Hilfskräfte behandeln sie genau wie zuvor."
 CONSOLIDATE LOOSE CHANGE,CONSOLIDATE LOOSE CHANGE,KLEINGELD KONSOLIDIEREN
 "Small coins are an administrative burden.
 Every 2 s the coins on the desk merge: 5 × $1 into a $5, 2 × $5 into a $10 and so on, up to $100. Faster and bigger merges on the projector.","Small coins are an administrative burden.
@@ -2914,7 +2913,7 @@ Storage holds 999.9K cabbages instead of 500K.","Die Kohlköpfe des Planeten wer
 Das Lager fasst 999,9K Kohlköpfe statt 500K."
 Tractor bay %d: a tractor parks here between harvests.,Tractor bay %d: a tractor parks here between harvests.,Traktorstellplatz %d: Hier parkt ein Traktor zwischen den Ernten.
 "Tractor bay %d: empty, no tractor leased for it yet.","Tractor bay %d: empty, no tractor leased for it yet.","Traktorstellplatz %d: leer, noch kein Traktor dafür geleast."
-Clear this square for $%s to plant more. Each one after it costs about a third more.,Clear this square for $%s to plant more. Each one after it costs about a third more.,Dieses Feld zu roden kostet $%s. Jedes weitere kostet etwa ein Drittel mehr.
+Clear this square for $%s to plant more. Each one after it costs about a third more.,Clear this square for $%s to plant more. Each one after it costs about a third more.,"Roden Sie dieses Feld für $%s, um mehr anzupflanzen. Jedes weitere kostet etwa ein Drittel mehr."
 Locked. Squares are cleared in order; this one will cost $%s.,Locked. Squares are cleared in order; this one will cost $%s.,Gesperrt. Felder werden der Reihe nach gerodet; dieses wird $%s kosten.
 "%d ripe, %d seeds planted, %d beds. Each seed grows its own batch.","%d ripe, %d seeds planted, %d beds. Each seed grows its own batch.","%d reif, %d Saatkörner gesät, %d Beete. Jedes Saatkorn bringt seine eigene Charge."
 "%d seeds planted, %d beds. Each seed grows its own batch.","%d seeds planted, %d beds. Each seed grows its own batch.","%d Saatkörner gesät, %d Beete. Jedes Saatkorn bringt seine eigene Charge."
@@ -2956,7 +2955,7 @@ ESTATE ROTATION POLICY,ESTATE ROTATION POLICY,HOF-FRUCHTFOLGEERLASS
 "The policy has been extended to every batch. The batches were not consulted.
 Every batch you pull by hand from a farm square is replanted from the crate, not just the last.","The policy has been extended to every batch. The batches were not consulted.
 Every batch you pull by hand from a farm square is replanted from the crate, not just the last.","Die Vorschrift gilt jetzt für jede Ernte. Die Ernten wurden nicht gefragt.
-Jede Hofernte, die Sie von Hand ziehen, legt einen Samen aus der Kiste zurück, nicht nur die letzte."
+Nach jeder Hofernte, die Sie von Hand ziehen, wird aus der Kiste nachgepflanzt, nicht nur nach der letzten."
 SEED TRAY,SEED TRAY,SAATGUTTABLETT
 "Seeds are now issued by the tray. The tray is signed for.
 You pick up 3 seeds at a time, or as many as a farm square has beds. One drop fills that square and its nearest neighbours.","Seeds are now issued by the tray. The tray is signed for.
@@ -2973,24 +2972,24 @@ Each tap moves your price $2, not $1,
 when the consultant's target is at least $2 away.","The consultant now invoices in pairs.
 Each tap moves your price $2, not $1,
 when the consultant's target is at least $2 away.","Der Berater rechnet jetzt paarweise ab.
-Er tippt die Tafel um $2 statt $1 weiter,
-wenn das Ziel mindestens $2 entfernt ist."
+Jeder Tipp ändert Ihren Preis um $2 statt $1,
+wenn das Ziel des Beraters mindestens $2 entfernt ist."
 STEP 5,STEP 5,SCHRITT 5
 "Small adjustments were deemed beneath the fee.
 Each tap moves your price $5, not $2,
 when the consultant's target is at least $5 away.","Small adjustments were deemed beneath the fee.
 Each tap moves your price $5, not $2,
 when the consultant's target is at least $5 away.","Kleine Korrekturen gelten als unter dem Honorar.
-Er tippt die Tafel um $5 statt $2 weiter,
-wenn das Ziel mindestens $5 entfernt ist."
+Jeder Tipp ändert Ihren Preis um $5 statt $2,
+wenn das Ziel des Beraters mindestens $5 entfernt ist."
 STEP 10,STEP 10,SCHRITT 10
 "Decimal pricing, approved by the board.
 Each tap moves your price $10, not $5,
 when the consultant's target is at least $10 away.","Decimal pricing, approved by the board.
 Each tap moves your price $10, not $5,
 when the consultant's target is at least $10 away.","Dezimale Preisgestaltung, vom Vorstand genehmigt.
-Er tippt die Tafel um $10 statt $5 weiter,
-wenn das Ziel mindestens $10 entfernt ist."
+Jeder Tipp ändert Ihren Preis um $10 statt $5,
+wenn das Ziel des Beraters mindestens $10 entfernt ist."
 COMPACTED SAMPLES,COMPACTED SAMPLES,GESTAUCHTE PROBEN
 "The control group was merged into the sample.
 A condensed research cabbage holds 3 cabbages,
@@ -3771,7 +3770,7 @@ Ein Traktor mehr erntet reife Felder: 7 auf 8 Traktoren."
 "There is nothing left to buy down here.
 Starts chapter 4: nuclear forms and a telescope for the window arrive in your tray. The farms are counted, not spent.","There is nothing left to buy down here.
 Starts chapter 4: nuclear forms and a telescope for the window arrive in your tray. The farms are counted, not spent.","Hier unten gibt es nichts mehr zu kaufen.
-Die Feldleitung zählt die Höfe. Gestempelt, blickt der Vorstand nach oben: Am Fenster wird ein Teleskop festgeklemmt, und die nächsten Formulare auf dem Schreibtisch sind nuklear."
+Startet Kapitel 4: Nukleare Formulare und ein Teleskop fürs Fenster landen in Ihrer Ablage. Die Höfe werden gezählt, nicht verbraucht."
 PRINT LARGER NUMBERS,PRINT LARGER NUMBERS,GRÖSSERE ZAHLEN DRUCKEN
 "The drums have run out of digits. Accounts have asked for more digits.
 Every counter on the desk becomes a digital readout that prints large sums short (4.5B). You can hold up to $40M instead of $16M. More on the projector.","The drums have run out of digits. Accounts have asked for more digits.
@@ -3781,13 +3780,13 @@ NUCLEAR RESEARCH,NUCLEAR RESEARCH,NUKLEARFORSCHUNG
 "Fission is a growth sector. The board has approved one.
 NUCLEAR opens on the projector: the street accepts higher prices and each cabbage gives more Findings. ENRICHED SOIL (bigger farm harvests) opens on the farm tree.","Fission is a growth sector. The board has approved one.
 NUCLEAR opens on the projector: the street accepts higher prices and each cabbage gives more Findings. ENRICHED SOIL (bigger farm harvests) opens on the farm tree.","Kernspaltung ist eine Wachstumsbranche. Der Vorstand hat eine genehmigt.
-Am Projektor öffnet NUKLEAR: der Preis der Straße und die Befunde pro Kohlkopf. Auf dem Hofbaum öffnet BODENKUR."
+Am Projektor öffnet NUKLEAR: Die Straße akzeptiert höhere Preise, und jeder Kohlkopf bringt mehr Befunde. Auf dem Hofbaum öffnet BODENKUR (größere Hofernten)."
 TELESCOPE,TELESCOPE,TELESKOP
 "The board would like to know what else is out there, and who owns it.
 A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up.","The board would like to know what else is out there, and who owns it.
 A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up.","Der Vorstand möchte wissen, was es da draußen noch gibt und wem es gehört.
 Am Fenster wird ein Vermessungsteleskop festgeklemmt. Klicken Sie darauf, um den Startplatz zu sehen: Dort treffen die Raketenteile ein. Der Kohl geht nach oben."
-"Survey telescope. Click to see the launch site, and later everything the company does not own yet.","Survey telescope. Click to see the launch site, and later everything the company does not own yet.","Vermessungsteleskop. Klicken, um sich alles anzusehen, was der Firma noch nicht gehört."
+"Survey telescope. Click to see the launch site, and later everything the company does not own yet.","Survey telescope. Click to see the launch site, and later everything the company does not own yet.","Vermessungsteleskop. Klicken, um den Startplatz zu sehen und später alles, was der Firma noch nicht gehört."
 HALF-LIFE ACCOUNTING,HALF-LIFE ACCOUNTING,HALBWERTSZEIT-BUCHHALTUNG
 "Assets that decay slowly are booked as permanent.
 CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector.","Assets that decay slowly are booked as permanent.
@@ -4055,35 +4054,35 @@ Das Lager fasst 8,5M Kohlköpfe statt 7M."
 Storage holds 10M cabbages instead of 8.5M.","Nobody lives within thirty kilometres. The cabbages do.
 Storage holds 10M cabbages instead of 8.5M.","Im Umkreis von dreißig Kilometern wohnt niemand. Die Kohlköpfe schon.
 Das Lager fasst 10M Kohlköpfe statt 8,5M."
-The street accepts prices 15% higher. Raise your price to collect it.,The street accepts prices 15% higher. Raise your price to collect it.,"Die Straße zahlt jetzt 15% mehr, ohne abzulehnen. Erhöhen Sie Ihren Preis an der Tafel."
+The street accepts prices 15% higher. Raise your price to collect it.,The street accepts prices 15% higher. Raise your price to collect it.,Die Straße akzeptiert 15% höhere Preise. Erhöhen Sie dafür Ihren Preis.
 "Every price is split in two. Both halves are charged.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Every price is split in two. Both halves are charged.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Jeder Preis wird in zwei geteilt. Beide Hälften werden berechnet.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 "The street's resistance was measured, then moderated.
 The street accepts prices 15% higher.
 Raise your price to collect it.","The street's resistance was measured, then moderated.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Der Widerstand der Straße wurde gemessen und dann gedämpft.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 "Prices now decay upwards.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Prices now decay upwards.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Preise zerfallen jetzt nach oben.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 "Each cabbage carries a hazard surcharge. The hazard is the price.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Each cabbage carries a hazard surcharge. The hazard is the price.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Jeder Kohlkopf trägt einen Gefahrenzuschlag. Die Gefahr ist der Preis.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 FISSION PRICING IX,FISSION PRICING IX,SPALTPREISE IX
 FISSION PRICING X,FISSION PRICING X,SPALTPREISE X
 "The rods are in. The price is critical.
@@ -4091,8 +4090,8 @@ The street accepts prices 15% higher.
 Raise your price to collect it.","The rods are in. The price is critical.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Die Stäbe sind drin. Der Preis ist kritisch.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 FISSION PRICING XI,FISSION PRICING XI,SPALTPREISE XI
 FISSION PRICING XII,FISSION PRICING XII,SPALTPREISE XII
 "Demand has been enriched.
@@ -4100,8 +4099,8 @@ The street accepts prices 15% higher.
 Raise your price to collect it.","Demand has been enriched.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Die Nachfrage wurde angereichert.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 FISSION PRICING XIII,FISSION PRICING XIII,SPALTPREISE XIII
 FISSION PRICING XIV,FISSION PRICING XIV,SPALTPREISE XIV
 "The street was told the price glows. The street paid.
@@ -4109,8 +4108,8 @@ The street accepts prices 15% higher.
 Raise your price to collect it.","The street was told the price glows. The street paid.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Der Straße wurde gesagt, der Preis leuchte. Die Straße hat gezahlt.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 FISSION PRICING XV,FISSION PRICING XV,SPALTPREISE XV
 FISSION PRICING XVI,FISSION PRICING XVI,SPALTPREISE XVI
 "Pricing has reached meltdown. Accounts call it a milestone.
@@ -4118,8 +4117,8 @@ The street accepts prices 15% higher.
 Raise your price to collect it.","Pricing has reached meltdown. Accounts call it a milestone.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Die Preise haben die Kernschmelze erreicht. Die Buchhaltung nennt es einen Meilenstein.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 Each analysed cabbage gives 15% more Findings.,Each analysed cabbage gives 15% more Findings.,Jeder geprüfte Kohlkopf bringt 15% mehr Befunde.
 "Every cabbage is checked for isotopes. Every cabbage has some.
 Each analysed cabbage gives 15% more Findings.","Every cabbage is checked for isotopes. Every cabbage has some.
@@ -4306,8 +4305,8 @@ The street accepts prices 15% higher.
 Raise your price to collect it.","A denser cabbage is a dearer cabbage. This was always the policy.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Ein dichterer Kohlkopf ist ein teurerer Kohlkopf. So war es schon immer vorgesehen.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 CRITICAL PRICING III,CRITICAL PRICING III,KRITISCHE PREISE III
 CRITICAL PRICING IV,CRITICAL PRICING IV,KRITISCHE PREISE IV
 "The price is now held at a pressure the street cannot match.
@@ -4315,8 +4314,8 @@ The street accepts prices 15% higher.
 Raise your price to collect it.","The price is now held at a pressure the street cannot match.
 The street accepts prices 15% higher.
 Raise your price to collect it.","Der Preis steht jetzt unter einem Druck, dem die Straße nicht standhält.
-Die Straße zahlt jetzt 15% mehr, ohne abzulehnen.
-Erhöhen Sie Ihren Preis an der Tafel."
+Die Straße akzeptiert 15% höhere Preise.
+Erhöhen Sie dafür Ihren Preis."
 "A golden cabbage sold pays 57× your price, not 50×.","A golden cabbage sold pays 57× your price, not 50×.","Ein verkaufter goldener Kohlkopf bringt das 57-Fache Ihres Preises, nicht das 50-Fache."
 "The gold is now a long-lived isomer. The price is longer-lived.
 A golden cabbage sold pays 65× your price, not 57×.","The gold is now a long-lived isomer. The price is longer-lived.
@@ -4587,12 +4586,12 @@ HIRING FREEZE,HIRING FREEZE,EINSTELLUNGSSTOPP
 "The freeze applies to salaries, not to staff.
 Your staff limit rises by 2 more.","The freeze applies to salaries, not to staff.
 Your staff limit rises by 2 more.","Der Stopp gilt für Gehälter, nicht für Personal.
-Die Truppenobergrenze steigt um weitere 2."
+Die Personalobergrenze steigt um weitere 2."
 MANDATORY VOLUNTEERS,MANDATORY VOLUNTEERS,PFLICHTFREIWILLIGE
 "Everyone volunteered. The form was pre-filled.
 Your staff limit rises by 2 more.","Everyone volunteered. The form was pre-filled.
 Your staff limit rises by 2 more.","Alle haben sich freiwillig gemeldet. Das Formular war vorausgefüllt.
-Die Truppenobergrenze steigt um weitere 2."
+Die Personalobergrenze steigt um weitere 2."
 WEEKEND SEMINAR,WEEKEND SEMINAR,WOCHENENDSEMINAR
 "Attendance is optional. Absence is noted.
 Training takes another 25% less time.","Attendance is optional. Absence is noted.
@@ -4616,9 +4615,9 @@ Alle Mitarbeiter treffen weitere 15 % härter."
 CIVIL UNREST,CIVIL UNREST,UNRUHEN
 "We go and take back what is ours.
 Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","We go and take back what is ours.
-Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","Ehemalige Mitarbeiter rebellieren und zelten auf Firmenland. Die Weltkarte zeigt jetzt, wo.
-Wir holen uns zurück, was uns gehört."
-REBEL CAMP,REBEL CAMP,BANDITENLAGER
+Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot.","Wir holen uns zurück, was uns gehört.
+Auf der Weltkarte erscheinen Rebellenlager, alle 10 Minuten eins. Jedes zurückgewonnene Lager bringt, was die Firma in 5 Minuten verdient. Mehr Kriegsforschung im Personaldepot."
+REBEL CAMP,REBEL CAMP,REBELLENLAGER
 Former staff are camping on company land. Both remain company property.,Former staff are camping on company land. Both remain company property.,Ex-Mitarbeiter zelten auf Firmenland. Beides ist Firmeneigentum.
 UNREST LEVEL %d,UNREST LEVEL %d,UNRUHESTUFE %d
 "On recovery: %s, %s Findings, %s cabbages.","On recovery: %s, %s Findings, %s cabbages.","Rückführung: %s, %s Befunde, %s Kohlköpfe."
@@ -4632,7 +4631,7 @@ PROPERTY RECOVERED,PROPERTY RECOVERED,EIGENTUM ZURÜCKGEFÜHRT
 RECOVERY UNSUCCESSFUL,RECOVERY UNSUCCESSFUL,RÜCKFÜHRUNG ERFOLGLOS
 "Recovered: %s, %s Findings and %s cabbages.","Recovered: %s, %s Findings and %s cabbages.","Zurückgeführt: %s, %s Befunde und %s Kohlköpfe."
 The camp remains. Its occupants have been asked to leave in writing.,The camp remains. Its occupants have been asked to leave in writing.,Das Lager bleibt. Die Besetzer wurden schriftlich zum Verlassen aufgefordert.
-"Rebel camp, level %d. Gone in %s. Click the camp to win coins, Findings and cabbages.","Rebel camp, level %d. Gone in %s. Click the camp to win coins, Findings and cabbages.","Rebellenlager, Stufe %d. Es zieht ab in %s. Lager anklicken und zurückholen, was uns gehört."
+"Rebel camp, level %d. Gone in %s. Click the camp to win coins, Findings and cabbages.","Rebel camp, level %d. Gone in %s. Click the camp to win coins, Findings and cabbages.","Rebellenlager, Stufe %d. Weg in %s. Lager anklicken: Münzen, Befunde und Kohlköpfe gewinnen."
 Next rebel camp in %s.,Next rebel camp in %s.,Nächstes Rebellenlager in %s.
 RESURVEY,RESURVEY,NEU VERMESSEN
 "Resurvey: a new camp at the same level, and the clock starts again. %s.","Resurvey: a new camp at the same level, and the clock starts again. %s.","Neu vermessen: ein neues Lager derselben Stufe, und die Uhr beginnt von vorn. %s."
@@ -4640,7 +4639,7 @@ REVISED SITE SURVEY,REVISED SITE SURVEY,NEUVERMESSUNG
 "The camp was surveyed again. It had moved.
 Swap a rebel camp for a new one of the same level, for a minute of coins: a RESURVEY button on the camp clock.","The camp was surveyed again. It had moved.
 Swap a rebel camp for a new one of the same level, for a minute of coins: a RESURVEY button on the camp clock.","Das Lager wurde neu vermessen. Es war umgezogen.
-Die Lageruhr auf der Karte bekommt einen Knopf NEU VERMESSEN: ein neues Lager derselben Stufe, für eine Minute Münzen."
+Tauschen Sie ein Rebellenlager gegen ein neues derselben Stufe, für eine Minute Münzen: ein Knopf NEU VERMESSEN an der Lageruhr."
 UNIVERSE OWNED %s,UNIVERSE OWNED %s,UNIVERSUM IM FIRMENBESITZ %s
 THE SUN,THE SUN,DIE SONNE
 MERCURY,MERCURY,MERKUR
@@ -4660,7 +4659,7 @@ LOWER TANK. Drag it onto the pad.,LOWER TANK. Drag it onto the pad.,UNTERER TANK
 UPPER TANK. Drag it onto the pad.,UPPER TANK. Drag it onto the pad.,OBERER TANK. Auf die Startrampe ziehen.
 GUIDANCE BAY. Drag it onto the pad.,GUIDANCE BAY. Drag it onto the pad.,STEUERUNGSSEKTION. Auf die Startrampe ziehen.
 NOSE CONE. Drag it onto the pad.,NOSE CONE. Drag it onto the pad.,NASENKEGEL. Auf die Startrampe ziehen.
-LAUNCH. Sends the rocket into space. This cannot be undone.,LAUNCH. Sends the rocket into space. This cannot be undone.,START. Nicht rückgängig zu machen. Niemand hat gefragt.
+LAUNCH. Sends the rocket into space. This cannot be undone.,LAUNCH. Sends the rocket into space. This cannot be undone.,START. Schickt die Rakete ins All. Nicht rückgängig zu machen.
 Out of sequence. Parts are fitted from the bottom up.,Out of sequence. Parts are fitted from the bottom up.,Nicht in der Reihenfolge. Teile werden von unten nach oben montiert.
 Parts are fitted on the pad. Not on the grass.,Parts are fitted on the pad. Not on the grass.,Teile werden auf der Startrampe montiert. Nicht im Gras.
 LAUNCH,LAUNCH,START
@@ -4698,7 +4697,7 @@ LAUNCH AUTHORISATION,LAUNCH AUTHORISATION,STARTGENEHMIGUNG
 "Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
 Clears the rocket for launch. Costs nothing: once it is stamped, the launch post rises beside the pad. Click the telescope and press the red button.","Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
 Clears the rocket for launch. Costs nothing: once it is stamped, the launch post rises beside the pad. Click the telescope and press the red button.","Nichts verlässt das Firmengelände ohne Unterschrift. Die Rakete ist keine Ausnahme, und der Kohl darin auch nicht.
-Kostet nichts. Sobald es gestempelt ist, fährt neben der Startrampe die Startsäule hoch: Klicken Sie auf das Teleskop und drücken Sie den roten Knopf."
+Gibt die Rakete zum Start frei. Kostet nichts: Sobald es gestempelt ist, fährt neben der Startrampe die Startsäule hoch. Klicken Sie auf das Teleskop und drücken Sie den roten Knopf."
 "Recognised for showing up. Once.
 Drone 1 wears a name tag and leaves a brighter trail.","Recognised for showing up. Once.
 Intern 1 wears a name tag and leaves a brighter trail.","Ausgezeichnet für Anwesenheit. Einmalig.
@@ -4798,7 +4797,7 @@ DISPATCH,DISPATCH,ENTSENDUNG
 Drones fly faster.","Movement is a line item.
 Interns fly faster.","Bewegung ist ein Haushaltsposten.
 Praktikanten fliegen schneller."
-OPENS AT UNIVERSE OWNED:,OPENS AT UNIVERSE OWNED:,WARTET AUF DEN ERFASSUNGSSTREIFEN BEI:
+OPENS AT UNIVERSE OWNED:,OPENS AT UNIVERSE OWNED:,ÖFFNET BEI UNIVERSUM IM FIRMENBESITZ:
 NEEDS %s OF THE UNIVERSE,NEEDS %s OF THE UNIVERSE,BENÖTIGT %s DES UNIVERSUMS
 NEEDS THE ROCKET BUILT ON THE PAD,NEEDS THE ROCKET BUILT ON THE PAD,BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE
 COST %s CABBAGES,COST %s CABBAGES,KOSTEN %s KOHLKÖPFE
@@ -4813,7 +4812,7 @@ SELF-REPLICATION CLAUSE,SELF-REPLICATION CLAUSE,SELBSTREPLIKATIONSKLAUSEL
 "Staff will now be produced on site. Each new intern signs the clause on arrival.
 Every body you turn to cabbage now builds its own rockets and hires its own interns, instead of only keeping the ones sent there. The SURVEY tab opens at the bottom, beside HELP.","Staff will now be produced on site. Each new intern signs the clause on arrival.
 Every body you turn to cabbage now builds its own rockets and hires its own interns, instead of only keeping the ones sent there. The SURVEY tab opens at the bottom, beside HELP.","Personal wird ab sofort vor Ort hergestellt. Jeder neue Praktikant unterschreibt die Klausel bei Ankunft.
-Jeder zu Kohl gemachte Planet baut eigene Raketen und stellt eigene Praktikanten ein. Bisher behielt er nur die, die man ihm schickte. Der Reiter VERMESSUNG öffnet sich unten, neben HILFE."
+Jeder Himmelskörper, den Sie zu Kohl machen, baut jetzt eigene Raketen und stellt eigene Praktikanten ein, statt nur die geschickten zu behalten. Der Reiter VERMESSUNG öffnet sich unten, neben HILFE."
 STANDING ORDERS,STANDING ORDERS,DAUERAUFTRÄGE
 "Initiative has been formalised. A drone left idle is deemed to have volunteered.
 Every 5 s an idle body of ours sends half its drones to the nearest body that is not cabbage yet. DISPATCH opens on the SURVEY sheet.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
@@ -4823,12 +4822,12 @@ EXTENDED SURVEY,EXTENDED SURVEY,ERWEITERTE VERMESSUNG
 "The frame has been widened. The planets past Saturn were always ours on paper.
 Uranus, Neptune and Pluto can now be turned into cabbage: the telescope pulls back to show them.","The frame has been widened. The planets past Saturn were always ours on paper.
 Uranus, Neptune and Pluto can now be turned into cabbage: the telescope pulls back to show them.","Der Bildausschnitt wurde erweitert. Die Planeten hinter dem Saturn gehörten uns auf dem Papier schon immer.
-Das Teleskop zoomt heraus: Uranus, Neptun und Pluto können jetzt in Kohl verwandelt werden."
+Uranus, Neptun und Pluto können jetzt zu Kohl werden: Das Teleskop zoomt heraus und zeigt sie."
 ORBITAL ALLOTMENTS,ORBITAL ALLOTMENTS,ORBITALE PARZELLEN
 "Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
 The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet.","Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
 The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet.","Jeder umgewandelte Hektar im Universum ist jetzt eine Firmenparzelle. Erträge werden quartalsweise gemeldet.
-Die Farm erntet 3% mehr Kohl für jede Dezimalstelle, die der Universumsanteil seit dem Start gewonnen hat. NACHSCHUBLINIE öffnet sich auf dem VERMESSUNGS-Blatt."
+Der Hof erntet 3% mehr Kohl für jede Dezimalstelle, die der Universumsanteil seit dem Start gewonnen hat. NACHSCHUBLINIE öffnet sich auf dem VERMESSUNGS-Blatt."
 REZONE THE SUN,REZONE THE SUN,DIE SONNE UMWIDMEN
 "The Sun has been reclassified from celestial to commercial. It did not object.
 The Sun can now be turned into cabbage, twice as fast as anything else.","The Sun has been reclassified from celestial to commercial. It did not object.
@@ -4844,12 +4843,12 @@ COMPANY PROPERTY,COMPANY PROPERTY,FIRMENEIGENTUM
 DRONES ON SITE %s,INTERNS ON SITE %s,PRAKTIKANTEN VOR ORT %s
 BUILDING %s/s,BUILDING %s/s,BAUT %s/s
 NOT YET CABBAGE,NOT YET CABBAGE,NOCH KEIN KOHL
-OUT OF SCOPE · NEEDS A FORM,OUT OF SCOPE · NEEDS A FORM,NICHT VORGESEHEN
+OUT OF SCOPE · NEEDS A FORM,OUT OF SCOPE · NEEDS A FORM,NICHT VORGESEHEN · FORMULAR NÖTIG
 ACQUISITION EFFORT %s,ACQUISITION EFFORT %s,ERSCHLIESSUNGSAUFWAND %s
 ETA %s s,ETA %s s,ANKUNFT IN %s s
-DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE.,DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE.,VON DER ERDE ZUM MOND ZIEHEN. DER PRAKTIKANT ERLEDIGT DEN REST.
-NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY.,NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY.,PRAKTIKANT 1 WARTET AUF FREIGABE. DAS FORMULAR LIEGT IN IHRER ABLAGE.
-"GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY.","GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY.",GRÜNE HIMMELSKÖRPER BAUEN PERSONAL. EINEN ANKLICKEN: 100 / 50 / 25 % WÄHLEN UND ZU EINEM ANDEREN ZIEHEN.
+DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE.,DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE.,VON DER ERDE ZUM MOND ZIEHEN. IHR PRAKTIKANT MACHT IHN ZU KOHL.
+NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY.,NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY.,GERADE KEIN PRAKTIKANT AUF DER ERDE. IN KÜRZE KOMMT EIN NEUER.
+"GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY.","GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY.","GRÜNE HIMMELSKÖRPER STELLEN PRAKTIKANTEN EIN. ANKLICKEN, 100 / 50 / 25 % WÄHLEN, AUF EINEN ANDEREN ZIEHEN."
 SURVEY,SURVEY,VERMESSUNG
 SYSTEM,SYSTEM,SYSTEM
 GALAXY,GALAXY,GALAXIE
@@ -4868,7 +4867,7 @@ TITAN,TITAN,TITAN
 NO STAFF ON SITE,NO STAFF ON SITE,KEIN PERSONAL VOR ORT
 %d/%d BODIES,%d/%d BODIES,%d/%d HIMMELSKÖRPER
 "FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORM SV-1 · SURVEY ALLOCATIONS · STAR CHART, NOT TO SCALE","FORMULAR SV-1 · ZUTEILUNGEN · STERNKARTE, NICHT MASSSTABSGETREU"
-NO STANDING · NOT NEXT TO OURS,NO STANDING · NOT NEXT TO OURS,KEINE ZUSTÄNDIGKEIT
+NO STANDING · NOT NEXT TO OURS,NO STANDING · NOT NEXT TO OURS,KEINE ZUSTÄNDIGKEIT · NICHT NEBEN UNSEREN
 ABSORBED IN THE MERGER,ABSORBED IN THE MERGER,IN DER FUSION AUFGEGANGEN
 WORKS COUNCIL FORMING AT %s,WORKS COUNCIL FORMING AT %s,BETRIEBSRAT IN GRÜNDUNG: %s
 %s DRONES HAVE LEFT THE COMPANY,%s INTERNS HAVE LEFT THE COMPANY,%s PRAKTIKANTEN SIND AUS DEM UNTERNEHMEN AUSGESCHIEDEN
@@ -4941,7 +4940,7 @@ OVERSTAFFED,OVERSTAFFED,ÜBERBESETZT
 "Initiative has been formalised. An intern left idle is deemed to have volunteered.
 Every 5 seconds, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. BOOST points on the SURVEY sheet make them send more, more often.","Initiative has been formalised. An intern left idle is deemed to have volunteered.
 Every 5 seconds, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. BOOST points on the SURVEY sheet make them send more, more often.","Eigeninitiative wurde formalisiert. Ein untätig gelassener Praktikant gilt als freiwillig gemeldet.
-Klicken Sie einen unserer Himmelskörper an und ziehen Sie seinen DAUERAUFTRAG-Griff auf den nächsten, der Kohl werden soll. Das ist seine Dauerroute: Alle 5 s schickt ein in Ruhe gelassener Himmelskörper 2 % seiner Praktikanten dorthin. Ohne Route behält er seine Leute. BOOST-Punkte auf dem VERMESSUNGS-Blatt lassen ihn mehr und öfter schicken."
+Alle 5 Sekunden schickt ein in Ruhe gelassener Himmelskörper 2 % seiner Praktikanten über seine Dauerroute. Dazu einen unserer Himmelskörper anklicken und seinen DAUERAUFTRAG-Griff auf den nächsten ziehen, der Kohl werden soll. BOOST-Punkte auf dem VERMESSUNGS-Blatt lassen sie mehr und öfter schicken."
 "Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Targets are now chosen on merit. The weakest have been notified.
 A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review.","Ziele werden jetzt nach Leistung ausgewählt. Die Schwächsten wurden benachrichtigt.
@@ -5013,8 +5012,8 @@ BOOST,BOOST,BOOST
 REPLICATION,REPLICATION,REPLIKATION
 CONVERSION,CONVERSION,UMWANDLUNG
 %d UNASSIGNED,%d UNASSIGNED,%d NICHT ZUGEWIESEN
-AT CAP · RAISE THE CAP ON THE CHART,AT CAP · RAISE THE CAP ON THE CHART,OBERGRENZE ERREICHT · IM UPGRADE-BAUM ANHEBEN
-BUY POINT %d · ¶%s,BUY POINT %d · ¶%s,PUNKT %d ANFORDERN · ¶%s
+AT CAP · RAISE THE CAP ON THE CHART,AT CAP · RAISE THE CAP ON THE CHART,OBERGRENZE ERREICHT · AUF DER KARTE ANHEBEN
+BUY POINT %d · ¶%s,BUY POINT %d · ¶%s,PUNKT %d KAUFEN · ¶%s
 BODIES PER MINUTE (EST.),BODIES PER MINUTE (EST.),HIMMELSKÖRPER/MIN (GESCH.)
 CLASH STRENGTH,CLASH STRENGTH,KAMPFSTÄRKE
 Each point adds 25% to its stat. Reallocation is free of charge. The drones have been informed.,Each point adds 25% to its stat. Reallocation is free of charge. The interns have been informed.,Jeder Punkt erhöht seinen Wert um 25%. Umverteilen ist kostenlos. Die Praktikanten wurden informiert.
@@ -5039,7 +5038,7 @@ FILE THE INCIDENTS,FILE THE INCIDENTS,VORFÄLLE PROTOKOLLIEREN
 "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute.","Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle your interns win now pays commendations. Each battle is numbered and named. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute.","Es kam zu mehreren ungeplanten Besprechungen. Ab sofort wird Protokoll geführt.
-Jedes Gefecht zwischen Praktikanten bekommt eine Nummer und einen Namen, und jedes gewonnene bringt Belobigungen. PERSONALABTEILUNG und OBERGRENZE ANHEBEN öffnen sich auf dem VERMESSUNGS-Blatt. Der Kohl ist an dem Streit nicht beteiligt."
+Jedes Gefecht, das Ihre Praktikanten gewinnen, bringt jetzt Belobigungen. Jedes bekommt Nummer und Namen. PERSONALABTEILUNG und OBERGRENZE ANHEBEN öffnen sich auf dem VERMESSUNGS-Blatt. Der Kohl ist an dem Streit nicht beteiligt."
 PERFORMANCE-BASED TARGETING,PERFORMANCE-BASED TARGETING,LEISTUNGSORIENTIERTE ZIELAUSWAHL
 "Targets are now chosen on merit. The weakest have been notified.
 Standing orders send drones to the weakest body they can reach that is not cabbage yet.","Targets are now chosen on merit. The weakest have been notified.
@@ -5094,7 +5093,7 @@ THE HEAD OFFICE IS OPERATIONAL,THE HEAD OFFICE IS OPERATIONAL,DIE ZENTRALE IST I
 DIRECTIVE %04d ISSUED TO %s,DIRECTIVE %04d ISSUED TO %s,WEISUNG %04d ERTEILT: %s
 %s SIGNED OFF IN FULL,%s SIGNED OFF IN FULL,%s VOLLSTÄNDIG ABGEZEICHNET
 SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,SIGN-OFF %d/%d AT %s. AWAITING COUNTERSIGNATURE.,ABZEICHNUNG %d/%d · %s. GEGENZEICHNUNG AUSSTEHEND.
-NO STANDING. NOT NEXT TO A CLUSTER OF OURS.,NO STANDING. NOT NEXT TO A CLUSTER OF OURS.,KEINE ZUSTÄNDIGKEIT. ERST KÜNDIGUNG ZUSTELLEN.
+NO STANDING. NOT NEXT TO A CLUSTER OF OURS.,NO STANDING. NOT NEXT TO A CLUSTER OF OURS.,KEINE ZUSTÄNDIGKEIT. NICHT NEBEN EINEM UNSERER HAUFEN.
 QUEUE FULL,QUEUE FULL,ABLAGE VOLL
 AWAITING COUNTERSIGNATURE,AWAITING COUNTERSIGNATURE,GEGENZEICHNUNG AUSSTEHEND
 LOCAL GROUP (HEAD OFFICE),LOCAL GROUP (HEAD OFFICE),LOKALE GRUPPE (ZENTRALE)
@@ -5180,15 +5179,15 @@ ALLOTMENT YIELD III,ALLOTMENT YIELD III,ERTRAG DER PARZELLEN III
 "Allotment holders have been asked to dig with more conviction.
 The farm grows 4.8% more cabbages, not 3%, for each tenfold rise in universe share.","Allotment holders have been asked to dig with more conviction.
 The farm grows 4.8% more cabbages, not 3%, for each tenfold rise in universe share.","Die Parzellenpächter wurden gebeten, mit mehr Überzeugung zu graben.
-Die Farm erntet 4,8% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 3%."
+Der Hof erntet 4,8% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 3%."
 "Quarterly yields are now reported monthly.
 The farm grows 7.7% more cabbages, not 4.8%, for each tenfold rise in universe share.","Quarterly yields are now reported monthly.
 The farm grows 7.7% more cabbages, not 4.8%, for each tenfold rise in universe share.","Quartalserträge werden jetzt monatlich gemeldet.
-Die Farm erntet 7,7% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 4,8%."
+Der Hof erntet 7,7% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 4,8%."
 "The soil of several galaxies has been rezoned as topsoil.
 The farm grows 12.3% more cabbages, not 7.7%, for each tenfold rise in universe share.","The soil of several galaxies has been rezoned as topsoil.
 The farm grows 12.3% more cabbages, not 7.7%, for each tenfold rise in universe share.","Der Boden mehrerer Galaxien wurde zu Mutterboden umgewidmet.
-Die Farm erntet 12,3% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 7,7%."
+Der Hof erntet 12,3% mehr Kohl pro Dezimalstelle des Universumsanteils, nicht 7,7%."
 SHORTER NOTICE PERIOD I,SHORTER NOTICE PERIOD I,KÜRZERE KÜNDIGUNGSFRIST I
 SHORTER NOTICE PERIOD II,SHORTER NOTICE PERIOD II,KÜRZERE KÜNDIGUNGSFRIST II
 SHORTER NOTICE PERIOD III,SHORTER NOTICE PERIOD III,KÜRZERE KÜNDIGUNGSFRIST III
@@ -5253,7 +5252,7 @@ SUPPLY LINE,SUPPLY LINE,NACHSCHUBLINIE
 "Every converted acre is a company allotment.
 The farm grows more cabbages as your universe share rises.","Every converted acre is a company allotment.
 The farm grows more cabbages as your universe share rises.","Jeder umgewandelte Hektar ist eine Firmenparzelle.
-Die Farm erntet mehr Kohl pro Dezimalstelle des Universumsanteils."
+Der Hof erntet mehr Kohl, je größer Ihr Universumsanteil wird."
 THE HEAD OFFICE,THE HEAD OFFICE,DIE ZENTRALE
 "All departments report to the Head Office.
 It charges sooner, turns faster, and holdings wait less for a countersignature.","All departments report to the Head Office.
@@ -5263,7 +5262,7 @@ SILENCE IN PROGRESS · %d S,SILENCE IN PROGRESS · %d S,SCHWEIGEMINUTE LÄUFT ·
 OBSERVE A MINUTE'S SILENCE · ¶%s,OBSERVE A MINUTE'S SILENCE · ¶%s,EINE SCHWEIGEMINUTE EINLEGEN · ¶%s
 FORM SV-3 · A MINUTE'S SILENCE,FORM SV-3 · A MINUTE'S SILENCE,FORMULAR SV-3 · EINE SCHWEIGEMINUTE
 A moment has been set aside for staff lost in the line of duty. It has been costed.,A moment has been set aside for staff lost in the line of duty. It has been costed.,Für im Dienst verlorenes Personal wurde ein Moment reserviert. Er wurde kalkuliert.
-"Each silence earns 1,000 commendations. The music stops for sixty seconds.","Each silence earns 1,000 commendations. The music stops for sixty seconds.",Jede Schweigeminute wird mit 1.000 Belobigungen verbucht. Die Musik wird für sechzig Sekunden ausgesetzt.
+"Each silence earns 1,000 commendations. The music stops for sixty seconds.","Each silence earns 1,000 commendations. The music stops for sixty seconds.",Jede Schweigeminute bringt 1.000 Belobigungen. Die Musik verstummt für sechzig Sekunden.
 STANDING DIRECTIVE,STANDING DIRECTIVE,DAUERWEISUNG
 "The Head Office will no longer wait to be asked.
 Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature.","The Head Office will no longer wait to be asked.
@@ -5273,7 +5272,7 @@ SWEEPING REFORMS,SWEEPING REFORMS,UMFASSENDE REFORMEN
 "Reform will now be applied across the board, in one motion.
 One beam can now convert many clusters: hold the mouse during a beam to sweep it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep.","Reform will now be applied across the board, in one motion.
 One beam can now convert many clusters: hold the mouse during a beam to sweep it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep.","Reformen werden ab sofort flächendeckend angewandt, in einem Zug.
-Halten Sie während eines Strahls die Maustaste gedrückt, um ihn 5 s lang mit der Drehgeschwindigkeit der Station zu ziehen. Jeder zulässige Haufen, den er überstreicht, wird Kohl. Eine Beteiligung erhält eine Abzeichnung pro Schwenk."
+Ein Strahl wandelt jetzt viele Haufen um: Maustaste während eines Strahls halten, dann schwenkt er 5 s lang mit der Drehgeschwindigkeit der Station. Jeder zulässige Haufen, den er überstreicht, wird Kohl. Eine Beteiligung erhält pro Schwenk eine Abzeichnung."
 A MINUTE'S SILENCE,A MINUTE'S SILENCE,EINE SCHWEIGEMINUTE
 "Losses have been noted. A moment has been budgeted.
 A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Findings, grants a thousand commendations and turns the music off for sixty seconds. The cabbages keep growing.","Losses have been noted. A moment has been budgeted.
@@ -5408,7 +5407,7 @@ Turn interns in flight toward another body.,Turn interns in flight toward anothe
 "Click your body, drag it onto another. A few interns go there on repeat.","Click your body, drag it onto another. A few interns go there on repeat.","Eigenen Himmelskörper anklicken, ihn auf einen anderen ziehen. Laufend gehen ein paar Praktikanten dorthin."
 Queue it for the Head Office's beam. Right-click its number to take it back.,Queue it for the Head Office's beam. Right-click its number to take it back.,Für den Strahl der Zentrale vormerken. Rechtsklick auf seine Nummer nimmt das zurück.
 Swing the beam while it fires.,Swing the beam while it fires.,"Den Strahl schwenken, während er feuert."
-Ours. Hires interns after SELF-REPLICATION CLAUSE.,Ours. Hires interns after SELF-REPLICATION CLAUSE.,"Unserer. Stellt Praktikanten ein, sobald die Klausel es erlaubt."
+Ours. Hires interns once SELF-REPLICATION CLAUSE is stamped.,Ours. Hires interns once SELF-REPLICATION CLAUSE is stamped.,"Unserer. Stellt Praktikanten ein, sobald die SELBSTREPLIKATIONSKLAUSEL gestempelt ist."
 Not yet cabbage. Send interns to take it.,Not yet cabbage. Send interns to take it.,Noch kein Kohl. Schicken Sie Praktikanten hin.
 Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure.,Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure.,Streikposten der Gegenseite. Seien Sie in der Überzahl. Gleichstand ist Glückssache; etwa 3× ist fast sicher.
 Our interns on their way there.,Our interns on their way there.,Unsere Praktikanten auf dem Weg dorthin.
@@ -5543,7 +5542,7 @@ The tally machine has asked for a raise.,The tally machine has asked for a raise
 DEGENERATE MATTER,DEGENERATE MATTER,ENTARTETE MATERIE
 Condense 384 cabbages into one.,Condense 384 cabbages into one.,384 Kohlköpfe zu einem verdichten.
 It is still the size of one cabbage. Physics has stopped commenting.,It is still the size of one cabbage. Physics has stopped commenting.,Er ist immer noch so groß wie ein Kohlkopf. Die Physik äußert sich nicht mehr.
-Recover a rebel camp.,Recover a rebel camp.,Ein Banditenlager zurückerobern.
+Recover a rebel camp.,Recover a rebel camp.,Ein Rebellenlager zurückerobern.
 The camp has been returned to its rightful owner. That is also us.,The camp has been returned to its rightful owner. That is also us.,Das Lager ging an seinen rechtmäßigen Eigentümer zurück. Das sind ebenfalls wir.
 NO FURTHER QUESTIONS,NO FURTHER QUESTIONS,KEINE WEITEREN FRAGEN
 "At the very end, click within 2 seconds.","At the very end, click within 2 seconds.",Ganz am Ende innerhalb von 2 Sekunden klicken.
@@ -5551,36 +5550,36 @@ You did not hesitate. This has also been noted.,You did not hesitate. This has a
 T-MINUS %d,T-MINUS %d,T-MINUS %d
 Launch sequence initiated. Please remain at your desk.,Launch sequence initiated. Please remain at your desk.,Startsequenz eingeleitet. Bitte bleiben Sie an Ihrem Schreibtisch.
 Ignition. Do not press the button again.,Ignition. Do not press the button again.,Zündung. Bitte den Knopf nicht erneut drücken.
-LIFT-OFF. No further action is required.,LIFT-OFF. No further action is required.,START. Weitere Maßnahmen sind nicht erforderlich.
+LIFT-OFF. No further action is required.,LIFT-OFF. No further action is required.,ABHEBEN. Weitere Maßnahmen sind nicht erforderlich.
 "Your uncle is selling. Family rates apply.
 Your own farm grows cabbages for your stock. Click the new TV remote to see it. You can now hold $40K and ¶8K instead of $5K and ¶1K.","Your uncle is selling. Family rates apply.
 Your own farm grows cabbages for your stock. Click the new TV remote to see it. You can now hold $40K and ¶8K instead of $5K and ¶1K.","Ihr Onkel verkauft. Es gelten Familienpreise.
-Ein Fernseher und eine Fernbedienung kommen. Klicken Sie auf die Fernbedienung, um den Hof zu sehen. Auf dem Schreibtisch dürfen jetzt $40K und ¶8K liegen statt $5K und ¶1K."
+Ihr eigener Hof baut Kohl für Ihren Bestand an. Klicken Sie auf die neue TV-Fernbedienung, um ihn zu sehen. Sie können jetzt $40K und ¶8K halten statt $5K und ¶1K."
 "The field produces waste. Waste is a product.
 Every farm harvest also sends a free mini cabbage down the tube (up to 6 out at once).","The field produces waste. Waste is a product.
 Every farm harvest also sends a free mini cabbage down the tube (up to 6 out at once).","Das Feld produziert Abfall. Abfall ist ein Produkt.
-Jede Ernte auf dem Hof schickt außerdem einen Mini-Kohlkopf durchs Rohr (höchstens 6 davon gleichzeitig unterwegs)."
+Jede Ernte auf dem Hof schickt außerdem einen kostenlosen Mini-Kohlkopf durchs Rohr (höchstens 6 gleichzeitig)."
 "The farm is now managed remotely.
 Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it.","The farm is now managed remotely.
 Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it.","Der Hof wird jetzt aus der Ferne verwaltet.
-Kanal 2 am Fernseher: der eigene Upgrade-Baum des Hofs. Halten Sie die Maus auf ein Upgrade, um es mit Befunden (¶) zu kaufen."
+Schaltet die Hof-Upgrades auf Kanal 2 am Fernseher frei, bezahlt in Befunden (¶). Maustaste auf einem halten, um es zu kaufen."
 "Seasonal. Indefinitely.
 A farm hand plants empty squares for you, using your seeds. More hands on channel 2.","Seasonal. Indefinitely.
 A farm hand plants empty squares for you, using your seeds. More hands on channel 2.","Saisonal. Auf unbestimmte Zeit.
-Ein Knecht betritt die Felder (Kanal 1) und bepflanzt leere Felder mit Ihrem Saatgut. Mehr Knechte auf Kanal 2."
+Ein Knecht bepflanzt leere Felder für Sie mit Ihrem Saatgut. Mehr Knechte auf Kanal 2."
 "The horse has been informed.
 A tractor harvests ripe squares for you before they rot. More tractors on channel 2.","The horse has been informed.
 A tractor harvests ripe squares for you before they rot. More tractors on channel 2.","Das Pferd wurde informiert.
-Ein Traktor fährt auf die Felder (Kanal 1) und erntet reife Felder, bevor sie verrotten. Mehr Traktoren auf Kanal 2."
+Ein Traktor erntet reife Felder für Sie, bevor sie verrotten. Mehr Traktoren auf Kanal 2."
 "What is measured can be reported.
 Keeps your seeds, stock against storage and coins in view along the top of the farm screen (channel 1).","What is measured can be reported.
 Keeps your seeds, stock against storage and coins in view along the top of the farm screen (channel 1).","Was gemessen wird, kann berichtet werden.
-Eine Statuszeile oben auf Kanal 1 (die Felder): Samen, Kohlköpfe im Lager gegen die Lagergrenze und Geld, immer im Blick."
+Hält Samen, Bestand gegen Lagergrenze und Münzen oben auf dem Hofbild (Kanal 1) im Blick."
 "Manual labour is recognised. Briefly.
 Squares you harvest by hand (pull the cabbage out) yield 2× the cabbages. Tractor harvests don't. More on channel 2.","Manual labour is recognised. Briefly.
 Squares you harvest by hand (pull the cabbage out) yield 2× the cabbages. Tractor harvests don't. More on channel 2.","Handarbeit wird anerkannt. Kurz.
-Ein Feld, das Sie auf Kanal 1 von Hand ernten (den Kohlkopf herausziehen), bringt das Doppelte. Traktoren werden nicht belobigt. Mehr auf Kanal 2."
+Felder, die Sie von Hand ernten (Kohlkopf herausziehen), bringen 2× so viele Kohlköpfe. Traktorernten nicht. Mehr auf Kanal 2."
 "Seeds are a recurring cost. Recurrence has been automated.
 Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whenever the crate is down to 5 seeds and you can pay. More on channel 2.","Seeds are a recurring cost. Recurrence has been automated.
 Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whenever the crate is down to 5 seeds and you can pay. More on channel 2.","Saatgut ist ein wiederkehrender Kostenpunkt. Die Wiederkehr wurde automatisiert.
-Ein Schalter AUTO-SAAT im Hof auf Kanal 1. Eingeschaltet wird von selbst eine 10er-Packung Samen gekauft, sobald nur noch 5 Samen in der Kiste sind und das Geld reicht. Mehr auf Kanal 2."
+Saatgut kauft sich selbst: Mit AUTO-SAAT an wird eine 10er-Packung gekauft, sobald nur noch 5 Samen in der Kiste sind und Sie zahlen können. Mehr auf Kanal 2."
