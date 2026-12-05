@@ -952,7 +952,7 @@ func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen
 	assert_bool(on_tape(s, "INCIDENT 4,118: ")).is_true()
 	assert_int(s.save.incident_number).is_equal(4119)
 	var line: String = tape_lines(s)[-1]
-	assert_bool(Survey.INCIDENT_NAMES.any(func(n: String) -> bool: return line.contains(n))).is_true()
+	assert_bool(Survey.INCIDENT_NAMES.any(func(n: String) -> bool: return line.contains(tr(n)))).is_true()
 
 
 func test_an_incident_number_is_grouped_the_way_the_language_writes_thousands() -> void:
