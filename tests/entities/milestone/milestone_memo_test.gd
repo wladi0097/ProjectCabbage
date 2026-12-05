@@ -727,3 +727,71 @@ func test_settling_a_start_save_earns_what_it_meets_once_without_filing_it() -> 
 	assert_float(save.marketing).is_equal_approx(street, 0.0001)
 	assert_array(Array(Profile.filed())).is_empty()
 	Profile.clear()
+
+
+func test_inbox_zero_does_not_wait_on_a_minutes_silence_that_a_strong_run_is_never_dealt() -> void:
+	var save := SaveGame.new()
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if card.id != Memo.Events.GUN_CARD and not card.has("stalled"):
+			save.stamped.append(card.id)
+	assert_bool(UpgradeDesk.card_data("minute_silence").has("stalled")).is_true()
+	assert_bool(save.stamped.has("minute_silence")).is_false()
+	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_true()
+
+
+## The save fields each `when` rule in met() reads (a new rule must be listed here to pass).
+const WHEN_FIELDS := {
+	boost_all_in = ["spec"],
+	survey_finished = ["survey_done"],
+	grievance_ignored = ["survey_since", "survey_time"],
+	made_redundant = ["hand_harvested", "tractor_harvested"],
+}
+
+
+## Every game script (not tests, not debug tools, not the memos themselves): path -> its text.
+func _game_sources() -> Dictionary:
+	var out := {}
+	var dirs := ["res://entities", "res://worlds", "res://globalScripts", "res://ui"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir.path_join(sub))
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".gd") and not file.begins_with("debug_") and file != "milestone_memo.gd":
+				out[dir.path_join(file)] = FileAccess.get_file_as_string(dir.path_join(file))
+	return out
+
+
+## Whether some game source assigns, adds to, appends to or earns save field `field` (or a projector or
+## farm tree node `add`s to it).
+func _written(sources: Dictionary, field: String) -> bool:
+	var writes := RegEx.create_from_string("\\.%s\\s*(\\+=|-=|=(?!=))|\\.%s\\.append\\(|earn\\(&\"%s\"|add = \\{[^}]*\\b%s = " % [field, field, field, field])
+	return sources.values().any(func(text: String) -> bool: return writes.search(text) != null)
+
+
+func test_every_memo_waits_on_something_the_game_itself_raises_never_only_a_test_or_a_debug_start() -> void:
+	var sources := _game_sources()
+	var hooks_ending := Array(Memo.ending_memos(Memo.END_MISSES, Memo.END_HOLD)) + Array(Memo.ending_memos(0, Memo.END_PROMPT))
+	var calls_ending := sources.values().any(func(text: String) -> bool: return text.contains("Memo.file_ending("))
+	var calls_wait := sources.values().any(func(text: String) -> bool: return text.contains("Memo.wait_at_the_end("))
+	for m: Dictionary in Memo.MEMOS:
+		var fields: Array = []
+		if m.has("stat"):
+			fields = [m.stat]
+		elif m.has("flag"):
+			fields = [m.flag]
+		elif m.has("when"):
+			assert_bool(WHEN_FIELDS.has(m.when)).override_failure_message("%s: list its when rule's fields" % m.id).is_true()
+			fields = WHEN_FIELDS.get(m.when, [])
+		elif m.has("card"):
+			assert_bool(m.card == "*" or not UpgradeDesk.card_data(m.card).is_empty()) \
+					.override_failure_message("%s: no desk card %s" % [m.id, m.card]).is_true()
+		elif m.has("node"):
+			assert_bool(Projector.node_data(m.node).is_empty()).override_failure_message("%s: no projector node %s" % [m.id, m.node]).is_false()
+		elif m.has("hook"):
+			var notified := sources.values().any(func(text: String) -> bool: return text.contains("notify(\"%s\")" % m.id))
+			var filed: bool = (m.id in hooks_ending and calls_ending) or (m.id == "end_wait" and calls_wait)
+			assert_bool(notified or filed).override_failure_message("%s: no game code files this hook" % m.id).is_true()
+		for field: String in fields:
+			assert_bool(SaveGame.new().get(field) != null).override_failure_message("%s: no save field %s" % [m.id, field]).is_true()
+			assert_bool(_written(sources, field)).override_failure_message("%s: nothing in the game writes %s" % [m.id, field]).is_true()

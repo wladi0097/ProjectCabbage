@@ -603,7 +603,9 @@ static func met(save: SaveGame, m: Dictionary) -> bool:
 		return bool(save.get(m.flag))
 	if m.has("card"):
 		if m.card == "*":  # The gun card ends the game the moment it is stamped: INBOX ZERO comes before it.
-			return UpgradeDesk.CARDS.all(func(card: Dictionary) -> bool: return card.id == Events.GUN_CARD or save.stamped.has(card.id))
+			# A `stalled` card (A MINUTE'S SILENCE) is a pity card a strong run is never dealt: not needed.
+			return UpgradeDesk.CARDS.all(func(card: Dictionary) -> bool:
+				return card.id == Events.GUN_CARD or card.has("stalled") or save.stamped.has(card.id))
 		return save.stamped.has(m.card)
 	if m.has("node"):
 		return save.tree_bought.has(m.node)
