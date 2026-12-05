@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const WarSheet := preload("res://entities/map_table/war_sheet.gd")
 const WorldRegister := preload("res://entities/map_table/world_register.gd")
 const DESK := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-61.0)), Vector3(0.25, 3.2, 1.6))
@@ -536,7 +537,7 @@ func test_the_title_block_is_printed_on_the_corner_cells_no_map_uses_clear_of_th
 		var map: WarMap = load(path).instantiate()
 		sites.append(map.site_name)
 		map.free()
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		sheet.begin(&"endmark-1", {field_associate = 1})  # SHEET 19 OF 19: the widest number.
 		for site in sites:  # Every map's name, with the rest of the block.
@@ -578,7 +579,7 @@ func test_the_new_structure_slip_appears_only_on_a_buildings_first_map_and_goes_
 func test_every_structure_slip_is_german_in_german_and_fits_its_paper() -> void:
 	var sheet := _sheet()
 	var slip: WarSlip = sheet._slip
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for kind: String in WarMap.DEBUT_KINDS:
 			slip.debut(kind)

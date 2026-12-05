@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 var _locale: String
 
 
@@ -104,8 +106,8 @@ func test_cabbages_pass_through_a_card_on_its_own_layer() -> void:
 
 
 
-func test_every_card_title_and_form_line_fits_its_card_in_english_and_german() -> void:
-	for locale in ["en", "de"]:
+func test_every_card_title_and_form_line_fits_its_card_in_every_language() -> void:
+	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for card: Dictionary in UpgradeDesk.CARDS:
 			var lines: Array[Array] = [[card.title, UpgradeCard.HEADING_SIZE, UpgradeCard.HEADING_BOX],
@@ -218,9 +220,9 @@ func test_on_wide_paper_every_price_stands_in_the_box_right_to_left_with_its_sig
 	assert_int(wide_cards).is_greater(3)
 
 
-func test_on_wide_paper_the_heading_fits_above_the_box_in_english_and_german() -> void:
+func test_on_wide_paper_the_heading_fits_above_the_box_in_every_language() -> void:
 	var box_top := 0.047  # The wide box's top edge on the texture.
-	for locale in ["en", "de"]:
+	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for each: Dictionary in UpgradeDesk.CARDS:
 			if not UpgradeCard.wide(UpgradeDesk.costs(each)):
@@ -242,7 +244,7 @@ func test_a_card_in_one_currency_prints_nothing_beside_its_price_box() -> void:
 
 
 func test_farms_a_card_needs_are_printed_left_of_its_price_box_as_their_count_and_the_farm_icon_in_any_language() -> void:
-	for locale in ["en", "de"]:
+	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		assert_str(UpgradeCard.price_text(24, "farms")).is_equal("24")
 		assert_str(UpgradeCard.price_text(1, "farms")).is_equal("1")

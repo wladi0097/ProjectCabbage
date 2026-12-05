@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/telescope/launch_site.tscn")
 
 
@@ -81,11 +82,11 @@ func test_the_windsock_never_swings_into_its_mast() -> void:
 	assert_float(closest).is_greater(0.09)
 
 
-func test_the_sign_lettering_fits_inside_its_border_in_english_and_german() -> void:
+func test_the_sign_lettering_fits_inside_its_border_in_every_language() -> void:
 	var site: LaunchSite = auto_free(SCENE.instantiate())
 	var label: Label3D = site.get_node("Sign/SignText")
 	var was := TranslationServer.get_locale()
-	for locale in ["en", "de"]:
+	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		var size := LaunchSite.sign_text_size(label)
 		if locale == "de":

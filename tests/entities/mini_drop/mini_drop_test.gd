@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/mini_drop/mini_drop.tscn")
 
 var _real_save: SaveGame
@@ -283,11 +284,11 @@ func _label_box(label: Label3D) -> Rect2:
 	return Rect2(Vector2(d.dot(MiniDrop.RIGHT), d.dot(MiniDrop.ARM)) - size / 2.0, size)
 
 
-func test_the_tube_lever_labels_never_touch_each_other_or_the_knob_at_any_position_in_german_or_english() -> void:
+func test_the_tube_lever_labels_never_touch_each_other_or_the_knob_at_any_position_in_every_language() -> void:
 	const KNOB_BALL := 0.025  # The knob's drawn radius (m), from the model.
 	var drop: MiniDrop = auto_free(SCENE.instantiate())
 	var was := TranslationServer.get_locale()
-	for lang in ["en", "de"]:
+	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		var boxes: Array[Rect2] = []
 		for path in ["Tube/Sales", "Tube/Split", "Tube/Research"]:

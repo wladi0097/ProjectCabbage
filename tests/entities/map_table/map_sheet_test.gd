@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const WorldRegister := preload("res://entities/map_table/world_register.gd")
 ## Every sheet: the world's, the war's and each country's own.
 const SHEETS := ["world", "war", "kohlmark", "ostrevia", "veldmark", "sulvania", "grauland", "nordhal", "morrow", "lower_provinces", "endmark"]
@@ -216,14 +217,14 @@ func test_a_farm_sites_name_fits_its_name_tag_without_being_set_smaller_than_it_
 			assert_int(size).override_failure_message("%s is set too small" % site.name).is_greater_equal(24)
 
 
-func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_lines_in_english_and_german() -> void:
+func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_lines_in_every_language() -> void:
 	# The block's top two rows (y 1360 .. 1565) run the block's full width, to the frame's inner line
 	# at x 3080 (no stamp column); each line is centred in its row.
 	const FRAME_RIGHT := 3080.0
 	const MARGIN := 14.0
 	for id: String in ["world"] + SHEETS.slice(2):
 		var sheet := _sheet(id)
-		for locale: String in ["en", "de"]:
+		for locale: String in GameLocales.all():
 			TranslationServer.set_locale(locale)
 			for label in _labels(sheet):
 				var middle := label.position + label.size / 2.0

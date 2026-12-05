@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/war/depot/depot_sheet.tscn")
 
 var _real_save: SaveGame
@@ -335,7 +336,7 @@ func _assert_fits(title_min: int) -> void:
 	var wheel: Array = tree._wheel()
 	var r: float = wheel[2]
 	var title_size := int(clampf(r * 0.6, 9.0, 34.0))  # As UpgradeTree._draw_node prints a node's title.
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		var boxes: Array[Rect2] = [Rect2(wheel[0] - Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2)]  # The hub.
 		var ids: Array[String] = ["hub"]
@@ -424,12 +425,12 @@ func test_a_unit_with_research_it_can_buy_carries_a_mark_on_its_column() -> void
 	assert_bool(sheet._columns["field_associate"].get_node("News").visible).is_false()
 
 
-func test_every_column_word_fits_its_box_in_english_and_german_and_short_ones_keep_the_full_size() -> void:
+func test_every_column_word_fits_its_box_in_every_language_and_short_ones_keep_the_full_size() -> void:
 	SaveManager.save.stamped.append_array(["unit_charge", "unit_senior", "unit_pult", "unit_courier"])
 	SaveManager.save.army = {field_associate = WarRules.army_cap(SaveManager.save)}  # The longest note.
 	var sheet := _sheet()
 	assert_int((sheet._columns["courier"].get_node("Name") as Label).get_theme_font_size(&"font_size")).is_equal(54)
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		sheet.refresh()
 		for unit: String in Depot.IN_SERVICE:
@@ -502,7 +503,7 @@ func test_the_title_block_stands_beside_the_programme_as_tall_as_it() -> void:
 	assert_float(title.position.y).is_equal_approx(head.position.y, 30.0)  # Tops level...
 	assert_float(note.position.y + note.size.y).is_equal_approx(tree.position.y + tree.size.y, 30.0)  # ...bottoms level.
 	assert_float(tree.position.x + tree.size.x).is_less(title.position.x)  # Side by side.
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		SaveManager.save.army = {field_associate = 10}
 		sheet.refresh()

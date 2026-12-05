@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const Events := preload("res://globalScripts/game_events.gd")
 const Report := preload("res://entities/boss_report/boss_report.gd")
 const DebugKeys := preload("res://worlds/components/debug_keys.gd")
@@ -275,7 +276,7 @@ func test_the_boss_paper_waits_until_the_deed_has_left_and_a_pause_after_it() ->
 	Report.hold = 0.0
 
 
-func test_every_price_and_word_a_tag_prints_fits_beside_its_eyelet_in_english_and_german() -> void:
+func test_every_price_and_word_a_tag_prints_fits_beside_its_eyelet_in_every_language() -> void:
 	var sheet := _register()
 	var tag := _tag(sheet, "K-1")
 	var font := tag.get_theme_font(&"font")
@@ -293,7 +294,7 @@ func test_every_price_and_word_a_tag_prints_fits_beside_its_eyelet_in_english_an
 	for entry: Dictionary in WorldRegister.COUNTRIES.values():  # What a war is expected to cost.
 		for bill: Dictionary in entry.wars:
 			texts.append("$" + Num.text(bill.coins))
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for text in texts + [TranslationServer.translate("ACQUIRED"), TranslationServer.translate("NOT FOR SALE"),
 				TranslationServer.translate(WorldRegister.NOT_ADJACENT), TranslationServer.translate(WorldRegister.NO_SEA_LANES)]:
@@ -955,7 +956,7 @@ func test_the_haggle_box_wears_a_handshake_and_the_bribes_an_envelope() -> void:
 	assert_bool((sheet.get_node("Deed/Page/Form/Start/Envelope") as Control).visible).is_true()
 
 
-func test_start_haggling_and_its_icon_fit_their_box_in_english_and_german() -> void:
+func test_start_haggling_and_its_icon_fit_their_box_in_every_language() -> void:
 	SaveManager.save = _haggling()
 	var sheet := _register()
 	sheet.press(&"K-2")
@@ -964,7 +965,7 @@ func test_start_haggling_and_its_icon_fit_their_box_in_english_and_german() -> v
 	assert_float(icon.position.x + icon.size.x).is_less_equal(word.position.x)  # Left of the word, never under it.
 	var font := word.get_theme_font(&"font")
 	var size := word.get_theme_font_size(&"font_size")
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for key: String in ["START HAGGLING", "RESUME HAGGLING", "NEGOTIATION RECORD"]:
 			var text := tr(key)
