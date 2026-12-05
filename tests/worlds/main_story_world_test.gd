@@ -38,6 +38,17 @@ func _world() -> Node:
 	return auto_free((load(WORLD) as PackedScene).instantiate())
 
 
+func test_the_golden_lamps_multiplier_tag_floats_clear_of_the_card_on_the_spike() -> void:
+	# The tag is drawn over everything (no depth test): over the spiked card it hid its form line.
+	var world := _world()
+	var lamp := world.get_node("GoldenLamp") as Node3D
+	var desk := world.get_node("UpgradeDesk") as Node3D
+	var tag := lamp.transform * (lamp.get_node("Tag") as Node3D).position
+	var spike := desk.transform * (desk.get_node("Spike") as Node3D).position
+	# The card (0.36 x 0.2 m) turns on the spike: nothing inside its half diagonal is clear of it.
+	assert_float(Vector2(tag.x - spike.x, tag.z - spike.z).length()).is_greater(Vector2(0.18, 0.1).length() + 0.05)
+
+
 func test_the_room_and_the_desk_are_marked_static_for_the_lightmap() -> void:
 	var world := _world()
 	for path in BAKED:

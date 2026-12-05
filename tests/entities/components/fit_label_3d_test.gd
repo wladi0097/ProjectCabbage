@@ -71,3 +71,31 @@ func test_a_3d_word_refits_when_its_text_changes() -> void:
 	label.text = "LEDGER"
 	label._process(0.0)
 	assert_int(label.font_size).is_equal(64)
+
+
+func test_a_word_without_spaces_is_never_broken_on_a_wrapped_plate_it_shrinks_onto_one_line() -> void:
+	# デスクへ ("to the desk") broke as デスク / へ on the farm TV's two-line keys.
+	var label := _label(0.2, 200.0, 2)
+	label.text = "デスクへ"
+	add_child(label)
+	assert_float(FONT.get_string_size("デスクへ", HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x * 0.001).is_greater(0.2)
+	assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_OFF)
+	assert_int(label.font_size).is_less(64)
+	assert_float(_metres(label, "デスクへ")).is_less_equal(0.2)
+
+
+func test_words_with_spaces_still_wrap_on_their_plate() -> void:
+	var label := _label(0.2, 200.0, 2)
+	label.text = "TO THE DESK"
+	add_child(label)
+	assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD_SMART)
+
+
+func test_a_word_without_spaces_too_long_for_one_line_even_small_wraps_after_all() -> void:
+	var label := _label(0.1, 100.0, 3)
+	label.text = "回到办公桌回到办公桌"
+	add_child(label)
+	assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD_SMART)
+	label.text = "DESK"
+	label._process(0.0)
+	assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_OFF)  # Decided again for every text.

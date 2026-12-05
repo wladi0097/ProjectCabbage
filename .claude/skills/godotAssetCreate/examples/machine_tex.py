@@ -74,12 +74,14 @@ def plate(box, symbol, line, scale):
         dh.text(((x0 + x1) / 2, y0 + (y1 - y0) * y), text, font=font, fill=50, anchor="mm")
 
 
-plate((N // 2, 0, N, int(0.2 * N)), "$$$", "TALLY MODEL 9  ·  DEPT. OF REVENUE", 1.0)
-plate((N // 4, 0, N // 2, int(0.1 * N)), "¶¶¶", "DEPT. OF QUALITY", 0.5)
+# No words in the atlas: each plate's fine print (TALLY MODEL 9 · DEPT. OF REVENUE, DEPT. OF QUALITY,
+# DEPT. OF SUPPLY) and the gauge's ACCEPTANCE are translated Label3Ds in their scenes (2026-12-05).
+plate((N // 2, 0, N, int(0.2 * N)), "$$$", "", 1.0)
+plate((N // 4, 0, N // 2, int(0.1 * N)), "¶¶¶", "", 0.5)
 # The chute's stock plate: one cabbage head (assets/sprites/icons/cabbage_icon.svg, its veins left in
 # brass) in u [0.25, 0.5], v [CAB_V0, CAB_V1] (2026-11-17).
 CAB_BOX = (N // 4, 116, N // 2, 231)
-plate(CAB_BOX, "", "DEPT. OF SUPPLY", 0.5)
+plate(CAB_BOX, "", "", 0.5)
 cx, cy, r = (CAB_BOX[0] + CAB_BOX[2]) / 2, CAB_BOX[1] + (CAB_BOX[3] - CAB_BOX[1]) * 0.42, 36
 k = r / 30
 d.ellipse((cx - r, cy - r + k, cx + r, cy + r + k), fill=(24, 19, 12)); dh.ellipse((cx - r, cy - r + k, cx + r, cy + r + k), fill=50)
@@ -119,6 +121,4 @@ for pct in range(0, 101, 10):
 num = ImageFont.truetype("C:/Users/wladi/Desktop/ProjectCabbage/assets/fonts/Oswald.ttf", 70)
 for pct in (0, 50, 100):
     d.text(polar(pct, 105), str(pct), font=num, fill=INKD, anchor="mm")
-lab = ImageFont.truetype("C:/Users/wladi/Desktop/ProjectCabbage/assets/fonts/Oswald.ttf", 50)
-d.text((GX, GY + 152), "ACCEPTANCE", font=lab, fill=INKD, anchor="mm")
 alb.save(OUT + "machine_dial/machine_dial_albedo.png")

@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" uid="uid://dn2cg4mr1i7v4" path="res://assets/audio/effects/console_drop.wav" id="sfx_drop"]
 [ext_resource type="AudioStream" uid="uid://cnbxm6o6d2xbe" path="res://assets/audio/effects/chalk_tap_1.wav" id="sfx_tap_1"]
 [ext_resource type="AudioStream" uid="uid://dbrmsogdx2hsi" path="res://assets/audio/effects/chalk_tap_2.wav" id="sfx_tap_2"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d_1"]
 
 [sub_resource type="BoxShape3D" id="BoardShape"]
 size = Vector3(0.56, 0.3, 0.03)
@@ -142,6 +143,19 @@ outline_size = 0
 
 [node name="Gauge" parent="." unique_id=1649192029 instance=ExtResource("6_gauge")]
 transform = Transform3D(1.9945035, -0.07988188, 0.124700695, 1.4688047e-08, 1.6840372, 1.0788295, -0.14809303, -1.0758412, 1.679456, 0.2424986, 0.21552819, -0.17)
+
+[node name="GaugeWord" type="Label3D" parent="Gauge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.034, 0.031)
+cast_shadow = 0
+pixel_size = 0.000175
+modulate = Color(0.871, 0.855, 0.8, 1)
+shaded = true
+text = "ACCEPTANCE"
+font = ExtResource("4_font")
+font_size = 64
+outline_size = 0
+script = ExtResource("fit_3d_1")
+box = 0.07
 
 [node name="Dust" type="CPUParticles3D" parent="." unique_id=1235918243]
 emitting = false

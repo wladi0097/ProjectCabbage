@@ -41,7 +41,7 @@ font = ExtResource("6_oswald")
 font_size = 64
 outline_size = 0
 script = ExtResource("fit_3d")
-box = 0.14
+box = 0.13
 
 [node name="Hit" type="StaticBody3D" parent="Binder"]
 collision_layer = 8

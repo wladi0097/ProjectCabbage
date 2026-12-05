@@ -58,20 +58,8 @@ func size_for(shown: String) -> int:
 	var face := get_theme_font(&"font")
 	var px := design_size()
 	var least := ceili(design_size() * READABLE)
-	while size.x > 0.0 and px > least and not _fits(face, shown, px):
+	var wrapped := autowrap_mode != TextServer.AUTOWRAP_OFF
+	# A hair inside the width: a line never touches the edge.
+	while size.x > 0.0 and px > least and not Num.fits(face, shown, px, size.x - 0.01, size.x if wrapped else -1.0, lines if wrapped else 0):
 		px -= 1
 	return px
-
-
-func _fits(face: Font, shown: String, px: int) -> bool:
-	var paragraph := TextParagraph.new()
-	paragraph.add_string(shown, face, px)
-	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
-	var wrapped := autowrap_mode != TextServer.AUTOWRAP_OFF
-	paragraph.width = size.x if wrapped else -1.0
-	if wrapped and lines > 0 and paragraph.get_line_count() > lines:
-		return false
-	for i in paragraph.get_line_count():
-		if paragraph.get_line_width(i) >= size.x:  # Strictly inside, never touching the edge.
-			return false
-	return true

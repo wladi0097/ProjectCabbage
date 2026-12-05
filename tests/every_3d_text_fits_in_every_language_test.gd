@@ -36,8 +36,8 @@ static func _plates() -> Array[Dictionary]:
 				sheet.free()
 		return shown
 	return [
-		# The binder's cover, about 20 cm across where the word sits.
-		{scene = "res://entities/ledger/ledger.tscn", label = "Binder/Label", texts = ["LEDGER"], box = 0.14},
+		# The paper label on the binder's cover, 13 cm across.
+		{scene = "res://entities/ledger/ledger.tscn", label = "Binder/Label", texts = ["LEDGER"], box = 0.13},
 		# The bare map table's index card, 50 cm.
 		{scene = "res://entities/map_table/map_table.tscn", label = "Filed/Tag", texts = [MapTable.ARCHIVE_TAG], box = 0.46},
 		# A roll's name tag, 66 cm, the lettering shrunk for long names (MapSheet.tag_size).
@@ -65,6 +65,12 @@ static func _plates() -> Array[Dictionary]:
 		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Stencil", texts = views, box = 0.036, lines = 2},
 		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Split/MapStencil", texts = views, box = 0.036, lines = 2},
 		{scene = "res://entities/farm_tv/farm_tv.tscn", label = "Corner/Tv/Space/Stencil", texts = views, box = 0.036, lines = 2},
+		# The fine print under the tally's $$$, the findings counter's ¶¶¶ and the chute's cabbage (brass plates
+		# about 9 cm between the screws at the ends of the line), and the word on the acceptance gauge's face (14 cm across there: 7 in the gauge's own units, it is set at twice its size).
+		{scene = "res://entities/tally_machine/tally_machine.tscn", label = "PlateLine", texts = ["TALLY MODEL 9  ·  DEPT. OF REVENUE"], box = 0.088},
+		{scene = "res://entities/tally_machine/findings_counter.tscn", label = "PlateLine", texts = ["DEPT. OF QUALITY"], box = 0.088},
+		{scene = "res://worlds/MainStoryWorld.tscn", label = "CabbageFeeder/PlateLine", texts = ["DEPT. OF SUPPLY"], box = 0.082},
+		{scene = "res://entities/price_slate/price_slate.tscn", label = "Gauge/GaugeWord", texts = ["ACCEPTANCE"], box = 0.07},
 		# The frames of the earlier games on the back wall: the brass plate on the bottom rail, about 29 cm.
 		{scene = "res://worlds/components/prior_venture_frame.tscn", label = "Plate",
 				texts = ["PRIOR VENTURE No. 1", "PRIOR VENTURE No. 2", "PRIOR VENTURE No. 3"], box = 0.27},
@@ -126,12 +132,15 @@ static func plate_problems(locales: PackedStringArray) -> Array[String]:
 			scenes[plate.scene] = load(plate.scene).instantiate()
 		var label: Label3D = scenes[plate.scene].get_node(plate.label)
 		var font := _font(label)
-		var wrap_px := label.width if label.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
 		for locale in locales:
 			TranslationServer.set_locale(locale)
 			var texts: Array = plate.texts.call() if plate.texts is Callable else plate.texts.map(func(key: String) -> String: return TranslationServer.translate(key))
 			for text: String in texts:
-				var size: int = plate.size.call(text) if plate.has("size") else (label as FitLabel3D).size_for(text) if label is FitLabel3D else label.font_size
+				if label is FitLabel3D and not plate.has("size"):
+					label.text = text
+					(label as FitLabel3D).refit()  # Its size, and whether it wraps (never inside a word without spaces).
+				var size: int = plate.size.call(text) if plate.has("size") else label.font_size
+				var wrap_px := label.width if label.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
 				var lines := _lines(font, size, text, wrap_px)
 				var widest: float = lines.max() * label.pixel_size
 				if widest > plate.box:

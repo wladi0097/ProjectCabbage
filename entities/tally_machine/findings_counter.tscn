@@ -49,6 +49,19 @@ tooltip = "Findings (¶): research points from the research lab. Cards priced in
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
+[node name="PlateLine" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766191, 0.642612, 0, -0.642612, 0.766191, -0.302, 0.176008, 0.0425927)
+cast_shadow = 0
+pixel_size = 0.000117
+modulate = Color(0.094, 0.075, 0.047, 1)
+shaded = true
+text = "DEPT. OF QUALITY"
+font = ExtResource("4_font")
+font_size = 56
+outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.088
+
 [node name="Intake" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.305, 0.27, 0)
 

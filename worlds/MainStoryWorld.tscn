@@ -84,6 +84,8 @@
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
 [ext_resource type="PackedScene" path="res://entities/telescope/telescope.tscn" id="telescope_1"]
 [ext_resource type="PackedScene" path="res://entities/telescope/final_directive.tscn" id="final_directive_1"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="plate_font"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="plate_fit"]
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.45, 0.58, 0.75, 1)
 sky_horizon_color = Color(0.75, 0.72, 0.68, 1)
@@ -339,6 +341,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1, 0.4)
 script = ExtResource("8_feeder")
 
 [node name="Model" parent="CabbageFeeder" unique_id=1967204359 instance=ExtResource("16_ramp")]
+
+[node name="PlateLine" type="Label3D" parent="CabbageFeeder"]
+transform = Transform3D(0.906179, -0.26599, -0.328769, 0.41226, 0.728874, 0.546611, 0.0942384, -0.630866, 0.770148, -0.00524, -0.210968, 0.315337)
+cast_shadow = 0
+pixel_size = 0.000109
+modulate = Color(0.094, 0.075, 0.047, 1)
+shaded = true
+text = "DEPT. OF SUPPLY"
+font = ExtResource("plate_font")
+font_size = 56
+outline_size = 0
+script = ExtResource("plate_fit")
+box = 0.082
 
 [node name="Ramp" type="StaticBody3D" parent="CabbageFeeder" unique_id=810543868]
 transform = Transform3D(0.8955, -0.4064, -0.1815, 0.4133, 0.9106, 0, 0.1653, -0.075, 0.9834, 0.5087, 0.0701, 0.0939)

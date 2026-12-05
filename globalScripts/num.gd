@@ -45,6 +45,22 @@ static func fit_size(font: Font, line: String, width: float, most: int, least :=
 	return px
 
 
+## Whether `shown` printed in `face` at `px` keeps every line narrower than `room` px: as it is, or wrapped
+## at `wrap_at` px (> 0) between words where the language allows, in at most `lines` lines (0: any).
+## FitLabel and FitLabel3D shrink until this holds.
+static func fits(face: Font, shown: String, px: int, room: float, wrap_at := -1.0, lines := 0) -> bool:
+	var paragraph := TextParagraph.new()
+	paragraph.add_string(shown, face, px)
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	paragraph.width = wrap_at
+	if lines > 0 and paragraph.get_line_count() > lines:
+		return false
+	for i in paragraph.get_line_count():
+		if paragraph.get_line_width(i) > room:
+			return false
+	return true
+
+
 ## English and German, the languages every layout is drawn and checked in (both csv files): HOME_TEXTS[i]
 ## is a language's game.csv, then its translations.csv.
 const HOME_TEXTS: Array[Translation] = [preload("res://ressources/translations/game.en.translation"),

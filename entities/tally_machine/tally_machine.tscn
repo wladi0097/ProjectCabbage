@@ -46,6 +46,19 @@ tooltip = "Coins: the money you have. Prices in $ (cards, upgrades, packs) are p
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
+[node name="PlateLine" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766191, 0.642612, 0, -0.642612, 0.766191, -0.302, 0.111835, 0.0964157)
+cast_shadow = 0
+pixel_size = 0.000117
+modulate = Color(0.094, 0.075, 0.047, 1)
+shaded = true
+text = "TALLY MODEL 9  ·  DEPT. OF REVENUE"
+font = ExtResource("4_font")
+font_size = 54
+outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.088
+
 [node name="Intake" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.305, 0.27, 0)
 
