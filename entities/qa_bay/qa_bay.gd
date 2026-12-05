@@ -51,7 +51,9 @@ const COUNTER_DROP_TIME := 0.4
 ## machine's hopper (the counter's Intake) exactly like a coin. A payout is split like coins
 ## (CoinPile.coin_values): the fewest ¶1, ¶5, ¶10, ¶50 and ¶100 tokens, a big one also ¶500, ¶1K,
 ## ¶5K and ¶10K tokens (¶500 and up carry a cold cyan rim), a huge one ¶100Ks drawn as the ¶10K.
-## The template is the Slip<n> node of the value's tier (slip_template).
+## The template is the Slip<n> node of the value's tier (slip_template). Tokens stay near the ¶1
+## token's size like the coins (CoinPile.SCALES; user: big chips looked too big): ¶1 is 0.9 wide and
+## 0.8 thick, each step up 1.8% wider and 4.5% thicker, ¶10K about 1.04 wide and 1.14 thick.
 ## SLIP_HALF is the token mesh's half thickness at scale 1. SLIP_AREA is cut into patches SLIP_CELL
 ## wide (7 x 6 of them, on the open mat where the hand and the coin robots reach); a patch is piled
 ## at most SLIP_REACH above the desk (three of the smallest tokens, one or two big ones), so no more

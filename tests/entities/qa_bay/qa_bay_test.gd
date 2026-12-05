@@ -470,6 +470,17 @@ func test_a_hundred_findings_payout_ejects_one_hundred_token_bigger_than_a_fifty
 	assert_object(look.call("Slip100")).is_not_equal(look.call("Slip50"))
 
 
+func test_every_findings_token_stays_near_the_one_token_size_growing_by_the_same_small_step() -> void:
+	var bay := _bay_in_tree()
+	for i in CoinPile.OLD_COINS:
+		var template: Node3D = bay.get_node(QaBay.slip_template(CoinPile.DENOMINATIONS[i]))
+		var wide := 0.9 * pow(1.018, i)
+		var thick := 0.8 * pow(1.045, i)
+		assert_vector(template.scale).is_equal_approx(Vector3(wide, thick, wide), Vector3.ONE * 0.002)
+	# The biggest token is barely wider than a coin step above the smallest (was about twice as wide).
+	assert_float((bay.get_node("Slip10000") as Node3D).scale.x).is_less(1.05)
+
+
 func test_findings_tokens_stop_at_ten_thousand_even_with_the_coins_past_it_open() -> void:
 	assert_bool(CoinPile.coin_values(5000000).all(func(v: int) -> bool: return QaBay.slip_template(v) == "Slip10000")).is_true()
 	assert_str(QaBay.slip_template(1000000000)).is_equal("Slip10000")

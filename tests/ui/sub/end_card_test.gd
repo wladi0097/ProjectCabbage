@@ -155,7 +155,8 @@ func test_the_credits_start_right_under_the_logo_dark_and_fade_in_as_the_roll_st
 	card.play()
 	await get_tree().create_timer(at.scroll - EndCard.CREDITS_LEAD - 0.3).timeout
 	var during_hold := credits.modulate.a
-	await get_tree().create_timer(EndCard.CREDITS_LEAD + EndCard.CREDITS_IN + 0.3).timeout
+	# 0.8 s of slack (0.08 s real at 10x): a loaded full run drops frames and missed a 0.3 s margin.
+	await get_tree().create_timer(EndCard.CREDITS_LEAD + EndCard.CREDITS_IN + 0.8).timeout
 	Engine.time_scale = 1.0
 	assert_float(during_hold).is_equal(0.0)  # Dark through the logo's hold.
 	assert_float(credits.modulate.a).is_equal_approx(1.0, 0.01)  # In just after the roll starts.
