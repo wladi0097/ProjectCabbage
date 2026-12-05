@@ -5,7 +5,7 @@ extends CanvasLayer
 ## replaces the one showing. One sound (Penalty) covers it all: the paper slap as it lands
 ## (IN_TIME), a thump and a low buzzer after it.
 
-const FONT := preload("res://assets/fonts/Oswald.ttf")
+const FONT := preload("res://assets/fonts/oswald_font.tres")
 const PAPER := Color(0.72, 0.73, 0.69)
 const INK := Color(0.13, 0.15, 0.14)
 const SIZE := Vector2(420, 220)

@@ -1377,7 +1377,7 @@ const TAB_TILT := -0.7
 const TAB_PINCHED := -1.3
 ## The tab's collision layer: nothing masks it, only the hand's pick ray (all layers) sees it.
 const PULL_LAYER := 1 << 19
-const FONT := preload("res://assets/fonts/Oswald.ttf")
+const FONT := preload("res://assets/fonts/oswald_font.tres")
 const FABRIC := Color(0.36, 0.39, 0.36)
 const BEAM := Color(0.78, 0.84, 0.84)
 const INK := Color(0.13, 0.15, 0.14)

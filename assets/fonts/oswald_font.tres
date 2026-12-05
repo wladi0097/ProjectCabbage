@@ -1,0 +1,29 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" uid="uid://t5a1wkev2xne" path="res://assets/fonts/Oswald.ttf" id="1_oswald"]
+[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="2_sup"]
+[ext_resource type="FontFile" uid="uid://bbgygyl5r28dn" path="res://assets/fonts/NotoSansJP.ttf" id="3_jp"]
+[ext_resource type="FontFile" uid="uid://cgsodsybxd6el" path="res://assets/fonts/NotoSansKR.ttf" id="4_kr"]
+[ext_resource type="FontFile" uid="uid://b3c4yklgner77" path="res://assets/fonts/NotoSansSC.ttf" id="5_sc"]
+
+[sub_resource type="FontVariation" id="jp"]
+base_font = ExtResource("3_jp")
+variation_opentype = {
+2003265652: 500
+}
+
+[sub_resource type="FontVariation" id="kr"]
+base_font = ExtResource("4_kr")
+variation_opentype = {
+2003265652: 500
+}
+
+[sub_resource type="FontVariation" id="sc"]
+base_font = ExtResource("5_sc")
+variation_opentype = {
+2003265652: 500
+}
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_sup"), SubResource("jp"), SubResource("kr"), SubResource("sc")])
+base_font = ExtResource("1_oswald")

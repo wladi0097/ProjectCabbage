@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const SCENE := preload("res://entities/telescope/universe.tscn")
 ## What each tier's board weighs in all, in Earths (SYSTEM, GALAXY, UNIVERSE).
 const TIER_MASS: Array[float] = [333450.0, 5e17, 1e30]
@@ -1685,24 +1687,25 @@ func test_our_fleet_on_its_way_to_a_body_rivals_hold_shows_its_chance_to_win() -
 	assert_str(universe.board(1)[2].threat_text()).is_equal(Universe.win_line("40", Survey.win_chance(survey.save, sent, 40.0)))
 
 
-func test_galaxy_names_never_overlap_on_screen_even_zoomed_out_in_german() -> void:
+func test_galaxy_names_never_overlap_on_screen_even_zoomed_out_in_every_language() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
 	var was := TranslationServer.get_locale()
-	TranslationServer.set_locale("de")
-	universe.zoom = Universe.GALAXY_NAMES_ZOOM  # Every name asks to be shown.
-	universe._process(10.0)
-	universe.sync(survey)
-	var boxes: Array[Rect2] = []
-	for planet in universe.board(1):
-		if planet.name_shown():
-			boxes.append(planet.name_rect(universe.camera))
-	TranslationServer.set_locale(was)
-	assert_int(boxes.size()).is_greater_equal(2)
-	for a in boxes.size():
-		for b in range(a + 1, boxes.size()):
-			assert_bool(boxes[a].intersects(boxes[b])).override_failure_message("%s / %s" % [boxes[a], boxes[b]]).is_false()
-	assert_bool(universe.board(1)[0].name_shown()).is_true()  # Home always keeps its name.
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		universe.zoom = Universe.GALAXY_NAMES_ZOOM  # Every name asks to be shown.
+		universe._process(10.0)
+		universe.sync(survey)
+		var boxes: Array[Rect2] = []
+		for planet in universe.board(1):
+			if planet.name_shown():
+				boxes.append(planet.name_rect(universe.camera))
+		TranslationServer.set_locale(was)
+		assert_int(boxes.size()).is_greater_equal(2)
+		for a in boxes.size():
+			for b in range(a + 1, boxes.size()):
+				assert_bool(boxes[a].intersects(boxes[b])).override_failure_message("%s / %s" % [boxes[a], boxes[b]]).is_false()
+		assert_bool(universe.board(1)[0].name_shown()).is_true()  # Home always keeps its name.
 
 
 func _crowded_universe(universe: Universe) -> Survey:

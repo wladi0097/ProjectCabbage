@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" uid="uid://bd1csfbq5wifs" path="res://assets/fonts/NunitoSans.ttf" id="1_nunito"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="2_oswald"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_oswald")])
+base_font = ExtResource("1_nunito")

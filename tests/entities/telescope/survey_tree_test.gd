@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const SHEET := preload("res://entities/telescope/survey_sheet.tscn")
 ## The tape's place at minute 68 of chapter 4 (research/chapter4-survey.md section 10): before it,
 ## nothing on the survey is priced in cabbages.
@@ -487,7 +489,7 @@ func _circle_hits_rect(centre: Vector2, radius: float, box: Rect2) -> bool:
 
 func test_no_survey_tree_line_passes_through_another_node_or_label() -> void:
 	var hits: Array[String] = []
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for view: Array in _layout_views():
 			for line: Array in _lines(view[0], view[1]):
@@ -520,7 +522,7 @@ func test_no_two_survey_tree_lines_cross() -> void:
 
 func test_no_two_survey_tree_labels_overlap_and_none_covers_a_node() -> void:
 	var hits: Array[String] = []
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for view: Array in _layout_views():
 			var labels := _labels(view[0], view[1])

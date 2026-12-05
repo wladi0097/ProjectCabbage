@@ -989,10 +989,10 @@ func _segment_hits_rect(from: Vector2, to: Vector2, box: Rect2) -> bool:
 	return false
 
 
-func test_theme_heading_plates_cover_no_node_other_edge_or_other_heading_in_english_or_german() -> void:
+func test_theme_heading_plates_cover_no_node_other_edge_or_other_heading_in_every_language() -> void:
 	var unit := Vector2(480.0, 300.0)
 	var r := 30.0
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for i in Projector.THEMES.size():
 			var box := UpgradeTree.theme_plate(Projector.THEMES[i], unit, r)
@@ -1059,8 +1059,8 @@ func test_an_old_save_keeps_both_old_discounts_and_one_with_the_first_gets_the_m
 	assert_float(first.pack_discount).is_equal_approx(0.7, 0.0001)
 
 
-func test_every_popup_body_wraps_to_the_popup_width_in_english_and_german() -> void:
-	for locale: String in ["en", "de"]:
+func test_every_popup_body_wraps_to_the_popup_width_in_every_language() -> void:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for node: Dictionary in Projector.NODES:
 			var shown := TranslationServer.translate(node.body)

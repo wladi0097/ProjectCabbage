@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 var _real_save: SaveGame
 var _locale: String
 
@@ -193,29 +195,30 @@ func test_a_ripe_square_waits_while_its_harvest_would_overfill_storage() -> void
 	assert_int(save.stock).is_equal(20)
 
 
-func test_every_hint_line_fits_the_screen_in_german_and_a_short_one_keeps_the_full_size() -> void:
+func test_every_hint_line_fits_the_screen_in_every_language_and_a_short_one_keeps_the_full_size() -> void:
 	var font := FarmScreen.screen_font()
 	var width := FarmScreen.SIZE.x - 72
 	var screen: FarmScreen = auto_free(load("res://entities/farm_screen/farm_screen.tscn").instantiate())
 	add_child(screen)
-	TranslationServer.set_locale("de")
-	var tr_ := func(text: String) -> String: return TranslationServer.translate(text)
-	var hints: Array[String] = [tr_.call(FarmScreen.OPENING) % [30, 3], tr_.call("Not enough money for seeds."), tr_.call("Not enough money."),
-			tr_.call("Clear the squares in order."), tr_.call("No seeds. Buy a pack under the seed box."),
-			tr_.call("%d seeds delivered.") % 99999, tr_.call("Standing order: %d seeds delivered.") % 99999, tr_.call("Harvested: +%d cabbages to stock.") % 99,
-			tr_.call("Planted. Ripe in %d s.") % 30, tr_.call("Square cleared."), tr_.call("Seed back in the box."),
-			tr_.call("Seed in hand. Let go over an empty square to plant it."), tr_.call("Drag a seed from the box onto an empty square."),
-			tr_.call("Grab the cabbage and yank it off its square."),
-			tr_.call("%d seeds in hand. Let go over an empty square: they fill it and its neighbours.") % 6, tr_.call("%d planted. Ripe in %d s.") % [6, 30],
-			tr_.call("Storage full (%d cabbages). Sell some first.") % 99999, tr_.call("Rotten square cleared."),
-			tr_.call("Golden harvest: +%d golden cabbages to stock.") % 99,
-			tr_.call("Harvested by hand: +%d cabbages (GREEN THUMB ×%s).") % [99, "1.25"],
-			tr_.call("A farm is waiting for its field: click a square under a green arrow."),
-			tr_.call("Farm established: this square now harvests %d× the cabbages.") % 30]
-	for hint in hints:
-		var size := FarmScreen.msg_size(font, hint, width)
-		assert_float(font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) 				.override_failure_message("%s at %d px" % [hint, size]).is_less_equal(width)
-	assert_int(FarmScreen.msg_size(font, "Ripe.", width)).is_equal(22)
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		var tr_ := func(text: String) -> String: return TranslationServer.translate(text)
+		var hints: Array[String] = [tr_.call(FarmScreen.OPENING) % [30, 3], tr_.call("Not enough money for seeds."), tr_.call("Not enough money."),
+				tr_.call("Clear the squares in order."), tr_.call("No seeds. Buy a pack under the seed box."),
+				tr_.call("%d seeds delivered.") % 99999, tr_.call("Standing order: %d seeds delivered.") % 99999, tr_.call("Harvested: +%d cabbages to stock.") % 99,
+				tr_.call("Planted. Ripe in %d s.") % 30, tr_.call("Square cleared."), tr_.call("Seed back in the box."),
+				tr_.call("Seed in hand. Let go over an empty square to plant it."), tr_.call("Drag a seed from the box onto an empty square."),
+				tr_.call("Grab the cabbage and yank it off its square."),
+				tr_.call("%d seeds in hand. Let go over an empty square: they fill it and its neighbours.") % 6, tr_.call("%d planted. Ripe in %d s.") % [6, 30],
+				tr_.call("Storage full (%d cabbages). Sell some first.") % 99999, tr_.call("Rotten square cleared."),
+				tr_.call("Golden harvest: +%d golden cabbages to stock.") % 99,
+				tr_.call("Harvested by hand: +%d cabbages (GREEN THUMB ×%s).") % [99, "1.25"],
+				tr_.call("A farm is waiting for its field: click a square under a green arrow."),
+				tr_.call("Farm established: this square now harvests %d× the cabbages.") % 30]
+		for hint in hints:
+			var size := FarmScreen.msg_size(font, hint, width)
+			assert_float(font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) 				.override_failure_message("%s at %d px" % [hint, size]).is_less_equal(width)
+		assert_int(FarmScreen.msg_size(font, "Ripe.", width)).is_equal(22)
 
 
 ## A farm (square 0 a farm square with two of three seeds ripe, square 1 a ripe plain square), GREEN
@@ -255,27 +258,29 @@ func test_nothing_is_explained_away_from_the_numbers_or_over_a_square_that_is_no
 	assert_str(FarmScreen.hover_at(save, Vector2(5, 5))).is_equal("")
 
 
-func test_every_hover_explanation_is_in_german_and_fits_the_hint_line() -> void:
-	var save := _numbers_farm()
-	save.farm_bought.append("irrigation")
-	save.farm_square_mult = 30.0
-	save.farm_hand_share = 0.25
-	TranslationServer.set_locale("de")
-	var font := FarmScreen.screen_font()
-	var width := FarmScreen.SIZE.x - 72
-	var keys := ["ripe:0", "ripe:1", "count:0", "bay:0", "bay:2", "plot:%d" % save.farm_plots, "plot:23"]
-	FarmScreen.harvest(save, 0)
-	keys.append("count:0")  # One ripe left: the same line.
-	for key: String in keys:
-		var text := FarmScreen.hover_hint(save, key)
-		assert_str(text).override_failure_message(key).is_not_empty()
-		assert_bool(text.begins_with("Pull") or text.contains("Tractor") or text.contains("Clearing") or text.contains("Locked") or text.contains("beds")) \
-				.override_failure_message("%s untranslated: %s" % [key, text]).is_false()
-		var size := FarmScreen.msg_size(font, text, width)
-		assert_float(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x).override_failure_message(text).is_less_equal(width)
-	var no_ripe := _seeded_farm(1)
-	no_ripe.farm_seed_clocks[0] = PackedFloat32Array([1.0])
-	assert_str(FarmScreen.hover_hint(no_ripe, "count:0")).is_not_empty()
+func test_every_hover_explanation_is_translated_and_fits_the_hint_line_in_every_language() -> void:
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		var save := _numbers_farm()
+		save.farm_bought.append("irrigation")
+		save.farm_square_mult = 30.0
+		save.farm_hand_share = 0.25
+		var font := FarmScreen.screen_font()
+		var width := FarmScreen.SIZE.x - 72
+		var keys := ["ripe:0", "ripe:1", "count:0", "bay:0", "bay:2", "plot:%d" % save.farm_plots, "plot:23"]
+		FarmScreen.harvest(save, 0)
+		keys.append("count:0")  # One ripe left: the same line.
+		for key: String in keys:
+			var text := FarmScreen.hover_hint(save, key)
+			assert_str(text).override_failure_message(key).is_not_empty()
+			if lang != "en":
+				assert_bool(text.begins_with("Pull") or text.contains("Tractor") or text.contains("Clearing") or text.contains("Locked") or text.contains("beds")) \
+						.override_failure_message("%s %s untranslated: %s" % [lang, key, text]).is_false()
+			var size := FarmScreen.msg_size(font, text, width)
+			assert_float(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x).override_failure_message(text).is_less_equal(width)
+		var no_ripe := _seeded_farm(1)
+		no_ripe.farm_seed_clocks[0] = PackedFloat32Array([1.0])
+		assert_str(FarmScreen.hover_hint(no_ripe, "count:0")).is_not_empty()
 
 
 func test_the_hint_line_shows_a_hovered_numbers_explanation_until_something_else_is_said() -> void:

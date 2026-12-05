@@ -180,10 +180,16 @@ func test_the_farm_tree_is_drawn_in_the_screens_green_phosphor() -> void:
 	assert_object(tree.ground).is_equal(Color(0.05, 0.07, 0.06))
 
 
+static func _ascent(font: Font, size: int, text: String) -> float:
+	var line := TextLine.new()
+	line.add_string(text, font, size)
+	return line.get_line_ascent()
+
+
 ## Oswald at weight 700: the face the Findings counter's drums are printed in.
 func _is_counter_face(font: Font) -> bool:
 	var face := font as FontVariation
-	return face != null and face.base_font.resource_path == "res://assets/fonts/Oswald.ttf" \
+	return face != null and face.base_font.resource_path == "res://assets/fonts/oswald_font.tres" \
 			and face.variation_opentype.get(TextServerManager.get_primary_interface().name_to_tag("wght")) == 700
 
 
@@ -214,11 +220,13 @@ func test_the_findings_number_and_its_word_sit_on_one_baseline_level_with_the_ti
 	add_child(screen)
 	var budget: RichTextLabel = screen.get_node("BudgetLine")
 	var title: Label = screen.get_node("Title")
-	# One rich text line lays every span on the tallest font's ascent: that is its baseline.
+	# One rich text line lays every span on the tallest font's ascent: that is its baseline (the ascent of
+	# the faces its letters are printed in, not of the CJK fallbacks they never reach).
+	var shown := "BUDGET FINDINGS ¶0123456789"
 	var baseline := budget.position.y + maxf(
-			budget.get_theme_font("normal_font").get_ascent(budget.get_theme_font_size("normal_font_size")),
-			budget.get_theme_font("bold_font").get_ascent(budget.get_theme_font_size("bold_font_size")))
-	var title_baseline := title.position.y + title.get_theme_font("font").get_ascent(title.get_theme_font_size("font_size"))
+			_ascent(budget.get_theme_font("normal_font"), budget.get_theme_font_size("normal_font_size"), shown),
+			_ascent(budget.get_theme_font("bold_font"), budget.get_theme_font_size("bold_font_size"), shown))
+	var title_baseline := title.position.y + _ascent(title.get_theme_font("font"), title.get_theme_font_size("font_size"), title.text)
 	assert_float(baseline).is_equal_approx(title_baseline, 1.0)
 	var was := TranslationServer.get_locale()
 	for locale: String in ["en", "de"]:

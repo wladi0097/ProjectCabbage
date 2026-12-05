@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const HandScript := preload("res://globalScripts/hand.gd")
 
 
@@ -90,15 +92,16 @@ func test_a_docked_boss_report_leaves_the_board_hover_slips_up() -> void:
 	Hand._process(0.0)
 
 
-func test_a_german_holding_line_fits_one_line_of_the_tooltip_slip() -> void:
+func test_a_holding_line_fits_one_line_of_the_tooltip_slip_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
-	TranslationServer.set_locale("de")
-	var font := Hand._tip_label.get_theme_font(&"font")
-	for key: String in ["HOLDING · HEAD OFFICE ONLY", "AWAITING COUNTERSIGNATURE · %d S"]:
-		var line := tr(key).replace("%d", "88")
-		var wide := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		assert_float(wide).override_failure_message("%s: %d px" % [line, wide]).is_less_equal(HandScript.TOOLTIP_WIDTH)
-	TranslationServer.set_locale(locale)
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		var font := Hand._tip_label.get_theme_font(&"font")
+		for key: String in ["HOLDING · HEAD OFFICE ONLY", "AWAITING COUNTERSIGNATURE · %d S"]:
+			var line := tr(key).replace("%d", "88")
+			var wide := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			assert_float(wide).override_failure_message("%s: %d px" % [line, wide]).is_less_equal(HandScript.TOOLTIP_WIDTH)
+		TranslationServer.set_locale(locale)
 
 
 func test_a_view_that_blocks_the_hand_lends_it_tooltip_text_only_while_it_keeps_lending() -> void:

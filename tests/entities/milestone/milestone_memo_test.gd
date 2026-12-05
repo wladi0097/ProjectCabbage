@@ -486,6 +486,22 @@ func test_a_long_memo_body_wraps_and_shrinks_to_fit_the_paper_instead_of_being_c
 	assert_int(Memo.body_size("Ten cabbages.\nNo action is required.", width)).is_equal(Memo.BODY_SIZE)  # Short: full size.
 
 
+func test_every_memo_body_and_its_re_line_fit_the_paper_in_every_language() -> void:
+	var width := Memo.SIZE.x - 56.0
+	var was := TranslationServer.get_locale()
+	for locale: String in preload("res://tests/game_locales.gd").all():
+		TranslationServer.set_locale(locale)
+		for m: Dictionary in Memo.MEMOS:
+			var line: String = tr("Effective immediately: ") + tr(m.bonus) if m.has("bonus") else tr(Memo.NO_BONUS)
+			var body := tr(m.get("note", "")) + "\n" + line
+			var drawn := Memo.FONT.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, width, Memo.body_size(body, width))
+			assert_float(drawn.y).override_failure_message("%s %s body: %s" % [locale, m.id, body]).is_less_equal(Memo.BODY_BOTTOM - Memo.BODY_TOP)
+			var re := Memo.re_line(m)
+			var re_size := Num.fit_size(Memo.FONT, re, width, Memo.RE_SIZE, Memo.RE_MIN)
+			assert_float(Memo.FONT.get_string_size(re, HORIZONTAL_ALIGNMENT_LEFT, -1, re_size).x).override_failure_message("%s %s RE: %s" % [locale, m.id, re]).is_less_equal(width)
+	TranslationServer.set_locale(was)
+
+
 ## The memos of chapter 4 (THE SURVEY), in MEMOS order.
 const CHAPTER_4 := ["survey_first_body", "survey_galaxy", "survey_universe", "survey_one_percent", "survey_done",
 		"bodies_50", "head_office", "walkout_1", "survey_battle_1", "survey_underdog", "raid_outnumbered", "route_cleared",

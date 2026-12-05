@@ -13,9 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/survey_tab_icon.svg" id="12_survey"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/desk_tab_icon.svg" id="13_desk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/help_tab_icon.svg" id="14_help"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="15_oswald"]
-[ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="16_noto"]
-[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="17_sup"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="15_oswald"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_1.wav" id="snd_tally_tick_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="snd_tally_tick_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_3.wav" id="snd_tally_tick_3"]
@@ -148,7 +146,6 @@ corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 
 [sub_resource type="FontVariation" id="ArrowFace"]
-fallbacks = Array[Font]([ExtResource("17_sup"), ExtResource("16_noto")])
 base_font = ExtResource("15_oswald")
 
 [sub_resource type="StyleBoxFlat" id="Buff"]

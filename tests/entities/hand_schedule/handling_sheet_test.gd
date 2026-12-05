@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const SHEET := preload("res://entities/hand_schedule/handling_sheet.tscn")
 
 var _real_save: SaveGame
@@ -109,10 +111,10 @@ func test_the_paper_closes_on_x_esc_or_a_click_outside() -> void:
 	assert_bool(sheet.visible).override_failure_message("a click outside").is_false()
 
 
-func test_the_paper_fits_a_1920_by_1080_screen_in_english_and_german() -> void:
+func test_the_paper_fits_a_1920_by_1080_screen_in_every_language() -> void:
 	var sheet := _sheet()
 	var was := TranslationServer.get_locale()
-	for locale: String in ["en", "de"]:
+	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		sheet.open()
 		await get_tree().process_frame

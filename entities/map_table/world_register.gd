@@ -333,7 +333,7 @@ func hint(spot: StringName) -> String:
 
 ## The hint slip on the camp's marker: only the camp's name (its level is on the deed a click opens). Never its country.
 static func camp_hint(_save: SaveGame) -> String:
-	return TranslationServer.translate(BanditCamp.NAME).capitalize()
+	return Num.title(TranslationServer.translate(BanditCamp.NAME))
 
 
 func hover(spot: StringName) -> void:

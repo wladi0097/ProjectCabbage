@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dognolxwdsylo" path="res://entities/price_slate/price_slate.gd" id="1_slate"]
 [ext_resource type="Script" uid="uid://b8vly5jskxxs3" path="res://entities/components/interactable.gd" id="2_interactable"]
 [ext_resource type="PackedScene" uid="uid://5qmkn8lfw4rr" path="res://assets/meshes/Machines/price_slate.blend" id="3_model"]
-[ext_resource type="FontFile" uid="uid://t5a1wkev2xne" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="5_cue"]
 [ext_resource type="PackedScene" uid="uid://c3wahtk4uq57x" path="res://assets/meshes/Machines/acceptance_gauge.blend" id="6_gauge"]
 [ext_resource type="PackedScene" path="res://entities/components/cog_switch.tscn" id="7_switch"]

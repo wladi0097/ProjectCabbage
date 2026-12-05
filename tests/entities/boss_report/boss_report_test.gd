@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const Report := preload("res://entities/boss_report/boss_report.gd")
 const Events := preload("res://globalScripts/game_events.gd")
 
@@ -83,9 +85,9 @@ func test_the_ok_and_wishlist_buttons_lie_clear_of_the_signature_field_and_each_
 	assert_bool(Rect2(Vector2.ZERO, Report.SIZE).encloses(Report.SIGN_BOX)).is_true()
 
 
-func test_every_report_text_fits_its_paper_in_english_and_german() -> void:
+func test_every_report_text_fits_its_paper_in_every_language() -> void:
 	var ids: Array = ["closing", "welcome", "demo_end"] + Events.EVENTS.keys()
-	for lang in ["en", "de"]:
+	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		for id: String in ids:
 			var fit := Report.layout(Report.report(id))

@@ -10,8 +10,8 @@ const PAPER := preload("res://assets/textures/card_paper/card_paper_albedo.png")
 const WAR_PAPER := preload("res://assets/textures/card_paper/card_paper_war_albedo.png")
 ## A space card's paper (UpgradeCard.space_card, checked first): the header band cold blue.
 const SPACE_PAPER := preload("res://assets/textures/card_paper/card_paper_space_albedo.png")
-const TITLE_FONT := preload("res://assets/fonts/Oswald.ttf")
-const BODY_FONT := preload("res://assets/fonts/NunitoSans.ttf")
+const TITLE_FONT := preload("res://assets/fonts/oswald_font.tres")
+const BODY_FONT := preload("res://assets/fonts/nunito_font.tres")
 const INK := Color(0.9, 0.89, 0.84)
 ## The flavour line's ink: a touch darker, so it reads as an aside.
 const FLAVOUR_INK := Color(0.68, 0.68, 0.64)

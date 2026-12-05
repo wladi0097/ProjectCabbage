@@ -229,7 +229,7 @@ func test_hovering_the_camps_pin_shows_only_the_camps_name_and_never_its_country
 	for n in 20:
 		save.bandit_camp = (n * 7907) | 1
 		var hint := WorldSheet.camp_hint(save)
-		assert_str(hint).is_equal(TranslationServer.translate(BanditCamp.NAME).capitalize())
+		assert_str(hint).is_equal(Num.title(TranslationServer.translate(BanditCamp.NAME)))
 		for country: StringName in WorldSheet.COUNTRIES:
 			assert_str(hint.to_lower()).not_contains(String(country).replace("_", " "))
 

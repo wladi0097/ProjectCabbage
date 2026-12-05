@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://worlds/components/prior_venture_frame.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/meshes/Props/prior_venture_frame.blend" id="2_model"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="3_oswald"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="3_oswald"]
 
 [node name="PriorVentureFrame" type="Node3D"]
 script = ExtResource("1_script")

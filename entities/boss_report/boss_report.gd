@@ -322,7 +322,7 @@ func _draw_paper() -> void:
 		_fit = layout(r)
 	var fit := _fit
 	_paper.draw_multiline_string(Memo.FONT, Vector2(30, TEXT_TOP + Memo.FONT.get_ascent(fit.re)), tr(r.re) + "!", HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.re, RE_LINES, ink)
-	_paper.draw_multiline_string(Memo.BODY_FONT, Vector2(30, fit.body_y + Memo.BODY_FONT.get_ascent(fit.body)), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.body, -1, Color(ink, 0.9))
+	_paper.draw_multiline_string(Memo.BODY_FONT, Vector2(30, fit.body_y + Memo.BODY_FONT.base_font.get_ascent(fit.body)), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.body, -1, Color(ink, 0.9))
 	if r.get("buttons", false):
 		# WISHLIST and DONE instead of a signature.
 		# Steam's own green button (the one deliberate break from the palette: it is Steam's, not ours).

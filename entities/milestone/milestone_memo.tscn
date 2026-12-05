@@ -4,7 +4,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_land_1.wav" id="2_land"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_hover_1.wav" id="4_rustle"]
 [ext_resource type="PackedScene" path="res://assets/meshes/Props/files_folder.blend" id="5_folder"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_oswald"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="7_interactable"]
 
 [sub_resource type="StyleBoxFlat" id="ScrollTrack"]

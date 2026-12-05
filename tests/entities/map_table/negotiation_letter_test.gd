@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 var _locale: String
 
 
@@ -106,16 +108,17 @@ func test_a_bribe_is_laid_out_in_coin_stacks() -> void:
 	assert_bool((letter.get_node("Clink") as SoundCue).playing).is_true()
 
 
-func test_in_german_the_offer_header_and_the_fullest_total_sit_side_by_side_without_touching() -> void:
-	TranslationServer.set_locale("de")
-	var letter := _letter()
-	var head := letter.get_node("Page/Form/Pile/Head") as Label
-	var total := letter.get_node("Page/Form/Pile/Total") as Label
-	var width := func(label: Label, text: String) -> float:
-		return label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
-	# The header at its last offer (FarmRegister.ROUNDS) and the fullest offer: 15 bundles of 75 cabbages.
-	var head_end: float = head.position.x + width.call(head, tr("OFFER %d OF %d") % [FarmRegister.ROUNDS, FarmRegister.ROUNDS])
-	for text: String in [NegotiationLetter.amount_text("stock", 1125), NegotiationLetter.amount_text("coins", 225000)]:
-		var total_start: float = total.position.x + total.size.x - width.call(total, text)
-		assert_float(head_end).override_failure_message("%s starts at %d, the header ends at %d" % [text, total_start, head_end]).is_less(total_start - 8.0)
-	assert_float(width.call(head, tr("OFFER %d OF %d") % [FarmRegister.ROUNDS, FarmRegister.ROUNDS])).is_less(head.size.x)
+func test_in_every_language_the_offer_header_and_the_fullest_total_sit_side_by_side_without_touching() -> void:
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		var letter := _letter()
+		var head := letter.get_node("Page/Form/Pile/Head") as Label
+		var total := letter.get_node("Page/Form/Pile/Total") as Label
+		var width := func(label: Label, text: String) -> float:
+			return label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+		# The header at its last offer (FarmRegister.ROUNDS) and the fullest offer: 15 bundles of 75 cabbages.
+		var head_end: float = head.position.x + width.call(head, tr("OFFER %d OF %d") % [FarmRegister.ROUNDS, FarmRegister.ROUNDS])
+		for text: String in [NegotiationLetter.amount_text("stock", 1125), NegotiationLetter.amount_text("coins", 225000)]:
+			var total_start: float = total.position.x + total.size.x - width.call(total, text)
+			assert_float(head_end).override_failure_message("%s starts at %d, the header ends at %d" % [text, total_start, head_end]).is_less(total_start - 8.0)
+		assert_float(width.call(head, tr("OFFER %d OF %d") % [FarmRegister.ROUNDS, FarmRegister.ROUNDS])).is_less(head.size.x)

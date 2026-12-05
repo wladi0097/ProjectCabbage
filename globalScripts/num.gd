@@ -41,6 +41,17 @@ static func fit_size(font: Font, line: String, width: float, most: int, least :=
 	return px
 
 
+## Translated `line` in capitals the way `locale` writes them (String.to_upper does not know Turkish:
+## there i is İ and ı is I).
+static func upper(line: String, locale := TranslationServer.get_locale()) -> String:
+	return TextServerManager.get_primary_interface().string_to_upper(line, locale)
+
+
+## Translated `line` with each word capitalised the way `locale` does it ("BANDİT KAMPI" is "Bandit Kampı").
+static func title(line: String, locale := TranslationServer.get_locale()) -> String:
+	return TextServerManager.get_primary_interface().string_to_title(line, locale)
+
+
 ## The raised digits a power of ten is written with (OswaldSuperscripts.ttf fills in what Oswald lacks).
 const SUPERSCRIPT := "⁰¹²³⁴⁵⁶⁷⁸⁹"
 

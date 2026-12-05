@@ -5,7 +5,7 @@ extends Control
 ## It pops in with a shake, holds, and fades. Never takes the mouse. Only over the desk: while the
 ## camera is at the farm TV (FarmTv.away) no slip is hung, and one already up stays out of sight.
 
-const FONT := preload("res://assets/fonts/Oswald.ttf")
+const FONT := preload("res://assets/fonts/oswald_font.tres")
 const PAPER := ManagerBubble.PAPER
 const INK := ManagerBubble.INK
 const RED := Color(0.72, 0.13, 0.1)

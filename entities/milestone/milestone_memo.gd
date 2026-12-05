@@ -14,8 +14,8 @@ extends CanvasLayer
 ## between the memos and the boss's signed notes (newest first).
 ## An X in the top-right corner, a click outside the cards or Esc closes it.
 
-const FONT := preload("res://assets/fonts/Oswald.ttf")
-const BODY_FONT := preload("res://assets/fonts/NunitoSans.ttf")
+const FONT := preload("res://assets/fonts/oswald_font.tres")
+const BODY_FONT := preload("res://assets/fonts/nunito_font.tres")
 const PAPER := Color(0.72, 0.73, 0.69)
 const INK := Color(0.13, 0.15, 0.14)
 ## The ink line under the stamp glyph.
@@ -691,6 +691,15 @@ const BODY_SIZE := 21
 const BODY_MIN := 13
 
 
+## The TO / FROM / RE line: RE_SIZE print, smaller (not under RE_MIN) for a long subject.
+const RE_SIZE := 16
+const RE_MIN := 11
+
+
+static func re_line(m: Dictionary) -> String:
+	return TranslationServer.translate("TO: DESK 4     FROM: MANAGEMENT     RE: ") + TranslationServer.translate(m.get("re", ""))
+
+
 ## The print size at which `body` wrapped to `width` px fits the paper's body room.
 static func body_size(body: String, width: float) -> int:
 	var size := BODY_SIZE
@@ -729,7 +738,8 @@ func _draw_paper() -> void:
 	_paper.draw_string(FONT, Vector2(28, 52), tr("MEMORANDUM"), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, INK)
 	_paper.draw_string(FONT, Vector2(28, 52), tr("INTERNAL  |  DO NOT REPLY"), HORIZONTAL_ALIGNMENT_RIGHT, w - 56, 14, Color(INK, 0.6))
 	_paper.draw_line(Vector2(28, 66), Vector2(w - 28, 66), INK, 2.0)
-	_paper.draw_string(FONT, Vector2(28, 92), tr("TO: DESK 4     FROM: MANAGEMENT     RE: ") + tr(_memo.re), HORIZONTAL_ALIGNMENT_LEFT, w - 56, 16, Color(INK, 0.8))
+	var re := re_line(_memo)
+	_paper.draw_string(FONT, Vector2(28, 92), re, HORIZONTAL_ALIGNMENT_LEFT, w - 56, Num.fit_size(FONT, re, w - 56, RE_SIZE, RE_MIN), Color(INK, 0.8))
 	var line: String = tr("Effective immediately: ") + tr(_memo.bonus) if _memo.has("bonus") else tr(NO_BONUS)
 	var body := tr(_memo.note) + "\n" + line
 	var size := body_size(body, w - 56)

@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const TREE := preload("res://entities/components/upgrade_tree/upgrade_tree.tscn")
 
 var _real_save: SaveGame
@@ -184,9 +186,9 @@ func test_a_form_not_dealt_yet_is_named_but_said_not_to_have_reached_the_desk() 
 	assert_str(UpgradeTree.form_lock(first, save)[2]).is_equal(UpgradeTree.FORM_NOT_YET)
 
 
-func test_the_form_lock_sentence_fits_the_popup_for_every_form_in_english_and_german() -> void:
+func test_the_form_lock_sentence_fits_the_popup_for_every_form_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
-	for lang: String in ["en", "de"]:
+	for lang: String in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		for card: Dictionary in UpgradeDesk.CARDS:
 			for sentence: String in [UpgradeTree.FORM_ON_DESK, UpgradeTree.FORM_NOT_YET]:
@@ -295,13 +297,13 @@ func test_the_farm_tree_categories_point_at_upgrades_paid_in_findings() -> void:
 const FARM_FONT := preload("res://assets/fonts/terminal_font.tres")
 
 
-func test_every_category_popup_fits_in_english_and_german() -> void:
+func test_every_category_popup_fits_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
 	var measure := func(text: String, font_size: int, face: Font) -> float:
 		return face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var size := func(text: String, font_size: int) -> float:  # Lines both trees draw: the wider face.
 		return maxf(measure.call(text, font_size, UpgradeTree.FONT), measure.call(text, font_size, FARM_FONT))
-	for lang: String in ["en", "de"]:
+	for lang: String in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		for tree: Script in [Projector, FarmTree]:
 			var face: Font = (FARM_FONT as Font) if tree == FarmTree else (UpgradeTree.FONT as Font)  # Each tree in the face it draws with.

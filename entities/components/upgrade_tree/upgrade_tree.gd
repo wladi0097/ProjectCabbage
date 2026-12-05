@@ -21,7 +21,7 @@ extends Control
 signal bought(id: String, paid: int)
 signal denied
 
-const FONT := preload("res://assets/fonts/Oswald.ttf")
+const FONT := preload("res://assets/fonts/oswald_font.tres")
 const HOLD_TIME := 0.6
 ## Zoomed right out, the whole tree with its theme headings fits.
 const ZOOM_MIN := 0.27
@@ -759,16 +759,16 @@ static func next_pick(tree: Script, ids: Array, save: SaveGame) -> Dictionary:
 ## A popup body `text` (already translated) word-wrapped to POPUP_TEXT at POPUP_BODY: its own line
 ## breaks kept, a word too long for a line left on one of its own.
 static func popup_lines(text: String, face: Font = FONT) -> PackedStringArray:
+	# The text server breaks where the language allows: between words, or inside a run too wide for a line (CJK has no spaces).
 	var out := PackedStringArray()
 	for paragraph in text.split("\n"):
-		var line := ""
-		for word in paragraph.split(" ", false):
-			var longer := word if line.is_empty() else line + " " + word
-			if not line.is_empty() and face.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, POPUP_BODY).x > POPUP_TEXT:
-				out.append(line)
-				longer = word
-			line = longer
-		out.append(line)
+		var lines := TextParagraph.new()
+		lines.add_string(paragraph, face, POPUP_BODY)
+		lines.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		lines.width = POPUP_TEXT
+		for i in maxi(lines.get_line_count(), 1):
+			var at := lines.get_line_range(i)
+			out.append(paragraph.substr(at.x, at.y - at.x).strip_edges())
 	return out
 
 

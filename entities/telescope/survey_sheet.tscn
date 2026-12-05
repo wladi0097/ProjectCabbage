@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/coin_deposit_1.wav" id="3_buy"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="4_denied"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_chart.gdshader" id="5_chart"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_font"]
 [ext_resource type="PackedScene" path="res://entities/telescope/drone_spec_panel.tscn" id="7_spec"]
 
 [sub_resource type="ShaderMaterial" id="Chart"]

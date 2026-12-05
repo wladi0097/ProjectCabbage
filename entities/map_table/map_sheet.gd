@@ -39,9 +39,13 @@ const BAND_UNTIL := 0.02
 ## top left, in the sea.
 const HINT_PIXEL := Vector2(110.0, 300.0)
 ## The name tag's lettering is set this big (Label3D font size), and smaller for a name longer than
-## TAG_CHARS, so it stays on the card.
+## TAG_CHARS, so it stays on the card, and smaller still if it is wider than TAG_WIDTH (full-width
+## CJK letters: 14 of them measured 0.98 m on the 0.62 m card).
 const TAG_FONT := 140
 const TAG_CHARS := 16
+## The card's width in the tag label's pixels (0.6 m at pixel_size 0.0005), a hair inside its 0.62 m.
+const TAG_WIDTH := 1200.0
+const TAG_FACE := preload("res://assets/fonts/oswald_font.tres")
 
 ## Which sheet this is (MapTable.show_sheet), its name on the hint slip over its roll, and the name
 ## on its roll's tag (roll_name; "": the title; tag_name).
@@ -125,7 +129,7 @@ func hint_title() -> String:
 
 ## The name on its roll's tag, in capitals: `roll_name`, or its title.
 func tag_name() -> String:
-	return tr(roll_name if roll_name != "" else title).to_upper()
+	return Num.upper(tr(roll_name if roll_name != "" else title))
 
 
 ## Relabels the roll's tag (roll_name): ARCHIVED: EARTH on the world sheet (MapTable.archived).
@@ -139,10 +143,12 @@ func _print_tag() -> void:
 	_roll_tag_text.font_size = tag_size(_roll_tag_text.text)
 
 
-## The tag lettering's font size for `shown`: TAG_FONT, smaller for a name longer than TAG_CHARS.
+## The tag lettering's font size for `shown`: TAG_FONT, smaller for a name longer than TAG_CHARS,
+## and never wider than TAG_WIDTH as measured.
 static func tag_size(shown: String) -> int:
 	var letters := maxi(shown.length(), 1)
-	return roundi(TAG_FONT * minf(TAG_CHARS, letters) / letters)
+	var by_letters := roundi(TAG_FONT * minf(TAG_CHARS, letters) / letters)
+	return mini(by_letters, Num.fit_size(TAG_FACE, shown, TAG_WIDTH, TAG_FONT))
 
 
 ## What can be pointed at on the open sheet at art pixel `pixel` (a farm site's id), or nothing.

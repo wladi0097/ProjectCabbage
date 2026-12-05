@@ -55,7 +55,7 @@ const WAIT_LEFT := -0.158
 const WAIT_GAP := 0.008
 const WAIT_HEIGHT := 0.068
 const WAIT_SIZE := 84
-const TITLE_FONT := preload("res://assets/fonts/Oswald.ttf")
+const TITLE_FONT := preload("res://assets/fonts/oswald_font.tres")
 ## Fine pixels and big font sizes keep the text crisp.
 const PIXEL := 0.0003
 ## The corner the hand pinches, in the card's look space (near left, a little in from the edges).

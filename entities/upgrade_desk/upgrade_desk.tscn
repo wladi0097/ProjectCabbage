@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cyckbeof4u05s" path="res://assets/meshes/Props/inbox_tray.blend" id="4_tray"]
 [ext_resource type="PackedScene" uid="uid://b8dosoai5wba8" path="res://assets/meshes/Machines/approval_press.blend" id="5_press"]
 [ext_resource type="PackedScene" uid="uid://dmc0og2ryhoub" path="res://assets/meshes/Props/spike_file.blend" id="6_spike"]
-[ext_resource type="FontFile" uid="uid://t5a1wkev2xne" path="res://assets/fonts/Oswald.ttf" id="7_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="7_font"]
 [ext_resource type="PackedScene" path="res://ui/elements/paper_note.tscn" id="8_note"]
 [ext_resource type="Material" uid="uid://bskprm6ttwxpr" path="res://assets/materials/card_paper.tres" id="9_paper"]
 [ext_resource type="Texture2D" uid="uid://bgkvw0g1orfpm" path="res://assets/textures/card_paper/card_paper_albedo.png" id="10_paper_tex"]

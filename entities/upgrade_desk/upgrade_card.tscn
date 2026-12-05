@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="2_interactable"]
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="9_conv"]
 [ext_resource type="Material" path="res://assets/materials/card_paper.tres" id="3_paper"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="5_icon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/farm_icon.svg" id="6_farm"]
 

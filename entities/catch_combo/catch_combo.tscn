@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://h1fle8wtkkts"]
 
 [ext_resource type="Script" uid="uid://bpgfd372as2i2" path="res://entities/catch_combo/catch_combo.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://t5a1wkev2xne" path="res://assets/fonts/Oswald.ttf" id="2_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="2_font"]
 [ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="3_cue"]
 [ext_resource type="AudioStream" uid="uid://bbbo22sd4tyyy" path="res://assets/audio/effects/tally_tick_2.wav" id="4_tick"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/combo_sting_1.wav" id="5_sting1"]

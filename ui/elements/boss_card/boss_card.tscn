@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/elements/boss_card/boss_card.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/elements/boss_card/tremor_effect.gd" id="2_tremor"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="3_oswald"]
-[ext_resource type="FontFile" path="res://assets/fonts/NunitoSans.ttf" id="4_nunito"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="3_oswald"]
+[ext_resource type="FontVariation" path="res://assets/fonts/nunito_font.tres" id="4_nunito"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_land_1.wav" id="5_land"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_hover_1.wav" id="7_rustle"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ending_hum.wav" id="8_hum"]

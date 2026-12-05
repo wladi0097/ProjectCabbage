@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/ending/ending.gd" id="1_ending"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="2_font"]
 
 [sub_resource type="Theme" id="NoticeTheme"]
 Label/colors/font_color = Color(0.9, 0.89, 0.84, 1)

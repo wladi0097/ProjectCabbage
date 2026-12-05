@@ -7,7 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="sfx_tally_tick_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_3.wav" id="sfx_tally_tick_3"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/limit_full.wav" id="sfx_limit_full"]
 
 [ext_resource type="Material" path="res://assets/materials/machine_metal.tres" id="5_metal"]

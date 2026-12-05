@@ -5,7 +5,7 @@ extends Control
 ## and drains a bar with the time left;
 ## at the verdict it pops again with his praise or scorn. Drawn only while he is there; never takes the mouse.
 
-const FONT := preload("res://assets/fonts/Oswald.ttf")
+const FONT := preload("res://assets/fonts/oswald_font.tres")
 const PAPER := Color(0.72, 0.73, 0.69)
 const INK := Color(0.13, 0.15, 0.14)
 ## The time bar's colour in its last seconds.

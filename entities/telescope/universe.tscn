@@ -5,7 +5,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/telescope_stars.gdshader" id="3_stars"]
 [ext_resource type="Script" path="res://entities/telescope/survey_fleets.gd" id="4_fleets"]
 [ext_resource type="Script" path="res://entities/telescope/survey_input.gd" id="5_input"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="6_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_font"]
 [ext_resource type="PackedScene" path="res://entities/telescope/galaxy_node.tscn" id="7_galaxy"]
 [ext_resource type="Script" path="res://entities/telescope/survey_lanes.gd" id="8_lanes"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_lane_dots.gdshader" id="40_lanedots"]
@@ -26,8 +26,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/head_office_beam.wav" id="23_beam"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_ours.svg" id="24_ship"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_theirs.svg" id="25_ship_rust"]
-[ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="26_glyphs"]
-[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="41_sup"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/share_full_icon.svg" id="27_share_full"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/share_half_icon.svg" id="28_share_half"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/share_quarter_icon.svg" id="29_share_quarter"]
@@ -134,7 +132,6 @@ no_depth_test = true
 albedo_color = Color(0.82, 0.86, 0.84, 0.32)
 
 [sub_resource type="FontVariation" id="TabFont"]
-fallbacks = Array[Font]([ExtResource("26_glyphs"), ExtResource("41_sup")])
 base_font = ExtResource("6_font")
 
 [sub_resource type="StandardMaterial3D" id="StandingPausedInk"]

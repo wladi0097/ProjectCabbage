@@ -199,3 +199,15 @@ func test_a_number_too_wide_for_its_surface_shrinks_until_it_fits_and_a_short_on
 	assert_float(font.get_string_size("$25.3K", HORIZONTAL_ALIGNMENT_LEFT, -1, wide).x).is_less_equal(100.0)
 	assert_int(Num.fit_size(font, "$2", 100.0, 96)).is_equal(96)
 	assert_int(Num.fit_size(font, "$25.3K", 1.0, 96, 12)).is_equal(12)
+
+
+func test_capitals_follow_the_language_so_a_turkish_i_keeps_its_dot() -> void:
+	assert_str(Num.upper("istanbul ılık", "tr")).is_equal("İSTANBUL ILIK")
+	assert_str(Num.upper("istanbul", "en")).is_equal("ISTANBUL")
+	assert_str(Num.upper("straße", "de")).is_equal("STRASSE")
+	assert_str(Num.upper("東京", "ja")).is_equal("東京")
+
+
+func test_a_title_capitalises_each_word_the_way_its_language_does() -> void:
+	assert_str(Num.title("REBEL CAMP", "en")).is_equal("Rebel Camp")
+	assert_str(Num.title("İSYANCI KAMPI", "tr")).is_equal("İsyancı Kampı")

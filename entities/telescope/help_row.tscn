@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="1_oswald"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="1_oswald"]
 
 [sub_resource type="FontVariation" id="Bold"]
 base_font = ExtResource("1_oswald")

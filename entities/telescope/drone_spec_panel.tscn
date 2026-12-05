@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/telescope/drone_spec_panel.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="2_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="2_font"]
 [ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="3_sup"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="4_tick"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_switch.wav" id="5_switch"]

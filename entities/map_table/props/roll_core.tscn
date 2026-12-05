@@ -3,7 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/map_roll_core.res" id="1_core"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/map_roll_band.res" id="2_band"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/map_roll_tag.res" id="3_tag"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="Material" path="res://assets/materials/map_paper.tres" id="5_paper"]
 
 [node name="RollCore" type="Node3D"]

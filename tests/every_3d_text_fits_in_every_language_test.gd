@@ -23,7 +23,7 @@ static func _plates() -> Array[Dictionary]:
 	var views: Array = FarmTv.VIEW_LABELS.values()
 	var limits := func() -> Array:
 		var shown := []
-		for mark: String in ["$", "Â¶"]:
+		for mark: String in ["$", "¶"]:
 			for full: bool in [false, true]:
 				shown.append(TallyMachine.limit_text(mark, 888_888_888_888_888, full))
 		return shown
@@ -74,7 +74,7 @@ static func _plates() -> Array[Dictionary]:
 
 
 static func tr_upper(key: String) -> String:
-	return TranslationServer.translate(key).to_upper()
+	return Num.upper(TranslationServer.translate(key))
 
 
 func after() -> void:

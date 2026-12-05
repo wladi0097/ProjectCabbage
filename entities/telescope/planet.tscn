@@ -3,13 +3,11 @@
 [ext_resource type="Script" path="res://entities/telescope/planet.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_rim.gdshader" id="2_rim"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_state.gdshader" id="3_state"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="4_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_progress.gdshader" id="5_progress"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="6_tick"]
-[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="7_sup"]
 
 [sub_resource type="FontVariation" id="ArrowFont"]
-fallbacks = Array[Font]([ExtResource("6_tick"), ExtResource("7_sup")])
 base_font = ExtResource("4_font")
 
 [sub_resource type="ShaderMaterial" id="Rim"]

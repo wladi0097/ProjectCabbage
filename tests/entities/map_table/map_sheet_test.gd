@@ -95,7 +95,7 @@ func test_a_countrys_sheet_is_its_farm_register_and_wears_its_name() -> void:
 		var sheet := _sheet(id)
 		assert_object(sheet as FarmRegister).override_failure_message(id).is_not_null()
 		assert_str(sheet.title).is_equal(_country(id).country)
-		assert_str(sheet.tag_name()).is_equal(tr(_country(id).country).to_upper())
+		assert_str(sheet.tag_name()).is_equal(Num.upper(tr(_country(id).country)))
 		assert_bool((sheet as FarmRegister).head_office != Vector3.ZERO).override_failure_message(id).is_equal(id == "kohlmark")  # Only home has the head office.
 	assert_str(_sheet("world").tag_name()).is_equal("WORLD")
 	assert_str(_sheet("war").tag_name()).is_equal("WAR")
@@ -471,3 +471,11 @@ func test_the_final_islands_holding_point_and_count_tag_lie_inside_its_click_out
 		if holding.id == "endmark":
 			assert_bool(Geometry2D.is_point_in_polygon(Vector2(holding.x, holding.y), outline)).is_true()
 			assert_bool(Geometry2D.is_point_in_polygon(Vector2(holding.count_tag.x, holding.count_tag.y), outline)).is_true()
+
+
+func test_a_roll_tag_shrinks_by_its_measured_width_so_full_width_letters_fit_and_short_latin_keeps_its_size() -> void:
+	var face: Font = MapSheet.TAG_FACE
+	var cjk := "ノルドレヒト連邦共和国の地図"  # 14 full-width letters: 0.98 m at the letter-count size.
+	assert_float(face.get_string_size(cjk, HORIZONTAL_ALIGNMENT_LEFT, -1, MapSheet.tag_size(cjk)).x).is_less_equal(MapSheet.TAG_WIDTH)
+	assert_int(MapSheet.tag_size("WAR")).is_equal(MapSheet.TAG_FONT)
+	assert_int(MapSheet.tag_size("A VERY LONG COUNTRY NAME")).is_equal(roundi(MapSheet.TAG_FONT * 16.0 / 24.0))

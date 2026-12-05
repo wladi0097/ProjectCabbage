@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
+
 const SCENE := preload("res://entities/telescope/telescope_view.tscn")
 const WarSheet := preload("res://entities/map_table/war_sheet.gd")
 
@@ -469,7 +471,7 @@ func test_the_help_panel_with_everything_unlocked_fits_a_1080_high_screen_and_re
 	view.open()
 	(view.get_node("%Help") as Button).pressed.emit()
 	var panel := view.get_node("%HelpPanel") as Control
-	for locale in ["en", "de"]:  # German runs longer.
+	for locale in GameLocales.all():  # German runs longer.
 		TranslationServer.set_locale(locale)
 		view._process(0.0)
 		view._fill_help()
@@ -550,7 +552,7 @@ func test_the_tape_is_one_line_of_news_and_at_most_one_memo_line_in_every_langua
 		assert_int(label.text_overrun_behavior).is_equal(TextServer.OVERRUN_TRIM_ELLIPSIS)  # Never a second line.
 	var width := (view.get_node("%Owned") as Control).custom_minimum_size.x - 36.0  # The paper's margins.
 	var all_new := Array(TelescopeView.CONTROLS_HELP.keys()).filter(func(key: String) -> bool: return not TelescopeView.CONTROLS_CORE.has(key))
-	for locale in ["en", "de"]:
+	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_REVIEW, TelescopeView.NOTE_CHARGE, TelescopeView.NOTE_EMPLOYEE]:
 			var size := note.get_theme_font_size("font_size")

@@ -494,7 +494,7 @@ func _add_unit() -> void:
 	grip.released.connect(func() -> void: _set_down(unit))
 	unit.help = Label3D.new()
 	unit.help.text = HELP_TEXT
-	unit.help.font = preload("res://assets/fonts/Oswald.ttf")
+	unit.help.font = preload("res://assets/fonts/oswald_font.tres")
 	unit.help.font_size = 40
 	unit.help.pixel_size = 0.0011
 	unit.help.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://entities/map_table/props/map_tally.gd" id="1_tally"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/map_tally.res" id="2_mesh"]
-[ext_resource type="FontFile" path="res://assets/fonts/Oswald.ttf" id="3_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="3_font"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="4_cabbage"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/map_farm_token_base.res" id="5_token"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/map_farm_token_for_sale.res" id="6_token_look"]

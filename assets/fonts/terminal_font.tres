@@ -1,5 +1,8 @@
 [gd_resource type="SystemFont" format=3]
 
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="1_oswald"]
+
 [resource]
+fallbacks = Array[Font]([ExtResource("1_oswald")])
 font_names = PackedStringArray("Consolas", "Lucida Console", "Courier New", "monospace")
 font_weight = 600
