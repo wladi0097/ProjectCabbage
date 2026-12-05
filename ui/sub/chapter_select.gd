@@ -1,22 +1,30 @@
 class_name ChapterSelect
-## After the ending (unlock(), when the end card starts) the settings show a CHAPTER SELECT: one
-## start per chapter. Loading one overwrites the save, so the unlock lives in the Profile
-## (globalScripts/profile.gd), outside it. The starts ship in every export (chapter_starts/), apart
-## from the debug-only start points (ui/sub/debug_starts), and load the same way.
+extends Control
+## After the ending (unlock(), when the end card starts) the main menu shows CHAPTERS: this page, one
+## start per chapter. Loading one overwrites the save (after a confirmation), so the unlock lives in
+## the Profile (globalScripts/profile.gd), outside it. The starts ship in every export
+## (chapter_starts/), apart from the debug-only start points (ui/sub/debug_starts), and load the same way.
+
+signal exited
 
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
-## One start per chapter, in order; "" is chapter 1: a new game. Chapter 4 also starts at each survey
-## tier (4a SYSTEM just after the launch, 4b GALAXY just after SYSTEM files itself, 4c UNIVERSE just
-## after GALAXY files itself).
+## One start per chapter, in order (the page's buttons, same order); "" is chapter 1: a new game.
+## 3A is the home map, 3B the world map just stamped (EXTEND THE MAPS BEYOND THE BORDER). Chapter 4
+## also starts at each survey tier (4B SYSTEM just after the launch, 4C GALAXY just after SYSTEM files
+## itself, 4D UNIVERSE just after GALAXY files itself).
 const STARTS := [
 	"",
 	"res://ressources/save/chapter_starts/2_the_farm.tres",
 	"res://ressources/save/chapter_starts/3_the_map.tres",
+	"res://ressources/save/chapter_starts/3b_the_world.tres",
 	"res://ressources/save/chapter_starts/4_the_stars.tres",
 	"res://ressources/save/chapter_starts/4a_the_system.tres",
 	"res://ressources/save/chapter_starts/4b_the_galaxy.tres",
 	"res://ressources/save/chapter_starts/4c_the_universe.tres",
 ]
+
+## The chapter picked, waiting for its confirmation (STARTS).
+var chapter := 0
 
 
 static func unlock() -> void:
@@ -33,3 +41,30 @@ static func start(index: int) -> void:
 		SaveManager.reset_save()
 	else:
 		DebugStarts.start(STARTS[index])
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible && event.is_action_pressed("ui_cancel"):
+		go_back()
+		get_viewport().set_input_as_handled()
+
+
+func enable() -> void:
+	show()
+
+
+func go_back() -> void:
+	if !visible:
+		return
+	%ChapterConfirm.hide()
+	hide()
+	exited.emit()
+
+
+func _on_chapter_clicked(index: int) -> void:
+	chapter = index
+	%ChapterConfirm.show()
+
+
+func _on_chapter_confirmed() -> void:
+	start(chapter)

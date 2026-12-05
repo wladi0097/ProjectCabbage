@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/sub/settings_ui.tscn" id="4_settings"]
 [ext_resource type="PackedScene" path="res://ui/elements/version_label.tscn" id="5_version"]
 [ext_resource type="PackedScene" path="res://ui/sub/credits_ui.tscn" id="6_credits"]
+[ext_resource type="PackedScene" path="res://ui/sub/chapter_select.tscn" id="7_chapters"]
 
 [node name="InGameMenu" type="Control" groups=["blocks_hand"]]
 visible = false
@@ -57,6 +58,14 @@ size_flags_horizontal = 4
 theme_type_variation = &"NavButton"
 text = "menu.continue"
 
+[node name="Chapters" parent="Page/Card/Nav" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"NavButton"
+text = "menu.chapters"
+
 [node name="Settings" parent="Page/Card/Nav" instance=ExtResource("2_button")]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -93,6 +102,10 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
+[node name="ChapterSelect" parent="." instance=ExtResource("7_chapters")]
+visible = false
+layout_mode = 1
+
 [node name="VersionLabel" parent="." instance=ExtResource("5_version")]
 layout_mode = 1
 
@@ -118,5 +131,7 @@ confirm_text = "menu.quit"
 [connection signal="exited" from="SettingsUi" to="Page" method="show"]
 [connection signal="clicked" from="Page/Card/Nav/Credits" to="." method="_on_credits_clicked"]
 [connection signal="exited" from="CreditsUi" to="Page" method="show"]
+[connection signal="clicked" from="Page/Card/Nav/Chapters" to="." method="_on_chapters_clicked"]
+[connection signal="exited" from="ChapterSelect" to="Page" method="show"]
 [connection signal="cancelled" from="QuitConfirm/Panel" to="QuitConfirm" method="hide"]
 [connection signal="confirmed" from="QuitConfirm/Panel" to="." method="_on_quit_confirmed"]

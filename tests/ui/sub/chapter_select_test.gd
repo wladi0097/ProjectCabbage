@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 
-const SCENE := preload("res://ui/sub/settings_ui.tscn")
+const SCENE := preload("res://ui/sub/chapter_select.tscn")
+const MENU := preload("res://ui/in_game_menu.tscn")
+const SETTINGS := preload("res://ui/sub/settings_ui.tscn")
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
 
 
@@ -16,21 +18,72 @@ func _start(index: int) -> SaveGame:
 	return ResourceLoader.load(ChapterSelect.STARTS[index], "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 
 
-func _shown_settings() -> Control:
-	var menu: Control = auto_free(SCENE.instantiate())
+func _shown_page() -> ChapterSelect:
+	var page: ChapterSelect = auto_free(SCENE.instantiate())
+	add_child(page)
+	page.enable()
+	return page
+
+
+func _shown_menu() -> Control:
+	var menu: Control = auto_free(MENU.instantiate())
 	add_child(menu)
-	menu.enable()
+	menu.show()
 	return menu
 
 
-func test_the_chapter_select_stays_hidden_until_the_game_is_finished() -> void:
+# Pushed through the viewport like a real key press (in_game_menu_test.gd).
+func _press_escape() -> void:
+	var event := InputEventAction.new()
+	event.action = &"ui_cancel"
+	event.pressed = true
+	get_tree().root.push_input(event)
+
+
+func test_the_chapters_entry_stays_hidden_in_the_main_menu_until_the_game_is_finished() -> void:
 	assert_bool(ChapterSelect.is_unlocked()).is_false()
-	assert_bool(_shown_settings().get_node("%ChapterSelectRow").visible).is_false()
+	assert_bool(_shown_menu().get_node("%Chapters").visible).is_false()
 
 
-func test_finishing_the_game_shows_the_chapter_select_in_the_settings() -> void:
+func test_finishing_the_game_shows_the_chapters_entry_in_the_main_menu() -> void:
 	ChapterSelect.unlock()
-	assert_bool(_shown_settings().get_node("%ChapterSelectRow").visible).is_true()
+	assert_bool(_shown_menu().get_node("%Chapters").visible).is_true()
+
+
+func test_the_chapters_entry_opens_the_chapter_list_in_place_of_the_menu() -> void:
+	ChapterSelect.unlock()
+	var menu := _shown_menu()
+	menu.get_node("%Chapters").clicked.emit()
+	assert_bool(menu.chapter_select.visible).is_true()
+	assert_bool(menu.page.visible).is_false()
+
+
+func test_escape_on_the_chapter_list_returns_to_the_main_menu_instead_of_closing_it() -> void:
+	ChapterSelect.unlock()
+	var menu := _shown_menu()
+	menu.get_node("%Chapters").clicked.emit()
+	_press_escape()
+	assert_bool(menu.chapter_select.visible).is_false()
+	assert_bool(menu.page.visible).is_true()
+	assert_bool(menu.visible).is_true()
+
+
+func test_escape_on_the_overwrite_question_cancels_it_back_to_the_chapter_list() -> void:
+	ChapterSelect.unlock()
+	var menu := _shown_menu()
+	menu.get_node("%Chapters").clicked.emit()
+	var kept := SaveManager.save
+	menu.chapter_select.get_node("%Chapters/Chapter4").clicked.emit()
+	assert_bool(menu.chapter_select.get_node("%ChapterConfirm").visible).is_true()
+	_press_escape()
+	assert_bool(menu.chapter_select.get_node("%ChapterConfirm").visible).is_false()
+	assert_bool(menu.chapter_select.visible).is_true()
+	assert_object(SaveManager.save).is_same(kept)
+
+
+func test_the_settings_hold_no_chapter_select() -> void:
+	var settings: Control = auto_free(SETTINGS.instantiate())
+	assert_object(settings.find_child("Chapter*", true, false)).is_null()
 
 
 func test_the_unlock_survives_loading_a_chapter() -> void:
@@ -51,18 +104,18 @@ func test_the_unlock_survives_a_restart() -> void:
 
 func test_choosing_a_chapter_asks_first_and_cancelling_keeps_the_save() -> void:
 	ChapterSelect.unlock()
-	var menu := _shown_settings()
+	var page := _shown_page()
 	var kept := SaveManager.save
-	menu.get_node("%ChapterSelectRow/Chapters/Chapter3").clicked.emit()
-	assert_bool(menu.get_node("%ChapterConfirm").visible).is_true()
-	assert_int(menu._chapter).is_equal(2)
-	menu.get_node("%ChapterConfirm/Panel").cancelled.emit()
-	assert_bool(menu.get_node("%ChapterConfirm").visible).is_false()
+	page.get_node("%Chapters/Chapter3").clicked.emit()
+	assert_bool(page.get_node("%ChapterConfirm").visible).is_true()
+	assert_int(page.chapter).is_equal(2)
+	page.get_node("%ChapterConfirm/Panel").cancelled.emit()
+	assert_bool(page.get_node("%ChapterConfirm").visible).is_false()
 	assert_object(SaveManager.save).is_same(kept)
 
 
-func test_there_is_one_start_per_chapter_and_survey_tier_and_chapter_one_is_a_new_game() -> void:
-	assert_int(ChapterSelect.STARTS.size()).is_equal(7)
+func test_there_is_one_start_per_chapter_map_and_survey_tier_and_chapter_one_is_a_new_game() -> void:
+	assert_int(ChapterSelect.STARTS.size()).is_equal(8)
 	assert_str(ChapterSelect.STARTS[0]).is_empty()
 	for i in range(1, ChapterSelect.STARTS.size()):
 		assert_object(_start(i)).override_failure_message(ChapterSelect.STARTS[i]).is_not_null()
@@ -82,24 +135,32 @@ func test_chapter_three_starts_on_the_promotion_paper() -> void:
 	assert_int(save.farms_owned.size()).is_equal(0)
 
 
+func test_chapter_three_b_starts_with_the_world_map_just_stamped_and_its_sheets_open() -> void:
+	var save := DebugStarts.loaded(ChapterSelect.STARTS[3])
+	assert_bool(save.stamped.has(MapTable.WORLD_CARD)).is_true()
+	assert_bool(MapTable.sheet_unlocked(MapTable.WORLD, save)).is_true()
+	assert_bool(save.stamped.has("no_taxes")).is_false()  # The cards that follow the world map are still to come.
+	assert_bool(save.stamped.has("stars")).is_false()
+	assert_int(save.farms_owned.size()).is_greater_equal(5)
+
+
 func test_chapter_four_starts_with_the_stars_card_ready_to_stamp() -> void:
-	var save := _start(3)
+	var save := _start(4)
 	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["stars"])
 	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(UpgradeDesk.card_data("stars")))).is_true()
 	assert_bool(UpgradeDesk.Events.chapter_3_done(save)).is_false()
 
 
-func test_every_start_has_its_button_in_the_chapter_select() -> void:
-	ChapterSelect.unlock()
-	assert_int(_shown_settings().get_node("%ChapterSelectRow/Chapters").get_child_count()).is_equal(ChapterSelect.STARTS.size())
+func test_every_start_has_its_button_in_the_chapter_list() -> void:
+	assert_int(_shown_page().get_node("%Chapters").get_child_count()).is_equal(ChapterSelect.STARTS.size())
 
 
 func test_every_survey_tier_start_opens_on_its_tier() -> void:
-	# 4a: SYSTEM just after the launch, LAUNCH PAYLOAD in the tray. 4b: GALAXY just after SYSTEM files
+	# 4B: SYSTEM just after the launch, LAUNCH PAYLOAD in the tray. 4C: GALAXY just after SYSTEM files
 	# itself, its paper due and DRONE SPECIFICATION open.
-	# 4c: UNIVERSE just after GALAXY files itself, its two papers due, the cards up to THE STALK stamped
+	# 4D: UNIVERSE just after GALAXY files itself, its two papers due, the cards up to THE STALK stamped
 	# and STANDING DIRECTIVE waiting on the tape.
-	for at: Array in [[4, 0, "replication_clause"], [5, 1, "drone_spec"], [6, 2, ""]]:
+	for at: Array in [[5, 0, "replication_clause"], [6, 1, "drone_spec"], [7, 2, ""]]:
 		var save := _start(at[0])
 		var path: String = ChapterSelect.STARTS[at[0]]
 		assert_bool(save.rocket_launched).override_failure_message(path).is_true()
@@ -107,11 +168,11 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 		assert_int(save.survey_tier).override_failure_message(path).is_equal(at[1])
 		if at[2] != "":
 			assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).override_failure_message(path).contains([at[2]])
-	assert_bool(_start(4).survey_owner.is_empty()).is_true()  # SYSTEM opens fresh at the first step.
-	assert_array(BossReport.due(_start(4))).is_empty()
-	assert_array(BossReport.due(_start(5))).is_equal(["galaxy_open"])
-	assert_bool(_start(5).stamped.has("rezone_sun")).is_true()
-	var universe := _start(6)
+	assert_bool(_start(5).survey_owner.is_empty()).is_true()  # SYSTEM opens fresh at the first step.
+	assert_array(BossReport.due(_start(5))).is_empty()
+	assert_array(BossReport.due(_start(6))).is_equal(["galaxy_open"])
+	assert_bool(_start(6).stamped.has("rezone_sun")).is_true()
+	var universe := _start(7)
 	assert_array(BossReport.due(universe)).is_equal(["universe_open"])  # The station commissions at the first step.
 	universe.station_commissioned = true
 	assert_array(BossReport.due(universe)).is_equal(["universe_open", "head_office_operational"])
@@ -123,7 +184,7 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 
 func test_the_universe_start_opens_with_the_galaxys_fleet_as_home_garrison() -> void:
 	const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
-	var save := _start(6)
+	var save := _start(7)
 	assert_bool(save.survey_owner.is_empty()).is_true()  # The UNIVERSE board opens fresh at the first step.
 	var survey := GalaxyBoard.on(Survey.new())  # Any lane board: the fleet lands at home whatever the board.
 	survey.load_from(save)
@@ -133,7 +194,7 @@ func test_the_universe_start_opens_with_the_galaxys_fleet_as_home_garrison() -> 
 
 
 func test_the_universe_start_holds_the_sims_share_and_battles_at_the_turn() -> void:
-	var save := _start(6)
+	var save := _start(7)
 	assert_float(save.universe_owned).is_equal(5e-11)  # GALAXY filed whole: 5e17 Earths.
 	assert_int(SurveyTree.level(save, "fleet")).is_equal(4)
 	assert_int(save.autonomy_bought).is_equal(2)
@@ -143,7 +204,7 @@ func test_the_universe_start_holds_the_sims_share_and_battles_at_the_turn() -> v
 
 func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office() -> void:
 	const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
-	var save := _start(5)
+	var save := _start(6)
 	assert_bool(save.survey_owner.is_empty()).is_true()  # The GALAXY board opens fresh at the first step, whatever its size.
 	var survey := GalaxyBoard.on(Survey.new())
 	survey.load_from(save)
@@ -158,7 +219,7 @@ func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office
 
 
 func test_the_galaxy_start_holds_the_sims_share_and_tree_at_the_galaxy_opening() -> void:
-	var save := _start(5)
+	var save := _start(6)
 	assert_float(save.universe_owned).is_equal(3.3345e-23)  # SYSTEM filed whole: 333,450 Earths.
 	assert_int(SurveyTree.level(save, "transit")).is_equal(1)
 	assert_int(SurveyTree.level(save, "onboard")).is_equal(2)
@@ -180,3 +241,23 @@ func test_the_chapter_starts_ship_in_the_export_and_the_debug_starts_do_not() ->
 	for path: String in ChapterSelect.STARTS:
 		assert_bool(path.contains("debug_starts")).is_false()
 
+
+
+func test_the_chapters_entry_and_the_chapter_list_fit_a_1080p_screen_in_every_language() -> void:
+	const GameLocales := preload("res://tests/game_locales.gd")
+	const SCREEN := Vector2(1920, 1080)
+	ChapterSelect.unlock()
+	var locale := TranslationServer.get_locale()
+	for code in GameLocales.all():
+		TranslationServer.set_locale(code)
+		var menu := _shown_menu()
+		var card: Vector2 = menu.get_node("Page/Card").get_combined_minimum_size()
+		assert_bool(card.x <= SCREEN.x and card.y <= SCREEN.y).override_failure_message("%s: menu %s" % [code, card]).is_true()
+		var page: Control = menu.chapter_select.get_node("Page")
+		var room := SCREEN - Vector2(480, 180) - page.get_theme_stylebox("panel").get_minimum_size()  # The page's offsets and its margins.
+		var list: Vector2 = menu.chapter_select.get_node("%Chapters").get_combined_minimum_size()
+		assert_float(list.x).override_failure_message("%s: list %s wider than %s" % [code, list, room]).is_less_equal(room.x)
+		# The list scrolls (min height 0 in the layout): add its own height, so nothing has to scroll.
+		var tall: float = menu.chapter_select.get_node("Page/Layout").get_combined_minimum_size().y + list.y
+		assert_float(tall).override_failure_message("%s: page %s taller than %s" % [code, tall, room]).is_less_equal(room.y)
+	TranslationServer.set_locale(locale)

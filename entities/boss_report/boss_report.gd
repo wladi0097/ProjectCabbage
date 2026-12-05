@@ -17,7 +17,7 @@ const WELCOME := {re = "WELCOME TO DESK 4",
 ## The first paper of the new game the ending's credits start (save.closing_paper), before the
 ## welcome: the welcome still follows, it is the only place the desk's basics are explained.
 const CLOSING := {re = "YOUR JOURNEY IS COMPLETE",
-	body = "Head office confirms that your journey is complete. Your achievements are not. Steam keeps the list, and the list has gaps. As a courtesy, the CHAPTER SELECT is now unlocked in the settings. Loading a chapter overwrites your current save. Desk 4 has been reassigned to you, effective immediately. Sign below to start again."}
+	body = "Head office confirms that your journey is complete. Your achievements are not. Steam keeps the list, and the list has gaps. As a courtesy, CHAPTERS is now unlocked in the main menu. Loading a chapter overwrites your current save. Desk 4 has been reassigned to you, effective immediately. Sign below to start again."}
 ## The demo's last report, Demo.END_AFTER seconds of farming after the family farm (save.farm_seconds).
 ## No signature (`buttons`): WISHLIST opens the store page (STORE_URL), DONE files it.
 const DEMO_END := {re = "END OF THE TRIAL PERIOD", buttons = true,

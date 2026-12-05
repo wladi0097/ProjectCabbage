@@ -4,6 +4,13 @@ extends Control
 @onready var page: Control = $Page
 @onready var settings_ui: Control = $SettingsUi
 @onready var credits_ui: Control = $CreditsUi
+@onready var chapter_select: ChapterSelect = $ChapterSelect
+
+
+## CHAPTERS shows once the game has been finished (ChapterSelect.unlock).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready():
+		%Chapters.visible = ChapterSelect.is_unlocked()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -22,6 +29,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func close() -> void:
 	settings_ui.go_back()
 	credits_ui.go_back()
+	chapter_select.go_back()
 	quit_confirm.hide()
 	hide()
 
@@ -39,6 +47,11 @@ func _on_continue_clicked() -> void:
 func _on_settings_clicked() -> void:
 	page.hide()
 	settings_ui.enable()
+
+
+func _on_chapters_clicked() -> void:
+	page.hide()
+	chapter_select.enable()
 
 
 func _on_credits_clicked() -> void:
