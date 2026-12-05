@@ -397,9 +397,9 @@ color_ramp = SubResource("Ramp_smoke")
 [node name="HandRig" type="Node3D" parent="."]
 transform = Transform3D(-0.701, -0.3, -0.657, -0.7, 0.5, 0.519, 0.173, 0.81, -0.561, 0, 0, 0)
 
-[node name="Hand" parent="HandRig" instance=ExtResource("22_hand")]
+[node name="Hand" parent="HandRig" groups=["stands_in_for_hand"] instance=ExtResource("22_hand")]
 visible = false
-size = 8.0
+size = 4.0
 sleeve = 0.35
 
 [node name="Notice" type="PanelContainer" parent="."]

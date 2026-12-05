@@ -208,7 +208,7 @@ func test_a_held_part_is_carried_by_the_desks_glove_scaled_up_to_the_site() -> v
 	site._grab(0)
 	assert_bool(hand.visible).is_true()
 	assert_int(hand.pose).is_equal(HandModel.Pose.REACH)  # Fingers out and hooked over the part, not a fist.
-	assert_float(hand.size).is_between(6.0, 10.0)  # Large next to the part, never hiding it.
+	assert_float(hand.size).is_between(3.5, 4.5)  # Half the old 8: big enough to read, never hiding the part.
 	assert_float(hand.sleeve).is_less(0.5)  # The cuff stays small: the glove reads, not a black sleeve.
 	site.drop(0)
 	assert_bool(hand.visible).is_false()
@@ -231,6 +231,28 @@ func _watched_site(save: SaveGame) -> RocketSite:
 	var layer: CanvasLayer = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
 	add_child(layer)
 	return layer.get_node("View/Lens/World/LaunchSite/RocketSite/Rocket") as RocketSite
+
+
+func test_the_sites_glove_hides_the_os_cursor_only_while_the_telescope_shows_it() -> void:
+	var kept := SaveManager.save
+	var site := _watched_site(_save(["rocket_engine"]))
+	var view := site.get_viewport().get_parent().get_parent() as TelescopeView
+	view.open()
+	site._grab(0)
+	assert_bool(Hand.stand_in).is_true()  # The glove holding the part is the cursor.
+	view.hide()
+	assert_bool(Hand.stand_in).is_false()  # Its lens is off screen: the OS cursor rule is the desk's again.
+	view.show()
+	site.drop(0)
+	assert_bool(Hand.stand_in).is_false()
+	SaveManager.save = kept
+
+
+func test_without_the_mouse_on_the_lens_the_empty_glove_is_hidden() -> void:
+	var site := _site(_save(["rocket_engine"]))
+	assert_bool(site.has_mouse()).is_false()  # Not even in a telescope.
+	site._process(0.016)
+	assert_bool((site.get_node("HandRig/Hand") as HandModel).visible).is_false()
 
 
 func test_an_authorised_rocket_counts_its_seconds_on_the_pad_only_while_the_telescope_watches_it() -> void:

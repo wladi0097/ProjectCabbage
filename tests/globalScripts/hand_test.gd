@@ -5,6 +5,33 @@ const GameLocales := preload("res://tests/game_locales.gd")
 const HandScript := preload("res://globalScripts/hand.gd")
 
 
+func test_the_desk_hand_keeps_its_own_size() -> void:
+	assert_float(Hand._model.size).is_equal(1.0)
+
+
+func test_a_node_inside_a_hidden_lens_is_not_on_screen_though_shown_in_its_own_world() -> void:
+	var lens: SubViewportContainer = auto_free(SubViewportContainer.new())
+	var world := SubViewport.new()
+	var glove := Node3D.new()
+	lens.add_child(world)
+	world.add_child(glove)
+	add_child(lens)
+	assert_bool(HandScript.on_screen(glove)).is_true()
+	lens.hide()
+	assert_bool(glove.is_visible_in_tree()).is_true()
+	assert_bool(HandScript.on_screen(glove)).is_false()
+
+
+func test_a_shown_stand_in_glove_keeps_the_os_cursor_hidden_and_a_hidden_one_does_not() -> void:
+	var glove: Node3D = auto_free(Node3D.new())
+	add_child(glove)
+	assert_bool(Hand.stand_in).is_false()
+	glove.add_to_group(HandScript.STAND_IN)
+	assert_bool(Hand.stand_in).is_true()
+	glove.hide()
+	assert_bool(Hand.stand_in).is_false()
+
+
 func test_a_tooltip_is_shown_at_once_the_first_time_its_text_is_hovered() -> void:
 	assert_float(HandScript.tooltip_delay(false)).is_equal(0.0)
 

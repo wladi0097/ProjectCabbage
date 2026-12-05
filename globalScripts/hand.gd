@@ -38,10 +38,13 @@ const TOOLTIP_INK := Color(0.13, 0.15, 0.14)
 
 var hovered: Interactable
 var held: Interactable
-## A scene's own glove stands in for the cursor (the war sheet's, holding a figure): the OS
-## cursor stays hidden even where this hand is not shown (while the window has focus; the sheet
-## lets go of the figure when an overlay takes the mouse).
-var stand_in := false
+## A scene's own glove stands in for the cursor (the war sheet's, the rocket site's): any node in the
+## STAND_IN group that is on screen (on_screen) keeps the OS cursor hidden even where this hand is not
+## shown (while the window has focus). The scene shows its glove only while it has the mouse.
+const STAND_IN := &"stands_in_for_hand"
+var stand_in: bool:
+	get:
+		return get_tree().get_nodes_in_group(STAND_IN).any(on_screen)
 ## The ending (entities/ending/) has the mouse: nothing is hovered or grabbed, the 3D hand is gone,
 ## and the cursor is left to the cabbage gun's crosshair.
 var locked := false
@@ -159,6 +162,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		held = hovered
 		held.grabbed.emit()
 		get_viewport().set_input_as_handled()
+
+
+## Whether `node` is drawn: shown in its tree and, inside a SubViewport (the telescope's lens), the
+## viewport's container shown too, all the way up.
+static func on_screen(node: Node) -> bool:
+	while node != null:
+		if (node is Node3D and not (node as Node3D).is_visible_in_tree()) \
+				or (node is CanvasItem and not (node as CanvasItem).is_visible_in_tree()):
+			return false
+		node = node.get_viewport().get_parent()
+	return true
 
 
 ## The seconds of hovering before tooltip text is shown: none if it has never been `seen`.

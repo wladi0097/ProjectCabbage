@@ -54,6 +54,8 @@ const NOTICE_TIME := 2.6
 const LAMP_LIT := 3.5
 ## Where the glove's knuckles sit on a held part (see _hold).
 const GRIP := Vector3(-0.6, 0.95, 0.5)
+## The empty glove floats this much nearer the camera than the pad (m), in front of every loose part.
+const HOVER_FRONT := 3.0
 
 ## The countdown: from COUNT_FROM to lift-off on zero (the only place its length is set). Venting
 ## starts on the first count, the engine lights IGNITION_AT counts out, the three lamps light on the
@@ -242,6 +244,7 @@ func _process(delta: float) -> void:
 		save.pad_seconds += delta  # AWAITING CLEARANCE.
 	if _dragging >= 0:
 		_carry(delta)
+	_steer_glove(delta)
 	if _notice_left > 0.0:
 		_notice_left -= delta
 		_notice.visible = _notice_left > 0.0
@@ -429,13 +432,41 @@ func _pin_notice() -> void:
 	_notice.position = camera.unproject_position(at) - Vector2(_notice.size.x / 2.0, _notice.size.y)
 
 
+## The mouse is on the site: it is watched, the window has focus and the mouse is over the lens this
+## site renders into (not a button over it). The glove is the cursor then (Hand's stand-in: the OS
+## cursor hides).
+func has_mouse() -> bool:
+	var lens := get_viewport().get_parent() as Control
+	return watched() and get_window().has_focus() and lens.get_viewport().gui_get_hovered_control() == lens
+
+
+## The glove is the cursor while the site has the mouse or a part is held: it carries the held part
+## (_hold); empty, it floats HOVER_FRONT nearer than the pad on the mouse ray, so its anchor is on the
+## pixel the click goes to, open over a part it can take, pointing elsewhere (the launch button too).
+func _steer_glove(delta: float) -> void:
+	_hand.visible = _dragging >= 0 or has_mouse()
+	if not _hand.visible or _dragging >= 0:
+		return
+	var camera := get_viewport().get_camera_3d()
+	var mouse := get_viewport().get_mouse_position()
+	var hit := _pick()
+	var takes := hit != null and hit != _console and hovered_tip() != ""
+	_hand.pose = HandModel.Pose.OPEN if takes else HandModel.Pose.POINT
+	var depth := camera.global_position.distance_to(global_position) - HOVER_FRONT
+	_glove_to(camera.project_ray_origin(mouse) + camera.project_ray_normal(mouse) * depth, delta)
+
+
 ## The glove holds part `i` by its top edge on the upper left, knuckles there (GRIP, in the part's
 ## size: x and z of its reach, y of its height).
 func _hold(i: int, delta: float) -> void:
-	var top := _part(i).global_transform * Vector3(GRIP.x * REACH[i], GRIP.y * HEIGHTS[i], GRIP.z * REACH[i])
+	_glove_to(_part(i).global_transform * Vector3(GRIP.x * REACH[i], GRIP.y * HEIGHTS[i], GRIP.z * REACH[i]), delta)
+
+
+## Puts the glove's anchor for its pose on `target` (global).
+func _glove_to(target: Vector3, delta: float) -> void:
 	# HandModel offsets its anchor in its parent's space: undo HandRig's tip on that offset.
 	var anchor := HandModel.ANCHORS[_hand.pose] as Vector3
-	_hand.move_to(top + _hand.basis * anchor - _hand.global_basis * anchor, delta)
+	_hand.move_to(target + _hand.basis * anchor - _hand.global_basis * anchor, delta)
 
 
 ## Part `i` (already recorded) clicks onto the stack: down onto the studs, a small bounce.

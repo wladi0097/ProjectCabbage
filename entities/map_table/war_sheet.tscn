@@ -537,7 +537,7 @@ stream = SubResource("Rand_root_Beat")
 bus = &"War"
 script = ExtResource("sfx_cue")
 
-[node name="Glove" parent="." instance=ExtResource("12_glove")]
+[node name="Glove" parent="." groups=["stands_in_for_hand"] instance=ExtResource("12_glove")]
 visible = false
 size = 0.65
 

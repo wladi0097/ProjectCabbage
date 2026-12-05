@@ -837,7 +837,6 @@ func _hold_glove(delta: float, taking: bool) -> void:
 	if _held == null and (_let_go <= 0.0 or not is_instance_valid(_gripped)):
 		_gripped = null
 	_glove.visible = _held != null or taking
-	Hand.stand_in = _glove.visible
 	if not _glove.visible:
 		return
 	var up := global_basis.y.normalized()
@@ -1027,7 +1026,6 @@ func _site_title() -> String:
 
 
 func _exit_tree() -> void:
-	Hand.stand_in = false
 	if fight != null:
 		at_war = false
 	if _ducked > 0.0:
@@ -1052,7 +1050,6 @@ func _leave() -> void:
 	_held = null
 	_gripped = null
 	_glove.hide()
-	Hand.stand_in = false
 	_control.hide()
 	_report.put_away()
 	_put_papers_away()
