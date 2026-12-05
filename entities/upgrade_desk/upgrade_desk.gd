@@ -20,24 +20,24 @@ const CARDS := [
 	# all paid at once (costs, affords). Checks on a card's currency read `price`/`currency`.
 	# `farms` (chapter 3): the card also needs that many farms owned; a threshold, nothing is spent.
 	{id = "price_slate", price = 12, title = "PRICE SLATE",
-		body = "Pricing is your responsibility.\nThe slate shows your price per cabbage. Click \"<\" or \">\" to change it by $1. Up to ~$3, every cabbage sells. Above that, more get refused."},
+		body = "Pricing is your responsibility.\nSet your own price per cabbage: higher pays more per sale. Click \"<\" or \">\" to change it by $1. Up to ~$3, every cabbage sells. Above that, more get refused."},
 	# No effect here: entities/radio/ drops the radio onto the desk once it is stamped.
 	{id = "radio", price = 6, title = "REQUISITION A DESK RADIO", needs = ["price_slate"],
 		body = "Morale is a deliverable.\nA radio on the desk. Top key: play or stop. Bottom key: next song. No other effect."},
 	{id = "desk_space", price = 20, title = "DESK SPACE REALLOCATION", needs = ["radio"],
-		body = "The mat has been re-zoned.\nThe chute (ramp, bottom right) keeps 2 cabbages ready on the mat, not 1."},
+		body = "The mat has been re-zoned.\nThe chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws."},
 	{id = "junior_associate", price = 35, title = "HIRE A JUNIOR ASSOCIATE", needs = ["radio"],
-		body = "Unpaid. Grateful.\nA hired hand waits at the bottom of the desk. Every 8 s it throws a cabbage from the mat out of the window. It sells at your price."},
+		body = "Unpaid. Grateful.\nA hired hand sells for you: every 8 s it throws a cabbage from the mat out of the window, at your price."},
 	{id = "acceptance_meter", price = 40, title = "ACCEPTANCE METER", needs = ["radio"],
-		body = "Measured. Managed.\nA gauge on the slate shows how likely a cabbage sells at your price. Also, the street now pays 20% more without refusing."},
+		body = "Measured. Managed.\nThe street accepts prices 20% higher. A gauge on the slate also shows how likely a cabbage sells at your price."},
 	{id = "quality_assurance", price = 55, title = "ESTABLISH A RESEARCH LAB", needs = ["junior_associate"],
-		body = "Every cabbage is a lesson.\nA research lab fills the left third of the window. Flick a cabbage in (it is used up). 5 s later a Finding (¶) token pops out. Move your hand over it to collect it."},
+		body = "Every cabbage is a lesson.\nEarn Findings (¶), a second currency for forms. Flick a cabbage into the lab (left third of the window): 5 s later a Finding token pops out. Move your hand over it to collect it."},
 	# Minis (entities/mini_drop/): free units, no stock, sold at mini_value of the chalked price; the
 	# tube sells them by itself, its lever sends a share (save.tube_split) to the lab instead.
 	{id = "mini_cabbages", price = 45, title = "PILOT SCHEME: MINI CABBAGES", needs = ["junior_associate"],
 		body = "Smaller cabbages. Same paperwork.\nAbout every 20 s a free mini cabbage drops onto the mat (6 at most). It uses no stock and sells for 1/4 of your price."},
 	{id = "street_posters", price = 10, currency = "findings", title = "STREET POSTER CAMPAIGN",
-		needs = ["quality_assurance"], body = "Findings show the street wants cabbage.\nThe street now pays 50% more without refusing. Raise your price on the slate to cash in."},
+		needs = ["quality_assurance"], body = "Findings show the street wants cabbage.\nThe street accepts prices 50% higher. Raise your price to collect it."},
 	{id = "projector", price = 75, title = "REQUISITION A PROJECTOR", needs = ["quality_assurance"],
 		body = "Attendance is mandatory.\nA PULL tab hangs from the top of the screen: drag it down to open the upgrade tree. Hold the mouse on an upgrade to buy it with coins."},
 	# Research directives (`research`): a projector node naming one in its own `research` is shown
@@ -47,12 +47,12 @@ const CARDS := [
 	# Manager + pricing consultant: no effect here, entities/manager/ and entities/consultant/ start
 	# once stamped; their small upgrades are projector nodes.
 	{id = "pricing_consultant", price = 15, currency = "findings", title = "RETAIN A PRICING CONSULTANT",
-		needs = ["projector", "street_posters"], body = "Billed by the hour.\nEvery 4 s it moves your price $1 toward the price at which your mandate's share of cabbages is refused (10% to start). Change the price yourself and that becomes the mandate: the consultant keeps your refusal rate from then on. Its switch by the slate opens the mandate."},
+		needs = ["projector", "street_posters"], body = "Billed by the hour.\nIt sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where 10% of cabbages are refused. Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE."},
 	# Sales events: no effect here, entities/golden_lamp/, catch_combo/ and window_targets/ start
 	# once stamped; their small upgrades are projector nodes. Stamping catch_combo also starts rotten
 	# units and drops the free waste bin (GameEvents "rotten_units", entities/rotten_bin/).
 	{id = "catch_combo", price = 15, currency = "findings", title = "INTERCEPTION INCENTIVE SCHEME",
-		needs = ["projector"], body = "Initiative is rewarded.\nCatch a cabbage in mid-air: every sale pays +10%, up to +50% after 5 catches. A cabbage you let land ends the bonus."},
+		needs = ["projector"], body = "Initiative is rewarded.\nEvery sale pays +10% for each cabbage you catch in mid-air, up to +50% after 5 catches. A cabbage you let land ends the bonus."},
 	# Research units (Cabbage.research, worlds/components/cabbage_feeder.gd) and the hands that lob
 	# them into the bay (entities/associate/, save.research_hands).
 	{id = "research_cabbage", price = 20, currency = "findings", title = "REQUISITION RESEARCH CABBAGES",
@@ -64,11 +64,11 @@ const CARDS := [
 	# Hired hands sell rotten units (fined) until this memo, then leave them on the mat until
 	# WASTE HANDLING PROTOCOL (projector) has them bin them: entities/associate/ (pick_target).
 	{id = "spoilage_memo", price = 40, title = "MEMO: DO NOT HANDLE SPOILED CABBAGES",
-		needs = ["catch_combo"], body = "Spoilage is not your concern.\nHired hands leave rotten (grey) cabbages on the mat. Thrown out of the window, each one costs a fine of 10× your price."},
+		needs = ["catch_combo"], body = "Spoilage is not your concern.\nNo more fines from your hired hands: they leave rotten (grey) cabbages on the mat. Each one thrown out of the window costs a fine of 10× your price."},
 	{id = "research_assistant", price = 250, title = "HIRE A LAB ASSISTANT", needs = ["research_cabbage"],
-		body = "The lab coat is deducted from pay.\nA lab hand (blue cuff) joins at the bottom left. Each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room."},
+		body = "The lab coat is deducted from pay.\nA lab hand (blue cuff) earns Findings for you: each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room."},
 	{id = "tube_lever", price = 350, title = "TUBE DIVERSION LEVER", needs = ["mini_tube"],
-		body = "Some cabbages are worth more as data.\nA lever by the bin: SALES / SPLIT / RESEARCH (drag or click). RESEARCH sends tube minis into the research lab (onto the mat if it is full). SPLIT sends every second one."},
+		body = "Some cabbages are worth more as data.\nTurn minis into Findings: a lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat."},
 	# No effect here: once it is stamped rotten and regular cabbages pass through each other
 	# (Cabbage.SHIELD_CARD, quarantine), so the hands' throws stop knocking a rotten one out of the
 	# window. Hands treat rotten ones exactly as without it. Optional (GameEvents.DRY_LEFT). Paced in
@@ -76,9 +76,9 @@ const CARDS := [
 	# and the tube lever is in (earlier it held back the calibrated tube lever in the tray).
 	{id = "rotten_shield", price = 60, title = "QUARANTINE PROTOCOL", needs = ["catch_combo", "tube_lever"],
 		body = "Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages are quarantined: other cabbages pass straight through them, so no throw or roll knocks one out of the window. Hands handle them exactly as before."},
+Rotten (grey) cabbages can no longer be knocked out of the window: other cabbages pass straight through them. Hands handle them exactly as before."},
 	{id = "lab_priority", price = 40, currency = "findings", title = "MEMO: LAB PRIORITY", needs = ["research_assistant"],
-		body = "Research cabbages are not for sale.\nLab hands take blue research cabbages first. Other hired hands stop selling them."},
+		body = "Research cabbages are not for sale.\nMore Findings from blue cabbages: lab hands take them first, and hired hands stop selling them."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: entities/hand_schedule/
 	# puts its switch on the desk between the hands' two parking piles once it is stamped; the paper it
 	# opens strikes cabbage kinds for lab hands or hired hands (save.hands_forbidden,
@@ -87,17 +87,17 @@ Rotten (grey) cabbages are quarantined: other cabbages pass straight through the
 	# assistant (both kinds of hand exist). $150: a comfort, paced in tools/pace.py (chapter 1's tray).
 	{id = "hand_schedule", price = 150, title = "HANDLING ASSIGNMENT SCHEDULE", needs = ["research_assistant"],
 		body = "Every cabbage has a rightful hand. This is now on file.
-A switch at the bottom of the desk, between the lab hands and the hired hands, opens a schedule: lab hands left, hired hands right. Click a cabbage there and that kind of hand no longer touches it. Plain cabbages to start; more kinds as the paperwork allows."},
+Choose which cabbages each kind of hand may touch. The switch between the lab hands and the hired hands opens the schedule (lab hands left, hired hands right): click a cabbage there to keep that kind of hand off it. Plain cabbages to start; more kinds as the paperwork allows."},
 	{id = "managerial_oversight", price = 30, currency = "findings", title = "REQUEST MANAGERIAL OVERSIGHT",
-		needs = ["performance_review"], body = "Someone will be checking.\nEvery 2.5-4 min a manager knocks on the window with a quota: sell that many cabbages in 45 s (your pace of the last 5 min plus 25%, but never more than the chute can drop in time). Met: you get quota × your price in coins. Missed: only a memo."},
+		needs = ["performance_review"], body = "Someone will be checking.\nEarn bonus coins: every 2.5-4 min a manager brings a quota. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time."},
 	{id = "window_targets", price = 40, currency = "findings", title = "STREET TARGET PRACTICE",
-		needs = ["catch_combo"], body = "The street is given a target.\nAbout every 60 s a lamp lights a crate in the street for 15 s. Throw a cabbage out of the window in line with it: that sale pays 10× its coins on top."},
+		needs = ["catch_combo"], body = "The street is given a target.\nBonus sales: about every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
 	{id = "research_materials", price = 50, currency = "findings", research = true, title = "RESEARCH: MATERIALS HANDLING",
-		needs = ["managerial_oversight"], body = "Cabbages are found to be heavy.\nUnlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s)."},
+		needs = ["managerial_oversight"], body = "Cabbages are found to be heavy.\nFaster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s)."},
 	# Supply + automation: the console reorders packs on its own (entities/supply_console/), a coin
 	# vacuum docks on the mat (entities/vacuum/); their small upgrades are projector nodes.
 	{id = "auto_procurement", price = 80, currency = "findings", title = "STANDING PURCHASE ORDER",
-		needs = ["research_materials"], body = "Nobody signs anything.\nWhen stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch next to the AUTO lamp on the supply console turns this on or off."},
+		needs = ["research_materials"], body = "Nobody signs anything.\nPacks reorder themselves: when stock drops to 3 cabbages or fewer, a pack is bought automatically if you can pay. The switch by the AUTO lamp on the supply console turns it on or off."},
 	{id = "coin_collector", price = 100, currency = "findings", title = "AUTOMATED COIN RECOVERY UNIT",
 		needs = ["research_materials"], body = "It does not ask why.\nA robot docks at the mat's left edge. It gathers up to 8 coins per trip off the mat and banks them, so you don't have to sweep."},
 	# No effect here: entities/vacuum/ takes the research lab's slips once it is stamped.
@@ -107,16 +107,16 @@ A switch at the bottom of the desk, between the lab hands and the hired hands, o
 	{id = "stats_ledger", price = 120, currency = "findings", title = "REQUISITION A LEDGER",
 		needs = ["managerial_oversight"], body = "Someone may read it.\nA binder on the left of the desk: click it to read your sales, earnings per minute worked, staff and approvals. No other effect."},
 	{id = "research_sentiment", price = 400, currency = "findings", research = true, title = "RESEARCH: CONSUMER SENTIMENT",
-		needs = ["research_materials"], body = "The street is asked how it feels.\nUnlocks Slogan IV and Brassica for the Masses on the projector (each: the street pays 25% more without refusing)."},
+		needs = ["research_materials"], body = "The street is asked how it feels.\nUnlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher)."},
 	{id = "golden_lamp", price = 1000, currency = "findings", title = "DECLARE A GOLDEN AGE",
-		needs = ["coin_collector"], body = "Nobody knows why.\nAbout every 150 s a Golden Age dawns for 20 s and the lamp at the back right glows gold. While it lasts, every sale pays 5× (golden cabbages excluded)."},
+		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 5× during a Golden Age: about every 150 s for 20 s, while the lamp at the back right glows gold (golden cabbages excluded)."},
 	# One more unit on the mat now (apply), and the projector's mat chain (Projector.MAT_FIRST..MAT_MAX) for the rest.
 	{id = "mat_allowance", price = 3000, title = "APPLY FOR AN EXTENDED MAT ALLOWANCE",
 		needs = ["coin_collector", "desk_space"], body = "Floor space is a privilege, not a right.\nOne more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last."},
 	# Stage 2 (GameEvents "supply_warning"): only dealt once that event has started (`event`), into a
 	# free tray slot. entities/farm_tv/ shows the remote and the TV, entities/farm_screen/ the farm.
 	{id = "family_farm", price = 1600, title = "ACQUIRE THE FAMILY FARM", event = "supply_warning", priority = true,
-		body = "Your uncle is selling. Family rates apply.\nA TV and a remote arrive. Click the remote to see the farm. The desk may now hold $40K and ¶8K instead of $5K and ¶1K."},
+		body = "Your uncle is selling. Family rates apply.\nYour own farm grows cabbages for your stock. Click the new TV remote to see it. You can now hold $40K and ¶8K instead of $5K and ¶1K."},
 	# Dealt with the farm, before any card paid in units, and itself paid in Findings: only units in
 	# stock pay those (UpgradeDesk.spendable), and with the chute open stock keeps rolling out onto the
 	# mat, so every "stock" card needs this one (in its `needs` or through their chain). No effect here:
@@ -124,48 +124,48 @@ A switch at the bottom of the desk, between the lab hands and the hired hands, o
 	# worlds/components/cabbage_feeder.gd stops while it is pulled (save.chute_blocked). Paced in
 	# tools/pace.py: stamped within a minute of the farm.
 	{id = "chute_control", price = 25, currency = "findings", title = "INSTALL A SUPPLY INTERRUPTION LEVER", needs = ["family_farm"],
-		body = "The street will adjust.\nA heavy lever on the back of the chute. Pull it down and a steel plate shuts the chute: no cabbages come down, stock piles up. Pull it up to reopen."},
+		body = "The street will adjust.\nLets you save up stock: pull the lever on the back of the chute down and no cabbages come down. Pull it up to reopen."},
 	# Paid in units from stock (currency "stock"): 60 only fit once STOCK ROOM (projector storage_1,
 	# `tree`) holds 75, so it is dealt once that node is bought, and only after the chute lever (which
 	# comes with the farm). Unlocks the storage chain past it (Projector stock_100's `lock`).
 	{id = "offsite_storage", price = 60, currency = "stock", tree = "storage_1", needs = ["chute_control"], title = "REQUISITION OFF-SITE STORAGE",
-		body = "Space is allocated to those who can prove they need it.\nPaid in cabbages from your stock, not coins: fill the stock room first. Unlocks the storage past the stock room on the projector."},
+		body = "Space is allocated to those who can prove they need it.\nUnlocks more storage on the projector, past the stock room. Paid in cabbages from your stock, not coins: fill the stock room first."},
 	# The farm's big steps. The terminal opens CH2 on the TV (entities/farm_tree/): dealt with the farm,
 	# and the cheapest Findings card of stage 2 after the chute lever, so it comes within a minute or two
 	# of the farm (tools/pace.py: 59 min, the farm 58). Stage 2's cards are paid in Findings
 	# (¶) or cabbages, the farm aside: coins stay for the projector.
 	{id = "farm_terminal", price = 150, currency = "findings", title = "FARM ADMINISTRATION TERMINAL", needs = ["family_farm"],
-		body = "The farm is now managed remotely.\nChannel 2 on the TV: the farm's own upgrade tree. Hold the mouse on an upgrade to buy it with Findings (¶)."},
+		body = "The farm is now managed remotely.\nUnlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it."},
 	# No effect here: entities/farm_screen/ draws its status row (FarmScreen.status_shown) once it is
 	# stamped. Dealt once the farm is bought (no card waits on a timer).
 	# ponytail: the price is a placeholder, unpaced (tools/pace.py).
 	{id = "farm_readout", price = 150, currency = "findings", title = "FARM TELEMETRY PACKAGE", needs = ["family_farm"],
-		body = "What is measured can be reported.\nA status line along the top of channel 1 (the fields): seeds, cabbages in stock against storage, and money, always in view."},
+		body = "What is measured can be reported.\nKeeps your seeds, stock against storage and coins in view along the top of the farm screen (channel 1)."},
 	# From stage 2 on the next desk cards are paid in cabbages (units from stock): the first farm hand
 	# (110) from CORRIDOR OVERFLOW (Projector stock_125, 125; more than the OFF-SITE LOCKER's 100), so
 	# it waits for OFF-SITE STORAGE, which unlocks those (else the tray can lock up on it), then
 	# GREEN THUMB (70, after the hand: `needs`). Paced in tools/pace.py: ~74 and ~76 min, the farm ~59.
 	# GREEN THUMB rewards the hand farming before the tractors take over: FarmScreen.harvest(by_hand).
 	{id = "seasonal_workforce", price = 110, currency = "stock", title = "AUTHORISE A SEASONAL WORKFORCE", needs = ["farm_terminal", "offsite_storage"],
-		body = "Seasonal. Indefinitely.\nA farm hand walks onto the fields (channel 1) and plants empty squares with your seeds. More hands on channel 2."},
+		body = "Seasonal. Indefinitely.\nA farm hand plants empty squares for you, using your seeds. More hands on channel 2."},
 	{id = "green_thumb", price = 70, currency = "stock", title = "GREEN THUMB COMMENDATION", needs = ["seasonal_workforce"],
-		body = "Manual labour is recognised. Briefly.\nA square you harvest by hand on channel 1 (pull the cabbage out) yields double. Tractors are not commended. More on channel 2."},
+		body = "Manual labour is recognised. Briefly.\nSquares you harvest by hand (pull the cabbage out) yield 2× the cabbages. Tractor harvests don't. More on channel 2."},
 	# Golden units: FarmScreen.sow rolls save.golden_chance, the chute sends save.golden_stock down as
 	# gold units (Cabbage.golden), SaleWindow / QaBay pay golden_sale / golden_lab times. Dealt after
 	# the farm hand: paying that one's 110 took CORRIDOR OVERFLOW (125), so 120 fits. Stamped, it also
 	# starts the clock on GameEvents "overripe" and deals mechanisation.
 	{id = "golden_cabbage", price = 120, currency = "stock", needs = ["seasonal_workforce"],
 		title = "PILOT SCHEME: PREMIUM CABBAGES",
-		body = "Some cabbages are better than others. Officially.\nAbout 1 square in 40 planted on the farm grows golden. Its cabbages come down the chute gold: sold, each pays 10× your price; flicked into the research lab, 10× the Findings."},
+		body = "Some cabbages are better than others. Officially.\nAbout 1 farm square in 40 grows golden cabbages. Each sells for 10× your price, or gives 10× the Findings in the research lab."},
 	# Dealt right after the golden card (no card waits on a timer), ahead of GameEvents "overripe"
 	# (rot) a minute later: tractors harvest before squares rot.
 	{id = "mechanisation", price = 180, currency = "stock", title = "MECHANISATION PROGRAMME", needs = ["golden_cabbage"],
-		body = "The horse has been informed.\nA tractor drives onto the fields (channel 1) and harvests ripe squares before they rot. More tractors on channel 2."},
+		body = "The horse has been informed.\nA tractor harvests ripe squares for you before they rot. More tractors on channel 2."},
 	# No effect here: entities/farm_screen/ shows its AUTO SEED switch once it is stamped and buys seed
 	# packs by itself (FarmScreen.auto_seed); its CH2 nodes raise the reorder point and the pack.
 	{id = "standing_seed_order", price = 180, currency = "stock", title = "STANDING SEED ORDER", needs = ["mechanisation"],
 		body = "Seeds are a recurring cost. Recurrence has been automated.
-An AUTO SEED switch in the yard on channel 1. On, a 10-seed pack is bought by itself whenever the crate is down to 5 seeds and the money is there. More on channel 2."},
+Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whenever the crate is down to 5 seeds and you can pay. More on channel 2."},
 	# Managerial work (GameEvents "promotion", started by stamping mechanisation, `event`; `needs` it
 	# too, so they wait for the chute lever like every card paid in units): the player's own work pays
 	# more than the helpers'. apply sets save.own_sale / own_lab to 1.2, the projector's chains raise
@@ -181,11 +181,11 @@ Every cabbage you flick into the research lab yourself gives 20% more Findings. 
 	# its chance raised by the projector's growth chain. Prices are placeholders, not paced yet
 	# (tools/pace.py); micro samples is dear (¶1000) because a tube on RESEARCH floods the lab with minis.
 	{id = "mini_thinning", price = 200, currency = "findings", title = "FIELD THINNING PROGRAMME", needs = ["family_farm"],
-		body = "The field produces waste. Waste is a product.\nEvery harvest on the farm also sends one mini cabbage down the tube (at most 6 of these out at once)."},
+		body = "The field produces waste. Waste is a product.\nEvery farm harvest also sends a free mini cabbage down the tube (up to 6 out at once)."},
 	{id = "micro_samples", price = 1000, currency = "findings", title = "RESEARCH: MICRO-SAMPLE PROTOCOL", needs = ["tube_lever", "family_farm"],
 		body = "Research has established that a sample need not be large. Or whole.\nA mini sent to the research lab yields eight times its usual share of Findings."},
 	{id = "mini_station", price = 500, currency = "findings", title = "INSTALL A CABBAGE GROWING STATION", needs = ["mini_thinning", "mini_tube"],
-		body = "Small cabbages are a temporary condition.\nA growing chamber is bolted over the tube's intake. 1 mini in 20 comes out a full cabbage: no stock, sold at your full price, counted as sold."},
+		body = "Small cabbages are a temporary condition.\n1 mini in 20 grows into a full cabbage: it uses no stock, sells at your full price and counts as sold. The growing chamber sits over the tube's intake."},
 	# Stage 2's end (`priority`: the oxblood form, like the farm card). Dealt once every other stage-2
 	# card is stamped (these `needs` reach all of them, the mini cards aside; golden_cabbage named too, as
 	# an old save's mechanisation came from migrate_farm without it). Paid in more units than
@@ -197,7 +197,7 @@ Every cabbage you flick into the research lab yourself gives 20% more Findings. 
 	# 1,900 units and ¶4,000 (the ¶ ready under 2 min after the units). Paced in tools/pace.py storage.
 	{id = "consolidation", price = 1900, currency = "stock", also = {findings = 4000, coins = 20000}, priority = true, title = "CONSOLIDATED GROWTH REQUISITION",
 		needs = ["offsite_storage", "farm_readout", "green_thumb", "seasonal_workforce", "standing_seed_order", "golden_cabbage"],
-		body = "The desk has outgrown the desk.\nPaid in cabbages from stock, more than the regional depot holds: add storage, shut the chute, let the farm fill it. Stamped, the board reviews the desk's future."},
+		body = "The desk has outgrown the desk.\nApprove it to open the next chapter. Paid in cabbages from stock, more than the regional depot holds: add storage, shut the chute and let the farm fill it."},
 	# ---- Chapter 3 (the farms on the map table). Its cards follow each other by `needs` (no event
 	# deals them but the first), one after the other but for two groups that arrive together: the cash
 	# card, BIG MINDS and the archive card once the first is stamped (any order), then CONDENSE and
@@ -213,7 +213,7 @@ Every cabbage you flick into the research lab yourself gives 20% more Findings. 
 	# ¶1,500: about 2 min of Findings at chapter 2's end (¶650-850 a minute), right after the last card took ¶4,000.
 	{id = "market_intelligence", price = 1500, currency = "findings", title = "PROCURE MARKET INTELLIGENCE", event = "invest_in_growth", needs = ["consolidation"],
 		body = "We no longer buy cabbages. We buy what is known about those who grow them.
-The supply console is removed for good: no more crates. A field line takes its place: its lamps count the farms you own, of 24. Lift the handset to go to the map table."},
+Opens the map table, where you buy farms. A field line replaces the supply console, so no more crates: its lamps count the farms you own, of 24. Lift its handset to go there."},
 	# The limits (save.coin_limit $40,000, save.findings_limit ¶8,000 from the start: nothing is hoarded
 	# through chapter 2's end) go up five times each, early in chapter 3 and before anything that costs
 	# more than they allow: the cash card before the first farm ($60,000), the archive card before
@@ -242,7 +242,7 @@ You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed
 	# slot the first of them frees. $8,000: a comfort, under half a minute of income (tools/pace.py `ch3`).
 	{id = "map_readout", price = 8000, title = "REQUISITION A HOLDINGS INDICATOR", needs = ["market_intelligence"],
 		body = "Holdings were counted by walking back to the desk. Walking has been discontinued.
-A tally machine is bolted to the edge of the map table: your coins, cabbages in stock, Findings and farms owned, in view while you read the maps."},
+Keep your coins, cabbages in stock, Findings and farms owned in view while you read the maps: a tally machine is bolted to the edge of the map table."},
 	# Dealt with STRUCTURED FARM (below) once the three cards above are stamped; NEGOTIATION needs both.
 	# Needs the first farm. apply: save.condense 2, and
 	# worlds/components/cabbage_feeder.gd rolls condensed cabbages (Cabbage.units); the projector's
@@ -251,7 +251,7 @@ A tally machine is bolted to the edge of the map table: your coins, cabbages in 
 	# allows it; the farms then have to feed it).
 	{id = "condense", price = 30000, farms = 1, title = "CONDENSE CABBAGES", needs = ["cash_holding", "big_ideas", "archive_capacity"],
 		body = "Two cabbages now occupy the space of one. Physics has been informed.
-Every plain cabbage from the chute is condensed: it takes 2 cabbages from stock and counts as 2 wherever it goes (sold, paid, researched). Research and golden cabbages follow on the projector."},
+Every plain cabbage from the chute now counts as 2 wherever it goes (sold, paid, researched) and takes 2 from stock. Research and golden cabbages follow on the projector."},
 	# The home farms past the first are NOT FOR SALE until these two are stamped (FarmRegister.GATES):
 	# NEGOTIATION opens the 2nd to 4th, BRIBERY the 5th. No effect here: the country sheet reads
 	# save.stamped, and each farm behind them is haggled over on its deed before it is stamped
@@ -295,7 +295,7 @@ The fifth farm on the country map is for sale. Its owner does not eat cabbage: i
 	# player: tools/pace.py ch3 shy ("war cards" line, "research push").
 	{id = "home_review", price = 0, farms = 5, title = "HOME PORTFOLIO REVIEW", needs = ["bribery"],
 		body = "Five farms is a portfolio. Portfolios are reviewed.
-Costs nothing. The farms are only counted. Stamped, the board reviews what is still for sale at home."},
+Costs nothing: the farms are counted, not spent. Stamped, the board decides what to do about the farms at home that nobody will sell."},
 	# War mode: dealt by GameEvents "no_more_sellers" (HOME PORTFOLIO REVIEW is stamped and the boss's
 	# THIS MEANS WAR paper has come: "take what is ours"; `event`). No effect here:
 	# the country sheets read save.stamped (FarmRegister.WAR_CARD): a farm nobody sells (at home the
@@ -304,7 +304,7 @@ Costs nothing. The farms are only counted. Stamped, the board reviews what is st
 	# cabbages and ¶2,000 (the Findings ramp's first step; tools/pace.py `ch3 shy`).
 	{id = "war_mode", price = 1000000, also = {findings = 2000, stock = 5000}, title = "AUTHORISE HOSTILE ACQUISITIONS", event = "no_more_sellers", needs = ["bribery"],
 		body = "They will not sell. Selling was a courtesy.
-A farm that is not for sale can be taken by war: click it on its country's map for the war order. Stamp the order and the war sheet for that farm is rolled out. In Kohlmark that is the last three farms."},
+You can now take the farms nobody will sell by war, starting with Kohlmark's last three. Click one on its country's map for a war order, then stamp the order to roll out its war sheet."},
 	# The world map (plain stock: it opens no chapter). Needs GameEvents.HOME_SELLERS farms
 	# (a test holds the two together: nobody at home sells more) and the war card (abroad nothing is
 	# bought); the price is cabbages from stock
@@ -313,7 +313,7 @@ A farm that is not for sale can be taken by war: click it on its country's map f
 	# it needs the 15,000 store (the fifth farm's 9,000 needed 9,999).
 	{id = "world_map", price = 13000, currency = "stock", also = {findings = 3000}, farms = 5, title = "EXTEND THE MAPS BEYOND THE BORDER", needs = ["war_mode"],
 		body = "The home market is settled. Abroad has not been consulted.
-The cartographers are paid in cabbages. A chart of the world's markets is delivered to the holder at your map table: click its roll to lay it out, then click a country for its own map. Every farm abroad is taken by war."},
+Opens the 16 farms abroad, each taken by war. A world chart arrives in the holder at your map table: click its roll to lay it out, then click a country for its map."},
 	# The first law (the boss's THE COUNTRY IS OURS paper, GameEvents "home_country"): needs every farm
 	# site of the home country (`home_farms`, GameEvents.HOME_SITES). apply: the 19% tax is gone, so the
 	# street's full-sale price is 19% higher (save.marketing x TAX_FREE) and the chalked price goes up
@@ -330,7 +330,7 @@ The 19% tax on cabbages is abolished and the company keeps it: every cabbage sel
 	# research). No effect here: the world sheet reads save.stamped. PROVISIONAL price (tools/pace.py ch3).
 	{id = "sea_lanes", price = 200000, currency = "findings", also = {coins = 4000000}, farms = 13, title = "SEA LANES", needs = ["no_taxes"],
 		body = "Water is not a border. It is a delay.
-The sea lanes drawn on the world chart are opened: farms in a country across a lane from one that is wholly ours can be attacked."},
+You can now attack farms across the sea: in any country that a sea lane on the world chart links to one that is wholly ours."},
 	# The war line (research/war-contract.md): beside the main line from the world map on, never behind
 	# the first law (the home farms 6 to 8 are the field associates' tutorials; research/war-maps.md
 	# finding 2), one card after the other, spread over the farms taken abroad by `farms`. No effect
@@ -353,25 +353,25 @@ The sea lanes drawn on the world chart are opened: farms in a country across a l
 While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 1200000, also = {findings = 10000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
 		body = "Every wall is a regulatory matter. Some are settled on contact.
-Restructuring charges join the personnel depot. Each walks straight at the first fence between it and the nearest defence and settles it on contact, itself included. Security grade takes two."},
+Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and destroys it on contact, itself included. A security-grade fence takes two."},
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
-Two more staff of any kind may take the field in one war."},
+Your staff limit in every war goes up by 2."},
 	{id = "tactics", price = 1500000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
 		body = "The plan may now be revised while it fails.
-Staff may still be placed in a hatched zone after the attack has started."},
+You can keep placing staff in a hatched zone after the attack has started."},
 	{id = "unit_senior", price = 1700000, also = {findings = 45000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
 		body = "Slow, expensive and very hard to remove. Like all senior staff.
-Senior assets join the personnel depot. They go for the defences only, take a great deal of punishment on the way, and count as two staff in the field."},
+Hire senior assets at the personnel depot. They take a great deal of punishment and go for the defences only. Each counts as two staff."},
 	{id = "unit_pult", price = 2000000, also = {findings = 60000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
 		body = "The cabbage has always been a projectile. Now it is a budget line.
-Cabbage-pult crews join the personnel depot. They lob cabbages at the nearest defence from a distance, over any fence, and hit whatever stands next to it."},
+Hire cabbage-pult crews at the personnel depot. They lob cabbages over any fence at the nearest defence and hit whatever stands next to it. Each counts as two staff."},
 	{id = "retreat", price = 2400000, also = {findings = 80000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
-A war can be called off with a RETREAT button. 30% of the staff placed come home; the rest are written off."},
+You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
 	{id = "unit_courier", price = 2700000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
 		body = "Next-day delivery. Signature not required.
-Express couriers join the personnel depot. They ride fast, hop any fence and leave it standing, and deliver themselves to the nearest defence."},
+Hire express couriers at the personnel depot. They ride fast, hop any fence without breaking it and deliver themselves to the nearest defence."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule), last in the chain, so it reaches the tray
 	# only once the card before it is stamped: `farms` is a requirement, not a price: the
 	# company must own that many farms (save.farms_owned; all GameEvents.FARMS of them), none is spent
@@ -386,7 +386,7 @@ Express couriers join the personnel depot. They ride fast, hop any fence and lea
 	# the sim holding it back it still comes last (176:36).
 	{id = "stars", price = 16000000, also = {findings = 900000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["market_intelligence", "big_ideas", "condense", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "There is nothing left to buy down here.
-The field line counts the farms. Stamped, the board looks up: a telescope is clamped to the window, and the next forms on the desk are nuclear."},
+Starts chapter 4: nuclear forms and a telescope for the window arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
 	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains
 	# (needs = [this card] there). The stars card deals TELESCOPE (the rocket's branch) beside PRINT
@@ -412,7 +412,7 @@ A survey telescope is clamped to the window. Click it to see the launch site, wh
 Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. The reaction is filed as NUCLEAR RESEARCH, on the next form."},
 	{id = "nuclear_research", price = 12000000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass"],
 		body = "Fission is a growth sector. The board has approved one.
-NUCLEAR opens on the projector: the street's price and the Findings per cabbage. ENRICHED SOIL opens on the farm tree."},
+NUCLEAR opens on the projector: the street accepts higher prices and each cabbage gives more Findings. ENRICHED SOIL (bigger farm harvests) opens on the farm tree."},
 	{id = "half_life", price = 74000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
 		body = "Assets that decay slowly are booked as permanent.
 CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector."},
@@ -476,7 +476,7 @@ The nose cone arrives at the launch site. It goes on top, and the rocket is comp
 	# red button plays the launch as before.
 	{id = "launch_authorisation", price = 0, assembled = true, title = "LAUNCH AUTHORISATION", needs = ["rocket_nose"],
 		body = "Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
-Costs nothing. Once it is stamped, the launch post rises beside the pad: click the telescope and press the red button."},
+Clears the rocket for launch. Costs nothing: once it is stamped, the launch post rises beside the pad. Click the telescope and press the red button."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
 	# at most one stampable and one short of its share lie in the tray at a time (next_cards). Each waits on the universe share, never on a
@@ -492,10 +492,10 @@ Costs nothing. Once it is stamped, the launch post rises beside the pad: click t
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
 	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
 		body = "Staff will now be produced on site. Each new intern signs the clause on arrival.
-Every planet turned to cabbage builds its own rockets and hires its own interns. Until now it only kept the ones sent there. The SURVEY tab opens at the bottom, beside HELP."},
+Every body you turn to cabbage now builds its own rockets and hires its own interns, instead of only keeping the ones sent there. The SURVEY tab opens at the bottom, beside HELP."},
 	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "The frame has been widened. The planets past Saturn were always ours on paper.
-The telescope pulls back: Uranus, Neptune and Pluto can now be turned into cabbage."},
+Uranus, Neptune and Pluto can now be turned into cabbage: the telescope pulls back to show them."},
 	{id = "allotments", price = 3000000, also = {findings = 50000}, pct = 1e-27, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
 		body = "Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
 The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet."},
@@ -517,7 +517,7 @@ The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with F
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
 		body = "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. That is its standing route: every 5 s, a body left alone sends 2% of its interns along it. A body with no route keeps its staff. BOOST points on the SURVEY sheet make them send more, more often."},
+Bodies now send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. A body with no route keeps its interns. BOOST points on the SURVEY sheet make them send more, more often."},
 	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
 		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
 Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},
@@ -542,7 +542,7 @@ The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when th
 Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature."},
 	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, pct = 25.118, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
 		body = "Reform will now be applied across the board, in one motion.
-Hold the mouse during a beam to drag it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep."},
+One beam can now convert many clusters: hold the mouse during a beam to sweep it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep."},
 	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
 	# reference run (tools/survey_sim.py) about a minute after FILE THE INCIDENTS, bought on the next look.
 	{id = "minute_silence", price = 8000000, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["file_incidents"],
@@ -585,8 +585,8 @@ Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can
 	# save.stamped (the camps, the clock), and the depot's nuclear research shows with it.
 	# Priced in tools/pace.py ch4.
 	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["half_life"],
-		body = "Former staff have rebelled and set up camp on company land. The world map now shows where.
-We go and take back what is ours."},
+		body = "We go and take back what is ours.
+Camps of former staff appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed
@@ -599,7 +599,7 @@ We go and take back what is ours."},
 	# 2.5 min of research (tools/pace.py `ch3`).
 	{id = "annexed_grid", price = 2000000, also = {findings = 200000}, farms = 20, title = "ANNEXED POWER GRID: COMPACTOR SUPPLY", needs = ["condense", "retreat"],
 		body = "The annexed countries had a power grid. It now has one customer.
-Their grid feeds the compactor. Every plain cabbage from the chute holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage."},
+Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: the map table puts TO
 	# FARM over TO DESK and the farm TV splits its back key into TO DESK / TO MAP
 	# (MapTable.SHORTCUT_CARD). Dealt with NEGOTIATION, when farms are bought with cabbages and the
@@ -608,7 +608,7 @@ Their grid feeds the compactor. Every plain cabbage from the chute holds 12 cabb
 	# from stock: a comfort, under a minute of the farms' harvest then (tools/pace.py `ch3`).
 	{id = "farm_shortcut", price = 1000, currency = "stock", title = "FASTER TO OUR FARMS", needs = ["negotiation"],
 		body = "Time spent in corridors is not billable. The corridors have been shortened.
-A TO FARM button stands below TO DESK at the map table, and the TV's back key gets a TO MAP half: map to farm and back without passing the desk."},
+Go between map and farm without passing the desk: a TO FARM button below TO DESK at the map table, and a TO MAP half on the TV's back key."},
 	# Merging (optional, GameEvents.DRY_LEFT; chapter 3, where the coins pile up): no effect here,
 	# entities/coins/ (CoinPile.MERGE_CARD) merges the coins lying on the desk once coin_merge is
 	# stamped, entities/qa_bay/ (QaBay.MERGE_CARD) the Findings tokens once token_merge is. How often

@@ -272,7 +272,7 @@ text = "OBSERVE A MINUTE'S SILENCE · ¶4M"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16
-text = "Each observance is credited 1,000 commendations. The music is suspended for sixty seconds."
+text = "Each silence pays 1,000 commendations. The music stops for sixty seconds."
 autowrap_mode = 3
 
 [node name="Sfx" type="AudioStreamPlayer" parent="."]

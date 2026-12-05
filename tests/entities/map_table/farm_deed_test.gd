@@ -472,7 +472,7 @@ func test_a_declaration_with_no_trained_staff_says_why_in_place_of_the_rows() ->
 	assert_bool((deed.get_node("Figures") as Node3D).visible).is_false()
 	assert_bool((deed.get_node("Page/Form/StaffHead") as Control).visible).is_true()
 	assert_str(_text(deed, "NoStaff/Head")).is_equal("NO STAFF ON THE BOOKS.")
-	assert_str(_text(deed, "NoStaff/Line")).is_equal("Requisition personnel at the depot first.")
+	assert_str(_text(deed, "NoStaff/Line")).is_equal("Hire staff at the personnel depot first.")
 	assert_bool(Rect2(44, 500, 450, 500).encloses(notice.get_rect())).is_true()  # Where the rows would be, clear of the stamp box.
 	for locale: String in ["en", "de"]:
 		TranslationServer.set_locale(locale)

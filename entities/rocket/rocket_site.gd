@@ -10,9 +10,10 @@ extends Node3D
 ## desk card LAUNCH AUTHORISATION stamped (UpgradeDesk.LAUNCH_CARD, dealt once the six are on), the
 ## red launch button rises out of the ground the next time the site is on screen; pressing it counts
 ## down from COUNT_FROM on a paper slip over the launch post (one count per countdown_step, the Voice
-## slot starting with the first), vents at VENT_AT, lights the three lamps on the last three counts,
-## ignites at IGNITION_AT (exhaust, rumble, shake) and lifts off on zero: the camera shakes and tips up
-## after the slow first climb, then `launched` is emitted (the telescope sets save.rocket_launched).
+## slot starting with the first), vents on the first count, lights the three lamps on the last three,
+## ignites at IGNITION_AT (exhaust, rumble, shake) and lifts off on zero: the camera jolts (LIFT_OFF_KICK,
+## easing off over KICK_TIME), shakes with the rumble and tips up after the slow first climb, then
+## `launched` is emitted (the telescope sets save.rocket_launched).
 ## Front is +z: stencils and the launch post face that way.
 
 signal launched
@@ -54,18 +55,16 @@ const LAMP_LIT := 3.5
 ## Where the glove's knuckles sit on a held part (see _hold).
 const GRIP := Vector3(-0.6, 0.95, 0.5)
 
-## The countdown: from COUNT_FROM to lift-off on zero. Venting starts VENT_AT counts out, the engine
-## lights IGNITION_AT counts out, the three lamps light on the last three counts.
-## The Voice slot (a recorded countdown) starts with COUNT_FROM, so its "lift-off" lands at
-## lift_off_time() (10.0 s): the recording's contract.
-const COUNT_FROM := 10
-const VENT_AT := 5
-const IGNITION_AT := 2
+## The countdown: from COUNT_FROM to lift-off on zero (the only place its length is set). Venting
+## starts on the first count, the engine lights IGNITION_AT counts out, the three lamps light on the
+## last three counts. The Voice slot (a recorded countdown) starts with COUNT_FROM, so its "lift-off"
+## lands at lift_off_time() (3.0 s): the recording's contract.
+const COUNT_FROM := 3
+const IGNITION_AT := 1
 ## Extra lines on the slip under the count, by counts left.
 const COUNT_NOTES := {
-	10: "Launch sequence initiated. Please remain at your desk.",
-	5: "Venting. This is normal.",
-	2: "Ignition. Do not press the button again.",
+	COUNT_FROM: "Launch sequence initiated. Please remain at your desk.",
+	IGNITION_AT: "Ignition. Do not press the button again.",
 }
 const LIFT_OFF_LINE := "LIFT-OFF. No further action is required."
 ## Where the countdown slip stands, from the launch post: off to its right, clear of the rocket.
@@ -73,6 +72,10 @@ const COUNT_SLIP := Vector3(3.4, 1.4, 0)
 ## The camera shakes this many times as far as the stack, and tips up this far (rad) after it.
 const CAMERA_SHAKE := 4.0
 const FOLLOW_TILT := 0.55
+## The jolt at lift-off: this much camera offset (m) on top of the rumble's shake, easing off over
+## KICK_TIME s as the rocket climbs away. None of it with camera shake off in the settings.
+const LIFT_OFF_KICK := 0.5
+const KICK_TIME := 1.5
 ## The engine's rumble at full, once it is lit.
 const RUMBLE_DB := -6.0
 
@@ -95,6 +98,8 @@ var _flown := false
 ## The site's camera, taken at the press: the one the launch shakes and tips up.
 var _camera: Camera3D
 var _shake := 0.0
+## The lift-off jolt left (m of camera offset), easing to 0.
+var _kick := 0.0
 var _notice_left := 0.0
 var _menu: CanvasItem
 
@@ -243,8 +248,14 @@ func _process(delta: float) -> void:
 		_pin_notice()
 	_stack.position = Vector3(randf_range(-1, 1) * _shake, _stack.position.y, randf_range(-1, 1) * _shake)
 	if launching() and _camera != null:  # Only the site's own camera, grabbed at the press.
-		_camera.h_offset = randf_range(-1, 1) * _shake * CAMERA_SHAKE
-		_camera.v_offset = randf_range(-1, 1) * _shake * CAMERA_SHAKE
+		var amount := _shake * CAMERA_SHAKE + _kick if camera_shake_allowed() else 0.0
+		_camera.h_offset = randf_range(-1, 1) * amount
+		_camera.v_offset = randf_range(-1, 1) * amount
+
+
+## The player allows camera shake (settings); the rocket itself still trembles either way.
+static func camera_shake_allowed() -> bool:
+	return SaveManager.settings == null or SaveManager.settings.allow_camera_shake
 
 
 ## The button is pressed and the rocket has not flown off yet (countdown, climb, the beat after).
@@ -516,7 +527,7 @@ func _count(left: int) -> void:
 	_say(countdown_line(left), _console.position + COUNT_SLIP)
 	if left > 0:
 		$Tick.play()
-	if left == VENT_AT:
+	if left == COUNT_FROM:
 		_smoke.emitting = true
 		_shake = 0.006
 	if left > 0 and left <= _lamps.size():
@@ -534,3 +545,5 @@ func _count(left: int) -> void:
 		$LiftOff.play()
 		_puff(Vector3(0, PAD_TOP, 0), 3.0)
 		_shake = 0.07
+		_kick = LIFT_OFF_KICK
+		create_tween().tween_property(self, "_kick", 0.0, KICK_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

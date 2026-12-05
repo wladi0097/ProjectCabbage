@@ -497,13 +497,13 @@ func test_a_farm_not_for_sale_gets_a_deed_without_a_stamp_box() -> void:
 	assert_str(sheet.spot_at(_box(sheet))).is_equal(FarmRegister.STAMP)
 
 
-func test_a_deed_not_for_sale_says_the_owners_need_persuading_until_the_card_and_unavailable_after_five_farms() -> void:
+func test_a_deed_not_for_sale_says_a_desk_form_will_open_it_until_the_card_and_unavailable_after_five_farms() -> void:
 	var save := _rich([])
 	save.farms_owned = PackedStringArray(["K-1"])
-	assert_str(FarmRegister.reason(save)).is_equal("The owners will need persuading.")
+	assert_str(FarmRegister.reason(save)).is_equal("A desk form will put it up for sale.")
 	save.farms_owned = PackedStringArray(["K-1", "K-2", "K-3", "K-4"])
 	save.stamped.append("negotiation")
-	assert_str(FarmRegister.reason(save)).is_equal("The owners will need persuading.")  # BRIBERY is not stamped.
+	assert_str(FarmRegister.reason(save)).is_equal("A desk form will put it up for sale.")  # BRIBERY is not stamped.
 	save.farms_owned.append("K-5")
 	save.stamped.append("bribery")
 	assert_str(FarmRegister.reason(save)).is_equal("The owner is unavailable.")
@@ -649,7 +649,7 @@ func test_the_hint_of_a_farm_not_for_sale_gives_the_same_reason_as_its_deed() ->
 	SaveManager.save.farms_owned = PackedStringArray(["K-1"])
 	var sheet := _register()
 	assert_str(sheet.hint(&"K-2")).is_equal(_building(sheet, "K-2").title + ". Not for sale. " + FarmRegister.reason(SaveManager.save))
-	assert_str(sheet.hint(&"K-2")).contains("The owners will need persuading.")
+	assert_str(sheet.hint(&"K-2")).contains("A desk form will put it up for sale.")
 	TranslationServer.set_locale("de")
 	assert_str(sheet.hint(&"K-2")).ends_with("Unverkäuflich. Die Eigentümer müssen erst überzeugt werden.")
 
@@ -1670,7 +1670,7 @@ func test_the_tags_print_not_for_sale_until_the_card_is_stamped_and_the_price_ri
 	var sheet := _register()
 	_buy(sheet, "K-1")
 	assert_str(_tag(sheet, "K-2").text).is_equal("NOT FOR SALE")
-	assert_str(sheet.hint(&"K-2")).is_equal(_building(sheet, "K-2").title + ". Not for sale. The owners will need persuading.")
+	assert_str(sheet.hint(&"K-2")).is_equal(_building(sheet, "K-2").title + ". Not for sale. A desk form will put it up for sale.")
 	sheet.press(&"K-2")  # A deed nobody can stamp: nothing bought.
 	sheet.press(FarmRegister.STAMP)
 	assert_int(SaveManager.save.farms_owned.size()).is_equal(1)

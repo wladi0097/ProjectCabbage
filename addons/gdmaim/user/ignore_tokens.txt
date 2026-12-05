@@ -786,3 +786,4 @@ loss_packs
 best_streak
 target_hits
 synergies
+_kick

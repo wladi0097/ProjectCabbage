@@ -532,7 +532,7 @@ static func haggle_note(save: SaveGame, site: StringName) -> String:
 ## the war card).
 static func reason(save: SaveGame, site: StringName = &"K-") -> String:
 	var waits := World.country_of(site) == World.HOME and save.farms_owned.size() < mini(Events.HOME_SELLERS, PRICES.size()) and gate(save) != ""
-	return TranslationServer.translate("The owners will need persuading." if waits else "The owner is unavailable.")
+	return TranslationServer.translate("A desk form will put it up for sale." if waits else "The owner is unavailable.")
 
 
 ## Whether `site` is taken by war for `save`: the war card is stamped, it is not ours, and nobody

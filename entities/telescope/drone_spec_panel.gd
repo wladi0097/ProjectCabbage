@@ -132,9 +132,9 @@ func _refresh(save: SaveGame) -> void:
 	_points.text = "%d / %d" % [have, most]
 	_free.text = tr("%d UNASSIGNED") % (have - assigned(save))
 	if have >= most:
-		_buy.text = tr("AT CAP · RAISE THE CAP ON THE TREE")
+		_buy.text = tr("AT CAP · RAISE THE CAP ON THE CHART")
 	else:
-		_buy.text = tr("REQUISITION POINT %d · ¶%s") % [have + 1, Num.text(price_of(have + 1))]
+		_buy.text = tr("BUY POINT %d · ¶%s") % [have + 1, Num.text(price_of(have + 1))]
 	_buy.disabled = not can_buy_point(save)
 	_row("orders").visible = Survey.stamped(save, Survey.CARD_ORDERS)
 	for stat in STATS:

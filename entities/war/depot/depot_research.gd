@@ -59,13 +59,13 @@ const GENERAL := [
 		body = "Hired on Monday, deployed on Monday.\nTraining takes another 25% less time."},
 	{id = "war_cap_1", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", price = 700000,
 		title = "FIELD HEADCOUNT",
-		body = "The field has been found to hold more staff.\nThe army cap is raised by 2."},
+		body = "The field has been found to hold more staff.\nYour staff limit rises by 2."},
 	{id = "war_cap_2", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", price = 1400000,
 		title = "REGIONAL DIVISION",
-		body = "A division needs a regional manager. You.\nThe army cap is raised by 2 more."},
+		body = "A division needs a regional manager. You.\nYour staff limit rises by 2 more."},
 	{id = "war_cap_3", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", price = 2400000,
 		title = "STANDING WORKFORCE",
-		body = "They are never sent home. There is no home.\nThe army cap is raised by 2 more."},
+		body = "They are never sent home. There is no home.\nYour staff limit rises by 2 more."},
 	{id = "war_retreat_1", parent = "dept_general", at = Vector2(0.365, -0.212), icon = "belt", price = 350000,
 		lock = "retreat", title = "EXIT INTERVIEWS",
 		body = "Leaving is a process. The process saves lives.\nA retreat brings 40% of the placed staff home,\nnot 30%."},
@@ -85,10 +85,10 @@ const GENERAL := [
 	# ponytail: prices provisional, not paced yet.
 	{id = "war_cap_4", parent = "war_cap_3", at = Vector2(1.256, -0.365), icon = "chair", price = 250000000,
 		card = "civil_unrest", title = "HIRING FREEZE",
-		body = "The freeze applies to salaries, not to staff.\nThe army cap is raised by 2 more."},
+		body = "The freeze applies to salaries, not to staff.\nYour staff limit rises by 2 more."},
 	{id = "war_cap_5", parent = "war_cap_4", at = Vector2(1.553, -0.512), icon = "chair", price = 800000000,
 		card = "civil_unrest", title = "MANDATORY VOLUNTEERS",
-		body = "Everyone volunteered. The form was pre-filled.\nThe army cap is raised by 2 more."},
+		body = "Everyone volunteered. The form was pre-filled.\nYour staff limit rises by 2 more."},
 	{id = "war_training_4", parent = "war_training_3", at = Vector2(-1.256, -0.062), icon = "hand", price = 200000000,
 		card = "civil_unrest", title = "WEEKEND SEMINAR",
 		body = "Attendance is optional. Absence is noted.\nTraining takes another 25% less time."},
@@ -105,7 +105,7 @@ const GENERAL := [
 	# clock started over, for a minute of coins each time).
 	{id = "war_resurvey", parent = "war_retreat_5", at = Vector2(1.85, -0.062), icon = "lens", price = 300000000,
 		card = "civil_unrest", title = "REVISED SITE SURVEY",
-		body = "The camp was surveyed again. It had moved.\nThe camp clock on the map gets a RESURVEY button: a new camp at the same level, for a minute of coins."},
+		body = "The camp was surveyed again. It had moved.\nSwap a rebel camp for a new one of the same level, for a minute of coins: a RESURVEY button on the camp clock."},
 ]
 ## Every unit's research: a chain of five (nine with CIVIL UNREST) down its department's slot, zigzagging left and right a
 ## row apart (same-side nodes two rows apart, so no title meets the node above it); the root hangs
@@ -137,7 +137,7 @@ const ALL := [
 		body = "Survives the commute. Usually.\nRestructuring charges take another 22% more damage before they fall."},
 	{id = "rc_wall_1", parent = "rc_hp_1", at = Vector2(-0.533, 0.988), icon = "pilcrow", currency = "findings",
 		title = "STRUCTURAL ASSESSMENT",
-		body = "Every fence has a weak point. It has been found.\nRestructuring charges do another 22% more damage to fences: with the site survey, security grade goes in one blast."},
+		body = "Every fence has a weak point. It has been found.\nRestructuring charges do another 22% more damage to fences. With SITE SURVEY too, one charge breaks a security-grade fence."},
 	{id = "rc_splash_1", parent = "rc_wall_1", at = Vector2(-0.807, 1.138), icon = "megaphone", currency = "findings",
 		title = "WIDER REMIT",
 		body = "The restructuring now covers the adjoining departments.\nRestructuring charges blast 30% wider."},

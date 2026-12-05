@@ -1252,7 +1252,7 @@ func _farm_placed(save: SaveGame, i: int) -> void:
 	if not choosing(save):
 		_leaving = range(save.farm_plots).filter(func(k: int) -> bool: return not is_farm(save, k))
 		_leave_left = STAMP_TIME
-	_say(tr("Farm established on this field: %d× its cabbages.") % roundi(save.farm_square_mult))
+	_say(tr("Farm established: this square now harvests %d× the cabbages.") % roundi(save.farm_square_mult))
 
 
 ## Square `i`'s cabbage springs back into the ground from where it was pulled to.
@@ -1509,7 +1509,7 @@ static func hover_hint(save: SaveGame, key: String) -> String:
 			return TranslationServer.translate("Tractor bay %d: empty, no tractor leased for it yet.") % (n + 1)
 		"plot":
 			if n == save.farm_plots:
-				return TranslationServer.translate("Clearing this square costs $%s. Each one after it costs about a third more.") % Num.text(plot_price_of(n))
+				return TranslationServer.translate("Clear this square for $%s to plant more. Each one after it costs about a third more.") % Num.text(plot_price_of(n))
 			return TranslationServer.translate("Locked. Squares are cleared in order; this one will cost $%s.") % Num.text(plot_price_of(n))
 		"count":
 			if n >= save.farm_plots or not is_farm(save, n):

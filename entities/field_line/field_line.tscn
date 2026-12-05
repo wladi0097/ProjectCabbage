@@ -67,7 +67,7 @@ shape = SubResource("BodyShape")
 [node name="Interactable" type="Node" parent="Body"]
 script = ExtResource("2_interactable")
 tooltip = "Field line.
-Lift the handset to be put through to the maps. One lamp for every farm the company holds."
+Lift the handset to go to the map table and buy farms. One lamp for every farm you own."
 grip_height = 0.05
 reach = true
 

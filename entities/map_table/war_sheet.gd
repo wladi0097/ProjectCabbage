@@ -745,12 +745,12 @@ func hint(spot: StringName) -> String:
 			return tr("Staff are standing outside the hatched zones. Move them in, or back onto the desk.")
 		if not figures().any(in_zone):
 			return tr("Set staff down in a hatched zone first.")
-		return tr("Commence the engagement. Staff placed are committed.")
+		return tr("Start the fight. Win and survivors come home. Lose and the staff placed are gone.")
 	if spot == ABORT:
 		if fight.state == WarFight.State.PLANNING:
 			return tr("Call it off. Staff and the war's fee are refunded.")
 		var share := WarRules.retreat_share(SaveManager.save)
-		return tr("%d%% of staff placed return") % roundi(share * 100.0) if share > 0.0 else tr("Not authorised.")
+		return tr("%d%% of staff placed return") % roundi(share * 100.0) if share > 0.0 else tr("No retreat yet. A later desk form allows it.")
 	return ""
 
 

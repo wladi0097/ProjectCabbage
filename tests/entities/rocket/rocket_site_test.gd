@@ -275,34 +275,81 @@ func test_the_rocket_waits_on_no_clock_under_a_boss_report_or_the_menu() -> void
 	SaveManager.save = kept
 
 
-func test_the_countdown_voice_starts_with_the_count_and_its_lift_off_lands_ten_seconds_later() -> void:
+func test_the_countdown_starts_at_3_with_the_voice_and_its_lift_off_lands_3_seconds_later() -> void:
 	var site := _site(_save(_authorised(), RocketSite.PARTS))
-	assert_int(RocketSite.COUNT_FROM).is_equal(10)
-	assert_float(site.lift_off_time()).is_equal(10.0)  # The recording's contract: "lift-off" at 10.0 s.
+	assert_int(RocketSite.COUNT_FROM).is_equal(3)
+	assert_float(site.lift_off_time()).is_equal(3.0)  # The recording's contract: "lift-off" at 3.0 s.
 	var voice := site.get_node("Voice") as AudioStreamPlayer
 	assert_object(voice.stream).is_not_null()
 	assert_str(String(voice.bus)).is_equal("War")
 	site.press()
 	assert_bool(voice.playing).is_true()
-	assert_str((site.get_node("Notice/Text") as Label).text).contains("10")
+	assert_str((site.get_node("Notice/Text") as Label).text).contains("T-MINUS 3")
 
 
 func test_the_rocket_holds_on_the_pad_through_the_count_and_climbs_on_zero() -> void:
 	var site := _site(_save(_authorised(), RocketSite.PARTS))
-	site.countdown_step = 0.1
+	site.countdown_step = 0.2  # Lift-off at 0.6 s.
 	site.flight_time = 2.0
 	var stack := site.get_node("Stack") as Node3D
 	site.press()
-	await await_millis(600)
+	await await_millis(300)
 	assert_float(stack.position.y).is_equal_approx(RocketSite.PAD_TOP, 0.001)
-	await await_millis(1000)
+	await await_millis(1200)
 	assert_float(stack.position.y).is_greater(RocketSite.PAD_TOP + 0.05)
 
 
 func test_the_slip_counts_down_with_its_notes_and_says_lift_off_on_zero() -> void:
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	assert_str(RocketSite.countdown_line(3)).is_equal("T-MINUS 3")
-	assert_str(RocketSite.countdown_line(10)).is_equal("T-MINUS 10\n" + RocketSite.COUNT_NOTES[10])
+	assert_str(RocketSite.countdown_line(2)).is_equal("T-MINUS 2")
+	assert_str(RocketSite.countdown_line(3)).is_equal("T-MINUS 3\n" + RocketSite.COUNT_NOTES[3])
+	assert_str(RocketSite.countdown_line(1)).is_equal("T-MINUS 1\n" + RocketSite.COUNT_NOTES[1])
 	assert_str(RocketSite.countdown_line(0)).is_equal(RocketSite.LIFT_OFF_LINE)
 	TranslationServer.set_locale(was)
+
+
+## A current camera for the site to grab at the press, as the telescope's launch site has.
+func _camera() -> Camera3D:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	return camera
+
+
+func test_the_camera_shakes_hard_at_lift_off_and_comes_back_to_rest_where_it_stood() -> void:
+	var camera := _camera()
+	var rest := camera.position
+	var site := _site(_save(_authorised(), RocketSite.PARTS))
+	site.countdown_step = 0.1  # Lift-off at 0.3 s.
+	site.flight_time = 1.0
+	var flown := [false]
+	site.launched.connect(func() -> void: flown[0] = true)
+	site.press()
+	await await_millis(400)
+	var most := 0.0
+	for i in 10:
+		await await_idle_frame()
+		most = maxf(most, absf(camera.h_offset) + absf(camera.v_offset))
+	assert_float(most).is_greater(RocketSite.LIFT_OFF_KICK * 0.3)
+	await await_millis(1500)
+	assert_bool(flown[0]).is_true()
+	assert_float(camera.h_offset).is_equal(0.0)
+	assert_float(camera.v_offset).is_equal(0.0)
+	assert_vector(camera.position).is_equal(rest)
+
+
+func test_with_camera_shake_off_in_the_settings_the_launch_never_moves_the_camera() -> void:
+	var was := SaveManager.settings.allow_camera_shake
+	SaveManager.settings.allow_camera_shake = false
+	var camera := _camera()
+	var site := _site(_save(_authorised(), RocketSite.PARTS))
+	site.countdown_step = 0.1
+	site.flight_time = 1.0
+	site.press()
+	var most := 0.0
+	for i in 40:  # Through the count, lift-off at 0.3 s and the jolt after it.
+		await await_millis(20)
+		most = maxf(most, absf(camera.h_offset) + absf(camera.v_offset))
+	SaveManager.settings.allow_camera_shake = was
+	assert_float(most).is_equal(0.0)

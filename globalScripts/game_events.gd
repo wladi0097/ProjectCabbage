@@ -17,7 +17,7 @@ const EVENTS := {
 		body = "You may now order packs at the supply console. Every pack you order pushes next minute's pack price up. Panic buying will be invoiced accordingly. Spread your orders and watch the ticker."}},
 	## The window only sells through its right two thirds (worlds/components/sale_window.gd split).
 	window_split = {card = "quality_assurance", report = {re = "THE RESEARCH LAB TAKES THE WINDOW",
-		body = "The research lab now takes up the left third of the window. Cabbages only sell through the right two thirds. Aim accordingly. Cabbages thrown into the lab are studied, not sold. A projector requisition will reach your tray. What it shows is discretionary spending. The forms on your desk come first."}},
+		body = "The research lab now takes up the left third of the window. Cabbages only sell through the right two thirds. Aim accordingly. Cabbages thrown into the lab are studied, not sold. A form for a projector will reach your tray. Its upgrades are optional. The forms on your desk come first."}},
 	## The manager's timed quota (entities/manager/).
 	manager_quota = {card = "managerial_oversight", report = {re = "YOU WILL BE MANAGED",
 		body = "As requested, a manager will come to your window every few minutes with a quota: sell that many cabbages in 45 s. Meet it and you get paid. Miss it and it goes in your file."}},
@@ -38,7 +38,7 @@ const EVENTS := {
 	## ripe squares left save.rot_after s rot. The mechanisation card, the cure, is dealt
 	## right after the golden card, not by this event (no card waits on a timer).
 	overripe = {flag = "overripe", report = {re = "SPOILAGE ON THE FARM",
-		body = "Premium cabbages have raised expectations. The farm no longer meets them. From today a ripe square left unharvested for 3 minutes rots: it yields nothing and blocks the square until you clear it. Farm hands will not touch it. The mechanisation programme is the remedy; cold storage may be requisitioned on channel 2. Compost is not a product category."}},
+		body = "Premium cabbages have raised expectations. The farm no longer meets them. From today a ripe square left unharvested for 3 minutes rots: it yields nothing and blocks the square until you clear it. Farm hands will not touch it. Tractors from the mechanisation programme harvest in time, and COLD FRAMES on channel 2 keep ripe squares longer. Compost is not a product category."}},
 	## Stage 2, the first tractor (mechanisation card stamped): the player is a manager now. Deals the
 	## two managerial-work cards (UpgradeDesk own_sales, own_research: `event = "promotion"`), which
 	## reward selling and researching yourself over leaving it all to the helpers.
@@ -56,13 +56,13 @@ const EVENTS := {
 	## Chapter 3: the company owns its first farm (`farms`: at least that many in save.farms_owned).
 	## The TV's channel 1 lets the player make one of their fields a farm square (entities/farm_screen/).
 	first_farm = {farms = 1, report = {re = "A FARM HAS BEEN ACQUIRED",
-		body = "The company now owns a farm it has never seen. To keep a clean overview, check the TV, channel 1: green arrows mark your fields. Click one to upgrade it to a farm. It will produce accordingly. One field for every farm we own. Head office likes to see on a screen what is ours."}},
+		body = "The company now owns a farm it has never seen. For every farm we own, one of your fields becomes a farm square that harvests 10 times the cabbages. Check the TV, channel 1: green arrows mark the fields that can take it. Click one. Head office likes to see on a screen what is ours."}},
 	## Chapter 3: the HOME PORTFOLIO REVIEW card is stamped (UpgradeDesk "home_review": HOME_SELLERS farms
 	## owned, nothing spent), and nobody at home sells any more. War starts from here: the paper deals the
 	## war card (UpgradeDesk "war_mode", `event`), which sets up the personnel depot; with it the other
 	## home farms, and later every farm abroad, are taken by war, one at a time (FarmRegister.war_ready).
 	no_more_sellers = {card = "home_review", report = {re = "THIS MEANS WAR",
-		body = "The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Build an army there and take what is ours. Your maps will be extended beyond the border in due course."}},
+		body = "The remaining owners have stopped answering our offers. The board has reviewed the matter. This means war. The authorisation is in your tray. Once it is stamped, a personnel depot is set up at your map table. Hire staff there and take what is ours: the farms nobody will sell. Your maps will be extended beyond the border in due course."}},
 	## Chapter 3: every farm site of the home country is owned (`home_farms`: home_farms(save), the
 	## country sheet's HOME_SITES sites, not just any 8 farms). The country is ours: we make the laws
 	## (UpgradeDesk "no_taxes" needs the same farms).
@@ -72,7 +72,7 @@ const EVENTS := {
 	## and BIGGER_ARMIES farms are owned. Deals EXPAND THE FIELD WORKFORCE (UpgradeDesk "bigger_armies",
 	## `event`: army cap +2, read by WarRules).
 	bigger_armies_memo = {card = "no_taxes", farms = BIGGER_ARMIES, report = {re = "WE NEED BIGGER ARMIES",
-		body = "The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The field workforce is to be expanded. The requisition is in your tray. Keep the paperwork for the fallen in order."}},
+		body = "The board has reviewed the war reports. The victories are adequate. The armies are not: a war fought by a handful of staff is a meeting. The form in your tray raises your staff limit. Keep the paperwork for the fallen in order."}},
 	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
 	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached. Every survey
 	## paper is a milestone and comes `centred` (user 2026-11-28), never docked in the corner.
@@ -106,7 +106,7 @@ const EVENTS := {
 	## approved (progress_due; UpgradeDesk ticks save.progress_wait). Changes nothing but the paperwork.
 	## Last, so it never jumps ahead of a story note due at the same moment.
 	progress_required = {flag = "progress_warned", report = {re = "PROGRESS IS REQUIRED",
-		body = "Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is discretionary. Progress is not."}},
+		body = "Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is optional. Progress is not."}},
 }
 ## Chapter 3: every farm in the game (8 sites at home, 16 abroad: one per field square on the TV's
 ## channel 1, one lamp each on the FieldLine), and how many of the home ones their owners sell.

@@ -126,7 +126,7 @@ theme_override_colors/font_color = Color(0.62, 0.68, 0.63, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 26
 text = "Farm administration is reserved for approved desks.
-Requisition a terminal through the usual channels."
+Stamp the FARM ADMINISTRATION TERMINAL form to open this channel."
 horizontal_alignment = 1
 autowrap_mode = 3
 

@@ -560,7 +560,7 @@ func test_hovering_the_paragraph_mark_on_a_column_says_development_is_available(
 	assert_bool(news.visible).is_true()
 	var spot := sheet.spot_at(sheet._art_rect(news).get_center())
 	assert_str(spot).is_equal(&"news:field_associate")
-	assert_str(sheet.hint(spot)).starts_with("Development available")
+	assert_str(sheet.hint(spot)).starts_with("You have the Findings")
 	assert_bool(sheet.spot_box(spot).is_equal_approx(sheet._art_rect(news))).is_true()  # The slip lies beside the mark.
 
 

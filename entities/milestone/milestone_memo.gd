@@ -91,7 +91,7 @@ const MEMOS := [
 		how = "Have the research lab analyse a research cabbage.", icon = "research", note = "It was blue. It is now data."},
 	{id = "minis_1000", stat = "minis_sold", at = 1000, re = "1K MINIATURE CABBAGES", how = "Sell 1K mini cabbages.",
 		icon = "mini", note = "The cabbages are small. So are the margins."},
-	{id = "lever_split", stat = "tube_split", at = 0.5, re = "OUTPUT DIVERTED", how = "Divert tube minis to research (lever on SPLIT or RESEARCH).",
+	{id = "lever_split", stat = "tube_split", at = 0.5, re = "OUTPUT DIVERTED", how = "Send mini cabbages to research (tube lever on SPLIT or RESEARCH).",
 		icon = "lever", note = "Half of everything now goes somewhere else."},
 	{id = "fines_1", stat = "fines", at = 1, re = "FIRST FINE", how = "Sell a rotten cabbage.",
 		icon = "bin", note = "The deduction has been made. The lesson has not."},

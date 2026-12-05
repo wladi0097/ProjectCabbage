@@ -484,7 +484,7 @@ theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_constants/line_spacing = -4
-text = "Requisition personnel at the depot first."
+text = "Hire staff at the personnel depot first."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -666,7 +666,7 @@ auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 46
-text = "The owners will need persuading."
+text = "A desk form will put it up for sale."
 vertical_alignment = 1
 autowrap_mode = 2
 

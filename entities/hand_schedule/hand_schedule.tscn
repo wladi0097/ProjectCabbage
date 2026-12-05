@@ -11,7 +11,7 @@ script = ExtResource("1_script")
 [node name="Switch" parent="." instance=ExtResource("2_switch")]
 transform = Transform3D(2.05, 0, 0, 0, 0, 2.05, 0, -2.05, 0, -0.08, 0.757, 1.15)
 visible = false
-tooltip = "Handling schedule switch. Click to open the schedule: which cabbages lab hands and hired hands may not touch. The lamp is lit while anything is struck."
+tooltip = "Handling schedule. Click to choose which cabbages your lab hands and hired hands leave alone. The lamp is lit while any are struck off."
 
 [node name="Schedule" parent="." instance=ExtResource("3_sheet")]
 

@@ -211,7 +211,7 @@ func test_every_hint_line_fits_the_screen_in_german_and_a_short_one_keeps_the_fu
 			tr_.call("Golden harvest: +%d golden cabbages to stock.") % 99,
 			tr_.call("Harvested by hand: +%d cabbages (GREEN THUMB ×%s).") % [99, "1.25"],
 			tr_.call("A farm is waiting for its field: click a square under a green arrow."),
-			tr_.call("Farm established on this field: %d× its cabbages.") % 30]
+			tr_.call("Farm established: this square now harvests %d× the cabbages.") % 30]
 	for hint in hints:
 		var size := FarmScreen.msg_size(font, hint, width)
 		assert_float(font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) 				.override_failure_message("%s at %d px" % [hint, size]).is_less_equal(width)
@@ -243,7 +243,7 @@ func test_hovering_each_small_number_on_the_fields_screen_explains_it_in_plain_w
 	assert_str(hint.call(FarmScreen.bay_rect(0).get_center())).is_equal("Tractor bay 1: a tractor parks here between harvests.")
 	assert_str(hint.call(FarmScreen.bay_rect(1).get_center())).is_equal("Tractor bay 2: empty, no tractor leased for it yet.")
 	assert_str(hint.call(FarmScreen.square(save.farm_plots).get_center())).is_equal(
-			"Clearing this square costs $%s. Each one after it costs about a third more." % Num.text(FarmScreen.plot_price(save)))
+			"Clear this square for $%s to plant more. Each one after it costs about a third more." % Num.text(FarmScreen.plot_price(save)))
 	assert_str(hint.call(FarmScreen.square(save.farm_plots + 1).get_center())).contains("Locked.")
 
 

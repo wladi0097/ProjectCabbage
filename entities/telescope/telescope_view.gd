@@ -41,12 +41,12 @@ const TURN_TIME := 2.5
 ## Moon (Universe) and HINT_DRAG stands over the controls (`Lesson`) until drones are sent there by hand;
 ## then the camera eases out to the whole system, and boss papers wait LESSON_OUT s for it.
 ## Until LAUNCH PAYLOAD is stamped there is no drone to drag: HINT_PAYLOAD stands there instead.
-const HINT_DRAG := "DRAG FROM EARTH TO THE MOON. THE DRONE WILL HANDLE THE REST."
-const HINT_PAYLOAD := "DRONE 1 AWAITS APPROVAL. THE FORM IS IN YOUR TRAY."
+const HINT_DRAG := "DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE."
+const HINT_PAYLOAD := "NO INTERN UP HERE YET. STAMP LAUNCH PAYLOAD IN YOUR TRAY."
 const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
-const HINT_SEND := "GREEN BODIES BUILD STAFF. CLICK ONE: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
+const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO A GREY BODY."
 ## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its

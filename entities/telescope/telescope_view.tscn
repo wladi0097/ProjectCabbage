@@ -555,7 +555,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
-text = "Ours. Hires interns, once the clause allows it."
+text = "Ours. Hires interns after SELF-REPLICATION CLAUSE."
 autowrap_mode = 3
 
 [node name="GreyChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
@@ -836,7 +836,7 @@ theme_override_colors/font_color = Color(0.96, 0.97, 0.96, 1)
 theme_override_colors/font_outline_color = Color(0.03, 0.035, 0.035, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 30
-text = "DRAG FROM EARTH TO THE MOON. THE DRONE WILL HANDLE THE REST."
+text = "DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE."
 horizontal_alignment = 1
 vertical_alignment = 2
 autowrap_mode = 3

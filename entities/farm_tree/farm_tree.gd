@@ -113,14 +113,14 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 		body = "Your photograph is on the barn wall.\nA square you pull by hand yields 3× instead of 2×."},
 	{id = "thumb_replant", parent = "thumb_yield", at = Vector2(0.0, -1.45), icon = "sprout", price = 900, currency = "findings",
 		add = {hand_replant = 1}, title = "ONE IN, ONE OUT",
-		body = "The hole is never left empty. It is policy.\nA square you pull out yourself is replanted at once from the crate. A farm square only when you pull its last batch. Tractor harvests still wait for a farm hand."},
+		body = "The hole is never left empty. It is policy.\nSquares you pull by hand are replanted at once from the crate (a farm square once its last batch is pulled). Tractor harvests still wait for a farm hand."},
 	# ONE IN, ONE OUT on farm squares (FarmScreen.FARM_REPLANT, harvest): without it only the pull that
 	# empties a farm square puts a seed back; with it every hand pull does (the square stays full).
 	# ¶3,000 (tools/pace.py ch3: bought at ~21 min, ~5.5 min after the first farm and 73 s after the
 	# previous buy, from savings).
 	{id = "farm_replant", parent = "thumb_replant", at = Vector2(0.0, -1.9), icon = "sprout", price = 3000, currency = "findings",
 		needs_farm = true, title = "ESTATE ROTATION POLICY",
-		body = "The policy has been extended to every batch. The batches were not consulted.\nEvery farm batch you pull by hand puts one seed back from the crate, not just the last."},
+		body = "The policy has been extended to every batch. The batches were not consulted.\nEvery batch you pull by hand from a farm square is replanted from the crate, not just the last."},
 	# SEED TRAY (FarmScreen.SEED_TRAY, carry / plant_handful): the box gives a handful, 3 seeds or a farm
 	# square's beds if more, one drop fills that square and its neighbours. Shown once a farm is owned.
 	{id = "seed_tray", parent = "thumb_yield", at = Vector2(-0.45, -1.42), icon = "hand", price = 2000, currency = "findings",
@@ -131,7 +131,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	# farm is owned; the last two wait for EXTEND THE ARCHIVE (they pass ¶8,000). ¶4,000 / ¶12,000 / ¶30,000 (tools/pace.py ch3: about 2-4k ¶ a minute at farms 1-2).
 	{id = "farm_hand_1", parent = "thumb_yield", at = Vector2(0.5, -1.42), icon = "hand", price = 4000, currency = "findings",
 		needs_farm = true, add = {farm_hand_share = 0.25}, title = "REGIONAL RECOGNITION",
-		body = "Your photograph has been forwarded to the estates.\nA farm square you pull by hand gets 25% of GREEN THUMB's bonus, not none."},
+		body = "Your photograph has been forwarded to the estates.\nA farm square you pull by hand gets 25% of GREEN THUMB's bonus instead of none."},
 	{id = "farm_hand_2", parent = "farm_hand_1", at = Vector2(0.5, -1.87), icon = "hand", price = 12000, currency = "findings",
 		needs = ["archive_capacity"], add = {farm_hand_share = 0.25}, title = "ESTATE WALKABOUT",
 		body = "You are seen in the fields. The fields are informed in advance.\nA farm square you pull by hand gets 50% of GREEN THUMB's bonus, not 25%."},

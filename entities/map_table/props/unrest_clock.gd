@@ -29,7 +29,7 @@ static func clock_text(seconds: float) -> String:
 static func hint_for(save: SaveGame) -> String:
 	var left := clock_text(BanditCamp.countdown(save))
 	if BanditCamp.is_open(save):
-		return TranslationServer.translate("Rebel camp, level %d. It leaves in %s. Click the camp to take back what is ours.") % [BanditCamp.level(save), left]
+		return TranslationServer.translate("Rebel camp, level %d. Gone in %s. Click the camp to win coins, Findings and cabbages.") % [BanditCamp.level(save), left]
 	return TranslationServer.translate("Next rebel camp in %s.") % left
 
 

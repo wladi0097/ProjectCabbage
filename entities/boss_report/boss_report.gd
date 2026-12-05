@@ -13,7 +13,7 @@ const Events := preload("res://globalScripts/game_events.gd")
 const Memo := preload("res://entities/milestone/milestone_memo.gd")
 
 const WELCOME := {re = "WELCOME TO DESK 4",
-	body = "You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders. Approving them is how the company grows: approve every one you can afford. Sign below to confirm you have understood."}
+	body = "You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders, and each one you approve gives the desk something new: approve every one you can afford. Sign below to confirm you have understood."}
 ## The first paper of the new game the ending's credits start (save.closing_paper), before the
 ## welcome: the welcome still follows, it is the only place the desk's basics are explained.
 const CLOSING := {re = "YOUR JOURNEY IS COMPLETE",

@@ -92,7 +92,7 @@ const FILES := {
 ## The grey trainee's figure on the art round its Trainee mark (px): it stands up from its feet.
 const TRAINEE_BOX := Rect2(-45.0, -120.0, 90.0, 125.0)
 ## What the ¶ mark on a column means (its hint slip).
-const NEWS_HINT := "Development available: the Findings on hand cover at least one item of this programme below."
+const NEWS_HINT := "You have the Findings for at least one upgrade below."
 const DENIED_RED := Color(0.9, 0.12, 0.08)
 const BLINK_TIME := 0.12
 ## A figure just requisitioned jumps to this size and settles.
@@ -392,7 +392,7 @@ func hint(spot: StringName) -> String:
 	if not what.begins_with(BUY):
 		return ""
 	var unit := what.trim_prefix(BUY)
-	var text := tr("Requisition one %s: %s cabbages, %d s of training.") % [tr(CALLED[unit]),
+	var text := tr("Hire one %s: %s cabbages, %d s of training.") % [tr(CALLED[unit]),
 			Num.text(WarRules.unit_cabbage_price(unit)), ceili(WarRules.training_seconds(save, unit))]
 	var why := refusal(save, unit, _out())
 	if why == "STAFF AT CAPACITY":

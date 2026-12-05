@@ -82,10 +82,10 @@ const SYSTEM_GATE := {4: "extended_survey", 8: "extended_survey", 9: "extended_s
 ## REZONE THE SUN: conversion on the boss ×2.
 const SUN_CONVERT := 2.0
 ## Why a send was refused (`refused`, the slip's words).
-const OUT_OF_SCOPE := "OUT OF SCOPE"
+const OUT_OF_SCOPE := "OUT OF SCOPE · NEEDS A FORM"
 const NO_STAFF := "NO STAFF ON SITE"
 ## A lane board's target with no path along lanes through bodies we own.
-const NO_STANDING := "NO STANDING"
+const NO_STANDING := "NO STANDING · NOT NEXT TO OURS"
 ## A drag onto a grey holding a route reaches: only the station signs it off.
 const HEAD_OFFICE_ONLY := "HEAD OFFICE ONLY"
 
@@ -168,7 +168,7 @@ const WAIT := 20.0
 const QUEUE := 3
 const SWEEP_TIME := 5.0
 ## Why a directive was refused (`refused`).
-const NOT_ELIGIBLE := "NO STANDING. SERVE NOTICE FIRST."
+const NOT_ELIGIBLE := "NO STANDING. TAKE A CLUSTER NEXT TO IT FIRST."
 const QUEUE_FULL := "QUEUE FULL"
 const AWAITING := "AWAITING COUNTERSIGNATURE"
 const NOT_BUILT := "THE HEAD OFFICE IS NOT YET BUILT."

@@ -476,7 +476,7 @@ func test_abort_is_dead_in_the_fight_without_the_retreat_card() -> void:
 	assert_bool(sheet.can_abort()).is_false()
 	assert_bool(sheet.abort()).is_false()
 	assert_int(sheet.fight.state).is_equal(WarFight.State.RUNNING)
-	assert_str(sheet.hint(WarSheet.ABORT)).is_equal("Not authorised.")
+	assert_str(sheet.hint(WarSheet.ABORT)).is_equal("No retreat yet. A later desk form allows it.")
 
 
 func test_a_war_declared_without_figures_has_no_fight_and_the_way_back_stays() -> void:
@@ -487,9 +487,9 @@ func test_a_war_declared_without_figures_has_no_fight_and_the_way_back_stays() -
 
 func test_the_war_sheet_is_german_in_german() -> void:
 	TranslationServer.set_locale("de")
-	for key: String in ["ACQUISITION UNSUCCESSFUL", "WITHDRAWN", "VICTORY", "Not authorised.", "%d%% of staff placed return",
+	for key: String in ["ACQUISITION UNSUCCESSFUL", "WITHDRAWN", "VICTORY", "No retreat yet. A later desk form allows it.", "%d%% of staff placed return",
 			"Staff are standing outside the hatched zones. Move them in, or back onto the desk.",
-			"Set staff down in a hatched zone first.", "Commence the engagement. Staff placed are committed.",
+			"Set staff down in a hatched zone first.", "Start the fight. Win and survivors come home. Lose and the staff placed are gone.",
 			"Call it off. Staff and the war's fee are refunded."]:
 		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
 

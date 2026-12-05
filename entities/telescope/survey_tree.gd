@@ -137,13 +137,13 @@ const NODES := [
 	# ORBITAL ALLOTMENTS' rate per place ×1.6 a step (3 → 4.8 → 7.7 → 12.3%).
 	{id = "allot_1", parent = "", at = Vector2(0.0, 0.78), icon = "sprout", price = 400000, currency = "stock",
 		card = ALLOTMENTS_CARD, place = 29.65, title = "ALLOTMENT YIELD I",
-		body = "Allotment holders have been asked to dig with more conviction.\nThe farm grows 4.8% more cabbages per decimal place of the universe share, not 3%."},
+		body = "Allotment holders have been asked to dig with more conviction.\nThe farm grows 4.8% more cabbages, not 3%, for each tenfold rise in universe share."},
 	{id = "allot_2", parent = "allot_1", at = Vector2(0.0, 1.11), icon = "sprout", price = 800000, currency = "stock",
 		card = ALLOTMENTS_CARD, place = 29.72, title = "ALLOTMENT YIELD II",
-		body = "Quarterly yields are now reported monthly.\nThe farm grows 7.7% more cabbages per decimal place of the universe share, not 4.8%."},
+		body = "Quarterly yields are now reported monthly.\nThe farm grows 7.7% more cabbages, not 4.8%, for each tenfold rise in universe share."},
 	{id = "allot_3", parent = "allot_2", at = Vector2(0.0, 1.44), icon = "sprout", price = 1200000, currency = "stock",
 		card = ALLOTMENTS_CARD, place = 29.78, title = "ALLOTMENT YIELD III",
-		body = "The soil of several galaxies has been rezoned as topsoil.\nThe farm grows 12.3% more cabbages per decimal place of the universe share, not 7.7%."},
+		body = "The soil of several galaxies has been rezoned as topsoil.\nThe farm grows 12.3% more cabbages, not 7.7%, for each tenfold rise in universe share."},
 	# THE HEAD OFFICE (right, four rays off its heading): SHORTER NOTICE PERIOD up-right,
 	# charge ×0.8 a step (22 → 9.0 s).
 	{id = "notice_1", parent = "", at = Vector2(0.99, -0.36), icon = "clock", price = 20000000,
@@ -196,11 +196,11 @@ const THEMES := [
 	["HUMAN RESOURCES", Vector2(-0.62, 0.38), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
 		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out."],
 	["SUPPLY LINE", Vector2(0.0, 0.42), ["allot_1"],
-		"Every converted acre is a company allotment.\nThe farm grows more cabbages per decimal place of the universe share."],
+		"Every converted acre is a company allotment.\nThe farm grows more cabbages as your universe share rises."],
 	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "pivot_1", "countersign_1", "open_door"],
 		"All departments report to the Head Office.\nIt charges sooner, turns faster, and holdings wait less for a countersignature."],
 ]
-const TAPE_WAIT := "WAITS FOR THE SURVEY TAPE AT:"
+const TAPE_WAIT := "OPENS AT UNIVERSE OWNED:"
 
 @export var approve_sound: AudioStream
 @export var denied_sound: AudioStream

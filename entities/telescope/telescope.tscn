@@ -51,7 +51,7 @@ shape = SubResource("Reach")
 
 [node name="Interactable" type="Node" parent="Tube/Hit"]
 script = ExtResource("6_interactable")
-tooltip = "Survey telescope. Click to look at everything the company does not own yet."
+tooltip = "Survey telescope. Click to build the rocket, then claim space for the company."
 pressable = true
 
 [node name="Land" type="AudioStreamPlayer3D" parent="."]

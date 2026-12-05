@@ -182,4 +182,4 @@ min_interval = 0.05
 [node name="ConsultantSwitch" parent="." instance=ExtResource("7_switch")]
 transform = Transform3D(2.6, 0, 0, 0, 0, 2.6, 0, -2.6, 0, 0.36, 0.006, 0)
 visible = false
-tooltip = "Pricing consultant switch. Click to open its mandate: on or off, how many cabbages the street may refuse, its lowest and highest price. The lamp is lit while it is on duty."
+tooltip = "Pricing consultant: it sets your price for you. Click to open its mandate: on or off, refusals allowed, lowest and highest price. The lamp is lit while it is on duty."

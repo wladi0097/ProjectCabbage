@@ -49,7 +49,7 @@ func test_while_a_camp_stands_the_clock_shows_its_level_and_when_it_goes() -> vo
 	BanditCamp.tick(save, 0.016)
 	save.camps_recovered = 2
 	var clock := _clock(save)
-	assert_str(Clock.hint_for(save)).is_equal("Rebel camp, level 3. It leaves in 10:00. Click the camp to take back what is ours.")
+	assert_str(Clock.hint_for(save)).is_equal("Rebel camp, level 3. Gone in 10:00. Click the camp to win coins, Findings and cabbages.")
 	assert_str((clock.get_node("Glass/Ink") as Label3D).text).is_equal("10:00")
 
 
