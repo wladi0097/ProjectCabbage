@@ -142,6 +142,14 @@ func test_english_keeps_the_decimal_point_in_the_short_scale() -> void:
 	assert_str(Num.text(1040000, "en_US")).is_equal("1.0M")
 
 
+func test_every_language_that_writes_a_decimal_comma_gets_one_and_the_rest_a_point() -> void:
+	for locale: String in ["de", "ru", "uk", "pl", "cs", "tr", "fr", "es", "it", "pt", "pt_BR", "fr_CA"]:
+		assert_str(Num.point(locale)).override_failure_message(locale).is_equal(",")
+		assert_str(Num.text(12500, locale)).override_failure_message(locale).is_equal("12,5K")
+	for locale: String in ["en", "en_GB", "zh", "zh_CN", "ja", "ko"]:
+		assert_str(Num.point(locale)).override_failure_message(locale).is_equal(".")
+		assert_str(Num.text(12500, locale)).override_failure_message(locale).is_equal("12.5K")
+
 func test_german_writes_a_decimal_comma_in_big_numbers() -> void:
 	assert_str(Num.big(1.34217728e52, "de")).is_equal("1,3×10⁵²")
 	assert_str(Num.big(2.5e5, "de")).is_equal("250K")
@@ -211,3 +219,37 @@ func test_capitals_follow_the_language_so_a_turkish_i_keeps_its_dot() -> void:
 func test_a_title_capitalises_each_word_the_way_its_language_does() -> void:
 	assert_str(Num.title("REBEL CAMP", "en")).is_equal("Rebel Camp")
 	assert_str(Num.title("İSYANCI KAMPI", "tr")).is_equal("İsyancı Kampı")
+
+
+func test_text_no_wider_than_in_english_or_german_keeps_its_size() -> void:
+	var face: Font = preload("res://assets/fonts/oswald_font.tres")
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_int(Num.home_size("LEDGER", 40, face)).is_equal(40)
+	TranslationServer.set_locale("de")
+	assert_int(Num.home_size("LEDGER", 40, face)).is_equal(40)
+	TranslationServer.set_locale(was)
+
+
+func test_a_translation_wider_than_english_and_german_shrinks_to_their_width_but_never_under_three_quarters() -> void:
+	var face: Font = preload("res://assets/fonts/oswald_font.tres")
+	var was := TranslationServer.get_locale()
+	# A made-up row whose Russian runs far wider than its key, so no real translation has to stay long.
+	var key := "TEST PLATE"
+	var extra := Translation.new()
+	extra.locale = "ru"
+	extra.add_message(key, "ИСПЫТАТЕЛЬНАЯ ТАБЛИЧКА")
+	TranslationServer.add_translation(extra)
+	TranslationServer.set_locale("ru")
+	var shown := TranslationServer.translate(key)
+	var room := 0.0
+	for home: String in [key, String(Num.HOME_TEXTS[2].get_message(key))]:
+		room = maxf(room, face.get_string_size(home, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x)
+	var px := Num.home_size(key, 40, face)
+	assert_float(face.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x).is_greater(room + 0.5)
+	assert_int(px).is_less(40)
+	assert_bool(px == ceili(40 * Num.HOME_LEAST) or face.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room + 0.5).is_true()
+	assert_int(Num.home_size("NO SUCH KEY " + "X".repeat(5), 40, face)).is_equal(40)  # Untranslated: as wide as itself.
+	TranslationServer.remove_translation(extra)
+	TranslationServer.set_locale(was)
+	assert_float(Num.HOME_LEAST).is_greater_equal(0.75)

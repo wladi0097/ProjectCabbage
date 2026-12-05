@@ -960,6 +960,8 @@ func test_an_incident_number_is_grouped_the_way_the_language_writes_thousands() 
 	assert_str(Survey.grouped(4117, "de")).is_equal("4.117")
 	assert_str(Survey.grouped(1234567, "de")).is_equal("1.234.567")
 	assert_str(Survey.grouped(999, "de")).is_equal("999")
+	assert_str(Survey.grouped(4117, "fr")).is_equal("4.117")  # A decimal-comma language never groups with a comma.
+	assert_str(Survey.grouped(4117, "ja")).is_equal("4,117")
 
 
 func test_an_even_split_of_replication_and_conversion_beats_putting_all_points_in_one() -> void:

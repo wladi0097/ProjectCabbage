@@ -276,10 +276,10 @@ func test_with_the_thinning_cap_at_eight_two_more_harvest_minis_go_out_but_not_a
 
 
 ## A tube lever label's box in the lever's plane, as (RIGHT, ARM) metres from the pivot.
-func _label_box(label: Label3D) -> Rect2:
+func _label_box(label: FitLabel3D) -> Rect2:
 	var text := TranslationServer.translate(label.text)
-	var size := Vector2(label.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x,
-			label.font_size) * label.pixel_size
+	var px := label.size_for(text)  # A long word shrinks to its box (FitLabel3D).
+	var size := Vector2(label.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, px) * label.pixel_size
 	var d := label.position - MiniDrop.PIVOT
 	return Rect2(Vector2(d.dot(MiniDrop.RIGHT), d.dot(MiniDrop.ARM)) - size / 2.0, size)
 

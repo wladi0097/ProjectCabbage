@@ -9,9 +9,13 @@ class_name Num
 const SUFFIXES := "KMBTQ"
 
 
-## The decimal mark in `locale`: a comma in German, a point otherwise.
+## The languages that write a decimal comma ("12,5K"); every other one (en zh ja ko) writes a point.
+const COMMA_LOCALES: Array[String] = ["de", "ru", "uk", "pl", "cs", "tr", "fr", "es", "it", "pt"]
+
+
+## The decimal mark in `locale`: a comma where the language writes one (COMMA_LOCALES), a point otherwise.
 static func point(locale := TranslationServer.get_locale()) -> String:
-	return "," if locale.begins_with("de") else "."
+	return "," if locale.get_slice("_", 0) in COMMA_LOCALES else "."
 
 
 ## `n` as the game prints it, in every language:
@@ -39,6 +43,30 @@ static func fit_size(font: Font, line: String, width: float, most: int, least :=
 	while px > least and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 		px -= 1
 	return px
+
+
+## English and German, the languages every layout is drawn and checked in (both csv files): HOME_TEXTS[i]
+## is a language's game.csv, then its translations.csv.
+const HOME_TEXTS: Array[Translation] = [preload("res://ressources/translations/game.en.translation"),
+		preload("res://ressources/translations/translations.en.translation"),
+		preload("res://ressources/translations/game.de.translation"),
+		preload("res://ressources/translations/translations.de.translation")]
+## The smallest share of its size a longer translation shrinks to (home_size): still readable.
+const HOME_LEAST := 0.75
+
+
+## The size text `key` prints at in the current language in `face` where the layout gave it the room it
+## takes in English or German at `px` (a tree's titles, a map's lettering): `px`, or smaller until the
+## translation is no wider than the wider of those two, never under HOME_LEAST of `px`.
+static func home_size(key: String, px: int, face: Font) -> int:
+	var room := face.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	for i in range(0, HOME_TEXTS.size(), 2):
+		var shown := String(HOME_TEXTS[i].get_message(key))
+		if shown == "":
+			shown = String(HOME_TEXTS[i + 1].get_message(key))
+		if shown != "":
+			room = maxf(room, face.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	return fit_size(face, TranslationServer.translate(key), room + 0.5, px, ceili(px * HOME_LEAST))
 
 
 ## Translated `line` in capitals the way `locale` writes them (String.to_upper does not know Turkish:

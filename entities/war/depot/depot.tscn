@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_depot_drop.wav" id="sfx_war_depot_drop"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_depot_rattle_1.wav" id="sfx_war_depot_rattle_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_depot_rattle_2.wav" id="sfx_war_depot_rattle_2"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="StandardMaterial3D" id="DustMat"]
 transparency = 1
@@ -50,6 +51,8 @@ font = ExtResource("4_font")
 font_size = 84
 outline_size = 0
 line_spacing = -16.0
+script = ExtResource("fit_3d")
+box = 0.15
 
 [node name="Dust" type="CPUParticles3D" parent="."]
 emitting = false

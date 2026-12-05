@@ -30,6 +30,7 @@
 [ext_resource type="AudioStream" uid="uid://07eafdx72iyc" path="res://assets/audio/effects/press_stamp_1.wav" id="sfx_press_stamp_1"]
 [ext_resource type="AudioStream" uid="uid://s0532vmyd6wn" path="res://assets/audio/effects/press_stamp_2.wav" id="sfx_press_stamp_2"]
 [ext_resource type="AudioStream" uid="uid://b0mb32fxtafxh" path="res://assets/audio/effects/tray_drop.wav" id="sfx_tray_drop"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="StandardMaterial3D" id="SlipPaper"]
 cull_mode = 2
@@ -228,6 +229,8 @@ text = "NOTICE"
 font = ExtResource("7_font")
 font_size = 220
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.25
 
 [node name="Hit" type="StaticBody3D" parent="Tray/Slip" unique_id=1934400103]
 collision_layer = 8

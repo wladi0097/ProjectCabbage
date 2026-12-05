@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/Props/ledger_binder.blend" id="5_binder"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="7_interactable"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="BoxShape3D" id="BinderShape"]
 size = Vector3(0.23, 0.06, 0.3)
@@ -39,6 +40,8 @@ text = "LEDGER"
 font = ExtResource("6_oswald")
 font_size = 64
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.14
 
 [node name="Hit" type="StaticBody3D" parent="Binder"]
 collision_layer = 8

@@ -93,10 +93,12 @@ func _ready() -> void:
 		_stand_scale.append(thing.scale)
 		thing.hide()
 	_print_tag()
+	_fit_lettering()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_fit_lettering()
 		reprint()  # The lettering changed.
 		_print_tag()
 
@@ -149,6 +151,31 @@ static func tag_size(shown: String) -> int:
 	var letters := maxi(shown.length(), 1)
 	var by_letters := roundi(TAG_FONT * minf(TAG_CHARS, letters) / letters)
 	return mini(by_letters, Num.fit_size(TAG_FACE, shown, TAG_WIDTH, TAG_FONT))
+
+
+## The map's printed lettering (the L<n> labels tools/make_map_sheets.py lays on the art: places, the
+## title block) keeps its drawn size in English and German; a longer translation shrinks into the room
+## the art left it (lettering_size).
+func _fit_lettering() -> void:
+	for label in get_node("Page/Sheet").get_children():
+		if label is Label and is_lettering(label):
+			label.add_theme_font_size_override(&"font_size", lettering_size(label))
+
+
+static var _lettering_name := RegEx.create_from_string("^L\\d+$")
+
+
+## Whether `label` is translated map lettering (an L<n> label) that lettering_size fits.
+static func is_lettering(label: Label) -> bool:
+	return _lettering_name.search(String(label.name)) != null and label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED
+
+
+## The size map lettering `label` prints at in the current language: its drawn size, smaller for a
+## translation wider than its English or German (Num.home_size).
+static func lettering_size(label: Label) -> int:
+	var drawn: int = label.get_meta(&"drawn_size", label.get_theme_font_size(&"font_size"))
+	label.set_meta(&"drawn_size", drawn)
+	return Num.home_size(label.text, drawn, label.get_theme_font(&"font"))
 
 
 ## What can be pointed at on the open sheet at art pixel `pixel` (a farm site's id), or nothing.

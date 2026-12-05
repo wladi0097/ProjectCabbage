@@ -45,6 +45,12 @@ const FLAVOUR_ALPHA := 0.6
 const BODY_ALPHA := 1.0
 const POPUP_STEP := 27.0
 const POPUP_TEXT := POPUP_WIDTH - 32.0
+## How far short of POPUP_TEXT a popup body wraps (popup_lines).
+const WRAP_SLACK := 3.0
+## A popup's title, on one line: TITLE_SIZE, smaller for a long name (title_size), never under
+## TITLE_LEAST so it still stands over the body.
+const TITLE_SIZE := 30
+const TITLE_LEAST := 22
 ## Seconds the tree's scale must hold still (the wheel at rest, the sheet done widening) before the
 ## stretched picture is drawn sharp again.
 const SETTLE := 0.12
@@ -470,10 +476,10 @@ func _draw_layer() -> void:
 		_layer.draw_multiline(locked, Color(ink, 0.35), 3.0)
 	# Each theme's heading at the start of its branch: a green label plate like a department's (info
 	# only: no glyph, a thin rim, never held; hovered, it shows its category's popup).
-	var heading := _plate_font(r)
 	for i in rules.THEMES.size():
 		if i >= _themes_shown.size() or not _themes_shown[i]:
 			continue
+		var heading := Num.home_size(rules.THEMES[i][0], _plate_font(r), font)
 		var box := theme_plate(rules.THEMES[i], unit, r, font)
 		_draw_plate(_layer, box, accent, Color(ink, 0.6), 2.0)
 		_layer.draw_string(font, Vector2(box.position.x, box.get_center().y + heading * 0.36), tr(rules.THEMES[i][0]),
@@ -630,7 +636,7 @@ func _draw_node(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void
 	_draw_icon("padlock" if locked else node.icon, at, r * 0.55, Color(beam, alpha) if is_bought else line)
 	# Bought shows as the filled disc (the popup says APPROVED): a word under it would run into
 	# the next node's title in the vertical chains.
-	var font_size := int(clampf(r * 0.6, 9.0, 34.0))
+	var font_size := Num.home_size(node.title, title_font(r), font)
 	_layer.draw_string(font, at + Vector2(-200.0, -r - 8.0), tr(node.title), HORIZONTAL_ALIGNMENT_CENTER, 400.0, font_size, line)
 	# The price on its right at the node's middle, in the node's ink: greyed with it while it can't be
 	# paid or waits, but never past reading (TAG_ALPHA).
@@ -650,11 +656,16 @@ func _draw_dept(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void
 	var box := _plate(node.id, at, r)
 	# Opaque (faded toward the ground, not see-through) so the edges under it stay hidden.
 	_draw_plate(_layer, box, ground.lerp(accent, alpha), line, 4.0 if open else 2.0)
-	var font_size := _plate_font(r)
+	var font_size := Num.home_size(node.title, _plate_font(r), font)
 	var icon_at := Vector2(box.position.x + box.size.y * 0.55, at.y)
 	_draw_icon("padlock" if locked else node.icon, icon_at, box.size.y * 0.3, line)
 	_layer.draw_string(font, Vector2(box.position.x + box.size.y, at.y + font_size * 0.36), tr(node.title),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, line)
+
+
+## A node title's type size for node radius `r` (before Num.home_size shrinks a long translation).
+static func title_font(r: float) -> int:
+	return int(clampf(r * 0.6, 9.0, 34.0))
 
 
 ## A department plate's type size for node radius `r`.
@@ -668,8 +679,8 @@ func _plate(id: String, at: Vector2, r: float) -> Rect2:
 
 ## A department's plate around `at`, sized to its translated `title` with room for the glyph on its left.
 static func plate(title: String, at: Vector2, r: float, face: Font = FONT) -> Rect2:
-	var font_size := _plate_font(r)
-	var height := font_size * 2.0
+	var height := _plate_font(r) * 2.0
+	var font_size := Num.home_size(title, _plate_font(r), face)
 	var dims := Vector2(face.get_string_size(TranslationServer.translate(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + height * 1.45, height)
 	return Rect2(at - dims / 2.0, dims)
 
@@ -677,8 +688,8 @@ static func plate(title: String, at: Vector2, r: float, face: Font = FONT) -> Re
 ## A theme's heading plate (`heading`: [title, spot, roots]) at wheel scale `unit` (px per unit) and
 ## node radius `r`, sized to its translated title.
 static func theme_plate(heading: Array, unit: Vector2, r: float, face: Font = FONT) -> Rect2:
-	var font_size := _plate_font(r)
-	var height := font_size * 2.0
+	var height := _plate_font(r) * 2.0
+	var font_size := Num.home_size(heading[0], _plate_font(r), face)
 	var dims := Vector2(face.get_string_size(TranslationServer.translate(heading[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + height, height)
 	return Rect2(heading[1] * unit - dims / 2.0, dims)
 
@@ -756,6 +767,12 @@ static func next_pick(tree: Script, ids: Array, save: SaveGame) -> Dictionary:
 	return {state = "later"}
 
 
+## The size a popup prints its title `shown` (translated) at in `face`: TITLE_SIZE, or smaller until it fits
+## POPUP_TEXT on one line, never under TITLE_LEAST.
+static func title_size(shown: String, face: Font = FONT) -> int:
+	return Num.fit_size(face, shown, POPUP_TEXT, TITLE_SIZE, TITLE_LEAST)
+
+
 ## A popup body `text` (already translated) word-wrapped to POPUP_TEXT at POPUP_BODY: its own line
 ## breaks kept, a word too long for a line left on one of its own.
 static func popup_lines(text: String, face: Font = FONT) -> PackedStringArray:
@@ -765,7 +782,9 @@ static func popup_lines(text: String, face: Font = FONT) -> PackedStringArray:
 		var lines := TextParagraph.new()
 		lines.add_string(paragraph, face, POPUP_BODY)
 		lines.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-		lines.width = POPUP_TEXT
+		# A hair short of POPUP_TEXT: a line drawn on its own is shaped again and can come out a pixel
+		# wider than it measured inside its paragraph (seen in Japanese and Italian).
+		lines.width = POPUP_TEXT - WRAP_SLACK
 		for i in maxi(lines.get_line_count(), 1):
 			var at := lines.get_line_range(i)
 			out.append(paragraph.substr(at.x, at.y - at.x).strip_edges())
@@ -883,7 +902,7 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	var box := Rect2(pos, Vector2(width, height))
 	_top.draw_rect(box, Color(ink, lit * 0.92))
 	var text := Color(beam, lit)
-	_top.draw_string(font, pos + Vector2(16, 38), tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, width - 32.0, 30, text)
+	_top.draw_string(font, pos + Vector2(16, 38), tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, width - 32.0, title_size(tr(node.title), font), text)
 	# The flavour line (the body's first, PaperNote.flavour_split) in italics and dimmer, the
 	# description upright at full beam, so the rules read first.
 	var flavour := flavour_lines(tr(node.body), font)
@@ -928,7 +947,7 @@ func _pick_rows(pick: Dictionary, save: SaveGame) -> Array:
 			dry.append([line, POPUP_BODY, false, false])
 		return dry
 	var node: Dictionary = rules.node_data(pick.id)
-	var rows := [[tr(PICK_HEADING[pick.state]), 21, false, false], [tr(node.title), 24, false, false]]
+	var rows := [[tr(PICK_HEADING[pick.state]), 21, false, false], [tr(node.title), mini(24, title_size(tr(node.title), font)), false, false]]
 	if pick.state != "locked":
 		rows.append([cost_text(node, rules.price_of(pick.id, save)), 24, pick.state == "short", true])
 		return rows
@@ -958,7 +977,7 @@ func _draw_category(title: String, body: String, ids: Array, at: Vector2, r: flo
 	pos.y = clampf(pos.y, area.position.y + 6.0, area.end.y - height - 6.0)
 	_top.draw_rect(Rect2(pos, Vector2(POPUP_WIDTH, height)), Color(ink, lit * 0.92))
 	var text := Color(beam, lit)
-	_top.draw_string(font, pos + Vector2(16, 38), tr(title), HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, 30, text)
+	_top.draw_string(font, pos + Vector2(16, 38), tr(title), HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, title_size(tr(title), font), text)
 	var flavour := flavour_lines(tr(body), font)
 	for i in lines.size():
 		_top.draw_string(PaperNote.italic(font) if i < flavour else font, pos + Vector2(16, 70 + i * POPUP_STEP), lines[i],

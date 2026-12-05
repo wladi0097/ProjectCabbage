@@ -37,7 +37,7 @@ static func _plates() -> Array[Dictionary]:
 		return shown
 	return [
 		# The binder's cover, about 20 cm across where the word sits.
-		{scene = "res://entities/ledger/ledger.tscn", label = "Binder/Label", texts = ["LEDGER"], box = 0.19},
+		{scene = "res://entities/ledger/ledger.tscn", label = "Binder/Label", texts = ["LEDGER"], box = 0.14},
 		# The bare map table's index card, 50 cm.
 		{scene = "res://entities/map_table/map_table.tscn", label = "Filed/Tag", texts = [MapTable.ARCHIVE_TAG], box = 0.46},
 		# A roll's name tag, 66 cm, the lettering shrunk for long names (MapSheet.tag_size).
@@ -93,6 +93,24 @@ func test_every_word_on_a_3d_plate_fits_its_plate_in_every_language() -> void:
 	assert_array(problems).override_failure_message("\n".join(problems)).is_empty()
 
 
+func test_every_self_fitting_3d_word_keeps_its_scene_size_in_english_and_german() -> void:
+	# FitLabel3D only shrinks for a longer translation: the English and German office looks as designed.
+	var fitted := 0
+	for plate in _plates():
+		var root: Node = load(plate.scene).instantiate()
+		var label := root.get_node(plate.label) as FitLabel3D
+		for locale: String in ["en", "de"]:
+			TranslationServer.set_locale(locale)
+			var texts: Array = plate.texts.call() if plate.texts is Callable else plate.texts.map(func(key: String) -> String: return TranslationServer.translate(key))
+			for text: String in texts:
+				if label != null and not plate.has("size"):
+					fitted += 1
+					assert_int(label.size_for(text)).override_failure_message("%s %s: \"%s\"" % [locale, plate.label, text.c_escape()]).is_equal(label.font_size)
+		root.free()
+	TranslationServer.set_locale("en")
+	assert_int(fitted).is_greater(0)
+
+
 func test_every_font_printing_in_the_3d_office_has_every_letter_of_every_language() -> void:
 	var columns := {}
 	for locale in GameLocales.all():
@@ -115,7 +133,7 @@ static func plate_problems(locales: PackedStringArray) -> Array[String]:
 			TranslationServer.set_locale(locale)
 			var texts: Array = plate.texts.call() if plate.texts is Callable else plate.texts.map(func(key: String) -> String: return TranslationServer.translate(key))
 			for text: String in texts:
-				var size: int = plate.size.call(text) if plate.has("size") else label.font_size
+				var size: int = plate.size.call(text) if plate.has("size") else (label as FitLabel3D).size_for(text) if label is FitLabel3D else label.font_size
 				var lines := _lines(font, size, text, wrap_px)
 				var widest: float = lines.max() * label.pixel_size
 				if widest > plate.box:

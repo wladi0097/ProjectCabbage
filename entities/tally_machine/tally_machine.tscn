@@ -12,6 +12,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/machine_metal.tres" id="5_metal"]
 [ext_resource type="PackedScene" path="res://entities/components/digital_readout.tscn" id="6_readout"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="BoxMesh" id="Mesh_limit_rim"]
 material = ExtResource("5_metal")
@@ -76,6 +77,8 @@ text = "MAX"
 font = ExtResource("4_font")
 font_size = 64
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.165
 
 [node name="Full" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.03, 0.2341, -0.045)

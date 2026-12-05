@@ -1712,7 +1712,7 @@ func title_of(i: int) -> String:
 ## `n` grouped in thousands the way `locale` writes them ("4,117"; German "4.117"), as the incident
 ## numbers print.
 static func grouped(n: int, locale := TranslationServer.get_locale()) -> String:
-	var mark := "." if locale.begins_with("de") else ","
+	var mark := "." if Num.point(locale) == "," else ","  # Never the decimal mark: "4,000" would read as four.
 	var digits := str(n)
 	for k in range(digits.length() - 3, 0, -3):
 		digits = digits.insert(k, mark)

@@ -477,7 +477,7 @@ func test_the_help_panel_with_everything_unlocked_fits_a_1080_high_screen_and_re
 		view._fill_help()
 		await await_idle_frame()
 		await await_idle_frame()
-		assert_float(panel.get_combined_minimum_size().y).override_failure_message(locale).is_less_equal(1080.0 + panel.offset_bottom - 24.0)  # Above the tabs, clear of the top.
+		assert_float(panel.get_combined_minimum_size().y).override_failure_message("%s: %d px high, %d px fit" % [locale, panel.get_combined_minimum_size().y, 1080.0 + panel.offset_bottom - 24.0]).is_less_equal(1080.0 + panel.offset_bottom - 24.0)  # Above the tabs, clear of the top.
 	var row := view.get_node("%HelpControls").get_child(0)
 	assert_int((row.get_node("Effect") as Label).get_theme_font_size("font_size")).is_greater_equal(20)
 	assert_int((row.get_node("Gesture") as Label).get_theme_font_size("font_size")).is_greater_equal(20)

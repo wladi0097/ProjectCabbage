@@ -550,9 +550,16 @@ func test_the_title_block_is_printed_on_the_corner_cells_no_map_uses_clear_of_th
 					continue
 				var text := tr(site) if label.name == &"Site" else tr(label.text)
 				var font := label.get_theme_font(&"font")
-				var size := label.get_theme_font_size(&"font_size")
+				var size: int = (label as FitLabel).size_for(text) if label is FitLabel else label.get_theme_font_size(&"font_size")  # A long word shrinks.
 				high += font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x, size).y
-				for word in text.split(" "):
+				# Broken only where the language allows (between words; CJK between characters), never inside a word.
+				var paragraph := TextParagraph.new()
+				paragraph.add_string(text, font, size)
+				paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+				paragraph.width = box.size.x
+				for i in paragraph.get_line_count():
+					var at := paragraph.get_line_range(i)
+					var word := text.substr(at.x, at.y - at.x).strip_edges()
 					var wide := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 					assert_float(wide).override_failure_message(word).is_less_equal(box.size.x)
 			assert_float(high).override_failure_message("%s %s: %d px" % [locale, site, high]).is_less_equal(block.size.y - 10.0)

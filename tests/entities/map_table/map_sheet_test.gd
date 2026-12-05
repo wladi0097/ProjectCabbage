@@ -231,7 +231,8 @@ func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_
 				if middle.x < 2200.0 or middle.x > FRAME_RIGHT or middle.y < 1360.0 or middle.y > 1565.0:
 					continue
 				var text := tr(label.text) if label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else label.text
-				var wide := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+				var px := MapSheet.lettering_size(label) if MapSheet.is_lettering(label) else label.get_theme_font_size(&"font_size")  # A longer translation shrinks.
+				var wide := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 				assert_float(wide / 2.0).override_failure_message("%s: %s (%d px)" % [id, text, wide]).is_less_equal(FRAME_RIGHT - middle.x - MARGIN)
 	TranslationServer.set_locale("en")
 
@@ -479,3 +480,22 @@ func test_a_roll_tag_shrinks_by_its_measured_width_so_full_width_letters_fit_and
 	assert_float(face.get_string_size(cjk, HORIZONTAL_ALIGNMENT_LEFT, -1, MapSheet.tag_size(cjk)).x).is_less_equal(MapSheet.TAG_WIDTH)
 	assert_int(MapSheet.tag_size("WAR")).is_equal(MapSheet.TAG_FONT)
 	assert_int(MapSheet.tag_size("A VERY LONG COUNTRY NAME")).is_equal(roundi(MapSheet.TAG_FONT * 16.0 / 24.0))
+
+
+func test_map_lettering_keeps_its_drawn_size_in_english_and_german_and_a_longer_translation_shrinks() -> void:
+	var sheet := _sheet("morrow")
+	var title: Label = null
+	for label in _labels(sheet):
+		if label.text.ends_with("NATIONAL FARM REGISTER"):
+			title = label
+	assert_object(title).is_not_null()
+	assert_bool(MapSheet.is_lettering(title)).is_true()
+	var drawn := title.get_theme_font_size(&"font_size")
+	for locale: String in ["en", "de"]:
+		TranslationServer.set_locale(locale)
+		assert_int(MapSheet.lettering_size(title)).is_equal(drawn)
+	TranslationServer.set_locale("ru")  # КОЛЬРАБИЙСКАЯ ФЕДЕРАЦИЯ - ГОСУДАРСТВЕННЫЙ РЕЕСТР ФЕРМ runs longer.
+	var px := MapSheet.lettering_size(title)
+	assert_int(px).is_less(drawn)
+	assert_int(px).is_greater_equal(ceili(drawn * Num.HOME_LEAST))
+	TranslationServer.set_locale("en")

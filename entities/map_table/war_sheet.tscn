@@ -54,6 +54,7 @@
 [ext_resource type="PackedScene" path="res://ui/elements/paper_note.tscn" id="13_note"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_1.wav" id="sfx_deed_stamp_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_2.wav" id="sfx_deed_stamp_2"]
+[ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="fit_2d"]
 
 [sub_resource type="AudioStreamRandomizer" id="WarSongs"]
 playback_mode = 0
@@ -287,6 +288,7 @@ theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = -4
 text = "SITE K-7"
 auto_translate_mode = 2
+script = ExtResource("fit_2d")
 
 [node name="Site" type="Label" parent="Page/Sheet/TitleBlock/Box"]
 layout_mode = 2
@@ -297,6 +299,7 @@ theme_override_constants/line_spacing = -4
 text = "THE SUPERVISED PLOT"
 autowrap_mode = 3
 max_lines_visible = 3
+script = ExtResource("fit_2d")
 
 [node name="Rule2" type="ColorRect" parent="Page/Sheet/TitleBlock/Box"]
 custom_minimum_size = Vector2(0, 2)
@@ -313,6 +316,7 @@ theme_override_constants/line_spacing = -4
 text = "SHEET 7 OF 19"
 auto_translate_mode = 2
 autowrap_mode = 3
+script = ExtResource("fit_2d")
 
 [node name="Scale" type="Label" parent="Page/Sheet/TitleBlock/Box"]
 layout_mode = 2
@@ -336,6 +340,7 @@ theme_override_font_sizes/font_size = 14
 theme_override_constants/line_spacing = -4
 text = "DRAWN: ACQUISITIONS"
 autowrap_mode = 3
+script = ExtResource("fit_2d")
 
 [node name="Approved" type="Label" parent="Page/Sheet/TitleBlock/Box"]
 layout_mode = 2
@@ -345,6 +350,7 @@ theme_override_font_sizes/font_size = 14
 theme_override_constants/line_spacing = -4
 text = "APPROVED: PENDING OUTCOME"
 autowrap_mode = 3
+script = ExtResource("fit_2d")
 
 [node name="Board" type="Node3D" parent="Things"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 0.02)

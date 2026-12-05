@@ -1134,14 +1134,15 @@ func test_a_desk_that_never_got_the_warning_has_no_slip() -> void:
 func test_the_reminder_slips_big_word_stays_inside_the_slip_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
 	var desk := _progress_desk()
-	var word: Label3D = desk.get_node("Tray/Slip/Word")
+	var word: FitLabel3D = desk.get_node("Tray/Slip/Word")
 	var slip: Vector2 = (desk._slip.mesh as PlaneMesh).size
 	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
-		var drawn := UpgradeCard.TITLE_FONT.get_string_size(tr(word.text), HORIZONTAL_ALIGNMENT_LEFT, -1, word.font_size) * word.pixel_size
-		assert_float(drawn.x).override_failure_message(lang).is_less_equal(UpgradeDesk.SLIP_BOX.x)
+		var px := word.size_for(tr(word.text))  # A long word shrinks to the slip (FitLabel3D).
+		var drawn := UpgradeCard.TITLE_FONT.get_string_size(tr(word.text), HORIZONTAL_ALIGNMENT_LEFT, -1, px) * word.pixel_size
+		assert_float(drawn.x).override_failure_message("%s: %s is %.3f m at %d px on a %.3f m slip" % [lang, tr(word.text), drawn.x, px, UpgradeDesk.SLIP_BOX.x]).is_less_equal(UpgradeDesk.SLIP_BOX.x)
 		# Capitals only: they stand within the font's ascent.
-		assert_float(UpgradeCard.TITLE_FONT.get_ascent(word.font_size) * word.pixel_size).override_failure_message(lang).is_less_equal(UpgradeDesk.SLIP_BOX.y)
+		assert_float(UpgradeCard.TITLE_FONT.get_ascent(px) * word.pixel_size).override_failure_message(lang).is_less_equal(UpgradeDesk.SLIP_BOX.y)
 	TranslationServer.set_locale(locale)
 	assert_float(UpgradeDesk.SLIP_BOX.x).is_less(slip.x)
 	assert_float(UpgradeDesk.SLIP_BOX.y).is_less(slip.y)

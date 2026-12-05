@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" uid="uid://ddh0se6i6mr73" path="res://assets/audio/effects/cabbage_roll_1.wav" id="sfx_cabbage_roll_1"]
 [ext_resource type="AudioStream" uid="uid://kd55yx57t4n6" path="res://assets/audio/effects/cabbage_roll_2.wav" id="sfx_cabbage_roll_2"]
 [ext_resource type="AudioStream" uid="uid://ckxk87o70aaxt" path="res://assets/audio/effects/cabbage_roll_3.wav" id="sfx_cabbage_roll_3"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="SphereShape3D" id="HandleShape"]
 radius = 0.06
@@ -97,6 +98,8 @@ text = "SALES"
 font = ExtResource("7_font")
 font_size = 40
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.17
 
 [node name="Split" type="Label3D" parent="Tube"]
 transform = Transform3D(0.9898, 0.0442, -0.1354, 0.1248, 0.1879, 0.9742, 0.0688, -0.9812, 0.1805, 0.591713, 0.874794, 0.899982)
@@ -107,6 +110,8 @@ text = "SPLIT"
 font = ExtResource("7_font")
 font_size = 40
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.17
 
 [node name="Research" type="Label3D" parent="Tube"]
 transform = Transform3D(0.9898, 0.0442, -0.1354, 0.1248, 0.1879, 0.9742, 0.0688, -0.9812, 0.1805, 0.500421, 0.854167, 0.94285)
@@ -117,6 +122,8 @@ text = "RESEARCH"
 font = ExtResource("7_font")
 font_size = 40
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.17
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_Thud")

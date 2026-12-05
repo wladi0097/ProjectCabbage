@@ -86,14 +86,17 @@ static func ground_height(x: float, z: float) -> float:
 	return h * SWELL * keep
 
 
-## Size (m) the label's text takes in the current language, unwrapped, at its pixel size.
-static func sign_text_size(label: Label3D) -> Vector2:
+## Size (m) the label's text takes in the current language, unwrapped, at its pixel size and the size it
+## fits itself to (FitLabel3D: a long translation shrinks to SIGN_TEXT's width).
+static func sign_text_size(label: FitLabel3D) -> Vector2:
 	var font := label.font if label.font else ThemeDB.fallback_font
-	var lines := label.tr(label.text).split("\n")
+	var shown := label.tr(label.text)
+	var lines := shown.split("\n")
+	var px := label.size_for(shown)
 	var width := 0.0
 	for line in lines:
-		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x)
-	var height := font.get_height(label.font_size) * lines.size() + label.line_spacing * (lines.size() - 1)
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	var height := font.get_height(px) * lines.size() + label.line_spacing * (lines.size() - 1)
 	return Vector2(width, height) * label.pixel_size
 
 

@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_1.wav" id="sfx_slide_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_2.wav" id="sfx_slide_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_3.wav" id="sfx_slide_3"]
+[ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="fit_2d"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_thud"]
 random_pitch = 1.12
@@ -322,6 +323,7 @@ theme_override_font_sizes/font_size = 28
 text = "IN STOCK 14.7K"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("fit_2d")
 
 [node name="Return" type="Panel" parent="Page/Form"]
 layout_mode = 0

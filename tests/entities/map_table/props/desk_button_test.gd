@@ -16,11 +16,11 @@ func test_a_pressed_button_goes_in_six_millimetres_fast_and_springs_back_slower(
 func test_to_desk_to_farm_and_to_space_stay_on_the_buttons_plate_in_every_language() -> void:
 	var locale := TranslationServer.get_locale()
 	var button: Node3D = auto_free(load("res://entities/map_table/props/desk_button.tscn").instantiate())
-	var stencil := button.get_node("Stencil") as Label3D
+	var stencil := button.get_node("Stencil") as FitLabel3D
 	for lang: String in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		for key: String in ["TO DESK", "TO FARM", "TO SPACE"]:
-			var metres := stencil.font.get_string_size(tr(key), HORIZONTAL_ALIGNMENT_LEFT, -1, stencil.font_size).x * stencil.pixel_size
+			var metres := stencil.font.get_string_size(tr(key), HORIZONTAL_ALIGNMENT_LEFT, -1, stencil.size_for(tr(key))).x * stencil.pixel_size
 			# The black plate beside the cap is about 16 cm inside: the longest leaves a margin either side.
 			assert_float(metres).override_failure_message("%s: %.3f m" % [tr(key), metres]).is_less(0.145)
 	TranslationServer.set_locale(locale)

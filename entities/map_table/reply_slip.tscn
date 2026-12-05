@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="fit_2d"]
+
 [sub_resource type="StyleBoxFlat" id="SlipPaper"]
 bg_color = Color(0.88, 0.875, 0.8, 1)
 border_width_left = 2
@@ -49,6 +51,7 @@ theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 22
 text = "re: 60 cabbages"
+script = ExtResource("fit_2d")
 
 [node name="Line" type="Label" parent="."]
 layout_mode = 0

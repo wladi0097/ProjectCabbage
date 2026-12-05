@@ -709,6 +709,18 @@ static func hint_text(save: SaveGame, site: StringName, called: String) -> Strin
 	return TranslationServer.translate("%s. Price: %s. Click for the deed.") % [called, words(price(save, site))]
 
 
+## A price tag's print: TAG_SIZE, smaller for a long word (NO SEA LANES in some languages) so it stays
+## between the eyelet and the tag's edge (TAG_ROOM px: the print stands 10 px right of the middle of a
+## 220 px tag, the eyelet takes its left 27 px, 6 px stay free on the right), never under 3/4 of it.
+const TAG_SIZE := 27
+const TAG_ROOM := 186.0
+
+
+## The size a price tag prints `shown` at in `font`.
+static func price_tag_size(shown: String, font: Font) -> int:
+	return Num.fit_size(font, shown, TAG_ROOM - 0.5, TAG_SIZE, ceili(TAG_SIZE * 0.75))
+
+
 static func _state(save: SaveGame) -> Vector3i:
 	return Vector3i(save.farms_owned.size(), save.stamped.size(), save.haggles.hash() & 0x7fffffff)
 
@@ -725,6 +737,7 @@ func refresh() -> void:
 		var tag := _tag(site)
 		if _pending == &"":
 			tag.text = tag_text(save, site)
+			tag.add_theme_font_size_override(&"font_size", price_tag_size(tag.text, tag.get_theme_font(&"font")))
 		tag.add_theme_color_override(&"font_color", OXBLOOD if ours else _ink)
 		if site != _spreading:
 			_parcels[site] = 1.0 if ours else 0.0

@@ -1009,7 +1009,7 @@ func test_theme_heading_plates_cover_no_node_other_edge_or_other_heading_in_ever
 						.override_failure_message("%s (%s) covers the edge to %s" % [theme, locale, edge[2]]).is_false()
 			for j in range(i + 1, Projector.THEMES.size()):
 				assert_bool(box.intersects(UpgradeTree.theme_plate(Projector.THEMES[j], unit, r))) \
-						.override_failure_message("%s and %s overlap" % [theme, Projector.THEMES[j][0]]).is_false()
+						.override_failure_message("%s and %s overlap (%s)" % [theme, Projector.THEMES[j][0], locale]).is_false()
 
 
 ## The supply/pack nodes: whatever changes what a pack holds or costs, or how auto-buy orders.

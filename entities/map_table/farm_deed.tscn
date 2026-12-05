@@ -25,6 +25,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_1.wav" id="sfx_count_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_2.wav" id="sfx_count_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_dial_3.wav" id="sfx_count_3"]
+[ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="fit_2d"]
 
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_count"]
@@ -425,6 +426,8 @@ text = "START HAGGLING"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+script = ExtResource("fit_2d")
+lines = 1
 
 [node name="StaffHead" type="Label" parent="Page/Form"]
 visible = false
@@ -522,6 +525,7 @@ theme_override_font_sizes/font_size = 38
 text = "SERIOUS"
 vertical_alignment = 1
 clip_text = true
+script = ExtResource("fit_2d")
 
 [node name="Pips" type="Control" parent="Page/Form/Resistance"]
 layout_mode = 0

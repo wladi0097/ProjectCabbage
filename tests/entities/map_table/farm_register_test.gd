@@ -298,7 +298,7 @@ func test_every_price_and_word_a_tag_prints_fits_beside_its_eyelet_in_every_lang
 		TranslationServer.set_locale(locale)
 		for text in texts + [TranslationServer.translate("ACQUIRED"), TranslationServer.translate("NOT FOR SALE"),
 				TranslationServer.translate(WorldRegister.NOT_ADJACENT), TranslationServer.translate(WorldRegister.NO_SEA_LANES)]:
-			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag.get_theme_font_size(&"font_size")).x
+			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FarmRegister.price_tag_size(text, font)).x  # A long word shrinks.
 			assert_float(width).override_failure_message("%s (%d px) in %s" % [text, width, locale]).is_less(room)
 
 
@@ -964,11 +964,11 @@ func test_start_haggling_and_its_icon_fit_their_box_in_every_language() -> void:
 	var icon := sheet.get_node("Deed/Page/Form/Start/Handshake") as Control
 	assert_float(icon.position.x + icon.size.x).is_less_equal(word.position.x)  # Left of the word, never under it.
 	var font := word.get_theme_font(&"font")
-	var size := word.get_theme_font_size(&"font_size")
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for key: String in ["START HAGGLING", "RESUME HAGGLING", "NEGOTIATION RECORD"]:
 			var text := tr(key)
+			var size := (word as FitLabel).size_for(text)  # A long line shrinks onto one line.
 			var lines := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, word.size.x, size, -1, TextServer.BREAK_WORD_BOUND)
 			assert_float(lines.y).override_failure_message("%s in %s" % [text, locale]).is_less_equal(word.size.y)
 			for part in text.split(" "):  # No word broken inside.
@@ -2008,3 +2008,13 @@ func test_a_farm_bought_at_its_floor_price_is_counted_and_one_above_it_is_not() 
 	assert_bool(FarmRegister.buy(save, &"K-2")).is_true()
 	assert_int(save.floor_buys).is_equal(1)
 
+
+func test_a_price_tag_keeps_its_print_size_unless_a_word_is_too_long_then_shrinks_but_never_under_three_quarters() -> void:
+	var font: Font = preload("res://assets/fonts/oswald_font.tres")
+	assert_int(FarmRegister.price_tag_size("$1.25M", font)).is_equal(FarmRegister.TAG_SIZE)
+	var long := "SIN RUTAS MARITIMAS"
+	assert_float(font.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, FarmRegister.TAG_SIZE).x).is_greater(FarmRegister.TAG_ROOM)
+	var px := FarmRegister.price_tag_size(long, font)
+	assert_int(px).is_less(FarmRegister.TAG_SIZE)
+	assert_bool(px == ceili(FarmRegister.TAG_SIZE * 0.75) or font.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x < FarmRegister.TAG_ROOM).is_true()
+	assert_int(FarmRegister.price_tag_size("X".repeat(60), font)).is_equal(ceili(FarmRegister.TAG_SIZE * 0.75))

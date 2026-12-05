@@ -335,7 +335,7 @@ func _assert_fits(title_min: int) -> void:
 	var tree := sheet.get_node("Page/Sheet/Tree") as UpgradeTree
 	var wheel: Array = tree._wheel()
 	var r: float = wheel[2]
-	var title_size := int(clampf(r * 0.6, 9.0, 34.0))  # As UpgradeTree._draw_node prints a node's title.
+	var title_size := UpgradeTree.title_font(r)  # As UpgradeTree._draw_node prints a node's title (before Num.home_size).
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		var boxes: Array[Rect2] = [Rect2(wheel[0] - Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2)]  # The hub.
@@ -349,8 +349,9 @@ func _assert_fits(title_min: int) -> void:
 				own.append(UpgradeTree.plate(node.title, at, r))
 			else:
 				own.append(Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0))
-				var wide := UpgradeTree.FONT.get_string_size(tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x
-				own.append(Rect2(at.x - wide / 2.0, at.y - r - 8.0 - title_size * 0.95, wide, title_size * 0.95))
+				var shown := Num.home_size(node.title, title_size, UpgradeTree.FONT)  # A longer translation shrinks (never under Num.HOME_LEAST).
+				var wide := UpgradeTree.FONT.get_string_size(tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1, shown).x
+				own.append(Rect2(at.x - wide / 2.0, at.y - r - 8.0 - shown * 0.95, wide, shown * 0.95))
 			for box in own:
 				assert_bool(Rect2(Vector2.ZERO, tree.size).encloses(box)).override_failure_message(locale + " " + node.id).is_true()
 				for i in boxes.size():

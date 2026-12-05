@@ -29,9 +29,28 @@ func _rect(deed: FarmDeed, node: String) -> Rect2:
 
 
 ## How tall `label` prints `text` wrapped to its width, its line spacing counted.
+## The size label prints 	ext at: its theme's, or what it shrinks to (FitLabel).
+func _px(label: Label, text: String) -> int:
+	return (label as FitLabel).size_for(text) if label is FitLabel else label.get_theme_font_size(&"font_size")
+
+
+## The lines label sets 	ext on at px, wrapped where the language allows a break (between words; CJK
+## between characters), never inside a word.
+func _wrapped(label: Label, text: String, px: int) -> PackedStringArray:
+	var paragraph := TextParagraph.new()
+	paragraph.add_string(text, label.get_theme_font(&"font"), px)
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	paragraph.width = label.size.x
+	var lines := PackedStringArray()
+	for i in paragraph.get_line_count():
+		var at := paragraph.get_line_range(i)
+		lines.append(text.substr(at.x, at.y - at.x).strip_edges())
+	return lines
+
+
 func _high(label: Label, text: String) -> float:
 	var font := label.get_theme_font(&"font")
-	var font_size := label.get_theme_font_size(&"font_size")
+	var font_size := _px(label, text)
 	var lines := roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, font_size).y / font.get_height(font_size))
 	return lines * font.get_height(font_size) + (lines - 1) * label.get_theme_constant(&"line_spacing")
 
@@ -280,7 +299,8 @@ func test_everything_the_negotiation_prints_fits_in_every_language_and_says_cabb
 	var word := slip.get_node("Imprint/Word") as Label
 	var about := slip.get_node("About") as Label
 	var fits := func(label: Label, text: String, room: float) -> void:
-		var width := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+		var px: int = (label as FitLabel).size_for(text) if label is FitLabel else label.get_theme_font_size(&"font_size")  # A long line shrinks (FitLabel).
+		var width := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		assert_float(width).override_failure_message("%s (%d px of %d)" % [text, width, room]).is_less(room)
 	var lines_fit := func(label: Label, text: String) -> void:
 		var height := label.get_theme_font(&"font").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, label.get_theme_font_size(&"font_size")).y
@@ -356,7 +376,7 @@ func test_the_price_step_fits_its_column_right_of_the_reply_in_every_language() 
 		TranslationServer.set_locale(locale)
 		for text: String in [FarmRegister.step_text(-1240000), FarmRegister.step_text(1600000), FarmRegister.step_text(0)]:
 			assert_float(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_RIGHT, step.size.x, size).y).override_failure_message("%s in %s" % [text, locale]).is_less_equal(slip.size.y)
-			for part in text.split(" "):  # No word broken inside.
+			for part in _wrapped(step, text, size):  # No word broken inside (CJK breaks between characters).
 				assert_float(font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x).override_failure_message(part).is_less_equal(step.size.x)
 
 
@@ -425,6 +445,9 @@ func test_five_unit_rows_fit_the_declaration_legibly_in_every_language() -> void
 		rows.append({unit = unit, name = DepotSheet.NAMES[unit], have = 12, take = 12})
 	assert_int(rows.size()).is_equal(FarmDeed.MAX_ROWS)
 	var frame := Rect2(44, 44, 732, 1000 - 44 + 4)  # Inside the frame, beside the stamp box.
+	# The widths the row is drawn with: a label grows past them when its text overflows, and a grown
+	# label must not let the next language pass.
+	var design: Control = auto_free(FarmDeed.STAFF_ROW.instantiate())
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for row: Dictionary in rows:
@@ -439,7 +462,7 @@ func test_five_unit_rows_fit_the_declaration_legibly_in_every_language() -> void
 				var label: Label = line.get_node(part)
 				var font := label.get_theme_font(&"font")
 				var wide := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
-				assert_float(wide).override_failure_message("%s %s too wide in %s" % [part, label.text, locale]).is_less_equal(label.size.x)
+				assert_float(wide).override_failure_message("%s %s too wide in %s" % [part, label.text, locale]).is_less_equal((design.get_node(part) as Control).size.x)
 				assert_int(label.get_theme_font_size(&"font_size")).is_greater_equal(30)  # Readable at 720p.
 			for side: String in ["Less", "More"]:
 				assert_float((line.get_node(side) as Control).size.x).is_greater_equal(50.0)  # A box to hit at 720p.
@@ -450,12 +473,14 @@ func test_five_unit_rows_fit_the_declaration_legibly_in_every_language() -> void
 				for part: String in ["Head", "Rating", "Estimate"]:
 					var label: Label = deed.get_node("Page/Form/Resistance/" + part)
 					assert_float(_high(label, tr(label.text))).override_failure_message("%s %s too long in %s" % [part, tr(label.text), locale]).is_less_equal(label.size.y + 4.0)
-					assert_int(label.get_theme_font_size(&"font_size")).is_greater_equal(28)
-					# Nor too wide: a wrapped line breaks only between words, the rating is one line.
+					var px := _px(label, tr(label.text))
+					assert_int(px).is_greater_equal(28)
+					# Nor too wide: a wrapped line breaks only where the language allows (between words; CJK between
+					# characters), the rating is one line.
 					var font := label.get_theme_font(&"font")
-					var pieces := PackedStringArray([tr(label.text)]) if label.autowrap_mode == TextServer.AUTOWRAP_OFF else tr(label.text).split(" ")
+					var pieces := PackedStringArray([tr(label.text)]) if label.autowrap_mode == TextServer.AUTOWRAP_OFF else _wrapped(label, tr(label.text), px)
 					for piece in pieces:
-						var wide := font.get_string_size(piece, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+						var wide := font.get_string_size(piece, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 						assert_float(wide).override_failure_message("%s %s too wide in %s" % [part, piece, locale]).is_less_equal(label.size.x)
 		var block := _rect(deed, "Resistance")
 		assert_bool(block.end.y <= FarmDeed.STAMP_BOX.position.y and block.position.x >= _rect(deed, "Staff").end.x).is_true()

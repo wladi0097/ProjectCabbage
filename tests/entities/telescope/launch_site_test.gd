@@ -84,7 +84,7 @@ func test_the_windsock_never_swings_into_its_mast() -> void:
 
 func test_the_sign_lettering_fits_inside_its_border_in_every_language() -> void:
 	var site: LaunchSite = auto_free(SCENE.instantiate())
-	var label: Label3D = site.get_node("Sign/SignText")
+	var label: FitLabel3D = site.get_node("Sign/SignText")
 	var was := TranslationServer.get_locale()
 	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)

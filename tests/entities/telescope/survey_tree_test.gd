@@ -426,8 +426,9 @@ func _labels(unit: Vector2, r: float) -> Array:
 	var out := []
 	for node: Dictionary in SurveyTree.NODES:
 		var at: Vector2 = node.at * unit
-		var wide := UpgradeTree.FONT.get_string_size(tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1, title).x
-		out.append([node.id, Rect2(at.x - wide / 2.0, at.y - r - 8.0 - title, wide, title), "title"])
+		var shown := Num.home_size(node.title, title, UpgradeTree.FONT)  # A longer translation shrinks, as drawn.
+		var wide := UpgradeTree.FONT.get_string_size(tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1, shown).x
+		out.append([node.id, Rect2(at.x - wide / 2.0, at.y - r - 8.0 - shown, wide, shown), "title"])
 		var text := UpgradeTree.price_tag(UpgradeTree.currency_of(node), node.price)
 		var tag_wide := UpgradeTree.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tag).x
 		out.append([node.id, Rect2(at.x + r + 6.0, at.y - tag * 0.5, tag_wide, tag), "tag"])

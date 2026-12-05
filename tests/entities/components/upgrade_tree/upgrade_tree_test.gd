@@ -315,10 +315,12 @@ func test_every_category_popup_fits_in_every_language() -> void:
 				assert_int(lines.size()).override_failure_message("%s %s" % [lang, heading[0]]).is_less_equal(4)
 				for line: String in lines:
 					assert_float(measure.call(line, UpgradeTree.POPUP_BODY, face)).override_failure_message("%s: %s" % [lang, line]).is_less_equal(UpgradeTree.POPUP_TEXT)
-				assert_float(measure.call(TranslationServer.translate(heading[0]), 30, face)) \
+				var named := TranslationServer.translate(heading[0])  # Its popup's title, shrunk for a long name (title_size).
+				assert_float(measure.call(named, UpgradeTree.title_size(named, face), face)) \
 						.override_failure_message("%s: %s" % [lang, heading[0]]).is_less_equal(UpgradeTree.POPUP_TEXT)
-			for node: Dictionary in tree.NODES:  # Its own popup heads it at 30 (a category's pick: 24), on one line.
-				assert_float(measure.call(TranslationServer.translate(node.title), 30, face)) \
+			for node: Dictionary in tree.NODES:  # Its own popup heads it at 30 or smaller (title_size; a category's pick: 24 at most), on one line.
+				var named := TranslationServer.translate(node.title)
+				assert_float(measure.call(named, UpgradeTree.title_size(named, face), face)) \
 						.override_failure_message("%s: %s" % [lang, node.title]).is_less_equal(UpgradeTree.POPUP_TEXT)
 		for state: String in UpgradeTree.PICK_HEADING:
 			var line := TranslationServer.translate(UpgradeTree.PICK_HEADING[state])
@@ -330,6 +332,27 @@ func test_every_category_popup_fits_in_every_language() -> void:
 			if lang == "de":
 				assert_str(TranslationServer.translate(dry)).is_not_equal(dry)
 	TranslationServer.set_locale(locale)
+
+
+func test_a_popup_title_keeps_its_size_unless_it_is_too_long_for_one_line_then_shrinks_but_stays_over_the_body() -> void:
+	var face := UpgradeTree.FONT
+	assert_int(UpgradeTree.title_size("STREET POSTERS", face)).is_equal(UpgradeTree.TITLE_SIZE)
+	var long := "ДОГОВОР НА ОПТОВУЮ ЗАКУПКУ СЕМЯН"
+	assert_float(face.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, UpgradeTree.TITLE_SIZE).x).is_greater(UpgradeTree.POPUP_TEXT)
+	var px := UpgradeTree.title_size(long, face)
+	assert_int(px).is_less(UpgradeTree.TITLE_SIZE)
+	assert_bool(px == UpgradeTree.TITLE_LEAST or face.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= UpgradeTree.POPUP_TEXT).is_true()
+	assert_int(UpgradeTree.title_size("X".repeat(80), face)).is_equal(UpgradeTree.TITLE_LEAST)
+	assert_int(UpgradeTree.TITLE_LEAST).is_greater(UpgradeTree.POPUP_BODY)
+
+
+func test_a_wrapped_popup_line_drawn_on_its_own_never_runs_past_the_popup() -> void:
+	# Shaped again by itself, a line can come out a pixel wider than inside its paragraph (Japanese has no
+	# spaces, so its lines fill to the last pixel).
+	var text := "デスクの申請書「研究室の設置」を承認してください。"
+	for face: Font in [UpgradeTree.FONT, FARM_FONT]:
+		for line in UpgradeTree.popup_lines(text, face):
+			assert_float(face.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, UpgradeTree.POPUP_BODY).x).override_failure_message(line).is_less_equal(UpgradeTree.POPUP_TEXT)
 
 
 ## A wide save's projector tree whose rect then grows a little each frame, as the sheet does while it widens.

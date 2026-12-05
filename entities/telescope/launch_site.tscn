@@ -25,6 +25,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_windsock_sock.res" id="p_windsock_sock"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_windsock.gdshader" id="8_sock"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="9_font"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="ShaderMaterial" id="Overcast"]
 shader = ExtResource("5_sky")
@@ -342,6 +343,8 @@ font_size = 54
 line_spacing = -6.0
 text = "LAUNCH SITE 1
 AUTHORISED PERSONNEL ONLY"
+script = ExtResource("fit_3d")
+box = 2.1
 
 [node name="Fence" type="MeshInstance3D" parent="."]
 gi_mode = 0

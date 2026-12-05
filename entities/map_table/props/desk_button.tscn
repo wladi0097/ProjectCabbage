@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="sfx_cue"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_1.wav" id="sfx_console_press_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_2.wav" id="sfx_console_press_2"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_press"]
 random_pitch = 1.06
@@ -34,6 +35,8 @@ text = "TO DESK"
 font = ExtResource("4_font")
 font_size = 96
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.145
 
 [node name="Plate" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.007, 0)
