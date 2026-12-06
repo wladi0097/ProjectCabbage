@@ -98,6 +98,27 @@ func test_the_menu_book_lies_right_of_the_remote_above_the_files_clear_of_its_ne
 	assert_float(book.end.x).is_less(_footprint(world, "Table/cabbage_mat").position.x)
 
 
+func test_the_gear_lies_flat_on_the_cover_inside_its_edges_with_a_margin_and_reads_from_the_desk() -> void:
+	var book := _book()  # In the tree: a sprite sizes its box once drawn.
+	await await_idle_frame()
+	var model := book.get_node("Book/Model") as Node3D
+	var gear := book.get_node("Book/Model/Gear") as Sprite3D
+	var cover := AABB()
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		cover = cover.merge(_to_root(mesh, model) * mesh.get_aabb()) if cover.has_volume() else _to_root(mesh, model) * mesh.get_aabb()
+	var box := gear.transform * gear.get_aabb()
+	var margin := 0.03  # Clear of the spine, the corner caps and the cover's bevelled edge (model m).
+	assert_float(box.position.x).is_greater(cover.position.x + margin)
+	assert_float(box.end.x).is_less(cover.end.x - margin)
+	assert_float(box.position.z).is_greater(cover.position.z + margin)
+	assert_float(box.end.z).is_less(cover.end.z - margin)
+	# Flat on the cover's face: facing straight up, within 2 mm over the cover top.
+	assert_float(gear.transform.basis.z.normalized().dot(Vector3.UP)).is_equal_approx(1.0, 0.001)
+	assert_float(gear.position.y).is_between(cover.end.y - 0.006, cover.end.y + 0.002)
+	# Big enough to read from the desk camera: over half the cover's width.
+	assert_float(box.size.x).is_greater(cover.size.x * 0.5)
+
+
 func test_coins_and_cabbages_pass_the_menu_book_as_they_do_the_ledger() -> void:
 	var book: Node = auto_free(load(SCENE).instantiate())
 	var ledger: Node = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
