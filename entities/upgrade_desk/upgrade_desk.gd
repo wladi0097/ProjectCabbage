@@ -497,11 +497,11 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["acquire_galaxy"],
 		body = "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the drones' stats as often as you like. Every cabbage drone follows the sheet."},
-	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
-	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
-		body = "Bodies send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, drag a body's STANDING ORDER handle onto the next body."},
-	{id = "targeting", price = 10000000, systems = 30, survey = true, title = "PERFORMANCE-BASED TARGETING", needs = ["standing_orders", "drone_spec"],
-		body = "Your bodies with no standing route send their interns to the weakest body next door that is not cabbage yet, never to one under review."},
+	# OVERFLOW (id standing_orders, kept for old saves) waits for GALAXY (`tier`), dealt after DRONE
+	# SPECIFICATION: SYSTEM is played by hand, only dragged drones move. PERFORMANCE-BASED TARGETING
+	# (`targeting`) is retired (user 2026-12-06): a save that stamped it keeps the id, skipped (card_data is empty).
+	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "OVERFLOW", needs = ["replication_clause"],
+		body = "A full body sends its new interns along its overflow route. With no route, it stops hiring. To draw one, drag a body's OVERFLOW handle onto the next body."},
 	{id = "station_heart", price = 10000000, systems = 300, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
 		body = "Section 1 of the HEAD OFFICE: the core goes into the scaffold in the foreground of the galaxy."},
 	{id = "station_leaves", price = 15000000, systems = 30000, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],

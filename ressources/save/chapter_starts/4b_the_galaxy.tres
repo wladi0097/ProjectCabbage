@@ -156,7 +156,6 @@ survey_tier = 1
 survey_owner = PackedByteArray()
 survey_resist = PackedFloat64Array()
 survey_drones = PackedFloat64Array()
-survey_hand_at = PackedFloat64Array()
 survey_away = 34866.0
 survey_payload = true
 survey_tree = {

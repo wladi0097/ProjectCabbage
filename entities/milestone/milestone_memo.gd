@@ -254,7 +254,7 @@ const MEMOS := [
 	{id = "raid_outnumbered", stat = "outnumbered_holds", at = 1, chapter = 4, re = "BUSINESS CONTINUITY",
 		how = "Hold off a raid while the raiders outnumber your interns.", icon = "flag",
 		note = "The office was outnumbered and stayed open. Nobody told it closing was an option."},
-	{id = "route_cleared", stat = "routes_cleared", at = 1, chapter = 4, re = "ORDER RESCINDED", how = "Take a standing order off a body.",
+	{id = "route_cleared", stat = "routes_cleared", at = 1, chapter = 4, re = "ORDER RESCINDED", how = "Take an overflow route off a body.",
 		icon = "stamp", note = "The order stood until it didn't. The interns were not told why."},
 	{id = "boost_all_in", when = "boost_all_in", chapter = 4, re = "SPECIALIST",
 		how = "Put 8 BOOST points into one stat and none into the rest.", icon = "chart",

@@ -377,7 +377,7 @@ auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.32, 0.3, 0.95)
 theme_override_fonts/font = ExtResource("9_mono")
 theme_override_font_sizes/font_size = 13
-text = "MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT."
+text = "MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSEWHERE."
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
@@ -705,27 +705,6 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Our interns on their way there."
-autowrap_mode = 3
-
-[node name="ReviewChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(180, 32)
-layout_mode = 2
-size_flags_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Chip")
-
-[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/ReviewChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.64, 0.56, 1)
-theme_override_font_sizes/font_size = 18
-text = "UNDER REVIEW"
-
-[node name="Review" type="Label" parent="View/HelpPanel/Rows/Legend"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
-theme_override_font_sizes/font_size = 20
-text = "A quarter of the usual effort until its clock runs out."
 autowrap_mode = 3
 
 [node name="StaffChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]

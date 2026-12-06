@@ -566,6 +566,27 @@ func test_pressing_a_body_of_ours_puts_out_share_tabs_and_a_drag_from_one_sends_
 	assert_bool(tabs[0].visible).is_false()  # The tabs go once the drag is sent.
 
 
+func test_the_handles_stay_out_while_dragging_from_the_body_and_a_drop_on_one_picks_that_share() -> void:
+	await _board(100.0)
+	var earth := _universe.get_node("Tiers/System/Earth") as Planet
+	_button(_at("Tiers/System/Earth"), true)
+	_button(_at("Tiers/System/Earth"), false)
+	_input._process(0.0)
+	var quarter := _input.tab_spot(earth, 2, _input.tabs_flipped(earth))
+	_button(_at("Tiers/System/Earth"), true)
+	_move(quarter)
+	_input._process(0.0)
+	assert_object(_input.dragging).is_same(earth)
+	assert_bool((_input.get_node("Share25") as Label3D).visible).is_true()  # Still out mid-drag.
+	assert_int(_input.drag_picks(quarter)).is_equal(2)
+	_button(quarter, false)
+	assert_int(_input.survey.fleets.size()).is_equal(0)  # A pick, not a send.
+	assert_float(_input.picked_share).is_equal(0.25)
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Mars"))
+	assert_int(_input.survey.fleets.size()).is_equal(1)
+	assert_float(_input.survey.fleets[0].count).is_equal(25.0)  # The next drag from the body sends the picked share.
+
+
 func test_a_plain_drag_from_the_body_still_sends_every_drone() -> void:
 	await _board(100.0)
 	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Mars"))
@@ -718,7 +739,7 @@ func test_the_standing_order_handle_says_its_share_and_period_on_hover() -> void
 	_move(_input.tab_spot(home, SurveyInput.ROUTE_TAB, _input.tabs_flipped(home)))
 	_input._process(1.0)
 	assert_str((_input.get_node("StandingTab") as Label3D).text).is_equal(
-			TranslationServer.translate(SurveyInput.ROUTE_HOVER) % [2, Num.dec(Survey.AUTO_PERIOD, 1)])
+			TranslationServer.translate(SurveyInput.ROUTE_HOVER))
 
 
 func test_the_cancel_standing_order_handle_shows_only_while_the_body_has_a_route_out() -> void:
@@ -733,7 +754,7 @@ func test_the_cancel_standing_order_handle_shows_only_while_the_body_has_a_route
 	_input._process(0.0)
 	assert_bool(cancel.visible).is_true()
 	assert_bool((_input.get_node("DotCancel") as Sprite3D).visible).is_true()
-	assert_str(cancel.text).is_equal("CANCEL STANDING ORDER")
+	assert_str(cancel.text).is_equal("CANCEL OVERFLOW")
 
 
 func test_cancelling_from_the_ring_clears_the_body_standing_order() -> void:

@@ -346,7 +346,8 @@ func sync(survey: Survey) -> void:
 		planet.show_state(survey.owner[i], survey.progress(i))
 		# Converted (home aside): the done tick. UNIVERSE: only the tagged ones (37 ticks would be a blot).
 		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
-		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(survey.owner[i] == Survey.OURS, survey.drones[i])
+		var ours := survey.owner[i] == Survey.OURS
+		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(ours, survey.drones[i], survey.hire_cap(i) if ours else 0.0)
 		planet.show_count(tag, Planet.coming_text(arriving[i]))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
 		# Contested (rivals hold it: a fight to be had) wears the ⚠ left of its ring, the pickets and odds
@@ -635,26 +636,19 @@ func station_rect() -> Rect2:
 	return box
 
 
-## Body i's status tag (GALAXY): UNDER REVIEW with its seconds left, OVERSTAFFED with the headcount that
+## Body i's status tag (GALAXY): OVERSTAFFED with the headcount that
 ## works (more staff on site than convert it at once: the rest wait), or UNDERSTAFFED with the headcount it
 ## needs (so few on site it would take over Survey.UNDERSTAFFED_ETA s: a count that seems stuck says why);
 ## "" for none.
 static func status_tag(survey: Survey, i: int) -> String:
 	var over := survey.overstaffed(i)
 	var under := not over and survey.understaffed(i)
-	if i != survey.review and not over and not under:  # Most bodies, every frame: nothing to say.
+	if not over and not under:  # Most bodies, every frame: nothing to say.
 		return ""
-	var lines: Array[String] = []
-	var left := survey.review_left(i)
-	if left > 0.0:
-		lines.append(TranslationServer.translate("UNDER REVIEW · %d S") % ceili(left))
 	var cap := Survey.headcount(survey.save, survey.r0(i))
 	if over:
-		lines.append(TranslationServer.translate("OVERSTAFFED · %s AT WORK") % Num.big(floorf(cap)))
-	elif under:
-		lines.append(TranslationServer.translate("UNDERSTAFFED · NEEDS %s") % Num.big(ceilf(cap)))
-	return "
-".join(lines)
+		return TranslationServer.translate("OVERSTAFFED · %s AT WORK") % Num.big(floorf(cap))
+	return TranslationServer.translate("UNDERSTAFFED · NEEDS %s") % Num.big(ceilf(cap))
 
 
 ## The walkers picketing each UNAFFILIATED body, circling it (PICKET_RING of its radius on `bodies`, the

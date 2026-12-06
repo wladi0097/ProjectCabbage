@@ -427,14 +427,13 @@ extends Resource
 ## THE SURVEY (entities/telescope/survey.gd, Survey), the board after the rocket launch. Empty arrays:
 ## not started (it opens at the first step after rocket_launched). The tier (0 SYSTEM), the sim clock
 ## (orbit positions derive from it), and per body by its index: GREY 0 / OURS 1 / UNAFFILIATED 2, the
-## resistance left, the drones on site, the sim time of its last hand order.
+## resistance left, the drones on site.
 @export var survey_tier := 0
 @export var survey_time := 0.0
 @export var survey_owner := PackedByteArray()
 @export var survey_resist := PackedFloat64Array()
 @export var survey_drones := PackedFloat64Array()
-@export var survey_hand_at := PackedFloat64Array()
-## Drones in flight at the save (they land at home on load), STANDING ORDERS' next sim time, the free
+## Drones in flight at the save (they land at home on load), OVERFLOW's next beat (sim time), the free
 ## drone's clock, and whether LAUNCH PAYLOAD's Drone 1 has been put at Earth.
 @export var survey_away := 0.0
 @export var survey_auto_next := 5.0
@@ -454,12 +453,12 @@ extends Resource
 @export var commendations := 0
 ## THE SURVEY, GALAXY on (Survey). BOOST points bought (the DRONE SPECIFICATION panel; drift and
 ## the scripted first walkout count these) and their allocation, by stat: {speed, replication,
-## conversion} (each point +25%), combat (ASSERTIVENESS: clash strength, Survey.strength) and orders
-## (STANDING ORDERS: share and period, Survey.auto_share / auto_period). Named after AUTONOMY, the
-## panel's old title; kept so saves load.
+## conversion} (each point +25%) and combat (ASSERTIVENESS: clash strength, Survey.strength); points an
+## old save put in the retired orders stat count as unassigned. Named after AUTONOMY, the panel's old
+## title; kept so saves load.
 @export var autonomy_bought := 0
 @export var spec := {}
-## The STANDING ORDERS switch on the DRONE SPECIFICATION panel: off, the survey's autopilot sends nothing
+## The OVERFLOW switch on the DRONE SPECIFICATION panel: off, full bodies stop hiring and send nothing
 ## (hand orders only). On from the card's stamp.
 @export var survey_autopilot := true
 ## The current tier sealed and filed itself (the merger is done; the turn may still be pending).
@@ -471,14 +470,8 @@ extends Resource
 @export var survey_walk_from := -1
 @export var survey_last_walk := -45.0
 @export var survey_raid_next := 20.0
-## STANDING ORDERS' drawn routes, per body: the body it forwards its staff to (-1: none, it holds).
-## UNDER REVIEW (GALAXY): the flagged body (-1: none), the sim time its flag runs out, the next flag's
-## sim time, and flags so far (they pick the body in turn).
+## OVERFLOW's drawn routes, per body: the body a full body sends its hires to (-1: none, it stops hiring).
 @export var survey_standing := PackedInt32Array()
-@export var survey_review := -1
-@export var survey_review_until := 0.0
-@export var survey_review_next := 35.0
-@export var survey_reviews := 0
 ## The walkout drift bank (drones), walkouts so far, drones that walked off the board for good.
 @export var drift_bank := 0.0
 @export var walkouts := 0
@@ -493,7 +486,7 @@ extends Resource
 @export var commendations_earned := 0
 @export var incident_number := 4117
 ## Chapter 4 memo counters (MilestoneMemo; counted by Survey and TelescopeView): battles won at under
-## Survey.LONG_ODDS, raids held with the raiders outnumbering the garrison, standing routes taken off
+## Survey.LONG_ODDS, raids held with the raiders outnumbering the garrison, OVERFLOW routes taken off
 ## by hand, and the telescope's HELP tab opened.
 @export var underdog_wins := 0
 @export var outnumbered_holds := 0

@@ -90,6 +90,13 @@ func test_the_count_label_shows_a_bodys_drones_on_site() -> void:
 	assert_str(Planet.count_text(false, 0.0)).is_empty()
 
 
+func test_an_owned_bodys_count_reads_against_its_cap() -> void:
+	assert_str(Planet.count_text(true, 420.6, 1000.0)).is_equal("420 / %s" % Num.big(1000.0))
+	assert_str(Planet.count_text(true, 3.0e6, 5.0e9)).is_equal("%s / %s" % [Num.big(3.0e6), Num.big(5.0e9)])
+	assert_str(Planet.count_text(false, 3.0, 1000.0)).is_equal("3")  # Not ours: no cap.
+	assert_str(Planet.count_text(true, 3.0, 0.0)).is_equal("3")  # Not hiring yet: no cap to show.
+
+
 func test_interns_en_route_show_with_an_arrow_never_as_a_plus_that_reads_like_a_cost() -> void:
 	assert_str(Planet.coming_text(5.0)).is_equal("→5")
 	assert_str(Planet.coming_text(200.9)).is_equal("→200")

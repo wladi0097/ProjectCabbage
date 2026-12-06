@@ -14,9 +14,8 @@ extends Control
 ## top: EMPLOYEE OF THE MONTH and RAISE THE CAP I–II (paid in commendations) straight up, ACQUISITIONS
 ## up-right, THE HEAD OFFICE right (NOTICE up-right, OPEN DOOR POLICY right, COUNTERSIGNATURE and PIVOT
 ## down-right), SUPPLY LINE straight down (ALLOTMENT YIELD, paid in cabbages), HUMAN RESOURCES
-## down-left (SUGGESTION BOX, HAZARD with CROSS-FUNCTIONAL off it, COMMENDATION to FULL CREDIT,
-## RETENTION), DISPATCH left (TRANSIT; standing orders are strengthened with BOOST points on the drone
-## panel, not here) and FLEET up-left, mirroring ACQUISITIONS. The sheet
+## down-left (SUGGESTION BOX, HAZARD with CROSS-FUNCTIONAL off it, COMMENDATION, RETENTION), DISPATCH
+## left (TRANSIT) and FLEET up-left, mirroring ACQUISITIONS. The sheet
 ## opens at the largest zoom at which every node on show fits its share of the sheet between the
 ## heading (form tag, balance) and the hint, centred on them
 ## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes or a card shows
@@ -84,7 +83,7 @@ const NODES := [
 		card = REPLICATION_CARD, systems = 340000, title = "HOSTILE ONBOARDING IV",
 		body = "Objections are logged, filed and lost, in that order.\nDrones convert grey bodies another 25% faster."},
 	# DISPATCH (left): TRANSIT, flight speed ×1.5 a step. It opens
-	# with the clause, not STANDING ORDERS: SYSTEM is played by hand, and faster drones help the hand.
+	# with the clause, not OVERFLOW: SYSTEM is played by hand, and faster drones help the hand.
 	{id = "transit_1", parent = "", at = Vector2(-0.99, -0.36), icon = "belt", price = 500000,
 		card = REPLICATION_CARD, planets = 9, title = "EXPEDITED TRANSIT I",
 		body = "Travel claims are now approved in advance.\nDrones fly 50% faster. Every trip takes a third less time."},
@@ -104,20 +103,15 @@ const NODES := [
 	{id = "raise_cap_2", parent = "raise_cap_1", at = Vector2(0.0, -1.04), icon = "desk", price = 1500,
 		currency = "commendations", card = HR_CARD, galaxies = 740000000000, title = "RAISE THE CAP II",
 		body = "The ceiling has been moved. Nobody saw who moved it.\nThe drone specification takes 16 BOOST points, not 12."},
-	# HUMAN RESOURCES (down-left): COMMENDATION ×2, HAZARD ×2.
+	# HUMAN RESOURCES (down-left): COMMENDATION, HAZARD. Their second steps and FULL CREDIT opened on
+	# UNIVERSE, where battles no longer happen (user 2026-12-06): cut. A save that bought them keeps their effect.
 	{id = "commend_1", parent = "", at = Vector2(-0.84, 1.06), icon = "lens", price = 8000000,
 		card = HR_CARD, systems = 4000, title = "COMMENDATION SCHEDULE I",
 		body = "Won battles pay 25% more commendations."},
-	{id = "commend_2", parent = "commend_1", at = Vector2(-0.92, 1.39), icon = "lens", price = 750000000,
-		card = HR_CARD, galaxies = 740000000000, title = "COMMENDATION SCHEDULE II",
-		body = "Won battles pay another 25% more commendations."},
 	{id = "hazard_1", parent = "", at = Vector2(-1.02, 0.7), icon = "megaphone", price = 10000000,
 		card = HR_CARD, systems = 17000, title = "HAZARD PAY I",
 		body = "Danger has been recognised as a line item.\nOur drones fight 25% harder."},
-	{id = "hazard_2", parent = "hazard_1", at = Vector2(-1.3, 1.0), icon = "megaphone", price = 825000000,
-		card = HR_CARD, galaxies = 940000000000, title = "HAZARD PAY II",
-		body = "The line item has been doubled and then reviewed.\nOur drones fight another 25% harder."},
-	# RETENTION ×2, CROSS-FUNCTIONAL (off HAZARD I), FULL CREDIT (after COMMENDATION II).
+	# RETENTION ×2, CROSS-FUNCTIONAL (off HAZARD I).
 	{id = "retention_1", parent = "", at = Vector2(-0.44, 0.94), icon = "chair", price = 150000, currency = "findings",
 		card = HR_CARD, systems = 5300, title = "RETENTION SCHEME I",
 		body = "Walkouts brew 20% slower."},
@@ -127,9 +121,6 @@ const NODES := [
 	{id = "crossfunc", parent = "hazard_1", at = Vector2(-1.38, 0.34), icon = "belt", price = 10000000,
 		card = AGILE_CARD, systems = 1200000, title = "CROSS-FUNCTIONAL",
 		body = "Each ASSERTIVENESS point adds 0.25 clash strength, not 0.15."},
-	{id = "full_credit", parent = "commend_2", at = Vector2(-1.0, 1.72), icon = "lens", price = 975000000,
-		card = HR_CARD, galaxies = 1200000000000, title = "FULL CREDIT",
-		body = "Battles won by the autopilot pay full commendations, not half."},
 	# SUGGESTION BOX (fun).
 	{id = "suggestion_box", parent = "", at = Vector2(-1.0, 0.02), icon = "crate", price = 1, currency = "findings",
 		card = HR_CARD, systems = 1200, title = "SUGGESTION BOX",

@@ -2600,7 +2600,7 @@ func _nuclear_node(id: String) -> bool:
 # ---- Chapter 4, part 2: THE SURVEY ----
 
 const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun",
-		"acquire_galaxy", "drone_spec", "targeting", "station_heart", "station_leaves", "agile", "station_stalk",
+		"acquire_galaxy", "drone_spec", "station_heart", "station_leaves", "agile", "station_stalk",
 		"standing_directive", "sweeping_reforms", "minute_silence"]
 
 
@@ -2652,7 +2652,7 @@ func test_a_count_gated_card_prints_its_count_until_it_is_met() -> void:
 	TranslationServer.set_locale("en")
 	var save := _bodies(SaveGame.new(), 1)
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("PLANETS: 1/2")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("targeting"), save)).is_equal("SYSTEMS: 0/30")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("station_heart"), save)).is_equal("SYSTEMS: 0/300")
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("GALAXIES: 0/2B")
 	save.universe_owned = 0.1  # 2 billion galaxies' worth.
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_empty()
@@ -2668,7 +2668,7 @@ func test_survey_cards_count_planets_then_systems_then_galaxies_at_the_tape_plac
 	var planets := {replication_clause = 2, extended_survey = 3, allotments = 9, rezone_sun = 11}
 	for id: String in planets:
 		assert_int(UpgradeDesk.card_data(id).get("planets", 0)).override_failure_message(id).is_equal(planets[id])
-	var places := {targeting = ["systems", 7.0], station_heart = ["systems", 8.0], station_leaves = ["systems", 10.0],
+	var places := {station_heart = ["systems", 8.0], station_leaves = ["systems", 10.0],
 			station_stalk = ["systems", 13.8], standing_directive = ["galaxies", 27.0], sweeping_reforms = ["galaxies", 29.4]}
 	for id: String in places:
 		var card := UpgradeDesk.card_data(id)
@@ -2698,11 +2698,11 @@ func test_a_survey_card_short_of_its_share_never_keeps_a_stampable_one_off_the_d
 	var save := _launched()
 	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
 	save.survey_tier = 1
-	save.battles_won = 8  # AGILE TRANSFORMATION is ready; PERFORMANCE-BASED TARGETING waits for 1e-21 %.
+	save.battles_won = 8  # AGILE TRANSFORMATION is ready; THE HEART waits for its systems.
 	save.battles_lost = 15  # And A MINUTE'S SILENCE.
 	var dealt := _next(save.stamped, 99, save)
-	assert_array(dealt).contains(["agile", "minute_silence", "targeting"])  # Both stampable ones beside the waiting one.
-	assert_array(dealt).not_contains(["station_heart"])  # One waiting card at a time.
+	assert_array(dealt).contains(["agile", "minute_silence", "station_heart"])  # Both stampable ones beside the waiting one.
+	assert_array(dealt).not_contains(["station_leaves"])  # One waiting card at a time.
 
 
 func test_the_launch_files_the_survey_drone_stamped_so_no_free_form_waits_on_the_desk() -> void:
@@ -2828,7 +2828,7 @@ func test_agile_transformation_is_not_dealt_before_eight_battles_won() -> void:
 
 func test_the_head_office_sections_come_one_after_the_other() -> void:
 	var save := _galaxy()
-	save.stamped.append_array(["drone_spec", "targeting"])
+	save.stamped.append("drone_spec")
 	save.universe_owned = 1.0  # Every share met: only the order holds them back.
 	for section: String in ["station_heart", "station_leaves", "station_stalk"]:
 		var dealt := _next(save.stamped, 99, save)

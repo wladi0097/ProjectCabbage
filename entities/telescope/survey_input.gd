@@ -17,22 +17,24 @@ extends Node3D
 ## the straight line, and a target with no route of ours says NO STANDING while the cursor is on it.
 ## On UNIVERSE a click on a cluster issues a directive (`directive`), a right click on a queued one
 ## takes it back, and holding the mouse during a beam sweeps it (`sweep`, after SWEEPING REFORMS).
-## Once STANDING ORDERS is stamped, on a lane tier, the tabs of a pressed body of ours get a fourth one,
-## STANDING ORDER (`StandingTab`): a drag from it onto another body draws the body's standing route
-## (`routing`, Survey.set_standing: STANDING ORDERS forwards a trickle of its staff there); dragged back
-## onto the body itself or onto empty space it takes the route off (Survey.clear_standing). The routes
-## show as dim arrows (`Standing`, SurveyLanes.arrows) in the drag line's shape. While the body has a
-## route out, a fifth handle, CANCEL STANDING ORDER (`CancelTab`, `DotCancel`: the arrows struck through),
-## takes it off with a click (Survey.clear_standing).
+## Once OVERFLOW is stamped, on a lane tier, the tabs of a pressed body of ours get a fourth one,
+## OVERFLOW (`StandingTab`): a drag from it onto another body draws the body's route (`routing`,
+## Survey.set_standing: once full, the body sends what it hires there); dragged back onto the body itself
+## or onto empty space it takes the route off (Survey.clear_standing). The routes show as dim arrows
+## (`Standing`, SurveyLanes.arrows) in the drag line's shape. While the body has a route out, a fifth
+## handle, CANCEL OVERFLOW (`CancelTab`, `DotCancel`: the arrows struck through), takes it off with a
+## click (Survey.clear_standing).
 ## Every handle label sits on a dark plate (its wide outline) drawn over the board's own labels, and any
 ## board label (a name, count, RAID line ...) a handle would cover is hidden while the handles are out
 ## (`_duck_labels`), so the handles read in every view.
 ## Pressing a body of ours with staff on it puts three share handles round it (`Share100`, `Share50`,
 ## `Share25`: Survey.SHARES), each a grab icon (`Dot100` ...: a full, half and quarter pie, the standing
-## order's looping arrows) on an arc just outside the selection ring with its label beyond it: on the
+## OVERFLOW's looping arrows) on an arc just outside the selection ring with its label beyond it: on the
 ## right, from a little above the body down past its name (mirrored to the left near the right edge), clear
 ## of the count above and the name. A drag that starts on a handle's icon or label sends that share
-## (`drag_share`), while a drag from the body itself still sends all (half with Shift). While a drag
+## (`drag_share`). The handles stay out while a drag from the body runs: released on a share handle it
+## picks that share (`picked_share`, the handle stays lit) and sends nothing; the next drag from the body
+## sends the picked share. A drag from the body with none picked sends all (half with Shift). While a drag
 ## hovers a body rivals hold, the board
 ## shows the chance to win it with the drones the release would send (Universe.attack).
 ## Standing routes that wait on rivals (Survey.route_paused) show greyed (`StandingPaused`).
@@ -69,13 +71,14 @@ const TAB_REACH := 16.0
 const TAB_EDGE := 16.0
 ## A hovered handle (no button held, the cursor on its icon or label): the icon eases to HOVER_GROW its
 ## size over about HOVER_TIME s, icon and label go to full ink (from REST_INK), the label says what a drag
-## sends ("50% · 17.4K"; the standing order its share and period) and the cursor turns to a pointing hand.
+## sends ("50% · 17.4K"; OVERFLOW what it does) and the cursor turns to a pointing hand. Mid-drag only
+## the share handles light up, saying what a release there picks.
 const HOVER_GROW := 1.25
 const HOVER_TIME := 0.1
 const REST_INK := Color(0.72, 0.76, 0.74, 0.8)
-const ROUTE_HOVER := "STANDING ORDER · %d%% EVERY %s S"
-## The tab that draws a standing route (after the three share tabs, Survey.SHARES), and the one that
-## cancels the body's standing route (only while it has one).
+const ROUTE_HOVER := "OVERFLOW · WHEN FULL, HIRES GO HERE"
+## The tab that draws an OVERFLOW route (after the three share tabs, Survey.SHARES), and the one that
+## cancels the body's route (only while it has one).
 const ROUTE_TAB := 3
 const CANCEL_TAB := 4
 ## How faint (GeometryInstance3D.transparency: 1, gone) a board label a handle would cover goes while the handles
@@ -90,7 +93,7 @@ var selected: Planet
 var dragging: Planet
 ## The fleet a live drag turns (SYSTEM; null: none).
 var redirecting: Survey.Fleet
-## The body a live drag from the STANDING ORDER tab draws a standing route from (null: none).
+## The body a live drag from the OVERFLOW tab draws a route from (null: none).
 var routing: Planet
 ## A held mouse that pressed on empty space and moved is panning the view.
 var panning := false
@@ -111,6 +114,10 @@ var _press_cancel := false
 ## The board labels hidden under the handles this frame (restored the next).
 var _ducked: Array[Label3D] = []
 var drag_share := -1.0
+## The share a drag released on a share handle picked for body `_picked_on` (-1: none): the next drag
+## from that body sends it.
+var picked_share := -1.0
+var _picked_on: Planet
 
 @onready var _universe: Universe = get_parent()
 @onready var _ring: MeshInstance3D = $Selection
@@ -234,6 +241,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if tab >= 0:
 			gestured.emit(&"Handle")
 		tabs_on = _press_on if _has_staff(_press_on) else null
+		if tabs_on != _picked_on:  # Another body: its own handles, nothing picked yet.
+			picked_share = -1.0
+			_picked_on = tabs_on
 		_press_fleet = fleet_near(button.position) if _press_on == null else null
 		_cursor = button.position
 	elif sweeping:
@@ -256,7 +266,7 @@ func _move(screen: Vector2) -> void:
 			routing = _press_on
 		elif _owns(_press_on):
 			dragging = _press_on
-			drag_share = _press_share
+			drag_share = _press_share if _press_share > 0.0 else picked_share if _press_on == _picked_on else -1.0
 		elif _press_fleet != null:
 			redirecting = _press_fleet
 		if dragging != null or redirecting != null or routing != null:
@@ -312,7 +322,7 @@ func fleet_spot(f: Survey.Fleet) -> Vector3:
 ## turns, a press that never moved selects.
 func _release(screen: Vector2, half := false) -> void:
 	_press_route = false
-	if _press_cancel:  # A click on CANCEL STANDING ORDER: the body's route comes off, the handles stay.
+	if _press_cancel:  # A click on CANCEL OVERFLOW: the body's route comes off, the handles stay.
 		_press_cancel = false
 		if _press_on != null and _press_on.index >= 0 and survey.clear_standing(_press_on.index):
 			gestured.emit(&"Cancel")
@@ -327,6 +337,13 @@ func _release(screen: Vector2, half := false) -> void:
 			elif survey.refused != "":
 				_refuse()
 		redirecting = null
+	elif dragging != null and drag_picks(screen) >= 0:  # Dropped on a share handle: that share is picked.
+		picked_share = Survey.SHARES[drag_picks(screen)]
+		_picked_on = dragging
+		dragging = null
+		drag_share = -1.0
+		gestured.emit(&"Handle")
+		_lesson_done()
 	elif dragging != null:
 		var target := snap(screen)
 		if target != null and survey != null:
@@ -335,6 +352,7 @@ func _release(screen: Vector2, half := false) -> void:
 				var hint := TelescopeView.HINT_SEND
 				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
 					survey.save.tooltips_seen.append(hint)
+				_lesson_done()
 			elif survey.refused != "":
 				_refuse()
 		dragging = null
@@ -346,6 +364,21 @@ func _release(screen: Vector2, half := false) -> void:
 		if _press_on != null:
 			gestured.emit(&"Select")
 	_pressed = false
+
+
+## The share handle (an index into Survey.SHARES) a live drag from the body released at `screen` lands on,
+## or -1 (the OVERFLOW handles and a drag from a handle pick nothing).
+func drag_picks(screen: Vector2) -> int:
+	if dragging == null or dragging != tabs_on:
+		return -1
+	var tab := tab_at(screen)
+	return tab if tab >= 0 and tab < ROUTE_TAB else -1
+
+
+## The first GALAXY drag that sends or picks a share ends the handles lesson (TelescopeView.HINT_HANDLES).
+func _lesson_done() -> void:
+	if survey != null and survey.tier == 1 and not survey.save.tooltips_seen.has(TelescopeView.HINT_HANDLES):
+		survey.save.tooltips_seen.append(TelescopeView.HINT_HANDLES)
 
 
 ## A refused order: its reason (survey.refused) goes on the slip for REFUSAL_TIME s, with a sound.
@@ -372,7 +405,7 @@ func cancel() -> bool:
 	return true
 
 
-## The release of a drag from the STANDING ORDER tab at `screen`: draws the body's standing route onto
+## The release of a drag from the OVERFLOW tab at `screen`: draws the body's route onto
 ## the body it lands on (Survey.set_standing; a refusal goes on the slip), or takes it off back on the
 ## body itself or over empty space.
 func standing_release(screen: Vector2) -> void:
@@ -390,7 +423,7 @@ func standing_release(screen: Vector2) -> void:
 		_refuse()
 
 
-## Whether `planet` can draw a standing route (its STANDING ORDER tab): STANDING ORDERS stamped, a lane
+## Whether `planet` can draw an OVERFLOW route (its OVERFLOW tab): OVERFLOW stamped, a lane
 ## tier, a body of ours.
 func _routes_from(planet: Planet) -> bool:
 	return planet != null and survey != null and survey.started() and survey.tier > 0 and planet.index >= 0 \
@@ -437,8 +470,8 @@ func _show_standing() -> void:
 		_paused.visible = _paused.mesh != null
 
 
-## A standing route lights up in our ink for PULSE s each time it sends its trickle (Survey.standing_fired),
-## so the outflow that drains a body is seen leaving it.
+## An OVERFLOW route lights up in our ink for PULSE s each time it sends (Survey.standing_fired), so the
+## hires leaving a full body are seen going.
 const PULSE := 0.6
 
 
@@ -518,8 +551,8 @@ func tab_width(k: int) -> float:
 	return font.get_string_size(tab.tr(tab.text), HORIZONTAL_ALIGNMENT_LEFT, -1, tab.font_size).x * to_screen
 
 
-## Whether handle `k` is out round tabs_on (the handles shown): the shares always, STANDING ORDER where a
-## route can be drawn, CANCEL STANDING ORDER only while the body has one.
+## Whether handle `k` is out round tabs_on (the handles shown): the shares always, OVERFLOW where a
+## route can be drawn, CANCEL OVERFLOW only while the body has one.
 func _handle_shown(k: int) -> bool:
 	if k == ROUTE_TAB:
 		return _routes_from(tabs_on)
@@ -528,16 +561,18 @@ func _handle_shown(k: int) -> bool:
 	return true
 
 
+## The handles are out round tabs_on: pressed, and they stay while a drag from it runs (to pick a share).
 func _tabs_shown() -> bool:
-	return dragging == null and routing == null and _has_staff(tabs_on) \
+	return (dragging == null or dragging == tabs_on) and routing == null and _has_staff(tabs_on) \
 			and not _universe.camera.is_position_behind(tabs_on.centre())
 
 
 ## Puts the handles round the body they are out for: each icon on the arc, its label outward from it; the
-## one under the cursor (no button held) grows, goes to full ink and says what a drag sends.
+## one under the cursor (no button held, or a share handle mid-drag) grows, goes to full ink and says what
+## a drag sends; the picked share stays lit.
 func _show_tabs(delta := 0.0) -> void:
 	var on := _tabs_shown()
-	var over := tab_at(_cursor) if on and not _pressed else -1
+	var over := tab_at(_cursor) if on and not _pressed else drag_picks(_cursor) if on else -1
 	hovered_tab = over
 	var lens := get_viewport().get_parent() as Control  # The telescope's lens: its cursor is the one shown.
 	if lens != null:
@@ -556,7 +591,7 @@ func _show_tabs(delta := 0.0) -> void:
 		_dots[k].global_position = camera.project_position(tab_spot(tabs_on, k, flipped), depth)
 		_tabs[k].global_position = camera.project_position(label_spot(tabs_on, k, flipped), depth)
 		_tabs[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if flipped else HORIZONTAL_ALIGNMENT_LEFT
-		var lit := k == over
+		var lit := k == over or (k < ROUTE_TAB and tabs_on == _picked_on and Survey.SHARES[k] == picked_share)
 		_tabs[k].text = hover_text(k) if lit else _tab_rest[k]
 		_tabs[k].modulate = Color.WHITE if lit else REST_INK
 		_dots[k].modulate = Color.WHITE if lit else REST_INK
@@ -606,12 +641,12 @@ func ducked_labels() -> Array[Label3D]:
 
 
 ## What a drag from handle `k` would send, for its hovered label: the share and the drones ("50% · 17.4K"),
-## or the standing order's share a tick and its period.
+## or what OVERFLOW does.
 func hover_text(k: int) -> String:
 	if k == CANCEL_TAB:
 		return _tab_rest[k]
 	if k == ROUTE_TAB:
-		return tr(ROUTE_HOVER) % [roundi(100.0 * Survey.auto_share(survey.save)), Num.dec(Survey.auto_period(survey.save), 1)]
+		return tr(ROUTE_HOVER)
 	return "%s · %s" % [_tab_rest[k], Num.big(survey.send_count(tabs_on.index, Survey.SHARES[k]))]
 
 

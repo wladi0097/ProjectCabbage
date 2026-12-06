@@ -23,8 +23,8 @@ const WarSheet := preload("res://entities/map_table/war_sheet.gd")
 const DAMPED: Array[StringName] = [&"SFX"]
 const DAMP_IN := 0.35
 const DAMP_OUT := 0.6
-## A sound under `Sounds` plays at most once every SOUND_GAP s; a standing order going out (STANDING
-## ORDERS can send from every body on one beat) at most once every STANDING_GAP s.
+## A sound under `Sounds` plays at most once every SOUND_GAP s; OVERFLOW going out (it can send from
+## every full body on one beat) at most once every STANDING_GAP s.
 const SOUND_GAP := 0.06
 const STANDING_GAP := 1.5
 ## The refocus: the iris shuts over CLOSE_TIME (TICKS focus-ring ticks), stays shut HOLD_TIME while
@@ -49,10 +49,13 @@ const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
 const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
+## The handles lesson (GALAXY): while a body's handles are out, until the first GALAXY drag sends or picks
+## a share (save.tooltips_seen, SurveyInput._lesson_done), this stands over the controls (`Lesson`).
+const HINT_HANDLES := "DRAG FROM YOUR BODY. DROP ON A HANDLE TO PICK 100 / 50 / 25 %, ON A BODY TO SEND."
 ## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
-## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, the standing order (its
-## handle on a pressed body) on a lane tier with STANDING ORDERS, the directive once the HEAD OFFICE is up,
+## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, OVERFLOW (its
+## handle on a pressed body) on a lane tier with OVERFLOW, the directive once the HEAD OFFICE is up,
 ## the sweep with SWEEPING REFORMS. Each says in plain words which button, from where, to where, and what
 ## it does. A new gesture is announced on the tape by its short HELP name only (CONTROL_TAPE: one line,
 ## the rule itself is the HELP row marked NEW) for ANNOUNCE_TIME s while the HELP tab pulses for NEW_TIME
@@ -71,7 +74,7 @@ const CONTROLS_HELP := {
 	CONTROLS_CANCEL: ["ESC / RIGHT-CLICK", "Cancel a drag."],
 	CONTROLS_REDIRECT: ["DRAG A FLIGHT", "Turn interns in flight toward another body."],
 	CONTROLS_ROUTE:
-			["STANDING ORDER HANDLE", "Click your body, drag it onto another. A few interns go there on repeat."],
+			["OVERFLOW HANDLE", "Click your body, drag it onto another. Once full, the body sends its new hires there."],
 	CONTROLS_DIRECTIVE:
 			["CLICK A CLUSTER", "Queue it for the Head Office's beam. Right-click its number to take it back."],
 	CONTROLS_SWEEP: ["HOLD + DRAG IN A BEAM", "Swing the beam while it fires."],
@@ -80,9 +83,9 @@ const HELP_ROW := preload("res://entities/telescope/help_row.tscn")
 ## How long a newly unlocked gesture stays marked NEW in the HELP panel (s).
 const HELP_NEW_TIME := 90.0
 const CONTROLS_REDIRECT := "DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET"
-## STANDING ORDERS on a lane tier: the pressed body's STANDING ORDER handle dragged onto another body
-## draws its standing route (SurveyInput).
-const CONTROLS_ROUTE := "STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE"
+## OVERFLOW on a lane tier: the pressed body's OVERFLOW handle dragged onto another body draws its
+## route (SurveyInput).
+const CONTROLS_ROUTE := "OVERFLOW: CLICK YOUR BODY, DRAG FROM THE OVERFLOW HANDLE"
 const CONTROLS_DIRECTIVE := "CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT"
 const CONTROLS_SWEEP := "WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM"
 const CONTROL_TAPE := "NEW CONTROL: %s · SEE HELP"
@@ -98,7 +101,6 @@ const TAPE_TIME := 4.0
 ## (`Note`) for NOTE_TIME s, once per save (save.tooltips_seen holds the memo).
 const NOTE_TIME := 10.0
 const NOTE_OVERSTAFFED := "MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSEWHERE."
-const NOTE_REVIEW := "MEMO: UNDER REVIEW. THE TAGGED BODY TAKES A QUARTER OF THE EFFORT UNTIL ITS CLOCK RUNS OUT."
 const NOTE_CHARGE := "MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER."
 const NOTE_EMPLOYEE := "MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD."
 
@@ -209,6 +211,12 @@ func _ready() -> void:
 	_show_universe(SaveManager.save.rocket_launched)
 
 
+## The handles lesson shows on `of`'s board: GALAXY, a body's handles out (`handles_out`), and no GALAXY
+## drag has sent or picked a share yet (HINT_HANDLES).
+static func handles_lesson(of: Survey, handles_out: bool) -> bool:
+	return handles_out and of.tier == 1 and not of.save.tooltips_seen.has(HINT_HANDLES)
+
+
 ## A capture: the first body ours on SYSTEM (the Moon, ending the lesson) holds boss papers LESSON_OUT s
 ## while the view eases out to the whole system.
 func lesson_over() -> void:
@@ -274,9 +282,10 @@ func _process(delta: float) -> void:
 	_help.visible = _help.visible and board_on
 	if _help.visible:
 		_fill_help()
-	_lesson.visible = board_on and survey.teaching() and not survey.moon_underway()
+	var handles := board_on and handles_lesson(survey, _mouse.tabs_on != null and _mouse.routing == null)
+	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or handles
 	if _lesson.visible:
-		_lesson.text = HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
+		_lesson.text = HINT_HANDLES if handles else HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():
 		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered
@@ -513,7 +522,7 @@ func show_help(on: bool) -> void:
 
 
 ## Plays sound `what` (the node of that name under `Sounds`, on the clear War bus) while the view shows,
-## at most once every SOUND_GAP s (a standing order going out: STANDING_GAP). False if it did not play.
+## at most once every SOUND_GAP s (OVERFLOW going out: STANDING_GAP). False if it did not play.
 func play_sound(what: StringName) -> bool:
 	var player := _sounds.get_node_or_null(NodePath(String(what))) as AudioStreamPlayer
 	if player == null or not visible or _sound_clock < float(_sound_next.get(what, 0.0)):
@@ -584,7 +593,7 @@ func _on_fought(f: Survey.Fight) -> void:
 
 
 ## The memo for the first status word now on `of`'s board not yet explained on this save (""
-## for none): OVERSTAFFED and UNDER REVIEW on GALAXY, EMPLOYEE OF THE MONTH's tag below UNIVERSE, the
+## for none): OVERSTAFFED on GALAXY, EMPLOYEE OF THE MONTH's tag below UNIVERSE, the
 ## DIRECTIVE CHARGE once the HEAD OFFICE is up.
 static func status_note(of: Survey) -> String:
 	if not of.started():
@@ -596,13 +605,11 @@ static func status_note(of: Survey) -> String:
 			if of.overstaffed(i):
 				on[NOTE_OVERSTAFFED] = true
 				break
-		if of.review >= 0 and of.review_left(of.review) > 0.0:
-			on[NOTE_REVIEW] = true
 	if of.tier < 2 and SurveyTree.level(of.save, "employee_month") > 0:
 		on[NOTE_EMPLOYEE] = true
 	if of.station_on() and not of.sealed:
 		on[NOTE_CHARGE] = true
-	for memo: String in [NOTE_REVIEW, NOTE_OVERSTAFFED, NOTE_CHARGE, NOTE_EMPLOYEE]:
+	for memo: String in [NOTE_OVERSTAFFED, NOTE_CHARGE, NOTE_EMPLOYEE]:
 		if on.has(memo) and not seen.has(memo):
 			return memo
 	return ""
@@ -614,7 +621,7 @@ func speck_text(tier: int) -> String:
 	return tr("1 SPECK = 1 DRONE") if n == 1 else tr("1 SPECK = %s DRONES") % Num.text(n)
 
 
-## A build rate (drones/s) as the slip writes it: two decimals while small, the short scale from a
+## A hiring rate (interns/s) as the slip writes it: two decimals while small, the short scale from a
 ## thousand on (Num.big).
 static func rate_text(rate: float) -> String:
 	return Num.dec(rate, 2) if rate < 1000.0 else Num.big(rate)
@@ -646,9 +653,9 @@ func survey_tip(planet: Planet) -> String:
 			lines.append(tr("ROUTE PAUSED: RIVALS ON IT"))
 		if Universe.raid_soon(survey) and survey.raid_incoming(i) > 0.0:
 			lines.append(tr("RAID: %s") % Universe.threat_text(survey, i, true))
-		var rate := Survey.build_rate(save, survey.r0(i))
-		if rate > 0.0:  # Its own line: the slip never wraps "/s" alone.
-			lines.append(tr("BUILDING %s/s") % rate_text(rate))
+		var rate := survey.hire_rate(i)
+		if rate > 0.0:  # Its own line: the slip never wraps "/S" alone.
+			lines.append(tr("HIRES %s INTERNS/S") % rate_text(rate))
 	elif survey.tier == 2 and survey.is_holding(i) and survey.owner[i] == Survey.GREY:
 		lines.append_array(holding_lines(i))
 	elif survey.owner[i] == Survey.UNAFFILIATED:

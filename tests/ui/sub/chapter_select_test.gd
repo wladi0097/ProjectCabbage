@@ -254,7 +254,8 @@ func test_the_universe_start_holds_the_sims_share_and_battles_at_the_turn() -> v
 	assert_float(save.universe_owned).is_equal(5e-11)  # GALAXY filed whole: 5e17 Earths.
 	assert_int(SurveyTree.level(save, "fleet")).is_equal(4)
 	assert_int(save.autonomy_bought).is_equal(2)
-	assert_int(Survey.spec_points(save, "orders")).is_equal(1)  # The sim's split: REPLICATION, then STANDING ORDERS.
+	assert_int(Survey.spec_points(save, "replication")).is_equal(1)  # The sim's split: REPLICATION, then CONVERSION.
+	assert_int(Survey.spec_points(save, "conversion")).is_equal(1)
 	assert_int(save.battles_lost).is_greater(0)
 
 
@@ -271,7 +272,7 @@ func test_the_galaxy_start_opens_with_systems_fleet_carried_to_the_branch_office
 	assert_float(survey.drones[0]).is_greater(10000.0)  # tools/survey_sim.py: ~35K at the GALAXY opening.
 	for i in range(1, survey.size()):
 		assert_float(survey.resist[i]).is_equal(GalaxyBoard.r0(i))
-	assert_int(survey.hand_at.size()).is_equal(survey.size())
+	assert_int(survey.standing.size()).is_equal(survey.size())
 
 
 func test_the_galaxy_start_holds_the_sims_share_and_tree_at_the_galaxy_opening() -> void:

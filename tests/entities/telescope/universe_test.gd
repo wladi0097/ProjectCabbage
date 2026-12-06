@@ -490,16 +490,11 @@ func test_drone_ones_name_tag_never_covers_a_bodys_count_or_status_tag_in_any_la
 		var home := universe.board(1)[0]
 		assert_str(home.coming_shown()).is_not_empty()
 		var waiting := _drone_tag_clashes(universe, 1)
-		survey.review = 0  # UNDER REVIEW on home too: the status tag over the count.
-		survey.review_until = survey.time + 14.4
-		universe.sync(survey)
-		assert_str(home.tag_text()).is_not_empty()
-		var stacked := _drone_tag_clashes(universe, 1)
 		_drone_one_flying(universe, survey, 0.02)  # Just off home: still over its labels.
 		universe.sync(survey)
 		var leaving := _drone_tag_clashes(universe, 1)
 		TranslationServer.set_locale(was)
-		assert_str(waiting + stacked + leaving).override_failure_message(lang + ": " + waiting + stacked + leaving).is_empty()
+		assert_str(waiting + leaving).override_failure_message(lang + ": " + waiting + leaving).is_empty()
 
 
 # ---------------------------------------------------------------- GALAXY (slice 2)
@@ -637,17 +632,15 @@ func test_during_a_tier_turn_the_old_board_stays_shown_until_the_turn_ends() -> 
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
 
 
-func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_with_the_headcount_at_work() -> void:
+func test_a_galaxy_body_shows_overstaffed_with_the_headcount_at_work() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
-	survey.review = 33
-	survey.review_until = survey.time + 13.2
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")  # The English text: the machine's own locale may be German.
-	assert_str(Universe.status_tag(survey, 33)).is_equal("UNDER REVIEW · 14 S")
+	assert_str(Universe.status_tag(survey, 33)).is_empty()
 	var cap := Survey.headcount(survey.save, survey.r0(33))
 	survey.drones[33] = cap + 5.0
-	var over := "UNDER REVIEW · 14 S\nOVERSTAFFED · %s AT WORK" % Num.big(floorf(cap))
+	var over := "OVERSTAFFED · %s AT WORK" % Num.big(floorf(cap))
 	assert_str(Universe.status_tag(survey, 33)).is_equal(over)
 	assert_str(Universe.status_tag(survey, 34)).is_empty()
 	universe.sync(survey)
@@ -659,7 +652,6 @@ func test_a_galaxy_body_shows_under_review_with_its_seconds_and_overstaffed_with
 func test_a_grey_body_whose_count_seems_stuck_says_it_is_understaffed_and_what_it_needs() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
-	survey.review_next = 1.0e9
 	var cap := Survey.headcount(survey.save, survey.r0(34))
 	survey.drones[34] = 600.0 if cap > 1.0e5 else cap / 100.0  # Far too few: hours to convert.
 	var was := TranslationServer.get_locale()
@@ -842,9 +834,9 @@ func test_the_scene_universe_is_the_board_the_survey_sim_authors() -> void:
 	for planet in board:
 		if planet.index == 0 or HOLDING_AT.has(planet.index):
 			continue
-		var rank := roundi(log(planet.r0 / 1e17) / log(20.0))
+		var rank := floori(log(planet.r0 / 1e17) / log(20.0) + 1e-9)  # Its own r0 (x1.5 per earlier cluster of its rank) stays under the next rank.
 		assert_int(rank).is_between(0, 27)
-		assert_float(planet.r0 / (1e17 * pow(20.0, rank))).is_equal_approx(1.0, 1e-9)
+		assert_float(planet.r0 / UniverseBoard.r0(planet.index)).is_equal_approx(1.0, 1e-9)
 		assert_float(planet.mass / pow(10.0, 18.0 + 8.0 * rank / 27.0)).is_equal_approx(1.0, 1e-9)
 		if planet.index < 37:
 			ranks[rank] = true
@@ -1634,7 +1626,7 @@ func test_the_count_tag_ticks_down_through_a_fight_to_the_sims_result() -> void:
 	assert_float(Universe.fight_count(f, f.at + Universe.FIGHT_TIME)).is_equal(left)
 	survey.time = f.at + Universe.FIGHT_TIME + 0.1
 	universe.sync(survey)
-	assert_str(label.text).is_equal(Planet.count_text(true, left))
+	assert_str(label.text).is_equal(Planet.count_text(true, left, survey.hire_cap(1)))
 
 
 func test_a_body_held_by_rivals_wears_the_warning_sign_on_every_tier() -> void:
