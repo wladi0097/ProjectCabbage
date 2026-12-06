@@ -567,6 +567,25 @@ func limit(field: StringName) -> int:
 	return most if stamped.has(DESK_CARD) else mini(most, DESK_LIMITS[field])
 
 
+## From chapter 4 on (HAND_CAP_CARD stamped) one cabbage the player throws themself pays at most
+## HAND_SHARE of the limit, at the window or in the lab: late, own_sale/own_lab (×8 after the tongs),
+## the lamps (×8), the combo, golden_sale/golden_lab and condensing all multiply, and a handful of
+## golden or blue throws in a Golden Age filled the purse or the archive (4C: 4 throws for ¶10M, ~35
+## for $10B at the street's price, ~9 chalked high). Now it takes at least 1 / HAND_SHARE = 50.
+## Chapters 1-3 keep every throw whole (REVALUATION + GOLD STANDARD's golden throws are the fun
+## there), and the hands are never capped (they pay far under it). tools/pace.py has no hand-throw cap.
+const HAND_SHARE := 0.02
+const HAND_CAP_CARD := "stars"
+
+
+## What one cabbage worth `amount` of `field` ("coins", "findings") pays: all of it, except one the
+## player threw themself (`by_player`) from chapter 4 on, at most HAND_SHARE of the limit.
+func hand_capped(field: StringName, amount: float, by_player: bool) -> float:
+	if not by_player or not stamped.has(HAND_CAP_CARD):
+		return amount
+	return minf(amount, HAND_SHARE * limit(field))
+
+
 ## How much more of `field` ("coins", "findings") fits under its limit: 0 at the limit or over it.
 func room(field: StringName) -> int:
 	return maxi(limit(field) - get(field), 0)

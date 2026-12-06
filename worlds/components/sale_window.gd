@@ -200,6 +200,7 @@ func _judge(cabbage: Cabbage) -> void:
 		save.grown_sold += int(cabbage.grown)
 		if cabbage.golden:
 			cabbage.ring_golden_sale()
+	paid = int(save.hand_capped(&"coins", paid, cabbage.by_player()))
 	count_seller(save, cabbage.lobbed, cabbage.units)
 	sold.emit(cabbage, paid)
 	coins.throw_in_after(THROW_DELAY, Vector3(x, throw_from.y, throw_from.z), paid)

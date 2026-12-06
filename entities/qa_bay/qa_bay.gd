@@ -292,7 +292,8 @@ func _take(cabbage: Cabbage) -> int:
 	if cabbage.research:
 		save.research_units += cabbage.units
 	save.golden_analysed += cabbage.units * int(cabbage.golden)
-	var counted := tally(_owed, boosted(findings_for(cabbage, save), cabbage.golden, boosts, save))
+	var worth := save.hand_capped(&"findings", boosted(findings_for(cabbage, save), cabbage.golden, boosts, save), cabbage.by_player())
+	var counted := tally(_owed, worth)
 	_owed = counted[1]
 	return counted[0]
 

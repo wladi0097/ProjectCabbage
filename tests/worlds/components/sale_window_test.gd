@@ -158,10 +158,15 @@ class FakeCoins extends CoinPile:
 
 ## A golden cabbage the player throws out of a window in the golden age ($1 chalked: a sure
 ## sale; lamp ×5, golden ×10), judged through the window's own sale path: the coins the street throws back.
-func _golden_sale_in_the_golden_age(gold_standard: bool) -> int:
+## `late`: chapter 4 ($10,000 chalked, a $1M purse: SaveGame.hand_capped holds it to $20,000).
+func _golden_sale_in_the_golden_age(gold_standard: bool, late := false) -> int:
 	var real := SaveManager.save
 	var save := SaveGame.new()
 	save.sale_price = 1
+	if late:
+		save.sale_price = 10000
+		save.coin_limit = 1000000
+		save.stamped.append_array([SaveGame.DESK_CARD, SaveGame.HAND_CAP_CARD])
 	save.golden_sale = 10.0
 	if gold_standard:
 		save.tree_bought.append(SaleWindow.GOLD_AGE)
@@ -192,6 +197,10 @@ func test_a_golden_cabbage_thrown_out_of_the_window_in_the_golden_age_is_paid_wi
 
 func test_a_golden_cabbage_thrown_out_of_the_window_in_the_golden_age_is_paid_with_it_once_gold_standard_is_bought() -> void:
 	assert_int(_golden_sale_in_the_golden_age(true)).is_equal(50)  # $1 × 10 × 5
+
+
+func test_in_chapter_4_a_golden_cabbage_thrown_in_the_golden_age_pays_at_most_a_fiftieth_of_the_purse() -> void:
+	assert_int(_golden_sale_in_the_golden_age(true, true)).is_equal(20000)  # Not $10,000 × 10 × 5.
 
 
 

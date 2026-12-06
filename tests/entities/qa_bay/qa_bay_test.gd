@@ -663,3 +663,14 @@ func test_quitting_mid_merge_frees_the_slips_without_the_merge_touching_them_aga
 	for slip: Variant in tokens:
 		assert_bool(is_instance_valid(slip)).is_false()
 	assert_int(_save.findings).is_equal(5)
+
+
+func test_in_chapter_4_a_blue_cabbage_the_player_flicks_in_gives_at_most_a_fiftieth_of_the_archive_and_a_hands_one_all() -> void:
+	_save.stamped.append_array([SaveGame.DESK_CARD, SaveGame.HAND_CAP_CARD])
+	_save.findings_limit = 1000000
+	_save.findings_per_cabbage = 1000
+	_save.research_mult = 100.0  # ¶100,000 a blue cabbage: over ¶20,000.
+	assert_int(_bay()._take(_unit(false, true))).is_equal(20000)
+	var lobbed := _unit(false, true)
+	lobbed.lobbed = true  # A hand's throw.
+	assert_int(_bay()._take(lobbed)).is_equal(100000)
