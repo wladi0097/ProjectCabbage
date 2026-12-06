@@ -1350,7 +1350,7 @@ func test_half_of_a_missed_offer_comes_back_once_rejected_goods_are_recovered() 
 	var card := UpgradeDesk.card_data(FarmRegister.RECOVER)
 	assert_int(card.farms).is_equal(2)
 	assert_array(card.needs).is_equal(["negotiation"])
-	assert_array(UpgradeDesk.card_data("bribery").needs).is_equal([FarmRegister.RECOVER])
+	assert_array(UpgradeDesk.card_data("bribery").needs).is_equal(card.needs)  # Dealt together once NEGOTIATION is stamped.
 	var bribe := _haggling(4)
 	bribe.stamped.append("rejected_goods")
 	FarmRegister.offer(bribe, &"K-2", 30000)

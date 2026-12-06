@@ -446,9 +446,9 @@ func show_share_wait(line: String, gate := {}) -> void:
 
 ## Plays the desk's sound `sound` (a SoundCue on the UpgradeDesk) at the card.
 ## Whether `card` (a CARDS entry) can lie in the tray short of what it needs (UpgradeDesk.share_wait):
-## a survey count (SurveyGate) or the rocket built (`assembled`).
+## a survey count (SurveyGate), the rocket built (`assembled`) or forms to approve first (`waits`).
 static func gated(card: Dictionary) -> bool:
-	return SurveyGate.unit_of(card) != "" or card.has("assembled")
+	return SurveyGate.unit_of(card) != "" or card.has("assembled") or card.has("waits")
 
 
 ## The box (metres) the share line wraps in from x `left` when the prices on its line start at x `prices_left`.

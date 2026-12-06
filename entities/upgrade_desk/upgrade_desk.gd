@@ -161,9 +161,11 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	# (rot) a minute later: tractors harvest before squares rot.
 	{id = "mechanisation", price = 180, currency = "stock", title = "MECHANISATION PROGRAMME", needs = ["golden_cabbage"],
 		body = "The horse has been informed.\nA tractor harvests ripe squares for you before they rot. More tractors on channel 2."},
+	# Dealt with mechanisation (both need the golden card's storage for their 180 cabbages), so the
+	# tray holds two farm forms there instead of one after the other.
 	# No effect here: entities/farm_screen/ shows its AUTO SEED switch once it is stamped and buys seed
 	# packs by itself (FarmScreen.auto_seed); its CH2 nodes raise the reorder point and the pack.
-	{id = "standing_seed_order", price = 180, currency = "stock", title = "STANDING SEED ORDER", needs = ["mechanisation"],
+	{id = "standing_seed_order", price = 180, currency = "stock", title = "STANDING SEED ORDER", needs = ["golden_cabbage"],
 		body = "Seeds are a recurring cost. Recurrence has been automated.
 Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whenever the crate is down to 5 seeds and you can pay. More on channel 2."},
 	# Managerial work (GameEvents "promotion", started by stamping mechanisation, `event`; `needs` it
@@ -193,15 +195,19 @@ Every cabbage you flick into the research lab yourself gives 20% more Findings. 
 	# 2,000) and a nearly full store: below that cap by more than a harvest and a full mat, as a
 	# harvest only goes in whole (FarmScreen.storage_room) and the mat can't pay. The steps past it
 	# (SALT MINE to ANNEXED PROVINCE) are growth, optional before the stamp.
+	# Dealt early, into the first free slot once the farm hand is stamped (`needs`), and stamped only
+	# once the rest of stage 2 is (`waits`, share_reached: it prints the first form still missing), so
+	# the player sees the chapter's end coming while the last farm forms lie beside it.
 	# Stamped, GameEvents "invest_in_growth" starts (chapter 3). Price set by the designer: $20,000,
 	# 1,900 units and ¶4,000 (the ¶ ready under 2 min after the units). Paced in tools/pace.py storage.
 	{id = "consolidation", price = 1900, currency = "stock", also = {findings = 4000, coins = 20000}, priority = true, title = "CONSOLIDATED GROWTH REQUISITION",
-		needs = ["offsite_storage", "farm_readout", "green_thumb", "seasonal_workforce", "standing_seed_order", "golden_cabbage"],
+		needs = ["seasonal_workforce"], waits = ["farm_readout", "green_thumb", "golden_cabbage", "mechanisation", "standing_seed_order"],
 		body = "The desk has outgrown the desk.\nApprove it to open the next chapter. Paid in cabbages from stock, more than the regional depot holds: add storage, shut the chute and let the farm fill it."},
 	# ---- Chapter 3 (the farms on the map table). Its cards follow each other by `needs` (no event
-	# deals them but the first), one after the other but for two groups that arrive together: the cash
-	# card, BIG MINDS and the archive card once the first is stamped (any order), then CONDENSE and
-	# STRUCTURED FARM once all three are. Two optional cards lie beside the chain (nothing needs them,
+	# deals them but the first), loose enough that the tray mostly holds two or three: the cash card,
+	# BIG MINDS and the archive card once the first is stamped (any order), then CONDENSE and
+	# STRUCTURED FARM once all three are, NEGOTIATION with STRUCTURED FARM once CONDENSE is, and
+	# RECOVER REJECTED GOODS, BRIBERY and the research light together once NEGOTIATION is. Two optional cards lie beside the chain (nothing needs them,
 	# GameEvents.DRY_LEFT): map_readout. What holds a card back is its price, and
 	# farms are part of it (`farms`: that many farms owned; `home_farms`: that many of the home
 	# country's; printed with the farm icon, "5 [farm] +", checked at the press, never spent). The tray
@@ -243,7 +249,7 @@ You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed
 	{id = "map_readout", price = 8000, title = "REQUISITION A HOLDINGS INDICATOR", needs = ["market_intelligence"],
 		body = "Holdings were counted by walking back to the desk. Walking has been discontinued.
 Keep your coins, cabbages in stock, Findings and farms owned in view while you read the maps: a tally machine is bolted to the edge of the map table."},
-	# Dealt with STRUCTURED FARM (below) once the three cards above are stamped; NEGOTIATION needs both.
+	# Dealt with STRUCTURED FARM (below) once the three cards above are stamped; NEGOTIATION needs only this one.
 	# Needs the first farm. apply: save.condense 2, and
 	# worlds/components/cabbage_feeder.gd rolls condensed cabbages (Cabbage.units); the projector's
 	# CONDENSATION branch needs it and big_ideas. $30,000: well under a minute of income once the first
@@ -265,26 +271,27 @@ Every plain cabbage from the chute now counts as 2 wherever it goes (sold, paid,
 	{id = "structured_farm", price = 12000, currency = "findings", also = {stock = 1000}, farms = 1, title = "STRUCTURED FARM", needs = ["cash_holding", "big_ideas", "archive_capacity"],
 		body = "The farm grew. Its organisation chart did not.
 The farm tree on channel 2 opens up, with new and dearer upgrades around its edge: more seeds in a farm square, and farm hands who keep up with them."},
-	{id = "negotiation", price = 90000, farms = 1, title = "NEGOTIATION", needs = ["condense", "structured_farm"],
+	{id = "negotiation", price = 90000, farms = 1, title = "NEGOTIATION", needs = ["condense"],
 		body = "The owners said no. No is an opening position.
 The next three farms on the country map are for sale again. Their deeds take offers of cabbages: enough and the price drops, too few and it rises. Cabbages offered are gone either way."},
 	{id = "rejected_goods", price = 120000, also = {stock = 2500}, farms = 2, title = "RECOVER REJECTED GOODS", needs = ["negotiation"],
 		body = "A refused offer was never accepted. Legal concurs.
 Half of every offer an owner refuses comes back to you. Offers he accepts stay spent."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): the golden lamp's research twin, dealt
-	# with BRIBERY into the wait for its coins, while the Findings sit idle (feedback round 2, point 3
+	# with BRIBERY (both once NEGOTIATION is stamped) into the wait for its coins, while the Findings sit idle (feedback round 2, point 3
 	# and 19). No effect here: entities/golden_lamp/research_light.tscn (the GoldenLamp script) drops in
 	# at the desk's left once it is stamped and glows cyan about every save.lab_lamp_every s: Findings
 	# ×lab_lamp_mult (QaBay.boosts). Its projector chain (lab_lamp_*) follows. ¶25,000: paced in
 	# tools/pace.py (`ch3`).
-	{id = "research_light", price = 25000, currency = "findings", title = "COMMISSION A RESEARCH LIGHT", needs = ["structured_farm", "rejected_goods"],
+	{id = "research_light", price = 25000, currency = "findings", title = "COMMISSION A RESEARCH LIGHT", needs = ["structured_farm", "negotiation"],
 		body = "Insight is scheduled. The schedule is lit.
 About every 150 s the ring light at the left of the desk glows cyan for 20 s. While it does, every cabbage taken into the research lab gives 5× the Findings (golden cabbages excluded). More on the projector."},
-	{id = "bribery", price = 1500000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["rejected_goods"],
+	{id = "bribery", price = 1500000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
 		body = "Entered in the books as hospitality.
 The fifth farm on the country map is for sale. Its owner does not eat cabbage: its deed takes coins in an envelope. Same rules."},
-	# The war phase's trigger: dealt with BRIBERY stamped, it lies in the tray while the player works
-	# toward the fifth farm (so the tray is never empty there). Costs nothing (price 0: costs() leaves it
+	# The war phase's trigger: dealt once NEGOTIATION is stamped (after BRIBERY in the queue, so it takes
+	# the first slot one of those frees), it lies in the tray while the player works toward the fifth
+	# farm, which only BRIBERY puts up for sale (so the tray is never empty there). Costs nothing (price 0: costs() leaves it
 	# out, the farm count stands in the price box); its stamp starts GameEvents "no_more_sellers", the
 	# boss's THIS MEANS WAR paper, which deals the war card. Plain stock: the war is no chapter change.
 	# Every card dealt from that paper on (the war card, the world map, the war line, the laws, stars)
@@ -293,7 +300,7 @@ The fifth farm on the country map is for sale. Its owner does not eat cabbage: i
 	# card past the ¶40K archive the archive card gives, so mid-way through the war line the projector's
 	# research nodes are needed; sea lanes, the courier and stars are the big ones. Paced for that
 	# player: tools/pace.py ch3 shy ("war cards" line, "research push").
-	{id = "home_review", price = 0, farms = 5, title = "HOME PORTFOLIO REVIEW", needs = ["bribery"],
+	{id = "home_review", price = 0, farms = 5, title = "HOME PORTFOLIO REVIEW", needs = ["negotiation"],
 		body = "Five farms is a portfolio. Portfolios are reviewed.
 Costs nothing: the farms are counted, not spent. Stamped, the board decides what to do about the farms at home that nobody will sell."},
 	# War mode: dealt by GameEvents "no_more_sellers" (HOME PORTFOLIO REVIEW is stamped and the boss's
@@ -372,8 +379,10 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	{id = "unit_courier", price = 2700000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
 		body = "Next-day delivery. Signature not required.
 Hire express couriers at the personnel depot. They ride fast, hop any fence without breaking it and deliver themselves to the nearest defence."},
-	# Chapter 3's end (`priority`, the end-of-chapter rule), last in the chain, so it reaches the tray
-	# only once the card before it is stamped: `farms` is a requirement, not a price: the
+	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
+	# a slot the sea lanes have not taken (they come first in the queue), and stamped only once the war
+	# line's last cards are too (`waits`: it prints the first one missing), so the end shows while the
+	# last wars are fought. `farms` is a requirement, not a price: the
 	# company must own that many farms (save.farms_owned; all GameEvents.FARMS of them), none is spent
 	# (costs, spendable, pay). Stamped, chapter 4 begins: its nuclear hour's cards follow below.
 	# The farms are the wall (the last one is the final island); the coins and Findings on top are a
@@ -384,14 +393,14 @@ Hire express couriers at the personnel depot. They ride fast, hop any fence with
 	# at 168:16, the grid card 169:25, then condense_8, stock_999999, condense_9 (the last, 174:14,
 	# ~$9.3M/min) and stars at 175:56, 1.7 min later (the archive is already full by then). Without
 	# the sim holding it back it still comes last (176:36).
-	{id = "stars", price = 16000000, also = {findings = 600000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["market_intelligence", "big_ideas", "condense", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "bigger_armies", "retreat", "unit_courier"],
+	{id = "stars", price = 16000000, also = {findings = 600000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "There is nothing left to buy down here.
 Starts chapter 4: nuclear forms and a telescope for the window arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
 	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains
 	# (needs = [this card] there). The stars card deals TELESCOPE (the rocket's branch) beside PRINT
-	# LARGER NUMBERS; then CRITICAL MASS (the money reaction) comes before NUCLEAR RESEARCH (user
-	# 2026-11-28), which branches (HALF-LIFE | ISOTOPE SEED -> LEAD STORAGE), joins at REACTOR, branches
+	# LARGER NUMBERS and CRITICAL MASS (the money reaction, three forms to open the chapter); NUCLEAR RESEARCH waits for both (past it the numbers outgrow the old drums and purse), and CRITICAL MASS comes
+	# before NUCLEAR RESEARCH (user 2026-11-28), which branches (HALF-LIFE -> LEAD STORAGE | ISOTOPE SEED), joins at REACTOR, branches
 	# again (CASCADE -> PRESSURE VESSEL | NUCLEAR FAMILY) and joins at DEGENERATE MATTER, so two or three
 	# forms are on offer at once. Paid in coins and Findings like the war phase's cards. Prices paced in
 	# tools/pace.py (`python tools/pace.py ch4`). ----
@@ -405,15 +414,15 @@ Starts chapter 4: nuclear forms and a telescope for the window arrive in your tr
 	{id = "telescope", price = 4000000, title = "TELESCOPE", needs = ["stars"],
 		body = "A telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive."},
 	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
-	{id = "critical_mass", price = 11000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["print_numbers"],
+	{id = "critical_mass", price = 11000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
 		body = "Payouts come in fewer, heavier coins: seven new coins, from $50K to $1B."},
-	{id = "nuclear_research", price = 12000000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass"],
+	{id = "nuclear_research", price = 12000000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
 		body = "Higher prices, more Findings per cabbage and bigger harvests: NUCLEAR opens on the projector, ENRICHED SOIL on the farm tree."},
 	{id = "half_life", price = 74000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
 		body = "New projector upgrades: stronger research cabbages, a higher Findings limit, golden cabbages worth more in the lab, and merges past the $10K coin."},
 	{id = "isotope_seed", price = 190000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
 		body = "New farm tree upgrades: squares ripen sooner (FORCED RIPENING) and more of them grow golden (MUTATION)."},
-	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["isotope_seed"],
+	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
 		body = "New projector upgrades: storage past 999.9K cabbages (LEAD LINING) and golden cabbages that sell for more (DECAY PREMIUM: SALE)."},
 	{id = "reactor_machinery", price = 370000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
 		body = "Faster farm hands and tractors (REACTOR DRIVES, farm tree). Your own sales and research pay more (HANDLED WITH TONGS, projector)."},
@@ -460,7 +469,7 @@ Starts chapter 4: nuclear forms and a telescope for the window arrive in your tr
 		body = "Free. Clears the rocket for launch: the launch post rises beside the pad. Click the telescope and press the red button."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
-	# at most one stampable and one short of its count lie in the tray at a time (next_cards). Each waits on a
+	# at most one short of its count lies in the tray at a time, beside any stampable ones (next_cards). Each waits on a
 	# count, never on a clock: SurveyGate's `planets`, `systems` or `galaxies` (the tape place in section 7's
 	# column, in the unit of the stage it is met at), checked and never spent; the drone waits for the launch (`launch`).
 	# Dealt as soon as its other gates are met (due), the count printed on it with a box, ticked once met
@@ -804,7 +813,7 @@ func _tick_progress(save: SaveGame, delta: float) -> void:
 		return
 	var approved := _approved_seen >= 0 and save.stamped.size() != _approved_seen
 	_approved_seen = save.stamped.size()
-	var bills := _offered.filter(func(card: UpgradeCard) -> bool: return not save.stamped.has(card.id)) \
+	var bills := _offered.filter(func(card: UpgradeCard) -> bool: return not save.stamped.has(card.id) and share_reached(card_data(card.id), save)) \
 			.map(func(card: UpgradeCard) -> Dictionary: return card.costs)
 	var affordable := any_affordable(save, bills, units_out(get_tree().get_nodes_in_group(&"cabbages")))
 	save.progress_wait = Events.progress_clock(save.progress_wait, delta, affordable, approved)
@@ -897,16 +906,16 @@ static func any_affordable(save: SaveGame, bills: Array, out := Vector2i.ZERO) -
 ## The next `count` cards in the queue that are not stamped yet and whose `needs` all are. A timed
 ## card (an `event`, a `tree` node, the `launch`; never its SurveyGate count) also waits until it is due in `save`
 ## (never without a save), and once it is, comes before the rest. Of the `survey` cards at most one
-## that can be stamped and one still short of its count (share_reached): a card on offer in the tray
-## (save.offered) keeps its place, else the first open one of its kind.
+## still short of its count (share_reached), so waiting forms never crowd out stampable ones: a card
+## on offer in the tray (save.offered) keeps its place, else the first open one; the stampable ones all come.
 static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = null) -> Array[String]:
 	var out: Array[String] = []
-	var survey_taken := {}  # share_reached: true once a survey card of that kind is on offer or out.
+	var waiting_taken := false  # A survey card short of its count is on offer or out.
 	if save != null:
 		for id: String in save.offered:
 			var offered := card_data(id)
-			if not stamped.has(id) and offered.get("survey", false):
-				survey_taken[share_reached(offered, save)] = true
+			if not stamped.has(id) and offered.get("survey", false) and not share_reached(offered, save):
+				waiting_taken = true
 	for pass_no in 3:  # The finale's papers, then the other timed cards, then the rest.
 		var events_first := pass_no < 2
 		for card: Dictionary in CARDS:
@@ -915,14 +924,14 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 			if events_first and finale_paper(card) != (pass_no == 0):
 				continue
 			var survey: bool = card.get("survey", false)
-			if survey and (save == null or (not save.offered.has(card.id) and survey_taken.has(share_reached(card, save)))):
+			if survey and (save == null or (not save.offered.has(card.id) and waiting_taken and not share_reached(card, save))):
 				continue
 			var open: bool = card.get("needs", []).all(func(need: String) -> bool: return stamped.has(need)) \
 					and (not events_first or (save != null and due(card, save)))
 			if open:
 				out.append(card.id)
-				if survey:
-					survey_taken[share_reached(card, save)] = true
+				if survey and not share_reached(card, save):
+					waiting_taken = true
 	return out
 
 
@@ -950,6 +959,8 @@ static func timed(card: Dictionary) -> bool:
 
 ## The line LAUNCH AUTHORISATION (`assembled`) prints until all six parts are on the pad (share_wait).
 const ASSEMBLY_WAIT := "NEEDS THE ROCKET BUILT ON THE PAD"
+## What a card dealt ahead of its `waits` prints until they are stamped (share_wait): the first missing form's title.
+const WAITS_FOR := "APPROVE FIRST: %s"
 const UNTIMED_EVENTS := ["supply_warning", "promotion", "invest_in_growth", "no_more_sellers", "bigger_armies_memo"]
 ## NO MORE TAXES ON CABBAGES (card no_taxes): what the street's full-sale price is multiplied by.
 const TAX_FREE := 1.19
@@ -1009,22 +1020,34 @@ static func survey_waiting(save: SaveGame) -> bool:
 			and not (due(card, save) and share_reached(card, save)))
 
 
-## Whether card `card` may be stamped: the survey holds the count it needs (SurveyGate.met) and,
-## for LAUNCH AUTHORISATION (`assembled`), all six parts stand on the pad; true for any card with
-## neither. Checked at the press, never spent.
+## Whether card `card` may be stamped: the survey holds the count it needs (SurveyGate.met), for
+## LAUNCH AUTHORISATION (`assembled`) all six parts stand on the pad, and every card in its `waits`
+## is stamped (a chapter's end dealt early); true for any card with none of these. Checked at the
+## press, never spent.
 static func share_reached(card: Dictionary, save: SaveGame) -> bool:
 	return SurveyGate.met(card, save) \
-			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size())
+			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size()) \
+			and waits_left(card, save).is_empty()
+
+
+## The cards in `card`'s `waits` not stamped yet, in the order listed.
+static func waits_left(card: Dictionary, save: SaveGame) -> Array:
+	return card.get("waits", []).filter(func(id: String) -> bool: return not save.stamped.has(id))
 
 
 ## What card `card` prints while it cannot be stamped yet (share_reached): its count ("PLANETS: 3/5",
-## SurveyGate.text), or ASSEMBLY_WAIT; "" once it can, or for a card with no such gate. A count stays
-## printed once met (UpgradeCard.show_share_wait), ticked.
+## SurveyGate.text), ASSEMBLY_WAIT, or WAITS_FOR with the first form in its `waits` still missing
+## (and how many more: "+2"); "" once it can, or for a card with no such gate. A count stays printed
+## once met (UpgradeCard.show_share_wait), ticked.
 static func share_wait(card: Dictionary, save: SaveGame) -> String:
 	if share_reached(card, save):
 		return ""
-	if card.has("assembled"):
+	if card.has("assembled") and save.rocket_assembled.size() < ROCKET_PARTS.size():
 		return TranslationServer.translate(ASSEMBLY_WAIT)
+	var left := waits_left(card, save)
+	if not left.is_empty():
+		var line := TranslationServer.translate(WAITS_FOR) % TranslationServer.translate(card_data(left[0]).title)
+		return line + (" +%d" % (left.size() - 1) if left.size() > 1 else "")
 	return SurveyGate.text(card, save)
 
 

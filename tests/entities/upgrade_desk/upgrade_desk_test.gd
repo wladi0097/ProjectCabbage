@@ -99,7 +99,7 @@ func test_once_the_boss_warns_the_farm_card_is_dealt_before_the_rest() -> void:
 	assert_array(_next(THROUGH_QA, UpgradeDesk.OFFERED, _warned())).is_equal(["family_farm", "mini_cabbages", "street_posters"])
 
 
-func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void:
+func test_stamping_whatever_stampable_card_is_dealt_first_eventually_deals_every_card() -> void:
 	var due := _warned()  # Every timed card due: the warning given, the storage it waits for bought, every farm owned.
 	due.tree_bought = PackedStringArray(["storage_1"])
 	due.rocket_assembled = PackedStringArray(UpgradeDesk.ROCKET_PARTS)  # The rocket on the pad (its launch paperwork).
@@ -115,8 +115,12 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	for start: Array in [[], BEFORE_RADIO]:
 		var stamped := PackedStringArray(start)
 		due.stamped = stamped  # Card-started events (the promotion) see what is stamped.
-		while not UpgradeDesk.next_cards(stamped, UpgradeDesk.OFFERED, due).is_empty():
-			stamped.append(UpgradeDesk.next_cards(stamped, UpgradeDesk.OFFERED, due)[0])
+		while true:  # A card dealt ahead of what it waits for (`waits`) lies there unstamped meanwhile.
+			var stampable := UpgradeDesk.next_cards(stamped, UpgradeDesk.OFFERED, due).filter(func(id: String) -> bool:
+				return UpgradeDesk.share_reached(UpgradeDesk.card_data(id), due))
+			if stampable.is_empty():
+				break
+			stamped.append(stampable[0])
 			due.stamped = stamped
 
 		assert_int(stamped.size()).override_failure_message("softlocked from %s" % [start]).is_equal(UpgradeDesk.CARDS.size())
@@ -126,10 +130,11 @@ func test_an_old_save_that_stamped_cards_before_the_radio_existed_is_dealt_the_r
 	assert_str(_next(BEFORE_RADIO)[0]).is_equal("radio")
 
 
-func test_every_card_only_needs_cards_earlier_in_the_queue() -> void:
+func test_every_card_only_needs_or_waits_for_cards_earlier_in_the_queue() -> void:
+	# A card dealt ahead of its `waits` comes after them in the queue, so they always reach the tray before it takes a slot.
 	for i in UpgradeDesk.CARDS.size():
 		var earlier := _all_ids().slice(0, i)
-		for need: String in UpgradeDesk.CARDS[i].get("needs", []):
+		for need: String in UpgradeDesk.CARDS[i].get("needs", []) + UpgradeDesk.CARDS[i].get("waits", []):
 			assert_array(earlier).override_failure_message("%s needs %s, which is not before it" % [UpgradeDesk.CARDS[i].id, need]) \
 					.contains([need])
 
@@ -518,11 +523,11 @@ func test_the_farm_telemetry_card_is_dealt_once_the_farm_is_bought_before_any_ha
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["farm_readout"])
 
 
-func test_the_standing_seed_order_comes_after_mechanisation_and_is_paid_in_units_the_annex_holds() -> void:
-	var save := _all_stamped_but(["standing_seed_order", "mechanisation"])
+func test_the_standing_seed_order_is_dealt_with_mechanisation_once_the_golden_card_is_stamped_and_is_paid_in_units_the_annex_holds() -> void:
+	var save := _all_stamped_but(["standing_seed_order", "mechanisation", "golden_cabbage", "consolidation"])
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["standing_seed_order"])
-	save.stamped.append("mechanisation")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["standing_seed_order"])
+	save.stamped.append("golden_cabbage")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["mechanisation", "standing_seed_order"])
 	var card := UpgradeDesk.card_data("standing_seed_order")
 	assert_str(card.currency).is_equal("stock")
 	assert_int(card.price).is_less(Projector.cap_at("storage_2"))  # Below the cap: a full store still has the mat's units on top.
@@ -653,7 +658,9 @@ func test_a_card_dealt_by_a_projector_node_comes_into_a_free_slot_as_soon_as_the
 
 func test_the_consolidation_card_waits_for_the_golden_card_even_on_an_old_save_with_mechanisation() -> void:
 	var save := _all_stamped_but(["golden_cabbage", "consolidation"])
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["consolidation"])
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("consolidation"), save)).is_false()
+	save.stamped.append("golden_cabbage")
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("consolidation"), save)).is_true()
 
 
 func test_the_workforce_card_sends_one_farm_hand_and_mechanisation_one_tractor_never_fewer() -> void:
@@ -713,17 +720,17 @@ func test_every_card_paid_in_cabbages_waits_for_the_chute_lever_and_the_lever_is
 
 
 func test_no_card_paid_in_cabbages_is_dealt_before_storage_for_its_price_can_be_bought() -> void:
-	# Only the cards it needs (and theirs) are sure to be stamped when it is dealt: they alone must
-	# unlock enough of the storage chain, or the tray can freeze on a card nobody can pay.
+	# Only the cards it needs or waits for (and theirs) are sure to be stamped when it can be: they alone
+	# must unlock enough of the storage chain, or the tray can freeze on a card nobody can pay.
 	for card: Dictionary in UpgradeDesk.CARDS:
 		if not UpgradeDesk.costs(card).has("stock"):
 			continue
 		var stamped := {}
-		var open: Array = card.get("needs", []).duplicate()
+		var open: Array = card.get("needs", []) + card.get("waits", [])
 		while not open.is_empty():
 			var id: String = open.pop_back()
 			stamped[id] = true
-			open.append_array(UpgradeDesk.card_data(id).get("needs", []))
+			open.append_array(UpgradeDesk.card_data(id).get("needs", []) + UpgradeDesk.card_data(id).get("waits", []))
 		var cap := SaveGame.new().storage_cap
 		for node: Dictionary in Projector.NODES:  # The storage chain, in order: it stops at the first lock.
 			if not node.get("add", {}).has("storage_cap"):
@@ -860,21 +867,46 @@ const CHAPTER_2 := ["family_farm", "offsite_storage", "chute_control", "farm_ter
 	"seasonal_workforce", "golden_cabbage", "mechanisation", "standing_seed_order"]
 
 
-func test_chapter_twos_last_card_is_dealt_only_once_every_other_chapter_two_card_is_stamped() -> void:
-	# Its needs, and theirs, reach every chapter-2 card: none can be left unstamped when it is dealt.
+func test_chapter_twos_last_card_can_be_stamped_only_once_every_other_chapter_two_card_is() -> void:
+	# Its needs and waits, and their needs, reach every chapter-2 card: none can be left unstamped when it is stamped.
+	var card := UpgradeDesk.card_data("consolidation")
 	var reached := {}
-	var open: Array = UpgradeDesk.card_data("consolidation").needs.duplicate()
+	var open: Array = card.needs + card.waits
 	while not open.is_empty():
 		var id: String = open.pop_back()
 		reached[id] = true
 		open.append_array(UpgradeDesk.card_data(id).get("needs", []))
 	for id: String in CHAPTER_2:
 		assert_bool(reached.has(id)).override_failure_message(id).is_true()
-	for id: String in UpgradeDesk.card_data("consolidation").needs:
+	for id: String in card.needs:
 		var missing := _all_stamped_but([id, "consolidation"])
 		assert_array(_next(missing.stamped, UpgradeDesk.CARDS.size())).override_failure_message(id).not_contains(["consolidation"])
+	for id: String in card.waits:  # Dealt, but the press refuses it.
+		var missing := _all_stamped_but([id, "consolidation"])
+		assert_array(_next(missing.stamped, UpgradeDesk.CARDS.size(), missing)).override_failure_message(id).contains(["consolidation"])
+		assert_bool(UpgradeDesk.share_reached(card, missing)).override_failure_message(id).is_false()
 	var save := _all_stamped_but(["consolidation", "mini_thinning", "micro_samples", "mini_station"])
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size())).contains(["consolidation"])
+	assert_bool(UpgradeDesk.share_reached(card, save)).is_true()
+
+
+func test_chapter_twos_last_card_shows_up_beside_the_last_farm_forms_and_prints_the_first_one_still_to_approve() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var save := _all_stamped_but(["golden_cabbage", "mechanisation", "standing_seed_order", "consolidation", "own_sales", "own_research"])
+	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["golden_cabbage", "consolidation"])
+	var card := UpgradeDesk.card_data("consolidation")
+	assert_str(UpgradeDesk.share_wait(card, save)).is_equal("APPROVE FIRST: PILOT SCHEME: PREMIUM CABBAGES +2")
+	save.stamped.append("golden_cabbage")  # Its two farm forms come in beside it.
+	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["mechanisation", "standing_seed_order", "consolidation"])
+	save.stamped.append_array(["mechanisation"])
+	assert_str(UpgradeDesk.share_wait(card, save)).is_equal("APPROVE FIRST: STANDING SEED ORDER")
+	TranslationServer.set_locale("de")
+	assert_str(UpgradeDesk.share_wait(card, save)).starts_with("ZUERST GENEHMIGEN: ")
+	TranslationServer.set_locale(locale)
+	save.stamped.append("standing_seed_order")
+	assert_str(UpgradeDesk.share_wait(card, save)).is_empty()
+	assert_bool(UpgradeDesk.share_reached(card, save)).is_true()
 
 
 func test_chapter_twos_last_card_costs_more_cabbages_than_the_regional_depot_holds_and_fits_the_aircraft_hangar() -> void:
@@ -1343,9 +1375,11 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 
 
 const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "rejected_goods", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
-## Chapter 3's chain as it is dealt: each entry arrives once the one before it is stamped, a group all at once.
-const CHAPTER_3_DEALS := [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"],
-		["negotiation"], ["rejected_goods"], ["bribery"], ["home_review"], ["war_mode"], ["world_map"], ["no_taxes"], ["sea_lanes"], ["stars"]]
+## Chapter 3's main line as it is dealt: stamping each entry's first list (in that order) leaves its second on offer.
+const CHAPTER_3_DEALS := [[[], ["market_intelligence"]], [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"]],
+		[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]], [["condense"], ["structured_farm", "negotiation"]],
+		[["structured_farm", "negotiation"], ["rejected_goods", "bribery", "home_review"]], [["rejected_goods", "bribery", "home_review"], ["war_mode"]],
+		[["war_mode"], ["world_map"]], [["world_map"], ["no_taxes"]], [["no_taxes"], ["sea_lanes", "stars"]], [["sea_lanes", "stars"], []]]
 ## Its optional cards, beside the chain: nothing waits for them.
 const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
 ## The war line, beside the main line from the first law on, one card after the other; stars waits for it.
@@ -1528,25 +1562,21 @@ func _home_farms(count: int) -> PackedStringArray:
 	return out
 
 
-func test_chapter_threes_cards_come_one_after_the_other_but_for_two_groups_that_arrive_together_from_the_fifth_farm_on() -> void:
+func test_chapter_threes_main_line_deals_two_or_three_cards_at_once_wherever_the_story_allows() -> void:
 	var at := _all_ids().find("consolidation")
 	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id not in [BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD])).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
-		chain.append_array(deal)
+		chain.append_array(deal[0])
 	assert_array(chain + CHAPTER_3_OPTIONAL + CHAPTER_3_WAR + [WAR_EVENT_CARD]).contains_exactly_in_any_order(CHAPTER_3)
-	assert_array(CHAPTER_3_DEALS.filter(func(deal: Array) -> bool: return deal.size() > 1)).is_equal(
-			[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]])
-	for farms: int in [UpgradeDesk.Events.HOME_SELLERS, UpgradeDesk.Events.FARMS]:  # The review waits for the fifth farm, the war card for the review.
-		var save := _all_stamped_but(chain)  # The optional cards and the war line out of the way.
-		for i in farms:
-			save.farms_owned.append("F-%d" % i)
-		for deal: Array in CHAPTER_3_DEALS:
-			var left := deal.duplicate()
-			while not left.is_empty():  # Stamped last one first: any order, and nothing new until all are.
-				assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).override_failure_message("%s with %d farms" % [left, farms]).is_equal(left)
-				save.stamped.append(left.pop_back())
-		assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_empty()
+	# The opening card, the war card (the boss's paper) and the world map still come alone: story beats.
+	assert_array(CHAPTER_3_DEALS.filter(func(deal: Array) -> bool: return deal[1].size() == 1).map(func(deal: Array) -> String: return deal[1][0])) \
+			.is_equal(["market_intelligence", "war_mode", "world_map", "no_taxes"])
+	var save := _all_stamped_but(chain)  # The optional cards and the war line out of the way.
+	save.farms_owned = _home_farms(UpgradeDesk.Events.HOME_SELLERS)
+	for deal: Array in CHAPTER_3_DEALS:
+		save.stamped.append_array(deal[0])
+		assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).override_failure_message("after %s" % [deal[0]]).is_equal(deal[1])
 
 
 func test_the_three_cards_after_market_intelligence_fill_the_tray_together_and_any_of_them_can_be_stamped_first() -> void:
@@ -1612,7 +1642,7 @@ func test_nothing_waits_on_the_holdings_indicator() -> void:
 	save.stamped.append_array(CHAPTER_3_WAR + [WAR_EVENT_CARD])  # The war line beside the chain, out of the way.
 	save.farms_owned = _home_farms(UpgradeDesk.Events.HOME_SELLERS)  # The war card's event.
 	for deal: Array in CHAPTER_3_DEALS:
-		for id: String in deal:
+		for id: String in deal[0]:
 			assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).override_failure_message(id).contains([id])
 			save.stamped.append(id)
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(CHAPTER_3_OPTIONAL)
@@ -1625,15 +1655,30 @@ func test_only_chapter_threes_first_card_the_war_card_and_the_workforce_card_are
 		assert_bool(card.has("tree")).override_failure_message(id).is_false()
 
 
-func test_the_stars_card_reaches_the_tray_only_once_the_first_law_and_the_sea_lanes_are_stamped() -> void:
+func test_the_stars_card_is_dealt_with_the_sea_lanes_once_the_first_law_is_stamped_and_stamped_only_after_the_war_line() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 	var save := _all_stamped_but(["no_taxes", "sea_lanes", "stars"])
 	for i in UpgradeDesk.Events.FARMS:
 		save.farms_owned.append("F-%d" % i)
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["no_taxes"])
 	save.stamped.append("no_taxes")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["sea_lanes"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["sea_lanes", "stars"])  # The sea lanes first in the queue.
+	var stars := UpgradeDesk.card_data("stars")
+	assert_bool(UpgradeDesk.share_reached(stars, save)).is_false()
+	assert_str(UpgradeDesk.share_wait(stars, save)).is_equal("APPROVE FIRST: SEA LANES")
 	save.stamped.append("sea_lanes")
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])
+	assert_bool(UpgradeDesk.share_reached(stars, save)).is_true()
+	var war := _all_stamped_but(["retreat", "unit_courier", "stars"])  # The war line's last two still to come.
+	assert_str(UpgradeDesk.share_wait(stars, war)).is_equal("APPROVE FIRST: STRATEGIC WITHDRAWAL PROTOCOL +1")
+	TranslationServer.set_locale(locale)
+	# Everything chapter 3 used to wait for is still behind it: in its needs or waits, or theirs.
+	var behind: Array = _ancestors("stars") + stars.waits
+	for id: String in stars.waits:
+		behind.append_array(_ancestors(id))
+	for id: String in ["market_intelligence", "big_ideas", "condense", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "bigger_armies", "retreat", "unit_courier"]:
+		assert_array(behind).override_failure_message(id).contains([id])
 	# Chapter 3's last card; only an optional card (which nothing waits for) and chapter 4's may come after it.
 	var chain := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return not c.id in UpgradeDesk.Events.DRY_LEFT and not c.id in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE)
 	assert_dict(chain[-1]).is_equal(UpgradeDesk.card_data("stars"))
@@ -1689,14 +1734,14 @@ func test_a_card_that_needs_farms_waits_in_the_tray_until_they_are_owned() -> vo
 func test_the_world_map_card_needs_as_many_farms_as_are_sold_at_home_and_the_war_card() -> void:
 	assert_int(UpgradeDesk.card_data("world_map").farms).is_equal(UpgradeDesk.Events.HOME_SELLERS)
 	assert_array(UpgradeDesk.card_data("world_map").needs).is_equal([FarmRegister.WAR_CARD])  # Abroad nothing is bought.
-	assert_array(UpgradeDesk.card_data("stars").needs).contains(["war_mode", "world_map", "no_taxes"])
+	assert_array(_ancestors("stars")).contains(["war_mode", "world_map", "no_taxes"])
 
 
 func test_the_home_portfolio_review_waits_in_the_tray_for_the_fifth_farm_and_costs_nothing() -> void:
 	var card := UpgradeDesk.card_data("home_review")
 	assert_str(card.title).is_equal("HOME PORTFOLIO REVIEW")
-	assert_array(card.needs).is_equal(["bribery"])
-	assert_bool(UpgradeDesk.timed(card)).is_false()  # Dealt with BRIBERY stamped, long before the fifth farm.
+	assert_array(card.needs).is_equal(["negotiation"])
+	assert_bool(UpgradeDesk.timed(card)).is_false()  # Dealt with BRIBERY once NEGOTIATION is stamped, long before the fifth farm.
 	assert_bool(card.get("priority", false)).is_false()  # Plain stock.
 	var bill := UpgradeDesk.costs(card)
 	assert_dict(bill).is_equal({farms = UpgradeDesk.Events.HOME_SELLERS})  # Nothing spent.
@@ -1840,15 +1885,16 @@ func test_condense_cabbages_and_structured_farm_are_dealt_together_once_the_thre
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("structured_farm"))).is_equal({farms = 1, findings = 12000, stock = 1000})
 
 
-func test_negotiation_follows_condense_cabbages_and_structured_farm_and_needs_the_first_farm() -> void:
-	var save := _all_stamped_but(["condense", "structured_farm", "negotiation", "rejected_goods", "bribery", "war_mode", "world_map", "no_taxes", "stars"])
+func test_negotiation_follows_condense_cabbages_beside_structured_farm_and_needs_the_first_farm() -> void:
+	var save := _all_stamped_but(["condense", "structured_farm", "negotiation", "rejected_goods", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "stars"])
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["condense", "structured_farm"])
-	save.stamped.append("structured_farm")  # Either first: the other one is still needed.
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["condense"])
+	var farm_first := save.duplicate(true) as SaveGame
+	farm_first.stamped.append("structured_farm")  # STRUCTURED FARM alone deals nothing.
+	assert_array(_next(farm_first.stamped, UpgradeDesk.CARDS.size(), farm_first)).is_equal(["condense"])
 	save.stamped.append("condense")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["negotiation"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["structured_farm", "negotiation"])
 	var card := UpgradeDesk.card_data("negotiation")
-	assert_array(card.needs).contains_exactly_in_any_order(["condense", "structured_farm"])
+	assert_array(card.needs).is_equal(["condense"])
 	assert_dict(UpgradeDesk.costs(card)).is_equal({farms = 1, coins = int(card.price)})
 
 
@@ -1867,9 +1913,9 @@ func test_bribery_follows_negotiation_and_needs_four_farms() -> void:
 	assert_bool(UpgradeDesk.affords(save, bill)).is_true()
 
 
-func test_recover_rejected_goods_comes_between_negotiation_and_bribery_needs_two_farms_and_takes_cabbages_too() -> void:
+func test_recover_rejected_goods_is_dealt_with_bribery_once_negotiation_is_stamped_needs_two_farms_and_takes_cabbages_too() -> void:
 	var save := _all_stamped_but(["rejected_goods", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["rejected_goods"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["rejected_goods", "bribery"])
 	var card := UpgradeDesk.card_data("rejected_goods")
 	assert_dict(UpgradeDesk.costs(card)).is_equal({farms = 2, coins = int(card.price), stock = 2500})
 	assert_int(card.price).is_less_equal(SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE)  # The purse the cash card gives holds it.
@@ -1891,9 +1937,9 @@ func test_recover_rejected_goods_comes_between_negotiation_and_bribery_needs_two
 func test_the_war_card_comes_after_bribery_and_the_world_map_after_the_war_card() -> void:
 	var save := _all_stamped_but(["negotiation", "rejected_goods", "bribery", "war_mode", "world_map", "no_taxes", "stars"])
 	save.farms_owned = _home_farms(5)  # Even with the five farms owned.
-	for id: String in ["negotiation", "rejected_goods", "bribery", "war_mode", "world_map"]:
-		assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal([id])
-		save.stamped.append(id)
+	for deal: Array in [[["negotiation"], "negotiation"], [["rejected_goods", "bribery"], "rejected_goods"], [["bribery"], "bribery"], [["war_mode"], "war_mode"], [["world_map"], "world_map"]]:
+		assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(deal[0])
+		save.stamped.append(deal[1])
 
 
 func test_the_cards_that_open_the_farms_cost_coins_and_no_farm() -> void:
@@ -1932,7 +1978,7 @@ func test_structured_farm_is_dealt_with_condense_and_costs_findings_cabbages_and
 	var card := UpgradeDesk.card_data("structured_farm")
 	assert_str(card.title).is_equal("STRUCTURED FARM")
 	assert_array(card.needs).is_equal(UpgradeDesk.card_data("condense").needs)
-	assert_array(UpgradeDesk.card_data("negotiation").needs).contains(["structured_farm"])
+	assert_array(UpgradeDesk.card_data("research_light").needs).contains(["structured_farm"])
 	assert_dict(UpgradeDesk.costs(card)).is_equal({farms = 1, findings = 12000, stock = 1000})
 	# Stamping it changes no number: the farm tree reads the stamp (FarmTree.wide).
 	var save := SaveGame.new()
@@ -1961,7 +2007,7 @@ func test_faster_to_our_farms_is_dealt_with_negotiation_as_a_comfort_paid_in_cab
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["farm_shortcut"])
 	save.stamped.append("negotiation")
 	# Dealt beside the chain: a comfort left waiting from BIG MINDS (CONSOLIDATE LOOSE CHANGE) may share the tray.
-	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).contains(["rejected_goods", "farm_shortcut"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["rejected_goods", "farm_shortcut"])
 	var stamped := SaveGame.new()
 	UpgradeDesk.apply("farm_shortcut", stamped)  # No number changes: the map table and the TV read the stamp.
 	assert_int(stamped.coin_limit).is_equal(SaveGame.new().coin_limit)
@@ -1986,9 +2032,10 @@ func test_the_war_line_starts_with_the_world_map_and_deals_one_card_at_a_time_wi
 		save.stamped.append(id)
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["no_taxes"])
 	save.stamped.append("no_taxes")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["sea_lanes"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["sea_lanes", "stars"])
 	save.stamped.append("sea_lanes")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_empty()  # stars waits for the workforce card.
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("stars"), save)).is_false()  # stars waits for the workforce card.
 	var farms := 0
 	for id: String in CHAPTER_3_WAR:  # Spread over the farms taken by war, the home ones' tutorials past.
 		var card := UpgradeDesk.card_data(id)
@@ -2000,7 +2047,7 @@ func test_the_war_line_starts_with_the_world_map_and_deals_one_card_at_a_time_wi
 	# farm: the tutorials (6 to 8) are fought with field associates alone.
 	assert_int(UpgradeDesk.card_data(CHAPTER_3_WAR[0]).farms).is_less_equal(6)
 	assert_int(UpgradeDesk.card_data(CHAPTER_3_WAR[1]).farms).is_greater_equal(UpgradeDesk.Events.HOME_SITES)
-	assert_array(UpgradeDesk.card_data("stars").needs).contains([CHAPTER_3_WAR[-1], WAR_EVENT_CARD])
+	assert_array(UpgradeDesk.card_data("stars").waits).contains([CHAPTER_3_WAR[-1], WAR_EVENT_CARD])
 
 
 ## Each unit card can land before the country whose maps teach it (research/war-maps.md, in the
@@ -2030,11 +2077,13 @@ func test_the_bigger_armies_memo_deals_the_workforce_card() -> void:
 	var save := _all_stamped_but([WAR_EVENT_CARD, "stars"])
 	for i in UpgradeDesk.Events.BIGGER_ARMIES - 1:
 		save.farms_owned.append("F-%d" % i)
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_empty()  # One farm short: no paper, no card.
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])  # One farm short: no paper, no card (stars lies there, waiting).
 	save.farms_owned.append("F-last")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal([WAR_EVENT_CARD])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal([WAR_EVENT_CARD, "stars"])
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("stars"), save)).is_false()
 	save.stamped.append(WAR_EVENT_CARD)
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["stars"])
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("stars"), save)).is_true()
 
 
 func test_the_war_cards_are_forms_with_no_effect_of_their_own_the_war_rules_read_the_stamps() -> void:
@@ -2236,7 +2285,7 @@ func test_the_quarantine_and_merging_cards_are_optional_comforts_the_merging_one
 func test_the_research_light_card_is_an_optional_findings_card_dealt_with_bribery_after_structured_farm() -> void:
 	var card := UpgradeDesk.card_data("research_light")
 	assert_array(UpgradeDesk.Events.DRY_LEFT).contains(["research_light"])
-	assert_array(card.needs).contains(["structured_farm", "rejected_goods"])
+	assert_array(card.needs).contains_exactly_in_any_order(["structured_farm", "negotiation"])
 	var bill := UpgradeDesk.costs(card)
 	assert_int(bill.findings).is_between(20000, 30000)
 	assert_int(bill.size()).is_equal(1)  # Findings only: coins are what the wait for BRIBERY is short of.
@@ -2250,9 +2299,9 @@ func test_the_research_light_card_is_an_optional_findings_card_dealt_with_briber
 const NUCLEAR := ["print_numbers", "telescope", "critical_mass", "nuclear_research", "half_life", "isotope_seed", "lead_storage",
 		"reactor_machinery", "enrichment_cascade", "pressure_vessel", "nuclear_family", "degenerate_matter"]
 ## Chapter 4's small tree (2026-11-20, reordered 2026-11-28): what each card needs.
-const NUCLEAR_TREE := {print_numbers = ["stars"], telescope = ["stars"], critical_mass = ["print_numbers"],
-		nuclear_research = ["critical_mass"], half_life = ["nuclear_research"], isotope_seed = ["nuclear_research"],
-		lead_storage = ["isotope_seed"], reactor_machinery = ["half_life", "lead_storage"], enrichment_cascade = ["reactor_machinery"],
+const NUCLEAR_TREE := {print_numbers = ["stars"], telescope = ["stars"], critical_mass = ["stars"],
+		nuclear_research = ["critical_mass", "print_numbers"], half_life = ["nuclear_research"], isotope_seed = ["nuclear_research"],
+		lead_storage = ["half_life"], reactor_machinery = ["half_life", "lead_storage"], enrichment_cascade = ["reactor_machinery"],
 		pressure_vessel = ["enrichment_cascade"], nuclear_family = ["reactor_machinery"], degenerate_matter = ["pressure_vessel", "nuclear_family"]}
 
 
@@ -2276,11 +2325,11 @@ func test_the_nuclear_cards_grow_as_a_small_tree_from_the_stars_card() -> void:
 		stamped.append(id)
 
 
-func test_the_stars_card_unlocks_the_telescope() -> void:
+func test_the_stars_card_opens_chapter_four_with_three_forms_the_telescope_among_them() -> void:
 	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + ["stars"])
 	assert_bool("telescope" in _next(stamped, 99)).is_false()
 	stamped.append("stars")
-	assert_array(_next(stamped)).contains(["telescope", "print_numbers"])
+	assert_array(_next(stamped)).is_equal(["print_numbers", "telescope", "critical_mass"])
 	var german := _german()
 	var card := UpgradeDesk.card_data("telescope")
 	for text: String in [card.title, card.body]:
@@ -2294,6 +2343,8 @@ func test_critical_mass_comes_before_nuclear_research() -> void:
 	assert_array(_next(stamped, 99)).not_contains(["nuclear_research"])
 	stamped.append("critical_mass")
 	assert_array(_next(stamped, 99)).contains(["nuclear_research"])
+	stamped.erase("print_numbers")  # And only once PRINT LARGER NUMBERS is too: past it the numbers outgrow the drums.
+	assert_array(_next(stamped, 99)).not_contains(["nuclear_research"])
 
 
 func test_the_hours_cards_cost_more_in_the_order_the_player_meets_them() -> void:
@@ -2307,8 +2358,32 @@ func test_after_nuclear_research_two_or_three_nuclear_forms_lie_in_the_tray_at_o
 	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR)
 	stamped.append_array(["print_numbers", "telescope", "critical_mass", "nuclear_research"])
 	assert_array(_next(stamped)).contains(["half_life", "isotope_seed"])
-	stamped.append_array(["half_life", "isotope_seed", "lead_storage", "reactor_machinery"])
+	stamped.append("half_life")
+	assert_array(_next(stamped)).contains(["isotope_seed", "lead_storage"])
+	stamped.append_array(["isotope_seed", "lead_storage", "reactor_machinery"])
 	assert_array(_next(stamped)).contains(["enrichment_cascade", "nuclear_family"])
+
+
+func test_the_chapter_4_tray_offers_two_or_more_forms_most_of_the_way_to_the_launch_and_the_last_join() -> void:
+	# A player who always stamps the cheapest form on offer (coins), from the stars card to DEGENERATE
+	# MATTER and the launch's paperwork; the camps' form and the optional rot form left aside.
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(_all_ids().filter(func(id: String) -> bool:
+		return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE))
+	save.stamped.append_array([BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD])
+	save.rocket_assembled = PackedStringArray(ROCKET)
+	var steps := 0
+	var two_or_more := 0
+	while true:
+		var dealt := _next(save.stamped, UpgradeDesk.OFFERED, save)
+		if dealt.is_empty():
+			break
+		steps += 1
+		two_or_more += 1 if dealt.size() >= 2 else 0
+		dealt.sort_custom(func(a: String, b: String) -> bool: return UpgradeDesk.card_data(a).price < UpgradeDesk.card_data(b).price)
+		save.stamped.append(dealt[0])
+	assert_int(steps).is_equal(NUCLEAR.size() + ROCKET.size() + 1)
+	assert_float(float(two_or_more) / steps).is_greater(0.6)
 
 
 func test_the_telescope_is_a_quick_buy_cheaper_than_nuclear_research() -> void:
@@ -2326,7 +2401,8 @@ func test_printing_larger_numbers_lets_the_purse_hold_two_and_a_half_times_as_mu
 
 func test_each_nuclear_card_fits_the_limits_the_cards_and_nodes_before_it_give() -> void:
 	# Coins: $16M until print_numbers, $40M from it; Findings: chapter 3's ¶900K before the decay archive (half_life).
-	assert_int(UpgradeDesk.card_data("print_numbers").price).is_less_equal(16000000)
+	for id: String in ["print_numbers", "critical_mass"]:  # Dealt together by the stars card: either may come first.
+		assert_int(UpgradeDesk.card_data(id).price).override_failure_message(id).is_less_equal(16000000)
 	for id: String in ["critical_mass", "nuclear_research", "telescope"]:
 		assert_int(UpgradeDesk.card_data(id).price).override_failure_message(id).is_less_equal(40000000)
 	for id: String in ["critical_mass", "nuclear_research", "telescope", "half_life"]:
@@ -2585,10 +2661,11 @@ func test_survey_cards_count_planets_then_systems_then_galaxies_at_the_tape_plac
 		var place := log(float(card[unit]) * SurveyGate.EARTHS[unit]) / log(10.0)
 		assert_float(place).override_failure_message(id).is_equal_approx(places[id][1], 0.05)
 
-func test_only_one_stampable_survey_card_lies_in_the_tray_at_a_time() -> void:
-	var save := _launched()
+func test_every_stampable_survey_card_comes_but_only_one_still_short_of_its_count() -> void:
+	var save := _bodies(_launched(), 13)  # Every planet ours: EXTENDED SURVEY and ORBITAL ALLOTMENTS can both be stamped.
 	save.stamped.append_array(["survey_drone", "replication_clause"])
-	save.universe_owned = 1.0  # Every share met: EXTENDED SURVEY and ORBITAL ALLOTMENTS are both open.
+	assert_array(_next(save.stamped, 99, save)).contains(["extended_survey", "allotments"])
+	_bodies(save, 2)  # Both short of their planets: one waits in the tray, the other behind it.
 	var dealt := _next(save.stamped, 99, save)
 	assert_int(dealt.filter(func(id: String) -> bool: return id in SURVEY).size()).is_equal(1)
 	assert_array(dealt).contains(["extended_survey"])
@@ -2606,8 +2683,9 @@ func test_a_survey_card_short_of_its_share_never_keeps_a_stampable_one_off_the_d
 	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
 	save.survey_tier = 1
 	save.battles_won = 8  # AGILE TRANSFORMATION is ready; PERFORMANCE-BASED TARGETING waits for 1e-21 %.
+	save.battles_lost = 15  # And A MINUTE'S SILENCE.
 	var dealt := _next(save.stamped, 99, save)
-	assert_array(dealt).contains(["agile", "targeting"])
+	assert_array(dealt).contains(["agile", "minute_silence", "targeting"])  # Both stampable ones beside the waiting one.
 	assert_array(dealt).not_contains(["station_heart"])  # One waiting card at a time.
 
 
