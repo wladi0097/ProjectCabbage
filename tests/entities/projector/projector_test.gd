@@ -1983,16 +1983,33 @@ func test_capital_takes_the_money_limit_from_forty_million_to_ten_billion_in_fou
 		assert_int(Projector.node_data(chain[i]).price).override_failure_message(chain[i]).is_less(levels[i])
 
 
-func test_the_decay_archive_takes_the_findings_limit_from_nine_hundred_thousand_to_ten_million_paid_in_findings() -> void:
+func test_the_decay_archive_takes_the_findings_limit_from_nine_hundred_thousand_to_a_hundred_million_paid_in_findings() -> void:
 	var save := _rich()
 	var chain := _nuclear_chain("decay_archive_1")
 	var levels := _levels(save, chain, "findings_limit")
-	assert_int(levels[-1]).is_equal(10000000)
-	assert_int(chain.size()).is_equal(10)
+	assert_int(levels[-2]).is_equal(10000000)
+	assert_int(levels[-1]).is_equal(100000000)
+	assert_int(chain.size()).is_equal(11)
 	for i in chain.size():
 		assert_float(float(levels[i + 1]) / levels[i]).is_greater_equal(1.2)  # Small steps (user 2026-11-19).
 		assert_str(UpgradeTree.currency_of(Projector.node_data(chain[i]))).is_equal("findings")
 		assert_int(Projector.node_data(chain[i]).price).override_failure_message(chain[i]).is_less(levels[i])
+
+
+func test_the_hundred_million_drawer_waits_for_degenerate_matter_civil_unrest_and_the_ten_million_one_and_costs_less_than_ten_million() -> void:
+	var save := _rich()
+	save.findings_limit = 10000000
+	save.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 10))
+	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["degenerate_matter"]))).is_false()
+	# CIVIL UNREST's 20 depot nodes (¶34M) can't be hoarded for past ¶10M and bought at once.
+	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["civil_unrest"]))).is_false()
+	var short := _rich()
+	short.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 9))
+	assert_bool(Projector.is_reachable("decay_archive_11", short)).is_false()  # PERMANENT RECORD first.
+	assert_bool(Projector.is_reachable("decay_archive_11", save)).is_true()
+	assert_int(Projector.node_data("decay_archive_11").price).is_less(10000000)
+	assert_bool(Projector.buy("decay_archive_11", save)).is_true()
+	assert_int(save.findings_limit).is_equal(100000000)
 
 
 func test_lead_lining_takes_storage_from_999999_to_ten_million() -> void:

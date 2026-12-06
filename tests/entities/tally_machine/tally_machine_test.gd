@@ -53,6 +53,16 @@ func test_the_machine_is_lettered_with_the_most_it_holds_and_reads_full_at_the_l
 	TranslationServer.set_locale(was)
 
 
+func test_the_findings_counter_at_its_hundred_million_top_reads_full_hundred_million_in_every_language() -> void:
+	var was := TranslationServer.get_locale()
+	for locale: String in TranslationServer.get_loaded_locales():
+		TranslationServer.set_locale(locale)
+		var shown := TallyMachine.limit_text("¶", 100000000, true)
+		assert_str(shown).override_failure_message(locale).ends_with(" ¶100M")
+		assert_str(shown).override_failure_message(locale).is_not_equal("MAX ¶100M")
+	TranslationServer.set_locale(was)
+
+
 const COUNTERS: Array[String] = ["res://entities/tally_machine/tally_machine.tscn", "res://entities/tally_machine/findings_counter.tscn"]
 
 var _real_save: SaveGame

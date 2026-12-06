@@ -939,7 +939,8 @@ You can hold up to ¶900K instead of ¶600K."},
 	{id = "capital_14", parent = "capital_13", at = Vector2(11.74, -4.87), icon = "crate", price = 220000000,
 		add = {coin_limit = 3000000000}, title = "THE LAST RESERVE",
 		body = "There is no reserve after this one. It says so on the door.\nYou can hold up to $10B instead of $7B."},
-	# DECAY ARCHIVE: save.findings_limit, ¶900K (ARCHIVE's top) to ¶10M in ten steps, paid in Findings.
+	# DECAY ARCHIVE: save.findings_limit, ¶900K (ARCHIVE's top) to ¶10M in ten steps, paid in Findings,
+	# then ¶100M in one more (decay_archive_11).
 	{id = "decay_archive_1", parent = "archive_5", at = Vector2(9.73, -0.05), icon = "crate", price = 260000, currency = "findings",
 		needs = ["half_life"], add = {findings_limit = 300000}, title = "LEAD-LINED DRAWER",
 		body = "One drawer, lined. It was a start.\nYou can hold up to ¶1.2M instead of ¶900K."},
@@ -970,6 +971,13 @@ You can hold up to ¶900K instead of ¶600K."},
 	{id = "decay_archive_10", parent = "decay_archive_9", at = Vector2(11.84, -0.82), icon = "crate", price = 2400000, currency = "findings",
 		add = {findings_limit = 2000000}, title = "PERMANENT RECORD",
 		body = "The records will outlast the company. The company has noted this.\nYou can hold up to ¶10M instead of ¶8M."},
+	# The last drawer, ¶10M to ¶100M: only after DEGENERATE MATTER POLICY, when ¶/min (about 6.7M) fills
+	# ¶10M in a minute and a half and the survey after it has little to spend Findings on, and after
+	# CIVIL UNREST, so nobody hoards past ¶10M for its 20 depot nodes (¶34M) and buys them all at once.
+	# Priced under the ¶10M before it (pace: tools/pace.py ch4, about 1.5 min of income from empty).
+	{id = "decay_archive_11", parent = "decay_archive_10", at = Vector2(11.84, -1.35), icon = "crate", price = 9000000, currency = "findings",
+		needs = ["degenerate_matter", "civil_unrest"], add = {findings_limit = 90000000}, title = "INSTITUTIONAL MEMORY",
+		body = "You can hold up to ¶100M instead of ¶10M."},  # Chapter 4: no flavour line (user rule).
 	# LEAD LINING: save.storage_cap past PLANETARY RESERVE's 999.999 (desk card lead_storage) to 10M in eight steps.
 	{id = "lead_lining_1", parent = "stock_999999", at = Vector2(3.66, -2.94), icon = "crate", price = 21000000,
 		needs = ["lead_storage"], add = {storage_cap = 500001}, title = "LEAD-LINED SHED",
