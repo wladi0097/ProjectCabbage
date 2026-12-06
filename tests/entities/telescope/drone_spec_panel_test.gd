@@ -191,11 +191,13 @@ func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlappin
 	screen.add_child(sheet)
 	var spec := sheet.get_node("Side/Spec") as Control
 	var silence := sheet.get_node("Side/Silence") as Control
-	await await_idle_frame()
-	assert_bool(spec.visible and silence.visible).is_true()
-	await await_idle_frame()
-	assert_bool(spec.get_global_rect().intersects(silence.get_global_rect())).is_false()
-	assert_float(silence.get_global_rect().end.y).is_less_equal(1032.0 - 24.0)  # Inside the Side column, clear of the screen edge.
+	for locale: String in TranslationServer.get_loaded_locales():  # The longest language must fit too.
+		TranslationServer.set_locale(locale)
+		await await_idle_frame()
+		assert_bool(spec.visible and silence.visible).is_true()
+		await await_idle_frame()
+		assert_bool(spec.get_global_rect().intersects(silence.get_global_rect())).override_failure_message(locale).is_false()
+		assert_float(silence.get_global_rect().end.y).override_failure_message(locale).is_less_equal(1032.0 - 24.0)  # Inside the Side column, clear of the screen edge.
 
 
 func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:
@@ -336,3 +338,19 @@ func test_the_boost_pips_are_grey_not_research_cyan() -> void:
 	var panel: Node = auto_free(scene.instantiate())
 	var on := (panel.get_node("%InForce") as Button).get_theme_stylebox("pressed") as StyleBoxFlat
 	assert_bool(DroneSpec.PIP_FILL.is_equal_approx(on.bg_color)).is_true()  # The grey of the OVERFLOW switch.
+
+
+func test_the_job_description_shows_the_commendations_on_hand() -> void:
+	var save := _save()
+	save.commendations = 1250
+	SaveManager.save = save
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	panel._process(0.0)
+	var shown := panel.get_node("%Commendations") as Label
+	assert_str(shown.text).is_equal(Num.text(1250))
+	assert_str(UpgradeTree.price_tag("commendations", save.commendations)).contains(shown.text)  # The ON HAND figure.
+	save.commendations += 3  # Live: the next frame shows the new amount.
+	panel._process(0.0)
+	assert_str(shown.text).is_equal(Num.text(1253))

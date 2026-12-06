@@ -3,7 +3,7 @@ extends PanelContainer
 ## The drone panel on the SURVEY sheet (survey_sheet.tscn, its right third), always on show. Before its
 ## desk card (drone_spec) is stamped it is FORM SV-2 · DRONE FACT SHEET: what the drones do now (drones
 ## in service, travel time, replication and conversion against standard issue, bodies per minute,
-## OVERFLOW) and which tree branch moves each figure. With the card it becomes the DRONE
+## commendations on hand, OVERFLOW) and which tree branch moves each figure. With the card it becomes the DRONE
 ## SPECIFICATION (research/chapter4-survey.md section 7): the facts stay on top and the configurator
 ## joins under them. BOOST points are bought with Findings (point n costs ¶200K + (n − 1)·¶250K) up
 ## to the cap (8, +4 per RAISE THE CAP step on the SURVEY tree) and assigned to four stats, SPEED /
@@ -52,6 +52,8 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 @onready var _replication: Label = %Replication
 @onready var _conversion: Label = %Conversion
 @onready var _orders: Label = %Orders
+## The commendations on hand, as the sheet's ON HAND line counts them.
+@onready var _commendations: Label = %Commendations
 @onready var _autopilot: Control = %Autopilot
 @onready var _in_force: Button = %InForce
 @onready var _suspended: Button = %Suspended
@@ -106,6 +108,7 @@ func _facts(save: SaveGame) -> void:
 	_replication.text = "×" + Num.fixed(replication_mult(save), 2)
 	_conversion.text = "×" + Num.fixed(conversion_mult(save), 2)
 	_orders.text = orders_text(save)
+	_commendations.text = Num.text(save.commendations)
 	_autopilot.visible = Survey.stamped(save, Survey.CARD_ORDERS)
 	_in_force.set_pressed_no_signal(save.survey_autopilot)
 	_suspended.set_pressed_no_signal(not save.survey_autopilot)
