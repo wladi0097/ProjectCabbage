@@ -2201,7 +2201,7 @@ func test_stamping_a_card_paid_in_cabbages_takes_them_from_the_store_and_its_coi
 
 ## The cards dealt once the war has started: the war card (dealt by the boss's THIS MEANS WAR paper)
 ## and every card that waits on it, however far down the chain, to chapter 3's end (chapter 4's
-## NUCLEAR cards are a new chapter's).
+## NUCLEAR and ROCKET cards are a new chapter's).
 func _war_phase_cards() -> Array[Dictionary]:
 	var dealt := [FarmRegister.WAR_CARD]
 	var out: Array[Dictionary] = [UpgradeDesk.card_data(FarmRegister.WAR_CARD)]
@@ -2209,7 +2209,7 @@ func _war_phase_cards() -> Array[Dictionary]:
 	while grew:
 		grew = false
 		for card: Dictionary in UpgradeDesk.CARDS:
-			if card.id not in dealt and card.id not in NUCLEAR and card.get("needs", []).any(func(n: String) -> bool: return n in dealt):
+			if card.id not in dealt and card.id not in NUCLEAR + ROCKET and card.get("needs", []).any(func(n: String) -> bool: return n in dealt):
 				dealt.append(card.id)
 				out.append(card)
 				grew = true
@@ -2296,10 +2296,10 @@ func test_the_research_light_card_is_an_optional_findings_card_dealt_with_briber
 
 # ---- Chapter 4, part 0: NUCLEAR ----
 
-const NUCLEAR := ["print_numbers", "telescope", "critical_mass", "nuclear_research", "half_life", "isotope_seed", "lead_storage",
+const NUCLEAR := ["print_numbers", "critical_mass", "nuclear_research", "half_life", "isotope_seed", "lead_storage",
 		"reactor_machinery", "enrichment_cascade", "pressure_vessel", "nuclear_family", "degenerate_matter"]
 ## Chapter 4's small tree (2026-11-20, reordered 2026-11-28): what each card needs.
-const NUCLEAR_TREE := {print_numbers = ["stars"], telescope = ["stars"], critical_mass = ["stars"],
+const NUCLEAR_TREE := {print_numbers = ["stars"], critical_mass = ["stars"],
 		nuclear_research = ["critical_mass", "print_numbers"], half_life = ["nuclear_research"], isotope_seed = ["nuclear_research"],
 		lead_storage = ["half_life"], reactor_machinery = ["half_life", "lead_storage"], enrichment_cascade = ["reactor_machinery"],
 		pressure_vessel = ["enrichment_cascade"], nuclear_family = ["reactor_machinery"], degenerate_matter = ["pressure_vessel", "nuclear_family"]}
@@ -2325,20 +2325,42 @@ func test_the_nuclear_cards_grow_as_a_small_tree_from_the_stars_card() -> void:
 		stamped.append(id)
 
 
-func test_the_stars_card_opens_chapter_four_with_three_forms_the_telescope_among_them() -> void:
-	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + ["stars"])
-	assert_bool("telescope" in _next(stamped, 99)).is_false()
+func test_the_stars_card_opens_chapter_four_with_three_forms_the_rockets_first_part_among_them() -> void:
+	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + ["stars"])
+	assert_bool("rocket_engine" in _next(stamped, 99)).is_false()
 	stamped.append("stars")
-	assert_array(_next(stamped)).is_equal(["print_numbers", "telescope", "critical_mass"])
-	var german := _german()
-	var card := UpgradeDesk.card_data("telescope")
-	for text: String in [card.title, card.body]:
-		assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
+	assert_array(_next(stamped)).is_equal(["print_numbers", "critical_mass", "rocket_engine"])
+
+
+func test_stamping_the_stars_card_puts_the_telescope_at_the_window_with_no_form_of_its_own() -> void:
+	assert_dict(UpgradeDesk.card_data(Telescope.CARD)).is_empty()
+	var save := SaveGame.new()
+	assert_bool(Telescope.bought(save)).is_false()
+	save.stamped.append("stars")
+	UpgradeDesk.apply("stars", save)
+	assert_bool(Telescope.bought(save)).is_true()
+	UpgradeDesk.apply("stars", save)  # Never filed twice.
+	assert_int(Array(save.stamped).count(Telescope.CARD)).is_equal(1)
+	# The stars card says so (translated).
+	var card := UpgradeDesk.card_data("stars")
+	assert_str(card.body).contains("telescope")
+	assert_bool(_german().has(card.body)).override_failure_message("no German for " + card.body).is_true()
+
+
+func test_a_save_past_the_stars_card_from_when_the_telescope_was_its_own_form_has_the_telescope() -> void:
+	var old := SaveGame.new()
+	old.stamped = PackedStringArray(["stars"])
+	old.offered = PackedStringArray(["print_numbers", Telescope.CARD])  # Its form still in the tray.
+	UpgradeDesk.migrate(old)
+	assert_bool(Telescope.bought(old)).is_true()
+	var fresh := SaveGame.new()  # Not there yet: no telescope.
+	UpgradeDesk.migrate(fresh)
+	assert_bool(Telescope.bought(fresh)).is_false()
 
 
 func test_critical_mass_comes_before_nuclear_research() -> void:
 	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR)
-	stamped.append_array(["print_numbers", "telescope"])
+	stamped.append("print_numbers")
 	assert_array(_next(stamped, 99)).contains(["critical_mass"])
 	assert_array(_next(stamped, 99)).not_contains(["nuclear_research"])
 	stamped.append("critical_mass")
@@ -2356,7 +2378,7 @@ func test_the_hours_cards_cost_more_in_the_order_the_player_meets_them() -> void
 
 func test_after_nuclear_research_two_or_three_nuclear_forms_lie_in_the_tray_at_once() -> void:
 	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR)
-	stamped.append_array(["print_numbers", "telescope", "critical_mass", "nuclear_research"])
+	stamped.append_array(["print_numbers", "critical_mass", "nuclear_research"])
 	assert_array(_next(stamped)).contains(["half_life", "isotope_seed"])
 	stamped.append("half_life")
 	assert_array(_next(stamped)).contains(["isotope_seed", "lead_storage"])
@@ -2386,12 +2408,6 @@ func test_the_chapter_4_tray_offers_two_or_more_forms_most_of_the_way_to_the_lau
 	assert_float(float(two_or_more) / steps).is_greater(0.6)
 
 
-func test_the_telescope_is_a_quick_buy_cheaper_than_nuclear_research() -> void:
-	var card := UpgradeDesk.card_data("telescope")
-	assert_int(card.price).is_less(UpgradeDesk.card_data("nuclear_research").price)
-	assert_int(UpgradeDesk.costs(card).size()).is_equal(1)
-
-
 func test_printing_larger_numbers_lets_the_purse_hold_two_and_a_half_times_as_much() -> void:
 	var save := SaveGame.new()
 	save.coin_limit = 16000000
@@ -2403,9 +2419,9 @@ func test_each_nuclear_card_fits_the_limits_the_cards_and_nodes_before_it_give()
 	# Coins: $16M until print_numbers, $40M from it; Findings: chapter 3's ¶900K before the decay archive (half_life).
 	for id: String in ["print_numbers", "critical_mass"]:  # Dealt together by the stars card: either may come first.
 		assert_int(UpgradeDesk.card_data(id).price).override_failure_message(id).is_less_equal(16000000)
-	for id: String in ["critical_mass", "nuclear_research", "telescope"]:
+	for id: String in ["critical_mass", "nuclear_research"]:
 		assert_int(UpgradeDesk.card_data(id).price).override_failure_message(id).is_less_equal(40000000)
-	for id: String in ["critical_mass", "nuclear_research", "telescope", "half_life"]:
+	for id: String in ["critical_mass", "nuclear_research", "half_life"]:
 		assert_int(UpgradeDesk.card_data(id).get("also", {}).get("findings", 0)).override_failure_message(id).is_less(900000)
 	for id: String in NUCLEAR.slice(1):
 		var bill := UpgradeDesk.costs(UpgradeDesk.card_data(id))
@@ -2478,8 +2494,8 @@ func test_the_six_rocket_part_cards_exist_bottom_to_top_in_the_queue() -> void:
 	assert_int(ids.find(ROCKET[0])).is_greater(ids.find("degenerate_matter"))
 
 
-func test_the_first_rocket_part_needs_the_telescope_and_each_next_part_the_one_before_it() -> void:
-	assert_array(UpgradeDesk.card_data(ROCKET[0]).needs).contains(["telescope"])
+func test_the_first_rocket_part_needs_the_stars_card_that_brings_the_telescope_and_each_next_part_the_one_before_it() -> void:
+	assert_array(UpgradeDesk.card_data(ROCKET[0]).needs).is_equal(["stars"])
 	for i in range(1, ROCKET.size()):
 		assert_array(UpgradeDesk.card_data(ROCKET[i]).needs).override_failure_message(ROCKET[i]).contains([ROCKET[i - 1]])
 
@@ -2509,7 +2525,7 @@ func test_every_rocket_part_also_costs_more_cabbages_than_the_one_before_it() ->
 
 func test_a_rocket_part_is_dealt_beside_two_open_nuclear_cards() -> void:
 	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET)
-	stamped.append_array(["print_numbers", "telescope", "critical_mass", "nuclear_research", "rocket_engine", "rocket_fins"])
+	stamped.append_array(["print_numbers", "critical_mass", "nuclear_research", "rocket_engine", "rocket_fins"])
 	assert_array(_next(stamped)).is_equal(["half_life", "isotope_seed", "rocket_tank_lower"])
 
 

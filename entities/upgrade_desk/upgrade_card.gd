@@ -127,7 +127,7 @@ const WAR_WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide_war.t
 ## The space cards (space_card: SPACE_CARD and every card after it, the rocket parts and the survey)
 ## print with a muted cold grey-blue header band instead (tools/make_card_paper_space.py). Checked
 ## before war_card: every chapter 4 card also counts as a war card (the stars card needs WAR_CARD).
-const SPACE_CARD := "telescope"
+const SPACE_CARD := "rocket_engine"
 const SPACE_MATERIAL := preload("res://assets/materials/card_paper_space.tres")
 const SPACE_WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide_space.tres")
 
@@ -660,7 +660,7 @@ static func war_card(card: Dictionary) -> bool:
 	return false
 
 
-## Whether `card` (a CARDS entry) belongs to space: the TELESCOPE (SPACE_CARD) and every card that
+## Whether `card` (a CARDS entry) belongs to space: the rocket's first part (SPACE_CARD) and every card that
 ## needs it, directly or through another. The one rule for the blue header (paper_of, PaperNote).
 static func space_card(card: Dictionary) -> bool:
 	if card.get("id", "") == SPACE_CARD:

@@ -48,7 +48,7 @@ func test_a_space_card_note_is_cut_from_the_blue_header_paper() -> void:
 	assert_object(paper._paper).is_same(PaperNote.SPACE_PAPER)
 	paper.set_card(UpgradeDesk.card_data("rezone_sun"))
 	assert_object(paper._paper).is_same(PaperNote.SPACE_PAPER)
-	paper.set_card({id = "space_priority", price = 1000, priority = true, title = "X", body = "Y", needs = ["telescope"]})
+	paper.set_card({id = "space_priority", price = 1000, priority = true, title = "X", body = "Y", needs = ["rocket_engine"]})
 	assert_object(paper._paper).is_same(PaperNote.PAPER)
 
 

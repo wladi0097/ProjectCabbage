@@ -343,7 +343,7 @@ func test_war_cards_carry_the_orange_header_and_other_cards_the_green_one() -> v
 		if card.get("priority", false):
 			continue  # The oxblood form, below.
 		if UpgradeCard.space_card(card):
-			continue  # The blue header, test_the_telescope_and_every_card_after_it_print_with_the_blue_header.
+			continue  # The blue header, test_the_rockets_first_part_and_every_card_after_it_print_with_the_blue_header.
 		var expected: StandardMaterial3D
 		if UpgradeCard.war_card(card):
 			expected = UpgradeCard.WAR_WIDE_MATERIAL if is_wide else UpgradeCard.WAR_MATERIAL
@@ -374,13 +374,13 @@ func test_the_orange_header_is_as_muted_as_the_green_one_and_the_dark_body_is_un
 		assert_float(Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()).override_failure_message(str(at)).is_less(0.03)
 
 
-func test_the_telescope_and_every_card_after_it_print_with_the_blue_header() -> void:
-	for id: String in ["telescope", "rocket_engine", "rocket_nose", "survey_drone", "replication_clause", "rezone_sun"]:
+func test_the_rockets_first_part_and_every_card_after_it_print_with_the_blue_header() -> void:
+	for id: String in ["rocket_engine", "rocket_nose", "survey_drone", "replication_clause", "rezone_sun"]:
 		var card := UpgradeDesk.card_data(id)
 		assert_bool(UpgradeCard.space_card(card)).override_failure_message(id).is_true()
 		var expected := UpgradeCard.SPACE_WIDE_MATERIAL if UpgradeCard.wide(UpgradeDesk.costs(card)) else UpgradeCard.SPACE_MATERIAL
 		assert_object(UpgradeCard.paper_of(card)).override_failure_message(id).is_same(expected)
-	# The nuclear cards and the war line before the telescope keep their orange header.
+	# The nuclear cards and the war line before the rocket keep their orange header.
 	for id: String in ["nuclear_research", "half_life", "tactics", "civil_unrest"]:
 		assert_bool(UpgradeCard.space_card(UpgradeDesk.card_data(id))).override_failure_message(id).is_false()
 	assert_bool(UpgradeCard.space_card(UpgradeDesk.NOTICE)).is_false()
