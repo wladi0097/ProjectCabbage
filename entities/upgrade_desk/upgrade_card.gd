@@ -55,6 +55,11 @@ const WAIT_LEFT := -0.158
 const WAIT_GAP := 0.008
 const WAIT_HEIGHT := 0.068
 const WAIT_SIZE := 84
+## A survey count line (SurveyGate.line) starts at WAIT_LEFT with its box (ticked once met) and the
+## icon of what it counts (Look/WaitBox, Look/WaitIcon), each WAIT_ICON high; its text starts
+## WAIT_ICON_ROOM further right.
+const WAIT_ICON := 0.021
+const WAIT_ICON_ROOM := WAIT_ICON * 2.0 + 0.006
 const TITLE_FONT := preload("res://assets/fonts/oswald_font.tres")
 ## Fine pixels and big font sizes keep the text crisp.
 const PIXEL := 0.0003
@@ -131,10 +136,15 @@ var _grip := Vector3.ZERO
 @onready var _price_icon: Sprite3D = $Look/PriceIcon
 @onready var _interactable: Interactable = $Interactable
 @onready var _share_wait: Label3D = $Look/ShareWait
+@onready var _wait_box: Sprite3D = $Look/WaitBox
+@onready var _wait_icon: Sprite3D = $Look/WaitIcon
 @onready var _prices: Array[Node3D] = [$Look/Price, $Look/PriceIcon, $Look/Also, $Look/Farms, $Look/FarmIcon]
 var _lifting: Tween
 var _flying: Tween
 var _blinking: Tween
+## What show_share_wait was last given (a blink puts it back).
+var _wait_line := ""
+var _wait_gate := {}
 ## Each paper (MATERIAL, WIDE_MATERIAL) dyed PRIORITY_TINT, built once: {paper: dyed}.
 static var _priority_materials := {}
 
@@ -404,34 +414,46 @@ func blink() -> void:
 			for label in labels:
 				label.set(&"modulate", colour))
 		_blinking.tween_interval(BLINK_TIME)
-	_blinking.tween_callback(func() -> void: show_share_wait(_share_wait.text if _share_wait.visible else ""))
+	_blinking.tween_callback(func() -> void: show_share_wait(_wait_line, _wait_gate))
 	var shake := create_tween()
 	for x in [SHAKE, -SHAKE, SHAKE * 0.5, 0.0]:
 		shake.tween_property(_look, "position:x", x, 0.04)
 
 
-## Waiting for its universe share (`line`: UpgradeDesk.share_wait), the card prints `line` bottom left
-## and fades its prices (WAIT_INK); "" (the share owned) clears both.
-func show_share_wait(line: String) -> void:
-	var box := wait_box(_prices_left())
+## Waiting (`line`: UpgradeDesk.share_wait), the card prints `line` bottom left and fades its prices
+## (WAIT_INK); "" clears both. A survey count (`gate`: SurveyGate.line) prints instead, after its box and
+## icon, and stays once met, its box ticked and its prices back in INK.
+func show_share_wait(line: String, gate := {}) -> void:
+	_wait_line = line
+	_wait_gate = gate
+	var counted := not gate.is_empty()
+	var shown: String = gate.text if counted else line
+	var left := WAIT_LEFT + (WAIT_ICON_ROOM if counted else 0.0)
+	var box := wait_box(_prices_left(), left)
+	_share_wait.position.x = left
 	_share_wait.width = box.x / PIXEL
-	_share_wait.font_size = fit_size(line, WAIT_SIZE, box)
-	_share_wait.text = line
-	_share_wait.visible = line != ""
+	_share_wait.font_size = fit_size(shown, WAIT_SIZE, box)
+	_share_wait.text = shown
+	_share_wait.visible = shown != ""
+	_wait_box.visible = counted
+	_wait_icon.visible = counted
+	if counted:
+		_wait_box.texture = SurveyGate.box(gate.met)
+		_wait_icon.texture = gate.icon
 	for price_part in _prices:
-		price_part.set(&"modulate", WAIT_INK if _share_wait.visible else INK)
+		price_part.set(&"modulate", WAIT_INK if line != "" else INK)
 
 
 ## Plays the desk's sound `sound` (a SoundCue on the UpgradeDesk) at the card.
 ## Whether `card` (a CARDS entry) can lie in the tray short of what it needs (UpgradeDesk.share_wait):
-## a universe share (`pct`) or the rocket built (`assembled`).
+## a survey count (SurveyGate) or the rocket built (`assembled`).
 static func gated(card: Dictionary) -> bool:
-	return card.has("pct") or card.has("assembled")
+	return SurveyGate.unit_of(card) != "" or card.has("assembled")
 
 
-## The box (metres) the share line wraps in when the prices on its line start at x `prices_left`.
-static func wait_box(prices_left: float) -> Vector2:
-	return Vector2(prices_left - WAIT_GAP - WAIT_LEFT, WAIT_HEIGHT)
+## The box (metres) the share line wraps in from x `left` when the prices on its line start at x `prices_left`.
+static func wait_box(prices_left: float, left := WAIT_LEFT) -> Vector2:
+	return Vector2(prices_left - WAIT_GAP - left, WAIT_HEIGHT)
 
 
 ## Where the leftmost price print on the bottom line starts (x, metres in look space).

@@ -6,9 +6,9 @@ extends Control
 ## rules (research/chapter4-survey.md section 7). Every repeatable survey upgrade is a chain of steps
 ## (`fleet_1`..`fleet_4`); the save keeps each chain's level (save.survey_tree, "fleet": 2), which is
 ## what the survey reads (level). Each branch shows once its paper card (`card`) is stamped, and each
-## step also waits for its tape place (`place`: log10 of the converted Earths), read from the share of
-## the universe owned (save.universe_owned, %), never from the minutes played. Prices, places and
-## steps are tools/survey_sim.py's TREE (place_at of each step's minute). Positions: every chain is a
+## step also waits for its count (SurveyGate: `planets`, `systems` or `galaxies`, in the unit of the
+## stage it is met at), never for the minutes played. Prices and steps are tools/survey_sim.py's TREE;
+## each count is the tape place of its step's minute there (place_at), in that stage's unit. Positions: every chain is a
 ## straight ray out from its heading, steep enough that each title clears the next node, and no line
 ## runs under another node or label (survey_tree_test's layout tests). Round the hub, clockwise from the
 ## top: EMPLOYEE OF THE MONTH and RAISE THE CAP I–II (paid in commendations) straight up, ACQUISITIONS
@@ -55,134 +55,134 @@ const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, allot = 1.6,
 
 const NODES := [
 	{id = "employee_month", parent = "", at = Vector2(0.0, -0.4), icon = "chair", price = 1, currency = "findings",
-		card = REPLICATION_CARD, place = 0.06, title = "EMPLOYEE OF THE MONTH",
+		card = REPLICATION_CARD, planets = 4, title = "EMPLOYEE OF THE MONTH",
 		body = "Recognised for showing up. Once.\nDrone 1 wears a name tag and leaves a brighter trail."},
 	# FLEET (up-left): build ×1.25 a step.
 	{id = "fleet_1", parent = "", at = Vector2(-0.7, -0.68), icon = "puck", price = 500000,
-		card = REPLICATION_CARD, place = 0.08, title = "FLEET EXPANSION I",
+		card = REPLICATION_CARD, planets = 7, title = "FLEET EXPANSION I",
 		body = "The clause has been read aloud at every site.\nEvery body we own builds 25% more drones."},
 	{id = "fleet_2", parent = "fleet_1", at = Vector2(-0.81, -1.0), icon = "puck", price = 1000000,
-		card = REPLICATION_CARD, place = 2.50, title = "FLEET EXPANSION II",
+		card = REPLICATION_CARD, planets = 12, title = "FLEET EXPANSION II",
 		body = "Headcount targets were raised. The drones were not consulted.\nEvery body we own builds another 25% more drones."},
 	{id = "fleet_3", parent = "fleet_2", at = Vector2(-0.92, -1.32), icon = "puck", price = 2000000,
-		card = REPLICATION_CARD, place = 6.78, title = "FLEET EXPANSION III",
+		card = REPLICATION_CARD, systems = 18, title = "FLEET EXPANSION III",
 		body = "Each site now runs a second line, and a second form for it.\nEvery body we own builds another 25% more drones."},
 	{id = "fleet_4", parent = "fleet_3", at = Vector2(-1.03, -1.64), icon = "puck", price = 4000000,
-		card = REPLICATION_CARD, place = 9.50, title = "FLEET EXPANSION IV",
+		card = REPLICATION_CARD, systems = 9500, title = "FLEET EXPANSION IV",
 		body = "Growth is no longer a goal. It is a reporting requirement.\nEvery body we own builds another 25% more drones."},
 	# ACQUISITIONS (up-right): conversion ×1.25 a step.
 	{id = "onboard_1", parent = "", at = Vector2(0.7, -0.68), icon = "hand", price = 500000,
-		card = REPLICATION_CARD, place = 0.29, title = "HOSTILE ONBOARDING I",
+		card = REPLICATION_CARD, planets = 8, title = "HOSTILE ONBOARDING I",
 		body = "Resistance is now met with a welcome pack.\nDrones convert grey bodies 25% faster."},
 	{id = "onboard_2", parent = "onboard_1", at = Vector2(0.81, -1.0), icon = "hand", price = 1000000,
-		card = REPLICATION_CARD, place = 4.50, title = "HOSTILE ONBOARDING II",
+		card = REPLICATION_CARD, planets = 13, title = "HOSTILE ONBOARDING II",
 		body = "The welcome pack is now mandatory.\nDrones convert grey bodies another 25% faster."},
 	{id = "onboard_3", parent = "onboard_2", at = Vector2(0.92, -1.32), icon = "hand", price = 2000000,
-		card = REPLICATION_CARD, place = 7.50, title = "HOSTILE ONBOARDING III",
+		card = REPLICATION_CARD, systems = 95, title = "HOSTILE ONBOARDING III",
 		body = "Orientation is one session. Attendance is assumed.\nDrones convert grey bodies another 25% faster."},
 	{id = "onboard_4", parent = "onboard_3", at = Vector2(1.03, -1.64), icon = "hand", price = 4000000,
-		card = REPLICATION_CARD, place = 11.05, title = "HOSTILE ONBOARDING IV",
+		card = REPLICATION_CARD, systems = 340000, title = "HOSTILE ONBOARDING IV",
 		body = "Objections are logged, filed and lost, in that order.\nDrones convert grey bodies another 25% faster."},
 	# DISPATCH (left): TRANSIT, flight speed ×1.5 a step. It opens
 	# with the clause, not STANDING ORDERS: SYSTEM is played by hand, and faster drones help the hand.
 	{id = "transit_1", parent = "", at = Vector2(-0.99, -0.36), icon = "belt", price = 500000,
-		card = REPLICATION_CARD, place = 0.70, title = "EXPEDITED TRANSIT I",
+		card = REPLICATION_CARD, planets = 9, title = "EXPEDITED TRANSIT I",
 		body = "Travel claims are now approved in advance.\nDrones fly 50% faster. Every trip takes a third less time."},
 	{id = "transit_2", parent = "transit_1", at = Vector2(-1.22, -0.68), icon = "belt", price = 1000000,
-		card = REPLICATION_CARD, place = 5.70, title = "EXPEDITED TRANSIT II",
+		card = REPLICATION_CARD, systems = 2, title = "EXPEDITED TRANSIT II",
 		body = "Rest stops have been reclassified as distractions.\nDrones fly another 50% faster. Every trip takes a third less time."},
 	{id = "transit_3", parent = "transit_2", at = Vector2(-1.45, -1.0), icon = "belt", price = 2000000,
-		card = REPLICATION_CARD, place = 6.44, title = "EXPEDITED TRANSIT III",
+		card = REPLICATION_CARD, systems = 8, title = "EXPEDITED TRANSIT III",
 		body = "Routes are planned by the shortest available form.\nDrones fly another 50% faster. Every trip takes a third less time."},
 	{id = "transit_4", parent = "transit_3", at = Vector2(-1.68, -1.32), icon = "belt", price = 4000000,
-		card = REPLICATION_CARD, place = 14.35, title = "EXPEDITED TRANSIT IV",
+		card = REPLICATION_CARD, systems = 670000000, title = "EXPEDITED TRANSIT IV",
 		body = "The speed of light is under review.\nDrones fly another 50% faster. Every trip takes a third less time."},
 	# RAISE THE CAP I–II: straight up above EMPLOYEE OF THE MONTH, paid in commendations (cap 8 → 12 → 16).
 	{id = "raise_cap_1", parent = "employee_month", at = Vector2(0.0, -0.72), icon = "desk", price = 1000,
-		currency = "commendations", card = HR_CARD, place = 29.22, title = "RAISE THE CAP I",
+		currency = "commendations", card = HR_CARD, galaxies = 330000000000, title = "RAISE THE CAP I",
 		body = "Exemplary conduct has been converted into headroom.\nThe drone specification takes 12 BOOST points, not 8."},
 	{id = "raise_cap_2", parent = "raise_cap_1", at = Vector2(0.0, -1.04), icon = "desk", price = 1500,
-		currency = "commendations", card = HR_CARD, place = 29.57, title = "RAISE THE CAP II",
+		currency = "commendations", card = HR_CARD, galaxies = 740000000000, title = "RAISE THE CAP II",
 		body = "The ceiling has been moved. Nobody saw who moved it.\nThe drone specification takes 16 BOOST points, not 12."},
 	# HUMAN RESOURCES (down-left): COMMENDATION ×2, HAZARD ×2.
 	{id = "commend_1", parent = "", at = Vector2(-0.84, 1.06), icon = "lens", price = 8000000,
-		card = HR_CARD, place = 9.12, title = "COMMENDATION SCHEDULE I",
+		card = HR_CARD, systems = 4000, title = "COMMENDATION SCHEDULE I",
 		body = "Won battles pay 25% more commendations."},
 	{id = "commend_2", parent = "commend_1", at = Vector2(-0.92, 1.39), icon = "lens", price = 750000000,
-		card = HR_CARD, place = 29.57, title = "COMMENDATION SCHEDULE II",
+		card = HR_CARD, galaxies = 740000000000, title = "COMMENDATION SCHEDULE II",
 		body = "Won battles pay another 25% more commendations."},
 	{id = "hazard_1", parent = "", at = Vector2(-1.02, 0.7), icon = "megaphone", price = 10000000,
-		card = HR_CARD, place = 9.75, title = "HAZARD PAY I",
+		card = HR_CARD, systems = 17000, title = "HAZARD PAY I",
 		body = "Danger has been recognised as a line item.\nOur drones fight 25% harder."},
 	{id = "hazard_2", parent = "hazard_1", at = Vector2(-1.3, 1.0), icon = "megaphone", price = 825000000,
-		card = HR_CARD, place = 29.67, title = "HAZARD PAY II",
+		card = HR_CARD, galaxies = 940000000000, title = "HAZARD PAY II",
 		body = "The line item has been doubled and then reviewed.\nOur drones fight another 25% harder."},
 	# RETENTION ×2, CROSS-FUNCTIONAL (off HAZARD I), FULL CREDIT (after COMMENDATION II).
 	{id = "retention_1", parent = "", at = Vector2(-0.44, 0.94), icon = "chair", price = 150000, currency = "findings",
-		card = HR_CARD, place = 9.25, title = "RETENTION SCHEME I",
+		card = HR_CARD, systems = 5300, title = "RETENTION SCHEME I",
 		body = "Walkouts brew 20% slower."},
 	{id = "retention_2", parent = "retention_1", at = Vector2(-0.44, 1.27), icon = "chair", price = 225000,
-		currency = "findings", card = HR_CARD, place = 13.25, title = "RETENTION SCHEME II",
+		currency = "findings", card = HR_CARD, systems = 53000000, title = "RETENTION SCHEME II",
 		body = "Walkouts brew another 20% slower."},
 	{id = "crossfunc", parent = "hazard_1", at = Vector2(-1.38, 0.34), icon = "belt", price = 10000000,
-		card = AGILE_CARD, place = 11.60, title = "CROSS-FUNCTIONAL",
+		card = AGILE_CARD, systems = 1200000, title = "CROSS-FUNCTIONAL",
 		body = "Each ASSERTIVENESS point adds 0.25 clash strength, not 0.15."},
 	{id = "full_credit", parent = "commend_2", at = Vector2(-1.0, 1.72), icon = "lens", price = 975000000,
-		card = HR_CARD, place = 29.78, title = "FULL CREDIT",
+		card = HR_CARD, galaxies = 1200000000000, title = "FULL CREDIT",
 		body = "Battles won by the autopilot pay full commendations, not half."},
 	# SUGGESTION BOX (fun).
 	{id = "suggestion_box", parent = "", at = Vector2(-1.0, 0.02), icon = "crate", price = 1, currency = "findings",
-		card = HR_CARD, place = 8.62, title = "SUGGESTION BOX",
+		card = HR_CARD, systems = 1200, title = "SUGGESTION BOX",
 		body = "Every suggestion will be read, logged and filed.\nThe survey tape prints the drones' suggestions."},
 	# SUPPLY LINE (straight down, toward the farm): ALLOTMENT YIELD, paid in cabbages,
 	# ORBITAL ALLOTMENTS' rate per place ×1.6 a step (3 → 4.8 → 7.7 → 12.3%).
 	{id = "allot_1", parent = "", at = Vector2(0.0, 0.78), icon = "sprout", price = 400000, currency = "stock",
-		card = ALLOTMENTS_CARD, place = 29.65, title = "ALLOTMENT YIELD I",
+		card = ALLOTMENTS_CARD, galaxies = 890000000000, title = "ALLOTMENT YIELD I",
 		body = "The farm grows 4.8% more cabbages, not 3%, for each tenfold rise in universe share."},
 	{id = "allot_2", parent = "allot_1", at = Vector2(0.0, 1.11), icon = "sprout", price = 800000, currency = "stock",
-		card = ALLOTMENTS_CARD, place = 29.72, title = "ALLOTMENT YIELD II",
+		card = ALLOTMENTS_CARD, galaxies = 1000000000000, title = "ALLOTMENT YIELD II",
 		body = "The farm grows 7.7% more cabbages, not 4.8%, for each tenfold rise in universe share."},
 	{id = "allot_3", parent = "allot_2", at = Vector2(0.0, 1.44), icon = "sprout", price = 1200000, currency = "stock",
-		card = ALLOTMENTS_CARD, place = 29.78, title = "ALLOTMENT YIELD III",
+		card = ALLOTMENTS_CARD, galaxies = 1200000000000, title = "ALLOTMENT YIELD III",
 		body = "The farm grows 12.3% more cabbages, not 7.7%, for each tenfold rise in universe share."},
 	# THE HEAD OFFICE (right, four rays off its heading): SHORTER NOTICE PERIOD up-right,
 	# charge ×0.8 a step (22 → 9.0 s).
 	{id = "notice_1", parent = "", at = Vector2(0.99, -0.36), icon = "clock", price = 20000000,
-		card = STALK_CARD, place = 14.90, title = "SHORTER NOTICE PERIOD I",
+		card = STALK_CARD, systems = 2400000000, title = "SHORTER NOTICE PERIOD I",
 		body = "The Head Office charges its directive in 17.6 s, not 22 s."},
 	{id = "notice_2", parent = "notice_1", at = Vector2(1.22, -0.68), icon = "clock", price = 50000000,
-		card = STALK_CARD, place = 25.17, title = "SHORTER NOTICE PERIOD II",
+		card = STALK_CARD, galaxies = 30000000, title = "SHORTER NOTICE PERIOD II",
 		body = "The Head Office charges its directive in 14.1 s, not 17.6 s."},
 	{id = "notice_3", parent = "notice_2", at = Vector2(1.45, -1.0), icon = "clock", price = 60000000,
-		card = STALK_CARD, place = 27.00, title = "SHORTER NOTICE PERIOD III",
+		card = STALK_CARD, galaxies = 2000000000, title = "SHORTER NOTICE PERIOD III",
 		body = "The Head Office charges its directive in 11.3 s, not 14.1 s."},
 	# (NOTICE IV cut 2026-11-28: bought after 68 it saved under 0.2 min of UNIVERSE.)
 	# STRATEGIC PIVOT down-right: turn ×1.25 a step (4 → 12.2°/s).
 	{id = "pivot_1", parent = "", at = Vector2(0.8, 0.66), icon = "megaphone", price = 10000000,
-		card = STALK_CARD, place = 17.83, title = "STRATEGIC PIVOT I",
+		card = STALK_CARD, galaxies = 2, title = "STRATEGIC PIVOT I",
 		body = "The Head Office turns at 5°/s, not 4°/s."},
 	{id = "pivot_2", parent = "pivot_1", at = Vector2(0.92, 0.98), icon = "megaphone", price = 25000000,
-		card = STALK_CARD, place = 28.58, title = "STRATEGIC PIVOT II",
+		card = STALK_CARD, galaxies = 76000000000, title = "STRATEGIC PIVOT II",
 		body = "The Head Office turns at 6.25°/s, not 5°/s."},
 	{id = "pivot_3", parent = "pivot_2", at = Vector2(1.04, 1.3), icon = "megaphone", price = 550000000,
-		card = STALK_CARD, place = 29.22, title = "STRATEGIC PIVOT III",
+		card = STALK_CARD, galaxies = 330000000000, title = "STRATEGIC PIVOT III",
 		body = "The Head Office turns at 7.8°/s, not 6.25°/s."},
 	{id = "pivot_4", parent = "pivot_3", at = Vector2(1.16, 1.62), icon = "megaphone", price = 800000000,
-		card = STALK_CARD, place = 29.40, title = "STRATEGIC PIVOT IV",
+		card = STALK_CARD, galaxies = 500000000000, title = "STRATEGIC PIVOT IV",
 		body = "The Head Office turns at 9.8°/s, not 7.8°/s."},
 	{id = "pivot_5", parent = "pivot_4", at = Vector2(1.28, 1.94), icon = "megaphone", price = 1100000000,
-		card = STALK_CARD, place = 29.48, title = "STRATEGIC PIVOT V",
+		card = STALK_CARD, galaxies = 600000000000, title = "STRATEGIC PIVOT V",
 		body = "The Head Office turns at 12.2°/s, not 9.8°/s."},
 	# COUNTERSIGNATURE (down-right), a holding's wait after a sign-off ×0.75 a step (20 → 15 → 11 s),
 	# and OPEN DOOR POLICY (right, fun).
 	{id = "countersign_1", parent = "", at = Vector2(1.04, 0.34), icon = "hand", price = 1200000000,
-		card = STALK_CARD, place = 29.52, title = "COUNTERSIGNATURE I",
+		card = STALK_CARD, galaxies = 660000000000, title = "COUNTERSIGNATURE I",
 		body = "A holding waits 15 s after a sign-off, not 20 s."},
 	{id = "countersign_2", parent = "countersign_1", at = Vector2(1.4, 0.7), icon = "hand", price = 1600000000,
-		card = STALK_CARD, place = 29.91, title = "COUNTERSIGNATURE II",
+		card = STALK_CARD, galaxies = 1600000000000, title = "COUNTERSIGNATURE II",
 		body = "A holding waits 11 s after a sign-off, not 15 s."},
 	{id = "open_door", parent = "", at = Vector2(1.17, -0.03), icon = "desk", price = 1,
-		card = STALK_CARD, place = 15.18, title = "OPEN DOOR POLICY",
+		card = STALK_CARD, systems = 4500000000, title = "OPEN DOOR POLICY",
 		body = "When idle, the Head Office keeps its outer leaves a crack open, showing lit desks."},
 ]
 ## Each branch's heading: [title, spot, its first nodes, its category's description]
@@ -201,7 +201,6 @@ const THEMES := [
 	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "pivot_1", "countersign_1", "open_door"],
 		"All departments report to the Head Office.\nIt charges sooner, turns faster, and holdings wait less for a countersignature."],
 ]
-const TAPE_WAIT := "OPENS AT UNIVERSE OWNED:"
 
 @export var approve_sound: AudioStream
 @export var denied_sound: AudioStream
@@ -280,11 +279,6 @@ func _play(stream: AudioStream) -> void:
 static func place_pct(place: float) -> float:
 	return pow(10.0, place - 28.0)
 
-
-## The tape at `place` as the popup writes it, the share in plain words (Num.share: "1 IN 52
-## SEXTILLION", from 1 % the percent).
-static func tape_text(place: float) -> String:
-	return Num.share(place_pct(place))
 
 
 ## How many steps of chain `chain` ("fleet") the save has bought.
@@ -374,9 +368,9 @@ static func is_shown(id: String, save: SaveGame) -> bool:
 	return not node.is_empty() and save.stamped.has(node.card)
 
 
-## Whether the tape has reached node `id`'s place.
-static func tape_reached(id: String, save: SaveGame) -> bool:
-	return save.universe_owned >= place_pct(node_data(id).place) * (1.0 - 1e-9)
+## Whether the survey holds node `id`'s count (SurveyGate.met).
+static func gate_met(id: String, save: SaveGame) -> bool:
+	return SurveyGate.met(node_data(id), save)
 
 
 static func is_reachable(id: String, save: SaveGame) -> bool:
@@ -392,9 +386,9 @@ static func is_dept(_id: String) -> bool:
 	return false
 
 
-## "tape" while node `id` waits for its tape place (drawn locked: a padlock and a dashed edge).
+## "count" while node `id` waits for its count (drawn locked: a padlock and a dashed edge).
 static func locked_by(id: String, save: SaveGame) -> String:
-	return "tape" if not is_bought(id, save) and not tape_reached(id, save) else ""
+	return "count" if not is_bought(id, save) and not gate_met(id, save) else ""
 
 
 static func is_bought(id: String, save: SaveGame) -> bool:
@@ -425,7 +419,8 @@ static func buy(id: String, save: SaveGame) -> bool:
 	return true
 
 
-## What node `id` waits for, for its popup: its card (a form lock), its parent, or the tape's place.
+## What node `id` waits for, for its popup: its card (a form lock) or its parent. Its count has a line
+## of its own (UpgradeTree draws SurveyGate.line), ticked once met.
 static func requirement(id: String, save: SaveGame) -> Array:
 	if is_bought(id, save):
 		return []
@@ -434,8 +429,6 @@ static func requirement(id: String, save: SaveGame) -> Array:
 		return UpgradeTree.form_lock(node.card, save)
 	if node.parent != "" and not is_bought(node.parent, save):
 		return ["REQUIRES:", node_data(node.parent).title]
-	if not tape_reached(id, save):
-		return [TAPE_WAIT, tape_text(node.place)]
 	return []
 
 
@@ -451,7 +444,7 @@ static func themes_shown(save: SaveGame) -> Array[bool]:
 	return out
 
 
-## Besides zoom and size, what changes the drawing: cards, levels, steps the tape has reached, what
+## Besides zoom and size, what changes the drawing: cards, levels, steps whose counts are met, what
 ## the budget covers.
 static func drawn_key(save: SaveGame) -> Array:
 	var steps := 0
@@ -459,6 +452,6 @@ static func drawn_key(save: SaveGame) -> Array:
 	var covered := 0
 	for node: Dictionary in NODES:
 		steps += int(is_bought(node.id, save))
-		reached += int(tape_reached(node.id, save))
+		reached += int(gate_met(node.id, save))
 		covered += int(save.get(UpgradeTree.currency_of(node)) >= node.price)
 	return [save.stamped.size(), steps, reached, covered]

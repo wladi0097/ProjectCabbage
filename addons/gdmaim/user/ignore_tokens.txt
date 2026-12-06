@@ -796,3 +796,8 @@ grievance_ignored
 map
 start
 transform
+galaxies
+met
+planets
+systems
+text

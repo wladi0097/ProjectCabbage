@@ -412,37 +412,72 @@ func test_a_long_name_and_subline_title_breaks_after_its_colon_never_leaving_a_w
 	assert_str(UpgradeCard.heading_text("NUCLEAR FAMILY", UpgradeCard.HEADING_BOX)).is_equal("NUCLEAR FAMILY")
 
 
-func test_a_card_short_of_its_universe_share_prints_the_share_and_fades_its_price_until_it_is_owned() -> void:
-	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("replication_clause")))
+## `save` on the SYSTEM board with its first `ours` bodies ours (Earth first).
+func _bodies(ours: int) -> SaveGame:
+	var board := PackedByteArray()
+	board.resize(13)
+	for i in ours:
+		board[i] = Survey.OURS
+	var save := SaveGame.new()
+	save.survey_owner = board
+	return save
+
+
+func test_an_unmet_count_prints_an_empty_box_and_fades_the_price_and_a_met_one_a_ticked_box() -> void:
+	var data := UpgradeDesk.card_data("replication_clause")
+	var card: UpgradeCard = auto_free(UpgradeCard.create(data))
 	add_child(card)
 	var wait := card.get_node("Look/ShareWait") as Label3D
+	var box := card.get_node("Look/WaitBox") as Sprite3D
+	var icon := card.get_node("Look/WaitIcon") as Sprite3D
 	var price := card.get_node("Look/Price") as Label3D
-	card.show_share_wait("NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE")
-	assert_bool(wait.visible).is_true()
-	assert_str(wait.text).is_equal("NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE")
+	var short := _bodies(1)
+	card.show_share_wait(UpgradeDesk.share_wait(data, short), SurveyGate.line(data, short))
+	assert_str(wait.text).is_equal("PLANETS: 1/2")
+	assert_bool(box.visible and icon.visible).is_true()
+	assert_object(box.texture).is_same(SurveyGate.BOX_OFF)
+	assert_object(icon.texture).is_same(SurveyGate.ICON.planets)
 	assert_that(price.modulate).is_equal(UpgradeCard.WAIT_INK)
-	card.show_share_wait("")
-	assert_bool(wait.visible).is_false()
+	var met := _bodies(2)
+	card.show_share_wait(UpgradeDesk.share_wait(data, met), SurveyGate.line(data, met))
+	assert_bool(wait.visible).is_true()  # Kept once met, ticked.
+	assert_str(wait.text).is_equal("PLANETS: 2/2")
+	assert_object(box.texture).is_same(SurveyGate.BOX_ON)
 	assert_that(price.modulate).is_equal(UpgradeCard.INK)
+	card.show_share_wait("")  # No count at all (the rocket's wait over): nothing printed.
+	assert_bool(wait.visible or box.visible or icon.visible).is_false()
 
 
 func test_the_line_a_waiting_card_prints_is_big_enough_to_read_and_stays_beside_the_price_box() -> void:
-	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("replication_clause")))
+	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("launch_authorisation")))
 	add_child(card)
 	var wait := card.get_node("Look/ShareWait") as Label3D
 	var price := card.get_node("Look/Price") as Label3D
-	for line: String in ["NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE", "BENÖTIGT 1 VON 988 QUADRILLIARDEN DES UNIVERSUMS",
-			"NEEDS THE ROCKET BUILT ON THE PAD", "BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE"]:
+	for line: String in ["NEEDS THE ROCKET BUILT ON THE PAD", "BENÖTIGT DIE FERTIGE RAKETE AUF DER STARTRAMPE"]:
 		card.show_share_wait(line)
 		assert_int(wait.font_size).override_failure_message(line).is_greater_equal(56)  # Was 50: unreadable.
 		var box := Vector2(wait.width * UpgradeCard.PIXEL, UpgradeCard.WAIT_HEIGHT)
 		assert_bool(UpgradeCard.fits(line, wait.font_size, box)).override_failure_message(line).is_true()
 		# It ends before the price box.
 		assert_float(UpgradeCard.WAIT_LEFT + box.x).is_less(price.position.x - UpgradeCard.PRICE_WIDTH * 0.5)
-	# A card in two currencies leaves the other price room on the line.
-	var bill: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("allotments")))
-	add_child(bill)
-	bill.show_share_wait("NEEDS 1 IN 1 OCTILLION OF THE UNIVERSE")
-	var also := bill.get_node("Look/Also") as Label3D
-	var also_left := also.position.x - UpgradeCard.TITLE_FONT.get_string_size(also.text, HORIZONTAL_ALIGNMENT_LEFT, -1, also.font_size).x * UpgradeCard.PIXEL
-	assert_float(UpgradeCard.WAIT_LEFT + (bill.get_node("Look/ShareWait") as Label3D).width * UpgradeCard.PIXEL).is_less(also_left)
+
+
+func test_every_survey_count_line_fits_its_card_in_every_language_beside_its_box_icon_and_prices() -> void:
+	var save := SaveGame.new()
+	save.universe_owned = 100.0  # Every count met: the widest text, need over need.
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for data: Dictionary in UpgradeDesk.CARDS:
+			if SurveyGate.unit_of(data) == "":
+				continue
+			var card: UpgradeCard = auto_free(UpgradeCard.create(data))
+			add_child(card)
+			var gate := SurveyGate.line(data, save)
+			card.show_share_wait("", gate)
+			var wait := card.get_node("Look/ShareWait") as Label3D
+			var where := "%s %s" % [data.id, locale]
+			assert_int(wait.font_size).override_failure_message(where).is_greater_equal(56)
+			var room := Vector2(wait.width * UpgradeCard.PIXEL, UpgradeCard.WAIT_HEIGHT)
+			assert_bool(UpgradeCard.fits(gate.text, wait.font_size, room)).override_failure_message(where).is_true()
+			assert_float(wait.position.x - (card.get_node("Look/WaitIcon") as Sprite3D).position.x).override_failure_message(where).is_greater(UpgradeCard.WAIT_ICON * 0.5)
+			assert_float(wait.position.x + room.x).override_failure_message(where).is_less(card._prices_left())

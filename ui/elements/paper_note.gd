@@ -38,8 +38,10 @@ const BODY_SIZE := 30
 const PRICE_SIZE := 34
 const PRICE_PAD := Vector2(14, 6)
 const PRICE_RULE := Color(0.5, 0.5, 0.49)
-## The universe share a card still waits for, left of the price (set_card `wait`).
+## What a card still waits for, left of the price (set_card `wait`); a survey count (`gate`) prints
+## after its box and icon, each WAIT_ICON px.
 const WAIT_SIZE := 28
+const WAIT_ICON := 24.0
 ## Under the price, a strip of its own names every sign on the bill (legend): "$ COINS", "¶ FINDINGS",
 ## the cabbage icon "CABBAGES", the farm icon "FARMS HELD", after LEGEND_HEAD, in LEGEND_SIZE print.
 const LEGEND_HEAD := "ACCEPTED TENDER:"
@@ -56,8 +58,10 @@ var _tint := Color.WHITE
 ## The texture the paper is cut from: PAPER, SPACE_PAPER for a space card, WAR_PAPER for a war card
 ## (a priority form keeps PAPER, dyed).
 var _paper: Texture2D = PAPER
-## The universe share the card still waits for (UpgradeDesk.share_wait), left of the price; "" for none.
+## What the card still waits for (UpgradeDesk.share_wait), left of the price; "" for none.
 var _wait := ""
+## Its survey count line (SurveyGate.line), {} for none: printed in place of _wait, kept once met.
+var _gate := {}
 var _body := TextParagraph.new()
 ## Characters of _body that are the flavour line.
 var _flavour_len := 0
@@ -65,9 +69,11 @@ static var _italics := {}
 
 
 ## Shows card `card` (an UpgradeDesk.CARDS entry); `wait` (UpgradeDesk.share_wait) stands left of
-## its price, which then prints faded like the card's (UpgradeCard.WAIT_INK).
-func set_card(card: Dictionary, wait := "") -> void:
+## its price, which then prints faded like the card's (UpgradeCard.WAIT_INK). A survey count (`gate`:
+## SurveyGate.line) stands there instead, after its box (ticked once met) and icon.
+func set_card(card: Dictionary, wait := "", gate := {}) -> void:
 	_wait = wait
+	_gate = gate
 	_form = tr(UpgradeCard.form_of(card))
 	_tint = UpgradeCard.paper_tint(card)
 	_paper = PAPER
@@ -151,7 +157,13 @@ func _draw() -> void:
 	var price_line := box.position.y + PRICE_PAD.y + TITLE_FONT.get_ascent(PRICE_SIZE)
 	UpgradeCard.draw_bill(self, TITLE_FONT, Vector2(box.end.x - PRICE_PAD.x, price_line), _bill, PRICE_SIZE,
 			UpgradeCard.WAIT_INK if _wait != "" else INK)
-	if _wait != "":
+	if not _gate.is_empty():
+		var top := price_line - WAIT_SIZE * 0.37 - WAIT_ICON * 0.5
+		draw_texture_rect(SurveyGate.box(_gate.met), Rect2(Vector2(x, top), Vector2.ONE * WAIT_ICON), false, INK)
+		draw_texture_rect(_gate.icon, Rect2(Vector2(x + WAIT_ICON + 6.0, top), Vector2.ONE * WAIT_ICON), false, INK)
+		var after := WAIT_ICON * 2.0 + 16.0
+		draw_string(TITLE_FONT, Vector2(x + after, price_line), _gate.text, HORIZONTAL_ALIGNMENT_LEFT, box.position.x - x - after - PRICE_PAD.x, WAIT_SIZE, INK)
+	elif _wait != "":
 		draw_string(TITLE_FONT, Vector2(x, price_line), _wait, HORIZONTAL_ALIGNMENT_LEFT, box.position.x - x - PRICE_PAD.x, WAIT_SIZE, INK)
 
 

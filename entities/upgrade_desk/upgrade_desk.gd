@@ -460,26 +460,26 @@ Starts chapter 4: nuclear forms and a telescope for the window arrive in your tr
 		body = "Free. Clears the rocket for launch: the launch post rises beside the pad. Click the telescope and press the red button."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
-	# at most one stampable and one short of its share lie in the tray at a time (next_cards). Each waits on the universe share, never on a
-	# clock: `pct` (the tape place in section 7's column, as the percent 10^(place - 28), rounded down) is
-	# checked against save.universe_owned and never spent; the drone waits for the launch (`launch`).
-	# Dealt as soon as its other gates are met (due), the share printed on it (share_wait); stamped only
-	# once the share is owned (share_reached). While the next one waits, the telescope nods (survey_waiting).
+	# at most one stampable and one short of its count lie in the tray at a time (next_cards). Each waits on a
+	# count, never on a clock: SurveyGate's `planets`, `systems` or `galaxies` (the tape place in section 7's
+	# column, in the unit of the stage it is met at), checked and never spent; the drone waits for the launch (`launch`).
+	# Dealt as soon as its other gates are met (due), the count printed on it with a box, ticked once met
+	# (SurveyGate.line); stamped only once it is met (share_reached). While the next one waits, the telescope nods (survey_waiting).
 	# Prices from tools/survey_sim.py (passing `python tools/pace.py check`).
 	# The drone is never dealt: the launch files it stamped (launch_payload), so Drone 1 waits at Earth
 	# as the survey opens. The card stays for the order (`needs`) and the approved list.
 	{id = "survey_drone", price = 0, launch = true, survey = true, title = "LAUNCH PAYLOAD: ONE SURVEY DRONE", needs = ["launch_authorisation"],
 		body = "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
-	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
+	{id = "replication_clause", price = 1000000, planets = 2, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
 		body = "Every body you turn to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the bottom."},
-	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
+	{id = "extended_survey", price = 2000000, planets = 3, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them."},
-	{id = "allotments", price = 3000000, also = {findings = 50000}, pct = 1e-27, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
+	{id = "allotments", price = 3000000, also = {findings = 50000}, planets = 9, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
 		body = "The farm grows 3% more cabbages for each tenfold rise in universe share since the launch. SUPPLY LINE opens on the SURVEY sheet."},
-	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, pct = 1e-26, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
+	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, planets = 11, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
 		body = "The Sun can now be turned into cabbage, twice as fast as anything else."},
-	# GALAXY (section 7). Besides `pct`, save gates, checked and never spent (due): `tier` (the
+	# GALAXY (section 7). Besides the count, save gates, checked and never spent (due): `tier` (the
 	# survey's tier at least: 1 GALAXY), `battles_won` (AGILE TRANSFORMATION: 8 battles won) and
 	# `battles_lost` (A MINUTE'S SILENCE). The old FILE THE INCIDENTS card is retired (user 2026-12-06):
 	# battles are numbered and pay commendations from the first, and HUMAN RESOURCES and RAISE THE CAP
@@ -496,21 +496,21 @@ The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with F
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
 		body = "Bodies send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, drag a body's STANDING ORDER handle onto the next body."},
-	{id = "targeting", price = 10000000, pct = 1e-21, survey = true, title = "PERFORMANCE-BASED TARGETING", needs = ["standing_orders", "drone_spec"],
+	{id = "targeting", price = 10000000, systems = 30, survey = true, title = "PERFORMANCE-BASED TARGETING", needs = ["standing_orders", "drone_spec"],
 		body = "Your bodies with no standing route send their interns to the weakest body next door that is not cabbage yet, never to one under review."},
-	{id = "station_heart", price = 10000000, pct = 1e-20, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
+	{id = "station_heart", price = 10000000, systems = 300, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
 		body = "Section 1 of the HEAD OFFICE: the core goes into the scaffold in the foreground of the galaxy."},
-	{id = "station_leaves", price = 15000000, pct = 1e-18, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],
+	{id = "station_leaves", price = 15000000, systems = 30000, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],
 		body = "Section 2 of the HEAD OFFICE: the leaves close around the core."},
 	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["drone_spec"],
 		body = "Assertiveness is now an agile competency. The drones have been sent on a course.
 Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
-	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
+	{id = "station_stalk", price = 20000000, systems = 190000000, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
 		body = "The HEAD OFFICE is complete and starts work when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
 	# UNIVERSE (section 7).
-	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, pct = 0.1, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
+	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, galaxies = 2000000000, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
 		body = "When idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first."},
-	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, pct = 25.118, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
+	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, galaxies = 500000000000, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
 		body = "One beam converts many clusters: hold the mouse during a beam to sweep it for 5 s. A holding takes one sign-off per sweep."},
 	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
 	# reference run (tools/survey_sim.py) a few minutes into the battles, bought on the next look.
@@ -895,9 +895,9 @@ static func any_affordable(save: SaveGame, bills: Array, out := Vector2i.ZERO) -
 
 
 ## The next `count` cards in the queue that are not stamped yet and whose `needs` all are. A timed
-## card (an `event`, a `tree` node, the `launch`; never its `pct` share) also waits until it is due in `save`
+## card (an `event`, a `tree` node, the `launch`; never its SurveyGate count) also waits until it is due in `save`
 ## (never without a save), and once it is, comes before the rest. Of the `survey` cards at most one
-## that can be stamped and one still short of its share (share_reached): a card on offer in the tray
+## that can be stamped and one still short of its count (share_reached): a card on offer in the tray
 ## (save.offered) keeps its place, else the first open one of its kind.
 static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = null) -> Array[String]:
 	var out: Array[String] = []
@@ -933,12 +933,12 @@ static func retired(id: String, stamped: PackedStringArray) -> bool:
 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
-## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), the universe share (`pct`),
+## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), a survey count (SurveyGate),
 ## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`,
 ## `battles_lost`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
-	return card.has("event") or card.has("tree") or card.has("pct") or card.has("launch") \
+	return card.has("event") or card.has("tree") or SurveyGate.unit_of(card) != "" or card.has("launch") \
 			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("battles_lost") \
 			or card.has("done") or card.has("finale")
 
@@ -947,8 +947,7 @@ static func timed(card: Dictionary) -> bool:
 ## warning: the tray has run dry; the promotion and chapter 3's opening: a card is stamped; the war
 ## card: HOME PORTFOLIO REVIEW is stamped; the workforce card: the first law and Events.BIGGER_ARMIES farms). No upgrade card waits on a timer. Chapter 3's other cards follow
 ## each other by `needs` alone.
-## The line a survey card prints while it waits for its universe share (share_wait).
-const SHARE_WAIT := "NEEDS %s OF THE UNIVERSE"
+
 ## The line LAUNCH AUTHORISATION (`assembled`) prints until all six parts are on the pad (share_wait).
 const ASSEMBLY_WAIT := "NEEDS THE ROCKET BUILT ON THE PAD"
 const UNTIMED_EVENTS := ["supply_warning", "promotion", "invest_in_growth", "no_more_sellers", "bigger_armies_memo"]
@@ -1010,27 +1009,23 @@ static func survey_waiting(save: SaveGame) -> bool:
 			and not (due(card, save) and share_reached(card, save)))
 
 
-## Whether card `card` may be stamped: the company owns the universe share it needs (its `pct`) and,
+## Whether card `card` may be stamped: the survey holds the count it needs (SurveyGate.met) and,
 ## for LAUNCH AUTHORISATION (`assembled`), all six parts stand on the pad; true for any card with
 ## neither. Checked at the press, never spent.
 static func share_reached(card: Dictionary, save: SaveGame) -> bool:
-	return save.universe_owned >= card.get("pct", 0.0) \
+	return SurveyGate.met(card, save) \
 			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size())
 
 
-## What card `card` prints while it cannot be stamped yet (share_reached): "NEEDS 1 IN 990 OCTILLION
-## OF THE UNIVERSE", or ASSEMBLY_WAIT; "" once it can, or for a card with no such gate.
+## What card `card` prints while it cannot be stamped yet (share_reached): its count ("PLANETS: 3/5",
+## SurveyGate.text), or ASSEMBLY_WAIT; "" once it can, or for a card with no such gate. A count stays
+## printed once met (UpgradeCard.show_share_wait), ticked.
 static func share_wait(card: Dictionary, save: SaveGame) -> String:
 	if share_reached(card, save):
 		return ""
 	if card.has("assembled"):
 		return TranslationServer.translate(ASSEMBLY_WAIT)
-	return TranslationServer.translate(SHARE_WAIT) % share_text(card.pct)
-
-
-## A universe share (%) as the survey writes it everywhere: Num.share ("1 IN 990 OCTILLION", "25.118 %").
-static func share_text(pct: float) -> String:
-	return Num.share(pct)
+	return SurveyGate.text(card, save)
 
 
 ## The rocket is up (TelescopeView.rocket_launched): the survey opens with its payload, LAUNCH PAYLOAD
@@ -1347,7 +1342,7 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 	on = on and card != _on_press and _offered.has(card)
 	card.lift(on)
 	if on:
-		$Note/Center/Paper.set_card(card_data(card.id), share_wait(card_data(card.id), SaveManager.save))
+		$Note/Center/Paper.set_card(card_data(card.id), share_wait(card_data(card.id), SaveManager.save), SurveyGate.line(card_data(card.id), SaveManager.save))
 	_fade_note(on, instant)
 
 
@@ -1503,10 +1498,10 @@ func _record_offered() -> void:
 	SaveManager.save.offered = PackedStringArray(_offered.map(func(card: UpgradeCard) -> String: return card.id))
 
 
-## Every card on offer prints the share it still waits for, or nothing once it is owned (share_wait).
+## Every card on offer prints what it still waits for (share_wait) and its count line, ticked once met.
 func _show_share_waits(save: SaveGame) -> void:
 	for card in _offered:
-		card.show_share_wait(share_wait(card_data(card.id), save))
+		card.show_share_wait(share_wait(card_data(card.id), save), SurveyGate.line(card_data(card.id), save))
 
 
 ## Fills the free slots from the queue (new cards sail in one after another) and moves the cards

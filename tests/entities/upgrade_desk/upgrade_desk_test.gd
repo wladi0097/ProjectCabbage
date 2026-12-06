@@ -2527,53 +2527,63 @@ func test_nothing_waits_on_the_survey_before_the_launch() -> void:
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
 
 
-func test_a_share_gated_card_shows_before_its_share_is_reached() -> void:
-	var save := _launched()
+## `save` on the SYSTEM board with its first `ours` bodies ours (Earth first).
+func _bodies(save: SaveGame, ours: int) -> SaveGame:
+	var board := PackedByteArray()
+	board.resize(13)
+	for i in ours:
+		board[i] = Survey.OURS
+	save.survey_owner = board
+	return save
+
+
+func test_a_count_gated_card_shows_before_its_count_is_reached() -> void:
+	var save := _bodies(_launched(), 1)  # Earth alone.
 	save.stamped.append("survey_drone")
-	save.universe_owned = 1e-28  # Earth alone: the tape's first place not gained yet.
 	assert_array(_next(save.stamped, 99, save)).contains(["replication_clause"])
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # It lies in the tray, waiting: the telescope nods.
-	save.universe_owned = 1.02e-28  # The Moon is ours.
+	_bodies(save, 2)  # The Moon is ours.
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
-	# The share is only checked: the card costs coins alone.
+	# The count is only checked: the card costs coins alone.
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("replication_clause"))).is_equal({coins = 1000000})
 
 
-func test_a_share_gated_card_cannot_be_stamped_until_the_share_is_reached() -> void:
+func test_a_count_gated_card_cannot_be_stamped_until_the_count_is_reached() -> void:
 	var card := UpgradeDesk.card_data("replication_clause")
-	var save := SaveGame.new()
-	save.universe_owned = 1e-28
-	assert_bool(UpgradeDesk.share_reached(card, save)).is_false()
-	save.universe_owned = card.pct
-	assert_bool(UpgradeDesk.share_reached(card, save)).is_true()
-	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("rocket_nose"), SaveGame.new())).is_true()  # No share, no wait.
+	assert_bool(UpgradeDesk.share_reached(card, _bodies(SaveGame.new(), 1))).is_false()
+	assert_bool(UpgradeDesk.share_reached(card, _bodies(SaveGame.new(), 2))).is_true()
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("rocket_nose"), SaveGame.new())).is_true()  # No count, no wait.
 
 
-func test_a_share_gated_card_shows_the_share_it_needs_until_it_is_owned() -> void:
+func test_a_count_gated_card_prints_its_count_until_it_is_met() -> void:
 	var locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	var save := SaveGame.new()
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("targeting"), save)).is_equal("NEEDS 1 IN 100 SEXTILLION OF THE UNIVERSE")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("NEEDS 1 IN 1,000 OF THE UNIVERSE")
-	save.universe_owned = 0.1
+	var save := _bodies(SaveGame.new(), 1)
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("PLANETS: 1/2")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("targeting"), save)).is_equal("SYSTEMS: 0/30")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("GALAXIES: 0/2B")
+	save.universe_owned = 0.1  # 2 billion galaxies' worth.
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_empty()
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("drone_spec"), SaveGame.new())).is_empty()  # No `pct`.
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("drone_spec"), SaveGame.new())).is_empty()  # No count.
 	TranslationServer.set_locale("de")
-	save.universe_owned = 0.0
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("BENÖTIGT 1 VON 988 QUADRILLIARDEN DES UNIVERSUMS")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), _bodies(SaveGame.new(), 1))).is_equal("PLANETEN: 1/2")
 	TranslationServer.set_locale(locale)
 
 
-func test_survey_cards_gate_on_the_tape_places_of_the_plan() -> void:
-	# Section 7's column (tools/survey_sim.py): the place p as the percent 10^(p - 28).
-	var places := {replication_clause = 0.005, extended_survey = 0.025, allotments = 1.0, rezone_sun = 2.0,
-			targeting = 7.0, station_heart = 8.0, station_leaves = 10.0, station_stalk = 13.8, standing_directive = 27.0,
-			sweeping_reforms = 29.4}
+func test_survey_cards_count_planets_then_systems_then_galaxies_at_the_tape_places_of_the_plan() -> void:
+	# SYSTEM's cards count bodies (tools/survey_sim.py's run: the count when the plan's place is reached);
+	# the later ones the plan's place (section 7's column, 10^p converted Earths) in systems or galaxies.
+	var planets := {replication_clause = 2, extended_survey = 3, allotments = 9, rezone_sun = 11}
+	for id: String in planets:
+		assert_int(UpgradeDesk.card_data(id).get("planets", 0)).override_failure_message(id).is_equal(planets[id])
+	var places := {targeting = ["systems", 7.0], station_heart = ["systems", 8.0], station_leaves = ["systems", 10.0],
+			station_stalk = ["systems", 13.8], standing_directive = ["galaxies", 27.0], sweeping_reforms = ["galaxies", 29.4]}
 	for id: String in places:
-		var pct: float = UpgradeDesk.card_data(id).pct
-		assert_float(pct).override_failure_message(id).is_between(pow(10.0, places[id] - 28.0) * 0.9999, pow(10.0, places[id] - 28.0))
-
+		var card := UpgradeDesk.card_data(id)
+		var unit: String = places[id][0]
+		assert_str(SurveyGate.unit_of(card)).override_failure_message(id).is_equal(unit)
+		var place := log(float(card[unit]) * SurveyGate.EARTHS[unit]) / log(10.0)
+		assert_float(place).override_failure_message(id).is_equal_approx(places[id][1], 0.05)
 
 func test_only_one_stampable_survey_card_lies_in_the_tray_at_a_time() -> void:
 	var save := _launched()

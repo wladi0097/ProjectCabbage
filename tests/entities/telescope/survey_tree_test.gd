@@ -32,6 +32,22 @@ func _save(place: float) -> SaveGame:
 	return save
 
 
+## The tape place (log10 of the converted Earths) node or card `entry`'s systems or galaxies stand for.
+func _place_of(entry: Dictionary) -> float:
+	var unit := SurveyGate.unit_of(entry)
+	return log(float(entry[unit]) * SurveyGate.EARTHS[unit]) / log(10.0) if unit != "planets" else 0.0
+
+
+## `save` on the SYSTEM board with its first `ours` bodies ours (Earth first).
+func _bodies(save: SaveGame, ours: int) -> SaveGame:
+	var board := PackedByteArray()
+	board.resize(13)
+	for i in ours:
+		board[i] = Survey.OURS
+	save.survey_owner = board
+	return save
+
+
 func test_each_survey_branch_opens_only_with_its_paper_card() -> void:
 	var save := _save(30.0)
 	save.stamped = PackedStringArray()
@@ -43,15 +59,15 @@ func test_each_survey_branch_opens_only_with_its_paper_card() -> void:
 		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
 
 
-func test_a_survey_step_waits_for_its_tape_place() -> void:
-	var save := _save(0.0)
+func test_a_survey_step_waits_for_its_count() -> void:
+	var save := _bodies(_save(0.0), 11)
 	save.survey_tree = {fleet = 1}
-	var place: float = SurveyTree.node_data("fleet_2").place
-	save.universe_owned = SurveyTree.place_pct(place - 0.01)
+	assert_int(SurveyTree.node_data("fleet_2").planets).is_equal(12)
 	assert_bool(SurveyTree.can_buy("fleet_2", save)).is_false()
 	assert_str(SurveyTree.locked_by("fleet_2", save)).is_not_empty()
-	assert_str(SurveyTree.requirement("fleet_2", save)[0]).is_equal(SurveyTree.TAPE_WAIT)
-	save.universe_owned = SurveyTree.place_pct(place)
+	assert_array(SurveyTree.requirement("fleet_2", save)).is_empty()  # The count has a line of its own (SurveyGate.line).
+	assert_bool(SurveyGate.line(SurveyTree.node_data("fleet_2"), save).met).is_false()
+	_bodies(save, 12)
 	assert_bool(SurveyTree.buy("fleet_2", save)).is_true()
 	assert_int(SurveyTree.level(save, "fleet")).is_equal(2)
 	assert_float(SurveyTree.mult(save, "fleet")).is_equal_approx(1.5625, 0.0001)
@@ -64,14 +80,14 @@ func test_survey_cards_and_steps_gate_on_the_universe_share_not_on_minutes() -> 
 	var fresh := _save(30.0)  # No time played, the whole universe ours: every first step is open.
 	for id: String in ["employee_month", "fleet_1", "onboard_1", "transit_1"]:
 		assert_bool(SurveyTree.can_buy(id, fresh)).override_failure_message(id).is_true()
-	for node: Dictionary in SurveyTree.NODES:  # Every gate is a tape place, none a minute.
-		assert_bool(node.has("place")).override_failure_message(node.id).is_true()
+	for node: Dictionary in SurveyTree.NODES:  # Every gate is a count, none a minute.
+		assert_str(SurveyGate.unit_of(node)).override_failure_message(node.id).is_not_empty()
 		assert_bool(node.has("minute") or node.has("at_minute")).override_failure_message(node.id).is_false()
 
 
 func test_no_survey_step_before_minute_sixty_eight_is_priced_in_cabbages() -> void:
 	for node: Dictionary in SurveyTree.NODES:
-		if node.place < PLACE_AT_68:
+		if _place_of(node) < PLACE_AT_68:
 			assert_str(UpgradeTree.currency_of(node)).override_failure_message(node.id).is_not_equal("stock")
 
 
@@ -127,11 +143,51 @@ func test_raise_the_cap_paid_in_commendations_raises_the_autonomy_cap() -> void:
 	assert_int(DroneSpec.cap(save)).is_equal(16)
 
 
-func test_a_step_popup_writes_its_tape_place_as_a_share_of_the_universe() -> void:
+func test_early_steps_count_planets_later_ones_systems_then_galaxies() -> void:
 	assert_float(Survey.tape_places(SurveyTree.place_pct(10.0))).is_equal_approx(10.0, 0.0001)
-	assert_str(SurveyTree.tape_text(0.29)).is_equal("1 IN 512 OCTILLION")  # 1.95e-28 %, in words.
+	# SYSTEM's steps (opened by the clause, met on SYSTEM) count planets; GALAXY's systems; UNIVERSE's galaxies.
+	var expect := {employee_month = "planets", fleet_1 = "planets", fleet_2 = "planets", onboard_2 = "planets",
+			transit_2 = "systems", fleet_4 = "systems", open_door = "systems", pivot_1 = "galaxies", countersign_2 = "galaxies"}
+	for id: String in expect:
+		assert_str(SurveyGate.unit_of(SurveyTree.node_data(id))).override_failure_message(id).is_equal(expect[id])
+	# Each unit is the stage's: systems' places lie on GALAXY's stretch of the tape, galaxies' past it.
+	for node: Dictionary in SurveyTree.NODES:
+		var unit := SurveyGate.unit_of(node)
+		if unit == "systems":
+			assert_float(_place_of(node)).override_failure_message(node.id).is_between(5.52, 17.7)
+		elif unit == "galaxies":
+			assert_float(_place_of(node)).override_failure_message(node.id).is_greater_equal(17.7)
+		else:
+			assert_int(node.planets).override_failure_message(node.id).is_between(2, 13)  # The board's 13 bodies.
+
+
+func test_a_step_shows_its_count_with_progress_the_icon_of_what_it_counts_and_a_box_ticked_once_met() -> void:
+	var save := _bodies(_save(0.0), 3)
+	var line := SurveyGate.line(SurveyTree.node_data("fleet_1"), save)
+	assert_str(line.text).is_equal("PLANETS: 3/7")
+	assert_object(line.icon).is_same(SurveyGate.ICON.planets)
+	assert_bool(line.met).is_false()
+	assert_object(SurveyGate.box(line.met)).is_same(SurveyGate.BOX_OFF)
+	_bodies(save, 9)
+	line = SurveyGate.line(SurveyTree.node_data("fleet_1"), save)
+	assert_str(line.text).is_equal("PLANETS: 7/7")  # Never past the need.
+	assert_object(SurveyGate.box(line.met)).is_same(SurveyGate.BOX_ON)
+	assert_object(SurveyGate.line(SurveyTree.node_data("fleet_3"), save).icon).is_same(SurveyGate.ICON.systems)
+	assert_object(SurveyGate.line(SurveyTree.node_data("pivot_1"), save).icon).is_same(SurveyGate.ICON.galaxies)
+	assert_str(SurveyGate.text(SurveyTree.node_data("fleet_3"), save)).is_equal("SYSTEMS: 0/18")
 	TranslationServer.set_locale("de")
-	assert_str(SurveyTree.tape_text(0.29)).is_equal("1 VON 512 QUADRILLIARDEN")
+	assert_str(SurveyGate.text(SurveyTree.node_data("fleet_3"), save)).is_equal("SYSTEME: 0/18")
+
+
+func test_every_steps_count_line_fits_its_popup_in_every_language() -> void:
+	var save := _save(30.0)  # Every count met: the widest text, need over need.
+	var room := UpgradeTree.POPUP_TEXT - UpgradeTree.GATE_TEXT
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for node: Dictionary in SurveyTree.NODES:
+			var text := SurveyGate.text(node, save)
+			var wide := UpgradeTree.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UpgradeTree.POPUP_BODY).x
+			assert_float(wide).override_failure_message("%s %s: %s" % [node.id, locale, text]).is_less_equal(room)
 
 
 ## A late save: every card that opens a survey branch stamped.
@@ -292,7 +348,7 @@ func test_allotment_yield_is_paid_in_cabbages_and_waits_for_the_tape_after_minut
 	save.stamped.append(SurveyTree.ALLOTMENTS_CARD)
 	save.stock = 500000
 	assert_bool(SurveyTree.can_buy("allot_1", save)).is_false()  # The tape is not there yet.
-	save.universe_owned = SurveyTree.place_pct(SurveyTree.node_data("allot_1").place)
+	save.universe_owned = SurveyTree.place_pct(_place_of(SurveyTree.node_data("allot_1")))
 	var coins := save.coins
 	assert_bool(SurveyTree.buy("allot_1", save)).is_true()
 	assert_int(save.stock).is_equal(100000)
@@ -306,7 +362,7 @@ func test_every_survey_step_after_minute_sixty_eight_costs_its_planned_price() -
 			allot_2 = 800000, allot_3 = 1200000}
 	for id: String in prices:
 		assert_int(SurveyTree.price_of(id, SaveGame.new())).override_failure_message(id).is_equal(prices[id])
-		assert_float(SurveyTree.node_data(id).place).override_failure_message(id).is_greater_equal(PLACE_AT_68 - 0.05)
+		assert_float(_place_of(SurveyTree.node_data(id))).override_failure_message(id).is_greater_equal(PLACE_AT_68 - 0.05)
 
 
 func test_a_minutes_silence_is_held_for_the_staff_of_the_last_incident_lost() -> void:

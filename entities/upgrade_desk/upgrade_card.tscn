@@ -7,6 +7,8 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="5_icon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/farm_icon.svg" id="6_farm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/requirement_box_off.svg" id="7_box"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/planet_icon.svg" id="8_unit"]
 
 [sub_resource type="BoxShape3D" id="CardBox"]
 size = Vector3(0.36, 0.02, 0.2)
@@ -115,7 +117,7 @@ cast_shadow = 0
 pixel_size = 0.0003
 shaded = true
 modulate = Color(0.9, 0.89, 0.84, 1)
-text = "NEEDS 1 IN 988 OCTILLION OF THE UNIVERSE"
+text = "PLANETS: 3/5"
 font = ExtResource("4_font")
 font_size = 84
 outline_modulate = Color(0.9, 0.89, 0.84, 1)
@@ -123,6 +125,24 @@ outline_size = 8
 horizontal_alignment = 0
 autowrap_mode = 3
 width = 560.0
+
+[node name="WaitBox" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1475, 0.002, 0.0672)
+visible = false
+cast_shadow = 0
+modulate = Color(0.9, 0.89, 0.84, 1)
+pixel_size = 0.000219
+shaded = true
+texture = ExtResource("7_box")
+
+[node name="WaitIcon" type="Sprite3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1235, 0.002, 0.0672)
+visible = false
+cast_shadow = 0
+modulate = Color(0.9, 0.89, 0.84, 1)
+pixel_size = 0.000202
+shaded = true
+texture = ExtResource("8_unit")
 
 [node name="Interactable" type="Node" parent="."]
 script = ExtResource("2_interactable")

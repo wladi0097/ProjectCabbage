@@ -45,6 +45,10 @@ const FLAVOUR_ALPHA := 0.6
 const BODY_ALPHA := 1.0
 const POPUP_STEP := 27.0
 const POPUP_TEXT := POPUP_WIDTH - 32.0
+## A survey count line (_draw_gate): the step it adds, its box and icon (px), where its text starts.
+const GATE_STEP := 32.0
+const GATE_ICON := 20.0
+const GATE_TEXT := GATE_ICON * 2.0 + 14.0
 ## How far short of POPUP_TEXT a popup body wraps (popup_lines).
 const WRAP_SLACK := 3.0
 ## A popup's title, on one line: TITLE_SIZE, smaller for a long name (title_size), never under
@@ -892,8 +896,10 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	var lines := popup_lines(tr(node.body), font)
 	# A form lock (form_lock) says what to do in a wrapped sentence under its heading.
 	var form := popup_lines(tr(needs[2]) % tr(needs[1]), font) if needs.size() > 2 else PackedStringArray()
+	# A survey step's count (SurveyGate) on a line of its own under the body, ticked once met.
+	var gate := gate_line(node, save)
 	var height := 100.0 + lines.size() * POPUP_STEP + (32.0 if not needs.is_empty() else 0.0) \
-			+ maxf(0.0, form.size() - 1) * POPUP_STEP
+			+ maxf(0.0, form.size() - 1) * POPUP_STEP + (GATE_STEP if not gate.is_empty() else 0.0)
 	var pos := at + Vector2(r + 14.0, -height / 2.0)
 	if pos.x + width > area.end.x:
 		pos.x = at.x - r - 14.0 - width
@@ -908,6 +914,8 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	var flavour := flavour_lines(tr(node.body), font)
 	for i in lines.size():
 		_top.draw_string(PaperNote.italic(font) if i < flavour else font, pos + Vector2(16, 70 + i * POPUP_STEP), lines[i], HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, POPUP_BODY, Color(text, lit * (FLAVOUR_ALPHA if i < flavour else BODY_ALPHA)))
+	if not gate.is_empty():
+		_draw_gate(pos + Vector2(16, 70 + (lines.size() - 1) * POPUP_STEP + 41.0), gate, lit)
 	if not needs.is_empty():
 		# What it waits for, on one line, its name under it.
 		var red := Color(warn, lit)
@@ -923,6 +931,22 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	var cost := tr("APPROVED") if is_bought else cost_text(node, price)
 	var short: bool = not is_bought and save.get(currency_of(node)) < price
 	_draw_cost(pos + Vector2(16, height - 16), cost, Color(warn, lit) if short else text)
+
+
+## Node `node`'s count line while it is not bought (SurveyGate.line: {text, icon, met}); {} for a
+## node without one (every tree but the survey's) or once bought.
+func gate_line(node: Dictionary, save: SaveGame) -> Dictionary:
+	return {} if rules.is_bought(node.id, save) else SurveyGate.line(node, save)
+
+
+## A count line from `at` (its baseline): the box (ticked once met) and the icon of what it counts,
+## GATE_ICON px each, then its text; at full beam once met, in the warning ink until then.
+func _draw_gate(at: Vector2, gate: Dictionary, lit: float) -> void:
+	var color := Color(beam, lit) if gate.met else Color(warn, lit)
+	var top := at.y - POPUP_BODY * 0.37 - GATE_ICON * 0.5
+	_top.draw_texture_rect(SurveyGate.box(gate.met), Rect2(Vector2(at.x, top), Vector2.ONE * GATE_ICON), false, color)
+	_top.draw_texture_rect(gate.icon, Rect2(Vector2(at.x + GATE_ICON + 6.0, top), Vector2.ONE * GATE_ICON), false, color)
+	_top.draw_string(font, at + Vector2(GATE_TEXT, 0.0), gate.text, HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT - GATE_TEXT, POPUP_BODY, color)
 
 
 ## A popup's cost line at `at` (its baseline): the ¶ figure in price_font (the Findings counter's
@@ -948,6 +972,9 @@ func _pick_rows(pick: Dictionary, save: SaveGame) -> Array:
 		return dry
 	var node: Dictionary = rules.node_data(pick.id)
 	var rows := [[tr(PICK_HEADING[pick.state]), 21, false, false], [tr(node.title), mini(24, title_size(tr(node.title), font)), false, false]]
+	var gate := gate_line(node, save)
+	if not gate.is_empty():  # Its count: a row of its own (a fifth item), drawn by _draw_gate.
+		rows.append([gate.text, POPUP_BODY, not gate.met, false, gate])
 	if pick.state != "locked":
 		rows.append([cost_text(node, rules.price_of(pick.id, save)), 24, pick.state == "short", true])
 		return rows
@@ -985,7 +1012,9 @@ func _draw_category(title: String, body: String, ids: Array, at: Vector2, r: flo
 	var y := 70.0 + (lines.size() - 1) * POPUP_STEP + 41.0
 	for row: Array in rows:
 		var color := Color(warn, lit) if row[2] else text
-		if row[3]:
+		if row.size() > 4:
+			_draw_gate(pos + Vector2(16, y), row[4], lit)
+		elif row[3]:
 			_draw_cost(pos + Vector2(16, y), row[0], color)
 		else:
 			_top.draw_string(font, pos + Vector2(16, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, row[1], color)
