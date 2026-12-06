@@ -187,6 +187,9 @@ func _ready() -> void:
 		button.pressed.connect(play_sound.bind(&"Tab"))
 	_back.pressed.connect(close)
 	_site.launched.connect(rocket_launched)
+	_site.to_desk.connect(func() -> void:
+		play_sound(&"Tab")
+		close())
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
 	_help_button.pressed.connect(func() -> void: show_help(not help_open()))
 	_mouse.gestured.connect(play_sound)
@@ -231,7 +234,8 @@ func _process(delta: float) -> void:
 	_raid_warned = raid
 	if not visible:
 		return
-	_back.visible = not finale and not launch_locked()
+	# Before the launch the site's own TO DESK sign leads back; the tab row comes with the universe.
+	_back.visible = showing_universe() and not finale and not launch_locked()
 	if SaveManager.save.rocket_launched:
 		_universe.sync(survey)
 		_reveal_station()

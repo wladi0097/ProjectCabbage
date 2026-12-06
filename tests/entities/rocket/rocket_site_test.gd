@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/rocket/rocket_site.tscn")
 
 
@@ -375,3 +376,135 @@ func test_with_camera_shake_off_in_the_settings_the_launch_never_moves_the_camer
 		most = maxf(most, absf(camera.h_offset) + absf(camera.v_offset))
 	SaveManager.settings.allow_camera_shake = was
 	assert_float(most).is_equal(0.0)
+
+
+func test_a_part_dragged_out_past_the_flat_round_the_pad_rides_on_the_rolling_turf_not_under_it() -> void:
+	var from := Vector3(9, 5, 20)
+	var low: Vector3 = RocketSite.drag_target(from, Vector3(9, -5, 0) - from, Vector3.BACK, Vector3.ZERO, 0)
+	assert_float(LaunchSite.ground_height(low.x, low.z)).is_greater(0.1)  # A swell, not the flat pad.
+	assert_float(low.y).is_equal_approx(LaunchSite.ground_height(low.x, low.z), 0.001)
+
+
+## The rocket in an open telescope view (its camera and physics live), its colliders settled.
+func _seen_site(save: SaveGame) -> RocketSite:
+	var site := _watched_site(save)
+	var lens := site.get_viewport().get_parent() as SubViewportContainer
+	lens.stretch = false  # The lens at the game's 1920x1080, whatever the test window is.
+	(site.get_viewport() as SubViewport).size = Vector2i(1920, 1080)
+	(lens.get_parent() as TelescopeView).open()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	return site
+
+
+## Where the glove's anchor for its pose is (global): its fingertip pointing, its palm open.
+func _tip(site: RocketSite) -> Vector3:
+	var hand := site.get_node("HandRig/Hand") as HandModel
+	return hand.global_transform * (HandModel.ANCHORS[hand.pose] as Vector3)
+
+
+## Aims the empty glove at pixel `px` frame by frame until it has settled there (pose blended in, no lean).
+func _aim(site: RocketSite, px: Vector2) -> void:
+	for k in 100:  # 1.7 s of frames: past the pose blend (HandModel.SETTLE_TIME), the lean gone.
+		site.aim_glove(px, 1.0 / 60.0)
+
+
+## The desk camera's turn in the main world (the desk hand's own frame is the world's).
+func _desk_camera_basis() -> Basis:
+	var state := (load("res://worlds/MainStoryWorld.tscn") as PackedScene).get_state()
+	for n in state.get_node_count():
+		if state.get_node_name(n) == &"Camera3D" and state.get_node_path(n, true) == ^".":
+			for p in state.get_node_property_count(n):
+				if state.get_node_property_name(n, p) == &"transform":
+					return (state.get_node_property_value(n, p) as Transform3D).basis
+	return Basis()
+
+
+func test_the_sites_glove_faces_its_camera_the_way_the_desk_hand_faces_the_desk_camera() -> void:
+	var kept := SaveManager.save
+	var site := _watched_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var seen := camera.global_basis.orthonormalized().inverse() * (site.get_node("HandRig") as Node3D).global_basis
+	var desk := _desk_camera_basis().orthonormalized().inverse()
+	for axis in 3:
+		assert_vector(seen[axis]).is_equal_approx(desk[axis], Vector3.ONE * 0.01)
+	SaveManager.save = kept
+
+
+func test_pointed_at_the_turf_near_the_camera_the_glove_comes_nearer_on_the_ray_and_never_sinks_into_it() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var size := Vector2(site.get_viewport().size)
+	var depth := camera.global_position.distance_to(site.global_position) - RocketSite.HOVER_FRONT
+	for x: float in [0.02, 0.5, 0.98]:
+		var px := size * Vector2(x, 0.99)
+		_aim(site, px)
+		assert_float(site.turf_sink(site.glove_bottom())).is_less_equal(0.01)  # On the turf (FLOOR_CLEAR over it), not in it.
+		assert_float(camera.global_position.distance_to(_tip(site))).is_less(depth - 1.0)  # Pulled in toward the camera...
+		assert_vector(camera.unproject_position(_tip(site))).is_equal_approx(px, Vector2.ONE)  # ...along the ray: still on the cursor.
+	SaveManager.save = kept
+
+
+func test_everywhere_on_the_lens_the_empty_glove_keeps_its_tip_on_the_cursor_out_of_the_turf_and_in_front_of_what_it_points_at() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(RocketSite.PARTS))
+	var camera := site.get_viewport().get_camera_3d()
+	var size := Vector2(site.get_viewport().size)
+	for gx in 9:
+		for gy in 7:
+			var px := (size * Vector2(gx / 8.0, gy / 6.0)).clamp(Vector2.ONE, size - Vector2.ONE)
+			_aim(site, px)
+			var tip := _tip(site)
+			var spot := "at %s" % px
+			assert_vector(camera.unproject_position(tip)).override_failure_message(spot).is_equal_approx(px, Vector2.ONE)
+			assert_float(site.turf_sink(site.glove_bottom())).override_failure_message(spot).is_less_equal(0.01)
+			var solid := site.solid_distance(camera.project_ray_origin(px), camera.project_ray_normal(px))
+			assert_float(camera.global_position.distance_to(tip)).override_failure_message(spot).is_less(solid)
+	SaveManager.save = kept
+
+
+func test_over_a_part_it_can_take_the_glove_opens_and_over_the_to_desk_sign_it_points() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var hand := site.get_node("HandRig/Hand") as HandModel
+	_aim(site, camera.unproject_position((site.get_node("Parts/Engine") as Node3D).to_global(Vector3(0, 0.5, 0))))
+	assert_int(hand.pose).is_equal(HandModel.Pose.OPEN)
+	_aim(site, camera.unproject_position((site.get_node("DeskSign") as Node3D).to_global(Vector3(0.1, 0.6, 0))))
+	assert_int(hand.pose).is_equal(HandModel.Pose.POINT)
+	SaveManager.save = kept
+
+
+func test_over_the_launch_post_the_fingertip_snaps_onto_the_red_button_and_stays_down_through_the_press() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(RocketSite.PARTS + [UpgradeDesk.LAUNCH_CARD], RocketSite.PARTS))
+	site.countdown_step = 5.0  # No launch inside the test.
+	var camera := site.get_viewport().get_camera_3d()
+	var button := site.get_node("Console/CapRest/Cap/Press") as Node3D
+	var hand := site.get_node("HandRig/Hand") as HandModel
+	_aim(site, camera.unproject_position((site.get_node("Console") as Node3D).to_global(Vector3(-0.3, 0.5, 0.4))))
+	assert_int(hand.pose).is_equal(HandModel.Pose.POINT)
+	assert_float(_tip(site).distance_to(button.global_position)).is_less(0.15)  # On the button, tapping just over it.
+	site.press()
+	_aim(site, Vector2(5, 5))  # Even with the mouse gone and the post no longer live.
+	assert_float(_tip(site).distance_to(button.global_position)).is_less(0.05)  # Down on it with the cap.
+	SaveManager.save = kept
+
+
+func test_the_to_desk_sign_is_under_the_mouse_where_it_stands_and_its_lettering_fits_in_every_language() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var desk_sign := site.get_node("DeskSign") as Node3D
+	assert_object(site._pick(camera.unproject_position(desk_sign.to_global(Vector3(0.1, 0.6, 0))))).is_same(desk_sign)
+	assert_str((desk_sign.get_node("Interactable") as Interactable).tooltip).is_equal("TO DESK")
+	var label := desk_sign.get_node("Plate/Text") as FitLabel3D
+	var was := TranslationServer.get_locale()
+	for locale in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		var text := LaunchSite.sign_text_size(label)
+		assert_float(text.x).override_failure_message("%s width %.2f" % [locale, text.x]).is_less_equal(label.box + 0.005)
+		assert_float(text.y).override_failure_message("%s height %.2f" % [locale, text.y]).is_less_equal(LaunchSite.SIGN_TEXT.y)
+	TranslationServer.set_locale(was)
+	SaveManager.save = kept

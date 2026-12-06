@@ -17,6 +17,8 @@ extends Node3D
 ## Front is +z: stencils and the launch post face that way.
 
 signal launched
+## The TO DESK sign was clicked: the telescope view goes back to the desk (its 2D tab comes with the universe).
+signal to_desk
 
 ## The part cards, bottom to top: the order they must be stacked in (agent contract with the cards).
 const PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "rocket_tank_upper",
@@ -56,6 +58,16 @@ const LAMP_LIT := 3.5
 const GRIP := Vector3(-0.6, 0.95, 0.5)
 ## The empty glove floats this much nearer the camera than the pad (m), in front of every loose part.
 const HOVER_FRONT := 3.0
+## The desk hand's script, for its button tap (tap_lift).
+const HandScript := preload("res://globalScripts/hand.gd")
+## The glove's lowest point stays this high over the turf (m): where the hover distance would sink it,
+## it slides nearer the camera along the mouse ray; a held part is lifted.
+const FLOOR_CLEAR := 0.05
+## The empty glove's fingertip stops this far short of a solid thing on the mouse ray (the sign, the
+## launch post), so the glove stays in front of it instead of sinking into it.
+const SURFACE_GAP := 0.05
+## How long the fingertip stays down on the red button after the press (s): the cap's dip.
+const PRESS_TIME := 0.3
 
 ## The countdown: from COUNT_FROM to lift-off on zero (the only place its length is set). Venting
 ## starts on the first count, the engine lights IGNITION_AT counts out, the three lamps light on the
@@ -104,11 +116,16 @@ var _shake := 0.0
 var _kick := 0.0
 var _notice_left := 0.0
 var _menu: CanvasItem
+## Seconds the fingertip has left down on the pressed button (PRESS_TIME).
+var _pressing := 0.0
 
 @onready var _stack: Node3D = $Stack
 @onready var _exhaust: CPUParticles3D = $Stack/Exhaust
 @onready var _console: StaticBody3D = $Console
 @onready var _cap: Node3D = $Console/CapRest/Cap
+## The top of the red button, where the fingertip goes (it dips with the cap).
+@onready var _press_tip: Node3D = $Console/CapRest/Cap/Press
+@onready var _desk_sign: StaticBody3D = $DeskSign
 @onready var _lamps: Array[MeshInstance3D] = [$Console/Lamp1, $Console/Lamp2, $Console/Lamp3]
 @onready var _dust: CPUParticles3D = $Dust
 @onready var _smoke: CPUParticles3D = $Smoke
@@ -119,9 +136,11 @@ var _menu: CanvasItem
 @onready var _notice_text: Label = $Notice/Text
 ## Where the notice stands (local), under the slip's bottom edge.
 var _notice_at := Vector3.ZERO
-## The desk's glove, scaled up to the site (HandRig tips it toward the camera as the desk camera sees
-## it): it carries the held part by its top.
+## The desk's glove, scaled up to the site. HandRig turns it so this camera sees it as the desk camera
+## sees the desk hand (the launch camera's turn times the desk camera's inverse): it carries the held
+## part by its top.
 @onready var _hand: HandModel = $HandRig/Hand
+@onready var _glove_mesh: MeshInstance3D = $HandRig/Hand/Model/Armature/Skeleton3D/Hand
 
 
 ## The id of the part that goes on next, "" once all six are on.
@@ -191,7 +210,7 @@ static func drag_target(from: Vector3, dir: Vector3, normal: Vector3, offset: Ve
 	var side := Vector3.UP.cross(normal)
 	var across := clampf(target.dot(side), -DRAG_WIDE, DRAG_WIDE)
 	var top := stack_height(stacked)
-	target = side * across + Vector3.UP * clampf(target.y, 0.0, top + DRAG_HIGH)
+	target = side * across + Vector3.UP * clampf(target.y, LaunchSite.ground_height(target.x, target.z), top + DRAG_HIGH)
 	if over_stack(target, stacked):
 		target = target.lerp(Vector3(0, top, 0), MAGNET)
 	return target
@@ -316,7 +335,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if hit == _console:
 			press()
 			get_viewport().set_input_as_handled()
-		elif hit != null and hit != _console:
+		elif hit == _desk_sign:
+			to_desk.emit()
+			get_viewport().set_input_as_handled()
+		elif hit != null:
 			var i := NODES.find(String(hit.name))
 			if i >= 0 and i != _busy and loose_parts(save).has(PARTS[i]):
 				_grab(i)
@@ -330,17 +352,22 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The tooltip of the part or launch post under the mouse ("" while dragging or over nothing that
 ## takes a hand): the telescope view lends it to the Hand, which is blocked over that view.
 func hovered_tip() -> String:
-	var hit := _pick() if _dragging < 0 else null
+	return _tip_of(_pick() if _dragging < 0 else null)
+
+
+func _tip_of(hit: Node3D) -> String:
 	var it := hit.get_node_or_null(^"Interactable") as Interactable if hit != null else null
 	return it.tooltip if it != null and it.enabled else ""
 
 
-## The part or launch post under the mouse, through the viewport's camera.
-func _pick() -> Node3D:
+## The part, launch post or sign under the `mouse` pixel (the mouse's own by default), through the
+## viewport's camera.
+func _pick(mouse := Vector2.INF) -> Node3D:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return null
-	var mouse := get_viewport().get_mouse_position()
+	if mouse == Vector2.INF:
+		mouse = get_viewport().get_mouse_position()
 	var from := camera.project_ray_origin(mouse)
 	var query := PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(mouse) * 500.0,
 			Interactable.HOVER_LAYER)
@@ -386,6 +413,9 @@ func _carry(delta: float) -> void:
 		return
 	var target: Vector3 = hit
 	var t := Time.get_ticks_msec() * 0.001
+	# The glove under it stays out of the turf too: the part is lifted by what the glove would sink.
+	var grip := global_transform * (target + _grip(_dragging))
+	target.y += maxf(turf_sink(grip + glove_drop()), 0.0)
 	part.position = part.position.lerp(target, 1.0 - exp(-FOLLOW * delta))
 	part.rotation = Vector3(sin(t * 2.3) * SWAY, 0, cos(t * 1.7) * SWAY)
 	_hold(_dragging, delta)
@@ -441,25 +471,89 @@ func has_mouse() -> bool:
 
 
 ## The glove is the cursor while the site has the mouse or a part is held: it carries the held part
-## (_hold); empty, it floats HOVER_FRONT nearer than the pad on the mouse ray, so its anchor is on the
-## pixel the click goes to, open over a part it can take, pointing elsewhere (the launch button too).
+## (_hold). Over the launch post the fingertip snaps onto the red button, tapping, and stays down on it
+## through the press (like the desk hand on a desk button). Empty elsewhere, it floats HOVER_FRONT
+## nearer than the pad on the mouse ray, or just short of a solid thing nearer (the TO DESK sign, the
+## site sign), so its anchor is on the pixel the click goes to: open over a part it can take, pointing
+## elsewhere (the sign too).
 func _steer_glove(delta: float) -> void:
+	_pressing = maxf(_pressing - delta, 0.0)
 	_hand.visible = _dragging >= 0 or has_mouse()
-	if not _hand.visible or _dragging >= 0:
-		return
+	if _hand.visible and _dragging < 0:
+		aim_glove(get_viewport().get_mouse_position(), delta)
+
+
+## The empty glove for the mouse on pixel `mouse` (see _steer_glove).
+func aim_glove(mouse: Vector2, delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
-	var mouse := get_viewport().get_mouse_position()
-	var hit := _pick()
-	var takes := hit != null and hit != _console and hovered_tip() != ""
+	var hit := _pick(mouse)
+	if hit == _console or _pressing > 0.0:
+		_hand.pose = HandModel.Pose.POINT
+		var lift := HandScript.tap_lift(Time.get_ticks_msec() / 1000.0, _pressing > 0.0) * _hand.size
+		_glove_to(_press_tip.global_position + _press_tip.global_basis.y.normalized() * lift, delta)
+		return
+	var takes := hit != null and hit != _desk_sign and _tip_of(hit) != ""
 	_hand.pose = HandModel.Pose.OPEN if takes else HandModel.Pose.POINT
+	var from := camera.project_ray_origin(mouse)
+	var dir := camera.project_ray_normal(mouse)
 	var depth := camera.global_position.distance_to(global_position) - HOVER_FRONT
-	_glove_to(camera.project_ray_origin(mouse) + camera.project_ray_normal(mouse) * depth, delta)
+	hover_glove(from, dir, minf(depth, solid_distance(from, dir) - SURFACE_GAP), delta)
+
+
+## How far along the ray `from` + t * `dir` (global) the first solid thing is (any collider in the
+## site's world: parts, the launch post, the signs; the turf has none, see turf_sink), INF if none.
+func solid_distance(from: Vector3, dir: Vector3) -> float:
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + dir * 500.0))
+	return from.distance_to(hit.position) if not hit.is_empty() else INF
+
+
+## Puts the empty glove's anchor on the ray `from` + t * `dir` (global) at `depth`, or nearer along it
+## where the glove would dip into the turf there (the anchor stays on the mouse's pixel either way).
+func hover_glove(from: Vector3, dir: Vector3, depth: float, delta: float) -> void:
+	var target := from + dir * depth
+	var below := glove_drop()
+	for k in 3:  # The turf rolls: settle on the height under the glove's new lowest point.
+		var sink := turf_sink(target + below)
+		if sink <= 0.0 or dir.y > -0.01:
+			break
+		target -= dir * (sink / -dir.y)
+	_glove_to(target, delta)
+
+
+## How far `low` (global) is below the turf plus FLOOR_CLEAR (negative: that far above it). The site
+## stands at the launch site's origin, so its local x, z are the turf's.
+func turf_sink(low: Vector3) -> float:
+	var at := to_local(low)
+	return LaunchSite.ground_height(at.x, at.z) + FLOOR_CLEAR - at.y
+
+
+## The glove's lowest point (global): the corners of its box, the cuff cut to the glove's sleeve scale,
+## as the glove stands now (pose, size, lean, HandRig's turn).
+func glove_bottom() -> Vector3:
+	var box := _glove_mesh.get_aabb()
+	box.size.z -= maxf(box.end.z, 0.0) * (1.0 - _hand.sleeve)  # The cuff runs back (+z) from the wrist.
+	var low := Vector3(0, INF, 0)
+	for k in 8:
+		var p := _glove_mesh.global_transform * box.get_endpoint(k)
+		if p.y < low.y:
+			low = p
+	return low
+
+
+## From the glove's anchor for its pose to its lowest point (global), as it stands now.
+func glove_drop() -> Vector3:
+	return glove_bottom() - _hand.global_transform * (HandModel.ANCHORS[_hand.pose] as Vector3)
 
 
 ## The glove holds part `i` by its top edge on the upper left, knuckles there (GRIP, in the part's
 ## size: x and z of its reach, y of its height).
 func _hold(i: int, delta: float) -> void:
-	_glove_to(_part(i).global_transform * Vector3(GRIP.x * REACH[i], GRIP.y * HEIGHTS[i], GRIP.z * REACH[i]), delta)
+	_glove_to(_part(i).global_transform * _grip(i), delta)
+
+
+## Where the glove's knuckles sit on part `i` (in the part's space).
+func _grip(i: int) -> Vector3:
+	return Vector3(GRIP.x * REACH[i], GRIP.y * HEIGHTS[i], GRIP.z * REACH[i])
 
 
 ## Puts the glove's anchor for its pose on `target` (global).
@@ -519,6 +613,7 @@ func press() -> void:
 	_launching = true
 	_camera = get_viewport().get_camera_3d()
 	_set_console_live(false)
+	_pressing = PRESS_TIME
 	$Press.play()
 	_voice.play()
 	var cap := create_tween()

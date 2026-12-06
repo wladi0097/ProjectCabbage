@@ -86,6 +86,9 @@ subdivide_depth = 63
 [sub_resource type="ShaderMaterial" id="Windy"]
 shader = ExtResource("8_sock")
 
+[sub_resource type="BoxShape3D" id="Shape_sign"]
+size = Vector3(2.4, 1.75, 0.25)
+
 [node name="LaunchSite" type="Node3D"]
 script = ExtResource("1_script")
 
@@ -345,6 +348,13 @@ text = "LAUNCH SITE 1
 AUTHORISED PERSONNEL ONLY"
 script = ExtResource("fit_3d")
 box = 2.1
+
+[node name="Solid" type="StaticBody3D" parent="Sign"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Sign/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, -0.045)
+shape = SubResource("Shape_sign")
 
 [node name="Fence" type="MeshInstance3D" parent="."]
 gi_mode = 0

@@ -9,6 +9,8 @@ extends Node3D
 ## here on it, kept off the pad.
 
 signal launched
+## The rocket stage's TO DESK sign was clicked.
+signal to_desk
 
 const TUFTS := 5000
 ## The grass field on the plateau (x, z, width, depth in m) and the bare patch kept round the pad.
@@ -41,6 +43,8 @@ func _ready() -> void:
 	for child in _pad.get_children():
 		if child.has_signal(&"launched"):
 			child.connect(&"launched", launched.emit)
+		if child.has_signal(&"to_desk"):
+			child.connect(&"to_desk", to_desk.emit)
 	(_ground.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter(&"flats", FLATS)
 	var spots := tuft_spots(TUFTS, _pad.position, SEED)
 	var rng := RandomNumberGenerator.new()

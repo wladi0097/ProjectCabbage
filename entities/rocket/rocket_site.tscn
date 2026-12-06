@@ -25,6 +25,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voice/launch_countdown.wav" id="23_voice"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ending_hum.wav" id="24_rumble"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_1.wav" id="25_lift_off"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_sign.res" id="26_sign"]
+[ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="27_fit"]
 
 [sub_resource type="StyleBoxFlat" id="NoticePaper"]
 content_margin_left = 20.0
@@ -165,6 +167,21 @@ colors = PackedColorArray(1, 0.97, 0.86, 1, 1, 0.78, 0.45, 0.7, 0.45, 0.42, 0.4,
 [sub_resource type="Curve" id="Shrink"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2.2), 0.0, 0.0, 0, 0]
 point_count = 2
+
+[sub_resource type="BoxShape3D" id="Shape_sign"]
+size = Vector3(1.44, 1.05, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paint"]
+albedo_color = Color(0.07, 0.075, 0.075, 1)
+roughness = 0.9
+
+[sub_resource type="PrismMesh" id="Mesh_arrow_head"]
+material = SubResource("Mat_paint")
+size = Vector3(0.36, 0.3, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_arrow_shaft"]
+material = SubResource("Mat_paint")
+size = Vector3(0.32, 0.11, 0.012)
 
 [node name="RocketSite" type="Node3D"]
 script = ExtResource("1_site")
@@ -313,6 +330,9 @@ gi_mode = 0
 mesh = ExtResource("10_cap")
 surface_material_override/0 = SubResource("Mat_red")
 
+[node name="Press" type="Marker3D" parent="Console/CapRest/Cap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.07)
+
 [node name="Lamp1" type="MeshInstance3D" parent="Console"]
 transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, -0.3, 0.9508, 0.2384)
 gi_mode = 0
@@ -395,7 +415,7 @@ scale_amount_curve = SubResource("Grow")
 color_ramp = SubResource("Ramp_smoke")
 
 [node name="HandRig" type="Node3D" parent="."]
-transform = Transform3D(-0.701, -0.3, -0.657, -0.7, 0.5, 0.519, 0.173, 0.81, -0.561, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.6081, -0.7939, 0, 0.7939, 0.6081, 0, 0, 0)
 
 [node name="Hand" parent="HandRig" groups=["stands_in_for_hand"] instance=ExtResource("22_hand")]
 visible = false
@@ -464,3 +484,48 @@ bus = &"War"
 [node name="Voice" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("23_voice")
 bus = &"War"
+
+[node name="DeskSign" type="StaticBody3D" parent="."]
+transform = Transform3D(0.921, 0, -0.389, 0, 1, 0, 0.389, 0, 0.921, 5, 0.05, 8)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Plate" type="Node3D" parent="DeskSign"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="Model" type="MeshInstance3D" parent="DeskSign/Plate"]
+gi_mode = 0
+mesh = ExtResource("26_sign")
+
+[node name="Text" type="Label3D" parent="DeskSign/Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 1.05, 0.043)
+pixel_size = 0.0033
+shaded = true
+modulate = Color(0.07, 0.075, 0.075, 1)
+outline_size = 0
+font = ExtResource("12_font")
+font_size = 110
+text = "TO DESK"
+script = ExtResource("27_fit")
+box = 1.3
+
+[node name="ArrowHead" type="MeshInstance3D" parent="DeskSign/Plate"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.8, 1.05, 0.05)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("Mesh_arrow_head")
+
+[node name="ArrowShaft" type="MeshInstance3D" parent="DeskSign/Plate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.53, 1.05, 0.05)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("Mesh_arrow_shaft")
+
+[node name="Shape" type="CollisionShape3D" parent="DeskSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.435, -0.027)
+shape = SubResource("Shape_sign")
+
+[node name="Interactable" type="Node" parent="DeskSign"]
+script = ExtResource("11_interactable")
+tooltip = "TO DESK"
+pressable = true

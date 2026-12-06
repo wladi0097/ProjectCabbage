@@ -1267,3 +1267,17 @@ func test_an_unreachable_grey_holding_says_head_office_only_and_other_bodies_say
 			assert_str(tip).contains(Survey.NO_STANDING)
 	assert_int(holdings).is_greater(0)
 	assert_int(others).is_greater(0)
+
+
+func test_before_the_launch_the_way_back_is_the_sites_to_desk_sign_and_the_tab_comes_with_the_universe() -> void:
+	var view := _view(false)
+	view.open()
+	view._process(0.016)
+	assert_bool((view.get_node("%Back") as Button).visible).is_false()
+	(view.get_node("%World/LaunchSite/RocketSite/Rocket") as RocketSite).to_desk.emit()
+	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	assert_bool(view.visible).is_false()
+	var launched := _view(true)
+	launched.open()
+	launched._process(0.016)
+	assert_bool((launched.get_node("%Back") as Button).visible).is_true()
