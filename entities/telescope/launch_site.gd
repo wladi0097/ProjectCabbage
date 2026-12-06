@@ -2,7 +2,9 @@ class_name LaunchSite
 extends Node3D
 ## What the telescope shows before the launch (TelescopeView): a fenced grass headland on a cold coast,
 ## the sea behind it, seen from a little height. The rocket stands on `RocketSite` (RocketSite, the
-## rocket stage, is instanced under it) and its `launched` is passed on as this scene's own.
+## rocket stage, is instanced under it) and its `launched` is passed on as this scene's own. The
+## stage is a placeholder in the scene (`RocketSite/Rocket`), loaded in _ready: the demo leaves it
+## out (Demo.FULL_ONLY), so its meshes and textures never reach the demo's .pck.
 ## Motion: grass sways (telescope_grass shader), the sea rolls (telescope_ocean), the overcast drifts
 ## (telescope_sky), the windsock turns in the wind. The turf rolls in low swells (ground_height, shared
 ## with the telescope_ground shader), flat under the pad and the props. The grass clumps are scattered
@@ -12,6 +14,7 @@ signal launched
 ## The rocket stage's TO DESK sign was clicked.
 signal to_desk
 
+const Demo := preload("res://globalScripts/demo.gd")
 const TUFTS := 5000
 ## The grass field on the plateau (x, z, width, depth in m) and the bare patch kept round the pad.
 const FIELD := Rect2(-28.0, -12.5, 56.0, 32.0)
@@ -40,6 +43,10 @@ const SIGN_TEXT := Vector2(2.1, 0.66)
 
 
 func _ready() -> void:
+	var stage := _pad.get_node(^"Rocket") as InstancePlaceholder
+	if stage != null and not Demo.active():
+		stage.create_instance(true)
+		stage.free()  # Only queued by create_instance: gone now, not left orphaned until the next frame.
 	for child in _pad.get_children():
 		if child.has_signal(&"launched"):
 			child.connect(&"launched", launched.emit)

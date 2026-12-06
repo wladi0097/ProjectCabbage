@@ -3,6 +3,30 @@ extends GdUnitTestSuite
 const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/telescope/launch_site.tscn")
 
+var _demo_was: bool
+
+
+func before_test() -> void:
+	_demo_was = ProjectSettings.get_setting("game/demo", false)
+	ProjectSettings.set_setting("game/demo", false)
+
+
+func after_test() -> void:
+	ProjectSettings.set_setting("game/demo", _demo_was)
+
+
+func test_the_full_game_stands_the_rocket_stage_on_the_pad() -> void:
+	var site: LaunchSite = auto_free(SCENE.instantiate())
+	add_child(site)
+	assert_object(site.get_node("RocketSite/Rocket")).is_instanceof(RocketSite)
+
+
+func test_the_demo_never_loads_the_rocket_stage() -> void:
+	ProjectSettings.set_setting("game/demo", true)
+	var site: LaunchSite = auto_free(SCENE.instantiate())
+	add_child(site)
+	assert_object(site.get_node("RocketSite/Rocket")).is_instanceof(InstancePlaceholder)
+
 
 func test_the_grass_leaves_the_pad_bare() -> void:
 	var pad := Vector3(1.0, 0.0, -2.0)

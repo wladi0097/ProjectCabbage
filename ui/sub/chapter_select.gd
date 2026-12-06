@@ -4,10 +4,12 @@ extends Control
 ## start per chapter. Loading one overwrites the save (after a confirmation), so the unlock lives in
 ## the Profile (globalScripts/profile.gd), outside it. The starts ship in every export
 ## (chapter_starts/), apart from the debug-only start points (ui/sub/debug_starts), and load the same way.
+## The demo has no chapter starts (Demo.FULL_ONLY), so it never shows CHAPTERS.
 
 signal exited
 
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
+const Demo := preload("res://globalScripts/demo.gd")
 ## One start per chapter, in order (the page's buttons, same order); "" is chapter 1: a new game.
 ## 3A is the home map (PROCURE MARKET INTELLIGENCE in the tray, the Findings to stamp it), 3B the world
 ## map just stamped (EXTEND THE MAPS BEYOND THE BORDER). Chapter 4 also starts at each survey tier (4B
@@ -34,7 +36,7 @@ static func unlock() -> void:
 
 
 static func is_unlocked() -> bool:
-	return Profile.read("chapter_select", "unlocked", false)
+	return not Demo.active() and Profile.read("chapter_select", "unlocked", false)
 
 
 ## Overwrites the save with chapter `index`'s start (0 is chapter 1) and reloads the world.

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://entities/telescope/launch_site.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_ocean.gdshader" id="2_ocean"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_grass.gdshader" id="3_grass"]
-[ext_resource type="PackedScene" path="res://entities/rocket/rocket_site.tscn" id="4_rocket"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_sky.gdshader" id="5_sky"]
 [ext_resource type="Shader" path="res://assets/shaders/telescope_ground.gdshader" id="6_ground"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_plateau.res" id="m_plateau"]
@@ -111,7 +110,7 @@ directional_shadow_max_distance = 80.0
 
 [node name="RocketSite" type="Marker3D" parent="."]
 
-[node name="Rocket" parent="RocketSite" instance=ExtResource("4_rocket")]
+[node name="Rocket" parent="RocketSite" instance_placeholder="res://entities/rocket/rocket_site.tscn"]
 
 [node name="Sea" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -780)

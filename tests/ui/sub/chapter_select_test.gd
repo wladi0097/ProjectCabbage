@@ -6,12 +6,18 @@ const SETTINGS := preload("res://ui/sub/settings_ui.tscn")
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
 
 
+var _demo_was: bool
+
+
 func before_test() -> void:
 	Profile.clear()
+	_demo_was = ProjectSettings.get_setting("game/demo", false)
+	ProjectSettings.set_setting("game/demo", false)
 
 
 func after_test() -> void:
 	Profile.clear()
+	ProjectSettings.set_setting("game/demo", _demo_was)
 
 
 func _start(index: int) -> SaveGame:
@@ -48,6 +54,13 @@ func test_the_chapters_entry_stays_hidden_in_the_main_menu_until_the_game_is_fin
 func test_finishing_the_game_shows_the_chapters_entry_in_the_main_menu() -> void:
 	ChapterSelect.unlock()
 	assert_bool(_shown_menu().get_node("%Chapters").visible).is_true()
+
+
+func test_the_demo_never_shows_the_chapters_entry_even_after_the_full_game_was_finished() -> void:
+	ChapterSelect.unlock()
+	ProjectSettings.set_setting("game/demo", true)
+	assert_bool(ChapterSelect.is_unlocked()).is_false()
+	assert_bool(_shown_menu().get_node("%Chapters").visible).is_false()
 
 
 func test_the_chapters_entry_opens_the_chapter_list_in_place_of_the_menu() -> void:
