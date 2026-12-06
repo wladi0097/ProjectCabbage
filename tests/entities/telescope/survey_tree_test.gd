@@ -95,14 +95,14 @@ func test_the_survey_sheet_holds_the_tree_on_its_rules() -> void:
 	assert_bool(tree._shown.has("fleet_1")).is_true()
 
 
-func test_human_resources_opens_with_file_the_incidents_and_cross_functional_with_agile() -> void:
+func test_human_resources_opens_with_the_drone_specification_and_cross_functional_with_agile() -> void:
 	var save := _save(30.0)
 	save.commendations = 10000
 	var hr := ["commend_1", "hazard_1", "retention_1", "suggestion_box", "raise_cap_1"]
 	save.survey_tree = {employee_month = 1}
 	for id: String in hr + ["crossfunc"]:
 		assert_bool(SurveyTree.is_shown(id, save)).override_failure_message(id).is_false()
-	save.stamped.append(SurveyTree.INCIDENTS_CARD)
+	save.stamped.append(SurveyTree.HR_CARD)
 	for id: String in hr:
 		assert_bool(SurveyTree.can_buy(id, save)).override_failure_message(id).is_true()
 	assert_bool(SurveyTree.is_shown("crossfunc", save)).is_false()
@@ -113,7 +113,7 @@ func test_human_resources_opens_with_file_the_incidents_and_cross_functional_wit
 
 func test_raise_the_cap_paid_in_commendations_raises_the_autonomy_cap() -> void:
 	var save := _save(30.0)
-	save.stamped.append(SurveyTree.INCIDENTS_CARD)
+	save.stamped.append(SurveyTree.HR_CARD)
 	save.survey_tree = {employee_month = 1}
 	save.commendations = 999
 	assert_int(DroneSpec.cap(save)).is_equal(8)
@@ -168,7 +168,7 @@ func test_a_rule_and_a_darker_column_part_the_tree_from_the_side_panel() -> void
 
 func _late_save() -> SaveGame:
 	var save := _save(30.0)
-	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, Survey.CARD_ORDERS, SurveyTree.INCIDENTS_CARD,
+	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, Survey.CARD_ORDERS, SurveyTree.HR_CARD,
 			SurveyTree.AGILE_CARD, SurveyTree.ALLOTMENTS_CARD, SurveyTree.STALK_CARD, DroneSpec.CARD])
 	return save
 
@@ -553,3 +553,15 @@ func test_each_survey_heading_sits_on_its_branch_between_the_hub_and_its_first_n
 			toward += SurveyTree.node_data(id).at * unit / heading[2].size()
 		var bend := absf(rad_to_deg(spot.angle_to(toward - spot)))
 		assert_float(bend).override_failure_message("%s bends %d degrees" % [heading[0], bend]).is_less_equal(30.5)
+
+
+func test_survey_upgrades_have_no_grey_flavour_line_and_a_short_effect_in_any_language() -> void:
+	var locale := TranslationServer.get_locale()
+	for lang in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		for node: Dictionary in SurveyTree.NODES:
+			var text := TranslationServer.translate(node.body)
+			assert_str(PaperNote.flavour_split(text)[0]).override_failure_message("%s %s: %s" % [lang, node.id, text]).is_empty()
+			if lang == "en":
+				assert_int(text.length()).override_failure_message(node.id).is_less(100)
+	TranslationServer.set_locale(locale)

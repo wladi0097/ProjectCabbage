@@ -105,8 +105,7 @@ func test_stamping_whatever_is_dealt_first_eventually_deals_every_card() -> void
 	due.rocket_assembled = PackedStringArray(UpgradeDesk.ROCKET_PARTS)  # The rocket on the pad (its launch paperwork).
 	due.rocket_launched = true  # And the survey's: the rocket up, the whole universe ours.
 	due.universe_owned = 100.0
-	due.survey_tier = 2  # Past GALAXY, with walkouts and battles enough for its cards.
-	due.walkouts = 1
+	due.survey_tier = 2  # Past GALAXY, with battles enough for its cards.
 	due.battles_won = 8
 	due.battles_lost = 15  # And A MINUTE'S SILENCE's: 15 battles lost.
 	due.survey_done = true  # And the finale's: THE SURVEY complete, FINAL DIRECTIVE played out.
@@ -2495,10 +2494,8 @@ func test_every_rocket_part_card_has_english_and_german_text() -> void:
 	var german := _german()
 	for id: String in ROCKET:
 		var card := UpgradeDesk.card_data(id)
-		assert_str(card.body).contains("cabbage")
 		for text: String in [card.title, card.body]:
 			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
-		assert_str(german.get(card.body, "")).contains("Kohl")
 
 
 ## Whether projector node `id` (or one above it) waits for a chapter 4 card.
@@ -2511,7 +2508,7 @@ func _nuclear_node(id: String) -> bool:
 # ---- Chapter 4, part 2: THE SURVEY ----
 
 const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun",
-		"acquire_galaxy", "drone_spec", "file_incidents", "targeting", "station_heart", "station_leaves", "agile", "station_stalk",
+		"acquire_galaxy", "drone_spec", "targeting", "station_heart", "station_leaves", "agile", "station_stalk",
 		"standing_directive", "sweeping_reforms", "minute_silence"]
 
 
@@ -2596,9 +2593,8 @@ func test_only_one_stampable_survey_card_lies_in_the_tray_at_a_time() -> void:
 
 func test_a_survey_card_short_of_its_share_never_keeps_a_stampable_one_off_the_desk() -> void:
 	var save := _launched()
-	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("file_incidents") + 1))
+	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
 	save.survey_tier = 1
-	save.walkouts = 1
 	save.battles_won = 8  # AGILE TRANSFORMATION is ready; PERFORMANCE-BASED TARGETING waits for 1e-21 %.
 	var dealt := _next(save.stamped, 99, save)
 	assert_array(dealt).contains(["agile", "targeting"])
@@ -2640,14 +2636,12 @@ func test_standing_orders_are_not_dealt_before_the_survey_reaches_galaxy() -> vo
 	assert_array(_next(save.stamped, 99, save)).contains(["standing_orders"])
 
 
-func test_every_survey_card_has_english_and_german_text_that_says_cabbage() -> void:
+func test_every_survey_card_has_english_and_german_text() -> void:
 	var german := _german()
 	for id: String in SURVEY:
 		var card := UpgradeDesk.card_data(id)
-		assert_str(card.body).contains("cabbage")
 		for text: String in [card.title, card.body]:
 			assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
-		assert_str(german.get(card.body, "")).contains("Kohl")
 
 
 func test_the_galaxy_card_is_dealt_once_the_system_seals_and_only_its_stamp_turns_the_survey() -> void:
@@ -2694,18 +2688,32 @@ func test_drone_specification_is_not_dealt_before_the_survey_turns_to_the_galaxy
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("drone_spec"))).is_equal({findings = 100000})
 
 
-func test_the_first_walkout_deals_file_the_incidents() -> void:
+func test_commendations_need_no_card_so_the_file_the_incidents_card_is_never_offered() -> void:
+	assert_dict(UpgradeDesk.card_data("file_incidents")).is_empty()
 	var save := _galaxy()
 	save.stamped.append("drone_spec")
+	save.walkouts = 3
+	save.battles_won = 8
+	save.battles_lost = 15
 	assert_array(_next(save.stamped, 99, save)).not_contains(["file_incidents"])
-	save.walkouts = 1
-	assert_array(_next(save.stamped, 99, save)).contains(["file_incidents"])
+	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)  # Paid with no card stamped.
+
+
+func test_an_old_save_that_stamped_file_the_incidents_still_loads_and_plays_on() -> void:
+	var save := _galaxy()
+	save.stamped.append_array(["drone_spec", "file_incidents"])
+	save.offered = PackedStringArray(["file_incidents"])
+	UpgradeDesk.migrate(save)
+	save.battles_won = 8
+	var dealt := _next(save.stamped, 99, save)
+	assert_array(dealt).contains(["agile"]).not_contains(["file_incidents"])
+	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)
+	assert_dict(UpgradeDesk.card_data("file_incidents")).is_empty()  # Skipped on the spike, like the other retired ids.
 
 
 func test_agile_transformation_is_not_dealt_before_eight_battles_won() -> void:
 	var save := _galaxy()
-	save.stamped.append_array(["drone_spec", "file_incidents"])
-	save.walkouts = 1
+	save.stamped.append_array(["drone_spec"])
 	save.battles_won = 7
 	assert_array(_next(save.stamped, 99, save)).not_contains(["agile"])
 	save.battles_won = 8
@@ -2756,22 +2764,20 @@ func test_sweeping_reforms_comes_after_standing_directive_and_costs_coins_and_ca
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("sweeping_reforms"))).is_equal({coins = 1600000000, stock = 1200000})
 
 
-## FILE THE INCIDENTS just stamped (GALAXY), nothing after it: the silence's only rival is its own gate.
+## DRONE SPECIFICATION just stamped (GALAXY), nothing after it: the silence's only rival is its own gate.
 func _incidents_filed() -> SaveGame:
 	var save := _launched()
-	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("file_incidents") + 1))
+	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
 	save.survey_tier = 1
 	return save
 
 
-func test_a_minutes_silence_is_dealt_once_fifteen_battles_are_lost_after_the_incidents_are_filed() -> void:
+func test_a_minutes_silence_is_dealt_once_fifteen_battles_are_lost_in_the_galaxy() -> void:
 	var save := _incidents_filed()
 	save.battles_lost = 14
 	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
 	save.battles_lost = 15
 	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
-	save.stamped.remove_at(save.stamped.find("file_incidents"))  # Unminuted losses are not noted.
-	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
 
 
 func test_a_minutes_silence_waits_on_losses_alone_never_the_boost_cap_or_commendations() -> void:
@@ -2894,3 +2900,35 @@ func test_no_card_dealt_before_the_family_farm_costs_more_than_the_desk_limits()
 		for field: StringName in SaveGame.LIMITS:
 			assert_int(int(bill.get(String(field), 0))).override_failure_message("%s: %s" % [id, field]) \
 					.is_less_equal(SaveGame.DESK_LIMITS[field])
+
+
+## Chapter 4 and 5's desk forms (the nuclear hour, the rocket, the survey, the finale) and CIVIL UNREST.
+static func _chapter_4_and_5_cards() -> Array:
+	var ids := UpgradeDesk.CARDS.map(func(card: Dictionary) -> String: return card.id)
+	var out := UpgradeDesk.CARDS.slice(ids.find("print_numbers"), ids.find("cabbage_gun") + 1)
+	out.append(UpgradeDesk.card_data("civil_unrest"))
+	return out
+
+
+func test_chapter_4_and_5_forms_have_no_grey_flavour_line_in_any_language_only_the_staff_letters_keep_theirs() -> void:
+	var locale := TranslationServer.get_locale()
+	for lang in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		for card: Dictionary in _chapter_4_and_5_cards():
+			var text := TranslationServer.translate(card.body)
+			# The finale's letters (a `form` of their own) keep the letter on top of their one effect line.
+			var flavour := PaperNote.flavour_split(text)[0]
+			if card.has("form"):
+				assert_int(text.count("\n")).override_failure_message("%s %s" % [lang, card.id]).is_equal(1)
+			else:
+				assert_str(flavour).override_failure_message("%s %s: %s" % [lang, card.id, flavour]).is_empty()
+	TranslationServer.set_locale(locale)
+
+
+func test_a_chapter_4_or_5_form_says_what_it_does_in_under_190_english_characters() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	for card: Dictionary in _chapter_4_and_5_cards():
+		var effect := PaperNote.flavour_split(TranslationServer.translate(card.body))[1]
+		assert_int(effect.length()).override_failure_message("%s: %s" % [card.id, effect]).is_less(190)
+	TranslationServer.set_locale(locale)

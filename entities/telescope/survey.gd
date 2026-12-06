@@ -133,7 +133,7 @@ const RETAKE := 0.25
 const GRIEVANCE_OLD := 60.0
 ## A won battle pays at most this many commendations (one per speck destroyed).
 const COMMEND_MAX := 200
-## FILE THE INCIDENTS numbers every battle from here (the earlier ones were never filed).
+## Battles are numbered from here.
 const INCIDENT_FIRST := 4117
 const INCIDENT_NAMES: Array[String] = ["Q3 ALIGNMENT", "RESTRUCTURING", "TOWN HALL", "PERFORMANCE REVIEW",
 		"RIGHTSIZING", "TRUST FALL", "LISTENING SESSION", "HOSTILE TAKEOVER", "EXIT INTERVIEW", "GARDEN LEAVE",
@@ -152,7 +152,6 @@ const CARD_REPLICATION := "replication_clause"
 const CARD_ORDERS := "standing_orders"
 const CARD_TARGETING := "targeting"
 const CARD_SUN := "rezone_sun"
-const CARD_INCIDENTS := "file_incidents"
 const CARD_AGILE := "agile"
 const CARD_STALK := "station_stalk"
 const CARD_STANDING := "standing_directive"
@@ -476,11 +475,9 @@ static func combat_point(of: SaveGame) -> float:
 
 
 ## Commendations a won battle on board `on_tier` pays for `destroyed` enemy drones: one per speck, at
-## most COMMEND_MAX, × COMMENDATION SCHEDULE; half for an autopilot win until FULL CREDIT. None before
-## FILE THE INCIDENTS.
+## most COMMEND_MAX, × COMMENDATION SCHEDULE; half for an autopilot win until FULL CREDIT. From the
+## first battle on (the FILE THE INCIDENTS card that once switched them on is retired).
 static func commendations_for(of: SaveGame, destroyed: float, on_tier: int, hand: bool) -> int:
-	if not stamped(of, CARD_INCIDENTS):
-		return 0
 	var paid := floorf(minf(COMMEND_MAX, destroyed / SPECK[on_tier])) * hr_mult(of, "commend")  # minf first: UNIVERSE fleets overflow an int.
 	return int(paid if hand or SurveyTree.level(of, "full_credit") > 0 else paid * 0.5)
 
@@ -1510,8 +1507,7 @@ func _clash(i: int, n: float, hand: bool, from := -1) -> void:
 
 ## A battle at body i is on record: won or lost, commendations for the enemy drones destroyed (all that
 ## went in, when won), the fight sent out to the view (`sides`: ours in, ours left, theirs in, theirs
-## left), and its line on the tape (an UNSCHEDULED MEETING until FILE THE INCIDENTS, then a numbered,
-## named incident).
+## left), and its line on the tape (a numbered, named incident).
 func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, raid := false) -> void:
 	var paid := commendations_for(save, sides[2], tier, hand) if won else 0
 	if won:
@@ -1533,11 +1529,6 @@ func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, rai
 	f.from = from
 	f.raid = raid
 	fought.emit(f)
-	if not stamped(save, CARD_INCIDENTS):
-		if not won:  # An unfiled loss is remembered by where it happened.
-			save.last_lost_incident = title_of(i)
-		_tape((tr("UNSCHEDULED MEETING AT %s. WON.") if won else tr("UNSCHEDULED MEETING AT %s. LOST.")) % tr(title_of(i)), i)
-		return
 	var number := grouped(save.incident_number)
 	save.incident_number += 1
 	var name_key := INCIDENT_NAMES[randi() % INCIDENT_NAMES.size()]

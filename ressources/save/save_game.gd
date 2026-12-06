@@ -484,8 +484,8 @@ extends Resource
 @export var walkouts := 0
 @export var drones_defected := 0.0
 ## Survey battles won and lost, commendations ever earned in battle, and the next incident number
-## (FILE THE INCIDENTS numbers battles from 4,117, never reset). walkouts and battles_won are also
-## UpgradeDesk.due gates (the first walkout deals FILE THE INCIDENTS, 8 wins deal AGILE TRANSFORMATION).
+## (every battle is numbered, from 4,117, never reset). battles_won and battles_lost are also
+## UpgradeDesk.due gates (8 wins deal AGILE TRANSFORMATION, 15 losses A MINUTE'S SILENCE).
 @export var battles_won := 0
 @export var battles_lost := 0
 ## THE SURVEY's luck: battle n's roll comes from this seed and n (Survey._roll), so a reload never rerolls.

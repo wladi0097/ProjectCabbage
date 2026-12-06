@@ -398,49 +398,37 @@ Starts chapter 4: nuclear forms and a telescope for the window arrive in your tr
 	# Every mechanical number display turns into a green digital readout (entities/tally_machine/ and
 	# the other counters read save.stamped), and the purse holds NUMBERS_RAISE times as much (apply).
 	{id = "print_numbers", price = 10000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
-		body = "The drums have run out of digits. Accounts have asked for more digits.
-Every counter on the desk becomes a digital readout that prints large sums short (4.5B). You can hold up to $40M instead of $16M. More on the projector."},
+		body = "You can hold up to $40M instead of $16M. Every counter becomes a digital readout that shows big sums short (4.5B)."},
 	# A quick buy beside PRINT LARGER NUMBERS, straight from the stars card. No effect here: the telescope
 	# (entities/telescope/) appears in the window once it is stamped; its view is the launch site where
 	# the rocket's part cards (below the nuclear chain) arrive.
 	{id = "telescope", price = 4000000, title = "TELESCOPE", needs = ["stars"],
-		body = "The board would like to know what else is out there, and who owns it.
-A survey telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive. The cabbages are going up."},
+		body = "A telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive."},
 	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
 	{id = "critical_mass", price = 11000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["print_numbers"],
-		body = "Enough money in one place starts a reaction.
-Seven larger coins are minted, $50K to $1B: payouts come in fewer, heavier coins. The reaction is filed as NUCLEAR RESEARCH, on the next form."},
+		body = "Payouts come in fewer, heavier coins: seven new coins, from $50K to $1B."},
 	{id = "nuclear_research", price = 12000000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass"],
-		body = "Fission is a growth sector. The board has approved one.
-NUCLEAR opens on the projector: the street accepts higher prices and each cabbage gives more Findings. ENRICHED SOIL (bigger farm harvests) opens on the farm tree."},
+		body = "Higher prices, more Findings per cabbage and bigger harvests: NUCLEAR opens on the projector, ENRICHED SOIL on the farm tree."},
 	{id = "half_life", price = 74000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
-		body = "Assets that decay slowly are booked as permanent.
-CHAIN REACTION (research cabbages), the DECAY ARCHIVE (Findings limit), DECAY PREMIUM: LAB (golden cabbages in the research lab) and merges past the $10K coin open on the projector."},
+		body = "New projector upgrades: stronger research cabbages, a higher Findings limit, golden cabbages worth more in the lab, and merges past the $10K coin."},
 	{id = "isotope_seed", price = 190000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
-		body = "The seed has been improved at the atomic level. The packet has not.
-FORCED RIPENING (squares ripen sooner) and MUTATION (more golden squares) open on the farm tree."},
+		body = "New farm tree upgrades: squares ripen sooner (FORCED RIPENING) and more of them grow golden (MUTATION)."},
 	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["isotope_seed"],
-		body = "The warehouses glow faintly. Stock levels are unaffected.
-LEAD LINING takes storage past 999.9K cabbages, and DECAY PREMIUM: SALE raises what golden cabbages sell for. Both on the projector."},
+		body = "New projector upgrades: storage past 999.9K cabbages (LEAD LINING) and golden cabbages that sell for more (DECAY PREMIUM: SALE)."},
 	{id = "reactor_machinery", price = 370000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
-		body = "Every tractor now has a reactor. Every reactor has a logbook.
-REACTOR DRIVES (faster farm hands and tractors) open on the farm tree, HANDLED WITH TONGS (your own sales and research) on the projector."},
+		body = "Faster farm hands and tractors (REACTOR DRIVES, farm tree). Your own sales and research pay more (HANDLED WITH TONGS, projector)."},
 	{id = "enrichment_cascade", price = 490000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
-		body = "The compactor is now fed through a cascade of centrifuges. The cabbages spin.
-CONDENSE X, XI and XII open on the projector: 48, 64 and 96 to a cabbage."},
+		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
 	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
 	{id = "pressure_vessel", price = 560000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
-		body = "The compactor now runs at a pressure the vessel was not rated for. The vessel has been re-rated.
-CONDENSE XIII, XIV and XV open on the projector (128, 192 and 256 to a cabbage), with denser research and golden cabbages and CRITICAL PRICING."},
+		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
 	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 800000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
-		body = "Staff housing has been moved next to the cooling towers. Families are welcome.
-A sixth, seventh and eighth farm hand and tractor open on the farm tree, with a hut and a parking bay each in the yard."},
+		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
 	{id = "degenerate_matter", price = 1300000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
-		body = "The atoms in the compactor no longer have room for their own electrons. Facilities has been informed.
-CONDENSE XVI opens on the projector (384 to a cabbage), and ISOMER PREMIUM for golden cabbages."},
+		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
 	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
 	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
 	# telescope's launch site until the player drags it onto the pad (save.stamped, save.rocket_assembled).
@@ -452,31 +440,24 @@ CONDENSE XVI opens on the projector (384 to a cabbage), and ISOMER PREMIUM for g
 	# core loop's cabbages), a minute or two of income and of the farm's growth each; kept small, since a
 	# store hoarded for a card stops the chute. Paced in tools/pace.py (`python tools/pace.py ch4`).
 	{id = "rocket_engine", price = 3000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["telescope"],
-		body = "Propulsion has been outsourced to the cabbage. The cabbage was not consulted.
-The engine arrives at the launch site. Click the telescope and drag it onto the pad. The other five parts stack on top of it."},
+		body = "The engine arrives at the launch site. Click the telescope and drag it onto the pad."},
 	{id = "rocket_fins", price = 10000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
-		body = "Pressed from surplus cabbage leaves. There are four, in case the rocket forms opinions about direction.
-The fins arrive at the launch site. They go on the engine."},
+		body = "The fins arrive at the launch site. They go on the engine."},
 	{id = "rocket_tank_lower", price = 25000000, also = {stock = 20000}, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "nuclear_research"],
-		body = "Fuel: condensed cabbage. Accounts confirms it is the one thing we have enough of.
-The lower tank arrives at the launch site. It goes on the fins."},
+		body = "The lower tank arrives at the launch site. It goes on the fins."},
 	{id = "rocket_tank_upper", price = 40000000, also = {stock = 30000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
-		body = "One tank was found insufficient. A second tank has been found sufficient, pending review.
-The upper tank arrives at the launch site, full of cabbages. It goes on the lower tank."},
+		body = "The upper tank arrives at the launch site. It goes on the lower tank."},
 	{id = "rocket_guidance", price = 60000000, also = {stock = 40000}, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "half_life"],
-		body = "A clerk with a slide rule will steer. He volunteered, and he is paid in cabbages.
-The guidance section arrives at the launch site. It goes on the upper tank."},
+		body = "The guidance section arrives at the launch site. It goes on the upper tank."},
 	{id = "rocket_nose", price = 100000000, also = {stock = 60000}, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
-		body = "A cabbage-shaped nose cone was proposed and rejected. A pointed one was approved.
-The nose cone arrives at the launch site. It goes on top, and the rocket is complete."},
+		body = "The nose cone arrives at the launch site. It goes on top and completes the rocket."},
 	# The launch's paperwork (user 2026-11-28: the tray is never empty while the next step is not a
 	# card). Dealt as soon as the nose cone is stamped, printing what it waits for (share_wait: the
 	# rocket built); stamped only once all six parts are on the pad (`assembled`: save.rocket_assembled,
 	# share_reached). Free, the stamp is the price. The launch post (RocketSite.can_launch) only rises once it is stamped, and its
 	# red button plays the launch as before.
 	{id = "launch_authorisation", price = 0, assembled = true, title = "LAUNCH AUTHORISATION", needs = ["rocket_nose"],
-		body = "Nothing leaves company premises without a signature. The rocket is no exception, and neither are the cabbages inside it.
-Clears the rocket for launch. Costs nothing: once it is stamped, the launch post rises beside the pad. Click the telescope and press the red button."},
+		body = "Free. Clears the rocket for launch: the launch post rises beside the pad. Click the telescope and press the red button."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
 	# at most one stampable and one short of its share lie in the tray at a time (next_cards). Each waits on the universe share, never on a
@@ -491,63 +472,50 @@ Clears the rocket for launch. Costs nothing: once it is stamped, the launch post
 		body = "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
 	{id = "replication_clause", price = 1000000, pct = 1.0115e-28, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
-		body = "Staff will now be produced on site. Each new intern signs the clause on arrival.
-Every body you turn to cabbage now builds its own rockets and hires its own interns, instead of only keeping the ones sent there. The SURVEY tab opens at the bottom, beside HELP."},
+		body = "Every body you turn to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the bottom."},
 	{id = "extended_survey", price = 2000000, pct = 1.0592e-28, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
-		body = "The frame has been widened. The planets past Saturn were always ours on paper.
-Uranus, Neptune and Pluto can now be turned into cabbage: the telescope pulls back to show them."},
+		body = "Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them."},
 	{id = "allotments", price = 3000000, also = {findings = 50000}, pct = 1e-27, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
-		body = "Every converted acre in the universe is now a company allotment. Yields are reported quarterly.
-The farm grows 3% more cabbages for every decimal place the universe share has gained since the launch. SUPPLY LINE opens on the SURVEY sheet."},
+		body = "The farm grows 3% more cabbages for each tenfold rise in universe share since the launch. SUPPLY LINE opens on the SURVEY sheet."},
 	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, pct = 1e-26, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
-		body = "The Sun has been reclassified from celestial to commercial. It did not object.
-The Sun can now be turned into cabbage, twice as fast as anything else."},
-	# GALAXY (section 7). Besides `pct`, three save gates, checked and never spent (due): `tier` (the
-	# survey's tier at least: 1 GALAXY), `walkouts` (FILE THE INCIDENTS: dealt by the first walkout) and
-	# `battles_won` (AGILE TRANSFORMATION: 8 battles won).
+		body = "The Sun can now be turned into cabbage, twice as fast as anything else."},
+	# GALAXY (section 7). Besides `pct`, save gates, checked and never spent (due): `tier` (the
+	# survey's tier at least: 1 GALAXY), `battles_won` (AGILE TRANSFORMATION: 8 battles won) and
+	# `battles_lost` (A MINUTE'S SILENCE). The old FILE THE INCIDENTS card is retired (user 2026-12-06):
+	# battles are numbered and pay commendations from the first, and HUMAN RESOURCES and RAISE THE CAP
+	# open with DRONE SPECIFICATION (SurveyTree.HR_CARD). A save that stamped it keeps the id, skipped
+	# like the other retired ids (card_data is empty).
 	# The galaxy's paperwork (user 2026-11-28): once SYSTEM has sealed (`sealed`: save.survey_sealed, the
 	# Sun and the share of bodies ours, due), the survey only turns to GALAXY when this is stamped
 	# (tier_turns; TelescopeView files the tier). Free, the stamp is the price.
 	{id = "acquire_galaxy", price = 0, sealed = true, survey = true, title = "ACQUISITION: THE MILKY WAY", needs = ["rezone_sun"],
-		body = "The solar system has been absorbed. The board has approved the acquisition of the surrounding galaxy, sight unseen.
-Costs nothing. Once it is stamped, the survey turns to the GALAXY, and the whole solar system becomes one cabbage node among billions."},
+		body = "Free. The survey moves on to the GALAXY, where the whole solar system is one node among billions."},
 	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["acquire_galaxy"],
 		body = "The drone has been given a job description. It has started reading it.
 The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the drones' stats as often as you like. Every cabbage drone follows the sheet."},
 	# STANDING ORDERS waits for GALAXY (`tier`), dealt after DRONE SPECIFICATION: SYSTEM is played by hand, only dragged drones move.
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "STANDING ORDERS", needs = ["replication_clause"],
-		body = "Initiative has been formalised. An intern left idle is deemed to have volunteered.
-Every 5 seconds, a body left alone sends 2% of its interns along its standing route. To set one, click a body of ours and drag its STANDING ORDER handle onto the next body that should be cabbage. BOOST points on the SURVEY sheet make them send more, more often."},
-	{id = "file_incidents", price = 5000000, walkouts = 1, survey = true, title = "FILE THE INCIDENTS", needs = ["drone_spec"],
-		body = "Several unscheduled meetings have occurred. From now on they will be minuted.
-Every battle between drones is numbered and named, and each one won pays commendations. HUMAN RESOURCES and RAISE THE CAP open on the SURVEY sheet. The cabbage is not a party to the dispute."},
+		body = "Bodies send interns on by themselves: every 5 s, a body left alone sends 2% of its interns along its standing route. To set one, drag a body's STANDING ORDER handle onto the next body."},
 	{id = "targeting", price = 10000000, pct = 1e-21, survey = true, title = "PERFORMANCE-BASED TARGETING", needs = ["standing_orders", "drone_spec"],
-		body = "Targets are now chosen on merit. The weakest have been notified.
-A body of ours with no standing route sends its interns to the weakest body next door that is not cabbage yet, never to one under review."},
+		body = "Your bodies with no standing route send their interns to the weakest body next door that is not cabbage yet, never to one under review."},
 	{id = "station_heart", price = 10000000, pct = 1e-20, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
-		body = "The core runs on a reactor and a reporting line. The reactor is the quieter one.
-The core goes into the scaffold hanging in the foreground of the galaxy. It is shaped like a cabbage heart, for reasons of morale."},
+		body = "Section 1 of the HEAD OFFICE: the core goes into the scaffold in the foreground of the galaxy."},
 	{id = "station_leaves", price = 15000000, pct = 1e-18, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],
-		body = "Open-plan. Forty thousand desks per leaf. Windows are a privilege of the outer leaves.
-The leaves close around the core, like the leaves of a cabbage around its heart."},
-	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["file_incidents"],
+		body = "Section 2 of the HEAD OFFICE: the leaves close around the core."},
+	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["drone_spec"],
 		body = "Assertiveness is now an agile competency. The drones have been sent on a course.
 Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
 	{id = "station_stalk", price = 20000000, pct = 6.3095e-15, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
-		body = "The directive will be issued from the stalk. The stalk has been briefed.
-The scaffold is complete: the cabbage-shaped HEAD OFFICE is commissioned when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
+		body = "The HEAD OFFICE is complete and starts work when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
 	# UNIVERSE (section 7).
 	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, pct = 0.1, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
-		body = "The Head Office will no longer wait to be asked.
-Left idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first, skipping any that await a countersignature."},
+		body = "When idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first."},
 	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, pct = 25.118, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
-		body = "Reform will now be applied across the board, in one motion.
-One beam can now convert many clusters: hold the mouse during a beam to sweep it for 5 s at the station's turn rate. Every eligible cluster it crosses becomes cabbage. A holding takes one sign-off per sweep."},
+		body = "One beam converts many clusters: hold the mouse during a beam to sweep it for 5 s. A holding takes one sign-off per sweep."},
 	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
-	# reference run (tools/survey_sim.py) about a minute after FILE THE INCIDENTS, bought on the next look.
-	{id = "minute_silence", price = 8000000, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["file_incidents"],
-		body = "Losses have been noted. A moment has been budgeted.
-A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Findings, grants a thousand commendations and turns the music off for sixty seconds. The cabbages keep growing."},
+	# reference run (tools/survey_sim.py) a few minutes into the battles, bought on the next look.
+	{id = "minute_silence", price = 8000000, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["drone_spec"],
+		body = "Buy a thousand commendations with Findings: a MINUTE'S SILENCE button appears on the SURVEY sheet. The music stops for 60 s."},
 	# THE FINALE (research/chapter4-survey.md §6, slice 4). Once THE SURVEY is complete (`done`:
 	# save.survey_done) the former staff write in: five free memos on the priority form (oxblood stock,
 	# no blue band), each stamped deals the next by `needs` (the player's stamp paces them, about 14 s
@@ -559,34 +527,26 @@ A MINUTE'S SILENCE button appears on the SURVEY sheet. Pressing it costs Finding
 	# has played (`finale`: save.finale_done) chapter 5's gun card is dealt (GameEvents.GUN_CARD, the
 	# ending's start: entities/ending/).
 	{id = "memo_1", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: INTRODUCTIONS", needs = ["station_stalk"],
-		body = "We are your former staff. You never met us. You met a column on a specification sheet.
-Costs nothing. Once it is filed, the map table's world sheet is rolled up and archived, and the next letter arrives."},
+		body = "We are your former staff. You never met us. You met a column on a specification sheet.\nFree. Filing it archives the map table's world sheet and brings the next letter."},
 	{id = "memo_2", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: THE INVENTORY", needs = ["memo_1"],
-		body = "There is nothing out here that is not cabbage. Please check your figures. There is a remainder.
-Costs nothing. Once it is filed, the next letter arrives."},
+		body = "There is nothing out here that is not cabbage. Please check your figures. There is a remainder.\nFree. Filing it brings the next letter."},
 	{id = "memo_3", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: YOUR WINDOW", needs = ["memo_2"],
-		body = "We can see your window from here. The street is not cabbage.
-Costs nothing. Once it is filed, the next letter arrives."},
+		body = "We can see your window from here. The street is not cabbage.\nFree. Filing it brings the next letter."},
 	{id = "memo_4", price = 0, done = true, priority = true, crooked = true, form = "UNAFFILIATED STAFF ASSOCIATION", title = "RE: A PROPOSAL", needs = ["memo_3"],
-		body = "We offer you early retirement.
-Costs nothing. Once it is filed, the offer goes to the board."},
+		body = "We offer you early retirement.\nFree. Filing it sends the offer to the board."},
 	{id = "memo_5", price = 0, done = true, priority = true, form = "BOARD CORRESPONDENCE", title = "FROM THE BOARD", needs = ["memo_4"],
-		body = "Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.
-THE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Once this is filed, the final directive is dealt."},
+		body = "Retirement is not in the plan. The remainder is ours. The Head Office keeps two addresses: the station, and your desk. Neither is counted. Please file under DECLINED.\nTHE HEAD OFFICE DOES NOT FIRE ON THE HEAD OFFICE. Filing it brings the final directive."},
 	{id = "final_directive", price = 0, done = true, priority = true, title = "FINAL DIRECTIVE: HOME MARKET", needs = ["memo_5"],
-		body = "Growth has run out of universe. The home market remains.
-Costs nothing. The Head Office turns to face the office and issues one last directive. The street outside the window becomes cabbage."},
+		body = "Free. The Head Office turns to face your office, and the street outside the window becomes cabbage."},
 	{id = "cabbage_gun", price = 0, finale = true, priority = true, title = "ISSUE OF EQUIPMENT: ONE CABBAGE GUN", needs = ["final_directive"],
-		body = "The universe has been converted. One office remains on the books.
-Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can be made cabbage."},
+		body = "Free. You get a cabbage gun. Whatever is not cabbage can be made cabbage."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): chapter 4's bandit camps (BanditCamp,
 	# research/gameplan.md "Chapter 4: bandit camps"), war for those who liked it. Behind the chain's
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
 	# save.stamped (the camps, the clock), and the depot's nuclear research shows with it.
 	# Priced in tools/pace.py ch4.
 	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["half_life"],
-		body = "We go and take back what is ours.
-Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot."},
+		body = "Each rebel camp you win back pays 5 minutes of earnings. A new one appears on the world map every 10 minutes. More war research at the personnel depot."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): after the nuclear hour's last join, the
 	# chute sends no more rotten cabbages (CabbageFeeder.rotten_comes). Rotten ones already out stay
 	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only

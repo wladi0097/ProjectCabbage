@@ -911,10 +911,8 @@ func test_a_retaken_body_needs_only_a_quarter_of_its_resistance() -> void:
 	assert_float(s.since[2]).is_equal(-1.0)
 
 
-func test_a_won_battle_pays_one_commendation_per_speck_destroyed_up_to_two_hundred() -> void:
-	var save := SaveGame.new()
-	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(0)  # Not before FILE THE INCIDENTS.
-	save.stamped = PackedStringArray(["file_incidents"])
+func test_a_won_battle_pays_one_commendation_per_speck_destroyed_up_to_two_hundred_from_the_very_first() -> void:
+	var save := SaveGame.new()  # No card switches commendations on: the first battle already pays.
 	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)
 	assert_int(Survey.commendations_for(save, 5000.0, 1, true)).is_equal(200)
 	assert_int(Survey.commendations_for(save, 150.0, 0, true)).is_equal(150)
@@ -927,25 +925,19 @@ func test_a_won_battle_pays_one_commendation_per_speck_destroyed_up_to_two_hundr
 
 func test_a_universe_battle_against_trillions_of_drones_still_pays_at_most_two_hundred() -> void:
 	var save := SaveGame.new()
-	save.stamped = PackedStringArray(["file_incidents"])
 	assert_int(Survey.commendations_for(save, 3.8e33, 2, true)).is_equal(200)
 
 
 func test_commendations_are_paid_with_the_view_closed() -> void:
-	var s := raided(1000.0, ["file_incidents"])  # The sim alone: nothing open, nobody watching.
+	var s := raided(1000.0, [])  # The sim alone: nothing open, nobody watching.
 	s.step(20.0)
 	assert_int(s.save.battles_won).is_equal(1)
 	assert_int(s.save.commendations).is_equal(5)  # 50 raiders, 10 specks, half for a win nobody ordered.
 	assert_int(s.save.commendations_earned).is_equal(5)
 
 
-func test_incident_numbers_count_up_from_four_thousand_one_hundred_and_seventeen() -> void:
-	var s := galaxy()
-	s.owner[2] = Survey.UNAFFILIATED
-	s._clash(2, 10.0, true)
-	assert_bool(on_tape(s, "UNSCHEDULED MEETING AT PEA-SEUS B. WON.")).is_true()
-	assert_int(s.save.incident_number).is_equal(4117)
-	s.save.stamped = PackedStringArray(["file_incidents"])
+func test_every_battle_is_a_numbered_incident_counting_up_from_four_thousand_one_hundred_and_seventeen() -> void:
+	var s := galaxy()  # No card first: the very first battle is filed.
 	for k in 2:
 		s.owner[2] = Survey.UNAFFILIATED
 		s.drones[2] = 0.0
@@ -1165,7 +1157,7 @@ func test_a_tape_line_that_names_a_body_flags_that_body_for_the_board() -> void:
 	assert_float(s.flagged_at).is_equal(s.time)
 	s.owner[4] = Survey.UNAFFILIATED
 	s.drones[4] = 10.0
-	s._clash(4, 100.0, true, 0)  # "UNSCHEDULED MEETING AT ...": the body fought over.
+	s._clash(4, 100.0, true, 0)  # A battle at the body fought over.
 	assert_int(s.flagged).is_equal(4)
 
 
@@ -1556,10 +1548,7 @@ func test_a_lost_battle_names_the_incident_the_silence_is_held_for() -> void:
 	var s := universe([])
 	s._battle(BEETCO_262, true, true, [10.0, 10.0, 10.0, 0.0])
 	assert_str(s.save.last_lost_incident).is_empty()  # A win is no loss.
-	s._battle(BEETCO_262, false, true, [10.0, 0.0, 10.0, 5.0])
-	assert_str(s.save.last_lost_incident).is_equal("BEETCO 262")  # Unfiled: where it happened.
-	s.save.stamped.append(Survey.CARD_INCIDENTS)
-	s._battle(BEETCO_262, false, true, [10.0, 0.0, 10.0, 5.0])
+	s._battle(BEETCO_262, false, true, [10.0, 0.0, 10.0, 5.0])  # The first loss is already a named incident.
 	assert_bool(Survey.INCIDENT_NAMES.has(s.save.last_lost_incident)).is_true()
 
 

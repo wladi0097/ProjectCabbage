@@ -198,9 +198,9 @@ func test_the_competing_claims_note_comes_with_the_first_works_council_before_an
 	assert_str(Report.report("first_opposition").body).contains("Outnumber").contains("HAZARD PAY")
 
 
-func test_the_competing_claims_note_says_hazard_pay_waits_for_file_the_incidents_and_how_odds_scale() -> void:
+func test_the_competing_claims_note_says_where_hazard_pay_appears_and_how_odds_scale() -> void:
 	var body: String = Report.report("first_opposition").body
-	assert_str(body).contains("once FILE THE INCIDENTS is stamped")  # HUMAN RESOURCES is not on the sheet before it.
+	assert_str(body).contains("under HUMAN RESOURCES on the SURVEY sheet").not_contains("FILE THE INCIDENTS")  # A retired card.
 	assert_str(body).contains("coin toss")
 	assert_str(body).not_contains("Take them back")  # The held bodies were never ours.
 

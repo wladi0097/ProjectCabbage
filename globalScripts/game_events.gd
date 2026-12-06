@@ -91,7 +91,7 @@ const EVENTS := {
 	## GALAXY's first opposition (`opposition`): the first works council announced (save.survey_walk_at,
 	## WALK_WARN s before the walkout) or any walkout on record, so it comes before the first clash.
 	first_opposition = {survey_tier = 1, opposition = true, report = {re = "COMPETING CLAIMS", centred = true,
-		body = "A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will be filed under HUMAN RESOURCES on the SURVEY sheet once FILE THE INCIDENTS is stamped. Solidarity is not a budget line."}},
+		body = "A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will appear under HUMAN RESOURCES on the SURVEY sheet. Solidarity is not a budget line."}},
 	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (with the turn, or
 	## later when THE STALK is stamped after it), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).
