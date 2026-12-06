@@ -106,11 +106,11 @@ const NODES := [
 	# RESERVE (off EXPEDITED TRANSIT I, with OVERFLOW): a routed body keeps 25% → 10% → 0% of its cap
 	# (Survey.RESERVE). Late GALAXY, where the tape runs ahead of the tree.
 	{id = "reserve_1", parent = "transit_1", at = Vector2(-1.5, -0.02), icon = "belt", price = 6000000,
-		card = ORDERS_CARD, systems = 6000000, title = "LEAN STAFFING I",
+		card = ORDERS_CARD, systems = 1500000000, title = "LEAN STAFFING I",
 		body = "Idle hands have been reclassified as surplus.
 A body with an overflow route keeps 10% of its cap, not 25%."},
 	{id = "reserve_2", parent = "reserve_1", at = Vector2(-1.85, 0.24), icon = "belt", price = 12000000,
-		card = ORDERS_CARD, systems = 4000000000, title = "LEAN STAFFING II",
+		card = ORDERS_CARD, galaxies = 300000000, title = "LEAN STAFFING II",
 		body = "Nobody stays behind to mind the desk.
 A body with an overflow route keeps no reserve. Every intern goes on."},
 	# RAISE THE CAP I–II: straight up above EMPLOYEE OF THE MONTH, paid in commendations (cap 8 → 12 → 16).
