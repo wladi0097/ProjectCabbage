@@ -115,7 +115,8 @@ func test_choosing_a_chapter_asks_first_and_cancelling_keeps_the_save() -> void:
 
 
 func test_there_is_one_start_per_chapter_map_and_survey_tier_and_chapter_one_is_a_new_game() -> void:
-	assert_int(ChapterSelect.STARTS.size()).is_equal(8)
+	assert_int(ChapterSelect.STARTS.size()).is_equal(9)
+	assert_str(ChapterSelect.STARTS[8]).ends_with("5_the_office.tres")  # Chapter 5 comes last, after 4D.
 	assert_str(ChapterSelect.STARTS[0]).is_empty()
 	for i in range(1, ChapterSelect.STARTS.size()):
 		assert_object(_start(i)).override_failure_message(ChapterSelect.STARTS[i]).is_not_null()
@@ -133,6 +134,32 @@ func test_chapter_three_starts_on_the_promotion_paper() -> void:
 	assert_bool(UpgradeDesk.Events.chapter_3(save)).is_true()
 	assert_array(BossReport.due(save)).is_equal(["invest_in_growth"])
 	assert_int(save.farms_owned.size()).is_equal(0)
+
+
+func test_the_map_chapter_starts_with_the_map_card_in_the_tray_and_the_findings_to_stamp_it() -> void:
+	var save := DebugStarts.loaded(ChapterSelect.STARTS[2])
+	var card := UpgradeDesk.card_data("market_intelligence")
+	assert_array(Array(save.offered)).is_equal(["market_intelligence"])
+	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).contains(["market_intelligence"])
+	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card))).is_true()
+	assert_int(save.findings).is_less(card.price * 2)  # Clearly affordable, not a windfall.
+	assert_int(save.migration).is_equal(SaveGame.MIGRATION)
+	# Nothing of chapter 3 is open yet: no map table line, no farm, no sheet.
+	assert_bool(save.stamped.has("market_intelligence")).is_false()
+	assert_int(save.farms_owned.size()).is_equal(0)
+	assert_str(save.map_sheet).is_empty()
+
+
+func test_the_office_chapter_starts_with_the_universe_converted_and_the_gun_card_dealt() -> void:
+	var save := DebugStarts.loaded(ChapterSelect.STARTS[8])
+	assert_bool(save.survey_done).is_true()
+	assert_bool(save.finale_done).is_true()  # FINAL DIRECTIVE has played: the street is cabbage.
+	assert_bool(save.stamped.has(FinalDirective.CARD)).is_true()
+	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).is_equal([UpgradeDesk.Events.GUN_CARD])
+	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(UpgradeDesk.card_data(UpgradeDesk.Events.GUN_CARD)))).is_true()
+	assert_bool(UpgradeDesk.Events.chapter_5(save)).is_false()  # Stamping the gun card opens the chapter.
+	assert_array(BossReport.due(save)).is_empty()  # No chapter 4 paper left over to block the desk.
+	assert_int(save.migration).is_equal(SaveGame.MIGRATION)
 
 
 func test_chapter_three_b_starts_with_the_world_map_just_stamped_and_its_sheets_open() -> void:

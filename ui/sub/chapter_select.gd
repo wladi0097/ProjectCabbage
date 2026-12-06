@@ -9,9 +9,10 @@ signal exited
 
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
 ## One start per chapter, in order (the page's buttons, same order); "" is chapter 1: a new game.
-## 3A is the home map, 3B the world map just stamped (EXTEND THE MAPS BEYOND THE BORDER). Chapter 4
-## also starts at each survey tier (4B SYSTEM just after the launch, 4C GALAXY just after SYSTEM files
-## itself, 4D UNIVERSE just after GALAXY files itself).
+## 3A is the home map (PROCURE MARKET INTELLIGENCE in the tray, the Findings to stamp it), 3B the world
+## map just stamped (EXTEND THE MAPS BEYOND THE BORDER). Chapter 4 also starts at each survey tier (4B
+## SYSTEM just after the launch, 4C GALAXY just after SYSTEM files itself, 4D UNIVERSE just after GALAXY
+## files itself). 5 THE OFFICE: the universe converted, FINAL DIRECTIVE played, the gun card dealt.
 const STARTS := [
 	"",
 	"res://ressources/save/chapter_starts/2_the_farm.tres",
@@ -21,6 +22,7 @@ const STARTS := [
 	"res://ressources/save/chapter_starts/4a_the_system.tres",
 	"res://ressources/save/chapter_starts/4b_the_galaxy.tres",
 	"res://ressources/save/chapter_starts/4c_the_universe.tres",
+	"res://ressources/save/chapter_starts/5_the_office.tres",
 ]
 
 ## The chapter picked, waiting for its confirmation (STARTS).

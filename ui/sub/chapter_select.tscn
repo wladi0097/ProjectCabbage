@@ -101,6 +101,10 @@ text = "CHAPTER 4C: THE GALAXY"
 layout_mode = 2
 text = "CHAPTER 4D: THE UNIVERSE"
 
+[node name="Chapter9" parent="Center/Page/Layout/Chapters" instance=ExtResource("2_button")]
+layout_mode = 2
+text = "CHAPTER 5: THE OFFICE"
+
 [node name="FooterRule" type="TextureRect" parent="Center/Page/Layout"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
@@ -139,5 +143,6 @@ confirm_text = "OVERWRITE SAVE"
 [connection signal="clicked" from="Center/Page/Layout/Chapters/Chapter6" to="." method="_on_chapter_clicked" binds= [5]]
 [connection signal="clicked" from="Center/Page/Layout/Chapters/Chapter7" to="." method="_on_chapter_clicked" binds= [6]]
 [connection signal="clicked" from="Center/Page/Layout/Chapters/Chapter8" to="." method="_on_chapter_clicked" binds= [7]]
+[connection signal="clicked" from="Center/Page/Layout/Chapters/Chapter9" to="." method="_on_chapter_clicked" binds= [8]]
 [connection signal="cancelled" from="ChapterConfirm/Panel" to="ChapterConfirm" method="hide"]
 [connection signal="confirmed" from="ChapterConfirm/Panel" to="." method="_on_chapter_confirmed"]
