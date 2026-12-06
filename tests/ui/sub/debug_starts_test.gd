@@ -1,6 +1,11 @@
 extends GdUnitTestSuite
 
 const DebugStarts := preload("res://ui/sub/debug_starts.gd")
+## The space phase's start points (tools/build_space_starts.gd), in play order.
+const SPACE := ["951_rocket_parts_arriving", "952_rocket_ready_to_launch", "953_system_first_open_moon_lesson",
+		"954_system_replicating", "955_galaxy_first_open", "956_galaxy_overflow_card_in_tray",
+		"957_galaxy_overflow_just_stamped", "958_galaxy_raid_incoming", "959_universe_head_office_card",
+		"960_universe_station_built", "961_universe_holding_mid_shots", "962_universe_nearly_sealed"]
 
 
 func _key(physical: Key, keycode: Key) -> InputEventKey:
@@ -145,11 +150,12 @@ func _waits_for(rules: Variant, id: String, cards: Array) -> bool:
 			or (node.parent != "" and _waits_for(rules, node.parent, cards))
 
 
-func test_the_chapter_4_card_start_point_sorts_just_before_the_gun_with_everything_bought_and_the_stars_card_ready_to_stamp() -> void:
-	var path := DebugStarts.START_DIR.path_join("95_chapter_4_card.tres")
-	assert_str(DebugStarts.entries()[-2]).is_equal(path)
-	assert_str(DebugStarts.entries()[-1]).is_equal(DebugStarts.START_DIR.path_join("96_chapter_5_the_gun.tres"))
-	assert_str(DebugStarts.label_of(path)).is_equal("95  Chapter 4 Card")
+func test_the_chapter_4_card_start_point_sorts_before_the_space_phase_with_everything_bought_and_the_stars_card_ready_to_stamp() -> void:
+	var path := DebugStarts.START_DIR.path_join("950_chapter_4_card.tres")
+	var list := Array(DebugStarts.entries())
+	assert_str(list[list.find(path) + 1]).is_equal(DebugStarts.START_DIR.path_join(SPACE[0] + ".tres"))
+	assert_str(list[-1]).is_equal(DebugStarts.START_DIR.path_join("990_chapter_5_the_gun.tres"))
+	assert_str(DebugStarts.label_of(path)).is_equal("950  Chapter 4 Card")
 	var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 	# Every farm in the world, each on its own square.
 	assert_int(save.farms_owned.size()).is_equal(UpgradeDesk.Events.FARMS)
@@ -185,17 +191,22 @@ func test_no_start_point_holds_more_than_its_limits_and_each_has_the_limits_its_
 		for card: String in ["cash_holding", "archive_capacity"]:
 			if save.stamped.has(card):
 				UpgradeDesk.apply(card, fresh)
-		for node: Dictionary in Projector.NODES:
-			# An ARCHIVE step from before it moved to the projector is still in farm_bought (save.migration 8 moves it).
-			var bought: bool = save.tree_bought.has(node.id) or (node.id.begins_with("archive_") and save.farm_bought.has(node.id))
-			if (node.get("add", {}).has("coin_limit") or node.get("add", {}).has("findings_limit")) and bought:
-				UpgradeTree.apply_effect(node, fresh)
+		# Chapter 4's print_numbers multiplies the coin limit chapter 3 left; the CAPITAL steps behind it add on top.
+		for after_numbers in [false, true]:
+			if after_numbers and save.stamped.has("print_numbers"):
+				UpgradeDesk.apply("print_numbers", fresh)
+			for node: Dictionary in Projector.NODES:
+				# An ARCHIVE step from before it moved to the projector is still in farm_bought (save.migration 8 moves it).
+				var bought: bool = save.tree_bought.has(node.id) or (node.id.begins_with("archive_") and save.farm_bought.has(node.id))
+				if (node.get("add", {}).has("coin_limit") or node.get("add", {}).has("findings_limit")) and bought \
+						and _waits_for(Projector, node.id, ["print_numbers"]) == after_numbers:
+					UpgradeTree.apply_effect(node, fresh)
 		assert_int(save.coin_limit).override_failure_message(path).is_equal(fresh.coin_limit)
 		assert_int(save.findings_limit).override_failure_message(path).is_equal(fresh.findings_limit)
 
 
 func test_the_chapter_5_start_point_opens_the_ending_with_the_gun_card_stamped() -> void:
-	var save := ResourceLoader.load(DebugStarts.START_DIR.path_join("96_chapter_5_the_gun.tres"), "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	var save := ResourceLoader.load(DebugStarts.START_DIR.path_join("990_chapter_5_the_gun.tres"), "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 	assert_bool(Ending.due(save)).is_true()
 	assert_bool(save.stamped.has("stars")).is_true()
 	assert_bool(AlphaEnd.due(save)).is_false()  # No alpha popup over the ending.
@@ -221,3 +232,103 @@ func test_no_chapter_or_debug_start_holds_more_coins_or_findings_than_its_limit(
 		var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 		for field: StringName in SaveGame.LIMITS:
 			assert_int(save.get(field)).override_failure_message("%s: %s over its limit" % [path, field]).is_less_equal(save.limit(field))
+
+
+func _space(stem: String) -> SaveGame:
+	return DebugStarts.loaded(DebugStarts.START_DIR.path_join(stem + ".tres"))
+
+
+## The survey of `save` on its tier's real board (universe.tscn's Planets).
+func _survey(save: SaveGame, universe: Universe) -> Survey:
+	var survey := Survey.new()
+	survey.load_from(save)
+	survey.load_board(universe.board(save.survey_tier))
+	return survey
+
+
+func test_every_debug_start_loads_into_a_valid_save_whose_survey_arrays_match_its_board() -> void:
+	var universe := auto_free(load("res://entities/telescope/universe.tscn").instantiate()) as Universe
+	for path in DebugStarts.entries():
+		var save := DebugStarts.loaded(path)
+		assert_object(save).override_failure_message("%s does not load" % path).is_not_null()
+		if save.survey_owner.is_empty():  # Not started: the board opens at the first step after the launch.
+			continue
+		var n := universe.board(save.survey_tier).size()
+		for field: String in ["survey_owner", "survey_resist", "survey_drones", "survey_since", "survey_standing", "survey_signoffs"]:
+			assert_int(save.get(field).size()).override_failure_message("%s: %s" % [path, field]).is_equal(n)
+		assert_int(save.survey_owner[0]).override_failure_message(path).is_equal(Survey.OURS)
+		for i in n:
+			assert_bool(save.survey_owner[i] in [Survey.GREY, Survey.OURS, Survey.UNAFFILIATED]).is_true()
+			assert_bool(save.survey_owner[i] != Survey.OURS or save.survey_resist[i] == 0.0).override_failure_message("%s: %d" % [path, i]).is_true()
+		assert_bool(save.rocket_launched).is_true()
+
+
+func test_the_space_phase_debug_starts_sort_in_play_order() -> void:
+	var list := Array(DebugStarts.entries()).map(func(p: String) -> String: return p.get_file().get_basename())
+	var at := list.find(SPACE[0])
+	assert_array(list.slice(at, at + SPACE.size())).is_equal(SPACE)
+	var previous: SaveGame = null
+	for stem: String in SPACE:
+		var save := _space(stem)
+		if previous != null:  # Nothing goes backwards: the rocket, the tier, the cards, the share.
+			assert_int(save.rocket_assembled.size()).override_failure_message(stem).is_greater_equal(previous.rocket_assembled.size())
+			assert_int(int(save.rocket_launched)).override_failure_message(stem).is_greater_equal(int(previous.rocket_launched))
+			assert_int(save.survey_tier).override_failure_message(stem).is_greater_equal(previous.survey_tier)
+			assert_bool(Array(previous.stamped).all(func(id: String) -> bool: return save.stamped.has(id) or id == "standing_orders")) \
+					.override_failure_message(stem).is_true()  # OVERFLOW is dealt at the galaxy: older chapter starts had it early.
+			assert_float(save.universe_owned).override_failure_message(stem).is_greater_equal(previous.universe_owned)
+		assert_array(BossReport.due(save)).override_failure_message(stem).is_empty()  # Playable at once.
+		for id: String in save.stamped:  # Every card stamped behind the cards it needs.
+			for need: String in UpgradeDesk.card_data(id).get("needs", []):
+				assert_bool(save.stamped.has(need)).override_failure_message("%s: %s without %s" % [stem, id, need]).is_true()
+		previous = save
+
+
+func test_each_space_phase_debug_start_is_the_moment_its_name_says() -> void:
+	var universe := auto_free(load("res://entities/telescope/universe.tscn").instantiate()) as Universe
+	var parts := _space("951_rocket_parts_arriving")
+	assert_bool(parts.rocket_launched).is_false()
+	assert_bool(UpgradeDesk.ROCKET_PARTS.any(func(id: String) -> bool: return parts.stamped.has(id) and not parts.rocket_assembled.has(id))).is_true()  # A part lies on the grass.
+	var built := _space("952_rocket_ready_to_launch")
+	assert_int(built.rocket_assembled.size()).is_equal(UpgradeDesk.ROCKET_PARTS.size())
+	assert_bool(built.stamped.has(UpgradeDesk.LAUNCH_CARD) and not built.rocket_launched).is_true()
+	assert_bool(_survey(_space("953_system_first_open_moon_lesson"), universe).teaching()).is_true()
+	var system := _survey(_space("954_system_replicating"), universe)
+	assert_bool(system.save.stamped.has(Survey.CARD_REPLICATION) and system.tier == 0 and system.owner.count(Survey.OURS) > 2).is_true()
+	var galaxy := _space("955_galaxy_first_open")
+	assert_int(galaxy.survey_tier).is_equal(1)
+	assert_int(galaxy.survey_owner.count(Survey.OURS)).is_equal(1)
+	var tray := _space("956_galaxy_overflow_card_in_tray")
+	assert_array(UpgradeDesk.next_cards(tray.stamped, UpgradeDesk.OFFERED, tray)).contains([Survey.CARD_ORDERS])
+	assert_bool(UpgradeDesk.affords(tray, UpgradeDesk.costs(UpgradeDesk.card_data(Survey.CARD_ORDERS)))).is_true()
+	assert_bool(_space("957_galaxy_overflow_just_stamped").stamped.has(Survey.CARD_ORDERS)).is_true()
+	var raid := _survey(_space("958_galaxy_raid_incoming"), universe)
+	assert_bool(raid.owner.has(Survey.UNAFFILIATED) and not raid.raid_targets().is_empty()).is_true()
+	var head := _space("959_universe_head_office_card")
+	assert_array(UpgradeDesk.next_cards(head.stamped, UpgradeDesk.OFFERED, head)).contains([Survey.CARD_STALK])
+	assert_bool(UpgradeDesk.affords(head, UpgradeDesk.costs(UpgradeDesk.card_data(Survey.CARD_STALK)))).is_true()
+	var station := _survey(_space("960_universe_station_built"), universe)
+	assert_bool(station.station_on() and station.owner.count(Survey.OURS) > 1).is_true()
+	var shots := _survey(_space("961_universe_holding_mid_shots"), universe)
+	assert_bool(range(shots.size()).any(func(i: int) -> bool: return shots.is_holding(i) and shots.owner[i] != Survey.OURS \
+			and shots.signoffs[i] > 0 and shots.signoffs[i] < shots.signoffs_needed(i))).is_true()
+	var last := _survey(_space("962_universe_nearly_sealed"), universe)
+	var left := range(last.size()).filter(func(i: int) -> bool: return last.is_holding(i) and last.owner[i] != Survey.OURS)
+	assert_int(left.size()).is_equal(1)
+	assert_bool(last.eligible(left[0])).is_true()  # One directive from the seal.
+	assert_bool(not last.sealed and last.owner.count(Survey.OURS) + 1 >= last.seal_needs()).is_true()
+
+
+func test_the_debug_start_list_shows_its_entries_in_two_columns() -> void:
+	var list := auto_free(load("res://ui/sub/debug_starts.tscn").instantiate()) as Control
+	add_child(list)
+	list._fill()
+	var left := list.get_node("%Left") as VBoxContainer
+	var right := list.get_node("%Right") as VBoxContainer
+	var count := DebugStarts.entries().size()
+	assert_int(left.get_child_count()).is_equal(ceili(count / 2.0))
+	assert_int(left.get_child_count() + right.get_child_count()).is_equal(count)
+	# Top to bottom in the left column first, then the right one.
+	assert_str((left.get_child(0) as Button).text).is_equal(DebugStarts.label_of(DebugStarts.entries()[0]))
+	assert_str((right.get_child(0) as Button).text).is_equal(DebugStarts.label_of(DebugStarts.entries()[ceili(count / 2.0)]))
+	assert_bool(right.get_child_count() >= left.get_child_count() - 1).is_true()

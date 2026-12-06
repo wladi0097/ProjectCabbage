@@ -8,7 +8,8 @@ extends Control
 const START_DIR := "res://ressources/save/debug_starts/"
 const Memo := preload("res://entities/milestone/milestone_memo.gd")
 
-@onready var _list: VBoxContainer = %List
+## The list's two columns: the entries fill the left one top to bottom, then the right one.
+@onready var _columns: Array[VBoxContainer] = [%Left, %Right]
 @onready var _name: LineEdit = %Name
 
 
@@ -71,16 +72,24 @@ static func prepared(save: SaveGame) -> SaveGame:
 	return copy
 
 
+## The column (0 left, 1 right) entry `index` of `count` goes in: the first half (rounded up) left.
+static func column_of(index: int, count: int) -> int:
+	return 0 if index < ceili(count / 2.0) else 1
+
+
 func _fill() -> void:
-	for child in _list.get_children():
-		child.queue_free()
-	for path in entries():
+	for column in _columns:
+		for child in column.get_children():
+			column.remove_child(child)
+			child.queue_free()
+	var list := entries()
+	for k in list.size():
 		var button := Button.new()
-		button.text = label_of(path)
+		button.text = label_of(list[k])
 		button.theme_type_variation = &"NavButton"
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.pressed.connect(_start.bind(path))
-		_list.add_child(button)
+		button.pressed.connect(_start.bind(list[k]))
+		_columns[column_of(k, list.size())].add_child(button)
 
 
 func _start(path: String) -> void:
