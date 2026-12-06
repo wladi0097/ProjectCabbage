@@ -292,13 +292,15 @@ func test_the_tempo_stats_show_a_quarter_a_point() -> void:
 	assert_str(DroneSpec.bonus_text(save, "conversion")).is_equal("+0%")
 
 
-func test_the_overflow_facts_count_the_routes_drawn() -> void:
+func test_the_overflow_facts_count_the_routes_drawn_and_the_reserve_kept() -> void:
 	var save := _save()
 	assert_str(DroneSpec.orders_text(save)).is_equal("NOT ISSUED")
 	save.stamped.append(Survey.CARD_ORDERS)
 	save.survey_owner = PackedByteArray([Survey.OURS, Survey.OURS, Survey.GREY])
 	save.survey_standing = PackedInt32Array([1, 2, 0])  # The grey body's route does not count.
-	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2")
+	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2 · RESERVE 25%")
+	save.survey_tree["reserve"] = 2
+	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2 · RESERVE 0%")
 	save.survey_autopilot = false
 	assert_str(DroneSpec.orders_text(save)).is_equal("SUSPENDED")
 

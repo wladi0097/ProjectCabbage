@@ -44,14 +44,18 @@ const HAND := 1.0
 const SHARE := 0.5
 const SHARES: Array[float] = [1.0, 0.5, 0.25]
 ## The cap (user 2026-12-06): an owned body holds at most CAP_SECONDS s of its own hiring (hire_cap: a
-## bigger body holds more). A full body stops hiring, unless OVERFLOW sends what it hires along its drawn
-## route (`standing`): every AUTO_PERIOD s each full routed body sends what it hired past its cap (spill).
-## Drones sent in, and the fleet carried over at a tier turn, may stand over the cap: only hiring stops.
+## bigger body holds more). A full body stops hiring, unless OVERFLOW runs its drawn route (`standing`):
+## then it keeps a reserve (RESERVE of its cap, by the SURVEY sheet's RESERVE steps) and every
+## AUTO_PERIOD s sends all it holds above that, as one fleet, and keeps hiring (user 2026-12-06: only the
+## new hires past a full cap was too slow). Drones sent in, and the fleet carried over at a tier turn, may
+## stand over the cap of a body with no route: only hiring stops.
 ## OVERFLOW never starts a fight: a route to (or through) a body rivals hold pauses (route_paused) until
-## it is theirs no more, and a body a raid is about to hit (RAID_WARN) keeps its hires; paused, a full
+## it is theirs no more, and a body a raid is about to hit (RAID_WARN) keeps its staff; paused, a full
 ## body stops hiring like one with no route.
 const CAP_SECONDS := 90.0  # tools/survey_sim.py: 90 s costs the hand player nothing against no cap (UNIVERSE at 61.3 min either way), 60 s 2.3 min; a steered OVERFLOW finishes UNIVERSE in 22 min against 31 unsteered
 const AUTO_PERIOD := 1.0
+## The share of its cap a routed body keeps, by the SURVEY sheet's RESERVE chain level (0, 1, 2).
+const RESERVE: Array[float] = [0.25, 0.1, 0.0]
 ## With under one drone and nothing building for this long, one drone leaves home free.
 const FREE_DRONE := 10.0
 ## A tier seals at this share of the board's nodes OURS (and the boss OURS), and files itself.
@@ -255,9 +259,6 @@ var flagged := -1
 var flagged_at := NEVER
 ## Per body of ours: the sim time its OVERFLOW route last sent (Universe pulses the route's arrow). Not saved.
 var standing_fired := {}
-## Per full body with a live OVERFLOW route: the interns it hired past its cap and has not sent yet
-## (_autopilot sends the whole ones). Not saved: a load loses under one intern a body.
-var spill := {}
 ## UNIVERSE, per node: the shots (sign-offs) a holding has taken.
 var signoffs := PackedByteArray()
 ## THE HEAD OFFICE (UNIVERSE, once commissioned: station_on). Heading in radians as HeadOffice.set_yaw
@@ -1048,12 +1049,8 @@ func _build_and_convert(dt: float) -> void:
 	for i in owner.size():
 		if owner[i] == OURS:
 			var built := hire_rate(i) * dt
-			var room := maxf(hire_cap(i) - drones[i], 0.0)
-			if built > room:  # Full: hiring stops at the cap (never takes away what stands over it)...
-				if overflows(i):  # ...unless OVERFLOW sends the rest on: only those new hires go.
-					spill[i] = spill.get(i, 0.0) + built - room
-				else:
-					built = room
+			if not overflows(i):  # Full: hiring stops at the cap (never takes away what stands over it).
+				built = minf(built, maxf(hire_cap(i) - drones[i], 0.0))
 			drones[i] += built
 			save.drones_built += built
 		elif owner[i] == GREY and drones[i] > 0.0 and not is_holding(i):
@@ -1083,21 +1080,30 @@ func _free_drone(dt: float) -> void:
 		idle = 0.0
 
 
-## OVERFLOW: every AUTO_PERIOD s each full body with a live route sends the whole interns it hired past
-## its cap along it (arrivals and the tier-turn carry-over stay put).
+## OVERFLOW: every AUTO_PERIOD s each body with a live route sends the whole interns it holds above its
+## reserve along it, as one fleet.
 func _autopilot() -> void:
 	var held := raid_targets() if raid_soon() else PackedInt32Array()
 	for i in owner.size():
 		if held.has(i) or not overflows(i):
 			continue
-		var count := floorf(minf(spill.get(i, 0.0), drones[i]))
+		var count := floorf(drones[i] - reserve(i))
 		if count >= 1.0:
-			spill[i] = spill[i] - count
 			_dispatch(i, standing[i], count, false)
 			standing_fired[i] = time
 
 
-## Whether full body i sends its hires on (OVERFLOW on, its route drawn, reachable and not paused, no
+## The share of its cap a routed body keeps (RESERVE by the SURVEY sheet's RESERVE level).
+static func reserve_share(of: SaveGame) -> float:
+	return RESERVE[mini(SurveyTree.level(of, "reserve"), RESERVE.size() - 1)]
+
+
+## The interns body i keeps home while its OVERFLOW route runs.
+func reserve(i: int) -> float:
+	return reserve_share(save) * hire_cap(i)
+
+
+## Whether body i sends what stands above its reserve on (OVERFLOW on, its route drawn, reachable and not paused, no
 ## raid about to hit it); false: a full body stops hiring.
 func overflows(i: int) -> bool:
 	if save == null or not autopilot_on(save) or i >= standing.size() or owner[i] != OURS:
@@ -1233,6 +1239,15 @@ func clear_standing(source: int) -> bool:
 ## SIEGE s at the HOSTILE ONBOARDING level (spec points still speed them up). Others on site idle.
 static func headcount(of: SaveGame, resistance: float) -> float:
 	return resistance / (CONVERT * conversion_mult(of) * SIEGE)
+
+
+## The grey "needs" number over grey body i one lane from a body of ours (-1: none; SYSTEM, holdings and
+## bodies further out show nothing): GALAXY its headcount, UNIVERSE the interns that convert a normal
+## cluster in SIEGE s at today's rate, about as long as a GALAXY headcount takes (display only).
+func needs(i: int) -> float:
+	if tier == 0 or is_holding(i) or not eligible(i):
+		return -1.0
+	return headcount(save, r0(i)) if tier == 1 else r0(i) / (conversion_rate(save) * SIEGE)
 
 
 ## The drones converting body i now: all of them, but on GALAXY at most its headcount.

@@ -349,7 +349,7 @@ func sync(survey: Survey) -> void:
 		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
 		var ours := survey.owner[i] == Survey.OURS
 		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(ours, survey.drones[i], survey.hire_cap(i) if ours else 0.0)
-		planet.show_count(tag, Planet.coming_text(arriving[i]))
+		planet.show_count(tag, Planet.coming_text(arriving[i]), Planet.needs_text(survey.needs(i), tag != ""))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
 		# Contested (rivals hold it: a fight to be had) wears the ⚠ left of its ring, the pickets and odds
 		# right of it; a raid's target carries the RAID line there instead (no ⚠: it is still ours), the

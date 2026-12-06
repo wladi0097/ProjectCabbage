@@ -87,7 +87,7 @@ const CONTROLS_HELP := {
 	CONTROLS_CANCEL: ["ESC / RIGHT-CLICK", "Cancel a drag."],
 	CONTROLS_REDIRECT: ["DRAG A FLIGHT", "Turn interns in flight toward another body."],
 	CONTROLS_ROUTE:
-			["OVERFLOW HANDLE", "Click your body, drag it onto another. Once full, the body sends its new hires there."],
+			["OVERFLOW HANDLE", "Click your body, drag it onto another. Interns above its reserve go there."],
 	CONTROLS_DIRECTIVE:
 			["CLICK A CLUSTER", "Queue it for the Head Office's beam. Right-click its number to take it back."],
 }

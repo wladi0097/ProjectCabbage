@@ -247,16 +247,33 @@ func test_arrivals_and_the_tier_turn_carry_over_may_stand_over_the_cap_but_hirin
 	assert_float(s.drones[1]).is_equal(was)
 
 
-func test_overflow_sends_only_the_new_hires_of_a_full_body_along_its_drawn_route() -> void:
+func test_overflow_sends_everything_above_a_quarter_of_the_cap_along_the_route_as_one_fleet() -> void:
 	var s := galaxy(["standing_orders"])
 	s.raid_next = 1.0e9
 	full(s, 1)
+	var was := s.drones[1]
 	assert_bool(s.set_standing(1, 2)).is_true()
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(1)
 	assert_int(s.fleets[0].target).is_equal(2)
-	assert_float(s.fleets[0].count).is_equal_approx(s.hire_rate(1) * Survey.AUTO_PERIOD, 1.0)
-	assert_float(s.drones[1]).is_equal_approx(s.hire_cap(1), 1.0)  # The body stays full.
+	assert_float(s.reserve(1)).is_equal_approx(0.25 * s.hire_cap(1), 1e-6)
+	assert_float(s.fleets[0].count).is_greater(was * 0.75 - 1.0)
+	assert_float(s.drones[1]).is_less(s.reserve(1) + 1.0)
+
+
+func test_a_routed_body_keeps_hiring_and_sends_its_new_hires_on_without_waiting_to_be_full() -> void:
+	var s := galaxy(["standing_orders"])
+	s.raid_next = 1.0e9
+	full(s, 1)
+	s.drones[1] = s.hire_cap(1) / 2.0  # Half full: above the reserve, nowhere near the cap.
+	s.set_standing(1, 2)
+	s.step(Survey.AUTO_PERIOD)
+	assert_int(s.fleets.size()).is_equal(1)
+	var sent := s.save.drones_built
+	for k in 3:
+		s.step(Survey.AUTO_PERIOD)
+	assert_float(s.save.drones_built).is_greater(sent)  # Still hiring.
+	assert_int(s.fleets.size()).is_greater_equal(2)
 
 
 func test_a_full_body_without_an_overflow_route_stops_hiring_and_sends_nothing() -> void:
@@ -269,14 +286,28 @@ func test_a_full_body_without_an_overflow_route_stops_hiring_and_sends_nothing()
 	assert_float(s.drones[1]).is_equal_approx(s.hire_cap(1), 1e-6)
 
 
-func test_a_body_below_its_cap_keeps_its_hires_even_with_a_route() -> void:
+func test_a_routed_body_at_its_reserve_sends_nothing() -> void:
 	var s := galaxy(["standing_orders"])
 	s.raid_next = 1.0e9
 	full(s, 1)
-	s.drones[1] = s.hire_cap(1) / 2.0
+	s.drones[1] = s.reserve(1) - s.hire_rate(1) * Survey.AUTO_PERIOD * 2.0
 	s.set_standing(1, 2)
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(0)
+
+
+func test_the_lean_staffing_steps_shrink_the_reserve_to_a_tenth_then_nothing() -> void:
+	var s := galaxy(["standing_orders"])
+	full(s, 1)
+	assert_float(s.reserve(1)).is_equal_approx(0.25 * s.hire_cap(1), 1e-6)
+	s.save.survey_tree["reserve"] = 1
+	assert_float(s.reserve(1)).is_equal_approx(0.1 * s.hire_cap(1), 1e-6)
+	s.save.survey_tree["reserve"] = 2
+	assert_float(s.reserve(1)).is_equal(0.0)
+	s.raid_next = 1.0e9
+	s.set_standing(1, 2)
+	s.step(Survey.AUTO_PERIOD)
+	assert_float(s.drones[1]).is_less(1.0)  # Every whole intern went.
 
 
 func test_a_standing_route_needs_a_body_of_ours_and_a_reachable_target() -> void:
@@ -1984,3 +2015,33 @@ func test_a_signed_off_holding_hires_by_its_rung_of_the_ladder_never_by_its_pape
 	assert_float(s.hire_r0(SMALLEST)).is_equal_approx(Survey.TOP_R0, Survey.TOP_R0 * 1e-9)
 	assert_float(s.hire_r0(LARGEST) / s.hire_r0(SMALLEST)).is_equal_approx(12.0, 1e-9)
 	assert_float(s.hire_r0(BEETCO_262)).is_equal(s.r0(BEETCO_262))
+
+
+func test_a_grey_galaxy_body_one_lane_from_ours_needs_its_headcount_and_one_further_out_shows_nothing() -> void:
+	var s := galaxy(["replication_clause"])
+	assert_float(s.needs(1)).is_equal_approx(Survey.headcount(s.save, s.r0(1)), 1e-6)  # A lane from home.
+	assert_float(s.needs(2)).is_equal(-1.0)  # Two lanes out.
+	own(s, [1])
+	assert_float(s.needs(1)).is_equal(-1.0)  # Ours now: no grey number.
+	assert_float(s.needs(2)).is_equal_approx(Survey.headcount(s.save, s.r0(2)), 1e-6)  # The next one in line.
+
+
+func test_the_solar_system_shows_no_needs_numbers() -> void:
+	var s := survey(["survey_drone", "replication_clause"])
+	for i in s.owner.size():
+		assert_float(s.needs(i)).is_equal(-1.0)
+
+
+func test_a_universe_cluster_needs_the_interns_that_take_it_in_a_galaxy_siege_and_a_holding_shows_its_shots_instead() -> void:
+	var s := universe()
+	var normal := -1
+	var holding := -1
+	for i in s.owner.size():
+		if s.eligible(i) and normal < 0 and not s.is_holding(i):
+			normal = i
+		if s.is_holding(i):
+			holding = i
+	assert_int(normal).is_greater(0)
+	var interns := s.needs(normal)
+	assert_float(s.r0(normal) / (interns * Survey.conversion_rate(s.save))).is_equal_approx(Survey.SIEGE, 1e-6)
+	assert_float(s.needs(holding)).is_equal(-1.0)

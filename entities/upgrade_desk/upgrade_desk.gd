@@ -427,7 +427,7 @@ Starts chapter 4: a telescope is clamped to the window at once and nuclear forms
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
 	{id = "pressure_vessel", price = 560000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
 		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 800000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
+	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 900000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
 		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
@@ -502,7 +502,7 @@ The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with F
 	# SPECIFICATION: SYSTEM is played by hand, only dragged drones move. PERFORMANCE-BASED TARGETING
 	# (`targeting`) is retired (user 2026-12-06): a save that stamped it keeps the id, skipped (card_data is empty).
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "OVERFLOW", needs = ["replication_clause"],
-		body = "A full body sends its new interns along its overflow route. With no route, it stops hiring. To draw one, drag a body's OVERFLOW handle onto the next body."},
+		body = "A body with a route keeps 25% of its cap and sends the rest of its interns along it. With no route, a full body stops hiring. To draw one, drag a body's OVERFLOW handle onto the next body."},
 	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["drone_spec"],
 		body = "Assertiveness is now an agile competency. The drones have been sent on a course.
 Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
