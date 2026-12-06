@@ -27,14 +27,15 @@ const QUIET: Dictionary = {&"SFX": Vector2(-80.0, 0.0), &"Music": Vector2(-6.0, 
 
 ## The steps, in order. card: the boss card's text (level: how deranged, voice: its recording);
 ## view: the camera's (desk, tv, map; the walls show from the desk view); group: its shootables; hum: the low hum's level;
-## as_one: groups whose members count as one target (every hand: shoot one, all go);
+## as_one: groups whose members count as one target (every hand, the map's four corner knobs: shoot one, all go);
 ## raise: the gun comes up first; prompt: the fire prompt shows until the first shot; counter: the
 ## "remaining" count shows; notice: a line on screen until the step's first hit; player: the gun turns on the player and the last click ends the game.
 const STEPS: Array[Dictionary] = [
 	{card = "EVERYTHING IS CABBAGE. EXCEPT OUR OFFICE. WE NEED MORE CABBAGES.", level = 0, voice = 1,
 		view = &"desk", hum = 0.1, raise = true},
 	{view = &"tv", group = &"ending_tv", hum = 0.2, prompt = true},
-	{card = "MORE CABBAGES.", level = 1, voice = 2, view = &"map", group = &"ending_map", hum = 0.35},
+	{card = "MORE CABBAGES.", level = 1, voice = 2, view = &"map", group = &"ending_map", hum = 0.35,
+		as_one = [&"ending_map_knobs"]},
 	{card = "MORE.", level = 2, voice = 3, view = &"desk", group = &"ending_desk", as_one = [&"ending_hands", &"ending_cards",
 		&"ending_counters", &"ending_chute"],
 		hum = 0.55, counter = true},

@@ -376,7 +376,9 @@ func test_the_final_shot_cuts_to_black_on_the_same_frame() -> void:
 const STATIONS := {
 	ending_tv = ["FarmTv/Corner/Tv"],
 	ending_map = ["MapTable/Sheets/World", "MapTable/Sheets/War", "MapTable/Sheets/Depot", "MapTable/Holder",
-		"MapTable/Tally", "MapTable/Depot", "MapTable/Weights/TopLeft", "MapTable/Weights/TopRight",
+		"MapTable/Tally", "MapTable/Depot"],
+	# The map's four corner knobs: one item, one shot takes all four.
+	ending_map_knobs = ["MapTable/Weights/TopLeft", "MapTable/Weights/TopRight",
 		"MapTable/Weights/BottomLeft", "MapTable/Weights/BottomRight"],
 	# The money and the research display are one item, as are the chute, its catch tally and its lever.
 	ending_counters = ["TallyMachine", "FindingsCounter"],
@@ -503,6 +505,21 @@ func test_every_hand_on_the_desk_is_one_item_and_one_shot_takes_them_all() -> vo
 		assert_bool(hand.is_converted).is_true()
 		assert_int(hand.get_parent().process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # No glove comes back.
 	assert_int(_cards.remaining).is_equal(1)
+
+
+func test_shooting_one_map_knob_converts_all_four_at_once() -> void:
+	assert_array(Ending.STEPS[2].as_one).contains([&"ending_map_knobs"])
+	var knobs: Array[FakeTarget] = []
+	for i in 4:
+		knobs.append(_target(&"ending_map_knobs"))
+	var ending := _ending(_gun_save())
+	await _frames()
+	assert_int(ending.step).is_equal(2)
+	_gun.shoot(knobs[2])
+	for knob in knobs:  # The same shot, no frame between.
+		assert_bool(knob.is_converted).is_true()
+	await _frames()
+	assert_int(ending.step).is_greater(2)  # The map station counts them all as done.
 
 
 func test_a_shot_station_stops_for_good_so_nothing_it_holds_comes_back() -> void:
@@ -815,8 +832,7 @@ func test_every_step_can_be_cleared_with_the_real_gun_the_telescope_too() -> voi
 			telescope_box = (telescope.get_parent() as Node3D).global_transform * Convertible.bounds(telescope.get_parent())
 		for target in ending._targets:
 			if not Ending.done(target):
-				var parent := target.get_parent() as Node3D
-				gun.fire(gun._camera().unproject_position(parent.global_transform * Convertible.bounds(parent).get_center()))
+				gun.fire(_aim(gun, target))
 				break
 	Engine.time_scale = 1.0
 	assert_int(ending.step).is_equal(Ending.STEPS.size() - 1)
@@ -824,6 +840,29 @@ func test_every_step_can_be_cleared_with_the_real_gun_the_telescope_too() -> voi
 	# Its hit box is the telescope's own size, not round the camera (a ray from inside never hits).
 	assert_float(telescope_box.get_longest_axis_size()).is_less(2.0)
 	_leave_world(world, drops, root_before, real_save)
+
+
+## Where on screen the real gun's ray meets `target` (or a partner it goes with), as a player aims:
+## at what they see. The middle of its box can be thin air (the walls' box is the whole room).
+func _aim(gun: CabbageGun, target: Node) -> Vector2:
+	var parent := target.get_parent() as Node3D
+	var box := Convertible.bounds(parent)
+	var camera := gun._camera()
+	var size := camera.get_viewport().get_visible_rect().size
+	var steps := [0.5, 0.1, 0.3, 0.7, 0.9]
+	for fx: float in steps:
+		for fy: float in steps:
+			for fz: float in steps:
+				var point := parent.global_transform * (box.position + box.size * Vector3(fx, fy, fz))
+				if camera.is_position_behind(point):
+					continue
+				var screen := camera.unproject_position(point)
+				if not Rect2(Vector2.ZERO, size).has_point(screen):
+					continue
+				var hit := gun._target(screen)
+				if hit == target or hit in Ending.partners_of(target):
+					return screen
+	return camera.unproject_position(parent.global_transform * box.get_center())
 
 
 func test_the_coffee_cups_are_left_alone() -> void:

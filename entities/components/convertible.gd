@@ -1,7 +1,7 @@
 class_name Convertible
 extends Node
 ## Makes its parent (a Node3D) a target for the cabbage gun in the chapter 5 ending. It builds its
-## own hit box, an Area3D round the parent's meshes on the `ending_target` physics layer: no body
+## own hit box, an Area3D round the parent's meshes (MATERIAL: on their surfaces) on the `ending_target` physics layer: no body
 ## collides with it and no ray but the gun's (which looks at areas) meets it, so it never gets in the
 ## hand's way. Hit (convert_at), it converts once:
 ## - POP: a burst of leaves at the middle, the parent is hidden and stops colliding, and a cabbage
@@ -53,13 +53,34 @@ func _ready() -> void:
 	body.collision_layer = LAYER
 	body.collision_mask = 0
 	body.set_meta(&"convertible", self)
-	var shape := CollisionShape3D.new()
-	var cube := BoxShape3D.new()
-	cube.size = box.size.max(Vector3.ONE * 0.02)
-	shape.shape = cube
-	shape.position = box.get_center()
-	body.add_child(shape)
+	if mode == Mode.MATERIAL:
+		_add_surfaces(parent)
+	if body.get_child_count() == 0:
+		var shape := CollisionShape3D.new()
+		var cube := BoxShape3D.new()
+		cube.size = box.size.max(Vector3.ONE * 0.02)
+		shape.shape = cube
+		shape.position = box.get_center()
+		body.add_child(shape)
 	parent.add_child.call_deferred(body)
+
+
+## MATERIAL: the hit box is the meshes' own surfaces. The room's box (walls and floor) is the whole
+## room, the table inside it: every shot at the table met the walls first.
+func _add_surfaces(parent: Node3D) -> void:
+	var to_parent := parent.global_transform.affine_inverse()
+	for geometry in meshes(parent):
+		var mesh := (geometry as MeshInstance3D).mesh if geometry is MeshInstance3D else null
+		if mesh == null:
+			continue
+		var surface := mesh.create_trimesh_shape()
+		if surface == null:
+			continue
+		surface.backface_collision = true
+		var shape := CollisionShape3D.new()
+		shape.shape = surface
+		shape.transform = to_parent * geometry.global_transform
+		body.add_child(shape)
 
 
 ## Whether `convertible`'s prop is a target in the ending: in the room (shown).

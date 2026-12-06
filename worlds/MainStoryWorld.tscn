@@ -698,16 +698,16 @@ script = ExtResource("ending_conv")
 [node name="Convertible" type="Node" parent="MapTable/Depot" groups=["ending_map"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="MapTable/Weights/TopLeft" groups=["ending_map"]]
+[node name="Convertible" type="Node" parent="MapTable/Weights/TopLeft" groups=["ending_map_knobs"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="MapTable/Weights/TopRight" groups=["ending_map"]]
+[node name="Convertible" type="Node" parent="MapTable/Weights/TopRight" groups=["ending_map_knobs"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="MapTable/Weights/BottomLeft" groups=["ending_map"]]
+[node name="Convertible" type="Node" parent="MapTable/Weights/BottomLeft" groups=["ending_map_knobs"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="MapTable/Weights/BottomRight" groups=["ending_map"]]
+[node name="Convertible" type="Node" parent="MapTable/Weights/BottomRight" groups=["ending_map_knobs"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="MiniDrop/Tube" groups=["ending_desk"]]

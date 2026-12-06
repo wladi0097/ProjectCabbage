@@ -158,9 +158,9 @@ func barrel_of(pose: Transform3D) -> Vector3:
 	return -pose.basis.z.normalized()
 
 
-func test_turning_to_the_player_the_muzzle_swings_past_the_screens_right() -> void:
+func test_turning_to_the_player_the_muzzle_swings_past_the_screens_left() -> void:
 	for t: float in [0.3, 0.5, 0.7]:
-		assert_float(barrel_of(CabbageGun.turn_pose(Transform3D.IDENTITY, t)).x).is_greater(0.2)
+		assert_float(barrel_of(CabbageGun.turn_pose(Transform3D.IDENTITY, t)).x).is_less(-0.2)
 
 
 func test_the_gun_shakes_more_mid_turn_than_at_rest_facing_the_player() -> void:

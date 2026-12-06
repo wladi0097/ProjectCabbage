@@ -87,6 +87,40 @@ func test_only_the_guns_ray_meets_the_hit_box() -> void:
 	assert_bool(space.intersect_ray(gun).is_empty()).is_false()
 
 
+func test_a_shot_at_the_table_converts_the_table_not_the_room_round_it() -> void:
+	# The room: a floor and a back wall, its box the whole room with the table inside it.
+	var room := Node3D.new()
+	var floor_mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(6.0, 6.0)
+	floor_mesh.mesh = plane
+	room.add_child(floor_mesh)
+	var wall_mesh := MeshInstance3D.new()
+	var wall := BoxMesh.new()
+	wall.size = Vector3(6.0, 2.6, 0.1)
+	wall_mesh.mesh = wall
+	wall_mesh.position = Vector3(0.0, 1.3, -3.0)
+	room.add_child(wall_mesh)
+	var walls := Convertible.new()
+	walls.mode = Convertible.Mode.MATERIAL
+	room.add_child(walls)
+	_world.add_child(room)
+	var table := thing(Convertible.Mode.MATERIAL, Vector3(0.0, 0.5, 0.0), false)
+	await await_idle_frame()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var space := _world.get_world_3d().direct_space_state
+	var shot := func(at: Vector3) -> Object:
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN, Convertible.LAYER)
+		ray.collide_with_areas = true
+		ray.collide_with_bodies = false
+		var hit := space.intersect_ray(ray)
+		return null if hit.is_empty() else (hit.collider as Node).get_meta(&"convertible")
+	assert_object(shot.call(Vector3(0.1, 0.0, 0.1))).is_same(table)
+	assert_object(shot.call(Vector3(2.0, 0.0, 2.0))).is_same(walls)  # Beside the table: the floor.
+	assert_object(shot.call(Vector3(0.0, 0.0, -3.0))).is_same(walls)  # The wall's top.
+
+
 func test_a_popped_object_leaves_a_cabbage_just_above_where_it_stood() -> void:
 	var convertible := thing(Convertible.Mode.POP)
 	convertible.convert()

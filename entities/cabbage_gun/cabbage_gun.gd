@@ -34,10 +34,10 @@ const KICK_BACK := 0.28
 const FLASH_TIME := 0.06
 ## How long a shot's trail takes to fade (s).
 const TRAIL_TIME := 0.16
-## Turned to the player: where it ends up (camera space), which way round it swings (-1: the muzzle
-## passes the screen's right), the most it shakes on the way and the tremble it keeps once there (rad).
+## Turned to the player: where it ends up (camera space), which way round it swings (1: the muzzle
+## passes the screen's left), the most it shakes on the way and the tremble it keeps once there (rad).
 const FACING := Vector3(0.02, -0.085, -0.72)
-const TURN_WAY := -1.0
+const TURN_WAY := 1.0
 const TREMBLE := 0.035
 const HELD_TREMBLE := 0.011
 ## Nothing of the gun is farther from the camera than this (m): every station's scenery is farther.
