@@ -87,6 +87,10 @@ const OUT_OF_SCOPE := "OUT OF SCOPE · NEEDS A FORM"
 const NO_STAFF := "NO STAFF ON SITE"
 ## The first open's lesson (teaching): an order or a camera move away from Earth and the Moon.
 const MOON_FIRST := "THE MOON FIRST · PER PROCEDURE"
+## OVERFLOW's lesson (overflow_teaching): any order but its route from home, or a camera move.
+const OVERFLOW_FIRST := "OVERFLOW FIRST · PER PROCEDURE"
+## In save.tooltips_seen once OVERFLOW's lesson is over (the first route drawn). The key of the old hint.
+const OVERFLOW_SEEN := "DRAG OVERFLOW ONTO THE NEXT BODY."
 ## A lane board's target with no path along lanes through bodies we own.
 const NO_STANDING := "NO STANDING · NOT NEXT TO OURS"
 ## A drag onto a grey holding a route reaches: only the station signs it off.
@@ -856,6 +860,9 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 		return false
 	if owner[source] != OURS:
 		share = 1.0
+	if overflow_teaching():
+		refused = OVERFLOW_FIRST
+		return false
 	if not reachable(source, target):
 		refused = NO_STANDING if tier > 0 else OUT_OF_SCOPE if lesson_allows(target) else MOON_FIRST
 		if tier > 0 and owner[target] == GREY and is_holding(target) and not route(source, target).is_empty():
@@ -903,6 +910,30 @@ func teaching() -> bool:
 ## to the Moon, a recall or a turn home), so nothing leads away from the Moon until it is ours.
 func lesson_allows(target: int) -> bool:
 	return not teaching() or target == 0 or target == MOON
+
+
+## OVERFLOW's lesson is on (TelescopeView: the view sits close on home, the board answers only its steps):
+## GALAXY, OVERFLOW stamped, until the first route is drawn (OVERFLOW_SEEN). A
+## save already routing is marked seen without it; no reachable neighbour of home, no lesson yet.
+func overflow_teaching() -> bool:
+	if not started() or tier != 1 or sealed or not stamped(save, CARD_ORDERS) 			or save.tooltips_seen.has(OVERFLOW_SEEN):
+		return false
+	if standing.count(-1) < standing.size():
+		save.tooltips_seen.append(OVERFLOW_SEEN)
+		return false
+	return overflow_target() >= 0
+
+
+## The body OVERFLOW's lesson routes home onto: home's nearest lane neighbour a route reaches; -1 if none.
+func overflow_target() -> int:
+	var best := -1
+	var best_d := INF
+	for j in board_lanes[0] if board_lanes.size() > 0 else PackedInt32Array():
+		var d := position(0).distance_to(position(j))
+		if reachable(0, j) and d < best_d:
+			best = j
+			best_d = d
+	return best
 
 
 ## During the lesson, interns are on their way to the Moon or converting it (a fleet headed there, or
@@ -975,7 +1006,11 @@ func step(dt: float) -> void:
 		drones[0] += 1.0
 	_land()
 	_build_and_convert(dt)
-	if tier == 1 and not sealed:  # Raids and walkouts end at GALAXY: on UNIVERSE interns only push the frontier.
+	if tier == 1 and not sealed and overflow_teaching():  # OVERFLOW's lesson: raids and walkouts wait.
+		raid_next += dt
+		if walk_at >= 0.0:
+			walk_at += dt
+	elif tier == 1 and not sealed:  # Raids and walkouts end at GALAXY: on UNIVERSE interns only push the frontier.
 		_drift(dt)
 		_raid()
 	_free_drone(dt)
@@ -1209,7 +1244,7 @@ static func kept(side: float, won: float, lost: float) -> float:
 
 
 ## Draws owned body `source`'s standing route to `target` (the OVERFLOW tab): a full body sends its hires
-## there. Refused (false; `refused` NO_STANDING or HEAD_OFFICE_ONLY) off a lane board, from a body not ours, or to a body no route of ours reaches; a drag onto itself clears it.
+## there. Refused (false; `refused` NO_STANDING or HEAD_OFFICE_ONLY) off a lane board, from a body not ours, or to a body no route of ours reaches; during OVERFLOW's lesson anything but home onto its target (OVERFLOW_FIRST). A drag onto itself clears it. The first route drawn ends the lesson.
 func set_standing(source: int, target: int) -> bool:
 	refused = ""
 	if not started() or tier == 0 or source < 0 or source >= owner.size() or owner[source] != OURS \
@@ -1218,10 +1253,15 @@ func set_standing(source: int, target: int) -> bool:
 	if target == source:
 		clear_standing(source)
 		return true
+	if overflow_teaching() and (source != 0 or target != overflow_target()):
+		refused = OVERFLOW_FIRST
+		return false
 	if not reachable(source, target):
 		refused = HEAD_OFFICE_ONLY if owner[target] == GREY and is_holding(target) else NO_STANDING
 		return false
 	standing[source] = target
+	if not save.tooltips_seen.has(OVERFLOW_SEEN):  # The first route drawn ends OVERFLOW's lesson.
+		save.tooltips_seen.append(OVERFLOW_SEEN)
 	return true
 
 

@@ -25,6 +25,9 @@ const ZOOM_MAX := 1.6
 ## The first open's lesson (Survey.teaching): the home view sits this far (scene units) off Earth, Moon
 ## in frame, and a ghost drag runs from Earth to the Moon every LESSON_LOOP s, growing over LESSON_GROW s.
 const LESSON_DISTANCE := 11.0
+## OVERFLOW's lesson (Survey.overflow_teaching): the home view sits close on home (GALAXY), this many times
+## home's distance to the lesson's target off it, so both are in frame.
+const OVERFLOW_FRAME := 3.5
 const LESSON_LOOP := 2.4
 const LESSON_GROW := 1.4
 
@@ -37,8 +40,10 @@ var focus: Planet
 var pan := Vector3.ZERO
 ## The home view's distance to the board, × (the wheel: below 1 is closer).
 var zoom := 1.0
-## Earth while the first open's lesson is on (the home view sits close on it), else null.
+## Earth while the first open's lesson is on, GALAXY's home during OVERFLOW's (the home view sits close on
+## it, `_lesson_distance` off), else null.
 var lesson: Planet
+var _lesson_distance := LESSON_DISTANCE
 var _lesson_t := 0.0
 
 @onready var camera: Camera3D = $Camera
@@ -61,7 +66,7 @@ func view_of(planet: Planet) -> Transform3D:
 	if planet == null:
 		var home := _home
 		if lesson != null:
-			home.origin = to_local(lesson.centre()) + _home.basis.z * LESSON_DISTANCE
+			home.origin = to_local(lesson.centre()) + _home.basis.z * _lesson_distance
 		return (home if zoom == 1.0 else dollied(home, zoom)).translated(pan)
 	var at := to_local(planet.centre())
 	var from := at + (_home.origin - at).normalized() * planet.size * FOCUS_DISTANCE
@@ -81,13 +86,6 @@ func select(planet: Planet) -> void:
 		return
 	focus = planet
 	focused.emit(planet)
-
-
-## Pans the home view (focus let go, zoom kept) so `planet` sits where the view aims, within pan_bounds;
-## the camera eases there.
-func pan_to(planet: Planet) -> void:
-	select(null)
-	pan = clamp_pan(to_local(planet.centre()) - dollied(_home, 0.0).origin, pan_bounds(maxi(_home_key.x, 0)))
 
 
 ## Eases back out of a focused body, else back to the unpanned, unzoomed home: false if neither was off.
@@ -309,7 +307,16 @@ func sync(survey: Survey) -> void:
 	var save := survey.save
 	var key := Vector2i(survey.tier, int(Survey.stamped(save, "extended_survey")))
 	var teaching := survey.teaching() and not _turning
+	var was := lesson
 	lesson = board(0)[0] if teaching else null
+	_lesson_distance = LESSON_DISTANCE
+	if not _turning and survey.overflow_teaching():
+		lesson = board(1)[0]
+		_lesson_distance = OVERFLOW_FRAME * lesson.centre().distance_to(board(1)[survey.overflow_target()].centre())
+		if was != lesson:  # Close on home from wherever the view was.
+			select(null)
+			pan = Vector3.ZERO
+			zoom = 1.0
 	_lesson_line.visible = false
 	_lesson_tip.visible = false
 	var snap := false

@@ -550,10 +550,12 @@ const LaneBoard := preload("res://tests/entities/telescope/lane_board.gd")
 
 
 ## A survey on a launched save with `cards` stamped, its GALAXY board opened (home ours, empty).
-func galaxy(cards: Array[String] = []) -> Survey:
+func galaxy(cards: Array[String] = [], taught := true) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.stamped = PackedStringArray(cards)
+	if taught:  # OVERFLOW's lesson done (it locks the board while it runs).
+		save.tooltips_seen.append(Survey.OVERFLOW_SEEN)
 	var s := watched(LaneBoard.on(Survey.new()))
 	s.load_from(save)
 	s._start(1)
@@ -2045,3 +2047,54 @@ func test_a_universe_cluster_needs_the_interns_that_take_it_in_a_galaxy_siege_an
 	var interns := s.needs(normal)
 	assert_float(s.r0(normal) / (interns * Survey.conversion_rate(s.save))).is_equal_approx(Survey.SIEGE, 1e-6)
 	assert_float(s.needs(holding)).is_equal(-1.0)
+
+
+func test_overflows_lesson_starts_on_galaxy_once_overflow_is_stamped_and_ends_for_good_with_the_first_route() -> void:
+	assert_bool(galaxy([], false).overflow_teaching()).is_false()
+	var s := galaxy(["standing_orders"], false)
+	assert_bool(s.overflow_teaching()).is_true()
+	assert_bool(s.set_standing(0, s.overflow_target())).is_true()
+	assert_bool(s.overflow_teaching()).is_false()
+	assert_bool(s.save.tooltips_seen.has(Survey.OVERFLOW_SEEN)).is_true()
+	s.clear_standing(0)
+	assert_bool(s.overflow_teaching()).is_false()  # For good.
+
+
+func test_overflows_lesson_routes_home_onto_its_nearest_reachable_neighbour() -> void:
+	var s := galaxy(["standing_orders"], false)
+	var t := s.overflow_target()
+	assert_array([1, 4]).contains([t])  # Home's lane neighbours on the lane board.
+	var other := 4 if t == 1 else 1
+	assert_float(s.position(0).distance_to(s.position(t))).is_less_equal(s.position(0).distance_to(s.position(other)))
+
+
+func test_overflows_lesson_refuses_every_order_but_homes_route_onto_its_target() -> void:
+	var s := galaxy(["standing_orders"], false)
+	s.drones[0] = 10.0
+	var t := s.overflow_target()
+	assert_bool(s.send(0, t)).is_false()
+	assert_str(s.refused).is_equal(Survey.OVERFLOW_FIRST)
+	assert_bool(s.set_standing(0, 4 if t == 1 else 1)).is_false()
+	assert_str(s.refused).is_equal(Survey.OVERFLOW_FIRST)
+	own(s, [t])
+	assert_bool(s.set_standing(t, 0)).is_false()  # Another body's route: refused too.
+	assert_str(s.refused).is_equal(Survey.OVERFLOW_FIRST)
+	assert_bool(s.set_standing(0, t)).is_true()
+	assert_bool(s.send(0, t)).is_true()  # The board is free again.
+
+
+func test_raids_and_walkouts_wait_while_overflows_lesson_runs() -> void:
+	var s := galaxy(["standing_orders"], false)
+	var raid := s.raid_next
+	s.walk_at = s.time + 5.0
+	var walk := s.walk_at
+	s.step(10.0)
+	assert_float(s.raid_next).is_equal_approx(raid + 10.0, 1e-6)
+	assert_float(s.walk_at).is_equal_approx(walk + 10.0, 1e-6)
+
+
+func test_a_save_already_routing_is_spared_overflows_lesson() -> void:
+	var s := galaxy(["standing_orders"], false)
+	s.standing[0] = s.overflow_target()
+	assert_bool(s.overflow_teaching()).is_false()
+	assert_bool(s.save.tooltips_seen.has(Survey.OVERFLOW_SEEN)).is_true()

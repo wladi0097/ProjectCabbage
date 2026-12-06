@@ -1059,48 +1059,60 @@ func _lesson_text(view: TelescopeView) -> String:
 func test_the_overflow_tutorial_starts_the_first_time_the_telescope_opens_after_overflow_is_stamped() -> void:
 	assert_str(_lesson_text(_overflow_view(false))).is_empty()
 	var view := _overflow_view()
-	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_FULL)
-	assert_object(_universe(view).focus).is_null()  # Panned onto the body, not zoomed in: the board stays whole.
-	view._process(TelescopeView.OVERFLOW_STEP)
-	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_FULL + "
-" + TelescopeView.HINT_CLICK)
+	assert_bool(view.survey.overflow_teaching()).is_true()
+	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_CLICK)
+	assert_int(Universe.flagged(view.survey)).is_equal(0)  # Home pulses: click it.
 
 
-func test_the_overflow_tutorial_says_when_full_for_a_body_that_is_not_full_yet() -> void:
-	assert_str(_lesson_text(_overflow_view(true, 0.5))).is_equal(TelescopeView.HINT_WHEN_FULL)
+func test_the_overflow_tutorial_frames_home_close_with_its_target_in_view() -> void:
+	var view := _overflow_view()
+	var u := _universe(view)
+	var home := u.board(1)[0]
+	var target := u.board(1)[view.survey.overflow_target()]
+	assert_object(u.lesson).is_equal(home)
+	assert_object(u.focus).is_null()
+	assert_float(u.zoom).is_equal(1.0)
+	assert_vector(u.pan).is_equal(Vector3.ZERO)
+	var eye := u.to_global(u.view_of(null).origin)
+	assert_float(eye.distance_to(home.centre())).is_equal_approx(
+			Universe.OVERFLOW_FRAME * home.centre().distance_to(target.centre()), 0.01)
 
 
-func test_the_overflow_tutorial_points_at_the_fullest_body_of_ours() -> void:
-	var s := _overflow_view().survey
-	s.owner[33] = Survey.OURS
-	s.drones[0] = s.hire_cap(0) * 0.5
-	s.drones[33] = s.hire_cap(33)
-	assert_int(TelescopeView.overflow_body(s)).is_equal(33)
-	s.drones[33] = 0.5  # Under one intern: no handles to show there.
-	assert_int(TelescopeView.overflow_body(s)).is_equal(0)
-
-
-func test_the_overflow_tutorial_advances_when_an_owned_body_is_clicked() -> void:
+func test_the_overflow_tutorial_locks_the_board_to_its_steps() -> void:
 	var view := _overflow_view()
 	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
-	mouse.tabs_on = _universe(view).board(1)[0]
+	assert_bool(mouse.lesson_holds()).is_true()  # No pan, zoom or focus.
+	assert_str(mouse.refusal).is_equal(Survey.OVERFLOW_FIRST)
+	assert_bool(view.survey.send(0, view.survey.overflow_target())).is_false()
+	assert_bool((view.get_node("%SurveyTab") as Button).visible).is_false()  # No SURVEY sheet meanwhile.
+
+
+func test_the_overflow_tutorial_advances_when_home_is_clicked_and_points_at_its_target() -> void:
+	var view := _overflow_view()
+	var u := _universe(view)
+	var mouse := u.get_node("SurveyInput") as SurveyInput
+	var t := view.survey.overflow_target()
+	mouse.tabs_on = u.board(1)[0]
 	mouse._process(0.0)
 	view._process(0.0)
-	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_OVERFLOW)
-	assert_bool((_universe(view).get_node("Lesson/Line") as Node3D).visible 			or (_universe(view).get_node("Lesson/Tip") as Node3D).visible).is_true()  # The ghost drag runs.
-	assert_int(TelescopeView.overflow_next(view.survey, 0)).is_greater_equal(0)
+	assert_str(_lesson_text(view)).is_equal(tr(TelescopeView.HINT_OVERFLOW) % tr(view.survey.title_of(t)))
+	assert_int(Universe.flagged(view.survey)).is_equal(t)  # The target pulses.
+	assert_bool((u.get_node("Lesson/Line") as Node3D).visible 			or (u.get_node("Lesson/Tip") as Node3D).visible).is_true()  # The ghost drag runs.
 
 
-func test_the_overflow_tutorial_ends_when_a_route_is_drawn_and_never_shows_again() -> void:
+func test_the_overflow_tutorial_ends_when_its_route_is_drawn_unlocks_the_board_and_never_shows_again() -> void:
 	var view := _overflow_view()
 	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
 	var u := _universe(view)
+	var t := view.survey.overflow_target()
 	mouse.routing = u.board(1)[0]
-	mouse.standing_release(u.camera.unproject_position(u.board(1)[33].centre()))
-	assert_int(view.survey.standing[0]).is_equal(33)
-	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW)).is_true()
+	mouse.standing_release(u.camera.unproject_position(u.board(1)[t].centre()))
+	assert_int(view.survey.standing[0]).is_equal(t)
+	assert_bool(view.survey.save.tooltips_seen.has(Survey.OVERFLOW_SEEN)).is_true()
 	view._process(0.0)
 	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_ROUTED)
+	assert_bool(mouse.lesson_holds()).is_false()
+	assert_bool((view.get_node("%SurveyTab") as Button).visible).is_true()
 	mouse._process(SurveyInput.ROUTED_TIME)
 	view._process(0.0)
 	assert_str(_lesson_text(view)).is_empty()
@@ -1113,28 +1125,15 @@ func test_the_overflow_tutorial_ends_when_a_route_is_drawn_and_never_shows_again
 
 func test_a_save_already_routing_never_gets_the_overflow_tutorial() -> void:
 	var view := _overflow_view()
-	view.survey.set_standing(0, 33)
+	view.survey.standing[0] = view.survey.overflow_target()
 	view._process(0.0)
 	assert_str(_lesson_text(view)).is_empty()
-	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW)).is_true()
-
-
-func test_the_board_stays_playable_while_the_overflow_tutorial_runs() -> void:
-	var view := _overflow_view()
-	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
-	assert_bool(mouse.lesson_holds()).is_false()  # Pan, zoom and focus are free.
-	assert_bool(view.survey.send(0, 33)).is_true()
-	view._process(0.0)
-	assert_str(_lesson_text(view)).is_not_empty()  # The hint waits for a route.
-	view.open_sheet(true)
-	view._process(0.0)
-	assert_bool(view.sheet_open()).is_true()
-	assert_str(_lesson_text(view)).is_empty()
+	assert_bool(view.survey.save.tooltips_seen.has(Survey.OVERFLOW_SEEN)).is_true()
 
 
 func test_the_overflow_hints_are_translated_and_say_interns() -> void:
-	for hint: String in [TelescopeView.HINT_FULL, TelescopeView.HINT_WHEN_FULL, TelescopeView.HINT_CLICK,
-			TelescopeView.HINT_OVERFLOW, TelescopeView.HINT_ROUTED]:
+	for hint: String in [TelescopeView.HINT_CLICK, TelescopeView.HINT_OVERFLOW, TelescopeView.HINT_ROUTED,
+			Survey.OVERFLOW_FIRST]:
 		TranslationServer.set_locale("de")
 		var german := TranslationServer.translate(hint)
 		TranslationServer.set_locale("en")

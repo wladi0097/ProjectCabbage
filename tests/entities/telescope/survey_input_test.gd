@@ -222,13 +222,15 @@ func test_the_drag_line_ends_in_an_arrowhead_pointing_at_the_target_rim() -> voi
 
 
 ## The GALAXY board drawn with a launched survey on it (ORION SPUR ours, with drones).
-func _galaxy() -> void:
+func _galaxy(taught := true) -> void:
 	_universe = auto_free(SCENE.instantiate())
 	add_child(_universe)
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 1
 	save.stamped.append(Survey.CARD_ORDERS)
+	if taught:  # OVERFLOW's lesson done (it locks the board while it runs).
+		save.tooltips_seen.append(Survey.OVERFLOW_SEEN)
 	var survey := Survey.new()
 	survey.load_from(save)
 	survey.load_board(_universe.board(1))
@@ -318,10 +320,10 @@ func test_the_standing_order_tab_waits_for_the_standing_orders_card_and_a_right_
 
 
 func test_the_first_overflow_route_drawn_ends_the_overflow_tutorial_and_pulses_that_route() -> void:
-	await _galaxy()
+	await _galaxy(false)
 	_input.routing = _universe.board(1)[0]
-	_input.standing_release(_galaxy_at(33))
-	assert_bool(_input.survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW)).is_true()
+	_input.standing_release(_galaxy_at(_input.survey.overflow_target()))
+	assert_bool(_input.survey.save.tooltips_seen.has(Survey.OVERFLOW_SEEN)).is_true()
 	assert_int(_input.routed).is_equal(0)
 	_input._process(SurveyInput.ROUTED_BLINK * 0.25)  # Inside the lit half of a beat.
 	assert_bool(_input.pulse_shown()).is_true()
@@ -870,3 +872,32 @@ func test_the_wheel_works_again_the_moment_the_moon_is_ours() -> void:
 	_input.survey._capture(Survey.MOON)
 	_wheel(Vector2(960.0, 540.0), false)
 	assert_float(_universe.zoom).is_greater(1.0)
+
+
+func test_during_overflows_lesson_only_home_answers_a_click_and_the_view_holds_still() -> void:
+	await _galaxy(false)
+	var t := _input.survey.overflow_target()
+	_input.survey.owner[t] = Survey.OURS
+	_input.survey.drones[t] = 10.0
+	_button(_galaxy_at(t), true)
+	_button(_galaxy_at(t), false)
+	assert_object(_input.tabs_on).is_null()  # Another body: refused.
+	assert_str(_input.refusal).is_equal(Survey.OVERFLOW_FIRST)
+	assert_bool(_input.lesson_holds()).is_true()  # No pan, zoom or focus.
+	_button(_galaxy_at(0), true)
+	_button(_galaxy_at(0), false)
+	assert_object(_input.tabs_on).is_equal(_universe.board(1)[0])  # Home brings out its handles.
+
+
+func test_during_overflows_lesson_a_route_onto_any_body_but_the_target_is_refused() -> void:
+	await _galaxy(false)
+	var t := _input.survey.overflow_target()
+	var other := -1
+	for j: int in _input.survey.board_lanes[0]:
+		if j != t:
+			other = j
+	_input.routing = _universe.board(1)[0]
+	_input.standing_release(_galaxy_at(other))
+	assert_int(_input.survey.standing[0]).is_equal(-1)
+	assert_str(_input.refusal).is_equal(Survey.OVERFLOW_FIRST)
+	assert_bool(_input.survey.overflow_teaching()).is_true()
