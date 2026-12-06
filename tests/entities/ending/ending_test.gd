@@ -731,7 +731,7 @@ func test_the_walls_step_waits_for_its_shots_and_skins_the_real_table_and_walls(
 	var real_save := SaveManager.save
 	var drops := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	var root_before := drops.get_children()
-	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/96_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/990_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 	var world := (load(WORLD) as PackedScene).instantiate() as Node3D
 	var ending := world.get_node("Ending") as Ending
 	ending.new_game = func() -> void: pass
@@ -802,7 +802,7 @@ func test_every_step_can_be_cleared_with_the_real_gun_the_telescope_too() -> voi
 	var real_save := SaveManager.save
 	var drops := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	var root_before := drops.get_children()
-	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/96_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/990_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 	SaveManager.save.stamped.append(Telescope.CARD)  # Every real player at the end has the telescope.
 	var world := (load(WORLD) as PackedScene).instantiate() as Node3D
 	var ending := world.get_node("Ending") as Ending

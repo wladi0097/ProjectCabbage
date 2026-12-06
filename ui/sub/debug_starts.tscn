@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://ui/sub/debug_starts.gd" id="1_script"]
 
+[sub_resource type="Theme" id="list_theme"]
+NavButton/font_sizes/font_size = 26
+
 [node name="DebugStarts" type="Control" groups=["blocks_hand"]]
 visible = false
 layout_mode = 3
@@ -31,7 +34,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Card" type="PanelContainer" parent="Page"]
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(1000, 0)
 layout_mode = 2
 theme_type_variation = &"MenuCard"
 
@@ -52,9 +55,20 @@ layout_mode = 2
 theme_type_variation = &"NavButton"
 text = "00  New game"
 
-[node name="List" type="VBoxContainer" parent="Page/Card/Nav"]
+[node name="List" type="HBoxContainer" parent="Page/Card/Nav"]
+layout_mode = 2
+theme = SubResource("list_theme")
+theme_override_constants/separation = 24
+
+[node name="Left" type="VBoxContainer" parent="Page/Card/Nav/List"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Right" type="VBoxContainer" parent="Page/Card/Nav/List"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="FooterRule" type="HSeparator" parent="Page/Card/Nav"]
 layout_mode = 2
