@@ -395,11 +395,11 @@ Hire express couriers at the personnel depot. They ride fast, hop any fence with
 	# the sim holding it back it still comes last (176:36).
 	{id = "stars", price = 16000000, also = {findings = 600000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "Growth targets now exceed the planet.
-Starts chapter 4: nuclear forms and a telescope for the window arrive in your tray. The farms are counted, not spent."},
+Starts chapter 4: a telescope is clamped to the window at once and nuclear forms arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
 	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains
-	# (needs = [this card] there). The stars card deals TELESCOPE (the rocket's branch) beside PRINT
-	# LARGER NUMBERS and CRITICAL MASS (the money reaction, three forms to open the chapter); NUCLEAR RESEARCH waits for both (past it the numbers outgrow the old drums and purse), and CRITICAL MASS comes
+	# (needs = [this card] there). The stars card stamps the telescope (Telescope.CARD, apply) and deals
+	# PRINT LARGER NUMBERS and CRITICAL MASS (the money reaction) beside the rocket's first part; NUCLEAR RESEARCH waits for both (past it the numbers outgrow the old drums and purse), and CRITICAL MASS comes
 	# before NUCLEAR RESEARCH (user 2026-11-28), which branches (HALF-LIFE -> LEAD STORAGE | ISOTOPE SEED), joins at REACTOR, branches
 	# again (CASCADE -> PRESSURE VESSEL | NUCLEAR FAMILY) and joins at DEGENERATE MATTER, so two or three
 	# forms are on offer at once. Paid in coins and Findings like the war phase's cards. Prices paced in
@@ -408,11 +408,6 @@ Starts chapter 4: nuclear forms and a telescope for the window arrive in your tr
 	# the other counters read save.stamped), and the purse holds NUMBERS_RAISE times as much (apply).
 	{id = "print_numbers", price = 10000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
 		body = "You can hold up to $40M instead of $16M. Every counter becomes a digital readout that shows big sums short (4.5B)."},
-	# A quick buy beside PRINT LARGER NUMBERS, straight from the stars card. No effect here: the telescope
-	# (entities/telescope/) appears in the window once it is stamped; its view is the launch site where
-	# the rocket's part cards (below the nuclear chain) arrive.
-	{id = "telescope", price = 4000000, title = "TELESCOPE", needs = ["stars"],
-		body = "A telescope is clamped to the window. Click it to see the launch site, where the rocket parts arrive."},
 	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
 	{id = "critical_mass", price = 11000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
 		body = "Payouts come in fewer, heavier coins: seven new coins, from $50K to $1B."},
@@ -442,13 +437,13 @@ Starts chapter 4: nuclear forms and a telescope for the window arrive in your tr
 	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
 	# telescope's launch site until the player drags it onto the pad (save.stamped, save.rocket_assembled).
 	# The space stage runs beside the nuclear hour, which only scales the economy: each part needs the one
-	# before it, three also a card of the hour (telescope, nuclear_research, half_life) so they arrive
-	# every few minutes from the telescope on, and the rocket is complete about halfway through the hour,
+	# before it, the first the stars card (it brings the telescope), two also a card of the hour
+	# (nuclear_research, half_life) so they arrive every few minutes from the telescope on, and the rocket is complete about halfway through the hour,
 	# long before DEGENERATE MATTER. After the nuclear chain in the queue: one part is open at a time, in
 	# the tray's third slot. Coins and cabbages from stock (user 2026-11-28: the rocket is built from the
 	# core loop's cabbages), a minute or two of income and of the farm's growth each; kept small, since a
 	# store hoarded for a card stops the chute. Paced in tools/pace.py (`python tools/pace.py ch4`).
-	{id = "rocket_engine", price = 3000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["telescope"],
+	{id = "rocket_engine", price = 3000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["stars"],
 		body = "The engine arrives at the launch site. Click the telescope and drag it onto the pad."},
 	{id = "rocket_fins", price = 10000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
 		body = "The fins arrive at the launch site. They go on the engine."},
@@ -1148,6 +1143,8 @@ static func migrate(save: SaveGame) -> void:
 	if save.survey_tier > 0 and not save.stamped.has(GALAXY_CARD):
 		save.stamped.append(GALAXY_CARD)  # Past SYSTEM before the galaxy took a signature: filed.
 	launch_payload(save)  # A save launched before the payload filed itself: its free drone form is stamped.
+	if save.stamped.has("stars") and not save.stamped.has(Telescope.CARD):
+		save.stamped.append(Telescope.CARD)  # Past the stars card while the telescope was a form of its own: it is at the window.
 	if save.migration < 5 and save.stamped.has("market_intelligence") and not save.stamped.has("map_readout"):
 		save.stamped.append("map_readout")  # At the map table while its tally still came with it: the tally stays.
 	for nth in mini(save.farms_owned.size(), FarmRegister.GATES.size()):  # Farms bought before their card gated them: the card is filed.
@@ -1284,6 +1281,9 @@ static func apply(id: String, save: SaveGame) -> void:
 			save.coin_limit *= LIMIT_RAISE
 		"archive_capacity":
 			save.findings_limit *= LIMIT_RAISE
+		"stars":  # The telescope is clamped to the window at once (Telescope.bought: its stamp, no form of its own).
+			if not save.stamped.has(Telescope.CARD):
+				save.stamped.append(Telescope.CARD)
 		"print_numbers":  # The readouts print short sums, so the purse may hold more.
 			save.coin_limit = roundi(save.coin_limit * NUMBERS_RAISE)
 		"no_taxes":  # The street pays 19% more for the same cabbage, and the slate's price goes up with it.
