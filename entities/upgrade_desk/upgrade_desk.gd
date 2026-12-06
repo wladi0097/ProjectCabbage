@@ -427,7 +427,7 @@ Starts chapter 4: a telescope is clamped to the window at once and nuclear forms
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
 	{id = "pressure_vessel", price = 560000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
 		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 900000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
+	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
 		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
