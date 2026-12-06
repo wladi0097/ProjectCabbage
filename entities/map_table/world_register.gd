@@ -115,9 +115,22 @@ var _deed_camp := 0
 var _shown_camp := -1
 var _hot_box := &""
 var _dealing: Tween
+## SPOILS (`Page/Sheet/Spoils`, spoils_slip.tscn): a slip printed beside the standing camp's marker with
+## what recovering it would pay (BanditCamp.payout), reprinted at most every SPOILS_EVERY s and only
+## when a number or its place changed. It lies clear of the countries' tokens, tags and names, all
+## other lettering, the clock, the title block (TITLE_BLOCK) and the pin itself (SpoilsSlip.place).
+const SpoilsSlip := preload("res://entities/map_table/spoils_slip.gd")
+const SPOILS_EVERY := 1.0
+## The title block on the art (px), and how much room the slip keeps from what it must not cover.
+const TITLE_BLOCK := Rect2(2220, 1330, 900, 390)
+const SPOILS_CLEAR := 18.0
+var _spoils_wait := 0.0
+var _spoils_camp := -1
 
 @onready var _camp: Node3D = $Camp
 @onready var _deed: FarmDeed = $Deed
+@onready var _spoils: SpoilsSlip = $Page/Sheet/Spoils
+@onready var _clock: Node3D = $UnrestClock
 
 
 func _ready() -> void:
@@ -132,12 +145,15 @@ func _ready() -> void:
 	refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var save := SaveManager.save
 	if save.farms_owned.size() != _shown:
 		refresh()
 	if save.bandit_camp != _shown_camp:
 		_show_camp()
+	_spoils_wait -= delta
+	if _spoils_wait <= 0.0 or save.bandit_camp != _spoils_camp:
+		show_spoils()
 	_camp.visible = BanditCamp.is_open(save) and open >= 1.0  # Only on the sheet lying open: never through the roll or the depot.
 	if _deed_camp != 0 and (open < 1.0 or _deed_camp != save.bandit_camp):
 		_drop_deed()  # Rolled up, or the camp is gone: its paper goes at once.
@@ -454,6 +470,38 @@ func _show_camp() -> void:
 		var at := camp_pixel(save.bandit_camp)
 		_camp.position = Vector3(at.x / PIXELS_PER_METRE - SIZE.x / 2.0, 0.0, at.y / PIXELS_PER_METRE)
 	reprint()
+
+
+## The SPOILS slip as the save has it: shown while a camp stands, beside its marker, with what
+## recovering it would pay now. The page is printed again only when something on the slip changed.
+func show_spoils() -> void:
+	var save := SaveManager.save
+	_spoils_wait = SPOILS_EVERY
+	_spoils_camp = save.bandit_camp
+	var was := [_spoils.visible, _spoils.position]
+	_spoils.visible = BanditCamp.is_open(save)
+	var changed := false
+	if _spoils.visible:
+		changed = _spoils.fill(BanditCamp.payout(save))
+		_spoils.position = SpoilsSlip.place(camp_pixel(save.bandit_camp), _spoils.size, spoils_blocked(save.bandit_camp), Rect2(Vector2.ZERO, SIZE * PIXELS_PER_METRE))
+	if changed or was != [_spoils.visible, _spoils.position]:
+		reprint()
+
+
+## What the SPOILS slip beside camp `camp` must not cover (px of the art): every country's token, tag
+## and name, all other lettering on the page, the clock, the title block and the camp's own pin (its
+## head stands up towards the top of the screen).
+func spoils_blocked(camp: int) -> Array[Rect2]:
+	var out: Array[Rect2] = [TITLE_BLOCK, Rect2(camp_pixel(camp) - Vector2(CAMP_HIT, 2.2 * CAMP_HIT), Vector2(2.0, 3.2) * CAMP_HIT)]
+	for country in _sites:
+		out.append(spot_box(country).grow(SPOILS_CLEAR))
+	for label in $Page/Sheet.get_children():
+		if label is Label and label.visible and label.text != "":
+			out.append(lettering(label).grow(SPOILS_CLEAR))
+	var body := _clock.get_node("Body") as MeshInstance3D
+	var box := _clock.transform * body.transform * body.get_aabb()
+	out.append(Rect2(Vector2(box.position.x + SIZE.x / 2.0, box.position.z) * PIXELS_PER_METRE, Vector2(box.size.x, box.size.z) * PIXELS_PER_METRE).grow(SPOILS_CLEAR))
+	return out
 
 
 ## Sheet pixel `pixel` moved to the pixel the mouse is on of a paper lying `height` m over the sheet

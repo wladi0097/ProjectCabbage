@@ -215,6 +215,8 @@ func test_the_world_sheet_shows_no_price_for_a_country() -> void:
 	var sheet := _sheet()
 	assert_str(sheet.hint(&"kohlmark")).is_equal(WorldRegister.hint_text(SaveManager.save, &"kohlmark", "Kohlmark"))
 	for label: Label in sheet.get_node("Page/Sheet").find_children("*", "Label", true, false):
+		if sheet.get_node("Page/Sheet/Spoils").is_ancestor_of(label):
+			continue  # The rebel camp's SPOILS slip: what recovering it pays, not a price.
 		assert_bool(label.text.contains("$")).override_failure_message(label.text).is_false()
 
 

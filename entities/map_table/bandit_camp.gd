@@ -130,6 +130,14 @@ static func reward(save: SaveGame) -> Dictionary:
 	return {coins = roundi(r.coins * REWARD_MINUTES), findings = roundi(r.findings * REWARD_MINUTES), stock = roundi(r.stock * REWARD_MINUTES)}
 
 
+## What recovering a camp now would pay (win, pay): the reward as far as each limit holds. The
+## SPOILS slip beside the marker prints it.
+static func payout(save: SaveGame) -> Dictionary:
+	var r := reward(save)
+	return {coins = clampi(int(r.coins), 0, save.room(&"coins")), findings = clampi(int(r.findings), 0, save.room(&"findings")),
+			stock = clampi(int(r.stock), 0, maxi(save.storage_cap - save.stock, 0))}
+
+
 ## A new camp in place of any standing: its seed (never 0, a new one each time), its fee (FEE_MINUTES
 ## of coins now), and the clock starts over.
 static func spawn(save: SaveGame) -> void:

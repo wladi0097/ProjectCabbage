@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://entities/map_table/farm_deed.tscn" id="7_deed"]
 [ext_resource type="PackedScene" path="res://entities/map_table/props/bandit_marker.tscn" id="8_camp"]
 [ext_resource type="PackedScene" path="res://entities/map_table/props/unrest_clock.tscn" id="9_clock"]
+[ext_resource type="PackedScene" path="res://entities/map_table/spoils_slip.tscn" id="10_spoils"]
 
 [sub_resource type="ShaderMaterial" id="Spread_kohlmark"]
 shader = ExtResource("6_spread")
@@ -1078,6 +1079,8 @@ theme_override_font_sizes/font_size = 31
 text = "5"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Spoils" parent="Page/Sheet" instance=ExtResource("10_spoils")]
 
 [node name="T01" parent="Things" instance=ExtResource("3_thing")]
 transform = Transform3D(1.4489, 0, -0.3882, 0, 1.5000, 0, 0.3882, 0, 1.4489, -0.655, 0.002, 0.801)

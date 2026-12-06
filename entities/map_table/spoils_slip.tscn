@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/map_table/spoils_slip.gd" id="1_slip"]
+[ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="2_fit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="3_cabbage"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.85, 0.82, 0.7, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.11, 0.125, 0.118, 1)
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 6
+shadow_offset = Vector2(7, 9)
+
+[node name="Spoils" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 300.0
+offset_bottom = 336.0
+mouse_filter = 2
+script = ExtResource("1_slip")
+
+[node name="Paper" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 336.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 284.0
+offset_bottom = 58.0
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.416, 0.169, 0.157, 1)
+theme_override_font_sizes/font_size = 40
+text = "SPOILS"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_fit")
+
+[node name="Line" type="Label" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 56.0
+offset_right = 284.0
+offset_bottom = 90.0
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
+theme_override_font_sizes/font_size = 24
+text = "PAID ON RECOVERY"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_fit")
+
+[node name="Rule" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 94.0
+offset_right = 284.0
+offset_bottom = 97.0
+mouse_filter = 2
+color = Color(0.11, 0.125, 0.118, 1)
+
+[node name="Coins" type="Control" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 102.0
+offset_right = 284.0
+offset_bottom = 176.0
+mouse_filter = 2
+
+[node name="Sign" type="Label" parent="Coins"]
+layout_mode = 0
+offset_right = 66.0
+offset_bottom = 74.0
+auto_translate_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
+theme_override_font_sizes/font_size = 56
+text = "$"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Amount" type="Label" parent="Coins"]
+layout_mode = 0
+offset_left = 76.0
+offset_right = 268.0
+offset_bottom = 74.0
+auto_translate_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
+theme_override_font_sizes/font_size = 52
+text = "0"
+vertical_alignment = 1
+script = ExtResource("2_fit")
+
+[node name="Findings" type="Control" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 176.0
+offset_right = 284.0
+offset_bottom = 250.0
+mouse_filter = 2
+
+[node name="Sign" type="Label" parent="Findings"]
+layout_mode = 0
+offset_right = 66.0
+offset_bottom = 74.0
+auto_translate_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.09, 0.52, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.52, 0.66, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 58
+text = "¶"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Amount" type="Label" parent="Findings"]
+layout_mode = 0
+offset_left = 76.0
+offset_right = 268.0
+offset_bottom = 74.0
+auto_translate_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
+theme_override_font_sizes/font_size = 52
+text = "0"
+vertical_alignment = 1
+script = ExtResource("2_fit")
+
+[node name="Stock" type="Control" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 250.0
+offset_right = 284.0
+offset_bottom = 324.0
+mouse_filter = 2
+
+[node name="Sign" type="TextureRect" parent="Stock"]
+modulate = Color(0.33, 0.66, 0.13, 1)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 12.0
+offset_right = 58.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("3_cabbage")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Stock"]
+layout_mode = 0
+offset_left = 76.0
+offset_right = 268.0
+offset_bottom = 74.0
+auto_translate_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
+theme_override_font_sizes/font_size = 52
+text = "0"
+vertical_alignment = 1
+script = ExtResource("2_fit")
