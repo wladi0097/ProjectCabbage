@@ -848,7 +848,9 @@ it takes 16 from stock and counts as 16."},
 	# (STORAGE, TREASURY, ARCHIVE) stand side by side: TREASURY and ARCHIVE off the storage chain's
 	# chapter 2 steps (bought long before), in columns right of it (by hand, checked by
 	# tools/projector_layout/layout.py and the suite). The first step needs the card too, so its x5
-	# always comes before a step's sum.
+	# always comes before a step's sum. The top two wait on the war line (`lock`: the world map form,
+	# the pult crews' form), so the purse holds $4M at most when the war card opens the depot's
+	# programme ($1M card, the rest well short of the programme's open steps).
 	{id = "coin_limit_1", parent = "storage_4", at = Vector2(7.06, -2.28), icon = "crate", price = 45000,
 		needs = ["cash_holding", "big_ideas"], add = {coin_limit = 300000}, title = "PETTY CASH TIN",
 		body = "The tin is larger than the petty cash.\nYou can hold up to $500K instead of $200K."},
@@ -859,10 +861,10 @@ it takes 16 from stock and counts as 16."},
 		add = {coin_limit = 2500000}, title = "STRONGROOM",
 		body = "The door weighs more than the staff.\nYou can hold up to $4M instead of $1.5M."},
 	{id = "coin_limit_4", parent = "coin_limit_3", at = Vector2(7.91, -2.65), icon = "crate", price = 800000,
-		add = {coin_limit = 4000000}, title = "BASEMENT VAULT",
+		lock = "world_map", add = {coin_limit = 4000000}, title = "BASEMENT VAULT",
 		body = "Two keys are required. You hold both.\nYou can hold up to $8M instead of $4M."},
 	{id = "coin_limit_5", parent = "coin_limit_4", at = Vector2(8.34, -2.65), icon = "crate", price = 2000000,
-		add = {coin_limit = 8000000}, title = "CENTRAL RESERVE",
+		lock = "unit_pult", add = {coin_limit = 8000000}, title = "CENTRAL RESERVE",
 		body = "The desk is now a bank. The banks were not asked.\nYou can hold up to $16M instead of $8M."},
 	# ARCHIVE: the most Findings the save holds (save.findings_limit, SaveGame.earn), ¶40,000 from the
 	# desk card archive_capacity (`needs`: shown with it), up to ¶900,000: the Findings counter has six

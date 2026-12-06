@@ -69,6 +69,7 @@ const RESEARCH: Array[Dictionary] = [
 	{id = "cr_damage_1", unit = "courier", stat = "damage", step = 1.3, findings = 300000, parent = "cr_hp_1"},
 	# Chapter 4, with the CIVIL UNREST card (`card`: hidden and not for sale until it is stamped): four
 	# more steps on every chain, +15% each, for the bandit camps (entities/map_table/bandit_camp.gd).
+	# The third step waits for UNREST LEVEL 3, the fourth for 5 (UNREST_LEVEL).
 	# ponytail: prices provisional, not paced yet.
 	{id = "fa_hp_3", unit = "field_associate", stat = "hp", step = 1.15, findings = 600000, parent = "fa_hp_2", card = "civil_unrest"},
 	{id = "fa_damage_2", unit = "field_associate", stat = "damage", step = 1.15, findings = 1200000, parent = "fa_hp_3", card = "civil_unrest"},
@@ -91,6 +92,12 @@ const RESEARCH: Array[Dictionary] = [
 	{id = "cr_hp_3", unit = "courier", stat = "hp", step = 1.15, findings = 2000000, parent = "cr_damage_2", card = "civil_unrest"},
 	{id = "cr_damage_3", unit = "courier", stat = "damage", step = 1.15, findings = 3000000, parent = "cr_hp_3", card = "civil_unrest"},
 ]
+## Chapter 4's later CIVIL UNREST steps, research and depot GENERAL alike: the rebel camps' UNREST
+## LEVEL each waits for (unrest_reached), so a full archive or purse at the card buys only the first
+## two of each chain and the rest come with the camps recovered. Kept here, not on the nodes, so the
+## node lines keep the fields tools/pace.py reads.
+const UNREST_LEVEL := {fa_hp_4 = 3, fa_damage_3 = 5, rc_hp_3 = 3, rc_splash_2 = 5, sa_hp_4 = 3, sa_damage_3 = 5,
+		pc_damage_4 = 3, pc_splash_2 = 5, cr_hp_3 = 3, cr_damage_3 = 5, war_cap_5 = 3, war_drill_2 = 3, war_drill_3 = 5}
 ## The split steps (2026-11-16): new first half -> the old id, now the second half. migrate_research
 ## files the first half for a save that bought the old id before the split.
 const SPLITS := {fa_hp_0 = "fa_hp_1", rc_hp_0 = "rc_hp_1", rc_wall_0 = "rc_wall_1", sa_hp_0 = "sa_hp_1",
@@ -232,13 +239,21 @@ static func research_node(id: String) -> Dictionary:
 	return {}
 
 
-## Not bought yet, its parent bought, its unit hired, its `card` (if any) stamped and the Findings there.
+## Not bought yet, its parent bought, its unit hired, its `card` (if any) stamped, its UNREST_LEVEL
+## reached (unrest_reached) and the Findings there.
 static func can_buy_research(save: SaveGame, id: String) -> bool:
 	var node := research_node(id)
 	return not node.is_empty() and not save.unit_research.has(id) \
 			and (node.parent == "" or save.unit_research.has(node.parent)) \
 			and (node.get("card", "") == "" or save.stamped.has(node.card)) \
+			and unrest_reached(save, int(UNREST_LEVEL.get(id, 0))) \
 			and unit_unlocked(save, node.unit) and save.findings >= int(node.findings)
+
+
+## Whether the rebel camps' UNREST LEVEL (BanditCamp.level) is `level` or more: chapter 4's later
+## CIVIL UNREST steps wait for it (UNREST_LEVEL).
+static func unrest_reached(save: SaveGame, level: int) -> bool:
+	return BanditCamp.level(save) >= level
 
 
 ## A save that bought a split step's old id before the split gets its new first half filed, so its

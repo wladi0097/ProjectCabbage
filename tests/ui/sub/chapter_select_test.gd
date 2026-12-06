@@ -171,6 +171,22 @@ func test_chapter_three_b_starts_with_the_world_map_just_stamped_and_its_sheets_
 	assert_int(save.farms_owned.size()).is_greater_equal(5)
 
 
+func test_the_3b_start_matches_an_average_player_at_the_world_map_card() -> void:
+	# tools/pace.py ch3: a $4M purse about half full, the field associate research bought, the
+	# depot's GENERAL programme still to buy (not a maxed save that buys it all on the first frame).
+	var save := DebugStarts.loaded(ChapterSelect.STARTS[3])
+	assert_int(save.coin_limit).is_equal(4000000)
+	assert_int(save.coins).is_between(1000000, 2500000)
+	assert_int(save.findings).is_between(100000, 300000)
+	for node: Dictionary in WarRules.RESEARCH:
+		assert_bool(save.unit_research.has(node.id)).override_failure_message(node.id).is_equal(node.unit == "field_associate" and not node.has("card"))
+	for node: Dictionary in Projector.NODES:  # Nothing bought that is still padlocked (TREASURY's top two).
+		if save.tree_bought.has(node.id) and node.has("lock"):
+			assert_bool(save.stamped.has(node.lock)).override_failure_message(node.id).is_true()
+	for node: Dictionary in DepotResearch.GENERAL:
+		assert_bool(save.tree_bought.has(node.id)).override_failure_message(node.id).is_false()
+
+
 func test_chapter_four_starts_with_the_stars_card_ready_to_stamp() -> void:
 	var save := _start(4)
 	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["stars"])

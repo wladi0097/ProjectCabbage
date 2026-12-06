@@ -32,38 +32,40 @@ const DEPTS := [
 ]
 ## The GENERAL programme above the hub: a department of its own and four chains paid in coins and
 ## kept in save.tree_bought, where WarRules reads them (fight time, training time, army cap, retreat
-## share; they came over from the projector, ids and prices unchanged). Shown with the war card
-## (WAR_CARD); EXIT INTERVIEWS also waits on the withdrawal protocol (`lock`, the RETREAT card).
-## Chapter 4's CIVIL UNREST card (`card`) adds two cap steps, a training step and the DRILL chain
-## (every unit type's damage, WarRules.DRILL_STEP) off the fight-time chain.
+## share; they came over from the projector, ids unchanged). Shown with the war card (WAR_CARD);
+## each chain's second step waits on the tactics form and its third on the pult crews' (`lock`), so a
+## full purse at the war card buys only the first three; EXIT INTERVIEWS waits on the withdrawal
+## protocol (the RETREAT card). Chapter 4's CIVIL UNREST card (`card`) adds two cap steps, a training
+## step and the DRILL chain (every unit type's damage, WarRules.DRILL_STEP) off the fight-time chain;
+## its later steps wait for the rebel camps' UNREST LEVEL (WarRules.UNREST_LEVEL).
 const GENERAL := [
 	{id = "dept_general", parent = "", at = Vector2(0.000, -0.289), icon = "chair", dept = true, unit = "", title = "GENERAL",
 		body = "Standing orders for the whole depot.\nFight time, training, headcount and retreats, paid in coins."},
 	{id = "war_time_1", parent = "dept_general", at = Vector2(-0.365, -0.512), icon = "clock", price = 500000,
 		title = "EXTENDED MANDATE",
 		body = "The war has been granted an extension.\nEvery fight lasts 105 s, not 90 s."},
-	{id = "war_time_2", parent = "war_time_1", at = Vector2(-0.662, -0.365), icon = "clock", price = 1000000,
+	{id = "war_time_2", lock = "tactics", parent = "war_time_1", at = Vector2(-0.662, -0.365), icon = "clock", price = 1000000,
 		title = "OVERTIME AUTHORISED",
 		body = "Overtime is unpaid. It is also compulsory.\nEvery fight lasts 120 s, not 105 s."},
-	{id = "war_time_3", parent = "war_time_2", at = Vector2(-0.959, -0.512), icon = "clock", price = 2000000,
+	{id = "war_time_3", lock = "unit_pult", parent = "war_time_2", at = Vector2(-0.959, -0.512), icon = "clock", price = 2000000,
 		title = "OPEN-ENDED ENGAGEMENT",
 		body = "No end date was ever agreed. This was deliberate.\nEvery fight lasts 135 s, not 120 s."},
 	{id = "war_training_1", parent = "dept_general", at = Vector2(-0.365, -0.212), icon = "hand", price = 350000,
 		title = "INDUCTION BOOKLET",
 		body = "Forty pages. Nobody reads past the first.\nTraining at the personnel depot takes 25% less time."},
-	{id = "war_training_2", parent = "war_training_1", at = Vector2(-0.662, -0.062), icon = "hand", price = 850000,
+	{id = "war_training_2", lock = "tactics", parent = "war_training_1", at = Vector2(-0.662, -0.062), icon = "hand", price = 850000,
 		title = "ON-THE-JOB TRAINING",
 		body = "The job is the training. The training is the job.\nTraining takes another 25% less time."},
-	{id = "war_training_3", parent = "war_training_2", at = Vector2(-0.959, -0.212), icon = "hand", price = 1700000,
+	{id = "war_training_3", lock = "unit_pult", parent = "war_training_2", at = Vector2(-0.959, -0.212), icon = "hand", price = 1700000,
 		title = "ACCELERATED ONBOARDING",
 		body = "Hired on Monday, deployed on Monday.\nTraining takes another 25% less time."},
 	{id = "war_cap_1", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", price = 700000,
 		title = "FIELD HEADCOUNT",
 		body = "The field has been found to hold more staff.\nYour staff limit rises by 2."},
-	{id = "war_cap_2", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", price = 1400000,
+	{id = "war_cap_2", lock = "tactics", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", price = 1400000,
 		title = "REGIONAL DIVISION",
 		body = "A division needs a regional manager. You.\nYour staff limit rises by 2 more."},
-	{id = "war_cap_3", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", price = 2400000,
+	{id = "war_cap_3", lock = "unit_pult", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", price = 2400000,
 		title = "STANDING WORKFORCE",
 		body = "They are never sent home. There is no home.\nYour staff limit rises by 2 more."},
 	{id = "war_retreat_1", parent = "dept_general", at = Vector2(0.365, -0.212), icon = "belt", price = 350000,
@@ -315,8 +317,8 @@ static func is_dept(id: String) -> bool:
 	return node_data(id).get("dept", false)
 
 
-## The card node `id` still waits for although reachable (its `lock`: EXIT INTERVIEWS the RETREAT
-## card), or "".
+## The card node `id` still waits for although reachable (its `lock`: a chain's later steps the war
+## line's forms, EXIT INTERVIEWS the RETREAT card), or "".
 static func locked_by(id: String, save: SaveGame) -> String:
 	var lock: String = node_data(id).get("lock", "")
 	return lock if lock != "" and not save.stamped.has(lock) and not is_bought(id, save) else ""
@@ -334,8 +336,14 @@ static func price_of(id: String, _save: SaveGame) -> int:
 	return int(WarRules.research_node(id).get("findings", 0))
 
 
+## The UNREST LEVEL node `id` waits for (WarRules.UNREST_LEVEL: chapter 4's later CIVIL UNREST steps), or 0.
+static func unrest_of(id: String) -> int:
+	return int(WarRules.UNREST_LEVEL.get(id, 0))
+
+
 static func can_hold(id: String, save: SaveGame) -> bool:
-	return not is_dept(id) and is_reachable(id, save) and not is_bought(id, save) and locked_by(id, save) == ""
+	return not is_dept(id) and is_reachable(id, save) and not is_bought(id, save) and locked_by(id, save) == "" \
+			and WarRules.unrest_reached(save, unrest_of(id))
 
 
 static func can_buy(id: String, save: SaveGame) -> bool:
@@ -362,7 +370,11 @@ static func requirement(id: String, save: SaveGame) -> Array:
 	if not is_bought(id, save) and node.parent != "" and not is_dept(node.parent) and not is_bought(node.parent, save):
 		return ["REQUIRES:", node_data(node.parent).title]
 	var lock := locked_by(id, save)
-	return UpgradeTree.form_lock(lock, save) if lock != "" else []
+	if lock != "":
+		return UpgradeTree.form_lock(lock, save)
+	if not is_bought(id, save) and not WarRules.unrest_reached(save, unrest_of(id)):
+		return ["REQUIRES:", TranslationServer.translate(BanditCamp.LEVEL_TEXT) % unrest_of(id)]
+	return []
 
 
 static func fresh(_save: SaveGame) -> Array[String]:

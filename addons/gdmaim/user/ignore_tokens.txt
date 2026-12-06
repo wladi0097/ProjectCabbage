@@ -801,3 +801,16 @@ met
 planets
 systems
 text
+fa_hp_4
+fa_damage_3
+rc_hp_3
+rc_splash_2
+sa_hp_4
+sa_damage_3
+pc_damage_4
+pc_splash_2
+cr_hp_3
+cr_damage_3
+war_cap_5
+war_drill_2
+war_drill_3

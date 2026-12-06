@@ -1469,6 +1469,22 @@ func test_nothing_on_show_before_chapter_threes_limit_cards_costs_more_than_the_
 					assert_int(node.get("price", 0)).override_failure_message("node %s" % node.id).is_less_equal(most[paid_in])
 
 
+func test_the_pre_war_treasury_holds_four_million_at_most_and_the_war_line_opens_the_rest() -> void:
+	# So a full purse at the war card can't pay the depot's whole programme (depot_research_test.gd).
+	var save := _stamped_but(["war_mode"] + _behind("war_mode"))
+	UpgradeDesk.apply("cash_holding", save)
+	save.coins = 1000000000
+	save.findings = 1000000000
+	for step: Array in [[[], 4000000], [["war_mode", "world_map"], 8000000], [_behind("world_map"), 16000000]]:
+		for card: String in step[0]:
+			if card not in ["stars"] and card not in _behind("stars"):
+				save.stamped.append(card)
+		for i in 6:
+			for node: Dictionary in Projector.NODES:
+				Projector.buy(node.id, save)
+		assert_int(save.coin_limit).override_failure_message(str(step[0])).is_equal(step[1])
+
+
 func test_the_first_treasury_step_waits_for_the_cash_card_so_its_five_times_always_comes_first() -> void:
 	assert_bool(Projector.is_shown("coin_limit_1", _stamped_but(["cash_holding", "stars"]))).is_false()
 	assert_bool(Projector.is_shown("coin_limit_1", _stamped_but(["stars"]))).is_true()
