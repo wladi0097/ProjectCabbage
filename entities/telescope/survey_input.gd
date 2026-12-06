@@ -135,7 +135,7 @@ var _picked_on: Planet
 var _grow: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0]
 ## The handle under the cursor (-1: none).
 var hovered_tab := -1
-## OVERFLOW's tutorial ends on the first route drawn (TelescopeView.HINT_OVERFLOW): that body's route
+## OVERFLOW's lesson ends on the first route drawn (Survey.overflow_teaching): that body's route
 ## (`routed`) blinks in our ink for ROUTED_TIME s (`routed_left`), ROUTED_BLINK s a beat.
 const ROUTED_TIME := 3.0
 const ROUTED_BLINK := 0.6
@@ -238,11 +238,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressed = true
 		_press_at = button.position
 		var tab := tab_at(button.position)
+		var hit := _universe.pick(button.position) if tab < 0 else null
+		if hit != null and hit.index != 0 and survey != null and survey.overflow_teaching():
+			_pressed = false  # OVERFLOW's lesson: only home answers a click.
+			lesson_holds()
+			get_viewport().set_input_as_handled()
+			return
 		_press_share = Survey.SHARES[tab] if tab >= 0 and tab < ROUTE_TAB else -1.0
 		_press_route = tab == ROUTE_TAB
 		_press_cancel = tab == CANCEL_TAB
 		_press_tab = tab >= 0
-		_press_on = tabs_on if tab >= 0 else _universe.pick(button.position)
+		_press_on = tabs_on if tab >= 0 else hit
 		if tab >= 0:
 			gestured.emit(&"Handle")
 		tabs_on = _press_on if _has_staff(_press_on) else null
@@ -284,13 +290,14 @@ func double_click(hit: Planet) -> void:
 		_universe.select(hit)
 
 
-## The first open's lesson (Survey.teaching) keeps the view close on Earth and the Moon: a wheel notch, a
-## pan or a focus is refused (true; Survey.MOON_FIRST on the slip, under the lesson hint) until the Moon is
-## ours. Orders away from the Moon are the survey's to refuse (Survey.lesson_allows).
+## The first open's lesson (Survey.teaching) keeps the view close on Earth and the Moon, OVERFLOW's
+## (Survey.overflow_teaching) close on home: a wheel notch, a pan or a focus is refused (true;
+## Survey.MOON_FIRST or OVERFLOW_FIRST on the slip, under the lesson hint) until the lesson is done.
+## Orders off the lesson are the survey's to refuse (Survey.lesson_allows, send, set_standing).
 func lesson_holds() -> bool:
-	if survey == null or not survey.teaching():
+	if survey == null or not (survey.teaching() or survey.overflow_teaching()):
 		return false
-	refusal = Survey.MOON_FIRST
+	refusal = Survey.MOON_FIRST if survey.teaching() else Survey.OVERFLOW_FIRST
 	refusal_left = REFUSAL_TIME
 	return true
 
@@ -416,13 +423,13 @@ func standing_release(screen: Vector2) -> void:
 	if not _routes_from(from):
 		return
 	var target := snap(screen)
+	var first := survey.overflow_teaching()
 	if target == null or target.index < 0:
 		if survey.clear_standing(from.index):
 			gestured.emit(&"Cancel")
 	elif survey.set_standing(from.index, target.index):
 		gestured.emit(&"Send")
-		if target != from and not survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW):
-			survey.save.tooltips_seen.append(TelescopeView.HINT_OVERFLOW)
+		if target != from and first:
 			routed = from.index
 			routed_left = ROUTED_TIME
 	elif survey.refused != "":
