@@ -238,6 +238,56 @@ func test_the_screen_is_only_rendered_while_the_camera_is_off_the_desk() -> void
 	assert_int(farm_tv.screen_viewport().render_target_update_mode).is_equal(SubViewport.UPDATE_DISABLED)
 
 
+
+func _tv_at_desk() -> FarmTv:
+	var camera := Camera3D.new()
+	add_child(auto_free(camera))
+	camera.make_current()
+	var farm_tv: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
+	add_child(farm_tv)
+	return farm_tv
+
+
+func test_at_the_desk_a_pointing_hand_is_the_systems_hand_not_the_pixel_glove() -> void:
+	FarmTv.gloves = true  # Static: a stale glove from before a reload must not survive it.
+	var farm_tv := _tv_at_desk()
+	farm_tv._process(0.0)
+	assert_bool(FarmTv.gloves).is_false()
+
+
+func test_in_the_farm_tv_view_the_pixel_glove_is_the_cursor() -> void:
+	var farm_tv := _tv_at_desk()
+	farm_tv._pan(true)
+	farm_tv._process(0.0)
+	assert_bool(FarmTv.gloves).is_true()
+	farm_tv.queue_free()
+	await await_idle_frame()
+	assert_bool(FarmTv.gloves).is_false()  # Leaving the scene (reload, quit) gives the system's back.
+
+
+func test_leaving_the_tv_view_gives_the_normal_cursors_back() -> void:
+	var farm_tv := _tv_at_desk()
+	farm_tv._pan(true)
+	farm_tv._process(0.0)
+	farm_tv._pan(false)
+	farm_tv._process(0.0)
+	assert_bool(FarmTv.gloves).is_false()
+
+
+func test_a_menu_open_over_the_tv_shows_the_normal_cursors() -> void:
+	var farm_tv := _tv_at_desk()
+	farm_tv._pan(true)
+	var menu: Control = auto_free(Control.new())
+	menu.add_to_group(&"blocks_hand")
+	add_child(menu)
+	farm_tv._process(0.0)
+	assert_bool(FarmTv.gloves).is_false()
+	menu.hide()
+	farm_tv._process(0.0)
+	assert_bool(FarmTv.gloves).is_true()
+	farm_tv._pan(false)
+	farm_tv._process(0.0)
+
 ## A farm TV and the map table wired to each other (as in MainStoryWorld), in a chapter 3 save,
 ## with the desk camera; the save before is put back by the caller (after_shortcut).
 var _saved: SaveGame

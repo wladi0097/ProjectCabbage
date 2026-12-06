@@ -97,7 +97,8 @@ const SETTLE_FROM := 0.85
 const BUTTON_GLOW: Array[float] = [0.0, 1.4, 4.5]
 ## The OS cursor at the TV (the desk's 3D hand hides there): pixel glove images (tools/make_farm_sprites.py,
 ## the screen's pixel style) for the pointer, the open
-## and the closed hand (FarmScreen.POINT / OPEN_HAND / GRAB), with their hotspots (px), game-wide.
+## and the closed hand (FarmScreen.POINT / OPEN_HAND / GRAB), with their hotspots (px). Only while the
+## TV has the mouse (use_gloves): everywhere else the same shapes are the system's.
 const CURSORS := {
 	Input.CURSOR_POINTING_HAND: [preload("res://assets/sprites/cursors/pointer.png"), Vector2(11, 1)],
 	Input.CURSOR_CAN_DROP: [preload("res://assets/sprites/cursors/hand_open.png"), Vector2(15, 15)],
@@ -107,6 +108,8 @@ const CURSORS := {
 ## The camera is off the desk: on its way to the TV, there, or on its way back (away_at). The
 ## projector's PULL tab hides meanwhile and only comes back once the camera is home.
 static var away := false
+## Whether the pixel gloves are the OS cursors now (use_gloves); Godot has no getter for them.
+static var gloves := false
 
 @export var screen_scene: PackedScene
 @export var tree_scene: PackedScene
@@ -172,6 +175,7 @@ var _desk_view: Transform3D
 
 func _ready() -> void:
 	away = false  # Static: a scene reload (reset, debug start) must not keep the camera "at the TV".
+	use_gloves(false)
 	_camera = get_viewport().get_camera_3d()
 	_desk_view = _camera.transform
 	for light in _lamps:
@@ -182,8 +186,6 @@ func _ready() -> void:
 	hit.unhovered.connect(_lift_remote.bind(0.0))
 	_glass.set_shader_parameter(&"screen_tex", _screen.get_texture())
 	_screen.world_2d = World2D.new()  # Its own canvas: the desk's 2D overlays must not show on the glass.
-	for shape: Input.CursorShape in CURSORS:
-		Input.set_custom_mouse_cursor(CURSORS[shape][0], shape, CURSORS[shape][1])
 	for scene: PackedScene in [screen_scene, tree_scene]:
 		var channel: CanvasItem = scene.instantiate()
 		_screen.add_child(channel)
@@ -198,6 +200,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_show_keys()
+	use_gloves(_at_tv and takes_input(_at_tv, BossReport.up, _menu_open()))
 	if _at_tv:
 		SaveManager.save.tv_seconds += delta
 	_static_left = maxf(_static_left - delta, 0.0)
@@ -440,6 +443,19 @@ func _light_buttons() -> void:
 		var glow := 2 if _channel_hover == i + 1 else 1 if channel == i + 1 else 0
 		(_buttons[i].material_override as StandardMaterial3D).emission_energy_multiplier = key_glow(glow, _power)
 		_buttons[i].position.z = ARROW_LIFT if glow == 2 else 0.0
+
+
+func _exit_tree() -> void:
+	use_gloves(false)
+
+
+## The pixel gloves (CURSORS) as the OS cursors, or (off) the system's own shapes back.
+static func use_gloves(on: bool) -> void:
+	if on == gloves:
+		return
+	gloves = on
+	for shape: Input.CursorShape in CURSORS:
+		Input.set_custom_mouse_cursor(CURSORS[shape][0] if on else null, shape, CURSORS[shape][1] if on else Vector2.ZERO)
 
 
 ## Sets the OS cursor (tv_cursor). Set straight on the display: the desk's default shape stays the arrow.
