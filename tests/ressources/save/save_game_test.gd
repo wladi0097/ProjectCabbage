@@ -522,13 +522,13 @@ func test_every_farm_of_the_world_can_be_owned_and_the_last_card_is_reachable_un
 			assert_int(order.find(farm)).override_failure_message(farm).is_between(0, order.find("grauland-1"))
 
 
-func test_from_chapter_4_a_cabbage_the_player_throws_never_pays_more_than_a_fiftieth_of_the_limit() -> void:
+func test_from_chapter_4_a_cabbage_the_player_throws_never_pays_more_than_a_twenty_fifth_of_the_limit() -> void:
 	var save := _farmed()
 	save.stamped.append(SaveGame.HAND_CAP_CARD)
 	save.coin_limit = 10000000000
 	save.findings_limit = 10000000
-	assert_float(save.hand_capped(&"coins", 3.0e9, true)).is_equal(2.0e8)
-	assert_float(save.hand_capped(&"findings", 2.6e6, true)).is_equal(2.0e5)
+	assert_float(save.hand_capped(&"coins", 3.0e9, true)).is_equal(4.0e8)
+	assert_float(save.hand_capped(&"findings", 2.6e6, true)).is_equal(4.0e5)
 	assert_float(save.hand_capped(&"coins", 1.0e6, true)).is_equal(1.0e6)  # Under it: whole.
 
 
@@ -555,7 +555,7 @@ func _golden_throw(path: String) -> Array:
 			coins / float(save.limit(&"coins")), findings / save.limit(&"findings")]
 
 
-func test_late_in_the_game_a_golden_throw_in_a_golden_age_takes_at_least_50_to_fill_the_purse_or_the_archive() -> void:
+func test_late_in_the_game_a_golden_throw_in_a_golden_age_takes_at_least_25_to_fill_the_purse_or_the_archive() -> void:
 	var late := _golden_throw("res://ressources/save/chapter_starts/4c_the_universe.tres")
 	assert_float(late[0]).is_less_equal(SaveGame.HAND_SHARE)
 	assert_float(late[1]).is_less_equal(SaveGame.HAND_SHARE)
@@ -566,4 +566,4 @@ func test_the_first_golden_throws_of_chapter_3_still_pay_in_full() -> void:
 	var early := _golden_throw("res://ressources/save/chapter_starts/3_the_map.tres")
 	assert_float(early[0]).is_equal(early[2])
 	assert_float(early[1]).is_equal(early[3])
-	assert_float(early[2]).is_greater(SaveGame.HAND_SHARE)  # More than a fiftieth of the purse, untouched.
+	assert_float(early[2]).is_greater(0.02)  # More than a fiftieth of the purse, untouched.

@@ -97,7 +97,8 @@ const RESEARCH: Array[Dictionary] = [
 ## two of each chain and the rest come with the camps recovered. Kept here, not on the nodes, so the
 ## node lines keep the fields tools/pace.py reads.
 const UNREST_LEVEL := {fa_hp_4 = 3, fa_damage_3 = 5, rc_hp_3 = 3, rc_splash_2 = 5, sa_hp_4 = 3, sa_damage_3 = 5,
-		pc_damage_4 = 3, pc_splash_2 = 5, cr_hp_3 = 3, cr_damage_3 = 5, war_cap_5 = 3, war_drill_2 = 3, war_drill_3 = 5}
+		pc_damage_4 = 3, pc_splash_2 = 5, cr_hp_3 = 3, cr_damage_3 = 5, war_cap_5 = 3, war_drill_2 = 3, war_drill_3 = 5,
+		war_resurvey = 2}
 ## The split steps (2026-11-16): new first half -> the old id, now the second half. migrate_research
 ## files the first half for a save that bought the old id before the split.
 const SPLITS := {fa_hp_0 = "fa_hp_1", rc_hp_0 = "rc_hp_1", rc_wall_0 = "rc_wall_1", sa_hp_0 = "sa_hp_1",

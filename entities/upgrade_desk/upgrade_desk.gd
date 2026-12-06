@@ -384,7 +384,7 @@ Hire express couriers at the personnel depot. They ride fast, hop any fence with
 	# at 168:16, the grid card 169:25, then condense_8, stock_999999, condense_9 (the last, 174:14,
 	# ~$9.3M/min) and stars at 175:56, 1.7 min later (the archive is already full by then). Without
 	# the sim holding it back it still comes last (176:36).
-	{id = "stars", price = 16000000, also = {findings = 900000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["market_intelligence", "big_ideas", "condense", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "bigger_armies", "retreat", "unit_courier"],
+	{id = "stars", price = 16000000, also = {findings = 600000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["market_intelligence", "big_ideas", "condense", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "There is nothing left to buy down here.
 Starts chapter 4: nuclear forms and a telescope for the window arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).

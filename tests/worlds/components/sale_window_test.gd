@@ -158,7 +158,7 @@ class FakeCoins extends CoinPile:
 
 ## A golden cabbage the player throws out of a window in the golden age ($1 chalked: a sure
 ## sale; lamp ×5, golden ×10), judged through the window's own sale path: the coins the street throws back.
-## `late`: chapter 4 ($10,000 chalked, a $1M purse: SaveGame.hand_capped holds it to $20,000).
+## `late`: chapter 4 ($10,000 chalked, a $1M purse: SaveGame.hand_capped holds it to $40,000).
 func _golden_sale_in_the_golden_age(gold_standard: bool, late := false) -> int:
 	var real := SaveManager.save
 	var save := SaveGame.new()
@@ -199,8 +199,8 @@ func test_a_golden_cabbage_thrown_out_of_the_window_in_the_golden_age_is_paid_wi
 	assert_int(_golden_sale_in_the_golden_age(true)).is_equal(50)  # $1 × 10 × 5
 
 
-func test_in_chapter_4_a_golden_cabbage_thrown_in_the_golden_age_pays_at_most_a_fiftieth_of_the_purse() -> void:
-	assert_int(_golden_sale_in_the_golden_age(true, true)).is_equal(20000)  # Not $10,000 × 10 × 5.
+func test_in_chapter_4_a_golden_cabbage_thrown_in_the_golden_age_pays_at_most_a_twenty_fifth_of_the_purse() -> void:
+	assert_int(_golden_sale_in_the_golden_age(true, true)).is_equal(40000)  # Not $10,000 × 10 × 5.
 
 
 

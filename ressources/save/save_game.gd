@@ -571,10 +571,10 @@ func limit(field: StringName) -> int:
 ## HAND_SHARE of the limit, at the window or in the lab: late, own_sale/own_lab (×8 after the tongs),
 ## the lamps (×8), the combo, golden_sale/golden_lab and condensing all multiply, and a handful of
 ## golden or blue throws in a Golden Age filled the purse or the archive (4C: 4 throws for ¶10M, ~35
-## for $10B at the street's price, ~9 chalked high). Now it takes at least 1 / HAND_SHARE = 50.
+## for $10B at the street's price, ~9 chalked high). Now it takes at least 1 / HAND_SHARE = 25.
 ## Chapters 1-3 keep every throw whole (REVALUATION + GOLD STANDARD's golden throws are the fun
 ## there), and the hands are never capped (they pay far under it). tools/pace.py has no hand-throw cap.
-const HAND_SHARE := 0.02
+const HAND_SHARE := 0.04
 const HAND_CAP_CARD := "stars"
 
 

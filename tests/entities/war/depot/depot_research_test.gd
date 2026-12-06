@@ -103,3 +103,11 @@ func test_a_full_archive_at_civil_unrest_buys_only_the_first_two_steps_of_each_r
 		for node: Dictionary in WarRules.RESEARCH:
 			bought += int(WarRules.buy_research(save, node.id))
 	assert_int(bought).is_equal(2 * WarRules.UNITS.size())
+
+
+func test_the_resurvey_button_waits_for_unrest_level_2_one_camp_recovered() -> void:
+	assert_int(DepotResearch.unrest_of(BanditCamp.RESURVEY_NODE)).is_equal(2)
+	var save := SaveGame.new()
+	assert_bool(WarRules.unrest_reached(save, DepotResearch.unrest_of(BanditCamp.RESURVEY_NODE))).is_false()
+	save.camps_recovered = 1
+	assert_bool(WarRules.unrest_reached(save, DepotResearch.unrest_of(BanditCamp.RESURVEY_NODE))).is_true()
