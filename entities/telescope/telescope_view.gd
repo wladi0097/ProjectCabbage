@@ -52,6 +52,19 @@ const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % A
 ## The handles lesson (GALAXY): while a body's handles are out, until the first GALAXY drag sends or picks
 ## a share (save.tooltips_seen, SurveyInput._lesson_done), this stands over the controls (`Lesson`).
 const HINT_HANDLES := "DRAG FROM YOUR BODY. DROP ON A HANDLE TO PICK 100 / 50 / 25 %, ON A BODY TO SEND."
+## OVERFLOW's tutorial (GALAXY, once OVERFLOW is stamped and the handles lesson is done: overflow_lesson),
+## in `Lesson`, never locking the board: the view pans once per open onto the fullest owned body
+## (overflow_body) with HINT_FULL (HINT_WHEN_FULL while it is not full), joined by HINT_CLICK after
+## OVERFLOW_STEP s; with any body's handles out a ghost drag runs from its OVERFLOW handle onto the next
+## body (overflow_next) under HINT_OVERFLOW; the first route drawn ends it (save.tooltips_seen gets
+## HINT_OVERFLOW, SurveyInput.standing_release) and pulses that route under HINT_ROUTED
+## (SurveyInput.routed_left). A save already routing when it would start never sees it.
+const HINT_FULL := "THIS BODY IS FULL. IT HAS STOPPED HIRING INTERNS."
+const HINT_WHEN_FULL := "WHEN FULL, A BODY STOPS HIRING INTERNS."
+const HINT_CLICK := "CLICK IT TO BRING OUT ITS HANDLES."
+const HINT_OVERFLOW := "DRAG OVERFLOW ONTO THE NEXT BODY."
+const HINT_ROUTED := "ITS SPARE INTERNS NOW GO THERE."
+const OVERFLOW_STEP := 3.0
 ## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, OVERFLOW (its
@@ -148,6 +161,9 @@ var _damped := 0.0
 var _sound_clock := 0.0
 var _sound_next := {}
 var _raid_warned := false
+## OVERFLOW's tutorial: the body it pans to this open (-1: not yet), and the s since.
+var _overflow_body := -1
+var _overflow_since := 0.0
 
 @onready var _back: Button = %Back
 @onready var _site: LaunchSite = %World/LaunchSite
@@ -213,6 +229,72 @@ func _ready() -> void:
 ## drag has sent or picked a share yet (HINT_HANDLES).
 static func handles_lesson(of: Survey, handles_out: bool) -> bool:
 	return handles_out and of.tier == 1 and not of.save.tooltips_seen.has(HINT_HANDLES)
+
+
+## OVERFLOW's tutorial is due on `of`'s board: GALAXY, OVERFLOW stamped, the handles lesson done, and no
+## route drawn since (HINT_OVERFLOW).
+static func overflow_lesson(of: Survey) -> bool:
+	var seen := of.save.tooltips_seen
+	return of.tier == 1 and Survey.stamped(of.save, Survey.CARD_ORDERS) and seen.has(HINT_HANDLES) 			and not seen.has(HINT_OVERFLOW)
+
+
+## The body OVERFLOW's tutorial points at: ours with a whole intern on it (its handles come out), the
+## fullest against its cap (a full one first); -1 if none.
+static func overflow_body(of: Survey) -> int:
+	var best := -1
+	var best_fill := -1.0
+	for i in of.owner.size():
+		if of.owner[i] != Survey.OURS or of.drones[i] < 1.0:
+			continue
+		var fill := of.drones[i] / maxf(of.hire_cap(i), 0.001)
+		if fill > best_fill:
+			best = i
+			best_fill = fill
+	return best
+
+
+## The body the ghost drag from body `i`'s OVERFLOW handle lands on: the nearest lane neighbour a route
+## reaches; -1 if none.
+static func overflow_next(of: Survey, i: int) -> int:
+	var best := -1
+	var best_d := INF
+	for j in of.board_lanes[i] if i < of.board_lanes.size() else PackedInt32Array():
+		var d := of.position(i).distance_to(of.position(j))
+		if of.reachable(i, j) and d < best_d:
+			best = j
+			best_d = d
+	return best
+
+
+## OVERFLOW's tutorial this frame (overflow_lesson): its hint ("" while it is not on), panning to its body
+## once per open and running the ghost drag while handles are out.
+func _overflow_hint(delta: float) -> String:
+	if _mouse.routed_left > 0.0:
+		return HINT_ROUTED
+	if not overflow_lesson(survey):
+		return ""
+	if survey.standing.count(-1) < survey.standing.size():  # Already routing (a save from before it): seen.
+		survey.save.tooltips_seen.append(HINT_OVERFLOW)
+		return ""
+	var board := _universe.board(survey.tier)
+	var out := _mouse.tabs_on if _mouse.tabs_on != null else _mouse.routing
+	if out != null and out.index >= 0:
+		var next := overflow_next(survey, out.index)
+		var from := _mouse.route_handle()
+		if next >= 0 and from.is_finite():
+			_universe.show_ghost(from, board[next].centre(), SurveyInput.pixel_size(_universe.camera, from))
+		return HINT_OVERFLOW
+	if _overflow_body < 0 or survey.owner[_overflow_body] != Survey.OURS:
+		_overflow_body = overflow_body(survey)
+		_overflow_since = 0.0
+		if _overflow_body < 0:
+			return ""
+		_universe.pan_to(board[_overflow_body])
+	_overflow_since += delta
+	var full := survey.drones[_overflow_body] >= survey.hire_cap(_overflow_body)
+	var line := tr(HINT_FULL if full else HINT_WHEN_FULL)
+	return line if _overflow_since < OVERFLOW_STEP else line + "
+" + tr(HINT_CLICK)
 
 
 ## A capture: the first body ours on SYSTEM (the Moon, ending the lesson) holds boss papers LESSON_OUT s
@@ -281,9 +363,10 @@ func _process(delta: float) -> void:
 	if _help.visible:
 		_fill_help()
 	var handles := board_on and handles_lesson(survey, _mouse.tabs_on != null and _mouse.routing == null)
-	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or handles
+	var overflow := _overflow_hint(delta) if board_on and not handles else ""
+	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or handles or overflow != ""
 	if _lesson.visible:
-		_lesson.text = HINT_HANDLES if handles else HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
+		_lesson.text = HINT_HANDLES if handles else overflow if overflow != "" 				else HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():
 		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered
@@ -307,6 +390,7 @@ func open() -> void:
 	if SaveManager.save.rocket_launched:
 		_universe.sync(survey)
 		_reveal_station()
+	_overflow_body = -1  # OVERFLOW's tutorial pans to its body again on this look.
 	visible = true
 	_fade_to(1.0)
 

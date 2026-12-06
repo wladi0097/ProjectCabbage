@@ -317,6 +317,18 @@ func test_the_standing_order_tab_waits_for_the_standing_orders_card_and_a_right_
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 
 
+func test_the_first_overflow_route_drawn_ends_the_overflow_tutorial_and_pulses_that_route() -> void:
+	await _galaxy()
+	_input.routing = _universe.board(1)[0]
+	_input.standing_release(_galaxy_at(33))
+	assert_bool(_input.survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW)).is_true()
+	assert_int(_input.routed).is_equal(0)
+	_input._process(SurveyInput.ROUTED_BLINK * 0.25)  # Inside the lit half of a beat.
+	assert_bool(_input.pulse_shown()).is_true()
+	_input._process(SurveyInput.ROUTED_TIME)
+	assert_bool(_input.pulse_shown()).is_false()
+
+
 func test_a_route_waiting_on_rivals_shows_greyed() -> void:
 	await _galaxy()
 	_input.survey.set_standing(0, 33)

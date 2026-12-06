@@ -1030,6 +1030,118 @@ func test_the_first_galaxy_drag_teaches_the_handles_until_a_share_is_picked_or_a
 	assert_bool(TelescopeView.handles_lesson(system.survey, true)).is_false()  # SYSTEM has its own lesson.
 
 
+## A launched GALAXY view with OVERFLOW stamped (`stamped`) and the handles lesson done, home holding
+## `fill` of its cap; opened and stepped once.
+func _overflow_view(stamped := true, fill := 2.0) -> TelescopeView:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 1
+	save.stamped.append(Survey.CARD_REPLICATION)
+	if stamped:
+		save.stamped.append(Survey.CARD_ORDERS)
+	save.tooltips_seen.append(TelescopeView.HINT_HANDLES)
+	SaveManager.save = save
+	var layer: CanvasLayer = auto_free(SCENE.instantiate())
+	add_child(layer)
+	var view := layer.get_node("View") as TelescopeView
+	view.survey.step(0.0)
+	view.survey.drones[0] = maxf(1.0, view.survey.hire_cap(0) * fill)
+	view.open()
+	view._process(0.0)
+	return view
+
+
+func _lesson_text(view: TelescopeView) -> String:
+	var lesson := view.get_node("%Lesson") as Label
+	return lesson.text if lesson.visible else ""
+
+
+func test_the_overflow_tutorial_starts_the_first_time_the_telescope_opens_after_overflow_is_stamped() -> void:
+	assert_str(_lesson_text(_overflow_view(false))).is_empty()
+	var view := _overflow_view()
+	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_FULL)
+	assert_object(_universe(view).focus).is_null()  # Panned onto the body, not zoomed in: the board stays whole.
+	view._process(TelescopeView.OVERFLOW_STEP)
+	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_FULL + "
+" + TelescopeView.HINT_CLICK)
+
+
+func test_the_overflow_tutorial_says_when_full_for_a_body_that_is_not_full_yet() -> void:
+	assert_str(_lesson_text(_overflow_view(true, 0.5))).is_equal(TelescopeView.HINT_WHEN_FULL)
+
+
+func test_the_overflow_tutorial_points_at_the_fullest_body_of_ours() -> void:
+	var s := _overflow_view().survey
+	s.owner[33] = Survey.OURS
+	s.drones[0] = s.hire_cap(0) * 0.5
+	s.drones[33] = s.hire_cap(33)
+	assert_int(TelescopeView.overflow_body(s)).is_equal(33)
+	s.drones[33] = 0.5  # Under one intern: no handles to show there.
+	assert_int(TelescopeView.overflow_body(s)).is_equal(0)
+
+
+func test_the_overflow_tutorial_advances_when_an_owned_body_is_clicked() -> void:
+	var view := _overflow_view()
+	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
+	mouse.tabs_on = _universe(view).board(1)[0]
+	mouse._process(0.0)
+	view._process(0.0)
+	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_OVERFLOW)
+	assert_bool((_universe(view).get_node("Lesson/Line") as Node3D).visible 			or (_universe(view).get_node("Lesson/Tip") as Node3D).visible).is_true()  # The ghost drag runs.
+	assert_int(TelescopeView.overflow_next(view.survey, 0)).is_greater_equal(0)
+
+
+func test_the_overflow_tutorial_ends_when_a_route_is_drawn_and_never_shows_again() -> void:
+	var view := _overflow_view()
+	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
+	var u := _universe(view)
+	mouse.routing = u.board(1)[0]
+	mouse.standing_release(u.camera.unproject_position(u.board(1)[33].centre()))
+	assert_int(view.survey.standing[0]).is_equal(33)
+	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW)).is_true()
+	view._process(0.0)
+	assert_str(_lesson_text(view)).is_equal(TelescopeView.HINT_ROUTED)
+	mouse._process(SurveyInput.ROUTED_TIME)
+	view._process(0.0)
+	assert_str(_lesson_text(view)).is_empty()
+	view.survey.clear_standing(0)
+	view.close()
+	view.open()
+	view._process(0.0)
+	assert_str(_lesson_text(view)).is_empty()
+
+
+func test_a_save_already_routing_never_gets_the_overflow_tutorial() -> void:
+	var view := _overflow_view()
+	view.survey.set_standing(0, 33)
+	view._process(0.0)
+	assert_str(_lesson_text(view)).is_empty()
+	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW)).is_true()
+
+
+func test_the_board_stays_playable_while_the_overflow_tutorial_runs() -> void:
+	var view := _overflow_view()
+	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
+	assert_bool(mouse.lesson_holds()).is_false()  # Pan, zoom and focus are free.
+	assert_bool(view.survey.send(0, 33)).is_true()
+	view._process(0.0)
+	assert_str(_lesson_text(view)).is_not_empty()  # The hint waits for a route.
+	view.open_sheet(true)
+	view._process(0.0)
+	assert_bool(view.sheet_open()).is_true()
+	assert_str(_lesson_text(view)).is_empty()
+
+
+func test_the_overflow_hints_are_translated_and_say_interns() -> void:
+	for hint: String in [TelescopeView.HINT_FULL, TelescopeView.HINT_WHEN_FULL, TelescopeView.HINT_CLICK,
+			TelescopeView.HINT_OVERFLOW, TelescopeView.HINT_ROUTED]:
+		TranslationServer.set_locale("de")
+		var german := TranslationServer.translate(hint)
+		TranslationServer.set_locale("en")
+		assert_str(german).override_failure_message(hint).is_not_equal(hint)
+		assert_str(german).not_contains("DROHNE")
+
+
 func test_the_hover_slip_tells_the_interns_on_site_from_those_en_route() -> void:
 	var view := _view(true)
 	view._process(0.0)

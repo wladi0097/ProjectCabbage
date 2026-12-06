@@ -83,6 +83,13 @@ func select(planet: Planet) -> void:
 	focused.emit(planet)
 
 
+## Pans the home view (focus let go, zoom kept) so `planet` sits where the view aims, within pan_bounds;
+## the camera eases there.
+func pan_to(planet: Planet) -> void:
+	select(null)
+	pan = clamp_pan(to_local(planet.centre()) - dollied(_home, 0.0).origin, pan_bounds(maxi(_home_key.x, 0)))
+
+
 ## Eases back out of a focused body, else back to the unpanned, unzoomed home: false if neither was off.
 func back_out() -> bool:
 	if focus == null:
@@ -385,8 +392,7 @@ func sync(survey: Survey) -> void:
 			camera.transform = view_of(null)
 		# Nothing to drag before LAUNCH PAYLOAD; nothing to show while the interns are on their way.
 		if survey.drones[0] >= 1.0 and not survey.moon_underway():
-			_lesson_tip.visible = true
-			_show_lesson(lesson.centre(), board(0)[Survey.MOON].centre())
+			show_ghost(lesson.centre(), board(0)[Survey.MOON].centre())
 	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
 		_sync_station(survey)
 	var px := SurveyInput.pixel_size(camera, to_global(dollied(camera.transform, 0.0).origin))
@@ -672,19 +678,24 @@ static func fleet_speck(survey: Survey, f: Survey.Fleet) -> SurveyFleets.Speck:
 	return SurveyFleets.Speck.new(route[k], route[k + 1], t * hops - k, f.count, route, t)
 
 
-## The lesson's ghost drag from `from` (Earth) to `to` (the Moon): a line grows out to a tip over
-## LESSON_GROW s, holds, and fades, every LESSON_LOOP s (lesson_reach).
-func _show_lesson(from: Vector3, to: Vector3) -> void:
+## A lesson's ghost drag from `from` to `to` (global; Earth to the Moon, or OVERFLOW's handle onto the next
+## body): a line grows out to a tip over LESSON_GROW s, holds, and fades, every LESSON_LOOP s
+## (lesson_reach). `px` (scene units a screen pixel, > 0) sizes it in pixels, as thick as the drag line;
+## 0 keeps the scene's size (SYSTEM's close view). sync hides it each frame.
+func show_ghost(from: Vector3, to: Vector3, px := 0.0) -> void:
 	var t := fmod(_lesson_t, LESSON_LOOP)
 	var tip := from.lerp(to, lesson_reach(t))
 	var fade := clampf((LESSON_LOOP - t) / (LESSON_LOOP - LESSON_GROW), 0.0, 1.0)
+	var thick := 1.0 if px <= 0.0 else SurveyInput.LINE_PX * px / (_lesson_line.mesh as BoxMesh).size.x
+	_lesson_tip.visible = true
+	_lesson_tip.scale = Vector3.ONE * (1.0 if px <= 0.0 else SurveyInput.TIP_PX * 2.0 * px)
 	_lesson_tip.global_position = tip
 	_lesson_tip.transparency = 1.0 - fade
 	_lesson_line.transparency = 1.0 - fade * 0.8
 	_lesson_line.visible = from.distance_to(tip) > 0.05
 	if _lesson_line.visible:
 		_lesson_line.global_transform = Transform3D(Basis.looking_at(tip - from)
-				* Basis.from_scale(Vector3(1.0, 1.0, from.distance_to(tip))), (from + tip) / 2.0)
+				* Basis.from_scale(Vector3(thick, thick, from.distance_to(tip))), (from + tip) / 2.0)
 
 
 ## How far along the ghost drag is `t` s into its loop: eased from 0 at the start to 1 at LESSON_GROW.

@@ -135,10 +135,17 @@ var _picked_on: Planet
 var _grow: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0]
 ## The handle under the cursor (-1: none).
 var hovered_tab := -1
+## OVERFLOW's tutorial ends on the first route drawn (TelescopeView.HINT_OVERFLOW): that body's route
+## (`routed`) blinks in our ink for ROUTED_TIME s (`routed_left`), ROUTED_BLINK s a beat.
+const ROUTED_TIME := 3.0
+const ROUTED_BLINK := 0.6
+var routed := -1
+var routed_left := 0.0
 
 
 func _process(delta: float) -> void:
 	refusal_left = maxf(0.0, refusal_left - delta)
+	routed_left = maxf(0.0, routed_left - delta)
 	# THE SURVEY IS COMPLETE: nothing left to target, the ring comes off.
 	_ring.visible = selected != null and not (survey != null and survey.save.survey_done)
 	if selected != null:
@@ -414,6 +421,10 @@ func standing_release(screen: Vector2) -> void:
 			gestured.emit(&"Cancel")
 	elif survey.set_standing(from.index, target.index):
 		gestured.emit(&"Send")
+		if target != from and not survey.save.tooltips_seen.has(TelescopeView.HINT_OVERFLOW):
+			survey.save.tooltips_seen.append(TelescopeView.HINT_OVERFLOW)
+			routed = from.index
+			routed_left = ROUTED_TIME
 	elif survey.refused != "":
 		_refuse()
 
@@ -450,7 +461,7 @@ func _show_standing() -> void:
 		var rims := [a + along * board[i].radius() * 1.1, b - along * board[j].radius() * 1.1]
 		if survey.route_paused(i):
 			waiting.append_array(rims)
-		elif pulsing(survey, i):
+		elif pulsing(survey, i) or (i == routed and fmod(routed_left, ROUTED_BLINK) > ROUTED_BLINK * 0.5):
 			firing.append_array(rims)
 		else:
 			ends.append_array(rims)
@@ -476,6 +487,11 @@ static func pulsing(of: Survey, i: int) -> bool:
 
 func pulse_shown() -> bool:
 	return _pulse.visible
+
+
+## Where the OVERFLOW handle's icon stands now (global), or Vector3.INF while it is not out.
+func route_handle() -> Vector3:
+	return _dots[ROUTE_TAB].global_position if _dots[ROUTE_TAB].visible else Vector3.INF
 
 
 ## Whether `planet` is a body of ours with a whole drone on it (its share tabs come out on a press).
