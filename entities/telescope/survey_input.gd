@@ -204,13 +204,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _pressed and dragging == null and redirecting == null and not _owns(_press_on) \
 				and motion.position.distance_to(_press_at) > CLICK:
 			sweeping = sweep(true)  # Only a held mouse that moves sweeps: a short press stays a click.
-			panning = not sweeping and _press_on == null
+			panning = not sweeping and _press_on == null and not lesson_holds()
 		return
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
 	if button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_universe.zoom_by(-1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		if not lesson_holds():
+			_universe.zoom_by(-1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 		get_viewport().set_input_as_handled()
 		return
 	if button.button_index == MOUSE_BUTTON_RIGHT:
@@ -268,8 +269,19 @@ func _move(screen: Vector2) -> void:
 func double_click(hit: Planet) -> void:
 	if hit == null or hit == _universe.focus:
 		_universe.back_out()
-	else:
+	elif not lesson_holds():
 		_universe.select(hit)
+
+
+## The first open's lesson (Survey.teaching) keeps the view close on Earth and the Moon: a wheel notch, a
+## pan or a focus is refused (true; Survey.MOON_FIRST on the slip, under the lesson hint) until the Moon is
+## ours. Orders away from the Moon are the survey's to refuse (Survey.lesson_allows).
+func lesson_holds() -> bool:
+	if survey == null or not survey.teaching():
+		return false
+	refusal = Survey.MOON_FIRST
+	refusal_left = REFUSAL_TIME
+	return true
 
 
 ## The fleet in flight whose speck is within SNAP px of screen point `screen` (the nearest), or null.

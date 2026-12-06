@@ -372,6 +372,28 @@ func test_the_first_open_names_the_first_move_until_drones_go_to_the_moon() -> v
 	assert_bool(lesson.visible).is_true()  # Turned back before the Moon was taken: the hint is back.
 
 
+func test_the_survey_sheet_stays_shut_until_the_moon_is_ours_but_leaving_stays_possible() -> void:
+	var view := _view(true, false)
+	SaveManager.save.stamped.append(Survey.CARD_REPLICATION)
+	view.open()
+	view._process(0.0)
+	assert_bool(view.survey.teaching()).is_true()
+	assert_bool((view.get_node("%SurveyTab") as Button).visible).is_false()
+	assert_bool((view.get_node("%Back") as Button).visible).is_true()  # TO DESK.
+	assert_bool((view.get_node("%Help") as Button).visible).is_true()
+	assert_str(view.survey_tip(_universe(view).board(0)[7])).contains(Survey.MOON_FIRST)
+	view._input(_esc())  # Esc still leaves; the lesson waits for the next look.
+	assert_bool(view.visible).is_false()
+	view.open()
+	view.survey.drones[0] = 1.0
+	view.survey.send(0, Survey.MOON)
+	var t := 0.0
+	while view.survey.owner[Survey.MOON] != Survey.OURS and t < 600.0:
+		view.survey.step(0.05)
+		t += 0.05
+	view._process(0.0)
+	assert_bool((view.get_node("%SurveyTab") as Button).visible).is_true()
+
 func test_boss_papers_wait_for_the_zoom_out_when_the_moon_is_ours_not_on_the_send() -> void:
 	var view := _view(true, false)
 	view.open()

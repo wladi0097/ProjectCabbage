@@ -37,10 +37,12 @@ func tape_lines(s: Survey) -> Array:
 	return _taped[s.save]
 
 
-## A survey on a launched save with `cards` stamped, its board opened.
-func survey(cards: Array[String] = [], launched := true) -> Survey:
+## A survey on a launched save with `cards` stamped, its board opened; past the first open's lesson
+## unless `taught` is false.
+func survey(cards: Array[String] = [], launched := true, taught := true) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = launched
+	save.survey_taught = taught
 	save.stamped = PackedStringArray(cards)
 	var s := watched(SystemBoard.on(Survey.new()))
 	s.load_from(save)
@@ -1886,7 +1888,7 @@ func test_a_grey_body_with_no_drones_of_ours_on_it_sends_nothing() -> void:
 
 
 func test_the_first_open_teaches_until_the_moon_is_ours() -> void:
-	var s := survey(["survey_drone"])
+	var s := survey(["survey_drone"], true, false)
 	s.drones[0] = 5.0
 	assert_bool(s.teaching()).is_true()
 	assert_bool(s.moon_underway()).is_false()
@@ -1903,7 +1905,7 @@ func test_the_first_open_teaches_until_the_moon_is_ours() -> void:
 
 
 func test_interns_turned_away_from_the_moon_leave_it_waiting_for_the_lesson_again() -> void:
-	var s := survey(["survey_drone"])
+	var s := survey(["survey_drone"], true, false)
 	s.drones[0] = 5.0
 	assert_bool(s.send(0, Survey.MOON)).is_true()
 	assert_bool(s.redirect(s.fleets[0], 0)).is_true()  # Called back to Earth mid-flight: the Moon stays grey.
@@ -1913,7 +1915,7 @@ func test_interns_turned_away_from_the_moon_leave_it_waiting_for_the_lesson_agai
 
 
 func test_the_lesson_never_shows_again_once_taught() -> void:
-	var s := survey(["survey_drone"])
+	var s := survey(["survey_drone"], true, false)
 	s.send(0, Survey.MOON)
 	run_until(s, func() -> bool: return s.owner[Survey.MOON] == Survey.OURS, 600.0)
 	var again := SystemBoard.on(Survey.new())
@@ -1923,7 +1925,7 @@ func test_the_lesson_never_shows_again_once_taught() -> void:
 
 
 func test_the_lesson_never_shows_once_a_body_is_converted_or_past_the_system() -> void:
-	var s := survey(["survey_drone"])
+	var s := survey(["survey_drone"], true, false)
 	s.save.bodies_converted = 1  # An older save, mid-SYSTEM.
 	assert_bool(s.teaching()).is_false()
 	for path in ["res://ressources/save/chapter_starts/4b_the_galaxy.tres", "res://ressources/save/chapter_starts/4c_the_universe.tres"]:
@@ -1932,6 +1934,48 @@ func test_the_lesson_never_shows_once_a_body_is_converted_or_past_the_system() -
 		later.load_from(start)
 		assert_bool(later.teaching()).is_false()
 
+
+func test_until_the_moon_is_ours_interns_can_only_be_sent_from_earth_to_the_moon() -> void:
+	var s := survey(["survey_drone"], true, false)
+	s.drones[0] = 5.0
+	assert_bool(s.send(0, 7)).is_false()  # Venus: open to a send any other time.
+	assert_str(s.refused).is_equal(Survey.MOON_FIRST)
+	assert_bool(s.reachable(0, 7)).is_false()
+	assert_bool(s.send(0, Survey.MOON, Survey.SHARE)).is_true()
+	assert_bool(s.redirect(s.fleets[0], 7)).is_false()  # Nor turned elsewhere on the way.
+	assert_str(s.refused).is_equal(Survey.MOON_FIRST)
+	assert_int(s.fleets[0].target).is_equal(Survey.MOON)
+	run_until(s, func() -> bool: return s.fleets.is_empty())
+	assert_bool(s.send(Survey.MOON, 0)).is_true()  # Called home off the Moon: allowed, the lesson waits.
+	assert_bool(s.teaching()).is_true()
+
+
+func test_everything_opens_the_moment_the_moon_is_ours() -> void:
+	var s := survey(["survey_drone"], true, false)
+	s.drones[0] = 5.0
+	s.send(0, Survey.MOON)
+	run_until(s, func() -> bool: return s.owner[Survey.MOON] == Survey.OURS, 600.0)
+	assert_bool(s.teaching()).is_false()
+	s.drones[0] = 5.0
+	assert_bool(s.send(0, 7)).is_true()
+
+
+func test_a_save_already_past_the_lesson_is_never_held_to_the_moon() -> void:
+	var s := survey(["survey_drone"])  # survey_taught already true: an older save.
+	s.drones[0] = 5.0
+	assert_bool(s.send(0, 7)).is_true()
+	assert_bool(s.redirect(s.fleets[0], 11)).is_true()
+
+
+func test_the_chapter_start_the_system_opens_on_the_moon_lesson() -> void:
+	var start: SaveGame = (load("res://ressources/save/chapter_starts/4a_the_system.tres") as SaveGame).duplicate(true)
+	var s := SystemBoard.on(Survey.new())
+	s.load_from(start)
+	s.step(0.0)
+	s.drones[0] = 5.0
+	assert_bool(s.teaching()).is_true()
+	assert_bool(s.send(0, 7)).is_false()
+	assert_bool(s.send(0, Survey.MOON)).is_true()
 
 func test_a_body_counts_our_drones_flying_in_to_it() -> void:
 	var s := survey(["survey_drone", "replication_clause"])

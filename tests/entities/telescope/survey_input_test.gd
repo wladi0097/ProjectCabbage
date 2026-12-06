@@ -7,13 +7,13 @@ var _input: SurveyInput
 
 
 ## The SYSTEM board with a launched survey drawn on it (Earth ours, `drones` on it), past the
-## first open's lesson.
-func _board(drones := 5.0) -> void:
+## first open's lesson unless `taught` is false.
+func _board(drones := 5.0, taught := true) -> void:
 	_universe = auto_free(SCENE.instantiate())
 	add_child(_universe)
 	var save := SaveGame.new()
 	save.rocket_launched = true
-	save.survey_taught = true
+	save.survey_taught = taught
 	var survey := Survey.new()
 	survey.load_from(save)
 	survey.load_board(_universe.board(0))
@@ -826,3 +826,36 @@ func test_a_drag_that_sends_interns_reports_the_grab_and_the_send_for_their_soun
 	_input.gestured.connect(func(what: StringName) -> void: heard.append(what))
 	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Jupiter"))
 	assert_array(heard).is_equal([&"Grab", &"Send"])
+
+
+func test_during_the_first_lesson_the_view_cannot_be_zoomed_panned_or_refocused_by_hand() -> void:
+	await _board(5.0, false)
+	assert_bool(_input.survey.teaching()).is_true()
+	_wheel(Vector2(960.0, 540.0), false)
+	assert_float(_universe.zoom).is_equal(1.0)
+	assert_str(_input.refusal).is_equal(Survey.MOON_FIRST)  # Said on the slip, under the lesson hint.
+	var empty := Vector2(40.0, 40.0)
+	_drag(empty, empty + Vector2(300.0, 200.0))
+	assert_bool(_input.panning).is_false()
+	assert_vector(_universe.pan).is_equal(Vector3.ZERO)
+	_button(_at("Tiers/System/Earth/Body/Moon"), true, true)
+	assert_object(_universe.focus).is_null()
+
+
+func test_during_the_first_lesson_a_drag_from_earth_lands_only_on_the_moon() -> void:
+	await _board(5.0, false)
+	_universe.camera.transform = _universe._home  # The whole system in frame, as if pulled back.
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Mars"))
+	assert_int(_input.survey.fleets.size()).is_equal(0)
+	assert_str(_input.refusal).is_equal(Survey.MOON_FIRST)
+	_drag(_at("Tiers/System/Earth"), _at("Tiers/System/Earth/Body/Moon"))
+	assert_int(_input.survey.fleets.size()).is_equal(1)
+	assert_int(_input.survey.fleets[0].target).is_equal(Survey.MOON)
+
+
+func test_the_wheel_works_again_the_moment_the_moon_is_ours() -> void:
+	await _board(5.0, false)
+	_input.survey.owner[Survey.MOON] = Survey.OURS
+	_input.survey._capture(Survey.MOON)
+	_wheel(Vector2(960.0, 540.0), false)
+	assert_float(_universe.zoom).is_greater(1.0)

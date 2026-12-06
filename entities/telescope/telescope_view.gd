@@ -253,7 +253,9 @@ func _process(delta: float) -> void:
 	_note.visible = _note_left > 0.0
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
-	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale
+	# The upgrade sheet waits out the first lesson (Survey.teaching): nothing leads away from the Moon.
+	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale \
+			and not survey.teaching()
 	var board_on := showing_universe() and not sheet_open() and not finale and survey.started()
 	if board_on:
 		_announce_controls()
@@ -567,7 +569,7 @@ func _on_tape_input(event: InputEvent) -> void:
 ## pulse runs); false when the line names none.
 func follow_tape() -> bool:
 	var body := Universe.flagged(survey)
-	if body < 0 or not showing_universe():
+	if body < 0 or not showing_universe() or _mouse.lesson_holds():
 		return false
 	_universe.select(_universe.board(survey.tier)[body])
 	return true
@@ -656,7 +658,7 @@ func survey_tip(planet: Planet) -> String:
 			lines.append(tr("FOR 90%%: SEND %s") % Num.big(survey.to_win(i)))
 	else:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
-		var out := Survey.OUT_OF_SCOPE if survey.tier == 0 else Survey.NO_STANDING  # Grey holdings: holding_lines.
+		var out := Survey.NO_STANDING if survey.tier > 0 else Survey.OUT_OF_SCOPE if survey.lesson_allows(i) else Survey.MOON_FIRST  # Grey holdings: holding_lines.
 		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(out))
 		lines.append(tr("ACQUISITION EFFORT %s") % Num.big(ceilf(survey.resist[i])))
 		if survey.drones[i] >= 1.0:

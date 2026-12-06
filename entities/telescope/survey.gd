@@ -84,6 +84,8 @@ const SUN_CONVERT := 2.0
 ## Why a send was refused (`refused`, the slip's words).
 const OUT_OF_SCOPE := "OUT OF SCOPE · NEEDS A FORM"
 const NO_STAFF := "NO STAFF ON SITE"
+## The first open's lesson (teaching): an order or a camera move away from Earth and the Moon.
+const MOON_FIRST := "THE MOON FIRST · PER PROCEDURE"
 ## A lane board's target with no path along lanes through bodies we own.
 const NO_STANDING := "NO STANDING · NOT NEXT TO OURS"
 ## A drag onto a grey holding a route reaches: only the station signs it off.
@@ -664,7 +666,7 @@ func reachable(source: int, target: int) -> bool:
 	if save == null or source == target:
 		return false
 	if tier == 0:
-		return not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
+		return lesson_allows(target) and (not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target]))
 	if owner[target] == GREY and is_holding(target):  # Drones never touch a grey holding: the station signs it off.
 		return false
 	return not route(source, target).is_empty()
@@ -731,7 +733,7 @@ func _reaches(source: int, target: int, hops: PackedInt32Array) -> bool:
 	if source == target:
 		return false
 	if tier == 0:
-		return not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target])
+		return lesson_allows(target) and (not SYSTEM_GATE.has(target) or stamped(save, SYSTEM_GATE[target]))
 	return not (owner[target] == GREY and is_holding(target)) and hops[target] > 0
 
 
@@ -911,7 +913,7 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	if owner[source] != OURS:
 		share = 1.0
 	if not reachable(source, target):
-		refused = OUT_OF_SCOPE if tier == 0 else NO_STANDING
+		refused = NO_STANDING if tier > 0 else OUT_OF_SCOPE if lesson_allows(target) else MOON_FIRST
 		if tier > 0 and owner[target] == GREY and is_holding(target) and not route(source, target).is_empty():
 			refused = HEAD_OFFICE_ONLY  # A route, but drones never touch a grey holding.
 		return false
@@ -949,6 +951,12 @@ func send_count(source: int, share: float) -> float:
 ## is converted (an older save, a chapter start further on).
 func teaching() -> bool:
 	return started() and tier == 0 and not save.survey_taught and save.bodies_converted == 0
+
+
+## Whether body `target` takes an order now: during the lesson (teaching) only Earth and the Moon do (a send
+## to the Moon, a recall or a turn home), so nothing leads away from the Moon until it is ours.
+func lesson_allows(target: int) -> bool:
+	return not teaching() or target == 0 or target == MOON
 
 
 ## During the lesson, interns are on their way to the Moon or converting it (a fleet headed there, or
@@ -989,6 +997,9 @@ func fleet_at(f: Fleet) -> Vector2:
 func redirect(f: Fleet, target: int) -> bool:
 	refused = ""
 	if tier != 0 or not f in fleets or target == f.target or target < 0 or target >= owner.size():
+		return false
+	if not lesson_allows(target):
+		refused = MOON_FIRST
 		return false
 	if SYSTEM_GATE.has(target) and not stamped(save, SYSTEM_GATE[target]):
 		refused = OUT_OF_SCOPE
