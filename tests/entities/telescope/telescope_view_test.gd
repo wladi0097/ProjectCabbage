@@ -597,7 +597,7 @@ func test_the_tape_is_one_line_of_news_and_at_most_one_memo_line_in_every_langua
 	var all_new := Array(TelescopeView.CONTROLS_HELP.keys()).filter(func(key: String) -> bool: return not TelescopeView.CONTROLS_CORE.has(key))
 	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
-		for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_REVIEW, TelescopeView.NOTE_CHARGE, TelescopeView.NOTE_EMPLOYEE]:
+		for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_CHARGE, TelescopeView.NOTE_EMPLOYEE]:
 			var size := note.get_theme_font_size("font_size")
 			assert_float(note.get_theme_font("font").get_string_size(TranslationServer.translate(memo), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) \
 					.override_failure_message(locale + " " + memo).is_less_equal(width)
@@ -619,11 +619,12 @@ func test_no_player_text_points_at_the_bottom_of_the_lens_the_right_edge_or_a_ri
 				assert_bool(text.contains(stale)).override_failure_message("%s: %s" % [stale, row[0]]).is_false()
 
 
-func test_the_build_rate_has_its_own_line_on_the_slip() -> void:
+func test_the_hiring_rate_has_its_own_line_on_the_slip() -> void:
 	var view := _view(true)
 	_tier_survey(view, 1)
 	var lines := view.survey_tip(_universe(view).board(1)[0]).split("\n")
-	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("BUILDING ") and l.ends_with("/s"))).is_true()
+	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("HIRES ") and l.ends_with(" INTERNS/S"))).is_true()
+	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("BUILDING "))).is_false()
 
 
 func test_a_picketed_body_says_it_is_on_strike_not_its_resistance() -> void:
@@ -790,11 +791,11 @@ func _galaxy_view() -> TelescopeView:
 	return view
 
 
-func test_the_standing_route_gesture_joins_the_controls_once_standing_orders_is_stamped() -> void:
+func test_the_overflow_gesture_joins_the_controls_once_overflow_is_stamped() -> void:
 	var view := _galaxy_view()
 	assert_str(view.controls_text()).not_contains(TelescopeView.CONTROLS_ROUTE)
 	view.survey.save.stamped.append(Survey.CARD_ORDERS)
-	assert_str(view.controls_text()).contains("STANDING ORDER: CLICK YOUR BODY, DRAG FROM THE STANDING ORDER HANDLE")
+	assert_str(view.controls_text()).contains("OVERFLOW: CLICK YOUR BODY, DRAG FROM THE OVERFLOW HANDLE")
 
 
 func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void:
@@ -1004,24 +1005,30 @@ func test_each_status_word_is_explained_once_the_first_time_it_shows() -> void:
 	assert_str(TelescopeView.status_note(s)).is_empty()  # Never twice.
 
 
-func test_under_review_employee_of_the_month_and_the_directive_charge_each_have_a_memo() -> void:
+func test_employee_of_the_month_and_the_directive_charge_each_have_a_memo() -> void:
 	var view := _galaxy_view()
 	var s := view.survey
-	s.review = 3
-	s.review_until = s.time + 10.0
-	assert_str(TelescopeView.status_note(s)).is_equal(TelescopeView.NOTE_REVIEW)
-	s.save.tooltips_seen.append(TelescopeView.NOTE_REVIEW)
 	assert_str(TelescopeView.status_note(s)).is_empty()
 	s.save.survey_tree["employee_month"] = 1
 	assert_str(TelescopeView.status_note(s)).is_equal(TelescopeView.NOTE_EMPLOYEE)
-	for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_REVIEW, TelescopeView.NOTE_CHARGE,
-			TelescopeView.NOTE_EMPLOYEE]:
+	for memo: String in [TelescopeView.NOTE_OVERSTAFFED, TelescopeView.NOTE_CHARGE, TelescopeView.NOTE_EMPLOYEE]:
 		assert_str(memo).contains("MEMO")
 		TranslationServer.set_locale("de")
 		var german := TranslationServer.translate(memo)
 		TranslationServer.set_locale("en")
 		assert_str(german).override_failure_message(memo).is_not_equal(memo)
 		assert_str(TranslationServer.translate(memo)).not_contains("DRONE")  # Player text says interns.
+
+
+func test_the_first_galaxy_drag_teaches_the_handles_until_a_share_is_picked_or_a_send_goes() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	assert_bool(TelescopeView.handles_lesson(s, false)).is_false()  # Handles not out: nothing to explain.
+	assert_bool(TelescopeView.handles_lesson(s, true)).is_true()
+	s.save.tooltips_seen.append(TelescopeView.HINT_HANDLES)
+	assert_bool(TelescopeView.handles_lesson(s, true)).is_false()  # Once.
+	var system := _view(true)
+	assert_bool(TelescopeView.handles_lesson(system.survey, true)).is_false()  # SYSTEM has its own lesson.
 
 
 func test_the_hover_slip_tells_the_interns_on_site_from_those_en_route() -> void:

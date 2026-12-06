@@ -2,7 +2,7 @@
 ## the Survey without the scene; universe.tscn's Tiers/Universe authors the same numbers and titles. 37 nodes:
 ## 0 is home (LOCAL GROUP at the centre, r0 100, carrying GALAXY's 5e17 Earths), then 36 clusters on 8
 ## filaments (spokes 45 degrees apart). Each normal cluster's RANK (by depth from LOCAL GROUP) sets
-## r0 = 1e17 · 20^rank and mass = 10^(18 + 8 · rank / 27) Earths. THE HOLDINGS (HOLDING, smallest
+## r0 = 1e17 · 20^rank (×SPREAD per earlier cluster of its rank) and mass = 10^(18 + 8 · rank / 27) Earths. THE HOLDINGS (HOLDING, smallest
 ## first) carry r0 1e300 (resistance only) and SHARE of 1e30; the largest takes the rest. LANES are the
 ## filaments (both ways). ANGLE (degrees, the Planet's rotation.y) and DEPTH (hops from home; the
 ## orbit distance is 10 per hop) place each node.
@@ -54,6 +54,8 @@ const DISTANCE: Array[float] = [14.3263, 16.2481, 16.2481, 14.3263, 14.3263, 16.
 		31.9613, 35.4069, 30.5975, 40.8281, 31.4110, 36.2713, 31.2730, 30.3688, 23.2499, 29.6278, 24.0732,
 		31.8152, 32.4935, 37.0296]
 const HOP := 10.0
+## Every cluster its own r0 (2026-12-06): the n-th cluster of a rank (by index, from 0) takes ×SPREAD^n.
+const SPREAD := 1.5
 const TOTAL := 1.0e30
 const HOME_MASS := 5.0e17
 
@@ -61,7 +63,9 @@ const HOME_MASS := 5.0e17
 static func r0(i: int) -> float:
 	if i == 0:
 		return 100.0
-	return 1.0e300 if RANK[i] < 0 else 1.0e17 * pow(20.0, RANK[i])
+	if RANK[i] < 0:
+		return 1.0e300
+	return 1.0e17 * pow(20.0, RANK[i]) * pow(SPREAD, RANK.slice(0, i).count(RANK[i]))
 
 
 static func mass(i: int) -> float:

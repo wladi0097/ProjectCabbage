@@ -33,7 +33,7 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 @onready var _count: Label3D = $Body/Count
 ## Ours flying in, right of the count in a dimmer shade of our ink with an arrow ("→200"): never read as a cost.
 @onready var _coming: Label3D = $Body/Coming
-## The status tag above the count, in rust (GALAXY: UNDER REVIEW · 14 S, OVERSTAFFED): Universe fills it.
+## The status tag above the count, in rust (GALAXY: OVERSTAFFED, UNDERSTAFFED): Universe fills it.
 @onready var _tag: Label3D = $Body/Tag
 
 
@@ -234,8 +234,11 @@ func tag_text() -> String:
 
 
 ## The count tag's text: whole drones on site. A body we own shows its count even at 0 (where to drag
-## from); any other only while drones are on it.
-static func count_text(ours: bool, on_site: float) -> String:
+## from), and with its hiring cap `cap` after a slash once it hires ("1.2K / 4K", Survey.hire_cap); any
+## other only while drones are on it.
+static func count_text(ours: bool, on_site: float, cap := 0.0) -> String:
+	if ours and cap >= 1.0:
+		return "%s / %s" % [Num.big(floorf(on_site)), Num.big(floorf(cap))]
 	return Num.big(floorf(on_site)) if ours or on_site >= 1.0 else ""
 
 

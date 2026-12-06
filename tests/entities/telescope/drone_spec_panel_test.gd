@@ -139,7 +139,7 @@ func test_the_fact_sheet_counts_travel_per_lane_hop_on_the_galaxy() -> void:
 	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / Survey.SPEED / 1.5, 1e-9)
 
 
-func test_the_standing_orders_switch_shows_with_the_card_and_writes_the_save() -> void:
+func test_the_overflow_switch_shows_with_the_card_and_writes_the_save() -> void:
 	var save := _save()
 	SaveManager.save = save
 	var sheet: Node = auto_free(SHEET.instantiate())
@@ -254,12 +254,12 @@ func test_hovering_minus_on_assertiveness_previews_the_clash_strength_by_the_rea
 	assert_str(DroneSpec.preview(save, "combat", -1)).is_empty()  # Nothing to take back.
 
 
-func test_hovering_the_standing_orders_switch_previews_the_orders_before_and_after() -> void:
+func test_hovering_the_overflow_switch_previews_it_before_and_after() -> void:
 	var save := _save()
 	save.stamped.append(Survey.CARD_ORDERS)
 	save.survey_autopilot = true
 	var running := DroneSpec.orders_text(save)
-	assert_str(DroneSpec.orders_preview(save, false)).is_equal("STANDING ORDERS %s → SUSPENDED" % running)
+	assert_str(DroneSpec.orders_preview(save, false)).is_equal("OVERFLOW %s → SUSPENDED" % running)
 	assert_bool(save.survey_autopilot).is_true()  # A preview only.
 	assert_str(DroneSpec.orders_preview(save, true)).is_empty()  # Already in force.
 
@@ -292,34 +292,22 @@ func test_the_tempo_stats_show_a_quarter_a_point() -> void:
 	assert_str(DroneSpec.bonus_text(save, "conversion")).is_equal("+0%")
 
 
-func test_the_standing_orders_row_shows_the_share_and_period_they_run_at() -> void:
+func test_the_overflow_facts_count_the_routes_drawn() -> void:
 	var save := _save()
-	assert_str(DroneSpec.bonus_text(save, "orders")).is_equal("2% · 5.0 S")
-	save.spec = {orders = 1}
-	assert_str(DroneSpec.bonus_text(save, "orders")).is_equal("4% · 4.0 S")
-
-
-func test_points_in_standing_orders_are_assigned_like_any_other_stat() -> void:
-	var save := _save()
+	assert_str(DroneSpec.orders_text(save)).is_equal("NOT ISSUED")
 	save.stamped.append(Survey.CARD_ORDERS)
-	DroneSpec.buy_point(save)
-	assert_bool(DroneSpec.raise(save, "orders")).is_true()
-	assert_float(Survey.auto_share(save)).is_equal_approx(0.04, 1e-9)
-	assert_str(DroneSpec.preview(save, "orders", -1)).is_equal("STANDING ORDERS 4% · 4.0 S → 2% · 5.0 S")
+	save.survey_owner = PackedByteArray([Survey.OURS, Survey.OURS, Survey.GREY])
+	save.survey_standing = PackedInt32Array([1, 2, 0])  # The grey body's route does not count.
+	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2")
+	save.survey_autopilot = false
+	assert_str(DroneSpec.orders_text(save)).is_equal("SUSPENDED")
 
 
-func test_the_standing_orders_row_shows_only_once_standing_orders_are_issued() -> void:
+func test_an_old_saves_standing_orders_points_come_back_unassigned() -> void:
 	var save := _save()
-	SaveManager.save = save
-	var sheet: Node = auto_free(SHEET.instantiate())
-	add_child(sheet)
-	var panel := sheet.get_node("Side/Spec") as DroneSpec
-	panel._process(0.0)
-	assert_bool((panel._row("orders") as Control).visible).is_false()
-	assert_bool((panel._row("combat") as Control).visible).is_true()
-	save.stamped.append(Survey.CARD_ORDERS)
-	panel._process(0.0)
-	assert_bool((panel._row("orders") as Control).visible).is_true()
+	save.spec = {orders = 3, speed = 1}
+	assert_array(DroneSpec.STATS).not_contains(["orders"])
+	assert_int(DroneSpec.assigned(save)).is_equal(1)
 
 
 func test_each_stat_row_says_in_a_line_what_it_does() -> void:
@@ -330,7 +318,6 @@ func test_each_stat_row_says_in_a_line_what_it_does() -> void:
 	for stat in DroneSpec.STATS:
 		var line := panel._row(stat).get_node("Head/Desc") as Label
 		assert_str(line.text).override_failure_message(stat).is_not_empty()
-	assert_str((panel._row("orders").get_node("Head/Desc") as Label).text).contains("Standing orders")
 
 
 func test_the_panel_says_points_speed_up_walkouts_from_the_second() -> void:
@@ -348,4 +335,4 @@ func test_the_boost_pips_are_grey_not_research_cyan() -> void:
 	var scene := load("res://entities/telescope/drone_spec_panel.tscn") as PackedScene
 	var panel: Node = auto_free(scene.instantiate())
 	var on := (panel.get_node("%InForce") as Button).get_theme_stylebox("pressed") as StyleBoxFlat
-	assert_bool(DroneSpec.PIP_FILL.is_equal_approx(on.bg_color)).is_true()  # The grey of the STANDING ORDERS switch.
+	assert_bool(DroneSpec.PIP_FILL.is_equal_approx(on.bg_color)).is_true()  # The grey of the OVERFLOW switch.

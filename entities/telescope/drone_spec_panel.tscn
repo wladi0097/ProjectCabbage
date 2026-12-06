@@ -294,7 +294,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 18
-text = "STANDING ORDERS"
+text = "OVERFLOW"
 
 [node name="Orders" type="Label" parent="Rows/Facts"]
 unique_name_in_owner = true
@@ -350,7 +350,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
 theme_override_font_sizes/font_size = 16
-text = "Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left. Standing orders: BOOST points, once the DRONE SPECIFICATION is filed."
+text = "Replication: FLEET EXPANSION. Conversion: HOSTILE ONBOARDING. Travel: EXPEDITED TRANSIT. Each step is filed on the chart to the left."
 autowrap_mode = 3
 
 [node name="Config" type="VBoxContainer" parent="Rows"]
@@ -571,52 +571,6 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Plus" type="Button" parent="Rows/Config/Combat/Bar"]
-custom_minimum_size = Vector2(38, 0)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-text = "+"
-
-[node name="Orders" type="VBoxContainer" parent="Rows/Config"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Head" type="HBoxContainer" parent="Rows/Config/Orders"]
-layout_mode = 2
-
-[node name="Name" type="Label" parent="Rows/Config/Orders/Head"]
-layout_mode = 2
-text = "STANDING ORDERS"
-
-[node name="Desc" type="Label" parent="Rows/Config/Orders/Head"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.62, 0.68, 0.72, 0.6)
-theme_override_font_sizes/font_size = 16
-text = "Standing orders send more, more often."
-text_overrun_behavior = 3
-
-[node name="Bonus" type="Label" parent="Rows/Config/Orders/Head"]
-layout_mode = 2
-text = "2% · 5.0 S"
-
-[node name="Bar" type="HBoxContainer" parent="Rows/Config/Orders"]
-layout_mode = 2
-
-[node name="Minus" type="Button" parent="Rows/Config/Orders/Bar"]
-custom_minimum_size = Vector2(38, 0)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 16
-text = "−"
-
-[node name="Pips" type="Control" parent="Rows/Config/Orders/Bar"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="Plus" type="Button" parent="Rows/Config/Orders/Bar"]
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2

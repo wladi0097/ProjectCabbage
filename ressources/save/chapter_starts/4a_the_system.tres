@@ -153,4 +153,3 @@ reports = PackedStringArray("welcome", "survey_open", "pack_pressure", "mood_dri
 survey_owner = PackedByteArray()
 survey_resist = PackedFloat64Array()
 survey_drones = PackedFloat64Array()
-survey_hand_at = PackedFloat64Array()

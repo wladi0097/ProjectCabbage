@@ -448,11 +448,11 @@ func test_the_survey_sheet_is_a_dark_star_chart_drawn_in_pale_ink() -> void:
 	assert_float(tree.ink.s).is_less(0.2)  # Cold and pale: the cabbage green stays the only colour.
 
 
-func test_standing_orders_get_stronger_only_on_the_boost_panel_not_on_the_tree() -> void:
+func test_overflow_has_no_tree_step_and_no_boost_stat() -> void:
 	assert_bool(SurveyTree.STEP.has("dispatch") or SurveyTree.STEP.has("delegate")).is_false()
 	for node: Dictionary in SurveyTree.NODES:
 		assert_str(node.card).override_failure_message(node.id).is_not_equal(Survey.CARD_ORDERS)
-	assert_array(DroneSpec.STATS).contains(["orders"])
+	assert_array(DroneSpec.STATS).not_contains(["orders"])
 
 
 # --- Layout: drawn as the sheet draws it (UpgradeTree._draw_layer), in pixels, for each of
