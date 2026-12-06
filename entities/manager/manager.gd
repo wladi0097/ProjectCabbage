@@ -175,7 +175,7 @@ static func capped(asked: int, can: int) -> int:
 static func deliverable(save: SaveGame, on_mat: int) -> int:
 	var gap := Feeder.best_gap(save.dispense_interval, save.restock_delay, save.desk_capacity, QUICK_FLICK)
 	var drops := (save.manager_time + ARRIVE_TIME - QUICK_FLICK) / gap
-	var fresh := 1.0 - 1.0 / Feeder.ROTTEN_EVERY if save.rotten_unlocked else 1.0
+	var fresh := 1.0 - 1.0 / Feeder.ROTTEN_EVERY if Feeder.rotten_comes(save) else 1.0
 	return on_mat + floori(minf(drops * save.condense, maxf(supply(save) - on_mat, 0.0)) * fresh)
 
 

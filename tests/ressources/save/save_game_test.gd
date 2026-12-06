@@ -55,6 +55,18 @@ func test_every_saved_field_survives_a_write_and_a_read_back() -> void:
 			assert_that(loaded.get(field)).override_failure_message(field).is_equal(changed[field])
 
 
+func test_a_save_keeps_bad_cabbages_discontinued_after_a_reload() -> void:
+	var save := SaveGame.new()
+	save.rotten_unlocked = true
+	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
+	assert_int(ResourceSaver.save(save, ROUND_TRIP_PATH)).is_equal(OK)
+
+	var loaded := SafeResourceLoader.load(ROUND_TRIP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	UpgradeDesk.migrate(loaded)
+
+	assert_bool(preload("res://worlds/components/cabbage_feeder.gd").rotten_comes(loaded)).is_false()
+
+
 func test_a_save_from_the_old_squeeze_cycle_still_loads_and_its_squeeze_is_on_for_good() -> void:
 	var text := '[gd_resource type="Resource" script_class="SaveGame" format=3]
 

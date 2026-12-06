@@ -157,6 +157,15 @@ func test_rotten_cabbages_off_the_chute_do_not_count_toward_what_can_be_delivere
 	assert_int(Manager.deliverable(save, 0)).is_less(fresh)
 
 
+func test_once_bad_cabbages_are_discontinued_every_drop_counts_toward_the_quota_again() -> void:
+	var save := _stocked(10)
+	var fresh := Manager.deliverable(save, 0)
+	save.rotten_unlocked = true
+	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
+
+	assert_int(Manager.deliverable(save, 0)).is_equal(fresh)
+
+
 func test_with_little_stock_and_no_packs_to_buy_the_quota_is_what_is_left() -> void:
 	var save := SaveGame.new()
 	save.stock = 2

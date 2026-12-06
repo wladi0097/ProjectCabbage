@@ -62,6 +62,17 @@ func test_with_two_rotten_units_on_the_mat_the_chute_sends_fresh_ones_only() -> 
 	assert_bool(Feeder.is_rotten(true, 0.0, Feeder.MAX_ROTTEN)).is_false()
 
 
+func test_after_bad_cabbages_are_discontinued_no_rotten_cabbage_is_ever_made() -> void:
+	var save := SaveGame.new()
+	save.rotten_unlocked = true
+	assert_bool(Feeder.rotten_comes(save)).is_true()
+	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
+	assert_bool(Feeder.rotten_comes(save)).is_false()
+	for roll in [0.0, 0.05, 0.12]:
+		assert_bool(Feeder.is_rotten(Feeder.rotten_comes(save), roll)).is_false()
+	assert_bool(save.rotten_unlocked).is_true()  # The bin stays on the desk for the ones already out.
+
+
 func test_research_units_only_come_once_the_card_is_stamped() -> void:
 	assert_bool(Feeder.is_research(false, 0.0, 0.1)).is_false()
 

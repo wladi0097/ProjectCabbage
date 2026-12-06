@@ -587,6 +587,13 @@ Costs nothing. A cabbage gun is issued to your hand. Whatever is not cabbage can
 	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["half_life"],
 		body = "We go and take back what is ours.
 Rebel camps appear on the world map, one every 10 minutes. Each camp won back pays 5 minutes of the company's earnings. More war research at the personnel depot."},
+	# Optional (no card needs it; one of GameEvents.DRY_LEFT): after the nuclear hour's last join, the
+	# chute sends no more rotten cabbages (CabbageFeeder.rotten_comes). Rotten ones already out stay
+	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only
+	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). Half a minute
+	# of income when DEGENERATE MATTER is stamped (~$2B/min, tools/pace.py ch4 at 69:24).
+	{id = "no_bad_cabbages", price = 1000000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
+		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed
@@ -943,7 +950,7 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 	for pass_no in 3:  # The finale's papers, then the other timed cards, then the rest.
 		var events_first := pass_no < 2
 		for card: Dictionary in CARDS:
-			if timed(card) != events_first or out.size() >= count or stamped.has(card.id):
+			if timed(card) != events_first or out.size() >= count or stamped.has(card.id) or retired(card.id, stamped):
 				continue
 			if events_first and finale_paper(card) != (pass_no == 0):
 				continue
@@ -957,6 +964,12 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 				if survey:
 					survey_taken[share_reached(card, save)] = true
 	return out
+
+
+## Whether card `id` is no longer dealt: it only deals with rotten cabbages (ROT_ONLY) and
+## NO_ROT_CARD is `stamped`, so none come any more.
+static func retired(id: String, stamped: PackedStringArray) -> bool:
+	return id in ROT_ONLY and stamped.has(NO_ROT_CARD)
 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
@@ -990,6 +1003,10 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 ## The launch's paperwork (RocketSite.can_launch) and the galaxy's (tier_turns).
 const LAUNCH_CARD := "launch_authorisation"
 const GALAXY_CARD := "acquire_galaxy"
+## Stamped, no more rotten cabbages come down the chute (CabbageFeeder.rotten_comes).
+const NO_ROT_CARD := "no_bad_cabbages"
+## The cards that only deal with rotten cabbages: not dealt once NO_ROT_CARD is stamped (retired).
+const ROT_ONLY := ["spoilage_memo", "rotten_shield"]
 
 
 ## Whether sealed survey tier `tier` may turn to the next (TelescopeView files it): SYSTEM only once
@@ -1536,6 +1553,11 @@ func _show_share_waits(save: SaveGame) -> void:
 ## still on offer up to theirs. `animate` false lays them straight down (loading a save).
 func _deal(animate := true) -> void:
 	var dealt := 0
+	for i in range(_offered.size() - 1, -1, -1):  # A retired card on offer sinks out of the tray.
+		var old := _offered[i]
+		if retired(old.id, SaveManager.save.stamped) and old != _on_press and not old._held:
+			_offered.remove_at(i)
+			old.fly_to(Vector3(0, -10, 0), false).finished.connect(old.queue_free)
 	# Cards on offer stay; the free slots take the next open ones (never more than OFFERED: an
 	# opened card earlier in the queue than one on offer waits for a slot).
 	for id in next_cards(SaveManager.save.stamped, CARDS.size(), SaveManager.save):

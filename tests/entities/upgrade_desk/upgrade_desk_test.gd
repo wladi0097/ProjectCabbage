@@ -1531,7 +1531,7 @@ func _home_farms(count: int) -> PackedStringArray:
 
 func test_chapter_threes_cards_come_one_after_the_other_but_for_two_groups_that_arrive_together_from_the_fifth_farm_on() -> void:
 	var at := _all_ids().find("consolidation")
-	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id != BanditCamp.CARD)).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
+	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id not in [BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD])).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal)
@@ -2344,6 +2344,46 @@ func test_no_nuclear_card_is_a_priority_form_while_chapter_4_has_no_end_card() -
 	for id: String in NUCLEAR:
 		assert_bool(UpgradeDesk.card_data(id).get("priority", false)).override_failure_message(id).is_false()
 	assert_dict(UpgradeDesk.card_data("star_programme")).is_empty()
+
+
+func test_bad_cabbages_are_discontinued_on_an_optional_form_dealt_only_after_the_nuclear_hours_last_card() -> void:
+	var card := UpgradeDesk.card_data(UpgradeDesk.NO_ROT_CARD)
+	assert_array(card.needs).is_equal(["degenerate_matter"])
+	assert_array(UpgradeDesk.Events.DRY_LEFT).contains([UpgradeDesk.NO_ROT_CARD])  # Nothing waits for it.
+	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + [UpgradeDesk.NO_ROT_CARD])
+	for id: String in NUCLEAR:
+		assert_bool(UpgradeDesk.NO_ROT_CARD in _next(stamped, 99)).override_failure_message(id).is_false()
+		stamped.append(id)
+	assert_bool(UpgradeDesk.NO_ROT_CARD in _next(stamped, 99)).is_true()
+	# Coins only, half a minute of income then: under DEGENERATE MATTER, so the purse that paid it holds it.
+	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = 1000000000})
+	assert_int(card.price).is_less(UpgradeDesk.card_data("degenerate_matter").price)
+	var german := _german()
+	for text: String in [card.title, card.body]:
+		assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
+
+
+func test_once_bad_cabbages_are_discontinued_the_cards_that_only_deal_with_rotten_ones_are_no_longer_dealt() -> void:
+	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in UpgradeDesk.ROT_ONLY + [UpgradeDesk.NO_ROT_CARD])
+	assert_array(_next(stamped, 99)).contains(UpgradeDesk.ROT_ONLY)
+	stamped.append(UpgradeDesk.NO_ROT_CARD)
+	assert_array(_next(stamped, 99)).not_contains(UpgradeDesk.ROT_ONLY)
+	# Both are optional, so nothing else waits on them and the tray still runs dry.
+	assert_array(UpgradeDesk.Events.DRY_LEFT).contains(UpgradeDesk.ROT_ONLY)
+
+
+func test_a_rotten_only_card_still_on_offer_leaves_the_tray_once_bad_cabbages_are_discontinued() -> void:
+	var save := _all_stamped_but(UpgradeDesk.ROT_ONLY + [UpgradeDesk.NO_ROT_CARD])
+	save.tray_unlocked = true
+	var desk: UpgradeDesk = _desk_with_spy(save)[0]
+	assert_array(_ids(desk._offered)).contains(UpgradeDesk.ROT_ONLY + [UpgradeDesk.NO_ROT_CARD])
+
+	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
+	desk._offered.remove_at(_ids(desk._offered).find(UpgradeDesk.NO_ROT_CARD))  # Stamped: off to the spike.
+	desk._deal()
+
+	assert_array(_ids(desk._offered)).is_empty()
+	assert_array(save.offered).is_empty()
 
 
 # ---- Chapter 4, part 1: the ROCKET ----

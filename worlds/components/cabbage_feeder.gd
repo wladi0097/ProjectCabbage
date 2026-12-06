@@ -3,7 +3,7 @@ extends Node3D
 ## stock left that isn't on the mat yet, and the mat holds fewer than the save's desk_capacity,
 ## it rolls the next cabbage down the ramp every dispense_interval and flings it off the lip
 ## onto the bottom half of the mat; after a sale the next one waits restock_wait first. The drum bar
-## on its front rail rolls to the stock. Once rotten units are in (save.rotten_unlocked), one in
+## on its front rail rolls to the stock. Once rotten units are in (rotten_comes), one in
 ## ROTTEN_EVERY comes down rotten. Rotten units don't take up desk_capacity (the player may leave
 ## them on the mat, they must not stall the chute); while MAX_ROTTEN lie on the mat the chute
 ## sends fresh ones only, so they never pile up. Once the research_cabbage card is stamped, a fresh
@@ -154,6 +154,12 @@ static func is_rotten(unlocked: bool, roll: float, rotten := 0) -> bool:
 	return unlocked and rotten < MAX_ROTTEN and roll < 1.0 / ROTTEN_EVERY
 
 
+## Whether rotten units come down the chute at all: once they are in (save.rotten_unlocked) and
+## until the desk card BAD CABBAGES ARE DISCONTINUED (UpgradeDesk.NO_ROT_CARD) is stamped.
+static func rotten_comes(save: SaveGame) -> bool:
+	return save.rotten_unlocked and not save.stamped.has(UpgradeDesk.NO_ROT_CARD)
+
+
 ## Whether the next (fresh) unit is a research unit: the card is `stamped`, `roll` is 0..1.
 static func is_research(stamped: bool, roll: float, chance: float) -> bool:
 	return stamped and roll < chance
@@ -192,7 +198,7 @@ static func should_dispense(fresh: int, on_desk: int, capacity: int, stock: int,
 func _roll() -> void:
 	var cabbage := CABBAGE.instantiate() as Cabbage
 	var save := SaveManager.save
-	cabbage.rotten = not _research_due and is_rotten(save.rotten_unlocked, randf(), _rotten_on_desk)
+	cabbage.rotten = not _research_due and is_rotten(rotten_comes(save), randf(), _rotten_on_desk)
 	var owed := _research_due
 	cabbage.golden = not owed and not cabbage.rotten 			and is_golden(save.golden_stock, _golden_on_desk, save.stock, _units_on_desk, randf())
 	cabbage.research = owed or not cabbage.golden and (not cabbage.rotten and is_research(save.stamped.has("research_cabbage"), randf(), save.research_chance))
