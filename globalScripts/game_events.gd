@@ -92,13 +92,13 @@ const EVENTS := {
 	## WALK_WARN s before the walkout) or any walkout on record, so it comes before the first clash.
 	first_opposition = {survey_tier = 1, opposition = true, report = {re = "COMPETING CLAIMS", centred = true,
 		body = "A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will appear under HUMAN RESOURCES on the SURVEY sheet. Solidarity is not a budget line."}},
-	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (with the turn, or
-	## later when THE STALK is stamped after it), and `pct`: the
+	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (THE HEAD OFFICE
+	## stamped after the turn), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).
 	universe_open = {survey_tier = 2, report = {re = "THE KNOWN UNIVERSE (HOLDINGS)", centred = true,
 		body = "The galaxy has filed itself. The survey now covers the known universe: 1 node = about 20 million galaxies. Please file accordingly. Eight holdings at the ends of the filaments carry nearly all of the mass. Drones will not touch them. They are a matter for the Head Office."}},
 	head_office_operational = {survey_tier = 2, flag = "station_commissioned", report = {re = "THE HEAD OFFICE IS OPERATIONAL", centred = true,
-		body = "All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding needs several sign-offs and must wait for a countersignature after each one."}},
+		body = "All departments now report to the Head Office. The Head Office reports to no one. Click a cluster next to one of ours to issue a directive: the station turns, charges and fires. A holding takes one to three shots, and the bigger ones charge longer."}},
 	## `until`: a save flag that makes it stale (a later state says more): never due once it is set.
 	one_percent = {pct = 1.0, until = "survey_done", report = {re = "ONE PERCENT", centred = true,
 		body = "One percent of everything is cabbage. The remainder has been scheduled. The board notes that ninety-nine percent is not a rounding error, and expects it to be treated as one."}},

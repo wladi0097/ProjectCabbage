@@ -2600,8 +2600,7 @@ func _nuclear_node(id: String) -> bool:
 # ---- Chapter 4, part 2: THE SURVEY ----
 
 const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun",
-		"acquire_galaxy", "drone_spec", "station_heart", "station_leaves", "agile", "station_stalk",
-		"standing_directive", "sweeping_reforms", "minute_silence"]
+		"acquire_galaxy", "drone_spec", "agile", "station_stalk", "minute_silence"]
 
 
 ## Everything stamped but the survey cards, the rocket launched.
@@ -2652,10 +2651,9 @@ func test_a_count_gated_card_prints_its_count_until_it_is_met() -> void:
 	TranslationServer.set_locale("en")
 	var save := _bodies(SaveGame.new(), 1)
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), save)).is_equal("PLANETS: 1/2")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("station_heart"), save)).is_equal("SYSTEMS: 0/300")
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_equal("GALAXIES: 0/2B")
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("station_stalk"), save)).is_equal("GALAXIES: 0/1")
 	save.universe_owned = 0.1  # 2 billion galaxies' worth.
-	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("standing_directive"), save)).is_empty()
+	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("station_stalk"), save)).is_empty()
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("drone_spec"), SaveGame.new())).is_empty()  # No count.
 	TranslationServer.set_locale("de")
 	assert_str(UpgradeDesk.share_wait(UpgradeDesk.card_data("replication_clause"), _bodies(SaveGame.new(), 1))).is_equal("PLANETEN: 1/2")
@@ -2668,14 +2666,9 @@ func test_survey_cards_count_planets_then_systems_then_galaxies_at_the_tape_plac
 	var planets := {replication_clause = 2, extended_survey = 3, allotments = 9, rezone_sun = 11}
 	for id: String in planets:
 		assert_int(UpgradeDesk.card_data(id).get("planets", 0)).override_failure_message(id).is_equal(planets[id])
-	var places := {station_heart = ["systems", 8.0], station_leaves = ["systems", 10.0],
-			station_stalk = ["systems", 13.8], standing_directive = ["galaxies", 27.0], sweeping_reforms = ["galaxies", 29.4]}
-	for id: String in places:
-		var card := UpgradeDesk.card_data(id)
-		var unit: String = places[id][0]
-		assert_str(SurveyGate.unit_of(card)).override_failure_message(id).is_equal(unit)
-		var place := log(float(card[unit]) * SurveyGate.EARTHS[unit]) / log(10.0)
-		assert_float(place).override_failure_message(id).is_equal_approx(places[id][1], 0.05)
+	var office := UpgradeDesk.card_data("station_stalk")  # THE HEAD OFFICE: one whole galaxy, the GALAXY board filed.
+	assert_str(SurveyGate.unit_of(office)).is_equal("galaxies")
+	assert_int(office.galaxies).is_equal(1)
 
 func test_every_stampable_survey_card_comes_but_only_one_still_short_of_its_count() -> void:
 	var save := _bodies(_launched(), 13)  # Every planet ours: EXTENDED SURVEY and ORBITAL ALLOTMENTS can both be stamped.
@@ -2698,11 +2691,11 @@ func test_a_survey_card_short_of_its_share_never_keeps_a_stampable_one_off_the_d
 	var save := _launched()
 	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
 	save.survey_tier = 1
-	save.battles_won = 8  # AGILE TRANSFORMATION is ready; THE HEART waits for its systems.
+	save.battles_won = 8  # AGILE TRANSFORMATION is ready.
 	save.battles_lost = 15  # And A MINUTE'S SILENCE.
 	var dealt := _next(save.stamped, 99, save)
-	assert_array(dealt).contains(["agile", "minute_silence", "station_heart"])  # Both stampable ones beside the waiting one.
-	assert_array(dealt).not_contains(["station_leaves"])  # One waiting card at a time.
+	assert_array(dealt).contains(["agile", "minute_silence"])
+	assert_array(dealt).not_contains(["station_stalk"])  # THE HEAD OFFICE waits for the UNIVERSE turn.
 
 
 func test_the_launch_files_the_survey_drone_stamped_so_no_free_form_waits_on_the_desk() -> void:
@@ -2826,46 +2819,32 @@ func test_agile_transformation_is_not_dealt_before_eight_battles_won() -> void:
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("agile"))).is_equal({findings = 200000})
 
 
-func test_the_head_office_sections_come_one_after_the_other() -> void:
+func test_the_head_office_is_one_card_dealt_at_the_universe_turn() -> void:
 	var save := _galaxy()
 	save.stamped.append("drone_spec")
-	save.universe_owned = 1.0  # Every share met: only the order holds them back.
-	for section: String in ["station_heart", "station_leaves", "station_stalk"]:
-		var dealt := _next(save.stamped, 99, save)
-		assert_array(dealt).override_failure_message(section).contains([section])
-		save.stamped.append(section)
+	save.universe_owned = 1.0  # Every share met: only the tier holds it back.
+	assert_array(_next(save.stamped, 99, save)).not_contains(["station_stalk"])  # GALAXY: the station is never seen.
+	save.survey_tier = 2
+	assert_array(_next(save.stamped, 99, save)).contains(["station_stalk"])
+	assert_str(UpgradeDesk.card_data("station_stalk").title).is_equal("THE HEAD OFFICE")
+	for retired: String in ["station_heart", "station_leaves", "standing_directive", "sweeping_reforms"]:
+		assert_bool(UpgradeDesk.card_data(retired).is_empty()).override_failure_message(retired).is_true()
 
 
-## A UNIVERSE board's desk: everything up to THE STALK stamped, the survey turned to UNIVERSE, no share.
+func test_a_save_that_stamped_the_retired_head_office_cards_still_deals_the_rest() -> void:
+	var save := _galaxy()
+	save.stamped.append_array(["drone_spec", "station_heart", "station_leaves"])
+	save.survey_tier = 2
+	save.universe_owned = 1.0
+	assert_array(_next(save.stamped, 99, save)).contains(["station_stalk"])
+
+
+## A UNIVERSE board's desk: everything up to THE HEAD OFFICE stamped, the survey turned to UNIVERSE, no share.
 func _universe() -> SaveGame:
 	var save := _launched()
 	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("station_stalk") + 1))
 	save.survey_tier = 2
 	return save
-
-
-func test_standing_directive_waits_for_the_universe_and_a_tenth_of_a_percent() -> void:
-	var save := _universe()
-	save.survey_tier = 1
-	save.universe_owned = 1.0
-	assert_array(_next(save.stamped, 99, save)).not_contains(["standing_directive"])  # GALAXY: no station yet.
-	save.survey_tier = 2
-	save.universe_owned = 0.05
-	assert_array(_next(save.stamped, 99, save)).contains(["standing_directive"])  # Dealt, short of its share.
-	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()
-	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("standing_directive"), save)).is_false()
-	save.universe_owned = 0.1
-	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("standing_directive"), save)).is_true()
-	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("standing_directive"))).is_equal({coins = 30000000, findings = 75000})
-
-
-func test_sweeping_reforms_comes_after_standing_directive_and_costs_coins_and_cabbages() -> void:
-	var save := _universe()
-	save.universe_owned = 30.0
-	assert_array(_next(save.stamped, 99, save)).not_contains(["sweeping_reforms"])
-	save.stamped.append("standing_directive")
-	assert_array(_next(save.stamped, 99, save)).contains(["sweeping_reforms"])
-	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("sweeping_reforms"))).is_equal({coins = 1600000000, stock = 1200000})
 
 
 ## DRONE SPECIFICATION just stamped (GALAXY), nothing after it: the silence's only rival is its own gate.
@@ -2896,7 +2875,6 @@ func test_a_minutes_silence_waits_on_losses_alone_never_the_boost_cap_or_commend
 
 func test_the_telescope_nods_while_a_minutes_silence_waits_for_its_losses() -> void:
 	var save := _universe()
-	save.stamped.append_array(["standing_directive", "sweeping_reforms"])
 	save.battles_lost = 14
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # Only the silence is left, one loss short.
 	save.battles_lost = 15
@@ -2922,7 +2900,6 @@ const FINALE := ["memo_1", "memo_2", "memo_3", "memo_4", "memo_5", "final_direct
 ## THE SURVEY complete: every survey card stamped but the silence, the survey done.
 func _survey_done() -> SaveGame:
 	var save := _universe()
-	save.stamped.append_array(["standing_directive", "sweeping_reforms"])
 	save.universe_owned = 100.0
 	save.survey_done = true
 	return save
@@ -2942,13 +2919,13 @@ func test_the_five_memos_deal_in_order_and_the_last_deals_the_final_directive() 
 		save.stamped.append(FINALE[k])
 
 
-func test_the_finale_never_waits_behind_an_unbought_sweeping_reforms() -> void:
+func test_the_finale_never_waits_behind_an_unbought_survey_card() -> void:
 	var save := _survey_done()
-	save.stamped.remove_at(save.stamped.find("sweeping_reforms"))
-	save.offered = PackedStringArray(["sweeping_reforms"])  # A survey card on offer, never bought.
-	assert_array(_next(save.stamped, 99, save)).contains(["memo_1", "sweeping_reforms"])
-	save.stamped.remove_at(save.stamped.find("standing_directive"))  # Another timed card due as well:
-	assert_str(_next(save.stamped, 1, save)[0]).is_equal("memo_1")  # the finale's paper is dealt first.
+	save.stamped.remove_at(save.stamped.find("minute_silence"))
+	save.offered = PackedStringArray(["minute_silence"])  # A survey card on offer, never bought.
+	save.battles_lost = 15  # Its share reached: it could be stamped any time.
+	assert_array(_next(save.stamped, 99, save)).contains(["memo_1", "minute_silence"])
+	assert_str(_next(save.stamped, 1, save)[0]).is_equal("memo_1")  # The finale's paper is dealt first.
 
 
 func test_the_gun_card_waits_until_the_final_directive_has_played_out() -> void:

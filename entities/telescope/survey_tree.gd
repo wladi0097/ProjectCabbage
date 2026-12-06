@@ -12,8 +12,7 @@ extends Control
 ## straight ray out from its heading, steep enough that each title clears the next node, and no line
 ## runs under another node or label (survey_tree_test's layout tests). Round the hub, clockwise from the
 ## top: EMPLOYEE OF THE MONTH and RAISE THE CAP I–II (paid in commendations) straight up, ACQUISITIONS
-## up-right, THE HEAD OFFICE right (NOTICE up-right, OPEN DOOR POLICY right, COUNTERSIGNATURE and PIVOT
-## down-right), SUPPLY LINE straight down (ALLOTMENT YIELD, paid in cabbages), HUMAN RESOURCES
+## up-right, THE HEAD OFFICE right (NOTICE up-right, OPEN DOOR POLICY right), SUPPLY LINE straight down (ALLOTMENT YIELD, paid in cabbages), HUMAN RESOURCES
 ## down-left (SUGGESTION BOX, HAZARD with CROSS-FUNCTIONAL off it, COMMENDATION, RETENTION), DISPATCH
 ## left (TRANSIT) and FLEET up-left, mirroring ACQUISITIONS. The sheet
 ## opens at the largest zoom at which every node on show fits its share of the sheet between the
@@ -46,11 +45,10 @@ const HINT_ROOM := 28.0
 const SIDE_SHARE := 0.667
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, ALLOT: ORBITAL
-## ALLOTMENTS' rate per place, COMMEND: commendations per speck, HAZARD: clash strength, RETENTION:
-## the walkout drift k, NOTICE: the Head Office's charge, PIVOT: its turn rate, COUNTERSIGN: a
-## holding's wait after a sign-off).
+## ALLOTMENTS' rate per converted body, COMMEND: commendations per speck, HAZARD: clash strength,
+## RETENTION: the walkout drift k, NOTICE: the Head Office's charge).
 const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, allot = 1.6,
-		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8, pivot = 1.25, countersign = 0.75}
+		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8}
 
 const NODES := [
 	{id = "employee_month", parent = "", at = Vector2(0.0, -0.4), icon = "chair", price = 1, currency = "findings",
@@ -69,6 +67,10 @@ const NODES := [
 	{id = "fleet_4", parent = "fleet_3", at = Vector2(-1.03, -1.64), icon = "puck", price = 4000000,
 		card = REPLICATION_CARD, systems = 9500, title = "FLEET EXPANSION IV",
 		body = "Growth is no longer a goal. It is a reporting requirement.\nEvery body we own builds another 25% more drones."},
+	# V (user 2026-12-06): back for the late GALAXY, where CENTRAL FILING needs the headcount.
+	{id = "fleet_5", parent = "fleet_4", at = Vector2(-1.14, -1.96), icon = "puck", price = 10000000,
+		card = REPLICATION_CARD, systems = 12000, title = "FLEET EXPANSION V",
+		body = "Headcount is now measured per square light-year.\nEvery body we own builds another 25% more drones."},
 	# ACQUISITIONS (up-right): conversion ×1.25 a step.
 	{id = "onboard_1", parent = "", at = Vector2(0.7, -0.68), icon = "hand", price = 500000,
 		card = REPLICATION_CARD, planets = 8, title = "HOSTILE ONBOARDING I",
@@ -82,6 +84,9 @@ const NODES := [
 	{id = "onboard_4", parent = "onboard_3", at = Vector2(1.03, -1.64), icon = "hand", price = 4000000,
 		card = REPLICATION_CARD, systems = 340000, title = "HOSTILE ONBOARDING IV",
 		body = "Objections are logged, filed and lost, in that order.\nDrones convert grey bodies another 25% faster."},
+	{id = "onboard_5", parent = "onboard_4", at = Vector2(1.14, -1.96), icon = "hand", price = 10000000,
+		card = REPLICATION_CARD, systems = 30000000, title = "HOSTILE ONBOARDING V",
+		body = "Consent is implied by proximity.\nDrones convert grey bodies another 25% faster."},
 	# DISPATCH (left): TRANSIT, flight speed ×1.5 a step. It opens
 	# with the clause, not OVERFLOW: SYSTEM is played by hand, and faster drones help the hand.
 	{id = "transit_1", parent = "", at = Vector2(-0.99, -0.36), icon = "belt", price = 500000,
@@ -129,13 +134,13 @@ const NODES := [
 	# ORBITAL ALLOTMENTS' rate per place ×1.6 a step (3 → 4.8 → 7.7 → 12.3%).
 	{id = "allot_1", parent = "", at = Vector2(0.0, 0.78), icon = "sprout", price = 400000, currency = "stock",
 		card = ALLOTMENTS_CARD, galaxies = 890000000000, title = "ALLOTMENT YIELD I",
-		body = "The farm grows 4.8% more cabbages, not 3%, for each tenfold rise in universe share."},
-	{id = "allot_2", parent = "allot_1", at = Vector2(0.0, 1.11), icon = "sprout", price = 800000, currency = "stock",
-		card = ALLOTMENTS_CARD, galaxies = 1000000000000, title = "ALLOTMENT YIELD II",
-		body = "The farm grows 7.7% more cabbages, not 4.8%, for each tenfold rise in universe share."},
-	{id = "allot_3", parent = "allot_2", at = Vector2(0.0, 1.44), icon = "sprout", price = 1200000, currency = "stock",
-		card = ALLOTMENTS_CARD, galaxies = 1200000000000, title = "ALLOTMENT YIELD III",
-		body = "The farm grows 12.3% more cabbages, not 7.7%, for each tenfold rise in universe share."},
+		body = "The farm grows 1.6% more cabbages per converted body, not 1%."},
+	{id = "allot_2", parent = "allot_1", at = Vector2(0.0, 1.11), icon = "sprout", price = 600000, currency = "stock",
+		card = ALLOTMENTS_CARD, galaxies = 1450000000000, title = "ALLOTMENT YIELD II",
+		body = "The farm grows 2.6% more cabbages per converted body, not 1.6%."},
+	{id = "allot_3", parent = "allot_2", at = Vector2(0.0, 1.44), icon = "sprout", price = 700000, currency = "stock",
+		card = ALLOTMENTS_CARD, galaxies = 1750000000000, title = "ALLOTMENT YIELD III",
+		body = "The farm grows 4.1% more cabbages per converted body, not 2.6%."},
 	# THE HEAD OFFICE (right, four rays off its heading): SHORTER NOTICE PERIOD up-right,
 	# charge ×0.8 a step (22 → 9.0 s).
 	{id = "notice_1", parent = "", at = Vector2(0.99, -0.36), icon = "clock", price = 20000000,
@@ -148,30 +153,8 @@ const NODES := [
 		card = STALK_CARD, galaxies = 2000000000, title = "SHORTER NOTICE PERIOD III",
 		body = "The Head Office charges its directive in 11.3 s, not 14.1 s."},
 	# (NOTICE IV cut 2026-11-28: bought after 68 it saved under 0.2 min of UNIVERSE.)
-	# STRATEGIC PIVOT down-right: turn ×1.25 a step (4 → 12.2°/s).
-	{id = "pivot_1", parent = "", at = Vector2(0.8, 0.66), icon = "megaphone", price = 10000000,
-		card = STALK_CARD, galaxies = 2, title = "STRATEGIC PIVOT I",
-		body = "The Head Office turns at 5°/s, not 4°/s."},
-	{id = "pivot_2", parent = "pivot_1", at = Vector2(0.92, 0.98), icon = "megaphone", price = 25000000,
-		card = STALK_CARD, galaxies = 76000000000, title = "STRATEGIC PIVOT II",
-		body = "The Head Office turns at 6.25°/s, not 5°/s."},
-	{id = "pivot_3", parent = "pivot_2", at = Vector2(1.04, 1.3), icon = "megaphone", price = 550000000,
-		card = STALK_CARD, galaxies = 330000000000, title = "STRATEGIC PIVOT III",
-		body = "The Head Office turns at 7.8°/s, not 6.25°/s."},
-	{id = "pivot_4", parent = "pivot_3", at = Vector2(1.16, 1.62), icon = "megaphone", price = 800000000,
-		card = STALK_CARD, galaxies = 500000000000, title = "STRATEGIC PIVOT IV",
-		body = "The Head Office turns at 9.8°/s, not 7.8°/s."},
-	{id = "pivot_5", parent = "pivot_4", at = Vector2(1.28, 1.94), icon = "megaphone", price = 1100000000,
-		card = STALK_CARD, galaxies = 600000000000, title = "STRATEGIC PIVOT V",
-		body = "The Head Office turns at 12.2°/s, not 9.8°/s."},
-	# COUNTERSIGNATURE (down-right), a holding's wait after a sign-off ×0.75 a step (20 → 15 → 11 s),
-	# and OPEN DOOR POLICY (right, fun).
-	{id = "countersign_1", parent = "", at = Vector2(1.04, 0.34), icon = "hand", price = 1200000000,
-		card = STALK_CARD, galaxies = 660000000000, title = "COUNTERSIGNATURE I",
-		body = "A holding waits 15 s after a sign-off, not 20 s."},
-	{id = "countersign_2", parent = "countersign_1", at = Vector2(1.4, 0.7), icon = "hand", price = 1600000000,
-		card = STALK_CARD, galaxies = 1600000000000, title = "COUNTERSIGNATURE II",
-		body = "A holding waits 11 s after a sign-off, not 15 s."},
+	# OPEN DOOR POLICY (right, fun). COUNTERSIGNATURE I–II went with the countersignature wait (user
+	# 2026-12-06): a save that bought them keeps a level nothing reads.
 	{id = "open_door", parent = "", at = Vector2(1.17, -0.03), icon = "desk", price = 1,
 		card = STALK_CARD, systems = 4500000000, title = "OPEN DOOR POLICY",
 		body = "When idle, the Head Office keeps its outer leaves a crack open, showing lit desks."},
@@ -188,9 +171,9 @@ const THEMES := [
 	["HUMAN RESOURCES", Vector2(-0.62, 0.38), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
 		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out."],
 	["SUPPLY LINE", Vector2(0.0, 0.42), ["allot_1"],
-		"Every converted acre is a company allotment.\nThe farm grows more cabbages as your universe share rises."],
-	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "pivot_1", "countersign_1", "open_door"],
-		"All departments report to the Head Office.\nIt charges sooner, turns faster, and holdings wait less for a countersignature."],
+		"Every converted acre is a company allotment.\nThe farm grows more cabbages for every body converted."],
+	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "open_door"],
+		"All departments report to the Head Office.\nIt charges sooner."],
 ]
 
 @export var approve_sound: AudioStream

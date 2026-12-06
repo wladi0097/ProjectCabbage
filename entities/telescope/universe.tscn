@@ -954,10 +954,6 @@ mass = 4.9848027865331904e+17
 r0 = 2.999999999999983e+20
 lanes = Array[int]([45, 46])
 
-[node name="HeadOffice" parent="Tiers/Galaxy" instance=ExtResource("9_office")]
-transform = Transform3D(-0.2747, 0, 0.5891, 0, 0.65, 0, -0.5891, 0, -0.2747, -25.1, 14.2, 62.7)
-stage = 0
-
 [node name="Lanes" type="MeshInstance3D" parent="Tiers/Galaxy"]
 gi_mode = 0
 cast_shadow = 0
@@ -1719,7 +1715,7 @@ script = ExtResource("8_lanes")
 
 [node name="HeadOffice" parent="Tiers/Universe" instance=ExtResource("9_office")]
 transform = Transform3D(2.86, 0, 0, 0, 2.86, 0, 0, 0, 2.86, 0, 0, 0)
-stage = 3
+stage = 4
 
 [node name="QueueTag1" type="Label3D" parent="Tiers/Universe"]
 visible = false

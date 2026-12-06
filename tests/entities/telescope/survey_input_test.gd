@@ -415,15 +415,6 @@ func test_a_right_click_on_a_queued_cluster_takes_its_tag_off() -> void:
 	assert_array(Array(survey.station_queue)).is_equal([1])
 
 
-func test_a_sweep_drags_the_beam_toward_the_side_of_the_barrel_the_cursor_is_on() -> void:
-	var survey := Survey.new()
-	await _cosmos(survey)
-	survey.station_yaw = survey.bearing(1)
-	var left := _input.sweep_direction(_cluster(29))
-	assert_float(left).is_equal(signf(angle_difference(survey.station_yaw, survey.bearing(29))))
-	assert_float(_input.sweep_direction(_cluster(36))).is_equal(-left)
-
-
 func test_a_drag_on_the_universe_still_sends_drones_along_the_filaments() -> void:
 	var survey := Survey.new()
 	await _cosmos(survey)
@@ -432,42 +423,30 @@ func test_a_drag_on_the_universe_still_sends_drones_along_the_filaments() -> voi
 	assert_int(survey.fleets[0].target).is_equal(1)
 
 
-func test_without_sweeping_reforms_a_held_mouse_never_sweeps() -> void:
-	var survey := Survey.new()
-	await _cosmos(survey)
-	assert_bool(_input.sweep(true)).is_false()
-	_button(_cluster(1), true)
-	assert_bool(_input.sweeping).is_false()
-	_button(_cluster(1), false)
-	assert_array(Array(survey.station_queue)).is_equal([1])  # Still a click.
-
-
 func test_a_click_during_a_beam_queues_a_directive_and_never_cuts_the_beam() -> void:
 	var survey := Survey.new()
 	await _cosmos(survey)
-	survey.save.stamped.append(Survey.CARD_SWEEP)
 	survey._beam = Survey.BEAM
 	_button(_cluster(1), true)
 	_move(_cluster(1) + Vector2(SurveyInput.CLICK - 1.0, 0.0))  # A hand that shakes a little.
-	assert_bool(_input.sweeping).is_false()
 	_button(_cluster(1), false)
 	assert_array(Array(survey.station_queue)).is_equal([1])
 	assert_bool(survey.station_firing).is_true()
 
 
-func test_a_held_mouse_that_moves_past_a_click_sweeps_the_beam_and_letting_go_ends_it() -> void:
+func test_a_click_on_our_body_or_its_handles_is_never_a_directive() -> void:
 	var survey := Survey.new()
 	await _cosmos(survey)
-	survey.save.stamped.append(Survey.CARD_SWEEP)
-	survey._beam = Survey.BEAM
-	_button(_cluster(1), true)
-	assert_bool(_input.sweeping).is_false()
-	_move(_cluster(1) + Vector2(SurveyInput.CLICK + 20.0, 0.0))
-	assert_bool(_input.sweeping).is_true()
-	assert_float(survey._beam).is_equal(Survey.SWEEP_TIME)
-	_button(_cluster(1), false)
-	assert_bool(survey.station_firing).is_false()
-	assert_array(Array(survey.station_queue)).is_empty()  # A sweep is never a click.
+	survey.station_target = -1
+	_button(_cluster(0), true)
+	_button(_cluster(0), false)
+	_input._process(0.0)
+	assert_object(_input.tabs_on).is_not_null()
+	var handle: Vector2 = _input.tab_spot(_input.tabs_on, 0, _input.tabs_flipped(_input.tabs_on))
+	_button(handle, true)
+	_button(handle, false)
+	assert_array(Array(survey.station_queue)).is_empty()
+	assert_int(survey.station_target).is_equal(-1)
 
 
 func test_a_double_click_on_empty_space_eases_back_out_of_the_focused_body() -> void:
@@ -543,9 +522,8 @@ func test_the_wheel_zooms_the_universe_in_and_out_within_its_limits() -> void:
 		_wheel(Vector2(400, 300), false)
 	assert_float(_universe.zoom).is_equal(Universe.ZOOM_MAX)
 	assert_float(_universe.view_of(null).origin.distance_to(aim)).is_greater(home)
-	# The wheel takes nothing else: no directive, no sweep.
+	# The wheel takes nothing else: no directive.
 	assert_array(Array(survey.station_queue)).is_empty()
-	assert_bool(_input.sweeping).is_false()
 
 
 func test_pressing_a_body_of_ours_puts_out_share_tabs_and_a_drag_from_one_sends_its_share() -> void:

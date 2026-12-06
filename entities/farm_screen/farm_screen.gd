@@ -103,10 +103,11 @@ const SHAKE_HZ := 9.0
 const DENIED_RED := Color(1, 0.25, 0.2)
 ## The desk card that adds the status row.
 const STATUS_CARD := "farm_readout"
-## ORBITAL ALLOTMENTS (chapter 4's desk card): every whole place the survey tape has gained since the
-## launch raises the farm yield by ALLOT_RATE (×SurveyTree.STEP.allot per ALLOTMENT YIELD step).
+## ORBITAL ALLOTMENTS (chapter 4's desk card, user 2026-12-06): every body the survey has turned to
+## cabbage (save.bodies_converted: planet, star or cluster) raises the farm yield by ALLOT_RATE
+## (×SurveyTree.STEP.allot per ALLOTMENT YIELD step). tools/survey_sim.py sets it.
 const ALLOT_CARD := "allotments"
-const ALLOT_RATE := 0.03
+const ALLOT_RATE := 0.01
 ## Cursors over the screen: a pointer on what is clicked (the next locked square, the pack buttons
 ## in the scene), an open hand on what can be picked up or pulled (the seed box, a ripe cabbage), a
 ## closed one while holding a seed or pulling. FarmTv skins the three shapes with glove images.
@@ -657,12 +658,12 @@ static func harvest_yield(save: SaveGame, by_hand := false, i := -1) -> int:
 	return roundi(units * (1.0 + allotment_bonus(save)))
 
 
-## ORBITAL ALLOTMENTS' share on top of every harvest (0.3 = +30%): ALLOT_RATE per whole tape place
-## since the launch (the tape starts at place 0), the rate ×1.6 per ALLOTMENT YIELD step; 0 before the card.
+## ORBITAL ALLOTMENTS' share on top of every harvest (0.3 = +30%): ALLOT_RATE per body converted
+## (save.bodies_converted), the rate ×1.6 per ALLOTMENT YIELD step; 0 before the card.
 static func allotment_bonus(save: SaveGame) -> float:
 	if not save.stamped.has(ALLOT_CARD):
 		return 0.0
-	return ALLOT_RATE * SurveyTree.mult(save, "allot") * floorf(Survey.tape_places(save.universe_owned) + 1e-9)
+	return ALLOT_RATE * SurveyTree.mult(save, "allot") * save.bodies_converted
 
 
 ## The status row's ORBITAL ALLOTMENTS line: "UNIVERSE YIELD +30%".

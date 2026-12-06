@@ -53,31 +53,6 @@ resource_local_to_scene = true
 transform_format = 1
 mesh = SubResource("BulgeBall")
 
-[sub_resource type="Gradient" id="Dashes"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.5)
-colors = PackedColorArray(0.7, 0.72, 0.71, 0.9, 0.7, 0.72, 0.71, 0)
-
-[sub_resource type="GradientTexture1D" id="DashTex"]
-gradient = SubResource("Dashes")
-width = 16
-
-[sub_resource type="StandardMaterial3D" id="HatchInk"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-no_depth_test = true
-albedo_texture = SubResource("DashTex")
-uv1_scale = Vector3(28, 1, 1)
-texture_filter = 0
-
-[sub_resource type="TorusMesh" id="HatchRing"]
-material = SubResource("HatchInk")
-inner_radius = 1.4
-outer_radius = 1.5
-rings = 64
-ring_segments = 4
-
 [node name="UniverseNode" instance=ExtResource("1_planet")]
 spin = 0.04
 material = SubResource("Halo")
@@ -102,12 +77,6 @@ mesh = SubResource("Ball")
 transform = Transform3D(1.5, 0, 0, 0, 1.2, 0, 0, 0, 1.5, 0, 0, 0)
 mesh = SubResource("Ball")
 material_override = SubResource("Heart")
-
-[node name="Hatch" type="MeshInstance3D" parent="Body/Globe"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-mesh = SubResource("HatchRing")
 
 [node name="Galaxies" type="MultiMeshInstance3D" parent="Body/Globe"]
 gi_mode = 0

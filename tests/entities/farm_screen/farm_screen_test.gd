@@ -2134,23 +2134,31 @@ func test_the_farm_and_its_workers_stand_still_once_the_gun_is_bought() -> void:
 	assert_bool(FarmScreen.runs(save)).is_false()
 
 
-func test_each_decimal_place_the_tape_gains_raises_farm_yield_three_percent() -> void:
+func test_each_body_converted_raises_farm_yield_one_percent() -> void:
 	var save := _farm()
 	save.farm_squares = PackedInt32Array([0])
 	save.farm_square_mult = 1000.0
 	var base := FarmScreen.harvest_yield(save, false, 0)
-	save.universe_owned = SurveyTree.place_pct(10.0)
+	save.bodies_converted = 30
 	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(base)  # Not before ORBITAL ALLOTMENTS.
 	save.stamped.append(FarmScreen.ALLOT_CARD)
 	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * 1.30))
-	save.universe_owned = SurveyTree.place_pct(10.6)  # Only whole places count.
-	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * 1.30))
-	save.universe_owned = SurveyTree.place_pct(11.0)
+	save.bodies_converted = 33
 	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * 1.33))
 	TranslationServer.set_locale("en")  # Put back in after_test.
 	assert_str(FarmScreen.universe_yield_text(save)).is_equal("UNIVERSE YIELD +33%")
 	save.survey_tree = {allot = 1}  # ALLOTMENT YIELD I: the rate ×1.6.
-	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * (1.0 + 0.048 * 11)))
+	assert_int(FarmScreen.harvest_yield(save, false, 0)).is_equal(roundi(base * (1.0 + 0.016 * 33)))
+
+
+func test_orbital_allotments_is_felt_from_the_day_it_is_stamped() -> void:
+	# Dealt at 9 planets: about ten bodies are ours when it is bought, +10% at once and +25% by early GALAXY.
+	var save := _farm()
+	save.stamped.append(FarmScreen.ALLOT_CARD)
+	save.bodies_converted = 10
+	assert_float(FarmScreen.allotment_bonus(save)).is_greater_equal(0.1)
+	save.bodies_converted = 25
+	assert_float(FarmScreen.allotment_bonus(save)).is_greater_equal(0.25)
 
 
 func test_a_ripe_farm_squares_chapter_4_harvest_prints_short_like_every_count() -> void:

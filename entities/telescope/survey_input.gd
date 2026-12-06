@@ -16,7 +16,7 @@ extends Node3D
 ## On a lane tier (GALAXY) the drag shows its route along our lanes (`Route`, Survey.route) instead of
 ## the straight line, and a target with no route of ours says NO STANDING while the cursor is on it.
 ## On UNIVERSE a click on a cluster issues a directive (`directive`), a right click on a queued one
-## takes it back, and holding the mouse during a beam sweeps it (`sweep`, after SWEEPING REFORMS).
+## takes it back. A click on a handle or on a body of ours is never a directive.
 ## Once OVERFLOW is stamped, on a lane tier, the tabs of a pressed body of ours get a fourth one,
 ## OVERFLOW (`StandingTab`): a drag from it onto another body draws the body's route (`routing`,
 ## Survey.set_standing: once full, the body sends what it hires there); dragged back onto the body itself
@@ -86,8 +86,6 @@ const CANCEL_TAB := 4
 const DUCKED := 1.0
 const DUCK_PAD := 4.0
 var survey: Survey
-## A held mouse is dragging the beam (SWEEPING REFORMS): its release ends the sweep, not a click.
-var sweeping := false
 var selected: Planet
 ## The body a live drag sends from (null: no drag).
 var dragging: Planet
@@ -111,6 +109,8 @@ var tabs_on: Planet
 var _press_share := -1.0
 var _press_route := false
 var _press_cancel := false
+## The press landed on a handle (its release never issues a directive).
+var _press_tab := false
 ## The board labels hidden under the handles this frame (restored the next).
 var _ducked: Array[Label3D] = []
 var drag_share := -1.0
@@ -204,14 +204,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if motion != null:
 		var was := _cursor
 		_move(motion.position)
-		if sweeping:
-			survey.sweep(true, sweep_direction(motion.position))
-		elif panning:
+		if panning:
 			_universe.pan_by(_on_board(was, 0.0) - _on_board(motion.position, 0.0))
 		elif _pressed and dragging == null and redirecting == null and not _owns(_press_on) \
 				and motion.position.distance_to(_press_at) > CLICK:
-			sweeping = sweep(true)  # Only a held mouse that moves sweeps: a short press stays a click.
-			panning = not sweeping and _press_on == null and not lesson_holds()
+			panning = _press_on == null and not lesson_holds()
 		return
 	var button := event as InputEventMouseButton
 	if button == null:
@@ -237,6 +234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_press_share = Survey.SHARES[tab] if tab >= 0 and tab < ROUTE_TAB else -1.0
 		_press_route = tab == ROUTE_TAB
 		_press_cancel = tab == CANCEL_TAB
+		_press_tab = tab >= 0
 		_press_on = tabs_on if tab >= 0 else _universe.pick(button.position)
 		if tab >= 0:
 			gestured.emit(&"Handle")
@@ -246,10 +244,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_picked_on = tabs_on
 		_press_fleet = fleet_near(button.position) if _press_on == null else null
 		_cursor = button.position
-	elif sweeping:
-		sweep(false)
-		sweeping = false
-		_pressed = false
 	elif panning:
 		panning = false
 		_pressed = false
@@ -360,7 +354,8 @@ func _release(screen: Vector2, half := false) -> void:
 		tabs_on = null
 	elif _pressed:
 		selected = _press_on
-		directive(_press_on)
+		if not _press_tab:
+			directive(_press_on)
 		if _press_on != null:
 			gestured.emit(&"Select")
 	_pressed = false
@@ -728,26 +723,6 @@ func unqueue(planet: Planet) -> bool:
 	survey.unqueue(planet.index)
 	gestured.emit(&"Cancel")
 	return true
-
-
-## SWEEPING REFORMS: holding the mouse down during a beam and moving it over CLICK px (a shorter press
-## is a click: a directive, the beam runs on) drags it (Survey.sweep(true)) toward the
-## side of the barrel the cursor is on (`sweep_direction`); letting go ends the sweep (false). True
-## while a hold has a sweep going.
-func sweep(hold: bool) -> bool:
-	if survey == null or survey.tier != 2:
-		return false
-	if hold and not (Survey.stamped(survey.save, Survey.CARD_SWEEP) and survey.station_firing):
-		return false
-	survey.sweep(hold, sweep_direction(_cursor))
-	return hold
-
-
-## Which way a sweep drags with the cursor at `screen`: +1 when the cursor's heading from the HEAD
-## OFFICE lies at a larger yaw than the barrel's (Survey.station_yaw), else -1.
-func sweep_direction(screen: Vector2) -> float:
-	var at := _on_board(screen, _universe.station.global_position.y) - _universe.station.global_position
-	return 1.0 if angle_difference(survey.station_yaw, Universe.heading_to(at)) >= 0.0 else -1.0
 
 
 ## Whether a drag from `planet` sends: ours, or grey with our drones still on it (Survey.recallable).

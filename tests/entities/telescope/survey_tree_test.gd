@@ -147,7 +147,7 @@ func test_early_steps_count_planets_later_ones_systems_then_galaxies() -> void:
 	assert_float(Survey.tape_places(SurveyTree.place_pct(10.0))).is_equal_approx(10.0, 0.0001)
 	# SYSTEM's steps (opened by the clause, met on SYSTEM) count planets; GALAXY's systems; UNIVERSE's galaxies.
 	var expect := {employee_month = "planets", fleet_1 = "planets", fleet_2 = "planets", onboard_2 = "planets",
-			transit_2 = "systems", fleet_4 = "systems", open_door = "systems", pivot_1 = "galaxies", countersign_2 = "galaxies"}
+			transit_2 = "systems", fleet_4 = "systems", open_door = "systems", notice_2 = "galaxies", notice_3 = "galaxies"}
 	for id: String in expect:
 		assert_str(SurveyGate.unit_of(SurveyTree.node_data(id))).override_failure_message(id).is_equal(expect[id])
 	# Each unit is the stage's: systems' places lie on GALAXY's stretch of the tape, galaxies' past it.
@@ -173,7 +173,7 @@ func test_a_step_shows_its_count_with_progress_the_icon_of_what_it_counts_and_a_
 	assert_str(line.text).is_equal("PLANETS: 7/7")  # Never past the need.
 	assert_object(SurveyGate.box(line.met)).is_same(SurveyGate.BOX_ON)
 	assert_object(SurveyGate.line(SurveyTree.node_data("fleet_3"), save).icon).is_same(SurveyGate.ICON.systems)
-	assert_object(SurveyGate.line(SurveyTree.node_data("pivot_1"), save).icon).is_same(SurveyGate.ICON.galaxies)
+	assert_object(SurveyGate.line(SurveyTree.node_data("notice_2"), save).icon).is_same(SurveyGate.ICON.galaxies)
 	assert_str(SurveyGate.text(SurveyTree.node_data("fleet_3"), save)).is_equal("SYSTEMS: 0/18")
 	TranslationServer.set_locale("de")
 	assert_str(SurveyGate.text(SurveyTree.node_data("fleet_3"), save)).is_equal("SYSTEME: 0/18")
@@ -324,7 +324,7 @@ func test_the_head_office_opens_with_the_stalk_and_the_supply_line_with_orbital_
 	var save := _save(30.0)
 	save.coins = 3000000000
 	save.stock = 10000000
-	var office := ["notice_1", "pivot_1", "countersign_1", "open_door"]
+	var office := ["notice_1", "open_door"]
 	for id: String in office + ["allot_1"]:
 		assert_bool(SurveyTree.is_shown(id, save)).override_failure_message(id).is_false()
 	save.stamped.append(SurveyTree.STALK_CARD)
@@ -335,12 +335,24 @@ func test_the_head_office_opens_with_the_stalk_and_the_supply_line_with_orbital_
 	assert_bool(SurveyTree.can_buy("allot_1", save)).is_true()
 
 
-func test_the_head_office_steps_charge_sooner_turn_faster_and_shorten_the_countersignature_wait() -> void:
+func test_the_head_office_steps_charge_sooner() -> void:
 	var save := SaveGame.new()
-	save.survey_tree = {notice = 3, pivot = 5, countersign = 2}
+	save.survey_tree = {notice = 3, pivot = 5, countersign = 2}  # The retired chains an old save kept do nothing.
 	assert_float(22.0 * SurveyTree.mult(save, "notice")).is_equal_approx(11.3, 0.05)
-	assert_float(4.0 * SurveyTree.mult(save, "pivot")).is_equal_approx(12.2, 0.05)
-	assert_float(20.0 * SurveyTree.mult(save, "countersign")).is_equal_approx(11.25, 0.01)
+	assert_float(SurveyTree.mult(save, "pivot")).is_equal(1.0)
+	assert_float(SurveyTree.mult(save, "countersign")).is_equal(1.0)
+	for id: String in ["pivot_1", "countersign_1"]:
+		assert_bool(SurveyTree.node_data(id).is_empty()).override_failure_message(id).is_true()
+
+
+func test_fleet_and_onboarding_each_get_a_fifth_step() -> void:
+	for id: String in ["fleet_5", "onboard_5"]:
+		var node := SurveyTree.node_data(id)
+		assert_bool(node.is_empty()).override_failure_message(id).is_false()
+		assert_str(SurveyGate.unit_of(node)).override_failure_message(id).is_equal("systems")
+	var save := SaveGame.new()
+	save.survey_tree = {fleet = 5}
+	assert_float(SurveyTree.mult(save, "fleet")).is_equal_approx(pow(1.25, 5), 1e-9)
 
 
 func test_allotment_yield_is_paid_in_cabbages_and_waits_for_the_tape_after_minute_sixty_eight() -> void:
@@ -357,9 +369,7 @@ func test_allotment_yield_is_paid_in_cabbages_and_waits_for_the_tape_after_minut
 
 
 func test_every_survey_step_after_minute_sixty_eight_costs_its_planned_price() -> void:
-	var prices := {pivot_3 = 550000000, pivot_4 = 800000000,
-			pivot_5 = 1100000000, countersign_1 = 1200000000, countersign_2 = 1600000000, allot_1 = 400000,
-			allot_2 = 800000, allot_3 = 1200000}
+	var prices := {allot_1 = 400000, allot_2 = 600000, allot_3 = 700000}
 	for id: String in prices:
 		assert_int(SurveyTree.price_of(id, SaveGame.new())).override_failure_message(id).is_equal(prices[id])
 		assert_float(_place_of(SurveyTree.node_data(id))).override_failure_message(id).is_greater_equal(PLACE_AT_68 - 0.05)

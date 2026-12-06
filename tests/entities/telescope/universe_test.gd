@@ -685,19 +685,11 @@ func test_galaxy_nodes_show_their_state_on_the_shell() -> void:
 	assert_bool((universe.board(1)[1].get_node("Body/Globe/State") as Node3D).visible).is_false()
 
 
-func test_each_head_office_section_card_adds_its_layer_to_the_scaffold() -> void:
+func test_the_galaxy_shows_no_head_office_at_all() -> void:
 	var universe := _universe()
-	var survey := _galaxy_survey(universe)
-	var office := universe.get_node("Tiers/Galaxy/HeadOffice") as HeadOffice
-	universe.sync(survey)
-	assert_int(office.stage).is_equal(HeadOffice.STAGE_SCAFFOLD)
-	assert_bool(office.scaffold.visible and not office.heart.visible).is_true()
-	var expected := [HeadOffice.STAGE_HEART, HeadOffice.STAGE_LEAVES, HeadOffice.STAGE_COMPLETE]
-	for k in Universe.STATION_CARDS.size():
-		survey.save.stamped.append(Universe.STATION_CARDS[k])
-		universe.sync(survey)
-		assert_int(office.stage).is_equal(expected[k])
-	assert_bool(office.scaffold.visible and office.heart.visible and office.leaves.visible and office.stalk.visible).is_true()
+	universe.sync(_galaxy_survey(universe))
+	assert_object(universe.get_node_or_null("Tiers/Galaxy/HeadOffice")).is_null()
+	assert_bool(universe.station.is_visible_in_tree()).is_false()
 
 
 ## The GALAXY home in a 1600 × 900 frame: the universe, its camera there, and the screen half size.
@@ -720,26 +712,6 @@ func test_every_galaxy_node_sits_inside_ninety_five_percent_of_the_home_frame() 
 		for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 			var off := (universe.camera.unproject_position(at + edge * planet.size) - half).abs() / half
 			assert_bool(off.x < 0.95 and off.y < 0.95).override_failure_message("%s leaves the frame %s" % [planet.title, off]).is_true()
-
-
-func test_the_head_office_hangs_in_the_lower_left_foreground_clear_of_every_node() -> void:
-	var frame := _galaxy_frame()
-	var universe: Universe = frame[0]
-	var half: Vector2 = frame[1]
-	var office := universe.get_node("Tiers/Galaxy/HeadOffice") as Node3D
-	var spot := universe.camera.unproject_position(universe.to_local(office.global_position))
-	assert_float(spot.x).is_less(half.x)  # Left half.
-	assert_float(spot.y).is_greater(half.y)  # Lower half.
-	# On screen, its whole scaffold with it: stamping a section card must be seen (it once sat below the frame).
-	var reach := 2.5 * office.scale.x  # About the scaffold's half length.
-	for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK, Vector3.UP, Vector3.DOWN]:
-		var off := (universe.camera.unproject_position(universe.to_local(office.global_position) + edge * reach) - half).abs() / half
-		assert_bool(off.x < 0.95 and off.y < 0.95).override_failure_message("the HEAD OFFICE leaves the frame %s" % off).is_true()
-	var camera_at := universe.camera.global_position
-	for planet in universe.board(1):
-		assert_float(camera_at.distance_to(office.global_position)).is_less(camera_at.distance_to(planet.centre()))
-		var node := universe.camera.unproject_position(universe.to_local(planet.centre()))
-		assert_float(node.distance_to(spot)).override_failure_message(planet.title).is_greater(120.0)
 
 
 func test_the_universe_has_a_home_of_its_own() -> void:
@@ -931,8 +903,7 @@ func test_the_head_office_sits_on_local_group_at_the_board_centre() -> void:
 	assert_object(universe.station).is_same(station)
 	var home := universe.board(2)[0].centre()
 	assert_float(Vector2(station.global_position.x, station.global_position.z).distance_to(Vector2(home.x, home.z))).is_less(0.01)
-	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMPLETE)  # Built, not commissioned until the survey says so.
-	assert_object(universe.head_office).is_not_same(station)  # GALAXY's scaffold is its own.
+	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)  # It only ever shows built.
 
 
 func test_on_the_universe_drone_one_wears_no_tag_and_the_station_is_captioned_not_to_scale() -> void:
@@ -946,24 +917,34 @@ func test_on_the_universe_drone_one_wears_no_tag_and_the_station_is_captioned_no
 	assert_bool(caption.is_visible_in_tree()).is_true()
 
 
-func test_the_universe_station_shows_commissioned_only_once_commissioned_else_the_sections_built() -> void:
+func test_the_universe_station_shows_only_once_commissioned_and_then_built() -> void:
 	var universe := _universe()
-	var survey := _universe_survey(universe, Survey.new())  # THE STALK not stamped: nothing commissions.
-	survey.save.stamped.append_array(["station_heart", "station_leaves"])
+	var survey := _universe_survey(universe, Survey.new())  # THE HEAD OFFICE not stamped: nothing commissions.
+	survey.save.stamped.append_array(["station_heart", "station_leaves"])  # Retired sections an old save kept.
 	universe.sync(survey)
 	assert_bool(survey.save.station_commissioned).is_false()
-	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_LEAVES)
+	assert_bool(universe.station.visible).is_false()
 	survey.save.stamped.append(Survey.CARD_STALK)
 	survey.step(0.0)
 	universe.sync(survey)
+	assert_bool(universe.station.visible).is_true()
 	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
 
 
-func test_the_head_office_is_drawn_at_half_its_first_size_on_both_boards() -> void:
+func test_commissioning_flies_the_station_in_and_lands_it_on_its_place() -> void:
+	var universe := _universe()
+	var home := universe.station.position
+	universe.commission()
+	assert_float(universe.station.position.distance_to(home)).is_greater(10.0)
+	assert_bool(universe.commissioning()).is_true()
+	universe._opening.custom_step(Universe.FLY_SECONDS + HeadOffice.OPEN_SECONDS + 0.1)
+	assert_bool(universe.station.position.is_equal_approx(home)).is_true()
+	assert_float(universe.station.open_amount).is_equal_approx(1.0, 1e-6)
+
+func test_the_head_office_is_drawn_at_half_its_first_size() -> void:
 	var universe := _universe()
 	# First drawn at 4.4 (UNIVERSE; 5.72 once the board was drawn 1.3x wider) and 1.3 (GALAXY's scaffold, after it moved back into the frame); the user asked for it 50% smaller.
 	assert_vector(universe.station.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 2.86, Vector3.ONE * 1e-3)
-	assert_vector(universe.head_office.global_basis.get_scale()).is_equal_approx(Vector3.ONE * 0.65, Vector3.ONE * 1e-3)
 
 
 func test_the_head_office_barrel_stays_short_of_the_inner_ring() -> void:
@@ -1016,32 +997,6 @@ func test_a_clusters_galaxies_stand_at_different_heights_and_tilts_not_flat_on_t
 	assert_float(high - low).is_greater(0.3)
 	assert_int(tilts.size()).is_greater(2)
 	assert_float((placed[0].disc as Transform3D).basis.get_scale().x).is_greater((placed[1].disc as Transform3D).basis.get_scale().x)
-
-
-func test_a_holding_awaiting_countersignature_wears_the_grey_hatch_ring() -> void:
-	var universe := _universe()
-	var survey := _universe_survey(universe, Survey.new())
-	universe.sync(survey)
-	var board := universe.board(2)
-	assert_bool(Universe.is_hatched(board[2])).is_false()
-	survey.signoffs[2] = 1
-	survey.signoff_at[2] = survey.time
-	universe.sync(survey)
-	assert_bool(Universe.is_hatched(board[2])).is_true()
-	assert_bool(Universe.is_hatched(board[4])).is_false()
-	survey.signoff_at[2] = survey.time - Survey.countersign_wait(survey.save)
-	universe.sync(survey)
-	assert_bool(Universe.is_hatched(board[2])).is_false()
-
-
-func test_a_holding_taken_while_awaiting_countersignature_drops_the_hatch_ring() -> void:
-	var universe := _universe()
-	var survey := _universe_survey(universe, Survey.new())
-	survey.signoffs[2] = 1
-	survey.signoff_at[2] = survey.time
-	survey.owner[2] = Survey.OURS
-	universe.sync(survey)
-	assert_bool(Universe.is_hatched(universe.board(2)[2])).is_false()
 
 
 func test_the_universe_names_only_home_and_the_holdings() -> void:
@@ -1178,36 +1133,16 @@ func test_the_queue_tags_number_the_clusters_queued_for_a_directive() -> void:
 	assert_bool(tags[0].visible).is_false()
 
 
-func test_commissioning_opens_the_leaves_once_over_three_seconds_and_leaves_the_scaffold_on_the_galaxy() -> void:
-	var universe := _universe()
-	universe.sync(_universe_survey(universe, Survey.new()))
-	universe.commission()
-	assert_bool(universe.commissioning()).is_true()
-	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
-	universe.show_station(0.0, 0.0, false, -1, false, 10.0)  # The frame-by-frame leaves wait for it.
-	assert_float(universe.station.open_amount).is_less(0.01)
-	universe._opening.custom_step(HeadOffice.OPEN_SECONDS + 0.01)
-	assert_float(universe.station.open_amount).is_equal_approx(1.0, 1e-3)
-	assert_bool(universe.commissioning()).is_false()
-	assert_bool(universe.head_office.scaffold.visible).is_true()
-
-
-func test_the_final_directive_turns_at_the_same_speed_whatever_the_pivot_level() -> void:
-	var slow := SaveGame.new()
-	var fast := SaveGame.new()
-	fast.survey_tree = {pivot = 5}
-	assert_float(Survey.turn_rate(fast)).is_greater(Survey.turn_rate(slow))  # PIVOT turns the station faster in play...
-	# ...but the finale's turn takes neither save: one second is FINALE_TURN, the short way round.
+func test_the_final_directive_turns_at_its_own_speed() -> void:
+	# The finale's turn takes no save: one second is FINALE_TURN, the short way round.
 	assert_float(Universe.finale_turn(0.0, PI * 0.9, 1.0)).is_equal_approx(Universe.FINALE_TURN, 1e-6)
 	assert_float(Universe.finale_turn(0.0, -PI * 0.9, 1.0)).is_equal_approx(-Universe.FINALE_TURN, 1e-6)
 	assert_float(Universe.finale_turn(0.0, 0.01, 1.0)).is_equal_approx(0.01, 1e-6)  # Never past its aim.
 
 
-func test_the_final_directive_turns_slower_than_a_fully_pivoted_station() -> void:
-	var top := SaveGame.new()
-	top.survey_tree = {pivot = 5}
+func test_the_final_directive_turns_slower_than_the_station_in_play() -> void:
 	assert_float(rad_to_deg(Universe.FINALE_TURN)).is_equal_approx(7.0, 0.5)
-	assert_float(Universe.FINALE_TURN).is_less(Survey.turn_rate(top))
+	assert_float(Universe.FINALE_TURN).is_less(Survey.turn_rate(SaveGame.new()))
 
 
 func test_the_final_directive_turns_the_head_office_to_face_the_camera_and_fires_at_it() -> void:
@@ -1905,7 +1840,7 @@ func test_the_commissioning_hum_fades_out_and_stops_once_the_leaves_are_open() -
 	universe.commission()
 	assert_bool(hum.playing).is_true()
 	Engine.time_scale = 10.0  # after_test sets it back, also when the test aborts.
-	await await_millis(8000)  # Game time (the timer runs at time_scale too): past the open and the fade.
+	await await_millis(10000)  # Game time (the timer runs at time_scale too): past the fly-in, the open and the fade.
 	assert_bool(hum.playing).is_false()
 	assert_float(hum.volume_db).is_equal(loud)
 

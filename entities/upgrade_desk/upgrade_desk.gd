@@ -480,7 +480,8 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 	{id = "extended_survey", price = 2000000, planets = 3, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them."},
 	{id = "allotments", price = 3000000, also = {findings = 50000}, planets = 9, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
-		body = "The farm grows 3% more cabbages for each tenfold rise in universe share since the launch. SUPPLY LINE opens on the SURVEY sheet."},
+		body = "Every converted body is now a company allotment.
+The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet."},
 	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, planets = 11, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
 		body = "The Sun can now be turned into cabbage, twice as fast as anything else."},
 	# GALAXY (section 7). Besides the count, save gates, checked and never spent (due): `tier` (the
@@ -502,20 +503,16 @@ The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with F
 	# (`targeting`) is retired (user 2026-12-06): a save that stamped it keeps the id, skipped (card_data is empty).
 	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "OVERFLOW", needs = ["replication_clause"],
 		body = "A full body sends its new interns along its overflow route. With no route, it stops hiring. To draw one, drag a body's OVERFLOW handle onto the next body."},
-	{id = "station_heart", price = 10000000, systems = 300, survey = true, title = "THE HEAD OFFICE, SECTION 1 OF 3: THE HEART", needs = ["drone_spec"],
-		body = "Section 1 of the HEAD OFFICE: the core goes into the scaffold in the foreground of the galaxy."},
-	{id = "station_leaves", price = 15000000, systems = 30000, survey = true, title = "THE HEAD OFFICE, SECTION 2 OF 3: OUTER LEAVES", needs = ["station_heart"],
-		body = "Section 2 of the HEAD OFFICE: the leaves close around the core."},
 	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["drone_spec"],
 		body = "Assertiveness is now an agile competency. The drones have been sent on a course.
 Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
-	{id = "station_stalk", price = 20000000, systems = 190000000, survey = true, title = "THE HEAD OFFICE, SECTION 3 OF 3: THE STALK", needs = ["station_leaves"],
-		body = "The HEAD OFFICE is complete and starts work when the survey turns to the UNIVERSE. THE HEAD OFFICE opens on the SURVEY sheet."},
-	# UNIVERSE (section 7).
-	{id = "standing_directive", price = 30000000, also = {findings = 75000}, tier = 2, galaxies = 2000000000, survey = true, title = "STANDING DIRECTIVE", needs = ["station_stalk"],
-		body = "When idle, the Head Office picks its own target: the largest cluster it may turn into cabbage, holdings first."},
-	{id = "sweeping_reforms", price = 1600000000, also = {stock = 1200000}, galaxies = 500000000000, survey = true, title = "SWEEPING REFORMS", needs = ["standing_directive"],
-		body = "One beam converts many clusters: hold the mouse during a beam to sweep it for 5 s. A holding takes one sign-off per sweep."},
+	# UNIVERSE (section 7). THE HEAD OFFICE (user 2026-12-06): one card, dealt at the UNIVERSE turn
+	# (`tier`; its count, one whole galaxy, is the GALAXY board filed). Stamped, the station flies in built
+	# (Universe.commission). The SECTION cards (station_heart, station_leaves; station_stalk is this card's
+	# id), STANDING DIRECTIVE and SWEEPING REFORMS are retired: a save that stamped them keeps the ids,
+	# skipped (card_data is empty).
+	{id = "station_stalk", price = 30000000, tier = 2, galaxies = 1, survey = true, title = "THE HEAD OFFICE", needs = ["drone_spec"],
+		body = "Head office has approved a head office.\nThe station arrives fully built. Click a cluster next to one of ours and it fires there. A holding takes 1 to 3 shots. THE HEAD OFFICE opens on the SURVEY sheet."},
 	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
 	# reference run (tools/survey_sim.py) a few minutes into the battles, bought on the next look.
 	{id = "minute_silence", price = 8000000, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["drone_spec"],
@@ -523,7 +520,7 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# THE FINALE (research/chapter4-survey.md §6, slice 4). Once THE SURVEY is complete (`done`:
 	# save.survey_done) the former staff write in: five free memos on the priority form (oxblood stock,
 	# no blue band), each stamped deals the next by `needs` (the player's stamp paces them, about 14 s
-	# each in the reference run). Not `survey` cards: an unbought SWEEPING REFORMS in the tray must
+	# each in the reference run). Not `survey` cards: an unbought survey card in the tray must
 	# never hold them back, and a full tray makes room for them (_process). 1-4 are typed crooked
 	# (`crooked`, UpgradeCard). memo_1 rolls the map table's world sheet up as ARCHIVED: EARTH
 	# (MapTable.archived); apply() prints each one's closing line on the survey tape. memo_5 deals

@@ -55,8 +55,8 @@ const HINT_HANDLES := "DRAG FROM YOUR BODY. DROP ON A HANDLE TO PICK 100 / 50 / 
 ## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, OVERFLOW (its
-## handle on a pressed body) on a lane tier with OVERFLOW, the directive once the HEAD OFFICE is up,
-## the sweep with SWEEPING REFORMS. Each says in plain words which button, from where, to where, and what
+## handle on a pressed body) on a lane tier with OVERFLOW, and the directive once the HEAD OFFICE is up.
+## Each says in plain words which button, from where, to where, and what
 ## it does. A new gesture is announced on the tape by its short HELP name only (CONTROL_TAPE: one line,
 ## the rule itself is the HELP row marked NEW) for ANNOUNCE_TIME s while the HELP tab pulses for NEW_TIME
 ## s; seen once (save.tooltips_seen), it never is again.
@@ -77,7 +77,6 @@ const CONTROLS_HELP := {
 			["OVERFLOW HANDLE", "Click your body, drag it onto another. Once full, the body sends its new hires there."],
 	CONTROLS_DIRECTIVE:
 			["CLICK A CLUSTER", "Queue it for the Head Office's beam. Right-click its number to take it back."],
-	CONTROLS_SWEEP: ["HOLD + DRAG IN A BEAM", "Swing the beam while it fires."],
 }
 const HELP_ROW := preload("res://entities/telescope/help_row.tscn")
 ## How long a newly unlocked gesture stays marked NEW in the HELP panel (s).
@@ -87,7 +86,6 @@ const CONTROLS_REDIRECT := "DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TAR
 ## route (SurveyInput).
 const CONTROLS_ROUTE := "OVERFLOW: CLICK YOUR BODY, DRAG FROM THE OVERFLOW HANDLE"
 const CONTROLS_DIRECTIVE := "CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT"
-const CONTROLS_SWEEP := "WHILE THE BEAM FIRES, HOLD THE MOUSE AND DRAG: SWING THE BEAM"
 const CONTROL_TAPE := "NEW CONTROL: %s · SEE HELP"
 const ANNOUNCE_TIME := 9.0
 const NEW_TIME := 6.0
@@ -462,7 +460,7 @@ func stage_text() -> String:
 	if survey.started() and survey.old_grievances() > 0:
 		parts.append(tr("OUTSTANDING GRIEVANCES: %d") % survey.old_grievances())
 	if survey.station_on() and not survey.sealed:  # Sealed: nothing left to charge for.
-		parts.append(charge_text(survey.station_charge))
+		parts.append(charge_text(survey.charge_fraction()))
 	return " · ".join(parts)
 
 
@@ -480,8 +478,6 @@ static func controls(of: Survey) -> Array[String]:
 		out.append(CONTROLS_ROUTE)
 	if of.station_on():
 		out.append(CONTROLS_DIRECTIVE)
-	if of.tier == 2 and Survey.stamped(save, Survey.CARD_SWEEP):
-		out.append(CONTROLS_SWEEP)
 	return out
 
 
@@ -684,15 +680,11 @@ func survey_tip(planet: Planet) -> String:
 	return "\n".join(lines)
 
 
-## A grey holding's slip lines: only the HEAD OFFICE closes it, one sign-off per directive
-## (AWAITING SIGN-OFF n/need), and after each it awaits countersignature for some seconds.
+## A grey holding's slip lines: only the HEAD OFFICE closes it, one sign-off per shot
+## (AWAITING SIGN-OFF n/need: 1 to 3 shots by its size).
 func holding_lines(i: int) -> Array[String]:
-	var lines: Array[String] = [tr("HOLDING · HEAD OFFICE ONLY")]
-	lines.append(tr("AWAITING SIGN-OFF %d/%d") % [survey.signoffs[i], survey.signoffs_needed(i)])
-	var wait := survey.countersign_left(i)
-	if wait > 0.0:  # The count is kept with its dot and unit (no-break spaces): the slip never wraps it alone.
-		lines.append(tr("AWAITING COUNTERSIGNATURE · %d S").replace(" · %d S", NBSP + "·" + NBSP + "%d" + NBSP + "S") % ceili(wait))
-	return lines
+	return [tr("HOLDING · HEAD OFFICE ONLY"),
+			tr("AWAITING SIGN-OFF %d/%d") % [survey.signoffs[i], survey.signoffs_needed(i)]]
 
 
 func sheet_open() -> bool:

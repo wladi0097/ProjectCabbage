@@ -214,8 +214,7 @@ func test_every_start_has_its_button_in_the_chapter_list() -> void:
 func test_every_survey_tier_start_opens_on_its_tier() -> void:
 	# 4B: SYSTEM just after the launch, LAUNCH PAYLOAD in the tray. 4C: GALAXY just after SYSTEM files
 	# itself, its paper due and DRONE SPECIFICATION open.
-	# 4D: UNIVERSE just after GALAXY files itself, its two papers due, the cards up to THE STALK stamped
-	# and STANDING DIRECTIVE waiting on the tape.
+	# 4D: UNIVERSE just after GALAXY files itself, its two papers due and THE HEAD OFFICE dealt.
 	for at: Array in [[5, 0, "replication_clause"], [6, 1, "drone_spec"], [7, 2, ""]]:
 		var save := _start(at[0])
 		var path: String = ChapterSelect.STARTS[at[0]]
@@ -229,13 +228,15 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 	assert_array(BossReport.due(_start(6))).is_equal(["galaxy_open"])
 	assert_bool(_start(6).stamped.has("rezone_sun")).is_true()
 	var universe := _start(7)
-	assert_array(BossReport.due(universe)).is_equal(["universe_open"])  # The station commissions at the first step.
+	assert_array(BossReport.due(universe)).is_equal(["universe_open"])  # No station before THE HEAD OFFICE is stamped.
 	universe.station_commissioned = true
 	assert_array(BossReport.due(universe)).is_equal(["universe_open", "head_office_operational"])
 	universe.station_commissioned = false
-	assert_bool(universe.stamped.has("station_stalk")).is_true()
+	assert_bool(universe.stamped.has("station_stalk")).is_false()  # THE HEAD OFFICE is dealt at the turn.
+	assert_array(UpgradeDesk.next_cards(universe.stamped, UpgradeDesk.OFFERED, universe)).contains(["station_stalk"])
+	assert_int(universe.bodies_converted).is_equal(59)  # SYSTEM and GALAXY: ORBITAL ALLOTMENTS pays for them.
 	assert_bool(universe.stamped.has("standing_directive")).is_false()
-	assert_bool(UpgradeDesk.survey_waiting(universe)).is_true()
+	assert_bool(UpgradeDesk.survey_waiting(universe)).is_false()  # Nothing waits on the tape: the station is dealt at once.
 
 
 func test_the_universe_start_opens_with_the_galaxys_fleet_as_home_garrison() -> void:

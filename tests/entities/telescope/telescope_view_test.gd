@@ -494,7 +494,7 @@ func _help_new_marks(view: TelescopeView) -> Array:
 func test_every_control_has_a_two_column_help_row_a_bold_caps_gesture_and_a_short_sentence() -> void:
 	var view := _view(true)
 	var survey := _tier_survey(view, 2)
-	survey.save.stamped.append_array([Survey.CARD_ORDERS, Survey.CARD_SWEEP])
+	survey.save.stamped.append(Survey.CARD_ORDERS)
 	survey.save.station_commissioned = true
 	var keys := TelescopeView.controls(survey)
 	keys.append_array([TelescopeView.CONTROLS_REDIRECT, TelescopeView.CONTROLS_ROUTE])  # Other tiers' gestures too.
@@ -509,7 +509,7 @@ func test_every_control_has_a_two_column_help_row_a_bold_caps_gesture_and_a_shor
 func test_the_help_panel_with_everything_unlocked_fits_a_1080_high_screen_and_reads_at_20_px() -> void:
 	var view := _view(true)
 	var survey := _tier_survey(view, 2)
-	survey.save.stamped.append_array([Survey.CARD_ORDERS, Survey.CARD_SWEEP])
+	survey.save.stamped.append(Survey.CARD_ORDERS)
 	survey.save.station_commissioned = true
 	view.open()
 	(view.get_node("%Help") as Button).pressed.emit()
@@ -543,7 +543,7 @@ func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> voi
 	view._process(0.0)
 	var rows := _help_gestures(view)
 	assert_array(rows).contains([gesture.call(TelescopeView.CONTROLS_SHIFT), gesture.call(TelescopeView.CONTROLS_REDIRECT)])
-	assert_array(rows).not_contains([gesture.call(TelescopeView.CONTROLS_SWEEP), gesture.call(TelescopeView.CONTROLS_DIRECTIVE)])
+	assert_array(rows).not_contains([gesture.call(TelescopeView.CONTROLS_DIRECTIVE)])
 	assert_array(_help_new_marks(view)).is_equal([gesture.call(TelescopeView.CONTROLS_SHIFT),
 			gesture.call(TelescopeView.CONTROLS_CANCEL), gesture.call(TelescopeView.CONTROLS_REDIRECT)])
 	view._process(TelescopeView.HELP_NEW_TIME)
@@ -849,7 +849,8 @@ func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commis
 	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_false()
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(2))).is_true()
 	assert_bool(universe.commissioning()).is_true()
-	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)
+	assert_bool(universe.station.visible).is_true()
+	assert_float(universe.station.position.y).is_greater(universe._station_home.y)  # It flies in, built.
 	assert_str((view.get_node("%Stage") as Label).text).starts_with("UNIVERSE · 1/73 BODIES")
 
 
@@ -899,13 +900,13 @@ func test_without_the_stalk_the_universe_shows_no_commissioned_station_and_refus
 	var loaded := _universe_load(false, false)
 	var universe := _universe(loaded)
 	assert_bool(universe.commissioning()).is_false()
-	assert_int(universe.station.stage).is_equal(HeadOffice.STAGE_SCAFFOLD)
+	assert_bool(universe.station.visible).is_false()  # Never seen before it is commissioned.
 	assert_bool(loaded.survey.queue_directive(1)).is_false()
 	assert_str(loaded.survey.refused).is_equal(Survey.NOT_BUILT)
 	assert_str(loaded.stage_text()).not_contains("DIRECTIVE CHARGE")
 
 
-func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() -> void:
+func test_a_holdings_slip_shows_its_shots_taken_of_those_it_needs() -> void:
 	var view := _view(true)
 	var save := SaveGame.new()
 	save.rocket_launched = true
@@ -915,15 +916,13 @@ func test_a_holdings_slip_shows_its_sign_offs_and_the_countersignature_wait() ->
 	survey.load_board(_universe(view).board(2))
 	survey.step(0.0)
 	view.survey = survey
-	var tip := view.survey_tip(_universe(view).board(2)[2])
-	assert_str(tip).contains("AWAITING SIGN-OFF 0/2")
-	assert_str(tip).not_contains("COUNTERSIGNATURE")
+	var tip := view.survey_tip(_universe(view).board(2)[28])  # The largest holding: 3 shots.
+	assert_str(tip).contains("AWAITING SIGN-OFF 0/3")
 	assert_str(tip).not_contains("ACQUISITION EFFORT")  # A holding has no resistance worth printing.
-	survey.signoffs[2] = 1
-	survey.signoff_at[2] = survey.time - (Survey.WAIT - 13.2)
-	var signed := view.survey_tip(_universe(view).board(2)[2])
-	assert_str(signed).contains("AWAITING SIGN-OFF 1/2")
-	assert_str(signed).contains("AWAITING COUNTERSIGNATURE\u00a0·\u00a014\u00a0S")  # Kept together on the slip.
+	survey.signoffs[28] = 1
+	var signed := view.survey_tip(_universe(view).board(2)[28])
+	assert_str(signed).contains("AWAITING SIGN-OFF 1/3")
+	assert_str(signed).not_contains("COUNTERSIGNATURE")
 	assert_str(signed).contains("HOLDING · HEAD OFFICE ONLY")
 
 

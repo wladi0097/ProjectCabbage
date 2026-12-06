@@ -164,8 +164,10 @@ const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7
 ## (tools/make_universe_board.py) is drawn 1.3 times wider, so is this home: the outer belt pans in.
 const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 61.723, 79.923))
-## The HEAD OFFICE section cards, in build order: each one stamped adds its layer to the scaffold.
-const STATION_CARDS: Array[String] = ["station_heart", "station_leaves", "station_stalk"]
+## THE HEAD OFFICE flies in from this far above its place (scene units, local) over FLY_SECONDS once
+## commissioned; the leaves open after it lands.
+const FLY_FROM := Vector3(0.0, 60.0, -40.0)
+const FLY_SECONDS := 2.5
 ## Under EXTENDED SURVEY's home every globe is drawn at least this big (scene units) and named.
 const EXTENDED_MIN_RADIUS := 0.8
 ## GALAXY names every body once the wheel has zoomed in this far (galaxy_named).
@@ -191,9 +193,9 @@ const DRONE_TAG_GAP := 4.0
 @onready var pickets: SurveyFleets = $Pickets
 ## A coming raid's rust arrows, raiders to our body (_show_raids).
 @onready var _raids: MeshInstance3D = $Raids
-@onready var head_office: HeadOffice = $Tiers/Galaxy/HeadOffice
-## The commissioned HEAD OFFICE on LOCAL GROUP (UNIVERSE); GALAXY's scaffold stays behind on its board.
+## THE HEAD OFFICE on LOCAL GROUP (UNIVERSE): hidden until commissioned, never seen before UNIVERSE.
 @onready var station: HeadOffice = $Tiers/Universe/HeadOffice
+@onready var _station_home := station.position
 @onready var _queue_tags: Array[Label3D] = [$Tiers/Universe/QueueTag1, $Tiers/Universe/QueueTag2,
 		$Tiers/Universe/QueueTag3]
 @onready var _reveal: AudioStreamPlayer = $Tiers/Universe/Sounds/Reveal
@@ -315,15 +317,7 @@ func sync(survey: Survey) -> void:
 		for planet in board(key.x):
 			planet.show_min_radius(EXTENDED_MIN_RADIUS if wide else 0.0)
 			planet.show_name(wide or (key.x == 2 and tagged_in_universe(planet)))  # GALAXY's: each frame (galaxy_named).
-	var built := 0
-	for card in STATION_CARDS:
-		built += int(Survey.stamped(save, card))
-	if head_office.stage != built:
-		head_office.show_stage(built)
-	# UNIVERSE's station: commissioned only once the survey says so, else the layers built so far.
-	var station_stage := HeadOffice.STAGE_COMMISSIONED if save.station_commissioned else built
-	if station.stage != station_stage:
-		station.show_stage(station_stage)
+	station.visible = save.station_commissioned
 	var tagged := SurveyTree.level(save, "employee_month") > 0
 	_drone_trail.visible = false
 	if not _turning:
@@ -360,10 +354,8 @@ func sync(survey: Survey) -> void:
 		planet.show_tag(status_tag(survey, i))
 		if survey.tier == 1:
 			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss() or i == flag))
-		if survey.tier == 2:  # Only a grey holding awaits: once ours (or the survey complete) the ring is off.
-			hatch(planet, survey.owner[i] == Survey.GREY and survey.countersign_left(i) > 0.0)
-			if not finale:
-				planet.show_name(tagged_in_universe(planet) or i == flag)
+		if survey.tier == 2 and not finale:
+			planet.show_name(tagged_in_universe(planet) or i == flag)
 	_pulse(board(survey.tier)[flag] if flag >= 0 and flag < board(survey.tier).size() else null, survey.time)
 	_show_raids(survey, warned, blink)
 	if survey.tier == 1:
@@ -1080,32 +1072,25 @@ static func tagged_in_universe(planet: Planet) -> bool:
 	return planet.index == 0 or planet.r0 > Survey.TOP_R0
 
 
-## The thin grey hatch ring round a holding while it awaits countersignature.
-static func hatch(planet: Planet, on: bool) -> void:
-	var ring := planet.get_node_or_null(^"Body/Globe/Hatch") as Node3D
-	if ring != null:
-		ring.visible = on
-
-
-static func is_hatched(planet: Planet) -> bool:
-	var ring := planet.get_node_or_null(^"Body/Globe/Hatch") as Node3D
-	return ring != null and ring.visible
-
-
 ## The heading (Survey.station_yaw's and HeadOffice.set_yaw's sense: 0 points the barrel along -Z)
 ## that aims at offset `at` from the station.
 static func heading_to(at: Vector3) -> float:
 	return atan2(-at.x, -at.z)
 
 
-## Commissioning, on landing in UNIVERSE (TelescopeView, once, after the turn): the scaffold has fallen
-## away, the leaves open once over OPEN_SECONDS, the reveal plays. The Survey fires the first directive.
+## Commissioning, the first time UNIVERSE shows the station up (TelescopeView, once): it flies in built
+## from FLY_FROM over FLY_SECONDS, then the leaves open once over OPEN_SECONDS and the reveal plays. The
+## Survey fires the first directive.
 func commission() -> void:
-	station.show_stage(HeadOffice.STAGE_COMMISSIONED)
 	station.set_open(0.0)
 	if _opening != null:
 		_opening.kill()
-	_opening = station.open_leaves(1.0, HeadOffice.OPEN_SECONDS)
+	station.position = _station_home + FLY_FROM
+	_opening = create_tween()
+	_opening.tween_property(station, "position", _station_home, FLY_SECONDS) \
+			.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_opening.tween_method(station.set_open, 0.0, 1.0, HeadOffice.OPEN_SECONDS) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_reveal.play()
 	# The hum's file loops (the ending holds it): here it holds while the leaves open, then fades and stops.
 	if _hum_fade != null:
@@ -1114,7 +1099,7 @@ func commission() -> void:
 	_reveal_hum.play()
 	_hum_fade = create_tween()
 	_hum_fade.tween_property(_reveal_hum, "volume_db", _hum_db - REVEAL_HUM_FADE_DB, HeadOffice.OPEN_SECONDS) \
-			.set_delay(HeadOffice.OPEN_SECONDS)
+			.set_delay(FLY_SECONDS + HeadOffice.OPEN_SECONDS)
 	_hum_fade.tween_callback(func() -> void:
 		_reveal_hum.stop()
 		_reveal_hum.volume_db = _hum_db)
@@ -1129,7 +1114,7 @@ func _sync_station(survey: Survey) -> void:
 		_sync_finale(get_process_delta_time())
 		show_queue([])
 		return
-	show_station(survey.station_yaw, survey.station_charge, survey.station_firing, survey.beam_target,
+	show_station(survey.station_yaw, survey.charge_fraction(), survey.station_firing, survey.beam_target,
 			SurveyTree.level(survey.save, "open_door") > 0, get_process_delta_time())
 	show_queue(Array(survey.station_queue))
 
@@ -1189,7 +1174,7 @@ func show_queue(queue: Array) -> void:
 ## 5's gun turning on the player: slow, fixed), then tips its barrel up at the same rate until it looks
 ## down the camera's line, charges (TelescopeView sets finale_charge) and fires at the camera
 ## (finale_firing). While `finale` runs it takes over from the Survey's station_yaw. Slower than
-## PIVOT's top rate (Survey.turn_rate, 12.2 degrees/s): the turn is felt.
+## the station in play (Survey.turn_rate, 12 degrees/s): the turn is felt.
 const FINALE_TURN := deg_to_rad(7.0)
 
 var finale := false

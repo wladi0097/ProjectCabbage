@@ -494,16 +494,16 @@ extends Resource
 @export var help_opened := 0
 ## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
 @export var suggestions_filed := 0
-## THE SURVEY, UNIVERSE (Survey). Per body: THE HOLDINGS' sign-offs taken and the sim time of the last
-## one (Survey.NEVER: none; the countersignature wait counts from it).
+## THE SURVEY, UNIVERSE (Survey). Per body: THE HOLDINGS' shots (sign-offs) taken. Retired with the
+## countersignature wait (2026-12-06): survey_signoff_at, kept so old saves load; nothing reads it.
 @export var survey_signoffs := PackedByteArray()
 @export var survey_signoff_at := PackedFloat64Array()
 ## THE HEAD OFFICE: commissioned on UNIVERSE (its first directive fired by itself), its heading
-## (radians, HeadOffice.set_yaw), charge 0..1, the cluster it is turning to (-1: none), the queued
-## directives, and directives ever issued (the tape numbers them).
+## (radians, HeadOffice.set_yaw), seconds charged (Survey.shot_time), the cluster it is turning to
+## (-1: none), the queued directives, and directives ever issued (the tape numbers them).
 @export var station_commissioned := false
 @export var station_yaw := 0.0
-@export var station_charge := 1.0
+@export var station_charge := 0.0
 @export var station_target := -1
 @export var station_queue := PackedInt32Array()
 @export var directives_issued := 0

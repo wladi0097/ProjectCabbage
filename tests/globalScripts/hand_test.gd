@@ -124,7 +124,7 @@ func test_a_holding_line_fits_one_line_of_the_tooltip_slip_in_every_language() -
 	for lang: String in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		var font := Hand._tip_label.get_theme_font(&"font")
-		for key: String in ["HOLDING · HEAD OFFICE ONLY", "AWAITING COUNTERSIGNATURE · %d S"]:
+		for key: String in ["HOLDING · HEAD OFFICE ONLY", "AWAITING SIGN-OFF %d/%d"]:
 			var line := tr(key).replace("%d", "88")
 			var wide := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 			assert_float(wide).override_failure_message("%s: %d px" % [line, wide]).is_less_equal(HandScript.TOOLTIP_WIDTH)

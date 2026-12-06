@@ -97,6 +97,12 @@ func test_an_owned_bodys_count_reads_against_its_cap() -> void:
 	assert_str(Planet.count_text(true, 3.0, 0.0)).is_equal("3")  # Not hiring yet: no cap to show.
 
 
+func test_a_body_holding_more_than_its_cap_shows_its_count_alone_never_over_the_cap() -> void:
+	# Arrivals and carry-over may stand above the cap (only hiring stops there): "219 / 109" read broken.
+	assert_str(Planet.count_text(true, 219.0, 109.0)).is_equal("219")
+	assert_str(Planet.count_text(true, 109.4, 109.0)).is_equal("109 / 109")  # At the cap: still against it.
+
+
 func test_interns_en_route_show_with_an_arrow_never_as_a_plus_that_reads_like_a_cost() -> void:
 	assert_str(Planet.coming_text(5.0)).is_equal("→5")
 	assert_str(Planet.coming_text(200.9)).is_equal("→200")

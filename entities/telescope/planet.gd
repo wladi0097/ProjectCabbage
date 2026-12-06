@@ -235,9 +235,10 @@ func tag_text() -> String:
 
 ## The count tag's text: whole drones on site. A body we own shows its count even at 0 (where to drag
 ## from), and with its hiring cap `cap` after a slash once it hires ("1.2K / 4K", Survey.hire_cap); any
-## other only while drones are on it.
+## other only while drones are on it. Arrivals and carry-over may stand above the cap (only hiring stops
+## there): then the count shows alone, never "219 / 109".
 static func count_text(ours: bool, on_site: float, cap := 0.0) -> String:
-	if ours and cap >= 1.0:
+	if ours and cap >= 1.0 and floorf(on_site) <= floorf(cap):
 		return "%s / %s" % [Num.big(floorf(on_site)), Num.big(floorf(cap))]
 	return Num.big(floorf(on_site)) if ours or on_site >= 1.0 else ""
 
