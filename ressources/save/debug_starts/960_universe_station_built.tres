@@ -9,7 +9,7 @@ migration = 10
 created = 1794071459
 last_played = 1794130071
 play_seconds = 26904
-coins = 1109999999
+coins = 1091999999
 coin_limit = 10000000000
 findings_limit = 10000000
 stock = 400000
@@ -170,6 +170,7 @@ survey_tree = {
 "notice": 1,
 &"onboard": 5,
 "open_door": 1,
+"reserve": 2,
 &"retention": 2,
 &"suggestion_box": 1,
 &"transit": 4
