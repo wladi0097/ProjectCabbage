@@ -242,7 +242,6 @@ func test_the_chapter_starts_ship_in_the_export_and_the_debug_starts_do_not() ->
 		assert_bool(path.contains("debug_starts")).is_false()
 
 
-
 func test_the_chapters_entry_and_the_chapter_list_fit_a_1080p_screen_in_every_language() -> void:
 	const GameLocales := preload("res://tests/game_locales.gd")
 	const SCREEN := Vector2(1920, 1080)
@@ -253,11 +252,25 @@ func test_the_chapters_entry_and_the_chapter_list_fit_a_1080p_screen_in_every_la
 		var menu := _shown_menu()
 		var card: Vector2 = menu.get_node("Page/Card").get_combined_minimum_size()
 		assert_bool(card.x <= SCREEN.x and card.y <= SCREEN.y).override_failure_message("%s: menu %s" % [code, card]).is_true()
-		var page: Control = menu.chapter_select.get_node("Page")
-		var room := SCREEN - Vector2(480, 180) - page.get_theme_stylebox("panel").get_minimum_size()  # The page's offsets and its margins.
-		var list: Vector2 = menu.chapter_select.get_node("%Chapters").get_combined_minimum_size()
-		assert_float(list.x).override_failure_message("%s: list %s wider than %s" % [code, list, room]).is_less_equal(room.x)
-		# The list scrolls (min height 0 in the layout): add its own height, so nothing has to scroll.
-		var tall: float = menu.chapter_select.get_node("Page/Layout").get_combined_minimum_size().y + list.y
-		assert_float(tall).override_failure_message("%s: page %s taller than %s" % [code, tall, room]).is_less_equal(room.y)
+		# The page hugs its content, so its own minimum size is the whole list, nothing scrolls.
+		var page: Vector2 = menu.chapter_select.get_node("Center/Page").get_combined_minimum_size()
+		var room := SCREEN - Vector2(480, 180)  # The margins the settings page keeps.
+		assert_bool(page.x <= room.x and page.y <= room.y).override_failure_message("%s: page %s over %s" % [code, page, room]).is_true()
+	TranslationServer.set_locale(locale)
+
+
+func test_the_chapter_page_is_only_as_wide_as_its_content_and_centred_in_every_language() -> void:
+	const GameLocales := preload("res://tests/game_locales.gd")
+	const SETTINGS_WIDTH := 1920.0 - 480.0  # The settings page at 1080p: full width minus its margins.
+	var locale := TranslationServer.get_locale()
+	var screen := _shown_page()
+	for code in GameLocales.all():
+		TranslationServer.set_locale(code)
+		await get_tree().process_frame
+		var page: Control = screen.get_node("Center/Page")
+		var content: float = page.get_node("Layout").get_combined_minimum_size().x + page.get_theme_stylebox("panel").get_minimum_size().x
+		assert_float(page.size.x).override_failure_message("%s: page %s for content %s" % [code, page.size.x, content]).is_equal_approx(content, 1.0)
+		assert_float(page.size.x).override_failure_message("%s: page %s" % [code, page.size.x]).is_less(SETTINGS_WIDTH * 0.75)
+		var centre := page.get_global_rect().get_center()
+		assert_vector(centre).override_failure_message("%s: centre %s" % [code, centre]).is_equal_approx(screen.get_global_rect().get_center(), Vector2.ONE)
 	TranslationServer.set_locale(locale)
