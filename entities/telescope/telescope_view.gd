@@ -38,8 +38,9 @@ const SHEET_TIME := 0.25
 ## The tier turn: the camera backs off for this long, the iris shutting over its last CLOSE_TIME.
 const TURN_TIME := 2.5
 ## The first open's lesson (Survey.teaching): the view starts close on Earth, a ghost drag runs to the
-## Moon (Universe) and HINT_DRAG stands over the controls (`Lesson`) until drones are sent there by hand;
-## then the camera eases out to the whole system, and boss papers wait LESSON_OUT s for it.
+## Moon (Universe) and HINT_DRAG stands over the controls (`Lesson`); both rest while interns fly to or
+## convert the Moon (Survey.moon_underway). Once the Moon is ours the camera eases out to the whole
+## system, and boss papers (THE MOON IS AN ASSET) wait LESSON_OUT s for it (lesson_over).
 ## While Earth has no drone to drag (the first tick, or the one sent elsewhere before the free
 ## replacement, Survey.FREE_DRONE), HINT_PAYLOAD stands there instead.
 const HINT_DRAG := "DRAG FROM EARTH TO THE MOON. YOUR INTERN TURNS IT INTO CABBAGE."
@@ -198,10 +199,18 @@ func _ready() -> void:
 	_tape_line.gui_input.connect(_on_tape_input)
 	survey.fought.connect(_on_fought)
 	survey.captured.connect(play_sound.bind(&"Captured").unbind(1))
+	survey.captured.connect(lesson_over.unbind(1))
 	survey.sent.connect(func(f: Survey.Fleet) -> void:
 		if not f.hand:
 			play_sound(&"Standing"))
 	_show_universe(SaveManager.save.rocket_launched)
+
+
+## A capture: the first body ours on SYSTEM (the Moon, ending the lesson) holds boss papers LESSON_OUT s
+## while the view eases out to the whole system.
+func lesson_over() -> void:
+	if survey.tier == 0 and survey.save.bodies_converted == 1:
+		BossReport.hold = maxf(BossReport.hold, LESSON_OUT)
 
 
 func _process(delta: float) -> void:
@@ -259,7 +268,7 @@ func _process(delta: float) -> void:
 	_help.visible = _help.visible and board_on
 	if _help.visible:
 		_fill_help()
-	_lesson.visible = board_on and survey.teaching()
+	_lesson.visible = board_on and survey.teaching() and not survey.moon_underway()
 	if _lesson.visible:
 		_lesson.text = HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():

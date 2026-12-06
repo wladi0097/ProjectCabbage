@@ -366,7 +366,28 @@ func test_the_first_open_names_the_first_move_until_drones_go_to_the_moon() -> v
 	assert_str(lesson.text).is_equal(TelescopeView.HINT_DRAG)
 	assert_bool(view.survey.send(0, Survey.MOON)).is_true()
 	view._process(0.0)
-	assert_bool(lesson.visible).is_false()
+	assert_bool(lesson.visible).is_false()  # On their way: the hint rests.
+	assert_bool(view.survey.redirect(view.survey.fleets[0], 0)).is_true()
+	view._process(0.0)
+	assert_bool(lesson.visible).is_true()  # Turned back before the Moon was taken: the hint is back.
+
+
+func test_boss_papers_wait_for_the_zoom_out_when_the_moon_is_ours_not_on_the_send() -> void:
+	var view := _view(true, false)
+	view.open()
+	view._process(0.0)
+	view.survey.drones[0] = 1.0
+	BossReport.hold = 0.0
+	assert_bool(view.survey.send(0, Survey.MOON)).is_true()
+	assert_float(BossReport.hold).is_equal(0.0)
+	var t := 0.0
+	while view.survey.owner[Survey.MOON] != Survey.OURS and t < 600.0:
+		view.survey.step(0.05)
+		t += 0.05
+	assert_int(view.survey.owner[Survey.MOON]).is_equal(Survey.OURS)
+	assert_float(BossReport.hold).is_equal_approx(TelescopeView.LESSON_OUT, 0.001)
+	assert_bool(view.survey.teaching()).is_false()
+	BossReport.hold = 0.0
 
 
 func test_the_bottom_line_names_the_wheel_to_look_closer_on_every_tier() -> void:

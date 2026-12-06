@@ -1885,22 +1885,37 @@ func test_a_grey_body_with_no_drones_of_ours_on_it_sends_nothing() -> void:
 	assert_bool(s.send(7, 0)).is_false()
 
 
-func test_the_first_open_teaches_until_drones_go_to_the_moon_by_hand() -> void:
+func test_the_first_open_teaches_until_the_moon_is_ours() -> void:
 	var s := survey(["survey_drone"])
 	s.drones[0] = 5.0
 	assert_bool(s.teaching()).is_true()
-	assert_bool(s.send(0, 3, Survey.SHARE)).is_true()  # Mars first: the lesson waits for the Moon.
-	assert_bool(s.teaching()).is_true()
-	assert_bool(s.send(0, Survey.MOON, Survey.SHARE, false)).is_true()  # Not by hand: still waits.
-	assert_bool(s.teaching()).is_true()
+	assert_bool(s.moon_underway()).is_false()
 	assert_bool(s.send(0, Survey.MOON)).is_true()
+	assert_bool(s.teaching()).is_true()  # Sent, still on its way: the lesson waits for the capture.
+	assert_bool(s.moon_underway()).is_true()
+	run_until(s, func() -> bool: return s.owner[Survey.MOON] != Survey.GREY or s.drones[Survey.MOON] >= 1.0)
+	assert_bool(s.teaching()).is_true()  # Landed, converting: still waiting.
+	assert_bool(s.moon_underway()).is_true()
+	run_until(s, func() -> bool: return s.owner[Survey.MOON] == Survey.OURS, 600.0)
+	assert_int(s.owner[Survey.MOON]).is_equal(Survey.OURS)
 	assert_bool(s.teaching()).is_false()
 	assert_bool(s.save.survey_taught).is_true()
+
+
+func test_interns_turned_away_from_the_moon_leave_it_waiting_for_the_lesson_again() -> void:
+	var s := survey(["survey_drone"])
+	s.drones[0] = 5.0
+	assert_bool(s.send(0, Survey.MOON)).is_true()
+	assert_bool(s.redirect(s.fleets[0], 0)).is_true()  # Called back to Earth mid-flight: the Moon stays grey.
+	assert_bool(s.moon_underway()).is_false()
+	assert_bool(s.teaching()).is_true()
+	assert_bool(s.save.survey_taught).is_false()
 
 
 func test_the_lesson_never_shows_again_once_taught() -> void:
 	var s := survey(["survey_drone"])
 	s.send(0, Survey.MOON)
+	run_until(s, func() -> bool: return s.owner[Survey.MOON] == Survey.OURS, 600.0)
 	var again := SystemBoard.on(Survey.new())
 	again.load_from(s.save)
 	again.step(0.0)

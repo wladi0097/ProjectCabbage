@@ -443,8 +443,8 @@ extends Resource
 ## Drones ever built, bodies ever converted, free replacement drones sent.
 @export var drones_built := 0.0
 @export var bodies_converted := 0
-## THE SURVEY's first move has been made by hand: drones sent from Earth to the Moon (the first open's
-## lesson, Survey.teaching, is over).
+## THE SURVEY's first lesson is done: the Moon (or any SYSTEM body) is ours, and the view has eased out
+## to the whole system (Survey.teaching is over).
 @export var survey_taught := false
 @export var replacements := 0
 ## THE SURVEY's upgrade tree in the telescope (entities/telescope/survey_tree.gd, SurveyTree): each

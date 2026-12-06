@@ -936,8 +936,6 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	sent.emit(f)
 	if hand:
 		hand_at[source] = time
-		if tier == 0 and target == MOON:
-			save.survey_taught = true  # The first open's lesson is done (teaching).
 	return true
 
 
@@ -947,10 +945,24 @@ func send_count(source: int, share: float) -> float:
 
 
 ## The first open's lesson is on (TelescopeView: the view starts close on Earth, a ghost drag runs to
-## the Moon): SYSTEM, until drones go to the Moon by hand (save.survey_taught). Never once a body is
-## converted (an older save, a chapter start further on).
+## the Moon): SYSTEM, until the Moon is ours (save.survey_taught, set on that capture). Never once a body
+## is converted (an older save, a chapter start further on).
 func teaching() -> bool:
 	return started() and tier == 0 and not save.survey_taught and save.bodies_converted == 0
+
+
+## During the lesson, interns are on their way to the Moon or converting it (a fleet headed there, or
+## drones on it): the ghost drag and the hint rest while the view stays close for the capture. Recalled
+## or turned away, the Moon waits again and they come back.
+func moon_underway() -> bool:
+	if tier != 0 or owner.size() <= MOON:
+		return false
+	if drones[MOON] >= 1.0:
+		return true
+	for f in fleets:
+		if f.target == MOON:
+			return true
+	return false
 
 
 ## Whether grey body `i` has drones of ours on it, still converting, that a drag can call off (SYSTEM
@@ -1096,6 +1108,8 @@ func _build_and_convert(dt: float) -> void:
 func _capture(i: int) -> void:
 	resist[i] = 0.0
 	owner[i] = OURS
+	if tier == 0:
+		save.survey_taught = true  # The first open's lesson is over: the view eases out (teaching).
 	save.bodies_converted += 1
 	captured.emit(i)
 

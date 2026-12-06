@@ -318,11 +318,8 @@ func _release(screen: Vector2, half := false) -> void:
 	elif dragging != null:
 		var target := snap(screen)
 		if target != null and survey != null:
-			var teaching := survey.teaching()
 			if survey.send(dragging.index, target.index, share_of_drag(half)):
 				gestured.emit(&"Send")
-				if teaching and not survey.teaching():  # The lesson's send: papers wait for the zoom out.
-					BossReport.hold = maxf(BossReport.hold, TelescopeView.LESSON_OUT)
 				var hint := TelescopeView.HINT_SEND
 				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
 					survey.save.tooltips_seen.append(hint)

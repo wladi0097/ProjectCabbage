@@ -1363,13 +1363,53 @@ func test_the_first_open_starts_zoomed_in_on_earth_with_a_ghost_drag_to_the_moon
 	assert_bool((universe.get_node("Lesson/Tip") as Node3D).visible).is_true()
 
 
-func test_the_first_send_to_the_moon_eases_the_view_out_to_the_whole_system() -> void:
+func test_the_view_stays_on_the_moon_while_the_first_interns_are_on_their_way() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, [Survey.CARD_DRONE], false)
+	survey.step(0.0)
+	universe.sync(survey)
+	var earth := universe.board(0)[0]
+	assert_bool(survey.send(0, Survey.MOON)).is_true()
+	var steps := 0
+	while true:  # Flying, then landed and converting, up to the capture.
+		survey.step(0.05)
+		if survey.owner[Survey.MOON] != Survey.GREY:
+			break
+		steps += 1
+		universe.sync(survey)
+		universe._process(0.05)
+		assert_object(universe.lesson).is_same(earth)
+		assert_bool((universe.get_node("Lesson/Tip") as Node3D).visible).is_false()  # No ghost drag meanwhile.
+	assert_int(steps).is_greater(10)
+	assert_float(universe.camera.global_position.distance_to(earth.centre())).is_equal_approx(Universe.LESSON_DISTANCE, 0.5)
+
+
+func test_a_send_that_does_not_take_the_moon_keeps_the_view_close_and_the_ghost_drag_returns() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, [Survey.CARD_DRONE], false)
+	survey.step(0.0)
+	universe.sync(survey)
+	assert_bool(survey.send(0, Survey.MOON)).is_true()
+	survey.step(0.1)
+	assert_bool(survey.redirect(survey.fleets[0], 0)).is_true()  # Turned back to Earth.
+	survey.step(0.1)
+	universe.sync(survey)
+	assert_object(universe.lesson).is_same(universe.board(0)[0])
+	assert_bool((universe.get_node("Lesson/Tip") as Node3D).visible).is_true()
+
+
+func test_the_view_zooms_out_the_moment_the_moon_is_ours() -> void:
 	var universe := _universe()
 	var survey := _survey(universe, [Survey.CARD_DRONE], false)
 	survey.step(0.0)
 	universe.sync(survey)
 	var close := universe.camera.transform
 	assert_bool(survey.send(0, Survey.MOON)).is_true()
+	var t := 0.0
+	while survey.owner[Survey.MOON] != Survey.OURS and t < 600.0:
+		survey.step(0.05)
+		t += 0.05
+	assert_int(survey.owner[Survey.MOON]).is_equal(Survey.OURS)
 	universe.sync(survey)
 	assert_object(universe.lesson).is_null()
 	assert_bool((universe.get_node("Lesson/Tip") as Node3D).visible).is_false()

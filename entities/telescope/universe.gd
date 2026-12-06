@@ -390,7 +390,8 @@ func sync(survey: Survey) -> void:
 	if teaching:
 		if snap:  # Again, on Earth where it is now.
 			camera.transform = view_of(null)
-		if survey.drones[0] >= 1.0:  # Nothing to drag before LAUNCH PAYLOAD.
+		# Nothing to drag before LAUNCH PAYLOAD; nothing to show while the interns are on their way.
+		if survey.drones[0] >= 1.0 and not survey.moon_underway():
 			_lesson_tip.visible = true
 			_show_lesson(lesson.centre(), board(0)[Survey.MOON].centre())
 	if survey.station_on():  # An uncommissioned scaffold neither turns nor charges.
