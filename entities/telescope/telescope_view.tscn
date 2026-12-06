@@ -804,7 +804,7 @@ auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.8, 0.78, 1)
 theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 18
-text = "K · M · B · T · ×10¹⁹"
+text = "K · M · B · T · U … Z · AA"
 
 [node name="Suffixes" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
@@ -812,7 +812,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 20
-text = "Counts go K thousand, M million, B billion, T trillion. Past that they are powers of ten: 4.5×10¹⁹ is 45 followed by 18 zeros, so the bigger raised number is the bigger count."
+text = "Counts go K thousand, M million, B billion, T trillion, then on up the alphabet, each letter a thousand times the last: U, V, W, X, Y, Z, then AA, AB and so on. A later letter is always the bigger count."
 autowrap_mode = 3
 
 [node name="Lesson" type="Label" parent="View"]

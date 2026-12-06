@@ -5,8 +5,13 @@ class_name Num
 ## Every formatter writes the decimal mark the way `locale` does (German "12,5K", English "12.5K");
 ## `locale` defaults to the game's language.
 
-## The short scale from a thousand on, each a thousand times the last (game shorthand in every language).
-const SUFFIXES := "KMBTQ"
+## The suffix ladder from a thousand on, each a thousand times the last, the same in every language (game
+## shorthand, the user's feedback of 2026-12-06: letters, never a power of ten): K, M, B, T as players know
+## them, then on up the alphabet U (1e15), V, W, X, Y, Z (1e30), then pairs (PAIR_LETTERS) AA (1e33), AB, ...
+const SUFFIXES: Array[String] = ["K", "M", "B", "T", "U", "V", "W", "X", "Y", "Z"]
+## The letters a pair suffix is made of past Z: the alphabet without I and O (they read as 1 and 0).
+## AA..ZZ covers 24² more steps, far past a float's 1.8e308 ("DV").
+const PAIR_LETTERS := "ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 
 ## The languages that write a decimal comma ("12,5K"); every other one (en zh ja ko) writes a point.
@@ -20,20 +25,29 @@ static func point(locale := TranslationServer.get_locale()) -> String:
 
 ## `n` as the game prints it, in every language:
 ## - from a thousand on, short: whole thousands "40K", millions "3M" (billions B, trillions T,
-##   quadrillions Q and up, the same way); anything not whole gets one decimal, cut not rounded
+##   then up the ladder, see SUFFIXES); anything not whole gets one decimal, cut not rounded
 ##   ("12.5K", 12.345 is "12.3K", 1.040.000 is "1.0M": never more than there is, never mistaken for whole);
 ## - under a thousand plain ("999");
 ## - negatives with "-" in front ("-40K").
 static func text(n: int, locale := TranslationServer.get_locale()) -> String:
 	var minus := "-" if n < 0 else ""
 	var digits := str(absi(n))
-	for step in range(SUFFIXES.length() - 1, -1, -1):
-		var zeros := 3 + step * 3
-		if digits.length() > zeros:
-			var whole := digits.left(-zeros)
-			var rest := digits.right(zeros)
-			return minus + whole + ("" if rest == "0".repeat(zeros) else point(locale) + rest[0]) + SUFFIXES[step]
-	return minus + digits
+	@warning_ignore("integer_division")
+	var group := (digits.length() - 1) / 3
+	if group == 0:
+		return minus + digits
+	var whole := digits.left(-group * 3)
+	var rest := digits.right(group * 3)
+	return minus + whole + ("" if rest == "0".repeat(group * 3) else point(locale) + rest[0]) + suffix(group)
+
+
+## The letter(s) for a thousand to the power `group` (1: K, 5: U, 10: Z, 11: AA, 12: AB, ...).
+static func suffix(group: int) -> String:
+	if group <= SUFFIXES.size():
+		return SUFFIXES[group - 1]
+	var i := group - SUFFIXES.size() - 1
+	@warning_ignore("integer_division")
+	return PAIR_LETTERS[i / PAIR_LETTERS.length()] + PAIR_LETTERS[i % PAIR_LETTERS.length()]
 
 
 ## The font size `line` is printed at on a fixed surface `width` px wide: `most`, or smaller until
@@ -96,31 +110,25 @@ static func title(line: String, locale := TranslationServer.get_locale()) -> Str
 	return TextServerManager.get_primary_interface().string_to_title(line, locale)
 
 
-## The raised digits a power of ten is written with (OswaldSuperscripts.ttf fills in what Oswald lacks).
-const SUPERSCRIPT := "⁰¹²³⁴⁵⁶⁷⁸⁹"
-
-
-## A float count (THE SURVEY's drones and resistance, up to 1e300), one ladder on every board (the review
-## of 2026-11-29: "Qi", "Q" and "Dc" side by side could not be compared): under a quadrillion `text`'s
-## K, M, B, T (whole drones: the fraction is dropped), from 1e15 a power of ten with one decimal, cut not
-## rounded ("4.5×10¹⁹", "1×10¹⁵"): the raised number alone says which count is bigger.
+## A float count (THE SURVEY's drones and resistance, up to 1e300) on the same ladder as `text` (whole
+## drones: the fraction is dropped): at most 999.9 and a suffix ("45V", "1.3AN"), never a power of ten
+## (the user's feedback of 2026-12-06); the later letter is the bigger count.
 static func big(x: float, locale := TranslationServer.get_locale()) -> String:
 	if absf(x) < 1e15:
 		return text(int(x), locale)
-	var e := floori(log(absf(x)) / log(10.0))
-	var m := absf(x) / pow(10.0, e) * (1.0 + 1e-12)
-	if m >= 10.0:
-		m /= 10.0
-		e += 1
+	var a := minf(absf(x), 1.7e308)  # Never inf: its log has no group.
+	var group := floori(log(a) / log(1000.0))
+	var m := a / pow(1000.0, group) * (1.0 + 1e-12)
+	if m >= 1000.0:
+		m /= 1000.0
+		group += 1
 	elif m < 1.0:
-		m *= 10.0
-		e -= 1
+		m *= 1000.0
+		group -= 1
+	var whole := floori(m)
+	var exact := absf(m - whole) <= 1e-9 * m
 	var minus := "-" if x < 0.0 else ""
-	var t := floori(m * 10.0)
-	var raised := ""
-	for digit in str(e):
-		raised += SUPERSCRIPT[int(digit)]
-	return minus + str(floori(m)) + ("" if t % 10 == 0 else point(locale) + str(t % 10)) + "×10" + raised
+	return minus + str(whole) + ("" if exact else point(locale) + str(floori(m * 10.0) % 10)) + suffix(group)
 
 
 ## `x` with up to `places` decimals, rounded, trailing zeros dropped (String.num: "2.5", "3.0").

@@ -122,11 +122,11 @@ func test_our_interns_count_wears_our_pale_green_and_the_rivals_count_rust() -> 
 	assert_float(rival.r).is_greater(rival.g + 0.1)
 
 
-func test_every_board_figure_can_print_a_power_of_ten() -> void:
+func test_every_board_figure_can_print_every_suffix_letter() -> void:
 	var planet := _planet()
 	for path in ["Body/Count", "Body/Coming", "Body/Threat", "Body/Tag", "Body/Stamp"]:
 		var font := (planet.get_node(path) as Label3D).font
-		for c in Num.SUPERSCRIPT + "×":
+		for c in Num.PAIR_LETTERS + "IO0123456789.,-":
 			var found := font.has_char(c.unicode_at(0)) or font.fallbacks.any(func(f: Font) -> bool: return f.has_char(c.unicode_at(0)))
 			assert_bool(found).override_failure_message("%s lacks %s" % [path, c]).is_true()
 

@@ -1787,7 +1787,7 @@ func test_a_drag_over_a_body_rivals_hold_shows_the_chance_to_win_it_before_the_r
 	TranslationServer.set_locale(was)
 
 
-func test_a_drag_with_a_fleet_past_a_32_bit_float_still_reads_as_a_power_of_ten_and_real_odds() -> void:
+func test_a_drag_with_a_fleet_past_a_32_bit_float_still_reads_on_the_letter_ladder_with_real_odds() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
 	var held := universe.board(1)[2]
@@ -1795,7 +1795,7 @@ func test_a_drag_with_a_fleet_past_a_32_bit_float_still_reads_as_a_power_of_ten_
 	TranslationServer.set_locale("en")
 	universe.attack = [2, 8e52]  # UNIVERSE late game: far past a Vector2's 3.4e38.
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal("8×10⁵² VS 40 · YOU WIN 100%")
+	assert_str(held.threat_text()).is_equal("80AG VS 40 · YOU WIN 100%")
 	TranslationServer.set_locale(was)
 
 

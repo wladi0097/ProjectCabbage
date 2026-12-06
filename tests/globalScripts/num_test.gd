@@ -56,13 +56,13 @@ func test_the_sign_goes_in_front() -> void:
 	assert_str(Num.text(-1500000)).is_equal("-1.5M")
 
 
-func test_billions_trillions_and_quadrillions_read_as_b_t_q_like_millions() -> void:
+func test_billions_trillions_and_quadrillions_read_as_b_t_u_like_millions() -> void:
 	assert_str(Num.text(3000000000)).is_equal("3B")
 	assert_str(Num.text(16000000000)).is_equal("16B")
 	assert_str(Num.text(4500000000)).is_equal("4.5B")
 	assert_str(Num.text(1999999999)).is_equal("1.9B")
 	assert_str(Num.text(12000000000000)).is_equal("12T")
-	assert_str(Num.text(3100000000000000)).is_equal("3.1Q")
+	assert_str(Num.text(3100000000000000)).is_equal("3.1U")
 	assert_str(Num.text(-4500000000)).is_equal("-4.5B")
 
 
@@ -70,8 +70,8 @@ func test_just_under_a_billion_still_reads_in_millions() -> void:
 	assert_str(Num.text(999999999)).is_equal("999.9M")
 
 
-func test_past_a_thousand_quadrillion_q_keeps_counting() -> void:
-	assert_str(Num.text(9223372036854775807)).is_equal("9223.3Q")
+func test_past_a_thousand_quadrillion_the_next_letter_takes_over() -> void:
+	assert_str(Num.text(9223372036854775807)).is_equal("9.2V")
 
 
 func test_under_one_percent_the_tape_keeps_every_leading_zero_and_three_digits_cut_not_rounded() -> void:
@@ -100,34 +100,74 @@ func test_earth_is_the_last_digit_on_the_first_line() -> void:
 	assert_str(Num.percent(100.0 * 1.0 / 1e30)).is_equal("0." + "0".repeat(27) + "1")
 
 
-func test_survey_counts_go_k_m_b_t_then_a_power_of_ten_cut_not_rounded() -> void:
+func test_survey_counts_climb_the_letter_ladder_cut_not_rounded() -> void:
 	assert_str(Num.big(150000.0)).is_equal("150K")
 	assert_str(Num.big(2.7)).is_equal("2")
 	assert_str(Num.big(9.99e14)).is_equal("999T")
-	assert_str(Num.big(1e15)).is_equal("1×10¹⁵")
-	assert_str(Num.big(3e17)).is_equal("3×10¹⁷")
-	assert_str(Num.big(4.5e19)).is_equal("4.5×10¹⁹")
-	assert_str(Num.big(1.69e20)).is_equal("1.6×10²⁰")
-	assert_str(Num.big(1.34217728e52)).is_equal("1.3×10⁵²")
-	assert_str(Num.big(-2.5e21)).is_equal("-2.5×10²¹")
-	assert_str(Num.big(1e300)).is_equal("1×10³⁰⁰")
+	assert_str(Num.big(1e15)).is_equal("1U")
+	assert_str(Num.big(3e17)).is_equal("300U")
+	assert_str(Num.big(4.5e19)).is_equal("45V")
+	assert_str(Num.big(1.69e20)).is_equal("169V")
+	assert_str(Num.big(1.234e21)).is_equal("1.2W")
+	assert_str(Num.big(1.04e30)).is_equal("1.0Z")  # Not whole: never mistaken for 1Z.
+	assert_str(Num.big(1e33)).is_equal("1AA")
+	assert_str(Num.big(1.34217728e52)).is_equal("13.4AG")
+	assert_str(Num.big(-2.5e21)).is_equal("-2.5W")
+	assert_str(Num.big(1e300)).is_equal("1DT")
 
 
-func test_no_survey_count_ever_wears_a_letter_suffix_past_trillions() -> void:
-	var x := 1e15
-	while x <= Survey.TOP_R0 * 1000.0:
-		var shown := Num.big(x)
-		assert_str(shown).override_failure_message(shown).contains("×10")
-		for letter in ["Q", "e", "S", "D"]:
-			assert_str(shown).override_failure_message(shown).not_contains(letter)
+func test_the_ladder_runs_k_m_b_t_then_on_up_the_alphabet_then_pairs() -> void:
+	var ladder: Array[String] = []
+	for group in range(1, 14):
+		ladder.append(Num.suffix(group))
+	assert_array(ladder).is_equal(["K", "M", "B", "T", "U", "V", "W", "X", "Y", "Z", "AA", "AB", "AC"])
+
+
+func test_suffixes_are_unique_and_never_hold_an_i_or_an_o() -> void:
+	var seen := {}
+	for group in range(1, 110):
+		var s := Num.suffix(group)
+		assert_bool(seen.has(s)).override_failure_message(s).is_false()
+		seen[s] = true
+		assert_bool(s.contains("I") or s.contains("O")).override_failure_message(s).is_false()
+
+
+func test_a_later_suffix_always_means_a_bigger_count() -> void:
+	# From T on (K, M, B, T are the familiar four): same length alphabetical, a pair after every single letter.
+	for group in range(4, 109):
+		var a := Num.suffix(group)
+		var b := Num.suffix(group + 1)
+		assert_bool(b.length() > a.length() or (b.length() == a.length() and b > a)).override_failure_message(a + " " + b).is_true()
+
+
+func test_no_number_the_game_shows_is_written_as_a_power_of_ten() -> void:
+	var x := 1.0
+	while x < 1.7e308:
+		for shown in [Num.big(x), Num.big(-x), Num.big(x, "de")]:
+			for mark in ["×", "10^", "e+", "E+", "e-", "inf", "nan"]:
+				assert_str(shown).override_failure_message(shown).not_contains(mark)
 		x *= 7.3
+	assert_str(Num.big(INF)).is_equal("170DV")  # A float's top, never "inf".
 
 
-func test_a_bigger_power_of_ten_always_means_a_bigger_count() -> void:
-	# The raised number is the whole comparison: 9.9×10¹⁸ is less than 1×10¹⁹.
-	assert_str(Num.big(9.99e18)).is_equal("9.9×10¹⁸")
-	assert_str(Num.big(1e19)).is_equal("1×10¹⁹")
+func test_every_magnitude_up_to_a_floats_top_gets_a_letter_and_a_mantissa_under_a_thousand() -> void:
+	var x := 1000.0
+	while x < 1.7e308:
+		var shown := Num.big(x)
+		var mantissa := shown.rstrip("ABCDEFGHJKLMNPQRSTUVWXYZ")
+		assert_str(shown).override_failure_message(shown).is_not_equal(mantissa)
+		assert_bool(mantissa.is_valid_float() and float(mantissa) >= 1.0 and float(mantissa) < 1000.0).override_failure_message(shown).is_true()
+		assert_int(shown.length() - mantissa.length()).override_failure_message(shown).is_less_equal(2)
+		x *= 3.7
 
+
+func test_a_survey_count_is_never_wider_than_the_power_of_ten_it_replaced() -> void:
+	# Every board, slip and readout was laid out to fit "-8.8×10³⁰⁸" (the widest the old way could print);
+	# the widest ladder count (four digits, a pair) fits that room in the survey's face, in every language.
+	var face := preload("res://assets/fonts/tip_font.tres") as Font
+	var room := face.get_string_size("-8.8×10³⁰⁸", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	for widest in ["-888.8WW", "-888.8DV", "-888,8MW"]:
+		assert_float(face.get_string_size(widest, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x).override_failure_message(widest).is_less_equal(room)
 
 func test_german_writes_a_decimal_comma_in_the_short_scale() -> void:
 	assert_str(Num.text(333000, "de")).is_equal("333K")
@@ -151,10 +191,10 @@ func test_every_language_that_writes_a_decimal_comma_gets_one_and_the_rest_a_poi
 		assert_str(Num.text(12500, locale)).override_failure_message(locale).is_equal("12.5K")
 
 func test_german_writes_a_decimal_comma_in_big_numbers() -> void:
-	assert_str(Num.big(1.34217728e52, "de")).is_equal("1,3×10⁵²")
+	assert_str(Num.big(1.34217728e52, "de")).is_equal("13,4AG")
 	assert_str(Num.big(2.5e5, "de")).is_equal("250K")
 	assert_str(Num.big(1.5e3, "de")).is_equal("1,5K")
-	assert_str(Num.big(1.34217728e52, "en")).is_equal("1.3×10⁵²")
+	assert_str(Num.big(1.34217728e52, "en")).is_equal("13.4AG")
 
 
 func test_german_writes_a_decimal_comma_on_the_survey_tape() -> void:
