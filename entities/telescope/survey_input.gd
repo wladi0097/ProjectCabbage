@@ -76,7 +76,7 @@ const TAB_EDGE := 16.0
 const HOVER_GROW := 1.25
 const HOVER_TIME := 0.1
 const REST_INK := Color(0.72, 0.76, 0.74, 0.8)
-const ROUTE_HOVER := "OVERFLOW · WHEN FULL, HIRES GO HERE"
+const ROUTE_HOVER := "OVERFLOW · SPARE INTERNS GO HERE"
 ## The tab that draws an OVERFLOW route (after the three share tabs, Survey.SHARES), and the one that
 ## cancels the body's route (only while it has one).
 const ROUTE_TAB := 3

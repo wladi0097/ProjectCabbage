@@ -352,7 +352,7 @@ static func conversion_mult(save: SaveGame) -> float:
 
 
 ## The OVERFLOW row: NOT ISSUED before the card, SUSPENDED with the switch off, else the routes drawn
-## (ROUTES: 3).
+## and the reserve a routed body keeps (ROUTES: 3 · RESERVE 25%).
 static func orders_text(save: SaveGame) -> String:
 	if not Survey.stamped(save, Survey.CARD_ORDERS):
 		return TranslationServer.translate("NOT ISSUED")
@@ -361,7 +361,7 @@ static func orders_text(save: SaveGame) -> String:
 	var routes := 0
 	for i in save.survey_standing.size():
 		routes += int(save.survey_standing[i] >= 0 and i < save.survey_owner.size() and save.survey_owner[i] == Survey.OURS)
-	return TranslationServer.translate("ROUTES: %d") % routes
+	return TranslationServer.translate("ROUTES: %d") % routes + " · " 			+ TranslationServer.translate("RESERVE %d%%") % roundi(Survey.reserve_share(save) * 100.0)
 
 
 ## The OVERFLOW switch: off, full bodies stop hiring and send nothing (Survey.autopilot_on).

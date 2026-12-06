@@ -33,6 +33,9 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 @onready var _count: Label3D = $Body/Count
 ## Ours flying in, right of the count in a dimmer shade of our ink with an arrow ("→200"): never read as a cost.
 @onready var _coming: Label3D = $Body/Coming
+## The interns a grey body next to ours needs (Survey.needs), in grey: alone where the count stands, or
+## after our count as "/ 400".
+@onready var _needs: Label3D = $Body/Needs
 ## The status tag above the count, in rust (GALAXY: OVERSTAFFED, UNDERSTAFFED): Universe fills it.
 @onready var _tag: Label3D = $Body/Tag
 
@@ -41,6 +44,8 @@ func _ready() -> void:
 	_name_ink = _name.modulate
 	_coming.font_size = _count.font_size
 	_coming.offset.y = _count.offset.y
+	_needs.offset.y = _count.offset.y
+	_needs.font_size = mini(_count.font_size, maxi(_needs.font_size, roundi(_count.font_size * 0.8)))  # Never bigger than the count.
 	_done.pixel_size = _name.pixel_size
 	_done.font_size = _name.font_size
 	_body.position.x = distance
@@ -125,13 +130,13 @@ func name_rect(camera: Camera3D) -> Rect2:
 ## shows or it is behind the camera (Universe.declutter_counts).
 func count_rect(camera: Camera3D) -> Rect2:
 	var box := Rect2()
-	for label: Label3D in [_count, _coming]:
+	for label: Label3D in [_count, _coming, _needs]:
 		var at := label.global_position
 		if not label.visible or camera.is_position_behind(at):
 			continue
 		var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
 		var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
-		var width := (_count_width if label == _count else _coming_width) if _count_width >= 0.0 else _width(label, label.text)
+		var width: float = _widths[label] if _widths.has(label) else _width(label, label.text)
 		var extent := Vector2(width, label.font_size) * px
 		var mid := camera.unproject_position(at) + Vector2(label.offset.x, -label.offset.y) * px
 		var one := Rect2(mid - extent / 2.0, extent)
@@ -139,9 +144,10 @@ func count_rect(camera: Camera3D) -> Rect2:
 	return box
 
 
-## The count tag's and the arrivals' text widths (font units) as show_count last set them (-1: not yet).
+## The count tag's text width (font units) as show_count last set it (-1: not yet), and each row
+## label's (count, needs, arrivals) by label.
 var _count_width := -1.0
-var _coming_width := 0.0
+var _widths := {}
 ## A count tag's figure changes at most once per COUNT_TICK_USEC: Label3D rebuilds its whole mesh for
 ## every new text, and dozens of garrisons growing every frame cost more than the rest of the board (12
 ## ticks a second still reads as a running count). A tag appearing or going blank shows at once, and
@@ -155,13 +161,14 @@ var _count_frame := -1
 ## Every label the body wears (shown or not): name, count, arrivals, status tag, done tick, alert,
 ## threat line and stamp (SurveyInput fades the ones its handles would cover).
 func labels() -> Array[Label3D]:
-	return [_name, _count, _coming, _tag, _done, _alert, _threat, _stamp]
+	return [_name, _count, _coming, _needs, _tag, _done, _alert, _threat, _stamp]
 
 
 ## Hides the count tag and the arrivals beside it until the next show_count (Universe.declutter_counts).
 func hide_count() -> void:
 	_count.visible = false
 	_coming.visible = false
+	_needs.visible = false
 
 
 ## Shows or hides the body's name tag.
@@ -169,16 +176,17 @@ func show_name(on: bool) -> void:
 	_name.visible = on
 
 
-## Shows `text` on the drone count tag and `coming` (ours en route, coming_text) beside it in its own
-## ink ("" hides either). With both, the pair is centred over the body together.
-func show_count(text: String, coming := "") -> void:
+## Shows `text` on the drone count tag, `needs` (needs_text, grey) after it and `coming` (ours en route,
+## coming_text) last, each in its own ink ("" hides any). The row is centred over the body.
+func show_count(text: String, coming := "", needs := "") -> void:
 	_count.visible = text != ""
 	_coming.visible = coming != ""
-	if _count.text == text and _coming.text == coming and _count_width >= 0.0:
+	_needs.visible = needs != ""
+	if _count.text == text and _coming.text == coming and _needs.text == needs and _count_width >= 0.0:
 		return  # Same tags as last frame: the widths and offsets stand.
 	var now := Time.get_ticks_usec()
 	var frame := Engine.get_process_frames()
-	var appears := (text == "") != (_count.text == "") or (coming == "") != (_coming.text == "")
+	var appears := (text == "") != (_count.text == "") or (coming == "") != (_coming.text == "") 			or (needs == "") != (_needs.text == "")
 	if _count_width >= 0.0 and not appears and frame != _count_frame and now - _count_at < COUNT_TICK_USEC:
 		return  # Held: the figure ticks on at the next tick.
 	_count_at = now if _count_width >= 0.0 else now - (index % 5) * int(COUNT_TICK_USEC / 5.0)  # Staggered: not all at once.
@@ -187,14 +195,22 @@ func show_count(text: String, coming := "") -> void:
 		_count.text = text
 	if _coming.text != coming:
 		_coming.text = coming
+	if _needs.text != needs:
+		_needs.text = needs
 	_count_width = _width(_count, text)
-	_coming_width = _width(_coming, coming)
-	var here := _count_width if text != "" else 0.0
-	var there := _coming_width if coming != "" else 0.0
-	var gap := _count.font_size * 0.3 if here > 0.0 and there > 0.0 else 0.0
-	var span := here + gap + there
-	_count.offset.x = -span / 2.0 + here / 2.0
-	_coming.offset.x = span / 2.0 - there / 2.0
+	var row: Array[Label3D] = []
+	for label: Label3D in [_count, _needs, _coming]:
+		_widths[label] = _width(label, label.text)
+		if label.visible:
+			row.append(label)
+	var gap := _count.font_size * 0.3
+	var span := -gap
+	for label in row:
+		span += _widths[label] + gap
+	var x := -span / 2.0
+	for label in row:
+		label.offset.x = x + _widths[label] / 2.0
+		x += _widths[label] + gap
 
 
 func count_shown() -> String:
@@ -203,6 +219,10 @@ func count_shown() -> String:
 
 func coming_shown() -> String:
 	return _coming.text if _coming.visible else ""
+
+
+func needs_shown() -> String:
+	return _needs.text if _needs.visible else ""
 
 
 ## The screen boxes (px) of what stands above the body on `camera`'s screen: the count with its arrivals
@@ -241,6 +261,13 @@ static func count_text(ours: bool, on_site: float, cap := 0.0) -> String:
 	if ours and cap >= 1.0 and floorf(on_site) <= floorf(cap):
 		return "%s / %s" % [Num.big(floorf(on_site)), Num.big(floorf(cap))]
 	return Num.big(floorf(on_site)) if ours or on_site >= 1.0 else ""
+
+
+## The grey needs number (Survey.needs; below 0: none): alone "400", after our count "/ 400".
+static func needs_text(needs: float, after_count: bool) -> String:
+	if needs < 0.0:
+		return ""
+	return ("/ %s" if after_count else "%s") % Num.big(ceilf(needs))
 
 
 ## Ours flying in, beside the count: an arrow and the whole drones on their way ("→200"); "" for none.

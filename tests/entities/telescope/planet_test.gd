@@ -217,3 +217,24 @@ func test_a_fight_stamp_fades_out_as_a_whole() -> void:
 	assert_float(stamp.modulate.a).is_equal(1.0)
 	planet.show_stamp("LOST", Color.RED, 0.0)
 	assert_str(planet.stamp_text()).is_empty()
+
+
+func test_the_needs_number_stands_alone_on_a_grey_body_and_after_our_count_once_interns_work_it() -> void:
+	assert_str(Planet.needs_text(399.2, false)).is_equal("400")
+	assert_str(Planet.needs_text(399.2, true)).is_equal("/ 400")
+	assert_str(Planet.needs_text(-1.0, false)).is_empty()
+	assert_str(Planet.needs_text(3.0e20, false)).is_equal(Num.big(3.0e20))
+
+
+func test_the_needs_number_is_grey_no_bigger_than_the_count_and_right_of_it() -> void:
+	var planet := _planet()
+	var count := planet.get_node("Body/Count") as Label3D
+	var needs := planet.get_node("Body/Needs") as Label3D
+	assert_float(needs.modulate.s).is_less(0.1)
+	assert_int(needs.font_size).is_less_equal(count.font_size)
+	planet.show_count("", "", "400")
+	assert_str(planet.needs_shown()).is_equal("400")
+	assert_float(needs.offset.y).is_equal(count.offset.y)
+	assert_float(needs.offset.x).is_equal_approx(0.0, 0.01)  # Alone: centred where the count stands.
+	planet.show_count("12", "", "/ 400")
+	assert_float(needs.offset.x).is_greater(count.offset.x)

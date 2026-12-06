@@ -30,6 +30,8 @@ const AGILE_CARD := "agile"
 const ALLOTMENTS_CARD := "allotments"
 const STALK_CARD := "station_stalk"
 const SILENCE_CARD := "minute_silence"
+## OVERFLOW's card opens DISPATCH's RESERVE steps.
+const ORDERS_CARD := "standing_orders"
 ## A MINUTE'S SILENCE (tools/survey_sim.py SILENCE): the first costs ¶4M, each one after ×1.25, never
 ## over ¶8M; each grants 1,000 commendations and silences the music for 60 s of play.
 const SILENCE_PRICE := 4000000
@@ -101,6 +103,16 @@ const NODES := [
 	{id = "transit_4", parent = "transit_3", at = Vector2(-1.68, -1.32), icon = "belt", price = 4000000,
 		card = REPLICATION_CARD, systems = 670000000, title = "EXPEDITED TRANSIT IV",
 		body = "The speed of light is under review.\nDrones fly another 50% faster. Every trip takes a third less time."},
+	# RESERVE (off EXPEDITED TRANSIT I, with OVERFLOW): a routed body keeps 25% → 10% → 0% of its cap
+	# (Survey.RESERVE). Late GALAXY, where the tape runs ahead of the tree.
+	{id = "reserve_1", parent = "transit_1", at = Vector2(-1.5, -0.02), icon = "belt", price = 6000000,
+		card = ORDERS_CARD, systems = 6000000, title = "LEAN STAFFING I",
+		body = "Idle hands have been reclassified as surplus.
+A body with an overflow route keeps 10% of its cap, not 25%."},
+	{id = "reserve_2", parent = "reserve_1", at = Vector2(-1.85, 0.24), icon = "belt", price = 12000000,
+		card = ORDERS_CARD, systems = 4000000000, title = "LEAN STAFFING II",
+		body = "Nobody stays behind to mind the desk.
+A body with an overflow route keeps no reserve. Every intern goes on."},
 	# RAISE THE CAP I–II: straight up above EMPLOYEE OF THE MONTH, paid in commendations (cap 8 → 12 → 16).
 	{id = "raise_cap_1", parent = "employee_month", at = Vector2(0.0, -0.72), icon = "desk", price = 1000,
 		currency = "commendations", card = HR_CARD, galaxies = 330000000000, title = "RAISE THE CAP I",
