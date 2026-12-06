@@ -60,6 +60,17 @@ const WAIT_SIZE := 84
 ## WAIT_ICON_ROOM further right.
 const WAIT_ICON := 0.021
 const WAIT_ICON_ROOM := WAIT_ICON * 2.0 + 0.006
+## A card dealt ahead of the forms it waits for (`waits`, stacked) has prices across its whole width,
+## so while it waits its "APPROVE FIRST" line stands on its own above them (stack_layout), from
+## WAIT_LEFT to the wide box's right edge, sharing STACK_TOP..STACK_BOTTOM (under the form band, over
+## the box) with the heading: one row in WAIT_SIZE print or smaller, never under ONE_ROW_MIN, else two
+## rows in TWO_ROW_SIZE print or smaller; the heading takes what is left, STACK_GAP above it.
+const STACK_TOP := -0.068
+const STACK_BOTTOM := 0.046
+const STACK_GAP := 0.003
+const STACK_WIDTH := WIDE_RIGHT - WIDE_PAD - WAIT_LEFT
+const ONE_ROW_MIN := 72
+const TWO_ROW_SIZE := 64
 const TITLE_FONT := preload("res://assets/fonts/oswald_font.tres")
 ## Fine pixels and big font sizes keep the text crisp.
 const PIXEL := 0.0003
@@ -145,6 +156,9 @@ var _blinking: Tween
 ## What show_share_wait was last given (a blink puts it back).
 var _wait_line := ""
 var _wait_gate := {}
+## Whether the wait line has its own row above the prices (stacked), and the heading as translated.
+var _stacked := false
+var _title := ""
 ## Each paper (MATERIAL, WIDE_MATERIAL) dyed PRIORITY_TINT, built once: {paper: dyed}.
 static var _priority_materials := {}
 
@@ -168,9 +182,11 @@ func _fill(card: Dictionary) -> void:
 	form.font_size = fit_size(tr(form.text), FORM_SIZE, FORM_BOX)
 	# Long titles (German ones above all) print smaller so they stay between the form line and the price box.
 	var heading := $Look/Heading as Label3D
+	_stacked = stacked(card)
 	var raised := is_wide or gated(card)
 	var heading_box := WIDE_HEADING_BOX if raised else HEADING_BOX
-	heading.text = heading_text(tr(card.title), heading_box)
+	_title = tr(card.title)
+	heading.text = heading_text(_title, heading_box)
 	heading.font_size = fit_size(heading.text, HEADING_SIZE, heading_box)
 	if raised:
 		heading.position.z -= WIDE_HEADING_UP
@@ -429,10 +445,20 @@ func show_share_wait(line: String, gate := {}) -> void:
 	var counted := not gate.is_empty()
 	var shown: String = gate.text if counted else line
 	var left := WAIT_LEFT + (WAIT_ICON_ROOM if counted else 0.0)
-	var box := wait_box(_prices_left(), left)
 	_share_wait.position.x = left
-	_share_wait.width = box.x / PIXEL
-	_share_wait.font_size = fit_size(shown, WAIT_SIZE, box)
+	if _stacked and not counted:
+		var lay := stack_layout(shown, _title)
+		_heading.text = lay.heading
+		_heading.font_size = lay.heading_size
+		_heading.position.z = lay.heading_z
+		_share_wait.position.z = lay.wait_z
+		_share_wait.width = STACK_WIDTH / PIXEL
+		_share_wait.font_size = lay.wait_size
+	else:
+		var box := wait_box(_prices_left(), left)
+		_share_wait.position.z = PRICE_AT.z
+		_share_wait.width = box.x / PIXEL
+		_share_wait.font_size = fit_size(shown, WAIT_SIZE, box)
 	_share_wait.text = shown
 	_share_wait.visible = shown != ""
 	_wait_box.visible = counted
@@ -449,6 +475,35 @@ func show_share_wait(line: String, gate := {}) -> void:
 ## a survey count (SurveyGate), the rocket built (`assembled`) or forms to approve first (`waits`).
 static func gated(card: Dictionary) -> bool:
 	return SurveyGate.unit_of(card) != "" or card.has("assembled") or card.has("waits")
+
+
+## How a stacked card prints wait line `line` ("": none) under heading `title` (translated): {wait_size,
+## wait_height, wait_z, heading (as printed), heading_box, heading_size, heading_z}. With no line the
+## heading stands as on any wide card (WIDE_HEADING_BOX, raised WIDE_HEADING_UP).
+static func stack_layout(line: String, title: String) -> Dictionary:
+	if line == "":
+		var shown := heading_text(title, WIDE_HEADING_BOX)
+		return {wait_size = WAIT_SIZE, wait_height = 0.0, wait_z = PRICE_AT.z, heading = shown, heading_box = WIDE_HEADING_BOX,
+				heading_size = fit_size(shown, HEADING_SIZE, WIDE_HEADING_BOX), heading_z = -0.005 - WIDE_HEADING_UP}
+	var size := fit_size(line, WAIT_SIZE, Vector2(STACK_WIDTH, _line_height(WAIT_SIZE)))
+	if size < ONE_ROW_MIN:
+		size = fit_size(line, TWO_ROW_SIZE, Vector2(STACK_WIDTH, _line_height(TWO_ROW_SIZE) * 2.0))
+	var high := TITLE_FONT.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, STACK_WIDTH / PIXEL, size).y * PIXEL
+	var box := Vector2(WIDE_HEADING_BOX.x, STACK_BOTTOM - STACK_TOP - high - STACK_GAP)
+	var heading := heading_text(title, box)
+	return {wait_size = size, wait_height = high, wait_z = STACK_BOTTOM - high * 0.5, heading = heading, heading_box = box,
+			heading_size = fit_size(heading, HEADING_SIZE, box), heading_z = STACK_TOP + box.y * 0.5}
+
+
+## One line's height in `size` print (m).
+static func _line_height(size: int) -> float:
+	return TITLE_FONT.get_multiline_string_size("A", HORIZONTAL_ALIGNMENT_LEFT, -1, size).y * PIXEL
+
+
+## Whether `card` (a CARDS entry) prints its wait line on a row of its own above the prices: one
+## dealt ahead of the forms it `waits` for (always on wide paper, where the prices fill the line).
+static func stacked(card: Dictionary) -> bool:
+	return card.has("waits")
 
 
 ## The box (metres) the share line wraps in from x `left` when the prices on its line start at x `prices_left`.

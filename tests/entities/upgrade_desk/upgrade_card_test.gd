@@ -481,3 +481,38 @@ func test_every_survey_count_line_fits_its_card_in_every_language_beside_its_box
 			assert_bool(UpgradeCard.fits(gate.text, wait.font_size, room)).override_failure_message(where).is_true()
 			assert_float(wait.position.x - (card.get_node("Look/WaitIcon") as Sprite3D).position.x).override_failure_message(where).is_greater(UpgradeCard.WAIT_ICON * 0.5)
 			assert_float(wait.position.x + room.x).override_failure_message(where).is_less(card._prices_left())
+
+func test_a_card_dealt_ahead_prints_what_to_approve_first_on_its_own_row_readable_in_every_language() -> void:
+	var stacked := 0
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for data: Dictionary in UpgradeDesk.CARDS:
+			if not UpgradeCard.stacked(data):
+				continue
+			stacked += 1
+			var card: UpgradeCard = auto_free(UpgradeCard.create(data))
+			add_child(card)
+			var wait := card.get_node("Look/ShareWait") as Label3D
+			var heading := card.get_node("Look/Heading") as Label3D
+			# Every form it can wait for first, with the most still missing behind it (the longest "+N").
+			var waits: Array = data.waits
+			for first: String in waits:
+				var line := TranslationServer.translate(UpgradeDesk.WAITS_FOR) % TranslationServer.translate(UpgradeDesk.card_data(first).title) + " +%d" % (waits.size() - 1)
+				card.show_share_wait(line)
+				var lay := UpgradeCard.stack_layout(line, TranslationServer.translate(data.title))
+				var where := "%s %s: %s (%d, heading %d)" % [data.id, locale, line, wait.font_size, heading.font_size]
+				assert_int(wait.font_size).override_failure_message(where).is_greater_equal(60)  # Was 40 beside the prices: unreadable.
+				assert_bool(UpgradeCard.fits(line, wait.font_size, Vector2(UpgradeCard.STACK_WIDTH, lay.wait_height + 1e-6))).override_failure_message(where).is_true()
+				assert_float(wait.position.x + UpgradeCard.STACK_WIDTH).override_failure_message(where).is_less_equal(UpgradeCard.WIDE_RIGHT)
+				# Over the price box, under the heading, which keeps under the form line and stays the bigger print.
+				assert_float(wait.position.z + lay.wait_height * 0.5).override_failure_message(where).is_less_equal(UpgradeCard.STACK_BOTTOM + 1e-6)
+				assert_float(heading.position.z + lay.heading_box.y * 0.5).override_failure_message(where).is_less_equal(wait.position.z - lay.wait_height * 0.5)
+				assert_float(heading.position.z - lay.heading_box.y * 0.5).override_failure_message(where).is_greater_equal(UpgradeCard.STACK_TOP - 1e-6)
+				assert_bool(UpgradeCard.fits(heading.text, heading.font_size, lay.heading_box)).override_failure_message(where).is_true()
+				assert_int(heading.font_size).override_failure_message(where).is_greater_equal(wait.font_size)
+			# Once nothing is missing the heading stands as on any wide card again.
+			card.show_share_wait("")
+			assert_bool(wait.visible).is_false()
+			assert_float(heading.position.z).is_equal_approx(-0.005 - UpgradeCard.WIDE_HEADING_UP, 1e-6)
+	TranslationServer.set_locale("en")
+	assert_int(stacked).is_greater_equal(2 * GameLocales.all().size())

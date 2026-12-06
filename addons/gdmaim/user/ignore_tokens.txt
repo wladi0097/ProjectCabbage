@@ -816,3 +816,10 @@ war_drill_2
 war_drill_3
 war_resurvey
 waits
+heading
+heading_box
+heading_size
+heading_z
+wait_height
+wait_size
+wait_z
