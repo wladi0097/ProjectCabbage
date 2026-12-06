@@ -788,3 +788,11 @@ best_streak
 target_hits
 synergies
 _kick
+# Ids held in consts that are also member names (map, start, abort, a milestone's when), and a tweened
+# built-in held as a NodePath: kept so the const-held-name check stays exact.
+abort
+boost_all_in
+grievance_ignored
+map
+start
+transform

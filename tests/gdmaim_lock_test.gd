@@ -5,6 +5,10 @@ extends GdUnitTestSuite
 ## vs `.get("needs")`) and members named in strings (`tween_property(self, "_open")`).
 ## Those names live in GDMaim's ignore list; this suite keeps it complete.
 
+const _GdmaimSettings := preload("res://addons/gdmaim/settings.gd")
+const _SymbolTable := preload("res://addons/gdmaim/obfuscator/symbol_table.gd")
+const _ResourceObfuscator := preload("res://addons/gdmaim/obfuscator/resource/resource_obfuscator.gd")
+const _GdmaimLogger := preload("res://addons/gdmaim/logger.gd")
 const SOURCE_DIRS := ["res://entities", "res://globalScripts", "res://ui", "res://worlds",
 		"res://ressources"]
 const IGNORE_LIST := "res://addons/gdmaim/user/ignore_tokens.txt"
@@ -12,8 +16,8 @@ const GDMAIM_CONFIG := "res://.gdmaim/export.cfg"
 ## Members named in a string: tweens (also "member:sub"), method/signal checks, string
 ## get/set/call/connect, group and propagated calls, Callables.
 const NAMED_IN_STRING := [
-	"tween_property\\([^,]+,\\s*&?\"(\\w+)[\":]",
-	"(?:has_method|has_signal|emit_signal|callv|get_indexed|set_indexed|propagate_call)\\(\\s*&?\"(\\w+)[\":]",
+	"tween_property\\([^,]+,\\s*[&^]?\"(\\w+)[\":]",
+	"(?:has_method|has_signal|emit_signal|callv|get_indexed|set_indexed|propagate_call)\\(\\s*[&^]?\"(\\w+)[\":]",
 	"\\.(?:get|set|call|call_deferred|set_deferred|connect)\\(\\s*&?\"(\\w+)\"",
 	"call_group(?:_flags)?\\([^,]+,\\s*(?:[^,]+,\\s*)?&?\"(\\w+)\"",
 	"Callable\\([^,]+,\\s*&?\"(\\w+)\"",
@@ -24,10 +28,7 @@ const NAMED_IN_STRING := [
 
 
 func test_every_name_the_game_reads_as_a_string_is_kept_by_the_obfuscator() -> void:
-	var locked := {}
-	for line in FileAccess.get_file_as_string(IGNORE_LIST).split("\n"):
-		if not line.strip_edges().is_empty() and not line.begins_with("#"):
-			locked[line.strip_edges()] = true
+	var locked := locked_names()
 	var missing: Array[String] = []
 	for key in required_names():
 		if not locked.has(key):
@@ -35,6 +36,38 @@ func test_every_name_the_game_reads_as_a_string_is_kept_by_the_obfuscator() -> v
 	missing.sort()
 	assert_array(missing).override_failure_message(
 			"Add these to %s (one per line):\n%s" % [IGNORE_LIST, "\n".join(missing)]).is_empty()
+
+
+## Every scene connection goes through GDMaim's scene pass, which renames a connection's signal and
+## method to match the renamed scripts. It once renamed `refuse` inside signal="refused" (the first match
+## in the line) and left method="refuse" as written: CoinPile.refused never reached TallyMachine.refuse.
+func test_every_scene_connection_gets_its_own_signal_and_method_renamed_and_nothing_else() -> void:
+	var locked := locked_names()
+	var lines := connection_lines()
+	lines.append('[connection signal="refused" from="refuse" to="Refuse" method="refuse"]')
+	var settings := _GdmaimSettings.new(false)
+	var table := _SymbolTable.new(settings)
+	var obfuscated := func(word: String) -> String: return word if locked.has(word) else "__%s__" % word
+	var attribute := RegEx.create_from_string(r'(signal|method)="([^"]*)"')
+	var expected: Array[String] = []
+	for line in lines:
+		var want := line
+		for hit in attribute.search_all(line):
+			var word := hit.get_string(2)
+			table.create_global_symbol(word)
+			table.rename_symbol(table.find_global_symbol(word), obfuscated.call(word))
+			want = want.replace(hit.get_string(), '%s="%s"' % [hit.get_string(1), obfuscated.call(word)])
+		expected.append(want)
+	_GdmaimLogger.swap(self)
+	var pass_ := _ResourceObfuscator.new("res://connections.tscn")
+	pass_.run("\n".join(lines), table)
+	_GdmaimLogger.logs.erase(self)
+	var wrong: Array[String] = []
+	var got := pass_.get_data().strip_edges().split("\n")
+	for i in lines.size():
+		if got[i] != expected[i]:
+			wrong.append("%s\n  became %s" % [lines[i], got[i]])
+	assert_array(wrong).override_failure_message("Wrongly renamed:\n" + "\n".join(wrong)).is_empty()
 
 
 ## Each of these broke the release build once, while the editor and every test still worked.
@@ -63,9 +96,10 @@ func test_a_method_called_through_a_group_or_a_tween_sub_path_counts_as_named_in
 	var found: Array[String] = []
 	for pattern in NAMED_IN_STRING:
 		for hit in RegEx.create_from_string(pattern).search_all(
-				'get_tree().call_group(&"combo", &"caught", at)\ntween_property(self, "_open:x", 1.0, 0.2)\nCallable(self, "_on_hit")'):
+				'get_tree().call_group(&"combo", &"caught", at)\ntween_property(self, "_open:x", 1.0, 0.2)\nCallable(self, "_on_hit")'
+				+ '\ntween_property(x, ^"_pan", 1.0, 0.2)'):
 			found.append(hit.get_string(1))
-	assert_array(found).contains(["caught", "_open", "_on_hit"])
+	assert_array(found).contains(["caught", "_open", "_on_hit", "_pan"])
 
 
 func test_a_string_subscript_counts_as_named_in_a_string_but_a_one_string_array_does_not() -> void:
@@ -125,6 +159,76 @@ func test_a_class_name_given_to_find_children_or_is_class_counts_as_a_string_loo
 	assert_array(found).contains_exactly(["Manager", "Cabbage", "Hand"])
 
 
+## A member's name held as a string in a const (`{&"coins": &"pending_coins"}`, then
+## `SaveManager.get(PENDING[field])`) counts when the same script or an autoload declares that member.
+func test_a_member_name_held_in_a_const_counts_as_named_in_a_string() -> void:
+	var source := 'var pending_coins := 1\nconst PENDING := {&"coins": "pending_coins",\n\t"x": [&"other"]}\n' \
+			+ 'const LABEL := "plain"\nfunc f() -> void:\n\tvar local := 2\n\tg(&"loose")\n'
+	assert_array(held_names(source)).contains_exactly_in_any_order(["coins", "pending_coins", "x", "other", "plain"])
+	assert_array(declared_names(source)).contains_exactly_in_any_order(["pending_coins", "f"])
+
+
+static func locked_names() -> Dictionary:
+	var locked := {}
+	for line in FileAccess.get_file_as_string(IGNORE_LIST).split("\n"):
+		if not line.strip_edges().is_empty() and not line.begins_with("#"):
+			locked[line.strip_edges()] = true
+	return locked
+
+
+## Every `[connection …]` line of every scene in the game.
+static func connection_lines() -> Array[String]:
+	var scenes: Array[String] = []
+	for dir in SOURCE_DIRS:
+		collect_files(dir, ".tscn", scenes)
+	var out: Array[String] = []
+	for path in scenes:
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if line.begins_with('[connection signal="'):
+				out.append(line.strip_edges())
+	return out
+
+
+## Names written as strings in const initializers.
+static func held_names(source: String) -> Array[String]:
+	var out: Array[String] = []
+	var literal := RegEx.create_from_string(r'&?"(\w+)"')
+	for hit in RegEx.create_from_string(r'(?m)^\s*(?:static\s+)?const\s+\w+[^=\n]*=').search_all(source):
+		var depth := 0
+		var i := hit.get_end()
+		while i < source.length() and not (depth == 0 and source[i] == "\n"):
+			if source[i] in "([{":
+				depth += 1
+			elif source[i] in ")]}":
+				depth -= 1
+			i += 1
+		for found in literal.search_all(source.substr(hit.get_end(), i - hit.get_end())):
+			out.append(found.get_string(1))
+	return out
+
+
+## Members a script declares at its top level: vars, funcs, signals (what get/set/call/connect reach).
+static func declared_names(source: String) -> Array[String]:
+	var out: Array[String] = []
+	for hit in RegEx.create_from_string(
+			r'(?m)^(?:@\w+(?:\([^)\n]*\))?\s+)*(?:static\s+)?(?:var|func|signal)\s+(\w+)').search_all(source):
+		out.append(hit.get_string(1))
+	return out
+
+
+## The source of every autoload's script (SaveManager, Hand, ...): their members are reached from anywhere.
+static func autoload_sources() -> Array[String]:
+	var out: Array[String] = []
+	var root := (Engine.get_main_loop() as SceneTree).root
+	for property in ProjectSettings.get_property_list():
+		var key: String = property.name
+		if key.begins_with("autoload/"):
+			var node := root.get_node_or_null(key.trim_prefix("autoload/"))
+			if node != null and node.get_script() != null:
+				out.append((node.get_script() as Script).source_code)
+	return out
+
+
 static func required_names() -> Array[String]:
 	var names := {}
 	for resource: Resource in [SaveGame.new(), SettingsResource.new()]:
@@ -138,8 +242,16 @@ static func required_names() -> Array[String]:
 	var scripts: Array[String] = []
 	for dir in SOURCE_DIRS:
 		collect_scripts(dir, scripts)
+	var shared := {}
+	for source in autoload_sources():
+		for key in declared_names(source):
+			shared[key] = true
 	for path in scripts:
 		var source := FileAccess.get_file_as_string(path)
+		var own := declared_names(source)
+		for key in held_names(source):
+			if shared.has(key) or own.has(key):
+				names[key] = true
 		for key in engine_reads(load(path) as Script):
 			names[key] = true
 		for key in dictionary_keys(source):
@@ -201,8 +313,12 @@ static func dictionary_keys(source: String) -> Array[String]:
 
 
 static func collect_scripts(dir: String, into: Array[String]) -> void:
+	collect_files(dir, ".gd", into)
+
+
+static func collect_files(dir: String, extension: String, into: Array[String]) -> void:
 	for file in DirAccess.get_files_at(dir):
-		if file.ends_with(".gd"):
+		if file.ends_with(extension):
 			into.append(dir.path_join(file))
 	for sub in DirAccess.get_directories_at(dir):
-		collect_scripts(dir.path_join(sub), into)
+		collect_files(dir.path_join(sub), extension, into)

@@ -42,7 +42,10 @@ func run(source_data : String, symbol_table : SymbolTable) -> bool:
 		if line.begins_with('[connection signal="') or line.begins_with('[node name="'):
 			var node_paths : bool = false
 			var tokens : PackedStringArray = line.split(" ", false)
+			var cursor : int = 0
 			for token in tokens:
+				var at : int = line.find(token, cursor)
+				cursor = at + token.length()
 				if token.begins_with('signal="') or token.begins_with('method="') or token.begins_with('node_paths=PackedStringArray("') or node_paths:
 					node_paths = (token.begins_with("node_paths") or node_paths) and token[-1] == ","
 					
@@ -54,7 +57,10 @@ func run(source_data : String, symbol_table : SymbolTable) -> bool:
 					var name : String = token.substr(start + 1, end - (start + 1))
 					var new_symbol : SymbolTable.Symbol = symbol_table.find_global_symbol(name)
 					if new_symbol:
-						line = _replace_first(line, name, str(new_symbol.name))
+						# Project patch: rename only this token's quoted name. Replacing the first match in the
+						# whole line renamed `refuse` inside signal="refused" and left method="refuse" as written.
+						line = line.substr(0, at + start + 1) + str(new_symbol.name) + line.substr(at + end)
+						cursor = at + start + 1 + str(new_symbol.name).length()
 						_Logger.write(str(i+1) + " found symbol '" + name + "' = " + str(new_symbol.name))
 		
 		

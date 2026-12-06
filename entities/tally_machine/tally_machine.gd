@@ -29,8 +29,6 @@ signal ticked
 ## The buzzer keeps quiet this long after it sounded: a purse hovering at its limit (a little earned,
 ## a little spent) fills again and again.
 const QUIET := 30.0
-## What lies unbanked for each field: the SaveManager callable that counts it.
-const PENDING := {&"coins": &"pending_coins", &"findings": &"pending_findings"}
 ## Units per second the drums roll at least, plus this much per unit still to go.
 const MIN_RATE := 8.0
 const CATCH_UP := 4.0
@@ -94,7 +92,9 @@ func refuse(_at := Vector3.ZERO) -> void:
 
 ## What lies unbanked on the desk for this counter (coins on the mat, tokens in front of the lab).
 func unbanked() -> int:
-	var pending: Callable = SaveManager.get(PENDING[field]) if PENDING.has(field) else Callable()
+	# Named directly, never by a string: the release build renames SaveManager's members.
+	var pending: Callable = (SaveManager.pending_coins if field == &"coins"
+			else SaveManager.pending_findings if field == &"findings" else Callable())
 	return pending.call() if pending.is_valid() else 0
 
 
