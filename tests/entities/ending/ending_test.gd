@@ -384,7 +384,7 @@ const STATIONS := {
 	ending_cards = ["UpgradeDesk/Spike"],
 	ending_chute = ["CabbageFeeder/Model", "CatchCombo", "ChuteLever/Frame", "ChuteLever/Flap", "ChuteLever/Arm"],
 	ending_desk = ["PriceSlate", "SupplyConsole", "QaBay", "UpgradeDesk/Press",
-		"UpgradeDesk/Tray", "Ledger/Binder", "MilestoneMemo/Folder", "GoldenLamp",
+		"UpgradeDesk/Tray", "Ledger/Binder", "MenuBook/Book", "MilestoneMemo/Folder", "GoldenLamp",
 		"ResearchLight", "RottenBin", "MiniDrop/Tube", "FieldLine", "Radio", "FarmTv/Remote",
 		"HandSchedule/Switch", "Telescope"],
 	# The chute's ramp waits for the walls: its box would swallow the paper spike's shots.

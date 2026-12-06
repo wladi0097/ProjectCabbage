@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://entities/associate/associate.tscn" id="32_associate"]
 [ext_resource type="PackedScene" path="res://entities/projector/projector.tscn" id="33_projector"]
 [ext_resource type="PackedScene" path="res://entities/ledger/ledger.tscn" id="34_ledger"]
+[ext_resource type="PackedScene" path="res://entities/menu_book/menu_book.tscn" id="34_menu_book"]
 [ext_resource type="PackedScene" path="res://entities/milestone/milestone_memo.tscn" id="34_milestone"]
 [ext_resource type="Script" uid="uid://h1pywcv2io3m" path="res://worlds/components/ambience.gd" id="ambience_1"]
 [ext_resource type="PackedScene" path="res://entities/boss_report/boss_report.tscn" id="boss_report_1"]
@@ -481,6 +482,10 @@ telescope = NodePath("../Telescope")
 
 [node name="Ledger" parent="." unique_id=825113695 instance=ExtResource("34_ledger")]
 
+[node name="MenuBook" parent="." node_paths=PackedStringArray("menu") instance=ExtResource("34_menu_book")]
+transform = Transform3D(0.9925, 0, 0.1219, 0, 1, 0, -0.1219, 0, 0.9925, -0.7, 0.75, -0.035)
+menu = NodePath("../UI/InGameMenu")
+
 [node name="CoinVacuums" parent="." unique_id=1464062775 node_paths=PackedStringArray("coins") instance=ExtResource("supply_vacuums")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.38, 0.76, 0.55)
 coins = NodePath("../Coins")
@@ -633,6 +638,9 @@ script = ExtResource("ending_conv")
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="MilestoneMemo/Folder" groups=["ending_desk"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="MenuBook/Book" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="GoldenLamp" groups=["ending_desk"]]

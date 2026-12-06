@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/menu_book/menu_book.gd" id="1_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/qa_flap_shut_1.wav" id="2_latch"]
+[ext_resource type="PackedScene" path="res://assets/meshes/Props/menu_binder.blend" id="3_binder"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/menu_gear_icon.svg" id="4_gear"]
+[ext_resource type="Script" path="res://entities/components/interactable.gd" id="5_interactable"]
+
+[sub_resource type="BoxShape3D" id="BookShape"]
+size = Vector3(0.23, 0.06, 0.3)
+
+[node name="MenuBook" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="Book" type="Node3D" parent="."]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Model" parent="Book" instance=ExtResource("3_binder")]
+
+[node name="Gear" type="Sprite3D" parent="Book/Model"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0525, -0.055)
+modulate = Color(0.1, 0.1, 0.1, 1)
+pixel_size = 0.000105
+texture = ExtResource("4_gear")
+
+[node name="Hit" type="StaticBody3D" parent="Book"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Book/Hit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+shape = SubResource("BookShape")
+
+[node name="Interactable" type="Node" parent="Book/Hit"]
+script = ExtResource("5_interactable")
+tooltip = "The main menu: settings, credits and quit. Click to open."
+pressable = true
+
+[node name="Latch" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_latch")
+bus = &"SFX"
