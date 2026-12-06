@@ -49,9 +49,6 @@ const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
 const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
-## The handles lesson (GALAXY): while a body's handles are out, until the first GALAXY drag sends or picks
-## a share (save.tooltips_seen, SurveyInput._lesson_done), this stands over the controls (`Lesson`).
-const HINT_HANDLES := "DRAG FROM YOUR BODY. DROP ON A HANDLE TO PICK 100 / 50 / 25 %, ON A BODY TO SEND."
 ## OVERFLOW's lesson (Survey.overflow_teaching: the first GALAXY look once OVERFLOW is stamped), in
 ## `Lesson`, the board locked to its steps like the Moon's: the view sits close on home (Universe.lesson),
 ## which pulses (Survey.flagged) under HINT_CLICK; with home's handles out a ghost drag runs from its
@@ -217,11 +214,6 @@ func _ready() -> void:
 	_show_universe(SaveManager.save.rocket_launched)
 
 
-## The handles lesson shows on `of`'s board: GALAXY, a body's handles out (`handles_out`), and no GALAXY
-## drag has sent or picked a share yet (HINT_HANDLES).
-static func handles_lesson(of: Survey, handles_out: bool) -> bool:
-	return handles_out and of.tier == 1 and not of.save.tooltips_seen.has(HINT_HANDLES)
-
 
 ## OVERFLOW's lesson this frame (Survey.overflow_teaching): its hint ("" while it is not on). The body of
 ## the step pulses (flagged): home until its handles are out, then the target, the ghost drag onto it.
@@ -307,11 +299,10 @@ func _process(delta: float) -> void:
 	_help.visible = _help.visible and board_on
 	if _help.visible:
 		_fill_help()
-	var overflow := _overflow_hint() if board_on else ""  # OVERFLOW's lesson outranks the handles lesson.
-	var handles := board_on and overflow == "" and handles_lesson(survey, _mouse.tabs_on != null and _mouse.routing == null)
-	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or handles or overflow != ""
+	var overflow := _overflow_hint() if board_on else ""
+	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or overflow != ""
 	if _lesson.visible:
-		_lesson.text = HINT_HANDLES if handles else overflow if overflow != "" 				else HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
+		_lesson.text = overflow if overflow != "" else HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():
 		_mouse.refresh(get_viewport().gui_get_hovered_control() == $Lens)
 	var hovered := _universe.hovered

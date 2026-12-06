@@ -1019,18 +1019,7 @@ func test_employee_of_the_month_and_the_directive_charge_each_have_a_memo() -> v
 		assert_str(TranslationServer.translate(memo)).not_contains("DRONE")  # Player text says interns.
 
 
-func test_the_first_galaxy_drag_teaches_the_handles_until_a_share_is_picked_or_a_send_goes() -> void:
-	var view := _galaxy_view()
-	var s := view.survey
-	assert_bool(TelescopeView.handles_lesson(s, false)).is_false()  # Handles not out: nothing to explain.
-	assert_bool(TelescopeView.handles_lesson(s, true)).is_true()
-	s.save.tooltips_seen.append(TelescopeView.HINT_HANDLES)
-	assert_bool(TelescopeView.handles_lesson(s, true)).is_false()  # Once.
-	var system := _view(true)
-	assert_bool(TelescopeView.handles_lesson(system.survey, true)).is_false()  # SYSTEM has its own lesson.
-
-
-## A launched GALAXY view with OVERFLOW stamped (`stamped`) and the handles lesson done, home holding
+## A launched GALAXY view with OVERFLOW stamped (`stamped`), home holding
 ## `fill` of its cap; opened and stepped once.
 func _overflow_view(stamped := true, fill := 2.0) -> TelescopeView:
 	var save := SaveGame.new()
@@ -1039,7 +1028,6 @@ func _overflow_view(stamped := true, fill := 2.0) -> TelescopeView:
 	save.stamped.append(Survey.CARD_REPLICATION)
 	if stamped:
 		save.stamped.append(Survey.CARD_ORDERS)
-	save.tooltips_seen.append(TelescopeView.HINT_HANDLES)
 	SaveManager.save = save
 	var layer: CanvasLayer = auto_free(SCENE.instantiate())
 	add_child(layer)

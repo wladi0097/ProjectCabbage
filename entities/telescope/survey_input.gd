@@ -351,7 +351,6 @@ func _release(screen: Vector2, half := false) -> void:
 		dragging = null
 		drag_share = -1.0
 		gestured.emit(&"Handle")
-		_lesson_done()
 	elif dragging != null:
 		var target := snap(screen)
 		if target != null and survey != null:
@@ -360,7 +359,6 @@ func _release(screen: Vector2, half := false) -> void:
 				var hint := TelescopeView.HINT_SEND
 				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
 					survey.save.tooltips_seen.append(hint)
-				_lesson_done()
 			elif survey.refused != "":
 				_refuse()
 		dragging = null
@@ -382,12 +380,6 @@ func drag_picks(screen: Vector2) -> int:
 		return -1
 	var tab := tab_at(screen)
 	return tab if tab >= 0 and tab < ROUTE_TAB else -1
-
-
-## The first GALAXY drag that sends or picks a share ends the handles lesson (TelescopeView.HINT_HANDLES).
-func _lesson_done() -> void:
-	if survey != null and survey.tier == 1 and not survey.save.tooltips_seen.has(TelescopeView.HINT_HANDLES):
-		survey.save.tooltips_seen.append(TelescopeView.HINT_HANDLES)
 
 
 ## A refused order: its reason (survey.refused) goes on the slip for REFUSAL_TIME s, with a sound.
