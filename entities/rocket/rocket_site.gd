@@ -126,6 +126,9 @@ var _pressing := 0.0
 ## The top of the red button, where the fingertip goes (it dips with the cap).
 @onready var _press_tip: Node3D = $Console/CapRest/Cap/Press
 @onready var _desk_sign: StaticBody3D = $DeskSign
+## Hovered, the TO DESK sign lifts a touch and its arrow slides toward the desk (its "hover" animation).
+@onready var _sign_hover: AnimationPlayer = $DeskSign/Hover
+var _sign_lit := false
 @onready var _lamps: Array[MeshInstance3D] = [$Console/Lamp1, $Console/Lamp2, $Console/Lamp3]
 @onready var _dust: CPUParticles3D = $Dust
 @onready var _smoke: CPUParticles3D = $Smoke
@@ -481,12 +484,27 @@ func _steer_glove(delta: float) -> void:
 	_hand.visible = _dragging >= 0 or has_mouse()
 	if _hand.visible and _dragging < 0:
 		aim_glove(get_viewport().get_mouse_position(), delta)
+	else:
+		_light_sign(false)
+
+
+## The TO DESK sign answers the mouse on it as the desk's buttons do: it plays its hover animation
+## on, and back off once the mouse leaves.
+func _light_sign(on: bool) -> void:
+	if on == _sign_lit:
+		return
+	_sign_lit = on
+	if on:
+		_sign_hover.play(&"hover")
+	else:
+		_sign_hover.play_backwards(&"hover")
 
 
 ## The empty glove for the mouse on pixel `mouse` (see _steer_glove).
 func aim_glove(mouse: Vector2, delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var hit := _pick(mouse)
+	_light_sign(hit == _desk_sign and _pressing <= 0.0)
 	if hit == _console or _pressing > 0.0:
 		_hand.pose = HandModel.Pose.POINT
 		var lift := HandScript.tap_lift(Time.get_ticks_msec() / 1000.0, _pressing > 0.0) * _hand.size

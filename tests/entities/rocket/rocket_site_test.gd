@@ -508,3 +508,23 @@ func test_the_to_desk_sign_is_under_the_mouse_where_it_stands_and_its_lettering_
 		assert_float(text.y).override_failure_message("%s height %.2f" % [locale, text.y]).is_less_equal(LaunchSite.SIGN_TEXT.y)
 	TranslationServer.set_locale(was)
 	SaveManager.save = kept
+
+
+func test_the_to_desk_sign_lifts_and_slides_its_arrow_toward_the_desk_while_the_mouse_is_on_it() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var plate := site.get_node("DeskSign/Plate") as Node3D
+	var arrow := site.get_node("DeskSign/Plate/Arrow") as Node3D
+	var hover := site.get_node("DeskSign/Hover") as AnimationPlayer  # The motion lives in the scene.
+	var rest := plate.position
+	var arrow_rest := arrow.position
+	_aim(site, camera.unproject_position((site.get_node("DeskSign") as Node3D).to_global(Vector3(0.1, 0.6, 0))))
+	hover.advance(1.0)
+	assert_float(plate.position.y).is_greater(rest.y)
+	assert_float(arrow.position.x).is_less(arrow_rest.x)  # The arrow points left, toward the desk.
+	_aim(site, Vector2(5, 5))  # The mouse leaves it: the sign settles back.
+	hover.advance(1.0)
+	assert_vector(plate.position).is_equal_approx(rest, Vector3.ONE * 0.001)
+	assert_vector(arrow.position).is_equal_approx(arrow_rest, Vector3.ONE * 0.001)
+	SaveManager.save = kept
