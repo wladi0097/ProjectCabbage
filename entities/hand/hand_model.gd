@@ -11,8 +11,10 @@ const FINGERS: Array[String] = ["Index", "Middle", "Ring", "Thumb"]
 const THUMB := 3
 ## Per finger: curl of segments 1..3 (degrees, negative bends down toward the palm side) and
 ## the spread of segment 1 (degrees about up, positive toward the thumb).
+## A thumb that is not in use lies along the side of the palm (POINT): curled under it, it took the
+## skin at its base along and left a dent in the hand's side.
 const POSES := {
-	Pose.POINT: [[-8, -4, -3, 4], [-80, -85, -50, 0], [-80, -85, -50, -4], [-35, -30, -20, -40]],
+	Pose.POINT: [[-8, -4, -3, 4], [-80, -85, -50, 0], [-80, -85, -50, -4], [-18, -20, -12, -28]],
 	Pose.OPEN: [[-14, -12, -8, 16], [-10, -12, -8, 0], [-14, -14, -8, -16], [-12, -6, 0, 28]],
 	Pose.GRAB: [[-38, -42, -30, 18], [-38, -42, -30, 0], [-38, -42, -30, -18], [-42, -28, -20, 20]],
 	Pose.PINCH: [[-50, -55, -35, 6], [-80, -85, -50, 0], [-85, -85, -50, -6], [-28, -16, -10, -38]],

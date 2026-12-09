@@ -241,7 +241,7 @@ cab.location = (0, 0.06, LIFT - 0.16); cab.hide_render = True
 # Preview poses, world-space angles in degrees (curl: about X, negative = down; spread: about up).
 # Copied from Godot's hand_model.gd, which holds the real table.
 POSES = {
-    "point": {"Index": (-8, -4, -3, 4), "Middle": (-80, -85, -50, 0), "Ring": (-80, -85, -50, -4), "Thumb": (-35, -30, -20, -40)},
+    "point": {"Index": (-8, -4, -3, 4), "Middle": (-80, -85, -50, 0), "Ring": (-80, -85, -50, -4), "Thumb": (-18, -20, -12, -28)},
     "open": {"Index": (-14, -12, -8, 16), "Middle": (-10, -12, -8, 0), "Ring": (-14, -14, -8, -16), "Thumb": (-12, -6, 0, 28)},
     "grab": {"Index": (-38, -42, -30, 18), "Middle": (-38, -42, -30, 0), "Ring": (-38, -42, -30, -18), "Thumb": (-42, -28, -20, 20)},
 }
