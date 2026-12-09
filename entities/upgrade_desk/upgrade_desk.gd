@@ -47,7 +47,7 @@ const CARDS := [
 	# Manager + pricing consultant: no effect here, entities/manager/ and entities/consultant/ start
 	# once stamped; their small upgrades are projector nodes.
 	{id = "pricing_consultant", price = 15, currency = "findings", title = "RETAIN A PRICING CONSULTANT",
-		needs = ["projector", "street_posters"], body = "Billed by the hour.\nIt sets your price for you as the street's mood moves: every 4 s it moves your price $1 toward the price where the street refuses the share set in its mandate (10% at first). Set a price yourself and it keeps that refusal rate instead. The switch by the slate opens its PRICING MANDATE."},
+		needs = ["projector", "street_posters"], body = "Billed by the hour.\nIt sets your price for you. The switch by the slate opens its PRICING MANDATE, where you set its terms."},
 	# Sales events: no effect here, entities/golden_lamp/, catch_combo/ and window_targets/ start
 	# once stamped; their small upgrades are projector nodes. Stamping catch_combo also starts rotten
 	# units and drops the free waste bin (GameEvents "rotten_units", entities/rotten_bin/).
@@ -68,7 +68,7 @@ const CARDS := [
 	{id = "research_assistant", price = 250, title = "HIRE A LAB ASSISTANT", needs = ["research_cabbage"],
 		body = "The lab coat is deducted from pay.\nA lab hand (blue cuff) earns Findings for you: each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room."},
 	{id = "tube_lever", price = 350, title = "TUBE DIVERSION LEVER", needs = ["mini_tube"],
-		body = "Some cabbages are worth more as data.\nTurn minis into Findings: the tube lever by the bin sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat."},
+		body = "Some cabbages are worth more as data.\nTurn minis into Findings: the tube lever sends the tube's minis to the research lab (RESEARCH), every second one (SPLIT) or all out of the window (SALES). A full lab drops them on the mat."},
 	# No effect here: once it is stamped rotten and regular cabbages pass through each other
 	# (Cabbage.SHIELD_CARD, quarantine), so the hands' throws stop knocking a rotten one out of the
 	# window. Hands treat rotten ones exactly as without it. Optional (GameEvents.DRY_LEFT). Paced in
