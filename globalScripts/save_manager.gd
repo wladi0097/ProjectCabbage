@@ -13,6 +13,7 @@ const LOG_MINUTE := 60.0
 ## What a playtest report zips from the user folder (file_report).
 const REPORT_FILES := ["savegame.tres", "playtest_log.csv", "playtest_log_prev.csv"]
 const Demo := preload("res://globalScripts/demo.gd")
+const Signatures := preload("res://globalScripts/signatures.gd")
 
 ## The game is about to quit: last chance to put anything into the save before it is written.
 signal closing
@@ -203,6 +204,7 @@ func reset_save() -> void:
 	_log_file = null  # Closed, so it can be moved.
 	if writes_allowed():
 		rotate_log(LOG_PATH, LOG_PREV_PATH)
+		Signatures.clear()  # A new run: the old run's signatures don't reach its credits.
 	save = _new_save()
 	seconds_away = 0
 	_played_since_msec = Time.get_ticks_msec()
@@ -212,11 +214,12 @@ func reset_save() -> void:
 
 ## Swaps in `replacement` as the save (the debug start points, ui/sub/debug_starts), writes it over
 ## the real save and reloads the world.
-## The player's log is rotated (LOG_PREV_PATH) like on a reset.
+## The player's log is rotated (LOG_PREV_PATH) and the signatures cleared, like on a reset.
 func replace_save(replacement: SaveGame) -> void:
 	_log_file = null  # Closed, so it can be moved.
 	if writes_allowed():
 		rotate_log(LOG_PATH, LOG_PREV_PATH)
+		Signatures.clear()  # A new run: the old run's signatures don't reach its credits.
 	save = replacement
 	seconds_away = 0
 	_played_since_msec = Time.get_ticks_msec()
