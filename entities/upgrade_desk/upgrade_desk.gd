@@ -750,7 +750,6 @@ func _process(delta: float) -> void:
 	_since_check += delta
 	if _shock_in <= 0.0 and Events.warning_due(save):
 		_start(save, "supply_warning")
-		_make_room()
 		_deal()
 	if _shock_in <= 0.0 and Events.shock_due(save):
 		_start(save, "supply_shock")
@@ -1083,14 +1082,10 @@ static func start_shock(save: SaveGame) -> void:
 		save.auto_buy = false
 
 
-## Card `id`'s entry, with its demo price in the demo (Demo.CARD_PRICES).
+## Card `id`'s entry.
 static func card_data(id: String) -> Dictionary:
 	for card: Dictionary in CARDS:
 		if card.id == id:
-			if Events.Demo.active() and Events.Demo.CARD_PRICES.has(id):
-				var demo := card.duplicate()
-				demo.price = Events.Demo.CARD_PRICES[id]
-				return demo
 			return card
 	return {}
 
@@ -1498,9 +1493,9 @@ func _pad() -> Vector3:
 	return _press.transform * PAD
 
 
-## A full tray when the demo's warning starts (Events.warning_due): the last card not on the press
-## sinks out, so the farm card is dealt in its place (it comes back once a slot is free). Never the
-## card in the player's hand.
+## A full tray when the finale's papers push in (pushes_in): the last card not on the press sinks
+## out, so the pushed card is dealt in its place (it comes back once a slot is free). Never the card
+## in the player's hand.
 func _make_room() -> void:
 	if _offered.size() < OFFERED:
 		return

@@ -900,23 +900,12 @@ func test_theme_headings_show_with_their_first_node() -> void:
 	assert_int(headings).is_less(Projector.THEMES.size())
 
 
-func test_the_demo_locks_upgrades_dearer_than_its_price_cap() -> void:
-	ProjectSettings.set_setting("game/demo", true)
+func test_the_demo_sells_the_full_games_upgrades_with_the_same_locks() -> void:
 	var save := _save(["projector", "junior_associate", "research_materials"], 1000000)
 	save.tree_bought = PackedStringArray(["conveyor_1"])
-	assert_int(Projector.node_data("conveyor_2").price).is_greater(Projector.Events.Demo.NODE_PRICE_CAP)
-	assert_str(Projector.locked_by("conveyor_2", save)).is_equal("demo")
-	assert_bool(Projector.buy("conveyor_2", save)).is_false()
-	assert_array(Projector.requirement("conveyor_2", save)).is_equal(["FULL GAME ONLY:", "Wishlist it on Steam"])
-
-
-func test_the_demo_keeps_upgrades_at_or_under_its_price_cap_buyable() -> void:
+	var full := Projector.locked_by("conveyor_2", save)
 	ProjectSettings.set_setting("game/demo", true)
-	var save := _save(["projector"], 1000000)
-	save.tree_bought = PackedStringArray(["pack_1"])
-	assert_int(Projector.node_data("discount_1").price).is_less_equal(Projector.Events.Demo.NODE_PRICE_CAP)
-	assert_str(Projector.locked_by("discount_1", save)).is_empty()
-	assert_bool(Projector.buy("discount_1", save)).is_true()
+	assert_str(Projector.locked_by("conveyor_2", save)).is_equal(full)
 
 
 func test_an_upgrade_bought_in_the_full_game_stays_unlocked_in_the_demo() -> void:

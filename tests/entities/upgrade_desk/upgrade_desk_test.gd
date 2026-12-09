@@ -367,23 +367,6 @@ func test_the_mat_allowance_card_waits_for_desk_space() -> void:
 	assert_array(UpgradeDesk.card_data("mat_allowance").needs).contains(["desk_space", "coin_collector"])
 
 
-func test_in_the_demo_a_full_tray_makes_room_for_the_farm_card_in_its_last_slot() -> void:
-	ProjectSettings.set_setting("game/demo", true)
-	var save := SaveGame.new()
-	save.tray_unlocked = true
-	save.sold = UpgradeDesk.Events.Demo.WARNING_SOLD
-	save.stamped = PackedStringArray(["price_slate", "radio"])
-	SaveManager.save = save
-	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
-	add_child(desk)
-	var first := _ids(desk._offered)
-
-	desk._process(0.0)
-
-	assert_bool(save.supply_warning).is_true()
-	assert_array(_ids(desk._offered)).is_equal([first[0], first[1], "family_farm"])
-
-
 func test_making_room_never_pushes_out_the_card_in_the_players_hand() -> void:
 	var save := _all_stamped_but(["family_farm", "golden_lamp", "mat_allowance", "stats_ledger", "spoilage_memo", "lab_priority", "hand_schedule"])
 	save.tray_unlocked = true

@@ -214,7 +214,7 @@ extends Resource
 @export var farm_growth := PackedFloat32Array()
 @export var farm_bought := PackedStringArray()
 @export var farm_harvests := 0
-## Seconds played since the family farm was bought (the demo ends Demo.END_AFTER of them later).
+## Seconds played since the family farm was bought.
 @export var farm_seconds := 0.0
 ## farm_seconds at the first harvest (-1: none yet); the farm terminal card (CH2) comes some time later.
 @export var farm_first_harvest := -1.0
