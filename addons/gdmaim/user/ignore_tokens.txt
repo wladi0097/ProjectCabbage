@@ -238,6 +238,8 @@ stock_250
 stock_320
 stock_400
 stock_750
+stock_25
+stock_32
 window_split
 zh
 SaveGame

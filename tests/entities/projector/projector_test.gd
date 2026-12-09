@@ -479,7 +479,7 @@ func test_storage_is_its_own_branch_off_manual_handling_with_its_own_heading_not
 	assert_str(Projector.THEMES[heading][0]).is_equal("STORAGE")
 
 
-func test_storage_grows_from_20_to_999999_in_many_steps_each_at_least_a_quarter_more_room() -> void:
+func test_storage_grows_from_30_to_999999_in_many_steps_each_at_least_a_quarter_more_room() -> void:
 	var save := _save(["projector", "offsite_storage", "family_farm", "big_ideas", "cash_holding"], 1000000000)
 	var caps := [save.storage_cap]
 	var prices := [0]
@@ -488,7 +488,7 @@ func test_storage_grows_from_20_to_999999_in_many_steps_each_at_least_a_quarter_
 		caps.append(save.storage_cap)
 		prices.append(Projector.price_of(id, save))
 	assert_int(caps.size()).is_greater_equal(16)
-	assert_int(caps[1]).is_equal(25)
+	assert_int(caps[1]).is_equal(40)
 	assert_int(caps[-1]).is_equal(999999)
 	for i in range(1, caps.size()):
 		assert_float(float(caps[i]) / caps[i - 1]).override_failure_message("%d to %d" % [caps[i - 1], caps[i]]).is_greater_equal(1.25)
@@ -512,7 +512,7 @@ func test_each_storage_step_states_its_new_room_and_the_old() -> void:
 
 func test_storage_past_the_stock_room_shows_with_a_padlock_until_the_off_site_storage_card() -> void:
 	var save := _save(["projector", "family_farm"], 1000000)
-	save.tree_bought = PackedStringArray(["stock_25", "stock_32", "stock_40", "stock_50", "storage_1"])
+	save.tree_bought = PackedStringArray(["stock_40", "stock_50", "storage_1"])
 	var next: String = _storage_chain()[_storage_chain().find("storage_1") + 1]
 	assert_bool(Projector.is_shown(next, save)).is_true()
 	assert_bool(Projector.is_reachable(next, save)).is_true()
@@ -563,7 +563,7 @@ func test_an_old_save_with_container_orders_gets_the_stock_room_and_the_steps_be
 	Projector.migrate_storage(save)
 	Projector.migrate_storage(save)
 	assert_int(save.tree_bought.count("storage_1")).is_equal(1)
-	assert_int(save.tree_bought.count("stock_25")).is_equal(1)
+	assert_int(save.tree_bought.count("stock_40")).is_equal(1)
 	assert_int(save.storage_cap).is_equal(75)
 
 
@@ -585,8 +585,9 @@ func test_an_old_save_holding_a_storage_step_counts_every_earlier_step_bought_an
 func test_an_old_save_holding_a_dropped_storage_step_gets_the_next_kept_step_and_never_less_room() -> void:
 	for dropped: String in Projector.DROPPED_STORAGE:
 		var save := _save(["projector", "offsite_storage"])
-		save.tree_bought = PackedStringArray(["storage_1", "storage_2", dropped])
-		save.storage_cap = {stock_250 = 250, stock_320 = 320, stock_400 = 400, stock_750 = 750}[dropped]
+		var early := Projector.cap_at(Projector.DROPPED_STORAGE[dropped]) < 200  # Below the annex: held alone.
+		save.tree_bought = PackedStringArray([dropped] if early else ["storage_1", "storage_2", dropped])
+		save.storage_cap = {stock_250 = 250, stock_320 = 320, stock_400 = 400, stock_750 = 750, stock_25 = 25, stock_32 = 32}[dropped]
 		var had := save.storage_cap
 		Projector.migrate_storage(save)
 		Projector.migrate_storage(save)
@@ -606,10 +607,14 @@ func test_storage_goes_from_200_to_1000_in_two_big_steps() -> void:
 		assert_dict(Projector.node_data(id)).override_failure_message(id).is_empty()
 
 
-func test_a_save_without_storage_keeps_its_twenty() -> void:
+func test_storage_starts_at_30_and_an_old_save_still_at_20_gets_30() -> void:
+	var old := SaveGame.new()
+	old.storage_cap = 20
+	Projector.migrate_storage(old)
+	assert_int(old.storage_cap).is_equal(30)
 	var save := SaveGame.new()
 	Projector.migrate_storage(save)
-	assert_int(save.storage_cap).is_equal(20)
+	assert_int(save.storage_cap).is_equal(30)
 	assert_bool(save.tree_bought.is_empty()).is_true()
 
 
@@ -783,7 +788,7 @@ func test_the_affordable_count_is_the_number_of_upgrades_a_budget_covers_each_in
 
 func test_a_findings_node_is_paid_in_findings_and_coins_never_buy_it() -> void:
 	var save := _stamped_but(["stars"])
-	save.tree_bought = PackedStringArray(["stock_25", "stock_32", "stock_40", "stock_50", "storage_1", "stock_100", "stock_125",
+	save.tree_bought = PackedStringArray(["stock_40", "stock_50", "storage_1", "stock_100", "stock_125",
 			"stock_160", "storage_2", "storage_3"])
 	save.coins = 1 << 30
 	save.findings = 0
@@ -799,7 +804,7 @@ func test_a_findings_node_is_paid_in_findings_and_coins_never_buy_it() -> void:
 
 func test_the_pull_counts_a_findings_node_only_when_the_findings_cover_it() -> void:
 	var save := _stamped_but(["stars"])
-	save.tree_bought = PackedStringArray(["stock_25", "stock_32", "stock_40", "stock_50", "storage_1", "stock_100", "stock_125",
+	save.tree_bought = PackedStringArray(["stock_40", "stock_50", "storage_1", "stock_100", "stock_125",
 			"stock_160", "storage_2", "storage_3"])
 	save.coins = 0
 	save.findings = 0
@@ -1736,7 +1741,7 @@ func test_the_money_limit_and_the_golden_nodes_have_their_own_headings_and_stora
 	assert_str(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "coin_limit_1")][0]).is_equal("TREASURY")
 	for id: String in ["gold_sale_1", "gold_lab_1"]:
 		assert_str(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, id)][0]).override_failure_message(id).is_equal("GOLDEN")
-	assert_array(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "stock_25")][2]).is_equal(["stock_25"])
+	assert_array(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "stock_40")][2]).is_equal(["stock_40"])
 
 
 ## The x span [left, right] of the chain of nodes raising `stat`, but those whose id starts with `skip`.
