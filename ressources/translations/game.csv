@@ -322,23 +322,23 @@ Mavi lahanalardan daha çok Bulgu: laborantlar önce onları alır, yardımcıla
 Più Referti dai cavoli blu: i laboranti li prendono per primi e gli addetti smettono di venderli.","Výzkumné hlávky nejsou na prodej.
 Víc Nálezů z modrých hlávek: laboranti je berou přednostně a pomocné síly je přestanou prodávat.","Дослідні качани не продаються.
 Більше Висновків із синіх качанів: лаборанти беруть їх першими, а працівники більше їх не продають."
-REQUEST MANAGERIAL OVERSIGHT,REQUEST MANAGERIAL OVERSIGHT,FÜHRUNGSKRAFT ANFORDERN,ЗАПРОСИТЬ НАДЗОР РУКОВОДСТВА,申请管理层监督,SOLICITAR SUPERVISIÓN DIRECTIVA,管理監督の要請,SOLICITAR SUPERVISÃO GERENCIAL,WNIOSEK O NADZÓR KIEROWNICZY,DEMANDE DE SUPERVISION HIÉRARCHIQUE,관리자 감독 요청,YÖNETİCİ DENETİMİ TALEP ET,RICHIESTA DI SUPERVISIONE DIRIGENZIALE,ŽÁDOST O MANAŽERSKÝ DOHLED,ЗАПИТ НА УПРАВЛІНСЬКИЙ НАГЛЯД
+REQUEST MANAGERIAL OVERSIGHT,REQUEST MANAGERIAL OVERSIGHT,AUFSICHT BEANTRAGEN,ЗАПРОСИТЬ НАДЗОР РУКОВОДСТВА,申请管理层监督,SOLICITAR SUPERVISIÓN DIRECTIVA,管理監督の要請,SOLICITAR SUPERVISÃO GERENCIAL,WNIOSEK O NADZÓR KIEROWNICZY,DEMANDE DE SUPERVISION HIÉRARCHIQUE,관리자 감독 요청,YÖNETİCİ DENETİMİ TALEP ET,RICHIESTA DI SUPERVISIONE DIRIGENZIALE,ŽÁDOST O MANAŽERSKÝ DOHLED,ЗАПИТ НА УПРАВЛІНСЬКИЙ НАГЛЯД
 "Someone will be checking.
-Every 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Someone will be checking.
-Every 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time.","Es wird kontrolliert.
-Alle 2,5-4 min bringt ein Manager eine Vorgabe für Bonusmünzen. Verkaufen Sie in 45 s so viele Kohlköpfe, erhalten Sie Vorgabe × Ihr Preis in Münzen. Verfehlt: nur eine Aktennotiz. Die Vorgabe ist Ihr Tempo der letzten 5 min plus 25%, nie mehr, als die Rutsche in der Zeit liefern kann.","Вас будут проверять.
-Каждые 2,5-4 мин менеджер приносит план за премиальные монеты. Продайте столько кочанов за 45 с и получите план × вашу цену в монетах. Не успели: только записка. План равен вашему темпу за последние 5 мин плюс 25%, но не больше, чем жёлоб успеет выдать.","会有人来检查。
-每 2.5-4 分钟会有一位经理带来指标，完成可得奖金硬币。45 秒内卖出该数量的卷心菜，可得「指标 × 您的价格」枚硬币。未完成：只收到一份备忘录。指标为您过去 5 分钟的速度再加 25%，但绝不超过滑槽在时限内的出菜量。","Alguien lo comprobará.
-Cada 2,5-4 min un supervisor trae una cuota a cambio de monedas extra. Venda esas coles en 45 s y cobre cuota × su precio en monedas. Si falla: solo una circular. La cuota es su ritmo de los últimos 5 min más un 25%, nunca más de lo que la rampa puede soltar a tiempo.","誰かが確認に参ります。
-2.5～4分ごとに課長がボーナスコインのノルマを持参。45秒でその数を売れば、ノルマ×価格のコイン。未達：通達のみ。ノルマは直近5分のペース+25%、シュートが時間内に落とせる数を超えません。","Alguém vai conferir.
-A cada 2,5-4 min um gerente traz uma cota com moedas de bônus. Venda essa quantidade de repolhos em 45 s e ganhe cota × seu preço em moedas. Não bateu: só um memorando. A cota é seu ritmo dos últimos 5 min mais 25%, nunca mais do que a calha consegue soltar a tempo.","Ktoś będzie sprawdzał.
-Co 2,5-4 min kierownik przynosi normę za premię w monetach. Sprzedać tyle kapust w 45 s, aby dostać normę × cena w monetach. Nieudane: tylko notatka. Norma to tempo z ostatnich 5 min plus 25%, nigdy więcej, niż zsyp zdąży zrzucić.","Quelqu'un va vérifier.
-Toutes les 2,5 à 4 min, un cadre apporte un quota contre des pièces en prime. Vendez ce nombre de choux en 45 s pour obtenir quota × votre prix en pièces. Raté : juste une note. Le quota vaut votre rythme des 5 dernières minutes plus 25 %, jamais plus que ce que la goulotte peut livrer à temps.","누군가 확인하러 옵니다.
-2.5-4분마다 관리자가 보너스 동전이 걸린 할당량을 가져옵니다. 45초 안에 그만큼 팔면 할당량 × 가격만큼 동전을 받습니다. 놓치면 메모 한 장뿐입니다. 할당량은 최근 5분 페이스에 25%를 더한 값이며, 슈트가 제시간에 떨어뜨릴 수 있는 양을 넘지 않습니다.","Biri kontrol edecek.
-Her 2,5-4 dk'da bir müdür prim parası için bir kota getirir. O kadar lahanayı 45 sn'de satın, kota × fiyatınız kadar para alın. Kaçırılırsa: yalnızca bir genelge. Kota, son 5 dk'lık temponuzun %25 fazlasıdır, oluğun o sürede düşürebileceğinden asla fazla değildir.","Qualcuno controllerà.
-Ogni 2,5-4 min un dirigente porta una quota per monete bonus. Venda quei cavoli in 45 s per ricevere quota × il Suo prezzo in monete. Mancata: solo una circolare. La quota è il Suo ritmo degli ultimi 5 min più 25%, mai oltre ciò che lo scivolo può far cadere in tempo.","Někdo to bude kontrolovat.
-Každé 2,5-4 min přinese manažer normu za bonusové mince. Prodejte tolik hlávek za 45 s a dostanete normu × vaše cena v mincích. Nesplněno: jen oběžník. Norma je vaše tempo za posledních 5 min plus 25%, nikdy víc, než skluz stihne vydat.","Хтось перевірятиме.
-Кожні 2,5-4 хв менеджер приносить норму за бонусні монети. Продайте стільки качанів за 45 с і отримаєте норму × вашу ціну. Не встигли: лише записка. Норма дорівнює вашому темпу за останні 5 хв плюс 25%, але не більше, ніж жолоб устигне видати."
+Every few minutes a manager sets a cabbage quota. Meet it in time for bonus coins.","Someone will be checking.
+Every few minutes a manager sets a cabbage quota. Meet it in time for bonus coins.","Es wird kontrolliert.
+Alle paar Minuten verlangt ein Vorgesetzter eine bestimmte Zahl Kohlköpfe. Schaffen Sie das rechtzeitig, gibt es Bonusmünzen.","Вас будут проверять.
+Каждые несколько минут менеджер задаёт план по кочанам. Выполните его вовремя и получите премиальные монеты.","会有人来检查。
+每隔几分钟，经理会定下卷心菜销售指标。按时完成即可获得奖金硬币。","Alguien lo comprobará.
+Cada pocos minutos un supervisor fija una cuota de coles. Cúmplala a tiempo y cobrará monedas extra.","誰かが確認に参ります。
+数分ごとに課長がキャベツのノルマを課します。時間内に達成するとボーナスコインがもらえます。","Alguém vai conferir.
+A cada poucos minutos um gerente define uma cota de repolhos. Bata a cota a tempo e ganhe moedas de bônus.","Ktoś będzie sprawdzał.
+Co kilka minut kierownik wyznacza normę kapust. Kto wyrobi ją na czas, dostaje premię w monetach.","Quelqu'un va vérifier.
+Régulièrement, un cadre fixe un quota de choux. Atteignez-le à temps pour gagner des pièces en prime.","누군가 확인하러 옵니다.
+몇 분마다 관리자가 양배추 할당량을 정합니다. 제시간에 채우면 보너스 동전을 받습니다.","Biri kontrol edecek.
+Birkaç dakikada bir müdür lahana kotası koyar. Kotayı zamanında doldurursanız prim parası alırsınız.","Qualcuno controllerà.
+A intervalli di qualche minuto un dirigente fissa una quota di cavoli. La raggiunga in tempo per ricevere monete bonus.","Někdo to bude kontrolovat.
+Každých pár minut stanoví manažer normu hlávek. Splňte ji včas a dostanete bonusové mince.","Хтось перевірятиме.
+Кожні кілька хвилин менеджер встановлює норму качанів. Виконайте її вчасно й отримайте бонусні монети."
 STREET TARGET PRACTICE,STREET TARGET PRACTICE,ZIELÜBUNG AUF DER STRASSE,УЛИЧНЫЙ ТИР,街头靶场练习,TIRO AL BLANCO EN LA CALLE,街頭射撃訓練,TIRO AO ALVO NA RUA,STRZELNICA ULICZNA,TIR SUR CIBLE DANS LA RUE,거리 표적 훈련,SOKAKTA HEDEF TALİMİ,TIRO A SEGNO STRADALE,CVIČNÁ STŘELBA DO ULICE,ВУЛИЧНА ПРАКТИКА ВЛУЧАННЯ
 "The street is given a target.
 About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","The street is given a target.
@@ -8045,21 +8045,21 @@ NO STAFF ON THE BOOKS.,NO STAFF ON THE BOOKS.,KEIN PERSONAL IM BESTAND.,ЛИЧН
 Hire staff at the personnel depot first.,Hire staff at the personnel depot first.,Personal bitte zuerst im Personaldepot anfordern.,Сначала наймите личный состав на кадровом складе.,请先到人员补给站招聘人员。,Contrate antes personal en el depósito de personal.,まず人員補給所で人員を雇用してください。,Primeiro contrate pessoal no depósito de pessoal.,Najpierw zatrudnić personel w składzie personelu.,Recrutez d'abord du personnel au dépôt de personnel.,먼저 인력 보급소에서 인력을 채용하십시오.,Önce personel deposunda personel işe alın.,Prima assuma personale al deposito del personale.,Nejdřív najměte personál v personálním depu.,Спершу найміть персонал у кадровому депо.
 QUARANTINE PROTOCOL,QUARANTINE PROTOCOL,QUARANTÄNEPROTOKOLL,КАРАНТИННЫЙ ПРОТОКОЛ,隔离规程,PROTOCOLO DE CUARENTENA,隔離規程,PROTOCOLO DE QUARENTENA,PROTOKÓŁ KWARANTANNY,PROTOCOLE DE QUARANTAINE,격리 규약,KARANTİNA PROTOKOLÜ,PROTOCOLLO DI QUARANTENA,KARANTÉNNÍ PROTOKOL,ПРОТОКОЛ КАРАНТИНУ
 "Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages can no longer be knocked out of the window: other cabbages pass straight through them. Hands handle them exactly as before.","Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages can no longer be knocked out of the window: other cabbages pass straight through them. Hands handle them exactly as before.","Verderb wird isoliert, nicht verlagert.
-Faule (graue) Kohlköpfe lassen sich nicht mehr aus dem Fenster stoßen: Andere Kohlköpfe gehen glatt durch sie hindurch. Die Hilfskräfte behandeln sie genau wie zuvor.","Порчу следует изолировать, а не перемещать.
-Гнилые (серые) кочаны больше нельзя выбить в окно: другие кочаны проходят сквозь них. Работники обращаются с ними как прежде.","变质品应予隔离，而不是转移。
-烂掉的（灰色）卷心菜无法再被撞出窗外：其他卷心菜会直接穿过它们。人手对它们的处理方式不变。","La merma se aísla, no se reubica.
-Las coles podridas (grises) ya no pueden sacarse por la ventana a golpes: las demás coles las atraviesan. Las manos las manipulan exactamente igual que antes.","腐敗は移動ではなく隔離すること。
-腐った（灰色の）キャベツを窓から弾き出せなくなります：他のキャベツはすり抜けます。手による扱いは従来どおりです。","A deterioração deve ser isolada, não realocada.
-Repolhos podres (cinza) não podem mais ser derrubados pela janela: os outros repolhos passam direto por eles. As mãos os manuseiam exatamente como antes.","Zepsucie należy izolować, a nie przemieszczać.
-Zgniłych (szarych) kapust nie da się już wybić przez okno: inne kapusty przez nie przenikają. Ręce obsługują je dokładnie jak dotąd.","L'avarie doit être isolée, pas déplacée.
-Les choux pourris (gris) ne peuvent plus être poussés par la fenêtre : les autres choux les traversent. Les mains les manipulent exactement comme avant.","부패는 이동이 아니라 격리 대상입니다.
-썩은(회색) 양배추를 더 이상 창밖으로 쳐낼 수 없습니다: 다른 양배추가 그대로 통과합니다. 손으로 다루는 방식은 전과 같습니다.","Bozulma taşınmaz, izole edilir.
-Çürük (gri) lahanalar artık pencereden dışarı itilemez: diğer lahanalar içlerinden geçer. Eller onları eskisi gibi taşır.","Il deterioramento va isolato, non spostato.
-I cavoli marci (grigi) non si possono più spingere fuori dalla finestra: gli altri cavoli ci passano attraverso. Le mani li gestiscono esattamente come prima.","Kažení se izoluje, nepřemisťuje.
-Shnilé (šedé) hlávky už nejde vyrazit z okna: ostatní hlávky jimi projdou. Ruce s nimi zacházejí přesně jako dřív.","Псування слід ізолювати, а не переміщувати.
-Гнилі (сірі) качани більше не можна вибити у вікно: інші качани проходять крізь них. Руки поводяться з ними так само, як раніше."
+Rotten (grey) cabbages no longer collide with other cabbages.","Spoilage is to be isolated, not relocated.
+Rotten (grey) cabbages no longer collide with other cabbages.","Verderb wird isoliert, nicht verlagert.
+Faule (graue) Kohlköpfe stoßen nicht mehr mit anderen Kohlköpfen zusammen.","Порчу следует изолировать, а не перемещать.
+Гнилые (серые) кочаны больше не сталкиваются с другими кочанами.","变质品应予隔离，而不是转移。
+烂掉的（灰色）卷心菜不再与其他卷心菜相撞。","La merma se aísla, no se reubica.
+Las coles podridas (grises) ya no chocan con las demás coles.","腐敗は移動ではなく隔離すること。
+腐った（灰色の）キャベツは、他のキャベツとぶつからなくなります。","A deterioração deve ser isolada, não realocada.
+Repolhos podres (cinza) não colidem mais com os outros repolhos.","Zepsucie należy izolować, a nie przemieszczać.
+Zgniłe (szare) kapusty nie zderzają się już z innymi kapustami.","L'avarie doit être isolée, pas déplacée.
+Les choux pourris (gris) ne heurtent plus les autres choux.","부패는 이동이 아니라 격리 대상입니다.
+썩은(회색) 양배추가 더 이상 다른 양배추와 부딪히지 않습니다.","Bozulma taşınmaz, izole edilir.
+Çürük (gri) lahanalar artık diğer lahanalarla çarpışmaz.","Il deterioramento va isolato, non spostato.
+I cavoli marci (grigi) non urtano più gli altri cavoli.","Kažení se izoluje, nepřemisťuje.
+Shnilé (šedé) hlávky se už nesrážejí s ostatními hlávkami.","Псування слід ізолювати, а не переміщувати.
+Гнилі (сірі) качани більше не стикаються з іншими качанами."
 CONSOLIDATE LOOSE CHANGE,CONSOLIDATE LOOSE CHANGE,KLEINGELD KONSOLIDIEREN,КОНСОЛИДИРОВАТЬ МЕЛОЧЬ,整合零钱,CONSOLIDAR LA CALDERILLA,小銭の統合,CONSOLIDAR O TROCO,KONSOLIDACJA DROBNYCH,CONSOLIDATION DE LA MONNAIE,잔돈 통합,BOZUKLUKLARI KONSOLİDE ET,ACCORPAMENTO DEGLI SPICCIOLI,KONSOLIDACE DROBNÝCH,КОНСОЛІДУВАТИ ДРІБНІ
 "Small coins are an administrative burden.
 Every 2 s the coins on the desk merge: 5 × $1 into a $5, 2 × $5 into a $10 and so on, up to $100. Faster and bigger merges on the projector.","Small coins are an administrative burden.
