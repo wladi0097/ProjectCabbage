@@ -300,34 +300,55 @@ func _flap_bottom(bay: QaBay, swing: float) -> Vector3:
 	return bay.to_local(skeleton.to_global(moved * (rest.origin + Vector3.DOWN * 0.2)))
 
 
-func test_the_lab_flap_rests_closed_hanging_from_a_hinge_along_the_top_of_the_mouth() -> void:
+func test_the_lab_hatch_hangs_from_a_hinge_along_the_top_of_the_mouth() -> void:
 	var bay := _bay_in_tree()
 	var skeleton: Skeleton3D = bay.get_node("Model/Armature/Skeleton3D")
 	var hinge := bay.to_local(skeleton.to_global(skeleton.get_bone_global_rest(skeleton.find_bone("Flap")).origin))
-	assert_float(QaBay.flap_angle(0.0)).is_equal(0.0)
-	assert_float(bay._flap).is_equal(0.0)
-	# The hinge sits at the mouth's top, in front of it, so the resting flap hangs down over the mouth.
+	# At the mouth's top, in front of it, so shut it hangs down over the mouth.
 	assert_float(hinge.y).is_greater(0.24)
 	assert_float(hinge.z).is_greater(0.17)
-	assert_bool(bay.get_node("Shut/Shape").disabled).is_true()
+	assert_float(QaBay.flap_angle(0.0)).is_equal(0.0)
 
 
-func test_a_cabbage_taken_in_swings_the_flap_into_the_chamber_and_a_slip_thrown_out_swings_it_out_over_the_desk() -> void:
+func test_the_open_hatch_swings_into_the_chamber_and_a_slip_thrown_out_swings_it_out_over_the_desk() -> void:
 	var bay := _bay_in_tree()
-	var closed := _flap_bottom(bay, 0.0)
-	assert_float(_flap_bottom(bay, 1.0).z).is_less(closed.z - 0.15)
-	assert_float(_flap_bottom(bay, -1.0).z).is_greater(closed.z + 0.15)
-	# Thrown out it swings up nearly level, so a token's arc passes under it.
-	assert_float(_flap_bottom(bay, -1.0).y).is_greater(closed.y + 0.17)
+	var shut := _flap_bottom(bay, 0.0)
+	var open := _flap_bottom(bay, QaBay.rest_swing(true))
+	assert_float(open.z).is_less(shut.z - 0.15)
+	# Open, its lower edge is inside, behind where a slip starts, so slips fly out under it.
+	assert_float(open.z).is_less(0.15)
+	assert_float(_flap_bottom(bay, -1.0).z).is_greater(shut.z + 0.15)
+	# Thrown out it tips up past level, so a tumbling token passes under it.
+	assert_float(_flap_bottom(bay, -1.0).y).is_greater(0.3)
 
 
-func test_the_flap_latches_only_once_every_bench_is_busy() -> void:
+func test_the_lab_hatch_stands_open_while_a_bench_is_free_and_shuts_when_all_are_busy() -> void:
 	_save.qa_slots = 2
 	var bay := _bay_in_tree()
+	var latch: CollisionShape3D = bay.get_node("Shut/Shape")
+	assert_bool(bay._open).is_true()
+	assert_float(bay._flap).is_equal(QaBay.rest_swing(true))
+	assert_bool(latch.disabled).is_true()
 	bay.file_direct(_tube_mini())
+	assert_bool(bay._open).is_true()
+	bay.file_direct(_tube_mini())
+	assert_bool(bay._open).is_false()
+	assert_bool(latch.disabled).is_false()
+	bay._jobs.pop_front()  # A bench frees.
+	bay._follow_room()
+	assert_bool(bay._open).is_true()
+	assert_bool(latch.disabled).is_true()
+
+
+func test_a_lab_not_delivered_yet_keeps_its_hatch_shut_and_blocks_nothing() -> void:
+	var bay: QaBay = auto_free(preload("res://entities/qa_bay/qa_bay.tscn").instantiate())
+	bay.window = auto_free(FakeWindow.new())
+	bay.counter = auto_free(Node3D.new())
+	add_child(bay)
+	bay.set_process(false)
+	assert_bool(bay._open).is_false()
+	assert_float(bay._flap).is_equal(QaBay.rest_swing(false))
 	assert_bool(bay.get_node("Shut/Shape").disabled).is_true()
-	bay.file_direct(_tube_mini())
-	assert_bool(bay.get_node("Shut/Shape").disabled).is_false()
 
 
 func test_a_grown_mini_taken_in_costs_no_stock_and_yields_a_full_units_findings() -> void:
