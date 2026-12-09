@@ -14,4 +14,4 @@ normal_texture = ExtResource("2_normal")
 ao_enabled = true
 ao_texture = ExtResource("3_packed")
 ao_texture_channel = 0
-uv1_scale = Vector3(0.41667, 0.41667, 0.41667)
+uv1_scale = Vector3(1.25, 1.25, 1.25)

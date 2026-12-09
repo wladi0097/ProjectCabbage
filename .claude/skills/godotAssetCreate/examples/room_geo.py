@@ -25,7 +25,7 @@ m_wall = material("room_wall", (1, 1, 1), 0, 0.9); textured(m_wall, "room_wall",
 m_wmap = material("room_wall_map", (1, 1, 1), 0, 0.85); textured(m_wmap, "room_wall_map", WALL_S, env_rgb("WMT", "0.50,0.51,0.52"))
 m_win = material("room_window", env_rgb("WT", "0.085,0.095,0.095"), 0.0, 0.42)    # dark painted steel
 m_bl = material("room_blinds", env_rgb("BT", "0.50,0.52,0.48"), 0.0, 0.55)         # dull grey venetian blinds
-m_st = material("room_street", (1, 1, 1), 0, 0.8); textured(m_st, "room_street", 1 / 2.4, env_rgb("STT", "0.55,0.57,0.57"))
+m_st = material("room_street", (1, 1, 1), 0, 0.8); textured(m_st, "room_street", 1 / 0.8, env_rgb("STT", "0.55,0.57,0.57"))
 m_cr = material("room_crates", (1, 1, 1), 0, 0.88)                                  # atlas, colour baked in
 nt = m_cr.node_tree; t = nt.nodes.new("ShaderNodeTexImage")
 t.image = bpy.data.images.load(TEX + "room_crates/room_crates_albedo.png")

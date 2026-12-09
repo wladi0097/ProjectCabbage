@@ -140,7 +140,7 @@ below current: every shared material gets a row when it is made.
 | `room_wall.tres` | grey-sage painted concrete blocks, generated, `uv1_scale` 0.41667 |
 | `room_wall_map.tres` | the map corner's walls (right side wall + back wall x > 3.2): cold grey board-formed concrete, ambientCG Concrete029 1K (CC0) via `examples/room_wall_map_pack.py` (greyscale, flattened, normal 0.75), tinted (0.5, 0.51, 0.52), `uv1_scale` 0.41667 (boards 15 cm, a pour joint every 1.2 m). The brick/concrete change at x 3.2 sits under a dark steel cover strip, and a steel rail at desk height (z 0.72..0.80) runs round the corner (both `room_window`) |
 | `room_window.tres`, `room_blinds.tres` | flat dark steel / flat grey, no textures |
-| `room_street.tres` | wet concrete paving outside, generated, `uv1_scale` 0.41667 |
+| `room_street.tres` | wet concrete paving outside, generated, `uv1_scale` 1.25 (pavers 0.2 m: several joints show in the window gap) |
 | `hand.tres` | the player's 3D glove: generated `hand_fabric` weave (`hand_tex.py`), triplanar `uv1_scale` 25 (the remeshed glove has no UVs), tinted by the mesh's `Col` vertex colours (grey glove, charcoal suit, white shirt edge) |
 | `room_crates.tres` | weathered grey slat crates, "UNITS LOT 07" stencil, cabbage-green lumps; one generated atlas |
 | `price_slate.tres` | dark chalk slate with faint eraser haze, generated (`examples/slate_tex.py`), `uv1_offset` 0.5 so the face sits mid-tile |
