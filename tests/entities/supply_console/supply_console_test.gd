@@ -159,11 +159,25 @@ func test_the_rescue_waits_a_short_beat_so_it_reads_as_an_answer_not_a_glitch() 
 	assert_int(console._cost()).is_greater(3)
 
 
-func test_once_mini_cabbages_exist_the_rescue_is_retired() -> void:
+func test_the_broke_rescue_stays_until_200_cabbages_are_sold_even_with_minis() -> void:
+	assert_int(Console.BAILOUT_SOLD).is_equal(200)
 	var save := SaveGame.new()
 	save.stamped.append("mini_cabbages")
+	save.sold = Console.BAILOUT_SOLD - 1
+	assert_bool(Console.bails_out(save)).is_true()
+	save.sold = Console.BAILOUT_SOLD
 	assert_bool(Console.bails_out(save)).is_false()
+
+
+func test_200_cabbages_sold_without_minis_still_keeps_the_rescue() -> void:
+	var save := SaveGame.new()
+	save.sold = Console.BAILOUT_SOLD * 5
+	assert_bool(Console.bails_out(save)).is_true()
+
+
+func test_once_mini_cabbages_exist_and_200_are_sold_the_rescue_is_retired() -> void:
 	var console := _broke_console(0, 3, PackedStringArray(["mini_cabbages"]))
+	SaveManager.save.sold = Console.BAILOUT_SOLD
 	for i in 10:
 		console._process(0.5)
 	assert_int(console._cost()).is_greater(3)
