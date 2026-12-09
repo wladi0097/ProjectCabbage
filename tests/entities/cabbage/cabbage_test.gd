@@ -428,10 +428,10 @@ func test_a_weightless_unit_closes_the_gap_to_the_hand_in_one_step_up_to_its_top
 	assert_float(Cabbage.free_velocity(Vector3(10, 0, 0), 0.02).length()).is_equal_approx(Cabbage.FREE_SPEED, 0.001)
 
 
-func test_a_mid_air_catch_spins_the_cabbage_once_fast_then_settling() -> void:
+func test_a_mid_air_catch_turns_the_cabbage_only_a_quarter_turn_fast_then_settling() -> void:
 	assert_float(Cabbage.catch_spin_at(0.0)).is_equal(0.0)
-	assert_float(Cabbage.catch_spin_at(1.0)).is_equal_approx(TAU, 0.0001)
-	assert_float(Cabbage.catch_spin_at(0.25)).is_greater(TAU * 0.5)
+	assert_float(Cabbage.catch_spin_at(1.0)).is_equal_approx(TAU / 4.0, 0.0001)
+	assert_float(Cabbage.catch_spin_at(0.25)).is_greater(TAU / 4.0 * 0.5)
 
 
 func test_a_grown_mini_is_full_size_again_but_still_no_stock() -> void:

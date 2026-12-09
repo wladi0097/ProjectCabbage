@@ -24,7 +24,8 @@ const SIZE_SPREAD := 0.1
 ## How flat a grab squashes it (0.18 = 18% lower, wider to match), springing back over SQUISH_TIME.
 const SQUISH := 0.18
 const SQUISH_TIME := 0.6
-## A mid-air catch spins it once in the hand over this many seconds, easing out.
+## A mid-air catch turns it a quarter turn (rad) in the hand over CATCH_SPIN_TIME seconds, easing out.
+const CATCH_TURN := TAU / 4.0
 const CATCH_SPIN_TIME := 0.45
 const ROTTEN_MATERIAL := preload("res://assets/materials/cabbage_rotten.tres")
 ## A rotten one sags: this much lower, a little wider.
@@ -519,9 +520,9 @@ func by_player() -> bool:
 	return not lobbed and not tubed
 
 
-## The catch spin's turn (rad) `t` (0..1) of the way through: one full turn, fast first, settling.
+## The catch spin's turn (rad) `t` (0..1) of the way through: CATCH_TURN, fast first, settling.
 static func catch_spin_at(t: float) -> float:
-	return TAU * (1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0))
+	return CATCH_TURN * (1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0))
 
 
 func _on_grabbed() -> void:
@@ -539,7 +540,9 @@ func _on_grabbed() -> void:
 		if _spinning != null:
 			_spinning.kill()
 		_spinning = create_tween()
-		_spinning.tween_method(func(t: float) -> void: _spin = catch_spin_at(t), 0.0, 1.0, CATCH_SPIN_TIME)
+		# Turns on from where the last catch left it, so a second catch doesn't snap back first.
+		var from := fposmod(_spin, TAU)
+		_spinning.tween_method(func(t: float) -> void: _spin = from + catch_spin_at(t), 0.0, 1.0, CATCH_SPIN_TIME)
 	_held = true
 	gravity_scale = 0.0
 	angular_velocity *= 0.3
