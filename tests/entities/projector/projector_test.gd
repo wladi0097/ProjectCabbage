@@ -1863,15 +1863,15 @@ func _cycle(mult: float, time: float, every: float) -> float:
 	return 1.0 + (mult - 1.0) * time / (every + time)
 
 
-func test_the_golden_lamps_trio_is_back_each_step_lifting_its_average_boost_by_about_a_quarter() -> void:
+func test_the_golden_lamps_trio_is_back_each_step_lifting_its_average_boost_by_at_least_15_percent() -> void:
 	var save := SaveGame.new()
 	var last := _cycle(save.lamp_mult, save.lamp_time, save.lamp_every)
 	for id: String in ["lamp_mult", "lamp_time", "lamp_every"]:
 		Projector.apply(id, save)
 		var now := _cycle(save.lamp_mult, save.lamp_time, save.lamp_every)
-		assert_float(now / last).override_failure_message(id).is_greater_equal(1.18)
+		assert_float(now / last).override_failure_message(id).is_greater_equal(1.15)
 		last = now
-	assert_float(save.lamp_mult).is_equal(8.0)
+	assert_float(save.lamp_mult).is_equal(6.0)
 	assert_float(save.lamp_time).is_equal(30.0)
 	assert_float(save.lamp_every).is_equal_approx(90.0, 0.001)
 	assert_array(Projector.node_data("lamp_mult").needs).contains(["golden_lamp"])
@@ -1883,10 +1883,25 @@ func test_the_research_lights_trio_mirrors_the_lamps_and_waits_for_its_card() ->
 	for id: String in ["lab_lamp_mult", "lab_lamp_time", "lab_lamp_every"]:
 		Projector.apply(id, save)
 		var now := _cycle(save.lab_lamp_mult, save.lab_lamp_time, save.lab_lamp_every)
-		assert_float(now / last).override_failure_message(id).is_greater_equal(1.18)
+		assert_float(now / last).override_failure_message(id).is_greater_equal(1.15)
 		last = now
+	assert_float(save.lab_lamp_mult).is_equal(6.0)
 	assert_array(Projector.node_data("lab_lamp_mult").needs).contains(["research_light"])
 	assert_bool(Projector.is_shown("lab_lamp_mult", SaveGame.new())).is_false()
+
+
+func test_the_golden_age_starts_at_two_and_a_half_times_and_tops_out_at_six() -> void:
+	var save := SaveGame.new()
+	assert_float(save.lamp_mult).is_equal(2.5)
+	Projector.apply("lamp_mult", save)
+	assert_float(save.lamp_mult).is_equal(6.0)
+
+
+func test_the_research_light_starts_at_two_and_a_half_times_and_tops_out_at_six() -> void:
+	var save := SaveGame.new()
+	assert_float(save.lab_lamp_mult).is_equal(2.5)
+	Projector.apply("lab_lamp_mult", save)
+	assert_float(save.lab_lamp_mult).is_equal(6.0)
 
 
 func test_golden_cabbages_join_the_research_light_with_its_last_node() -> void:

@@ -202,7 +202,7 @@ func test_the_research_light_is_the_golden_lamp_with_its_own_card_numbers_and_th
 
 func test_while_the_research_light_glows_the_lab_takes_its_multiplier_and_drops_it_after() -> void:
 	SaveManager.save.stamped.append("research_light")
-	SaveManager.save.lab_lamp_mult = 8.0
+	SaveManager.save.lab_lamp_mult = 6.0
 	var lab := GDScript.new()  # Stands in for the QaBay: only its boosts are read.
 	lab.source_code = "extends Node\nvar boosts := {}\n"
 	lab.reload()
@@ -212,7 +212,7 @@ func test_while_the_research_light_glows_the_lab_takes_its_multiplier_and_drops_
 	add_child(bay)
 	var light := _light()
 	light._window_boost(SaveManager.save.lab_lamp_mult)
-	assert_dict(bay.boosts).is_equal({lab_lamp = 8.0})
+	assert_dict(bay.boosts).is_equal({lab_lamp = 6.0})
 	light._window_boost(0.0)
 	assert_dict(bay.boosts).is_empty()
 
@@ -222,9 +222,9 @@ func test_hovering_the_research_light_explains_it_with_its_own_numbers_and_golde
 	var light: GoldenLamp = auto_free(LIGHT_SCENE.instantiate())
 	var save := SaveGame.new()
 	save.lab_lamp_every = 90.0
-	save.lab_lamp_mult = 8.0
+	save.lab_lamp_mult = 6.0
 	var text := Lamp.hint(save, light.stats, light.hint_text, light.gold_node)
-	for part: String in ["research lab", "90 s", "8×", "Golden cabbages excluded."]:
+	for part: String in ["research lab", "90 s", "6×", "Golden cabbages excluded."]:
 		assert_bool(text.contains(part)).override_failure_message(text).is_true()
 	save.tree_bought.append(QaBay.LAB_GOLD)
 	assert_str(Lamp.hint(save, light.stats, light.hint_text, light.gold_node)).not_contains("Golden cabbages excluded.")

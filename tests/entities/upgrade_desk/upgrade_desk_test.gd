@@ -1781,6 +1781,23 @@ func test_an_old_save_whose_war_already_started_has_the_home_portfolio_review_fi
 	assert_array(_next(due.stamped, UpgradeDesk.CARDS.size(), due)).contains(["home_review"])
 
 
+func test_an_old_save_keeps_its_lamp_upgrades_on_the_new_scale_of_two_and_a_half_to_six() -> void:
+	var bought := SaveGame.new()
+	bought.migration = 10
+	bought.lamp_mult = 8.0
+	bought.lab_lamp_mult = 8.0
+	UpgradeDesk.migrate(bought)
+	UpgradeDesk.migrate(bought)
+	assert_float(bought.lamp_mult).is_equal(6.0)
+	assert_float(bought.lab_lamp_mult).is_equal(6.0)
+	var fresh := SaveGame.new()
+	fresh.migration = 10
+	fresh.lamp_mult = 5.0
+	UpgradeDesk.migrate(fresh)
+	assert_float(fresh.lamp_mult).is_equal(2.5)
+	assert_float(fresh.lab_lamp_mult).is_equal(2.5)
+
+
 func test_an_old_save_past_the_war_card_before_it_existed_has_it_filed_and_keeps_its_farms() -> void:
 	for owned: Array in [["world_map"], []]:
 		var old := SaveGame.new()

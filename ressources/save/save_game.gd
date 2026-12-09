@@ -109,12 +109,12 @@ extends Resource
 # Sales events: golden lamp, catch combo, rotten units + bin, window targets (entities/golden_lamp/,
 # entities/catch_combo/, entities/rotten_bin/, entities/window_targets/). All upgradeable (projector tree).
 ## Golden lamp: sale multiplier while it glows, seconds it glows, mean seconds between glows.
-@export var lamp_mult := 5.0
+@export var lamp_mult := 2.5
 @export var lamp_time := 20.0
 @export var lamp_every := 150.0
 ## Research light (the golden lamp's twin, card research_light): Findings multiplier while it glows,
 ## seconds it glows, mean seconds between glows.
-@export var lab_lamp_mult := 5.0
+@export var lab_lamp_mult := 2.5
 @export var lab_lamp_time := 20.0
 @export var lab_lamp_every := 150.0
 ## Catch combo: the share of its steps a miss keeps (0 none, GRACE PERIOD 0.5), the most it
@@ -528,7 +528,7 @@ extends Resource
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
 
-const MIGRATION := 10
+const MIGRATION := 11
 ## The save field that caps each capped one (room, earn).
 const LIMITS := {&"coins": &"coin_limit", &"findings": &"findings_limit"}
 
@@ -562,7 +562,7 @@ func limit(field: StringName) -> int:
 
 ## From chapter 4 on (HAND_CAP_CARD stamped) one cabbage the player throws themself pays at most
 ## HAND_SHARE of the limit, at the window or in the lab: late, own_sale/own_lab (×8 after the tongs),
-## the lamps (×8), the combo, golden_sale/golden_lab and condensing all multiply, and a handful of
+## the lamps (×6), the combo, golden_sale/golden_lab and condensing all multiply, and a handful of
 ## golden or blue throws in a Golden Age filled the purse or the archive (4C: 4 throws for ¶10M, ~35
 ## for $10B at the street's price, ~9 chalked high). Now it takes at least 1 / HAND_SHARE = 25.
 ## Chapters 1-3 keep every throw whole (REVALUATION + GOLD STANDARD's golden throws are the fun

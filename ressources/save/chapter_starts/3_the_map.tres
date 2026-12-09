@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_8j450")
 version = "0.1.0"
-migration = 10
+migration = 11
 created = 1794071459
 last_played = 1794130071
 play_seconds = 8812

@@ -109,7 +109,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	{id = "research_sentiment", price = 400, currency = "findings", research = true, title = "RESEARCH: CONSUMER SENTIMENT",
 		needs = ["research_materials"], body = "The street is asked how it feels.\nUnlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher)."},
 	{id = "golden_lamp", price = 1000, currency = "findings", title = "DECLARE A GOLDEN AGE",
-		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s."},
+		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 2.5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s."},
 	# One more unit on the mat now (apply), and the projector's mat chain (Projector.MAT_FIRST..MAT_MAX) for the rest.
 	{id = "mat_allowance", price = 3000, title = "APPLY FOR AN EXTENDED MAT ALLOWANCE",
 		needs = ["coin_collector", "desk_space"], body = "Floor space is a privilege, not a right.\nOne more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last."},
@@ -285,7 +285,7 @@ Half of every offer an owner refuses comes back to you. Offers he accepts stay s
 	# tools/pace.py (`ch3`).
 	{id = "research_light", price = 25000, currency = "findings", title = "COMMISSION A RESEARCH LIGHT", needs = ["structured_farm", "negotiation"],
 		body = "Insight is scheduled. The schedule is lit.
-About every 150 s the ring light at the left of the desk glows cyan for 20 s. While it does, every cabbage taken into the research lab gives 5× the Findings (golden cabbages excluded). More on the projector."},
+About every 150 s the ring light at the left of the desk glows cyan for 20 s. While it does, every cabbage taken into the research lab gives 2.5× the Findings (golden cabbages excluded). More on the projector."},
 	{id = "bribery", price = 1500000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
 		body = "Entered in the books as hospitality.
 The fifth farm on the country map is for sale. Its owner does not eat cabbage: its deed takes coins in an envelope. Same rules."},
@@ -1164,10 +1164,15 @@ static func migrate(save: SaveGame) -> void:
 			save.field_line_answered = true  # Been to the map before the line rang: it stays quiet.
 	if save.migration < 10:
 		save.consultant_ceiling = 0  # Most likely left by a hand price (old Consultant.adopt): none again.
+	if save.migration < 11:  # Both lamps once started at ×5 and REVALUATION / CALIBRATED ILLUMINATION took them to ×8.
+		save.lamp_mult = LAMP_MULTS_WERE.get(save.lamp_mult, save.lamp_mult)
+		save.lab_lamp_mult = LAMP_MULTS_WERE.get(save.lab_lamp_mult, save.lab_lamp_mult)
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
 
+## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).
+const LAMP_MULTS_WERE := {5.0: 2.5, 8.0: 6.0}
 ## The handling schedule's retired projector annexes and what each cost (migrate_schedule).
 const RETIRED_ANNEXES := {schedule_research = 15000, schedule_mini = 25000}
 ## What the golden annex (HandSchedule.GOLD_NODE) cost before it dropped to its price today.

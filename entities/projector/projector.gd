@@ -654,13 +654,14 @@ when the consultant's target is at least $10 away."},
 	# too hidden" under FRICTIONLESS HANDLING and PUBLISH OR PERISH). Each branch shows with its card;
 	# the old ids are kept, so a save keeps what it bought.
 	# The Golden Age (desk card golden_lamp; save.lamp_mult, lamp_time, lamp_every), forking right. Each
-	# lifts the lamp's average sale boost by about a quarter (1.47 -> 1.82 -> 2.17 -> 2.75 times, the time
-	# it glows weighted); paced in tools/pace.py (`ch3`): a few minutes of income each in the wait for
+	# lifts the lamp's average sale boost by 15% or more (1.18 -> 1.59 -> 1.83 -> 2.25 times, the time
+	# it glows weighted; ×2.5 at the start, ×6 after REVALUATION, a user decision); paced in
+	# tools/pace.py (`ch3`): a few minutes of income each in the wait for
 	# BRIBERY. REVALUATION still waits for BIG MINDS and the cash card: the lamp is stamped about an hour
 	# earlier (2:06 in the sim, $1,900/min, a $40,000 purse), when $60,000 could not even be held.
 	{id = "lamp_mult", parent = "", at = Vector2(2.25, 4.55), icon = "crate", price = 60000,
-		needs = ["golden_lamp", "big_ideas", "cash_holding"], add = {lamp_mult = 3.0}, title = "REVALUATION",
-		body = "The Golden Age is revalued upwards.\nDuring a Golden Age, sales pay 8× instead of 5×."},
+		needs = ["golden_lamp", "big_ideas", "cash_holding"], add = {lamp_mult = 3.5}, title = "REVALUATION",
+		body = "The Golden Age is revalued upwards.\nDuring a Golden Age, sales pay 6× instead of 2.5×."},
 	{id = "lamp_time", parent = "lamp_mult", at = Vector2(2.49, 5.22), icon = "clock", price = 120000,
 		mul = {lamp_time = 1.5}, title = "PROLONGED PROSPERITY",
 		body = "The Golden Age is extended by memo.\nIt lasts 30 s instead of 20 s."},
@@ -678,11 +679,11 @@ Until now they paid only their own premium."},
 	# The research light (desk card research_light, dealt after BIG MINDS; save.lab_lamp_mult, _time,
 	# _every), forking left: the golden lamp's trio for Findings, then golden cabbages too
 	# (QaBay.LAB_GOLD; no number: the lab reads tree_bought). Paced in tools/pace.py (`ch3`): each lifts
-	# the light's average Findings boost by about a quarter. big_ideas only marks it late (the card
-	# already comes after it).
+	# the light's average Findings boost by 15% or more (the lamp's numbers). big_ideas only marks it
+	# late (the card already comes after it).
 	{id = "lab_lamp_mult", parent = "", at = Vector2(1.84, 4.55), icon = "pilcrow", price = 40000,
-		needs = ["research_light", "big_ideas"], add = {lab_lamp_mult = 3.0}, title = "CALIBRATED ILLUMINATION",
-		body = "The light is calibrated to a higher standard.\nWhile the research light glows, cabbages in the\nlab give 8× the Findings, not 5×."},
+		needs = ["research_light", "big_ideas"], add = {lab_lamp_mult = 3.5}, title = "CALIBRATED ILLUMINATION",
+		body = "The light is calibrated to a higher standard.\nWhile the research light glows, cabbages in the\nlab give 6× the Findings, not 2.5×."},
 	{id = "lab_lamp_time", parent = "lab_lamp_mult", at = Vector2(1.47, 5.12), icon = "clock", price = 80000,
 		mul = {lab_lamp_time = 1.5}, title = "LONG EXPOSURE STUDY",
 		body = "The bulb is left on for the record.\nThe research light glows for 30 s, not 20 s."},

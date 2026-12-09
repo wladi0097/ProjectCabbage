@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_gu074")
 version = "0.1.0"
-migration = 10
+migration = 11
 created = 1794071459
 last_played = 1794130071
 play_seconds = 26294
@@ -49,10 +49,10 @@ manager_raise = 1.15
 quotas_met = 11
 quotas_missed = 2
 consultant_interval = 0.5
-lamp_mult = 8.0
+lamp_mult = 6.0
 lamp_time = 30.0
 lamp_every = 90.0
-lab_lamp_mult = 8.0
+lab_lamp_mult = 6.0
 lab_lamp_time = 30.0
 lab_lamp_every = 90.0
 miss_keep = 0.5
