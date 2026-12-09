@@ -22,6 +22,19 @@ Closing/base_type = &"Label"
 Closing/font_sizes/font_size = 30
 Closing/fonts/font = ExtResource("3_oswald")
 
+[sub_resource type="Shader" id="SignatureInk"]
+code = "shader_type canvas_item;
+// The player's signatures in the roll: the saved ink recoloured a pale cold grey, faint on the black.
+uniform vec4 ink : source_color = vec4(0.72, 0.77, 0.75, 0.55);
+
+void fragment() {
+	COLOR = vec4(ink.rgb, ink.a * texture(TEXTURE, UV).a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="SignatureInkMaterial"]
+shader = SubResource("SignatureInk")
+
 [node name="EndCard" type="CanvasLayer"]
 layer = 30
 visible = false
@@ -56,6 +69,9 @@ layout_mode = 2
 [node name="Credits" type="VBoxContainer" parent="Roll"]
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="Signatures" type="Node2D" parent="Roll/Credits"]
+material = SubResource("SignatureInkMaterial")
 
 [node name="ClosingGap" type="Control" parent="Roll/Credits"]
 custom_minimum_size = Vector2(0, 160)

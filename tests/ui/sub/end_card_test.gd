@@ -162,3 +162,53 @@ func test_the_credits_start_right_under_the_logo_dark_and_fade_in_as_the_roll_st
 	assert_float(credits.modulate.a).is_equal_approx(1.0, 0.01)  # In just after the roll starts.
 	assert_float(EndCard.CREDITS_IN).is_between(0.3, 1.0)  # A short fade, not a pop.
 	card.scrolling = false
+
+
+func test_the_credit_roll_shows_every_saved_signature_on_alternating_sides() -> void:
+	var Signatures := preload("res://globalScripts/signatures.gd")
+	var real_dir := Signatures.dir
+	Signatures.dir = OS.get_temp_dir().path_join("cabbage_end_card_signatures_test")
+	Signatures.clear()
+	for id in ["welcome", "supply_shock", "moon"]:
+		Signatures.save(id, [PackedVector2Array([Vector2(40, 320), Vector2(120, 345), Vector2(200, 330)])] as Array[PackedVector2Array])
+	var card: EndCard = auto_free(load(SCENE).instantiate())
+	add_child(card)
+	card.visible = true  # As play() shows it: a hidden roll is never laid out.
+	var gap := card.get_node("Roll/Credits/ClosingGap") as Control
+	for i in 10:  # The credits laid out (deferred sorts).
+		if gap.position.y > 0.0:
+			break
+		await get_tree().process_frame
+	card._add_signatures()
+	Signatures.clear()
+	Signatures.dir = real_dir
+	var sprites := card.get_node("Roll/Credits/Signatures").get_children()
+	assert_int(sprites.size()).is_equal(3)
+	var width := (card.get_node("Roll/Credits") as Control).size.x
+	var ys: Array[float] = []
+	for i in sprites.size():
+		var at := (sprites[i] as Sprite2D).position
+		assert_bool(at.x < width * 0.3 if i % 2 == 0 else at.x > width * 0.7).is_true()  # Left, right, left.
+		ys.append(at.y)
+	assert_bool(ys[0] < ys[1] and ys[1] < ys[2]).is_true()  # Spread down the roll.
+	assert_float(ys[2]).is_less(gap.position.y)
+
+
+func test_signatures_lie_clear_of_the_credits_column_slightly_tilted() -> void:
+	var spots := EndCard.signature_spots(6, 3000.0, 1920.0)
+	for spot: Dictionary in spots:
+		var x: float = spot.at.x
+		assert_bool(x < 1920.0 * 0.25 or x > 1920.0 * 0.75).is_true()
+		assert_float(absf(spot.tilt)).is_less_equal(deg_to_rad(EndCard.SIGN_TILT))
+	assert_bool(spots.any(func(s: Dictionary) -> bool: return absf(s.tilt) > 0.01)).is_true()  # Not all straight.
+
+
+func test_with_no_signatures_the_roll_is_as_before() -> void:
+	var Signatures := preload("res://globalScripts/signatures.gd")
+	var real_dir := Signatures.dir
+	Signatures.dir = OS.get_temp_dir().path_join("cabbage_end_card_no_signatures_test")
+	var card: EndCard = auto_free(load(SCENE).instantiate())
+	add_child(card)
+	card._add_signatures()
+	Signatures.dir = real_dir
+	assert_int(card.get_node("Roll/Credits/Signatures").get_child_count()).is_equal(0)

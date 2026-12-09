@@ -7,12 +7,15 @@ extends CanvasLayer
 ## A soft swell comes with the logo; one of the radio's songs, picked at random, plays under the
 ## credits (Music bus) and fades out over the closing hold. While the credits roll fast, the song (and
 ## the `pitched` players: the ending's hum) speed up with them, eased over RATE_EASE s.
+## Down both sides of the roll, left and right in turn, lie the player's signatures from the boss
+## reports (Signatures), loaded with the logo (signed up to the end), spread through it, each a little tilted.
 
 signal finished
 ## The logo's hold is over and the credits start to roll.
 signal scroll_started
 
 const Credits := preload("res://ui/sub/credits_ui.gd")
+const Signatures := preload("res://globalScripts/signatures.gd")
 ## Sections whose names (QA's people, the music's titles) lie in rows of up to COLUMNS.
 const COLUMN_SECTIONS: PackedStringArray = ["QA", "Music"]
 const COLUMNS := 3
@@ -36,6 +39,15 @@ const HOLD := 5.0
 const END_HOLD := 4.0
 const SPEED := 32.0
 const FAST := 8.0
+## The signatures: their centres' x (× the roll's width) on the left (the right mirrors it), how far
+## they wander from it (px), their tilt (± degrees), their size (× the saved image, which is 2 px per
+## paper px) ± SIGN_SIZE_JITTER, and the widest one may be (px).
+const SIGN_X := 0.14
+const SIGN_X_JITTER := 40.0
+const SIGN_TILT := 7.0
+const SIGN_SIZE := 0.55
+const SIGN_SIZE_JITTER := 0.15
+const SIGN_MAX_WIDTH := 380.0
 
 ## Whether the credits are rolling now (not during the logo's hold, nor once the closing line is centred).
 var scrolling := false
@@ -52,6 +64,7 @@ var _bases := {}
 @onready var _credits: VBoxContainer = $Roll/Credits
 @onready var _closing_gap: Control = $Roll/Credits/ClosingGap
 @onready var _closing: Label = $Roll/Credits/Closing
+@onready var _signatures: Node2D = $Roll/Credits/Signatures
 
 
 func _ready() -> void:
@@ -135,6 +148,40 @@ static func pick_song(list: PackedStringArray, roll: float) -> String:
 	return "" if list.is_empty() else list[mini(floori(roll * list.size()), list.size() - 1)]
 
 
+## Where `count` signatures lie in credits `height` px tall and `width` px wide: [{at, tilt (rad),
+## size}], left first then right in turn, spread evenly down the roll, each wandering a little (the
+## same every time).
+static func signature_spots(count: int, height: float, width: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
+	for i in count:
+		rng.seed = hash(i)
+		var x := width * SIGN_X + rng.randf_range(-SIGN_X_JITTER, SIGN_X_JITTER)
+		out.append({
+			at = Vector2(x if i % 2 == 0 else width - x, (i + 0.5) * height / count),
+			tilt = deg_to_rad(rng.randf_range(-SIGN_TILT, SIGN_TILT)),
+			size = SIGN_SIZE * (1.0 + rng.randf_range(-SIGN_SIZE_JITTER, SIGN_SIZE_JITTER)),
+		})
+	return out
+
+
+## One sprite per saved signature, at signature_spots() down the credits (laid out by now).
+func _add_signatures() -> void:
+	var files := Signatures.paths()
+	var spots := signature_spots(files.size(), _closing_gap.position.y, _credits.size.x)
+	for i in files.size():
+		var image := Image.load_from_file(files[i])
+		if image == null or image.is_empty():
+			continue
+		var sprite := Sprite2D.new()
+		sprite.texture = ImageTexture.create_from_image(image)
+		sprite.use_parent_material = true  # The ink colour (the Signatures node's material).
+		sprite.position = spots[i].at
+		sprite.rotation = spots[i].tilt
+		sprite.scale = Vector2.ONE * minf(spots[i].size, SIGN_MAX_WIDTH / image.get_width())
+		_signatures.add_child(sprite)
+
+
 ## When each beat starts, in seconds from play(): the thud, the logo's fade-in, the logo at full,
 ## and the scroll.
 static func timeline() -> Dictionary:
@@ -171,6 +218,7 @@ func play() -> void:
 	await get_tree().create_timer(at.logo_in - at.thud).timeout
 	create_tween().tween_property(_logo, "modulate:a", 1.0, FADE)
 	$LogoSwell.play()
+	_add_signatures()  # While the credits are still dark.
 	# The credits lie just under the logo, dark while it holds; they fade in as the roll starts.
 	create_tween().tween_property(_credits, "modulate:a", 1.0, CREDITS_IN).set_delay(at.scroll - at.logo_in - CREDITS_LEAD)
 	await get_tree().create_timer(at.scroll - at.logo_in).timeout

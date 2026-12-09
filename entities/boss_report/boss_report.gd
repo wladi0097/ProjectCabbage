@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The boss's reports: the WELCOME note on a new game, and one for each big event when it starts
 ## (GameEvents.EVENTS, `due`; its `report`: a headline `re` and a `body`). It drops in from the top
 ## to the middle of the screen, big, and stays until signed: the mouse is a pen over the signature field
-## and draws ink there; once SIGN_INK px are drawn an OK button shows, and clicked the report flies
+## and draws ink there; once SIGN_INK px are drawn an OK button shows, and clicked the signature is kept (Signatures) and the report flies
 ## into the FILES folder (the memo's) and the next one, if any, comes. The game keeps running, but
 ## only the paper takes the mouse: a grey Backdrop under it blocks the rest of the screen (not over the survey: there it docks
 ## in a corner, rest_at, unless the report is `centred`: instructions are read big, docks). A paper a later state made stale (Events `until`) is dropped (stale). Signed ids go into save.reports (one up or queued at quit comes again).
@@ -11,6 +11,7 @@ extends CanvasLayer
 
 const Events := preload("res://globalScripts/game_events.gd")
 const Memo := preload("res://entities/milestone/milestone_memo.gd")
+const Signatures := preload("res://globalScripts/signatures.gd")
 
 const WELCOME := {re = "WELCOME TO DESK 4",
 	body = "You have been given a desk, a window and a supply of cabbages. Throw cabbages out of the window to sell them. The street pays in coins. Move your hand over the coins on the mat to collect them. Forms will arrive on your desk. They are orders, and each one you approve gives the desk something new: approve every one you can afford. Sign below to confirm you have understood."}
@@ -288,6 +289,8 @@ func _on_paper_input(event: InputEvent) -> void:
 			OS.shell_open(STORE_URL)
 		if button.pressed and on_ok:
 			_leaving = 0.0
+			if not buttons:
+				Signatures.save(_id, _strokes)  # Kept for the end card's credits.
 			$Stamp.play()
 		_pen_down = button.pressed and in_box
 		if _pen_down:
