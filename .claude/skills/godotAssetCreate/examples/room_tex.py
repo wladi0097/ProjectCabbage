@@ -2,7 +2,7 @@
 # the pavement outside and the crate wood.
 # python room_tex.py <abs assets/textures>
 #   room_wall/room_wall_albedo|normal|orm.png      1024^2, tiles every 2.4 m (uv1_scale 0.41667), blocks 0.4 x 0.2 m
-#   room_street/room_street_albedo|normal|orm.png  1024^2, tiles every 2.4 m (uv1_scale 0.41667), slabs 0.6 x 0.6 m
+#   room_street/room_street_albedo|normal|orm.png  1024^2, 4 x 4 slabs, tiled every 0.8 m in the .tres (uv1_scale 1.25), so pavers 0.2 x 0.2 m
 #   room_crates/room_crates_albedo.png             512^2 weathered grey slat wood, grain along u (crates are empty, no label)
 import sys, os
 import numpy as np
