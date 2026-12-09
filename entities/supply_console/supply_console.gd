@@ -8,8 +8,8 @@ extends Node3D
 ## Every minute the price moves: around the base, ±50%, pushed up by the packs bought in the
 ## minute before, plus noise. It drops onto the desk once the first UNLOCK_SALES are sold.
 ## Sold out and unable to pay for a pack for BAILOUT_WAIT seconds, the price drops to the coins
-## left (a bailout) until the next pack is bought or the minute turns. Only before the minis: once
-## mini_cabbages is stamped the free minis are the way out (bails_out).
+## left (a bailout) until the next pack is bought or the minute turns. It retires once
+## mini_cabbages is stamped and BAILOUT_SOLD cabbages are sold: the free minis are the way out (bails_out).
 ## Once the auto_procurement card is stamped an AUTO lamp lights on the screen with a light switch
 ## beside it: a click on the lamp or the switch (one hit box, AutoSwitch, over both: the switch's own
 ## is off) switches automatic buying on or off (save.auto_buy). On, a pack is bought whenever should_auto_buy says so.
@@ -40,6 +40,8 @@ const LIFT_TIME := 0.45
 const PRESS_DEPTH := Vector3(0, -0.0115, -0.0034)
 ## A short beat, so the price drop reads as the desk answering, not a glitch. Checked every frame.
 const BAILOUT_WAIT := 1.2
+## Full cabbages sold before the bailout retires (it also waits for the minis; see bails_out).
+const BAILOUT_SOLD := 200
 const AMBER := Color(1, 0.62, 0.18, 1)
 const DENIED_RED := Color(1, 0.12, 0.08, 1)
 const BLINK_TIME := 0.12
@@ -323,11 +325,13 @@ static func squeezing(save: SaveGame) -> bool:
 	return save.supply_shock and save.stamped.has("family_farm")
 
 
-## Whether a broke desk may get a bailout pack: not once minis exist (they drop for free and sell),
-## not while the farm feeds it (seeds or crops), and never in the squeeze (the wholesalers hand out
-## no cheap crates; the farm is the supply).
+## Whether a broke desk may get a bailout pack: not once minis exist (they drop for free and sell)
+## and BAILOUT_SOLD cabbages are sold (both, so it never ends sooner than at the minis), not while the
+## farm feeds it (seeds or crops), and never in the squeeze (the wholesalers hand out no cheap
+## crates; the farm is the supply).
 static func bails_out(save: SaveGame) -> bool:
-	return not save.stamped.has("mini_cabbages") and not FarmScreen.feeds(save) and not squeezing(save)
+	var retired_rescue := save.stamped.has("mini_cabbages") and save.sold >= BAILOUT_SOLD
+	return not retired_rescue and not FarmScreen.feeds(save) and not squeezing(save)
 
 
 ## Automatic buying: stock is down to the reserve and the tally can pay; while stock is left it
