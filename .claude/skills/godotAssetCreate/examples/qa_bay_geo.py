@@ -15,11 +15,11 @@
 # Surfaces: machine_paint, machine_metal (vertex colour tinted), qa_glass (the chamber's top pane).
 from mathutils import Quaternion
 ASSET = "qa_bay"
-E, K, H, G, F, P, L, D = range(8)      # enamel, bakelite/rubber, chrome, glass, dark flap enamel, dial face, placard, dull steel
+E, K, H, G, F, P, D = range(7)         # enamel, bakelite/rubber, chrome, glass, dark flap enamel, dial face, dull steel
 COLOURS = {E: (0.15, 0.19, 0.16), K: (0.025, 0.025, 0.024), H: (0.62, 0.63, 0.65), G: (1, 1, 1),
-           F: (0.058, 0.074, 0.066), P: (0.78, 0.77, 0.71), L: (0.42, 0.42, 0.38),
+           F: (0.058, 0.074, 0.066), P: (0.78, 0.77, 0.71),
            D: (0.36, 0.37, 0.38)}
-SURFACE = {E: 0, K: 0, H: 1, G: 2, F: 0, P: 0, L: 0, D: 1}
+SURFACE = {E: 0, K: 0, H: 1, G: 2, F: 0, P: 0, D: 1}
 # outer x, chamber's left wall (console on the left of it). X1 puts the right cheek's outer face on the
 # sales split (SaleWindow.SPLIT_X 0.33 = bay x 0.41) and centres the 4 cm cheek under the window's heavy
 # mullion (world x 0.31 = bay x 0.39, room_geo.py COLS[1]).
@@ -119,7 +119,7 @@ part_box(body, (fx0 + 0.02, fy0 + 0.025, TOP - 0.006), (MOUTH[1] - 0.01, fy1 - 0
 # Front flap: a heavy steel hatch hung from a piano hinge across the top of the mouth. It rests CLOSED
 # (the bone rest is the hanging pose), swings in when a cabbage is taken and out when a Findings token is
 # thrown onto the desk. Its outer face carries the detail the game camera sees: a sage frame round a dark
-# panel, two dull steel strap hinges, a pale placard with a stencilled intake chevron, a chunky D pull handle and a black rubber kick
+# panel, two dull steel strap hinges, a pressed field in the middle, a chunky D pull handle and a black rubber kick
 # strip where the cabbages strike.
 HY, HZ = Y0 - 0.022, 0.266                                                          # hinge axis (bone head)
 FX0, FX1 = MOUTH[0] + 0.008, MOUTH[1] - 0.008
@@ -136,15 +136,9 @@ for x in (FX0 + 0.065, FX1 - 0.065):                                            
     part_box(flap, (x - 0.017, FF - 0.009, FZ1 - 0.13), (x + 0.017, FF - 0.004, FZ1 + 0.002), 0.002, D)
     for z in (FZ1 - 0.035, FZ1 - 0.11):
         spin(flap, [(0, 0), (0.0065, 0), (0.005, 0.004), (0, 0.005)], D, at(x, FF - 0.009, z) @ Matrix.Rotation(math.pi / 2, 4, "X"), 10)
-PZ = 0.168                                                                          # inspection placard
-part_box(flap, (FMX - 0.075, FF - 0.006, PZ - 0.026), (FMX + 0.075, FF - 0.002, PZ + 0.026), 0.002, L)
-part_box(flap, (FMX - 0.05, FF - 0.0068, PZ + 0.009), (FMX + 0.05, FF - 0.005, PZ + 0.017), 0.0, K)   # stencil line
-for side in (-1, 1):                                                                # stencilled intake chevron
-    part_box(flap, (-0.018, FF - 0.0068, -0.004), (0.018, FF - 0.005, 0.004), 0.0, K,
-             at(FMX + side * 0.0145, 0, PZ - 0.006) @ Matrix.Rotation(math.radians(-35 * side), 4, "Y"))
-for dx in (-0.066, 0.066):
-    for dz in (-0.018, 0.018):
-        spin(flap, [(0, 0), (0.004, 0), (0.003, 0.003), (0, 0.0035)], H, at(FMX + dx, FF - 0.006, PZ + dz) @ Matrix.Rotation(math.pi / 2, 4, "X"), 8)
+# Pressed field: the panel's middle stamped 4 mm proud between the straps, same dark enamel, so the
+# door reads as pressed steel without a plate on it.
+part_box(flap, (FX0 + 0.1, FF - 0.004, 0.12), (FX1 - 0.1, FF + 0.001, FZ1 - 0.04), 0.0015, F)
 KZ = FZ0 + 0.045                                                                    # rubber kick strip
 part_box(flap, (FX0 + 0.004, FF - 0.012, FZ0 + 0.002), (FX1 - 0.004, FF - 0.002, KZ), 0.003, K)
 for x in (FX0 + 0.022, FMX, FX1 - 0.022):
