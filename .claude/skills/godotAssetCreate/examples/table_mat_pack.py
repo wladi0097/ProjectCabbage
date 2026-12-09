@@ -13,7 +13,7 @@ PX, PY = 2048, 1536
 R, BW = 0.025, 0.06         # outline corner radius, bound-border width
 # Steel corner cap leg length. Under 2 * (BW - 0.006) the whole cap lies on the flat binding; a longer
 # one runs over the mesh's step into the field and shows a kink.
-CAP = 0.09
+CAP = 0.107                 # the biggest that still fits (user: "a little bigger" than 9 cm)
 rng = np.random.default_rng(3)
 
 x = (np.arange(PX) + 0.5) / PX * W
@@ -69,7 +69,7 @@ ax = np.minimum(X, W - X); ay = np.minimum(Y, H - Y)
 capd = (CAP - ax - ay) / np.sqrt(2)          # >0 inside the cap, metres to the hypotenuse
 cap = smooth((capd > 0).astype(np.float32), 1.0)
 cap_bevel = np.clip(capd / 0.004, 0, 1)
-rivet = np.clip(1 - np.hypot(ax - 0.028, ay - 0.028) / 0.0045, 0, 1)
+rivet = np.clip(1 - np.hypot(ax - 0.29 * CAP, ay - 0.29 * CAP) / 0.0045, 0, 1)   # at the triangle's incentre
 seat = smooth(((capd > -0.003) & (capd <= 0)).astype(np.float32), 1.5)   # contact shadow on the leather
 stitch *= 1 - cap
 
