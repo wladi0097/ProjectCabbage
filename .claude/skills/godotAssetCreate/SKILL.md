@@ -200,8 +200,10 @@ starting values; tighten them when a profile says so.
 - Particles: one-shot `CPUParticles3D` or `GPUParticles3D`, ~24 quads, only
   while emitting.
 - Measure with `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in a probe.
-- **Baked light (measured 2026-11-12).** `MainStoryWorld`'s LightmapGI bakes
-  bounced light and ambient occlusion into the room and the desk only. Every
+- **Baked light (measured 2026-11-12).** The scene is prepared for a lightmap
+  bake of bounced light and ambient occlusion into the room and the desk only,
+  but no bake was ever made, so `MainStoryWorld` has no LightmapGI (removed
+  2026-12-09; add one back to bake). Every
   other asset stays out of the bake, because it moves, is skinned, is spawned
   or appears later in the game (a baked prop leaves its shadow on the desk
   before it is unlocked). So by default:
@@ -213,7 +215,7 @@ starting values; tighten them when a profile says so.
     second:** no import script, `meshes/light_baking=2` and
     `meshes/lightmap_texel_size=0.02` (Godot unwraps UV2 on import; a
     primitive mesh needs `add_uv2 = true`), `gi_mode` Static (the default),
-    then re-bake: select `LightmapGI` in `MainStoryWorld` → Bake Lightmaps.
+    (a bake, if one is ever wanted: add a `LightmapGI` to `MainStoryWorld` → Bake Lightmaps).
   - **A light on an asset** gets `light_bake_mode = 0` (Disabled) so its
     bake-time energy is never frozen into the desk. Only the three room
     lights feed the bake (Dynamic: direct light and shadows stay real-time).

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## The lighting rules of the one fixed scene: the room and the desk are marked Static for the LightmapGI
-## (no baked data is kept), everything that moves, is skinned, is spawned or shows up
+## The lighting rules of the one fixed scene: the room and the desk are marked Static for a lightmap bake
+## (none was ever made, so the scene has no LightmapGI; add one to bake), everything that moves, is skinned, is spawned or shows up
 ## later stays out of the bake, and every light stays real-time so moving things cast real shadows.
 
 const WORLD := "res://worlds/MainStoryWorld.tscn"
