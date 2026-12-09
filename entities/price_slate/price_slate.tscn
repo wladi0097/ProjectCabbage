@@ -11,6 +11,11 @@
 [ext_resource type="AudioStream" uid="uid://cnbxm6o6d2xbe" path="res://assets/audio/effects/chalk_tap_1.wav" id="sfx_tap_1"]
 [ext_resource type="AudioStream" uid="uid://dbrmsogdx2hsi" path="res://assets/audio/effects/chalk_tap_2.wav" id="sfx_tap_2"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d_1"]
+[ext_resource type="Shader" path="res://assets/shaders/chalk_text.gdshader" id="chalk_1"]
+
+[sub_resource type="ShaderMaterial" id="ChalkMat"]
+render_priority = 1
+shader = ExtResource("chalk_1")
 
 [sub_resource type="BoxShape3D" id="BoardShape"]
 size = Vector3(0.56, 0.3, 0.03)
@@ -76,6 +81,7 @@ tooltip = "Lower your price by $1. Fewer cabbages get refused, but each one earn
 pressable = true
 
 [node name="Label" type="Label3D" parent="Down" unique_id=2050193159]
+material_overlay = SubResource("ChalkMat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
 pixel_size = 0.0015
 text = "<"
@@ -95,6 +101,7 @@ tooltip = "Raise your price by $1. Each cabbage earns more, but above what the s
 pressable = true
 
 [node name="Label" type="Label3D" parent="Up" unique_id=1472678271]
+material_overlay = SubResource("ChalkMat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.008)
 pixel_size = 0.0015
 text = ">"
@@ -103,6 +110,8 @@ font_size = 96
 outline_size = 0
 
 [node name="Header" type="Label3D" parent="." unique_id=1542645976]
+instance_shader_parameters/wear = 0.55
+material_overlay = SubResource("ChalkMat")
 transform = Transform3D(1, 0, 0, 0, 0.485, 0.875, 0, -0.875, 0.485, 0, 0.1445, -0.0738)
 pixel_size = 0.001
 modulate = Color(0.86, 0.85, 0.8, 0.55)
@@ -111,6 +120,7 @@ font = ExtResource("4_font")
 outline_size = 0
 
 [node name="Price" type="Label3D" parent="." unique_id=1874834330]
+material_overlay = SubResource("ChalkMat")
 transform = Transform3D(1, 0, 0, 0, 0.485, 0.875, 0, -0.875, 0.485, 0, 0.1015, 0.005)
 pixel_size = 0.0015
 modulate = Color(0.9, 0.89, 0.84, 0.9)
@@ -124,6 +134,7 @@ transform = Transform3D(1, 0, 0, 0, 0.485, 0.875, 0, -0.875, 0.485, 0, 0.0535, 0
 visible = false
 
 [node name="Arrow" type="Label3D" parent="Forecast" unique_id=1730584113]
+material_overlay = SubResource("ChalkMat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.062, 0, 0)
 pixel_size = 0.0015
 modulate = Color(0.9, 0.89, 0.84, 0.85)
@@ -133,6 +144,8 @@ font_size = 64
 outline_size = 0
 
 [node name="Time" type="Label3D" parent="Forecast" unique_id=1730584114]
+instance_shader_parameters/wear = 0.7
+material_overlay = SubResource("ChalkMat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.014, 0, 0)
 pixel_size = 0.001
 modulate = Color(0.9, 0.89, 0.84, 0.85)
