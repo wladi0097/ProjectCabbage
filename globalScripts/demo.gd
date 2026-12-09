@@ -1,24 +1,12 @@
 extends RefCounted
-## The demo build, in one place: everything the demo does differently from the full game is a
-## constant here, and the code asks `active()` and reads these instead of branching on its own.
+## The demo build, in one place. The demo is the full game's chapter 1 with the full game's pacing,
+## prices and upgrades (no numbers of its own): it ends when the family farm card is stamped (`over`,
+## BossReport's demo_end paper; DONE there quits).
 ## The demo is the "demo" export preset (feature tag `demo`, export_presets.cfg); in the editor the
 ## project setting game/demo turns it on. The demo export also leaves out every file matching
 ## FULL_ONLY (exclude_filter), so full-game content can't be pulled out of the demo's .pck.
-## tools/pace.py demo reads this file.
+## `python tools/pace.py demo` prints when the demo ends.
 
-## Stage 2's warning (the family farm card, GameEvents "supply_warning") comes after this many
-## units sold, long before the tray runs dry: at about 15 min (tools/pace.py demo). The farm card
-## at Demo.CARD_PRICES follows within a minute, so the end note comes at about 18 min.
-const WARNING_SOLD := 240
-## Units sold after the warning until wholesale prices explode, not GameEvents.SHOCK_AFTER: soon
-## enough that the price jump and the squeeze come before the end note.
-const SHOCK_AFTER := 40
-## Desk cards that cost less in the demo, by id.
-const CARD_PRICES := {family_farm = 60}
-## The demo's end note comes this many seconds of farming after the family farm (save.farm_seconds).
-const END_AFTER := 180.0
-## Projector upgrades dearer than this are locked in the demo.
-const NODE_PRICE_CAP := 1000
 ## Full-game-only files, left out of the demo export: its exclude_filter (export_presets.cfg) holds
 ## each of these patterns (String.matchn on the path without res://, as the export matches them).
 ## Only what the demo never loads goes here: nothing it ships may reference one of these files
@@ -40,3 +28,8 @@ const FULL_ONLY: Array[String] = [
 
 static func active() -> bool:
 	return OS.has_feature("demo") or ProjectSettings.get_setting("game/demo", false)
+
+
+## Whether the demo is over in `save`: the demo build, and the family farm bought.
+static func over(save: SaveGame) -> bool:
+	return active() and save.stamped.has("family_farm")

@@ -1697,15 +1697,12 @@ static func is_open(id: String, save: SaveGame) -> bool:
 	return save.tree_bought.has(id)
 
 
-## What node `id` still waits for although reachable: "demo" if the demo locks it (dearer than
-## Demo.NODE_PRICE_CAP), its `research` or `lock` desk card not stamped yet, its `after` node not
-## bought yet, the family farm card while it costs more than the desk limits, or "" (none, all in,
-## or the node already bought).
+## What node `id` still waits for although reachable: its `research` or `lock` desk card not stamped
+## yet, its `after` node not bought yet, the family farm card while it costs more than the desk
+## limits, or "" (none, all in, or the node already bought).
 static func locked_by(id: String, save: SaveGame) -> String:
 	if save.tree_bought.has(id):
 		return ""
-	if Events.Demo.active() and price_of(id, save) > Events.Demo.NODE_PRICE_CAP:
-		return "demo"
 	var node := node_data(id)
 	# Dearer than chapter 1's desk limits (SaveGame.DESK_LIMITS): padlocked by the family farm card,
 	# which lifts them, so nothing on show is a price the purse can never hold.
@@ -1890,8 +1887,6 @@ static func requirement(id: String, save: SaveGame) -> Array:
 		if not save.stamped.has(card):
 			return ["REQUIRES DESK CARD:", UpgradeDesk.card_data(card).get("title", card)]
 	var lock := locked_by(id, save)
-	if lock == "demo":
-		return ["FULL GAME ONLY:", "Wishlist it on Steam"]
 	if lock == "":
 		return []
 	if lock == node.get("after", ""):

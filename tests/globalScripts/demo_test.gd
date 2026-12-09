@@ -21,11 +21,19 @@ func test_the_game_demo_setting_turns_the_demo_on_in_the_editor() -> void:
 	assert_bool(Demo.active()).is_false()
 
 
-func test_the_demo_is_shorter_and_cheaper_than_the_full_game() -> void:
-	assert_int(Demo.SHOCK_AFTER).is_less(Events.SHOCK_AFTER)
-	for id: String in Demo.CARD_PRICES:
-		assert_int(Demo.CARD_PRICES[id]).override_failure_message(id).is_less(UpgradeDesk.CARDS.filter(
-				func(card: Dictionary) -> bool: return card.id == id)[0].price)
+func test_the_demo_is_over_once_the_family_farm_is_bought_and_never_in_the_full_game() -> void:
+	var save := SaveGame.new()
+	ProjectSettings.set_setting("game/demo", true)
+	assert_bool(Demo.over(save)).is_false()
+	save.stamped.append("family_farm")
+	assert_bool(Demo.over(save)).is_true()
+	ProjectSettings.set_setting("game/demo", false)
+	assert_bool(Demo.over(save)).is_false()
+
+
+func test_the_demo_has_no_pacing_numbers_of_its_own() -> void:
+	var own: Array = (load("res://globalScripts/demo.gd") as Script).get_script_constant_map().keys()
+	assert_array(own).is_equal(["FULL_ONLY"])
 
 
 ## Each preset's exclude_filter patterns, by whether the preset is the demo's.

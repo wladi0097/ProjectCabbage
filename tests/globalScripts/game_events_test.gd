@@ -100,9 +100,9 @@ func test_prices_explode_after_the_set_number_of_units_sold_since_the_warning() 
 	save.tray_unlocked = true
 	save.sold = 500
 	UpgradeDesk.start_warning(save)
-	save.sold = 500 + Events.shock_after() - 1
+	save.sold = 500 + Events.SHOCK_AFTER - 1
 	assert_bool(Events.shock_due(save)).is_false()
-	save.sold = 500 + Events.shock_after()
+	save.sold = 500 + Events.SHOCK_AFTER
 	assert_bool(Events.shock_due(save)).is_true()
 	UpgradeDesk.start_shock(save)
 	assert_bool(Events.shock_due(save)).is_false()
@@ -130,9 +130,9 @@ func test_prices_explode_forty_units_after_the_family_farm_is_stamped_if_that_co
 func test_a_farm_bought_late_never_holds_back_the_shock_the_warning_already_counts_down() -> void:
 	var save := SaveGame.new()
 	UpgradeDesk.start_warning(save)
-	save.sold = Events.shock_after() - 10
+	save.sold = Events.SHOCK_AFTER - 10
 	UpgradeDesk.apply("family_farm", save)
-	save.sold = Events.shock_after()
+	save.sold = Events.SHOCK_AFTER
 	assert_bool(Events.shock_due(save)).is_true()
 
 
@@ -154,15 +154,6 @@ func test_a_full_tray_holds_the_warning_back_and_the_farm_card_comes_first_after
 	assert_bool(Events.warning_due(save)).is_false()
 	UpgradeDesk.start_warning(save)
 	assert_str(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)[0]).is_equal("family_farm")
-
-
-func test_the_demo_never_holds_its_warning_back_for_a_full_tray() -> void:
-	ProjectSettings.set_setting("game/demo", true)
-	var save := SaveGame.new()
-	save.tray_unlocked = true
-	save.sold = Events.Demo.WARNING_SOLD
-	save.stamped = PackedStringArray(["price_slate", "radio"])
-	assert_bool(Events.warning_due(save)).is_true()
 
 
 func test_skipping_the_optional_memos_and_the_ledger_never_blocks_stage_two() -> void:
@@ -280,49 +271,38 @@ func test_the_pen_cursor_has_its_nib_at_the_bottom_left() -> void:
 	assert_float(pen.get_pixel(30, 1).a).is_equal(0.0)
 
 
-func test_the_demo_ends_after_three_minutes_of_farming() -> void:
+func test_the_demo_ends_when_the_family_farm_is_bought_and_its_end_is_the_only_paper_from_then_on() -> void:
 	ProjectSettings.set_setting("game/demo", true)
-	var farm := SaveGame.new()
-	farm.reports = PackedStringArray(["welcome"])
-	farm.farm_seconds = Events.Demo.END_AFTER - 1.0
-	assert_array(Report.due(farm)).not_contains("demo_end")
-	farm.farm_seconds = Events.Demo.END_AFTER
-	assert_array(Report.due(farm)).contains("demo_end")
+	var save := SaveGame.new()
+	save.reports = PackedStringArray(["welcome"])
+	save.supply_warning = true
+	assert_array(Report.due(save)).not_contains("demo_end")
+	save.stamped.append("family_farm")
+	assert_array(Report.due(save)).is_equal(["demo_end"])
+	save.reports.append("demo_end")  # Filed or not, it comes back every time the demo starts.
+	assert_array(Report.due(save)).is_equal(["demo_end"])
 	assert_dict(Report.report("demo_end")).is_equal(Report.DEMO_END)
 
 
-func test_the_demo_locks_only_the_dear_projector_upgrades() -> void:
-	ProjectSettings.set_setting("game/demo", true)
-	var save := SaveGame.new()
-	var dear := _dear_node()
-	assert_str(Projector.locked_by(dear, save)).is_equal("demo")
-	assert_bool(Projector.can_hold(dear, save)).is_false()
-	assert_str(Projector.locked_by("slogan_1", save)).is_empty()
-
-
-func test_the_demo_warns_after_its_units_sold_and_shocks_sooner_with_a_cheaper_farm() -> void:
-	ProjectSettings.set_setting("game/demo", true)
-	var save := SaveGame.new()
+func test_the_demo_has_the_full_games_prices_stage_two_and_projector_locks() -> void:
+	var save := _all_stamped_but(["family_farm", "golden_lamp", "mat_allowance", "stats_ledger", "price_slate"])
 	save.tray_unlocked = true
-	save.sold = Events.Demo.WARNING_SOLD - 1
-	assert_bool(Events.warning_ready(save)).is_false()
-	save.sold = Events.Demo.WARNING_SOLD
-	assert_bool(Events.warning_ready(save)).is_true()
-	assert_int(Events.shock_after()).is_equal(Events.Demo.SHOCK_AFTER)
-	assert_int(UpgradeDesk.card_data("family_farm").price).is_equal(Events.Demo.CARD_PRICES.family_farm)
+	save.sold = 240
+	var full_cards := UpgradeDesk.CARDS.map(func(card: Dictionary) -> Dictionary: return UpgradeDesk.card_data(card.id))
+	var full_locks := Projector.NODES.map(func(node: Dictionary) -> String: return Projector.locked_by(node.id, SaveGame.new()))
+	var full_warning := Events.warning_ready(save)
+	ProjectSettings.set_setting("game/demo", true)
+	assert_array(UpgradeDesk.CARDS.map(func(card: Dictionary) -> Dictionary: return UpgradeDesk.card_data(card.id))).is_equal(full_cards)
+	assert_array(Projector.NODES.map(func(node: Dictionary) -> String: return Projector.locked_by(node.id, SaveGame.new()))).is_equal(full_locks)
+	assert_bool(Events.warning_ready(save)).is_equal(full_warning)
+	assert_bool(Events.warning_ready(save)).is_false()  # The tray is not dry: units sold alone never start it.
 
 
-func test_the_full_game_has_its_own_stage_two_and_no_demo_end_or_lock() -> void:
+func test_the_full_game_plays_on_past_the_family_farm() -> void:
 	var farm := SaveGame.new()
 	farm.reports = PackedStringArray(["welcome"])
-	farm.farm_seconds = Events.Demo.END_AFTER
-	farm.tray_unlocked = true
-	farm.sold = Events.Demo.WARNING_SOLD
-	assert_bool(Events.warning_ready(farm)).is_false()
-	assert_int(Events.shock_after()).is_equal(Events.SHOCK_AFTER)
-	assert_int(UpgradeDesk.card_data("family_farm").price).is_equal(1600)
+	farm.stamped.append("family_farm")
 	assert_array(Report.due(farm)).not_contains("demo_end")
-	assert_str(Projector.locked_by(_dear_node(), farm)).is_not_equal("demo")
 
 
 func _all_stamped_but(ids: Array) -> SaveGame:
@@ -331,13 +311,6 @@ func _all_stamped_but(ids: Array) -> SaveGame:
 		if card.id not in ids:
 			save.stamped.append(card.id)
 	return save
-
-
-func _dear_node() -> String:
-	for node: Dictionary in Projector.NODES:
-		if node.get("price", 0) > Events.Demo.NODE_PRICE_CAP:
-			return node.id
-	return ""
 
 
 func test_the_invest_in_growth_event_starts_only_once_chapter_twos_last_card_is_stamped() -> void:

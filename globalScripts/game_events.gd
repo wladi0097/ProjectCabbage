@@ -21,11 +21,11 @@ const EVENTS := {
 	## The manager's timed quota (entities/manager/).
 	manager_quota = {card = "managerial_oversight", report = {re = "YOU WILL BE MANAGED",
 		body = "As requested, a manager will come to your window every few minutes with a quota: sell that many cabbages in 45 s. Meet it and you get paid. Miss it and it goes in your file."}},
-	## Stage 2, step 1: the tray has run dry (tray_dry; the demo: Demo.WARNING_SOLD units sold) and
+	## Stage 2, step 1: the tray has run dry (tray_dry) and
 	## has a slot: the family farm card is dealt into it at its price. Crate prices stay as they are.
 	supply_warning = {flag = "supply_warning", report = {re = "WHOLESALE PRICES WILL SPIKE",
 		body = "I have it from a reliable source that wholesale prices will spike soon. Crates still cost what they cost today. For now. My uncle is selling his farm at family rates. The offer is in your tray. A desk that grows its own does not care what the wholesalers think."}},
-	## Stage 2, step 2: shock_after() units sold since the warning (or SHOCK_AFTER_FARM since the
+	## Stage 2, step 2: SHOCK_AFTER units sold since the warning (or SHOCK_AFTER_FARM since the
 	## farm card, shock_due), wholesale prices explode
 	## (SupplyConsole.crate_share).
 	supply_shock = {flag = "supply_shock", report = {re = "WHOLESALE PRICES EXPLODE",
@@ -126,8 +126,8 @@ const OVERRIPE_AFTER := 60.0
 const VOLATILE_AFTER := 120.0
 ## Play seconds a tray form may lie affordable, none approved, before head office writes.
 const PROGRESS_AFTER := 300.0
-## Units sold after the warning until wholesale prices explode (tools/pace.py: about 4 min; the
-## demo: Demo.SHOCK_AFTER), or SHOCK_AFTER_FARM after the family farm card is stamped, whichever
+## Units sold after the warning until wholesale prices explode (tools/pace.py: about 4 min), or
+## SHOCK_AFTER_FARM after the family farm card is stamped, whichever
 ## comes first: the farm pays off soon after it is bought (shock_due).
 const SHOCK_AFTER := 150
 const SHOCK_AFTER_FARM := 40
@@ -138,10 +138,6 @@ const SHOCK_AFTER_FARM := 40
 ## rotten shield and the two merging cards; chapter 4's end to rotten cabbages). Nothing else needs any of them.
 const DRY_LEFT := ["golden_lamp", "mat_allowance", "spoilage_memo", "lab_priority", "stats_ledger", "hand_schedule", "map_readout", "farm_shortcut", "rotten_shield", "coin_merge", "token_merge", "research_light", "annexed_grid", "civil_unrest", "no_bad_cabbages"]
 const Demo := preload("res://globalScripts/demo.gd")
-
-
-static func shock_after() -> int:
-	return Demo.SHOCK_AFTER if Demo.active() else SHOCK_AFTER
 
 
 ## How many of the home country's farm sites `save` owns.
@@ -191,21 +187,17 @@ static func tray_dry(save: SaveGame) -> bool:
 	return UpgradeDesk.next_cards(save.stamped, UpgradeDesk.CARDS.size()).all(func(id: String) -> bool: return id in DRY_LEFT)
 
 
-## Whether stage 2's warning may start: the tray has run dry (in the demo, or Demo.WARNING_SOLD
-## units are sold). It starts when the tray has a slot for the farm card: a free one
+## Whether stage 2's warning may start: the tray has run dry. It starts when the tray has a slot for the farm card: a free one
 ## (warning_due), or the one a card leaves when it is stamped (the farm card is dealt before the
 ## rest, UpgradeDesk.next_cards).
 static func warning_ready(save: SaveGame) -> bool:
 	return not save.supply_warning and save.tray_unlocked \
-			and (tray_dry(save) or (Demo.active() and save.sold >= Demo.WARNING_SOLD))
+			and tray_dry(save)
 
 
-## Whether the warning starts now: ready, and a free slot in the tray for the farm card. The demo
-## never waits on a full tray (its end needs the farm): the farm card takes the last slot's place
-## (UpgradeDesk._make_room).
+## Whether the warning starts now: ready, and a free slot in the tray for the farm card.
 static func warning_due(save: SaveGame) -> bool:
-	return warning_ready(save) and (Demo.active() \
-			or UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save).size() < UpgradeDesk.OFFERED)
+	return warning_ready(save) and UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save).size() < UpgradeDesk.OFFERED
 
 
 ## Whether the overripe event starts now: OVERRIPE_AFTER farm seconds after the golden card.
@@ -231,9 +223,9 @@ static func progress_due(seconds: float, warned: bool, affordable: bool) -> bool
 	return not warned and affordable and seconds >= PROGRESS_AFTER
 
 
-## Whether wholesale prices explode now: shock_after() units sold since the warning, or
+## Whether wholesale prices explode now: SHOCK_AFTER units sold since the warning, or
 ## SHOCK_AFTER_FARM since the family farm was stamped (save.farm_sold), whichever first. Never once
 ## the supply console is gone (SupplyConsole.retired): there are no crates left to price.
 static func shock_due(save: SaveGame) -> bool:
-	return save.supply_warning and not save.supply_shock and not SupplyConsole.retired(save) and (save.sold >= save.warning_sold + shock_after() \
+	return save.supply_warning and not save.supply_shock and not SupplyConsole.retired(save) and (save.sold >= save.warning_sold + SHOCK_AFTER \
 			or (save.farm_sold >= 0 and save.sold >= save.farm_sold + SHOCK_AFTER_FARM))

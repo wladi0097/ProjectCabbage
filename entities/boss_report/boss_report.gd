@@ -19,8 +19,9 @@ const WELCOME := {re = "WELCOME TO DESK 4",
 ## welcome: the welcome still follows, it is the only place the desk's basics are explained.
 const CLOSING := {re = "YOUR JOURNEY IS COMPLETE",
 	body = "Head office confirms that your journey is complete. Your achievements are not. Steam keeps the list, and the list has gaps. As a courtesy, CHAPTERS is now unlocked in the main menu. Loading a chapter overwrites your current save. Desk 4 has been reassigned to you, effective immediately. Sign below to start again."}
-## The demo's last report, Demo.END_AFTER seconds of farming after the family farm (save.farm_seconds).
-## No signature (`buttons`): WISHLIST opens the store page (STORE_URL), DONE files it.
+## The demo's last report, once the family farm is bought (Demo.over): from then on it is the only
+## paper due, every time the demo starts. No signature (`buttons`): WISHLIST opens the store page
+## (STORE_URL), DONE saves and quits (the demo ends here, chapter 2 is the full game's).
 const DEMO_END := {re = "END OF THE TRIAL PERIOD", buttons = true,
 	body = "You have reached the end of the demo. Your performance has been noted. Go and wishlist the game on Steam now: the full version continues your career at Desk 4."}
 ## The game's Steam store page (the app id goes here once the page exists).
@@ -169,9 +170,12 @@ func _process(delta: float) -> void:
 
 
 ## The reports due in `save` and not shown yet: the closing paper (a new game after the ending), the
-## welcome, then started events in EVENTS order.
+## welcome, then started events in EVENTS order. Once the demo is over, only its end (demo_end).
 static func due(save: SaveGame) -> Array[String]:
 	var out: Array[String] = []
+	if Events.Demo.over(save):
+		out.append("demo_end")
+		return out
 	if save.closing_paper and not save.reports.has("closing"):
 		out.append("closing")
 	if not save.reports.has("welcome"):
@@ -179,8 +183,6 @@ static func due(save: SaveGame) -> Array[String]:
 	for id: String in Events.EVENTS:
 		if not save.reports.has(id) and Events.due(id, save):
 			out.append(id)
-	if Events.Demo.active() and save.farm_seconds >= Events.Demo.END_AFTER and not save.reports.has("demo_end"):
-		out.append("demo_end")
 	return out
 
 
@@ -287,7 +289,9 @@ func _on_paper_input(event: InputEvent) -> void:
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed and on_wish:
 			OS.shell_open(STORE_URL)
-		if button.pressed and on_ok:
+		if button.pressed and on_ok and _id == "demo_end":
+			get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)  # SaveManager saves and quits.
+		elif button.pressed and on_ok:
 			_leaving = 0.0
 			if not buttons:
 				Signatures.save(_id, _strokes)  # Kept for the end card's credits.
