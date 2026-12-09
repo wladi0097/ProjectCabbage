@@ -31,7 +31,7 @@ const CARDS := [
 	{id = "acceptance_meter", price = 40, title = "ACCEPTANCE METER", needs = ["radio"],
 		body = "Measured. Managed.\nThe street accepts prices 20% higher. A gauge on the slate also shows how likely a cabbage sells at your price."},
 	{id = "quality_assurance", price = 55, title = "ESTABLISH A RESEARCH LAB", needs = ["junior_associate"],
-		body = "Every cabbage is a lesson.\nEarn Findings (¶), a second currency for forms. Flick a cabbage into the lab (left third of the window): 5 s later a Finding token pops out. Move your hand over it to collect it."},
+		body = "Every cabbage is a lesson.\nEarn Findings (¶), a second currency for forms. Flick a cabbage into the lab (left third of the window): 5 s later a Finding token pops out."},
 	# Minis (entities/mini_drop/): free units, no stock, sold at mini_value of the chalked price; the
 	# tube sells them by itself, its lever sends a share (save.tube_split) to the lab instead.
 	{id = "mini_cabbages", price = 45, title = "PILOT SCHEME: MINI CABBAGES", needs = ["junior_associate"],
