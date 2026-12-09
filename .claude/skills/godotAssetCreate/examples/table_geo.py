@@ -174,23 +174,25 @@ MT, MR, MB = 0.010, 0.025, 0.06                   # thickness, corner radius, bo
 matm = material("table_mat", (1, 1, 1), 0.0, 0.7)
 textured(matm, "table_mat", 1.0)
 mb = bmesh.new()
-outline = []
-for cx, cy, a0 in ((MX1 - MR, MY0 + MR, -90), (MX1 - MR, MY1 - MR, 0), (MX0 + MR, MY1 - MR, 90), (MX0 + MR, MY0 + MR, 180)):
-    for k in range(7):
-        a = math.radians(a0 + k * 15)
-        outline.append(mb.verts.new((cx + MR * math.cos(a), cy + MR * math.sin(a), TOP)))
+outline = [mb.verts.new((x, y, TOP)) for x, y in ((MX1, MY0), (MX1, MY1), (MX0, MY1), (MX0, MY0))]
 base = mb.faces.new(outline)
 ext = bmesh.ops.extrude_face_region(mb, geom=[base])
 top_verts = [v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)]
 bmesh.ops.translate(mb, verts=top_verts, vec=(0, 0, MT))
 bmesh.ops.recalc_face_normals(mb, faces=mb.faces)
 top_face = [f for f in mb.faces if f.normal.z > 0.9][0]
-rim = [e for e in top_face.edges]
-bmesh.ops.bevel(mb, geom=rim, offset=0.004, segments=3, profile=0.5, affect="EDGES")
-top_face = max((f for f in mb.faces if f.normal.z > 0.99), key=lambda f: f.calc_area())
-# Border binding: inset to the border width, then a short slope down 2 mm into the field.
-r1 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=MB - 0.006 - 0.004, depth=0)
+# Border binding first, while the corners are still square: inset to the border width, then a short
+# slope down 2 mm into the field. (Insetting a rounded corner by more than its radius folds the arc
+# over itself: back-facing slivers at every corner, the "broken corners".)
+r1 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=MB - 0.006, depth=0)
 r2 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=0.006, depth=-0.002)
+# Then round the four outer corners and soften the top rim.
+posts = [e for e in mb.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > MT / 2
+         and min(abs(e.verts[0].co.x - MX0), abs(e.verts[0].co.x - MX1)) < 1e-5
+         and min(abs(e.verts[0].co.y - MY0), abs(e.verts[0].co.y - MY1)) < 1e-5]
+bmesh.ops.bevel(mb, geom=posts, offset=MR, segments=6, profile=0.5, affect="EDGES")
+rim = [e for e in mb.edges if min(v.co.z for v in e.verts) > TOP + MT - 1e-5 and any(abs(f.normal.z) < 0.5 for f in e.link_faces)]
+bmesh.ops.bevel(mb, geom=rim, offset=0.004, segments=3, profile=0.5, affect="EDGES")
 bmesh.ops.triangulate(mb, faces=[f for f in mb.faces if len(f.verts) > 4], ngon_method="BEAUTY")  # no long fan slivers
 for e in mb.edges:   # crisp binding edge; also stops the big field n-gon from shading a diagonal
     if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(10):
