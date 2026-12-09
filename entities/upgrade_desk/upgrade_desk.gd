@@ -76,7 +76,7 @@ const CARDS := [
 	# and the tube lever is in (earlier it held back the calibrated tube lever in the tray).
 	{id = "rotten_shield", price = 60, title = "QUARANTINE PROTOCOL", needs = ["catch_combo", "tube_lever"],
 		body = "Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages can no longer be knocked out of the window: other cabbages pass straight through them. Hands handle them exactly as before."},
+Rotten (grey) cabbages no longer collide with other cabbages."},
 	{id = "lab_priority", price = 40, currency = "findings", title = "MEMO: LAB PRIORITY", needs = ["research_assistant"],
 		body = "Research cabbages are not for sale.\nMore Findings from blue cabbages: lab hands take them first, and hired hands stop selling them."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: entities/hand_schedule/
@@ -89,7 +89,7 @@ Rotten (grey) cabbages can no longer be knocked out of the window: other cabbage
 		body = "Every cabbage has a rightful hand. This is now on file.
 Choose which cabbages each kind of hand may touch. The switch between the lab hands and the hired hands opens the schedule (lab hands left, hired hands right): click a cabbage there to keep that kind of hand off it. Plain cabbages to start; more kinds as the paperwork allows."},
 	{id = "managerial_oversight", price = 30, currency = "findings", title = "REQUEST MANAGERIAL OVERSIGHT",
-		needs = ["performance_review"], body = "Someone will be checking.\nEvery 2.5-4 min a manager brings a quota for bonus coins. Sell that many cabbages in 45 s for quota × your price in coins. Missed: only a memo. The quota is your pace of the last 5 min plus 25%, never more than the chute can drop in time."},
+		needs = ["performance_review"], body = "Someone will be checking.\nEvery few minutes a manager sets a cabbage quota. Meet it in time for bonus coins."},
 	{id = "window_targets", price = 40, currency = "findings", title = "STREET TARGET PRACTICE",
 		needs = ["catch_combo"], body = "The street is given a target.\nAbout every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
 	{id = "research_materials", price = 50, currency = "findings", research = true, title = "RESEARCH: MATERIALS HANDLING",
