@@ -184,8 +184,21 @@ top_face = [f for f in mb.faces if f.normal.z > 0.9][0]
 # Border binding first, while the corners are still square: inset to the border width, then a short
 # slope down 2 mm into the field. (Insetting a rounded corner by more than its radius folds the arc
 # over itself: back-facing slivers at every corner, the "broken corners".)
-r1 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=MB - 0.006, depth=0)
-r2 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=0.006, depth=-0.002)
+r1 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=MB - 0.006, depth=0, use_even_offset=True)
+# The texture's steel corner caps (table_mat_pack.py CAP: right triangles, 13 cm legs) reach past the
+# binding's inner corner. Cut that corner off the field so the step runs just outside the cap's long
+# edge and the whole cap lies flat (the step showed through the steel as a dark L).
+CAP = 0.13
+inner = [v for v in top_face.verts if abs(abs(v.co.x - (MX0 + MX1) / 2) - ((MX1 - MX0) / 2 - (MB - 0.006))) < 1e-5
+         and abs(abs(v.co.y - (MY0 + MY1) / 2) - ((MY1 - MY0) / 2 - (MB - 0.006))) < 1e-5]
+assert len(inner) == 4
+for v in inner:
+    cut = []
+    for e in [e for e in top_face.edges if v in e.verts]:
+        cut.append(bmesh.utils.edge_split(e, v, (CAP + 0.002 - 2 * (MB - 0.006)) / e.calc_length())[1])
+    bmesh.utils.face_split(top_face, cut[0], cut[1])
+    top_face = max((f for f in cut[0].link_faces if cut[1] in f.verts), key=lambda f: f.calc_area())
+r2 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=0.006, depth=-0.002, use_even_offset=True)
 # Then round the four outer corners and soften the top rim.
 posts = [e for e in mb.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > MT / 2
          and min(abs(e.verts[0].co.x - MX0), abs(e.verts[0].co.x - MX1)) < 1e-5
