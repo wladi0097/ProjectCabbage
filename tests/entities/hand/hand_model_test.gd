@@ -164,3 +164,29 @@ func test_a_shrunk_sleeve_scales_the_cuff_bone_and_leaves_the_glove_alone() -> v
 	var skeleton := model.get_node("Model/Armature/Skeleton3D") as Skeleton3D
 	assert_vector(skeleton.get_bone_pose_scale(skeleton.find_bone("Sleeve"))).is_equal_approx(Vector3.ONE * 0.35, Vector3.ONE * 0.001)
 	assert_vector(skeleton.get_bone_pose_scale(skeleton.find_bone("Palm"))).is_equal_approx(Vector3.ONE, Vector3.ONE * 0.001)
+
+
+func test_a_pointing_hand_touches_its_target_with_the_tip_of_its_index() -> void:
+	var model := SCENE.instantiate() as HandModel
+	add_child(auto_free(model))
+	var skeleton := model.get_node("Model/Armature/Skeleton3D") as Skeleton3D
+	var in_model := model.global_transform.affine_inverse() * skeleton.global_transform
+	var last := in_model * skeleton.get_bone_global_pose(skeleton.find_bone("Index3"))
+	var anchor: Vector3 = HandModel.ANCHORS[HandModel.Pose.POINT]
+
+	# The anchor lies ahead of the last index joint, within that segment's reach (about 2.5 cm).
+	assert_float(anchor.z).is_less(last.origin.z)
+	assert_float(anchor.distance_to(last.origin)).is_less(0.03)
+
+
+func test_a_finger_is_clearly_longer_than_it_is_wide() -> void:
+	# Stubbier fingers read as knobs on a ball from the game camera.
+	var model := SCENE.instantiate() as HandModel
+	add_child(auto_free(model))
+	var skeleton := model.get_node("Model/Armature/Skeleton3D") as Skeleton3D
+	var knuckle := skeleton.get_bone_global_rest(skeleton.find_bone("Middle1")).origin
+	var last := skeleton.get_bone_global_rest(skeleton.find_bone("Middle3")).origin
+	var neighbour := skeleton.get_bone_global_rest(skeleton.find_bone("Index1")).origin
+
+	# Knuckle spacing is the widest a finger can be; the last segment adds length past `last`.
+	assert_float(knuckle.distance_to(last)).is_greater(absf(knuckle.x - neighbour.x) * 1.4)
