@@ -1,15 +1,17 @@
 class_name QaBay
 extends Node3D
 ## Quality Assurance (card 5): an inspection cabinet in the left third of the window gap. A cabbage
-## flicked into its open chamber is taken off the mat (one unit of stock) and sucked straight in
+## flicked into its mouth is taken off the mat (one unit of stock) and sucked straight in
 ## through the back to the lab, a cold scan line sweeping across it left to right as it goes. The
 ## needle sweeps on for the rest of the save's qa_time, then it ejects a report slip (worth
 ## findings_per_cabbage) onto the desk in front. Sweeping the empty hand over a slip, like coins,
-## sends it into the Findings counter, and only then are its Findings counted. While busy the
-## front flap is up and shuts the mouth. Slides in from the street side once the card is stamped, the
+## sends it into the Findings counter, and only then are its Findings counted. The front flap hangs
+## closed over the mouth from a hinge along its top: a cabbage taken in swings it in, a slip or a
+## refused unit thrown out swings it out, and it falls shut again (FlapOpen as it is pushed, FlapShut as
+## it lands). Once every bench is busy it is latched: cabbages bounce off it. Slides in from the street side once the card is stamped, the
 ## Findings drum row drops into the empty slot above the tally machine's money drums, and from then
 ## on the SaleWindow only sells through the other two thirds. With more benches (save.qa_slots) it takes
-## a new unit while others are analysed; the flap only shuts once every bench is busy. Rotten units
+## a new unit while others are analysed; the flap only latches once every bench is busy. Rotten units
 ## are refused: the chamber spits them back onto the mat (they are the bin's business). Units still
 ## being analysed and slips not filed yet are counted when the game quits. The coin vacuums leave
 ## slips alone. Findings have a limit (SaveGame.findings_limit): a finished cabbage only ejects
@@ -26,7 +28,15 @@ extends Node3D
 ## the lab's (at most) MAX_BENCHES benches: dark glass while its bench is free, cold cyan while a
 ## cabbage is on it, and no lens at all (a blanked-off socket) for a bench not bought yet.
 
-const FLAP_TIME := 0.18
+## The flap's swing: pushed open in FLAP_TIME, held FLAP_HOLD, falling shut in FLAP_FALL, then a small
+## rebound past closed. FLAP_IN / FLAP_OUT are its widest turn in and out (rad); out is nearly level so
+## a slip's arc passes under it. A slip leaves FLAP_LEAD after the flap starts to open.
+const FLAP_TIME := 0.08
+const FLAP_HOLD := 0.12
+const FLAP_FALL := 0.3
+const FLAP_IN := deg_to_rad(75.0)
+const FLAP_OUT := deg_to_rad(85.0)
+const FLAP_LEAD := 0.06
 ## Where the cabbage is sucked to (bay space, behind the back wall) and how long that takes; the
 ## scan head and its line cross the chamber from SCAN_X0 (bay x) by SCAN_RUN in the same time, its
 ## light on, then the head glides back in RETURN_TIME.
@@ -221,7 +231,7 @@ func _on_entered(body: Node3D) -> void:
 		return
 	if cabbage.rotten:
 		cabbage.linear_velocity = global_basis.z * SPIT.x + Vector3.UP * SPIT.y
-		$FlapShut.cue(cabbage.global_position)
+		_push_flap(-1.0)
 		return
 	_admit(cabbage)
 
@@ -233,8 +243,8 @@ func _admit(cabbage: Cabbage) -> void:
 	# Off the mat for good: the feeder rolls the next one in while this one is analysed.
 	cabbage.suck_out(to_global(SUCK_TO), SUCK_TIME)
 	$Out.cue(cabbage.global_position)
-	if not has_room():
-		_swing_flap(1.0)
+	_push_flap(1.0)
+	$Shut/Shape.disabled = has_room()
 	_lamp.emission_energy_multiplier = LAMP_GLOW
 	$ScanSound.cue($Scan.global_position)
 	$Scan.visible = true
@@ -315,17 +325,14 @@ func _finish() -> void:
 	_jobs.pop_front()
 	_eject(_yields.pop_front())
 	$Done.cue($Done.global_position)
+	$Shut/Shape.disabled = has_room()
 	if not _jobs.is_empty():
-		# A bench came free: the flap opens again, the lamp stays on.
-		if _flap > 0.0:
-			_swing_flap(0.0)
-		return
+		return  # A bench came free: the flap is unlatched, the lamp stays on.
 	_lamp.emission_energy_multiplier = 0.0
 	var reset := create_tween()
 	reset.tween_method(func(p: float) -> void:
 		_progress = p
-		_pose(), 1.0, 0.0, FLAP_TIME * 2.0)
-	reset.tween_callback(_swing_flap.bind(0.0))
+		_pose(), 1.0, 0.0, 0.36)
 
 
 ## Quitting: the units on the benches and the slips not filed yet yield their Findings now (what
@@ -512,6 +519,9 @@ func _eject_slip(value: int, delay: float, cell: Vector2i, below: float, from :=
 	slip.visible = false
 	var tween := slip.create_tween()
 	tween.tween_interval(delay)
+	if not popped:  # Out through the flap: it swings out first.
+		tween.tween_callback(_push_flap.bind(-1.0))
+		tween.tween_interval(FLAP_LEAD)
 	tween.tween_callback(slip.show)
 	tween.tween_method(func(t: float) -> void:
 		slip.global_position = from.lerp(spot, t) + Vector3.UP * SLIP_LIFT * 4.0 * t * (1.0 - t)
@@ -652,16 +662,21 @@ func _set_physics(on: bool) -> void:
 	$Chamber/Shape.disabled = not on
 
 
-func _swing_flap(to: float) -> void:
+## Something goes through the mouth: the flap swings in (`way` 1) or out (-1), then falls shut.
+func _push_flap(way: float) -> void:
 	if _flapping != null:
 		_flapping.kill()
-	$Shut/Shape.disabled = to == 0.0
-	_flapping = create_tween()
-	_flapping.tween_method(func(f: float) -> void:
+	var swing := func(f: float) -> void:
 		_flap = f
-		_pose(), _flap, to, FLAP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	var clank: SoundCue = $FlapShut if to > 0.0 else $FlapOpen
-	_flapping.tween_callback(clank.cue.bind(clank.global_position))
+		_pose()
+	_flapping = create_tween()
+	_flapping.tween_callback($FlapOpen.cue.bind($FlapOpen.global_position))
+	_flapping.tween_method(swing, _flap, way, FLAP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_flapping.tween_interval(FLAP_HOLD)
+	_flapping.tween_method(swing, way, 0.0, FLAP_FALL).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_flapping.tween_callback($FlapShut.cue.bind($FlapShut.global_position))
+	_flapping.tween_method(swing, 0.0, -way * 0.08, 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_flapping.tween_method(swing, -way * 0.08, 0.0, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 
 func _pose() -> void:
@@ -671,6 +686,7 @@ func _pose() -> void:
 			* _skeleton.get_bone_rest(_needle_bone).basis.get_rotation_quaternion())
 
 
-## The flap's turn about the hinge: 0 lies flat in front as a lip, 1 stands up and shuts the mouth.
-static func flap_angle(up: float) -> float:
-	return -PI / 2.0 * up
+## The flap's turn about its top hinge: 0 hangs closed over the mouth (the model's rest), 1 is swung
+## fully in (a cabbage taken), -1 fully out (a slip or a refused unit thrown onto the desk).
+static func flap_angle(swing: float) -> float:
+	return swing * (FLAP_IN if swing > 0.0 else FLAP_OUT)
