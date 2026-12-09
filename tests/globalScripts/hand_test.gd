@@ -73,6 +73,18 @@ func test_the_lead_limit_is_measured_flat_and_keeps_the_mouse_height() -> void:
 	assert_vector(HandScript.rein(Vector3(0, 0.2, 0), Vector3(0.05, 3.0, 0), 0.1)).is_equal(Vector3(0.05, 3.0, 0))
 
 
+func test_letting_go_of_the_stamp_leaves_the_cursor_on_the_stamp() -> void:
+	# A held button (pressable) reins the mouse in to the pressed spot every frame: dragged far off
+	# the stamp meanwhile, it is back within PRESS_SLACK of it when the button is let go.
+	var pressed := Vector3(0.4, 0.82, -0.2)
+	var dragged := Vector3(-0.6, 0.82, 0.5)
+
+	var kept := HandScript.rein(pressed, dragged, HandScript.PRESS_SLACK)
+
+	assert_float(kept.distance_to(pressed)).is_less_equal(HandScript.PRESS_SLACK + 0.0001)
+	assert_float(HandScript.PRESS_SLACK).is_less(0.03)  # Well inside a stamp's face.
+
+
 func test_a_locked_hand_lets_go_and_grabs_nothing_on_a_click() -> void:
 	var box: StaticBody3D = auto_free(StaticBody3D.new())
 	var thing := Interactable.new()

@@ -28,6 +28,9 @@ const PRESS_LIFT := -0.006
 ## The fingertip touches a button this far toward the player from the hovered spot, so the
 ## glove trails off below it on screen instead of covering it.
 const TIP_BACK := 0.04
+## A held button keeps the hidden mouse within this of where it was pressed (m), so letting go
+## leaves the cursor on the button (the stamp) instead of wherever the mouse drifted meanwhile.
+const PRESS_SLACK := 0.01
 ## Seconds of hovering before a tooltip already seen comes up, its slip's width and its offset
 ## from the mouse (px).
 const TOOLTIP_DELAY := 0.5
@@ -136,6 +139,9 @@ func _process(delta: float) -> void:
 	if pressing:
 		# Only the fingertip goes onto a button, tapping while it hovers, so the hand doesn't cover it.
 		var lift := tap_lift(Time.get_ticks_msec() / 1000.0, held != null)
+		if held != null:
+			var mouse := point_on_height(_point.y)
+			_warp_to(mouse, rein(_point, mouse, PRESS_SLACK))
 		_model.move_to(_point + Vector3(0.0, lift, TIP_BACK), delta)
 	elif held != null or reaching:
 		# On what it holds (held paper by its pinched corner) or on a hovered handle (half closed).
