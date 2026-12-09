@@ -63,6 +63,8 @@ const HandScript := preload("res://globalScripts/hand.gd")
 ## The glove's lowest point stays this high over the turf (m): where the hover distance would sink it,
 ## it slides nearer the camera along the mouse ray; a held part is lifted.
 const FLOOR_CLEAR := 0.05
+## How close (m) two of the glove's corners count as level when finding its lowest point (glove_bottom).
+const BOTTOM_TIE := 0.01
 ## The empty glove's fingertip stops this far short of a solid thing on the mouse ray (the sign, the
 ## launch post), so the glove stays in front of it instead of sinking into it.
 const SURFACE_GAP := 0.05
@@ -546,16 +548,24 @@ func turf_sink(low: Vector3) -> float:
 
 
 ## The glove's lowest point (global): the corners of its box, the cuff cut to the glove's sleeve scale,
-## as the glove stands now (pose, size, lean, HandRig's turn).
+## as the glove stands now (pose, size, lean, HandRig's turn). Corners within a few mm of the lowest
+## share it (weighted by height, BOTTOM_TIE): two nearly level corners swapping places with the lean
+## would jump the hover target across the turf and back every frame, a jitter.
 func glove_bottom() -> Vector3:
 	var box := _glove_mesh.get_aabb()
 	box.size.z -= maxf(box.end.z, 0.0) * (1.0 - _hand.sleeve)  # The cuff runs back (+z) from the wrist.
-	var low := Vector3(0, INF, 0)
+	var corners: Array[Vector3] = []
+	var lowest := INF
 	for k in 8:
-		var p := _glove_mesh.global_transform * box.get_endpoint(k)
-		if p.y < low.y:
-			low = p
-	return low
+		corners.append(_glove_mesh.global_transform * box.get_endpoint(k))
+		lowest = minf(lowest, corners[k].y)
+	var low := Vector3.ZERO
+	var total := 0.0
+	for p: Vector3 in corners:
+		var w := exp((lowest - p.y) / BOTTOM_TIE)
+		low += p * w
+		total += w
+	return low / total
 
 
 ## From the glove's anchor for its pose to its lowest point (global), as it stands now.

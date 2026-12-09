@@ -183,16 +183,16 @@ func test_the_farm_feeds_the_desk_only_once_bought_and_while_it_has_seeds_or_cro
 
 func test_a_ripe_square_waits_while_its_harvest_would_overfill_storage() -> void:
 	var save := _farm()
-	save.stock = 18
+	save.stock = save.storage_cap - 2  # A harvest of 3 would overfill it.
 	FarmScreen.plant(save, 0)
 	FarmScreen.tick(save, FarmScreen.GROW_TIME)
 	assert_int(FarmScreen.harvest(save, 0)).is_equal(0)
 	assert_bool(FarmScreen.is_ripe(save, 0)).is_true()
 	assert_bool(FarmScreen.can_work(save, true, 0)).is_false()
 	assert_int(FarmScreen.target_for(save, true, 1, [])).is_equal(-1)
-	save.stock = 17
+	save.stock = save.storage_cap - 3
 	assert_int(FarmScreen.harvest(save, 0)).is_equal(3)
-	assert_int(save.stock).is_equal(20)
+	assert_int(save.stock).is_equal(save.storage_cap)
 
 
 func test_every_hint_line_fits_the_screen_in_every_language_and_a_short_one_keeps_the_full_size() -> void:
