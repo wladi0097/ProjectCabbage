@@ -804,7 +804,7 @@ func test_off_site_storage_costs_more_units_than_the_start_holds_but_fits_the_st
 func test_the_storage_past_the_stock_room_shows_but_waits_for_off_site_storage() -> void:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(["projector"])
-	save.tree_bought = PackedStringArray(["stock_25", "stock_32", "stock_40", "stock_50", "storage_1"])
+	save.tree_bought = PackedStringArray(["stock_40", "stock_50", "storage_1"])
 	assert_bool(Projector.is_shown("stock_100", save)).is_true()
 	assert_str(Projector.locked_by("stock_100", save)).is_equal("offsite_storage")
 	save.stamped.append("offsite_storage")

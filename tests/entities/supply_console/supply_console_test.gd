@@ -193,10 +193,10 @@ func test_the_rescue_cannot_be_triggered_while_a_cabbage_is_still_on_the_mat_or_
 
 
 func test_a_pack_is_only_bought_while_it_fits_in_storage() -> void:
-	assert_int(SaveGame.new().storage_cap).is_equal(20)
-	assert_bool(SupplyConsole.fits(10, 10, 20)).is_true()
-	assert_bool(SupplyConsole.fits(11, 10, 20)).is_false()
-	assert_bool(SupplyConsole.fits(0, 53, 20)).is_false()
+	assert_int(SaveGame.new().storage_cap).is_equal(30)
+	assert_bool(SupplyConsole.fits(20, 10, 30)).is_true()
+	assert_bool(SupplyConsole.fits(21, 10, 30)).is_false()
+	assert_bool(SupplyConsole.fits(0, 53, 30)).is_false()
 
 
 func test_auto_buy_waits_until_stock_is_down_to_the_reserve_and_the_tally_can_pay() -> void:

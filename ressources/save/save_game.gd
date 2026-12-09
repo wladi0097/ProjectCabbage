@@ -18,8 +18,8 @@ extends Resource
 ## Unsold cabbages, the ones on the mat included. The game starts with 10 to sell.
 @export var stock := 10
 ## The most units the stock may hold: no pack is bought and no farm square harvested past it.
-## 20 at the start; the projector's storage chain (storage_1..6, then stock_15000) raises it up to 15000.
-@export var storage_cap := 20
+## 30 at the start; the projector's storage chain (storage_1..6, then stock_15000) raises it up to 15000.
+@export var storage_cap := 30
 @export var sold := 0
 ## Cabbages grabbed in mid-air as they fly off the chute.
 @export var catches := 0

@@ -44,9 +44,10 @@ const Events := preload("res://globalScripts/game_events.gd")
 ## BIG IDEAS is stamped, on the wider sheet (screen_for). A node a save has bought always shows.
 ## The first node of a late run dearer than the starting purse ($40,000) also names cash_holding: BIG
 ## MINDS can be stamped before the cash card, and nothing on show costs more than the purse holds.
-## Storage steps dropped from the chain (200 to 1,000 in two steps, not six), each with the kept
-## step an old save that bought it gets instead (migrate_storage).
-const DROPPED_STORAGE := {"stock_250": "storage_3", "stock_320": "storage_3", "stock_400": "storage_3", "stock_750": "stock_1000"}
+## Storage steps dropped from the chain (200 to 1,000 in two steps, not six; 25 and 32 once storage
+## started at 30), each with the kept step an old save that bought it gets instead (migrate_storage).
+const DROPPED_STORAGE := {"stock_250": "storage_3", "stock_320": "storage_3", "stock_400": "storage_3", "stock_750": "stock_1000",
+	"stock_25": "stock_40", "stock_32": "stock_40"}
 ## The mat allowance: the desk card gives the 3rd unit, then a chain of nodes "mat_%d" (the size the
 ## mat reaches), one unit a step from MAT_FIRST to MAT_MAX. The mat never holds more (decision
 ## 2026-11-14: a heap of 20 looked wrong); past it the desk moves more through what a cabbage holds
@@ -105,25 +106,17 @@ cabbages: 13 instead of 10."},
 		after = "storage_1", add = {pack_size = 40}, title = "CONTAINER ORDERS",
 		body = "A container is parked in the street.
 Every pack holds 40 more cabbages: 53 instead of 13."},
-	# Storage (its own branch, STORAGE): the most units the stock holds (save.storage_cap, 20 at the
+	# Storage (its own branch, STORAGE): the most units the stock holds (save.storage_cap, 30 at the
 	# start), a long chain of steps, each the child of the last and at least 25% more room, up
 	# to 999,999 (200 to 1,000 in two big ones; chapter 3's doubling steps from 15,000 on, the last at
 	# the most the chute's counter shows, CabbageFeeder.DRUMS). The kept ids storage_1..6 hold 75, 200, 500, 1,500, 4,000 and 9,999 as they did
 	# (migrate_storage); the steps between are stock_<cap>. Past the stock room the chain is shown
 	# but locked (`lock`) until the desk card REQUISITION OFF-SITE STORAGE is stamped.
-	{id = "stock_25", parent = "dept_manual", at = Vector2(3.66, -0.85), icon = "crate", price = 50,
-		add = {storage_cap = 5}, title = "SHELF BRACKET",
-		body = "A bracket is screwed to the wall. It is load-bearing.
-Storage holds 25 cabbages instead of 20."},
-	{id = "stock_32", parent = "stock_25", at = Vector2(4.05, -0.85), icon = "crate", price = 90,
-		add = {storage_cap = 7}, title = "STACKING POLICY",
-		body = "Cabbages may now be stacked. Two high. Carefully.
-Storage holds 32 cabbages instead of 25."},
-	{id = "stock_40", parent = "stock_32", at = Vector2(4.44, -0.85), icon = "crate", price = 150,
-		add = {storage_cap = 8}, title = "UNDER-DESK ALLOCATION",
+	{id = "stock_40", parent = "dept_manual", at = Vector2(3.66, -0.85), icon = "crate", price = 90,
+		add = {storage_cap = 10}, title = "UNDER-DESK ALLOCATION",
 		body = "Your legs are relocated to the left.
-Storage holds 40 cabbages instead of 32."},
-	{id = "stock_50", parent = "stock_40", at = Vector2(4.83, -0.85), icon = "crate", price = 240,
+Storage holds 40 cabbages instead of 30."},
+	{id = "stock_50", parent = "stock_40", at = Vector2(4.44, -0.85), icon = "crate", price = 240,
 		add = {storage_cap = 10}, title = "FILING CABINET",
 		body = "The files are shredded to make room.
 Storage holds 50 cabbages instead of 40."},
@@ -1299,7 +1292,7 @@ You can hold up to ¶900K instead of ¶600K."},
 const THEMES := [
 	["PROCUREMENT", Vector2(1.85, -0.63), ["pack_1"],
 		"Volume is policy.\nBigger packs from the supply console, and cheaper ones."],
-	["STORAGE", Vector2(2.25, -0.43), ["stock_25"],
+	["STORAGE", Vector2(2.25, -0.43), ["stock_40"],
 		"Every cupboard is a warehouse in waiting.\nHow many cabbages storage holds."],
 	["GOLDEN", Vector2(6.69, -0.63), ["gold_sale_1", "gold_lab_1"],
 		"Some cabbages are more equal than others.\nWhat golden cabbages earn at the window and in the lab, and which hands may touch them."],
@@ -1751,6 +1744,7 @@ static func migrate_storage(save: SaveGame) -> void:
 		if node.get("add", {}).has("storage_cap") and save.tree_bought.has(node.id):
 			top = node.id
 	if top == "":
+		save.storage_cap = maxi(save.storage_cap, SaveGame.new().storage_cap)  # Storage once started at 20.
 		return
 	save.storage_cap = cap_at(top)
 	var step := top
