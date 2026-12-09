@@ -70,6 +70,13 @@ func test_a_pointing_hand_keeps_its_index_out_and_curls_the_others() -> void:
 	assert_int(point[2][0] + point[2][1]).is_less(-120)
 
 
+func test_a_pointing_hand_lays_its_thumb_along_the_palms_side_not_under_it() -> void:
+	# Curled under the palm (85 deg), the thumb left a dent in the side of the hand.
+	var thumb: Array = HandModel.POSES[HandModel.Pose.POINT][HandModel.THUMB]
+
+	assert_int(thumb[0] + thumb[1] + thumb[2]).is_greater(-60)
+
+
 func test_every_finger_closes_when_grabbing() -> void:
 	for f in HandModel.FINGERS.size():
 		var grab: Array = HandModel.POSES[HandModel.Pose.GRAB][f]
