@@ -17,16 +17,18 @@ SCALE = 0.76  # built at 1.6x a real hand, shown at ~1.2x
 THUMB_YAW = math.radians(40)  # thumb points forward and out to the left (-X)
 
 # Cartoon glove: three fat fingers and a thumb, with gaps between them so the remesh keeps
-# them apart.
+# them apart. Fingers are about as long as the palm (2.5x their width) and taper to the tip:
+# at 1.9x they read as knobs on a ball from the game camera, and a curled one as a lump.
 # name, knuckle (x, y, z), segment lengths, width, thickness
 FINGERS = [
-    ("Index", (-0.050, 0.140, 0.005), (0.030, 0.022, 0.022), 0.040, 0.040),
-    ("Middle", (0.000, 0.146, 0.004), (0.030, 0.021, 0.021), 0.040, 0.039),
-    ("Ring", (0.049, 0.136, 0.002), (0.026, 0.019, 0.019), 0.038, 0.037),
+    ("Index", (-0.049, 0.112, 0.004), (0.040, 0.030, 0.026), 0.039, 0.037),
+    ("Middle", (0.000, 0.120, 0.004), (0.043, 0.032, 0.027), 0.039, 0.037),
+    ("Ring", (0.048, 0.108, 0.002), (0.037, 0.028, 0.024), 0.037, 0.035),
 ]
-THUMB = ("Thumb", (-0.056, 0.040, -0.006), (0.038, 0.030, 0.030), 0.044, 0.042)
+THUMB = ("Thumb", (-0.050, 0.024, -0.008), (0.042, 0.034, 0.028), 0.043, 0.040)
+TAPER = 0.07        # each segment is this much slimmer than the one before
 VOXEL = 0.0024      # remesh size at final scale; the finger gaps are ~3 voxels
-GLOVE_FACES = 1800  # after decimation (~3.6k triangles)
+GLOVE_FACES = 2600  # after decimation (~5.2k triangles)
 
 
 def capsule(y0, y1, r, flat, sides=16, cap=4):
@@ -57,15 +59,21 @@ parts = []  # (bone, parent, head, bmesh, colour)
 tails = {"Palm": Vector((0, 0.12, 0)), "Sleeve": Vector((0, -0.12, 0.05))}
 chains = {}  # finger -> [(bone, head, tail, radius)] at final scale, for the weights
 palm = bmesh.new()
-# puffy palm: a flattened ball, narrower at the wrist, domed on the back
+# puffy palm: a flattened, squared-off cushion (not a ball: the knuckle row is broad and nearly
+# straight), narrower at the wrist, domed on the back
 pb = bmesh.new()
 bmesh.ops.create_uvsphere(pb, u_segments=24, v_segments=14, radius=1.0)
 for v in pb.verts:
-    t = (v.co.y + 1) / 2
-    v.co.x *= 0.074 * (0.78 + 0.26 * t ** 1.5)
-    v.co.y = 0.072 + v.co.y * 0.082
+    sx, sy = (math.copysign(abs(c) ** 0.72, c) for c in (v.co.x, v.co.y))
+    t = (sy + 1) / 2
+    v.co.x = sx * 0.073 * (0.80 + 0.24 * t ** 1.5)
+    v.co.y = 0.056 + sy * 0.068
     v.co.z *= 0.034 if v.co.z > 0 else 0.028
 merge(palm, pb, I, GLOVE)
+# the ball of the thumb: the thumb grows out of the palm's side, not out of a ball
+tb = bmesh.new()
+bmesh.ops.create_uvsphere(tb, u_segments=16, v_segments=10, radius=1.0)
+merge(palm, tb, Matrix.Translation((-0.044, 0.030, -0.006)) @ Matrix.Rotation(THUMB_YAW, 4, "Z") @ Matrix.Diagonal((0.026, 0.040, 0.024, 1)), GLOVE)
 # the suit sleeve runs right up to the back of the hand, a thin white shirt edge at its mouth
 SLEEVE_TILT = Matrix.Rotation(math.radians(-14), 4, "X")  # a short, flat stub kept below the back of the hand
 # shirt cuff and sleeve hang on their own bone, so the glove can tip without lifting the sleeve
@@ -87,11 +95,11 @@ for name, knuckle, lengths, width, thick in FINGERS + [THUMB]:
     parent = "Palm"
     for i, length in enumerate(lengths):
         bone = "%s%d" % (name, i + 1)
-        seg = segment(length, width * (1 - 0.04 * i), thick * (1 - 0.04 * i), i == len(lengths) - 1)
+        seg = segment(length, width * (1 - TAPER * i), thick * (1 - TAPER * i), i == len(lengths) - 1)
         bmesh.ops.transform(seg, matrix=Matrix.Translation(head) @ yaw, verts=seg.verts)
         parts.append((bone, parent, tuple(head), seg, GLOVE))
         tails[bone] = head + direction * length
-        chains.setdefault(name, []).append((bone, head * SCALE, tails[bone] * SCALE, width * (1 - 0.04 * i) / 2 * SCALE))
+        chains.setdefault(name, []).append((bone, head * SCALE, tails[bone] * SCALE, width * (1 - TAPER * i) / 2 * SCALE))
         parent = bone
         head = head + direction * length
 
@@ -127,10 +135,14 @@ def smooth01(e0, e1, x):
 
 
 def chain_weights(p):
-    """[(bone, weight)] for a glove vertex. A vertex on a finger follows only that finger's
-    bones, by its distance s along the finger, blended across each knuckle; the rest is Palm."""
-    best = None
+    """[(bone, weight)] for a glove vertex. Each finger claims the skin near it (fully on its
+    surface, fading out 0.6 radii away), so the web between two fingers is shared by both and
+    stretches instead of tearing when one curls and its neighbour stays out (a hard nearest-finger
+    pick left a ragged edge there). Within a finger a vertex follows its bones by its distance s
+    along the finger, blended across each knuckle; whatever no finger claims is Palm."""
+    claims = []  # (share, {bone: weight}) per finger
     for name, segs in chains.items():
+        best = None
         start = 0.0
         for k, (bone, a, b, r) in enumerate(segs):
             ab = b - a; length = ab.length
@@ -140,21 +152,26 @@ def chain_weights(p):
             lo = -1e9 if k == 0 else 0.0  # before the knuckle counts as palm side
             hi = 1e9 if k == len(segs) - 1 else 1.0
             if best is None or gap < best[0]:
-                best = (gap, name, start + min(max(t, lo), hi) * length)
+                best = (gap, start + min(max(t, lo), hi) * length)
             start += length
-    gap, name, s = best
-    if gap > 0.25 * chains[name][0][3]:
-        return [("Palm", 1.0)]
-    segs = chains[name]
-    joints = [0.0]
-    for _bone, a, b, _r in segs[:-1]:
-        joints.append(joints[-1] + (b - a).length)
-    blend = 0.45 * segs[0][3]
-    steps = [smooth01(j - blend, j + blend, s) for j in joints]  # 1 once past each joint
-    out = [("Palm", 1.0 - steps[0])]
-    for k, (bone, *_rest) in enumerate(segs):
-        out.append((bone, steps[k] - (steps[k + 1] if k + 1 < len(steps) else 0.0)))
-    return [(bone, w) for bone, w in out if w > 1e-4]
+        gap, s = best
+        share = 1.0 - smooth01(0.0, 0.6 * segs[0][3], gap)
+        if share <= 0.0:
+            continue
+        joints = [0.0]
+        for _bone, a, b, _r in segs[:-1]:
+            joints.append(joints[-1] + (b - a).length)
+        blend = 0.7 * segs[0][3]
+        steps = [smooth01(j - blend, j + blend, s) for j in joints]  # 1 once past each joint
+        claims.append((share, {bone: steps[k] - (steps[k + 1] if k + 1 < len(steps) else 0.0)
+                for k, (bone, *_rest) in enumerate(segs)}))
+    total = max(1.0, sum(share for share, _w in claims))
+    out = {}
+    for share, weights in claims:
+        for bone, w in weights.items():
+            out[bone] = w * share / total
+    out["Palm"] = 1.0 - sum(out.values())
+    return [(bone, w) for bone, w in out.items() if w > 1e-4]
 
 
 # the glove: every part but the sleeve, fused into one skin
@@ -224,9 +241,9 @@ cab.location = (0, 0.06, LIFT - 0.16); cab.hide_render = True
 # Preview poses, world-space angles in degrees (curl: about X, negative = down; spread: about up).
 # Copied from Godot's hand_model.gd, which holds the real table.
 POSES = {
-    "point": {"Index": (-12, -5, -3, 4), "Middle": (-75, -65, -35, 0), "Ring": (-75, -65, -35, -4), "Thumb": (-35, -30, -20, -40)},
+    "point": {"Index": (-8, -4, -3, 4), "Middle": (-80, -85, -50, 0), "Ring": (-80, -85, -50, -4), "Thumb": (-35, -30, -20, -40)},
     "open": {"Index": (-14, -12, -8, 16), "Middle": (-10, -12, -8, 0), "Ring": (-14, -14, -8, -16), "Thumb": (-12, -6, 0, 28)},
-    "grab": {"Index": (-55, -40, -28, 12), "Middle": (-55, -40, -28, 0), "Ring": (-55, -40, -28, -12), "Thumb": (-55, -30, -20, 10)},
+    "grab": {"Index": (-38, -42, -30, 18), "Middle": (-38, -42, -30, 0), "Ring": (-38, -42, -30, -18), "Thumb": (-42, -28, -20, 20)},
 }
 
 

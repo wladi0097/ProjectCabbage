@@ -12,10 +12,10 @@ const THUMB := 3
 ## Per finger: curl of segments 1..3 (degrees, negative bends down toward the palm side) and
 ## the spread of segment 1 (degrees about up, positive toward the thumb).
 const POSES := {
-	Pose.POINT: [[-12, -5, -3, 4], [-75, -65, -35, 0], [-75, -65, -35, -4], [-35, -30, -20, -40]],
+	Pose.POINT: [[-8, -4, -3, 4], [-80, -85, -50, 0], [-80, -85, -50, -4], [-35, -30, -20, -40]],
 	Pose.OPEN: [[-14, -12, -8, 16], [-10, -12, -8, 0], [-14, -14, -8, -16], [-12, -6, 0, 28]],
-	Pose.GRAB: [[-55, -40, -28, 12], [-55, -40, -28, 0], [-55, -40, -28, -12], [-55, -30, -20, 10]],
-	Pose.PINCH: [[-75, -68, -45, 6], [-80, -70, -40, 0], [-85, -72, -42, -6], [-20, -12, -6, -45]],
+	Pose.GRAB: [[-38, -42, -30, 18], [-38, -42, -30, 0], [-38, -42, -30, -18], [-42, -28, -20, 20]],
+	Pose.PINCH: [[-50, -55, -35, 6], [-80, -85, -50, 0], [-85, -85, -50, -6], [-28, -16, -10, -38]],
 	Pose.REACH: [[-32, -22, -14, 14], [-32, -22, -14, 0], [-32, -22, -14, -14], [-34, -18, -10, 20]],
 }
 ## The thumb's rest direction in the Blender build: forward and out to the left.
@@ -24,15 +24,16 @@ const THUMB_YAW := deg_to_rad(40.0)
 ## when pointing, the underside of the palm when open, the knuckles when holding (so the
 ## fingers wrap the far side of the cabbage), where index and thumb tips meet when pinching.
 const ANCHORS := {
-	Pose.POINT: Vector3(-0.034, -0.012, -0.160),
+	Pose.POINT: Vector3(-0.042, -0.016, -0.154),
 	Pose.OPEN: Vector3(0.0, -0.021, -0.055),
 	Pose.GRAB: Vector3(0.0, -0.021, -0.066),
-	Pose.PINCH: Vector3(-0.037, -0.036, -0.090),
+	Pose.PINCH: Vector3(-0.039, -0.056, -0.080),
 	Pose.REACH: Vector3(0.0, -0.021, -0.066),
 }
 ## Whole-hand pitch per pose (radians, negative tips the fingers down toward the desk).
-## The pointing finger stays shallower than the camera's 61 deg look-down, or the knuckles hide it.
-const PITCH := { Pose.POINT: deg_to_rad(-22.0) }
+## The pointing finger stays far shallower than the camera's 61 deg look-down: at -22 deg the camera saw
+## it end-on, a stub instead of a finger.
+const PITCH := { Pose.POINT: deg_to_rad(-14.0) }
 ## Whole-hand yaw per pose (0 if not listed): pinching comes in from the lower left, fingers up and right.
 const YAW := { Pose.PINCH: deg_to_rad(-35.0) }
 const POSE_SPEED := 16.0
