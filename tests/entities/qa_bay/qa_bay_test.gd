@@ -289,9 +289,45 @@ func test_a_tube_mini_for_a_full_bay_is_thrown_back_onto_the_mat_like_a_refused_
 	assert_array(bay._jobs).has_size(1)
 
 
-func test_the_flap_lies_flat_when_open_and_stands_up_when_shut() -> void:
+## Where the flap's bottom edge is (bay space) with the flap swung `swing` (QaBay.flap_angle).
+func _flap_bottom(bay: QaBay, swing: float) -> Vector3:
+	var skeleton: Skeleton3D = bay.get_node("Model/Armature/Skeleton3D")
+	bay._flap = swing
+	bay._pose()
+	var bone := skeleton.find_bone("Flap")
+	var rest := skeleton.get_bone_global_rest(bone)
+	var moved := skeleton.get_bone_global_pose(bone) * rest.affine_inverse()
+	return bay.to_local(skeleton.to_global(moved * (rest.origin + Vector3.DOWN * 0.2)))
+
+
+func test_the_lab_flap_rests_closed_hanging_from_a_hinge_along_the_top_of_the_mouth() -> void:
+	var bay := _bay_in_tree()
+	var skeleton: Skeleton3D = bay.get_node("Model/Armature/Skeleton3D")
+	var hinge := bay.to_local(skeleton.to_global(skeleton.get_bone_global_rest(skeleton.find_bone("Flap")).origin))
 	assert_float(QaBay.flap_angle(0.0)).is_equal(0.0)
-	assert_float(QaBay.flap_angle(1.0)).is_equal_approx(-PI / 2.0, 0.0001)
+	assert_float(bay._flap).is_equal(0.0)
+	# The hinge sits at the mouth's top, in front of it, so the resting flap hangs down over the mouth.
+	assert_float(hinge.y).is_greater(0.24)
+	assert_float(hinge.z).is_greater(0.17)
+	assert_bool(bay.get_node("Shut/Shape").disabled).is_true()
+
+
+func test_a_cabbage_taken_in_swings_the_flap_into_the_chamber_and_a_slip_thrown_out_swings_it_out_over_the_desk() -> void:
+	var bay := _bay_in_tree()
+	var closed := _flap_bottom(bay, 0.0)
+	assert_float(_flap_bottom(bay, 1.0).z).is_less(closed.z - 0.15)
+	assert_float(_flap_bottom(bay, -1.0).z).is_greater(closed.z + 0.15)
+	# Thrown out it swings up nearly level, so a token's arc passes under it.
+	assert_float(_flap_bottom(bay, -1.0).y).is_greater(closed.y + 0.17)
+
+
+func test_the_flap_latches_only_once_every_bench_is_busy() -> void:
+	_save.qa_slots = 2
+	var bay := _bay_in_tree()
+	bay.file_direct(_tube_mini())
+	assert_bool(bay.get_node("Shut/Shape").disabled).is_true()
+	bay.file_direct(_tube_mini())
+	assert_bool(bay.get_node("Shut/Shape").disabled).is_false()
 
 
 func test_a_grown_mini_taken_in_costs_no_stock_and_yields_a_full_units_findings() -> void:

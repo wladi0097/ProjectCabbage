@@ -1,12 +1,13 @@
 # Project Cabbage quality assurance bay: a steel inspection cabinet fitted into the left third of the
-# window gap (Card 5). A cabbage flicked into its open mouth is sucked in through the suction port at
+# window gap (Card 5). A cabbage flicked into its mouth is sucked in through the suction port at
 # the back while the scan head rides across the glass top; the needle on the sloped console sweeps
-# and the busy lamp glows, then the Findings counter ticks. While busy the front flap is up.
+# and the busy lamp glows, then the Findings counter ticks. The front flap hangs closed; it swings in
+# for a cabbage and out for a Findings token.
 # Blender Z-up, front = -Y (Godot +Z). Origin: on the sill at the wall's inner face, at the centre of
 # the gap's left third: Godot (-0.08, 0.75, -0.80). The chamber fits under the raised sash (gap top
 # 0.32 above); the console's sloped face rises in front of the sash rail (y < 0.085) to 0.37.
-# One skinned mesh: bone Body (static); Flap (hinge on the mouth's front bottom edge, bone X; rests
-# flat on the desk as a lip, -90 deg stands it up); Needle (turns about the console face normal,
+# One skinned mesh: bone Body (static); Flap (piano hinge across the mouth's top, bone X; rests hanging
+# closed, +75 deg swings it in, -85 deg out); Needle (turns about the console face normal,
 # bone-local NEEDLE_AXIS = Godot (0, 0.7615, 0.648): (120 - 240 p) deg for p 0..1); ScanHead (slides
 # along bone X = world X, 0 at the chamber's left end, SCAN_RUN at the right).
 # The busy lamp's glowing lens lives in the Godot scene (see the GODOT prints). No name plate: the
@@ -14,10 +15,11 @@
 # Surfaces: machine_paint, machine_metal (vertex colour tinted), qa_glass (the chamber's top pane).
 from mathutils import Quaternion
 ASSET = "qa_bay"
-E, K, H, G, F, P = range(6)            # enamel, bakelite/rubber, chrome, glass, dark flap enamel, dial face
+E, K, H, G, F, P, L, D = range(8)      # enamel, bakelite/rubber, chrome, glass, dark flap enamel, dial face, placard, dull steel
 COLOURS = {E: (0.15, 0.19, 0.16), K: (0.025, 0.025, 0.024), H: (0.62, 0.63, 0.65), G: (1, 1, 1),
-           F: (0.075, 0.095, 0.085), P: (0.78, 0.77, 0.71)}
-SURFACE = {E: 0, K: 0, H: 1, G: 2, F: 0, P: 0}
+           F: (0.058, 0.074, 0.066), P: (0.78, 0.77, 0.71), L: (0.42, 0.42, 0.38),
+           D: (0.36, 0.37, 0.38)}
+SURFACE = {E: 0, K: 0, H: 1, G: 2, F: 0, P: 0, L: 0, D: 1}
 # outer x, chamber's left wall (console on the left of it). X1 puts the right cheek's outer face on the
 # sales split (SaleWindow.SPLIT_X 0.33 = bay x 0.41) and centres the 4 cm cheek under the window's heavy
 # mullion (world x 0.31 = bay x 0.39, room_geo.py COLS[1]).
@@ -114,14 +116,49 @@ for lo, hi in [((fx0, fy0, TOP - 0.012), (fx1, fy0 + 0.025, TOP + 0.008)), ((fx0
     part_box(body, lo, hi, 0.003, H)
 part_box(body, (fx0 + 0.02, fy0 + 0.025, TOP - 0.006), (MOUTH[1] - 0.01, fy1 - 0.025, TOP - 0.002), 0.0, G)
 
-flap = bmesh.new()                                                                 # hinged at y = Y0, z = 0.014
-part_box(flap, (MOUTH[0], Y0 - 0.2, 0.0), (MOUTH[1], Y0, 0.012), 0.003, F, at(0, 0, 0.002))
-for x in (MOUTH[0] + 0.05, (MOUTH[0] + MOUTH[1]) / 2, MOUTH[1] - 0.05):            # pressed ribs
-    part_box(flap, (x - 0.008, Y0 - 0.15, 0.012), (x + 0.008, Y0 - 0.02, 0.018), 0.003, F)
-rod(flap, (MOUTH[0], Y0, 0.014), (MOUTH[1], Y0, 0.014), 0.011, H, I, 12)          # hinge barrel
-for x in (MOUTH[0] + 0.1, MOUTH[1] - 0.1):                                          # pull bar
-    rod(flap, (x, Y0 - 0.175, 0.012), (x, Y0 - 0.175, 0.03), 0.005, H, I, 8)
-rod(flap, (MOUTH[0] + 0.1, Y0 - 0.175, 0.03), (MOUTH[1] - 0.1, Y0 - 0.175, 0.03), 0.007, H, I, 10)
+# Front flap: a heavy steel hatch hung from a piano hinge across the top of the mouth. It rests CLOSED
+# (the bone rest is the hanging pose), swings in when a cabbage is taken and out when a Findings token is
+# thrown onto the desk. Its outer face carries the detail the game camera sees: a sage frame round a dark
+# panel, two dull steel strap hinges, a pale placard with a stencilled intake chevron, a chunky D pull handle and a black rubber kick
+# strip where the cabbages strike.
+HY, HZ = Y0 - 0.022, 0.266                                                          # hinge axis (bone head)
+FX0, FX1 = MOUTH[0] + 0.008, MOUTH[1] - 0.008
+FZ0, FZ1 = 0.016, 0.252
+FB, FF = Y0 - 0.012, Y0 - 0.026                                                     # back and front face
+FMX = (FX0 + FX1) / 2
+flap = bmesh.new()
+part_box(flap, (FX0, FF, FZ0), (FX1, FB, FZ1), 0.003, F)                            # dark enamel plate
+B = 0.024                                                                           # raised sage frame
+for lo, hi in [((FX0, FF - 0.005, FZ0), (FX1, FF + 0.001, FZ0 + B)), ((FX0, FF - 0.005, FZ1 - B), (FX1, FF + 0.001, FZ1)),
+               ((FX0, FF - 0.005, FZ0), (FX0 + B, FF + 0.001, FZ1)), ((FX1 - B, FF - 0.005, FZ0), (FX1, FF + 0.001, FZ1))]:
+    part_box(flap, lo, hi, 0.003, E)
+for x in (FX0 + 0.065, FX1 - 0.065):                                                # dull steel strap hinges
+    part_box(flap, (x - 0.017, FF - 0.009, FZ1 - 0.13), (x + 0.017, FF - 0.004, FZ1 + 0.002), 0.002, D)
+    for z in (FZ1 - 0.035, FZ1 - 0.11):
+        spin(flap, [(0, 0), (0.0065, 0), (0.005, 0.004), (0, 0.005)], D, at(x, FF - 0.009, z) @ Matrix.Rotation(math.pi / 2, 4, "X"), 10)
+PZ = 0.168                                                                          # inspection placard
+part_box(flap, (FMX - 0.075, FF - 0.006, PZ - 0.026), (FMX + 0.075, FF - 0.002, PZ + 0.026), 0.002, L)
+part_box(flap, (FMX - 0.05, FF - 0.0068, PZ + 0.009), (FMX + 0.05, FF - 0.005, PZ + 0.017), 0.0, K)   # stencil line
+for side in (-1, 1):                                                                # stencilled intake chevron
+    part_box(flap, (-0.018, FF - 0.0068, -0.004), (0.018, FF - 0.005, 0.004), 0.0, K,
+             at(FMX + side * 0.0145, 0, PZ - 0.006) @ Matrix.Rotation(math.radians(-35 * side), 4, "Y"))
+for dx in (-0.066, 0.066):
+    for dz in (-0.018, 0.018):
+        spin(flap, [(0, 0), (0.004, 0), (0.003, 0.003), (0, 0.0035)], H, at(FMX + dx, FF - 0.006, PZ + dz) @ Matrix.Rotation(math.pi / 2, 4, "X"), 8)
+KZ = FZ0 + 0.045                                                                    # rubber kick strip
+part_box(flap, (FX0 + 0.004, FF - 0.012, FZ0 + 0.002), (FX1 - 0.004, FF - 0.002, KZ), 0.003, K)
+for x in (FX0 + 0.022, FMX, FX1 - 0.022):
+    spin(flap, [(0, 0), (0.0045, 0), (0.0035, 0.003), (0, 0.0035)], H, at(x, FF - 0.012, (FZ0 + KZ) / 2) @ Matrix.Rotation(math.pi / 2, 4, "X"), 8)
+HZH = 0.09                                                                          # D pull handle
+for x in (FMX - 0.07, FMX + 0.07):
+    part_box(flap, (x - 0.012, FF - 0.009, HZH - 0.018), (x + 0.012, FF - 0.004, HZH + 0.018), 0.002, H)   # base plates
+    rod(flap, (x, FF - 0.006, HZH), (x, FF - 0.042, HZH), 0.0085, H, I, 10)
+rod(flap, (FMX - 0.08, FF - 0.042, HZH), (FMX + 0.08, FF - 0.042, HZH), 0.012, H, I, 12)
+rod(flap, (FX0 + 0.034, HY, HZ), (FX1 - 0.034, HY, HZ), 0.0115, H, I, 14)           # flap's hinge knuckle
+# The body's hinge knuckles at both ends, on mounting blocks bolted to the gasket's top band.
+for x0, x1 in ((MOUTH[0] - 0.012, FX0 + 0.032), (FX1 - 0.032, MOUTH[1] + 0.012)):
+    rod(body, (x0, HY, HZ), (x1, HY, HZ), 0.0125, H, I, 14)
+    part_box(body, (x0, HY, HZ - 0.008), (x1, Y0 - 0.002, HZ + 0.014), 0.002, H)
 
 needle = bmesh.new()                                                               # thick black pointer
 NEEDLE_M = FACE_M @ at(DIAL[0], DIAL[1], 0.008)
@@ -135,7 +172,7 @@ for y in (fy0 + 0.0125, fy1 - 0.0125):
     part_box(head, (SCAN0 - 0.02, y - 0.016, TOP + 0.006), (SCAN0 + 0.02, y + 0.016, TOP + 0.034), 0.004, K)
 SCAN_RUN = MOUTH[1] - 0.03 - SCAN0
 
-ob, arm = rig("qa_bay", [("Body", (0, 0, 0), body), ("Flap", (0, Y0, 0.014), flap),
+ob, arm = rig("qa_bay", [("Body", (0, 0, 0), body), ("Flap", (0, HY, HZ), flap),
                          ("Needle", tuple(face(DIAL[0], DIAL[1], 0.008)), needle),
                          ("ScanHead", (SCAN0, (fy0 + fy1) / 2, TOP + 0.02), head)], [paint, metal, glass])
 me = ob.data
@@ -155,13 +192,14 @@ print("GODOT face normal", g(NF), "slope up", g(SD))
 print("GODOT lamp", g(face(LAMP[0], LAMP[1], 0.006)), "scan x0", SCAN0, "run", SCAN_RUN, "mouth", MOUTH, "x1", X1)
 
 
-def pose_bay(bones, flap_up, p, scan):
+def pose_bay(bones, swing, p, scan):
     b = bones["Flap"]; b.rotation_mode = "QUATERNION"
-    b.rotation_quaternion = Quaternion((1, 0, 0), math.radians(-90 * flap_up))
+    b.rotation_quaternion = Quaternion((1, 0, 0), math.radians((75 if swing > 0 else 85) * swing))
     b = bones["Needle"]; b.rotation_mode = "QUATERNION"
     b.rotation_quaternion = Quaternion((0, NF.z, -NF.y), math.radians(120 - 240 * p))
     bones["ScanHead"].location = (scan * SCAN_RUN, 0, 0)
 
 
-STATES = {"busy": lambda b: pose_bay(b, 1, 0.6, 0.5)}
+STATES = {"busy": lambda b: pose_bay(b, 0, 0.6, 0.5), "flap_in": lambda b: pose_bay(b, 0.6, 0.6, 0.5),
+          "flap_out": lambda b: pose_bay(b, -1, 0.3, 0.0)}
 FRAME = ((0.35, -1.0, 0.85), (0.0, 0.0, 0.16), 45, 1280, 960)

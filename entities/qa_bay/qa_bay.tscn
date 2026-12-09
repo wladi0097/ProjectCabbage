@@ -66,7 +66,7 @@ size = Vector3(0.5, 0.03, 0.405)
 size = Vector3(0.44, 0.28, 0.03)
 
 [sub_resource type="BoxShape3D" id="Inside"]
-size = Vector3(0.39, 0.24, 0.24)
+size = Vector3(0.39, 0.24, 0.42)
 
 [sub_resource type="StandardMaterial3D" id="ScanGlow"]
 transparency = 1
@@ -213,7 +213,7 @@ shape = SubResource("Top")
 [node name="Shut" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Shut"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.155, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.155, 0.185)
 shape = SubResource("Mouth")
 disabled = true
 
