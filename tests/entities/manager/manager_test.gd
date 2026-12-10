@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 const MANAGER := preload("res://entities/manager/manager.tscn")
 const STEP := 0.1
 const WarSheet := preload("res://entities/map_table/war_sheet.gd")
-const FAKE_COINS := "extends CoinPile\nvar paid := 0\nfunc _ready() -> void:\n\tpass\nfunc _process(_delta: float) -> void:\n\tpass\nfunc throw_in_after(_delay: float, _origin: Vector3, amount: int) -> void:\n\tpaid += amount\n"
+const FAKE_COINS := "extends CoinPile\nvar paid := 0\nvar late := 0\nfunc _ready() -> void:\n\tpass\nfunc _process(_delta: float) -> void:\n\tpass\nfunc throw_in(_origin: Vector3, amount: int) -> void:\n\tpaid += amount\nfunc throw_in_after(_delay: float, _origin: Vector3, amount: int) -> void:\n\tlate += amount\n"
 const FAKE_MEMO := "extends Node\nvar posted: Array[Dictionary] = []\nfunc post(m: Dictionary) -> void:\n\tposted.append(m)\n"
 
 var _real_save: SaveGame
@@ -307,6 +307,19 @@ func test_a_met_quota_throws_in_the_bonus_and_counts_as_met() -> void:
 	assert_int(manager.coins.get("paid")).is_equal(bonus)
 	assert_int(SaveManager.save.quotas_met).is_equal(1)
 	assert_int(SaveManager.save.quotas_missed).is_equal(0)
+
+
+func test_the_quota_bonus_is_paid_the_moment_the_manager_congratulates() -> void:
+	var manager := _manager()
+	_asking(manager)
+
+	SaveManager.save.sold += manager.quota
+	_run(manager, STEP)
+
+	# The praise line and the coins come in the same frame: nothing is held back for later.
+	assert_str(manager.line).contains(Num.text(manager.bonus))
+	assert_int(manager.coins.get("paid")).is_equal(manager.bonus)
+	assert_int(manager.coins.get("late")).is_equal(0)
 
 
 func test_a_missed_quota_posts_a_performance_concern_and_pays_nothing() -> void:

@@ -267,7 +267,7 @@ func _verdict(save: SaveGame, success: bool) -> void:
 		save.quotas_met += 1
 		save.quota_misses_row = 0
 		SaveManager.log_event("quota_met", "", bonus)
-		coins.throw_in_after(0.5, COINS_FROM, bonus)
+		coins.throw_in(COINS_FROM, bonus)  # In the same frame as the praise below, never after it.
 		$Approve.play()
 	else:
 		line = tr(SCORN.pick_random())
