@@ -47,12 +47,12 @@ func test_no_card_body_states_the_farms_it_needs_since_its_price_line_shows_them
 
 
 func test_a_price_paid_in_cabbages_is_the_number_with_the_cabbage_icon_before_it() -> void:
-	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("green_thumb")))
+	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("seasonal_workforce")))
 	var coins: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("projector")))
 	var price := card.get_node("Look/Price") as Label3D
 	var icon := card.get_node("Look/PriceIcon") as Sprite3D
 
-	assert_str(price.text).is_equal("70")
+	assert_str(price.text).is_equal("110")
 	assert_bool(icon.visible).is_true()
 	assert_float(icon.position.x).is_less(price.position.x)
 	assert_bool((coins.get_node("Look/PriceIcon") as Sprite3D).visible).is_false()

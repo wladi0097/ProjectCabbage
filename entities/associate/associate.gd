@@ -62,8 +62,8 @@ const BAY_LOB := 0.15
 const PREFER := 100.0
 ## No hand parks within BIN_CLEAR of the waste bin (x 0.95).
 const BIN_CLEAR := 0.3
-## The projector nodes that let money hands sell, and research hands analyse, golden units (no number:
-## tree_bought, like CoinVacuums.STABILISER).
+## The desk cards that let money hands sell, and research hands analyse, golden units (no number:
+## save.stamped).
 const GOLD_SALE := "gold_hands"
 const GOLD_LAB := "gold_lab_hands"
 const MAX_VISIBLE := 10
@@ -307,9 +307,9 @@ static func skips_rotten(save: SaveGame) -> bool:
 	return save.stamped.has("spoilage_memo") and save.hands_bin == 0
 
 
-## Hands of this kind may take golden units: their projector node (GOLD_SALE / GOLD_LAB) is bought.
+## Hands of this kind may take golden units: their desk card (GOLD_SALE / GOLD_LAB) is stamped.
 static func takes_golden(save: SaveGame, for_research: bool) -> bool:
-	return save.tree_bought.has(GOLD_LAB if for_research else GOLD_SALE)
+	return save.stamped.has(GOLD_LAB if for_research else GOLD_SALE)
 
 
 ## Where the lob is aimed for a `roll` (0..1 across AIM_X) and clumsiness `jitter` (each -1..1).

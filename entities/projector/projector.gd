@@ -161,23 +161,12 @@ Findings, not 10×."},
 		body = "Nobody is sure which metal.
 A golden cabbage in the research lab gives 25× the
 Findings, not 15×."},
-	# Until these, no hand touches a golden unit; each lets one kind take them. No number:
-	# entities/associate/ reads tree_bought (Associate.GOLD_SALE, GOLD_LAB).
-	{id = "gold_hands", parent = "gold_sale_1", at = Vector2(6.12, 0.62), icon = "hand", price = 8000,
-		title = "BULLION HANDLING CLEARANCE",
-		body = "Associates are vetted, then trusted, in that order.
-Hired hands throw golden cabbages out of the window
-too. Until now they were left for you."},
 	# The handling schedule (desk card hand_schedule, HandSchedule.GOLD_NODE) lists golden cabbages once
-	# this is bought: under the clearance, as before it no hand takes gold. No number: it reads tree_bought.
-	{id = "schedule_golden", parent = "gold_hands", at = Vector2(6.50, 1.22), icon = "hand", price = 5000,
-		needs = ["golden_cabbage", "hand_schedule"], title = "ANNEX: GOLD",
+	# this is bought: it waits for the desk card BULLION HANDLING CLEARANCE (Associate.GOLD_SALE), as
+	# before it no hand takes gold. No number: it reads tree_bought.
+	{id = "schedule_golden", parent = "gold_sale_1", at = Vector2(6.50, 1.22), icon = "hand", price = 5000,
+		needs = ["golden_cabbage", "hand_schedule", "gold_hands"], title = "ANNEX: GOLD",
 		body = "Clearance was the easy part.\nGolden cabbages join the handling schedule: strike\nthem there to keep hands off them."},
-	{id = "gold_lab_hands", parent = "gold_lab_1", at = Vector2(7.62, 0.62), icon = "hand", price = 7500,
-		title = "PRECIOUS SAMPLE PROTOCOL",
-		body = "Lab coats are issued tongs, and a form for the tongs.
-Lab hands toss golden cabbages into the research
-lab too. Until now they were left for you."},
 	# The steps to chapter 2's last card (UpgradeDesk consolidation, 1,900 cabbages + $20,000): it
 	# waits on AIRCRAFT HANGAR's 2,000 cap, so the chain from the annex to it is chapter 2's, spaced to
 	# fill the wait between the other cards and the stamp (tools/pace.py storage); SALT MINE and up

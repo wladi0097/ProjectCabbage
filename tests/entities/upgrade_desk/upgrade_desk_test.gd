@@ -163,7 +163,7 @@ func test_stage_two_cards_are_paid_in_findings_the_farm_in_coins_and_the_farms_b
 	for id: String in ["chute_control", "farm_terminal", "farm_readout", "mini_thinning", "micro_samples", "mini_station"]:
 		assert_str(UpgradeDesk.card_data(id).get("currency", "coins")).override_failure_message(id).is_equal("findings")
 	assert_str(UpgradeDesk.card_data("family_farm").get("currency", "coins")).is_equal("coins")
-	for id: String in ["green_thumb", "seasonal_workforce", "golden_cabbage", "mechanisation"]:
+	for id: String in ["seasonal_workforce", "golden_cabbage", "mechanisation"]:
 		assert_str(UpgradeDesk.card_data(id).get("currency", "coins")).override_failure_message(id).is_equal("stock")
 
 
@@ -615,10 +615,10 @@ func test_the_standing_seed_order_is_dealt_with_mechanisation_once_the_golden_ca
 	assert_int(card.price).is_less(Projector.cap_at("storage_2"))  # Below the cap: a full store still has the mat's units on top.
 
 
-func test_green_thumb_is_paid_in_units_that_fit_the_stock_room() -> void:
-	var card := UpgradeDesk.card_data("green_thumb")
-	assert_int(card.price).is_greater(0)
-	assert_int(card.price).is_less_equal(Projector.cap_at("storage_1"))
+func test_green_thumb_costs_1000_coins_and_70_cabbages_that_fit_the_stock_room() -> void:
+	var bill := UpgradeDesk.costs(UpgradeDesk.card_data("green_thumb"))
+	assert_dict(bill).is_equal({coins = 1000, stock = 70})
+	assert_int(bill.stock).is_less_equal(Projector.cap_at("storage_1"))
 
 
 func test_the_golden_card_waits_for_the_workforce_not_a_projector_node_and_costs_more_than_the_stock_room_holds() -> void:
@@ -1023,14 +1023,45 @@ func test_stamping_chapter_twos_last_card_starts_the_invest_in_growth_event_and_
 	assert_bool(UpgradeDesk.Events.chapter_3(save)).is_true()
 
 
-func test_the_promotion_deals_both_managerial_cards_paid_in_cabbages_only_once_mechanisation_is_stamped() -> void:
+func test_the_promotion_deals_both_managerial_cards_once_mechanisation_is_stamped() -> void:
 	var save := _all_stamped_but(["mechanisation", "standing_seed_order", "own_sales", "own_research", "consolidation"])
 	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["own_sales", "own_research"])
 	save.stamped.append("mechanisation")
 	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save).slice(0, 2)).is_equal(["own_sales", "own_research"])
 	for id: String in ["own_sales", "own_research"]:
-		assert_str(UpgradeDesk.card_data(id).currency).is_equal("stock")
 		assert_str(UpgradeDesk.card_data(id).event).is_equal("promotion")
+
+
+func test_sold_by_a_manager_costs_1500_coins_and_150_cabbages_and_researched_by_a_manager_800_findings_and_150_cabbages() -> void:
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("own_sales"))).is_equal({coins = 1500, stock = 150})
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("own_research"))).is_equal({findings = 800, stock = 150})
+
+
+func test_the_golden_hand_clearances_are_dealt_after_their_manager_cards_and_cost_cabbages_on_top() -> void:
+	var save := _all_stamped_but(["own_sales", "own_research", Associate.GOLD_SALE, Associate.GOLD_LAB])
+	var queue := _next(save.stamped, UpgradeDesk.CARDS.size(), save)
+	assert_array(queue).not_contains([Associate.GOLD_SALE, Associate.GOLD_LAB])
+	save.stamped.append("own_sales")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains([Associate.GOLD_SALE]).not_contains([Associate.GOLD_LAB])
+	save.stamped.append("own_research")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains([Associate.GOLD_SALE, Associate.GOLD_LAB])
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data(Associate.GOLD_SALE))).is_equal({coins = 7000, stock = 400})
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data(Associate.GOLD_LAB))).is_equal({findings = 1500, stock = 400})
+
+
+func test_consolidation_is_dealt_and_stamped_without_the_golden_hand_clearances_and_they_come_after_it() -> void:
+	var save := _all_stamped_but(["consolidation", Associate.GOLD_SALE, Associate.GOLD_LAB])
+	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["consolidation", Associate.GOLD_SALE, Associate.GOLD_LAB])
+	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("consolidation"), save)).is_true()
+
+
+func test_an_old_save_that_bought_a_golden_hand_node_keeps_it_as_a_stamped_card() -> void:
+	var old := SaveGame.new()
+	old.tree_bought = PackedStringArray(["gold_sale_1", Associate.GOLD_SALE, Associate.GOLD_LAB])
+	UpgradeDesk.migrate(old)
+	assert_array(old.tree_bought).contains_exactly(["gold_sale_1"])
+	assert_array(old.stamped).contains([Associate.GOLD_SALE, Associate.GOLD_LAB])
+	assert_bool(Associate.takes_golden(old, false) and Associate.takes_golden(old, true)).is_true()
 
 
 func test_the_managerial_cards_raise_the_players_own_sales_and_research_by_a_fifth() -> void:
@@ -1634,7 +1665,7 @@ func _home_farms(count: int) -> PackedStringArray:
 
 func test_chapter_threes_main_line_deals_two_or_three_cards_at_once_wherever_the_story_allows() -> void:
 	var at := _all_ids().find("consolidation")
-	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id not in [BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD])).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside).
+	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id not in [BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD, Associate.GOLD_SALE, Associate.GOLD_LAB])).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside, and chapter 2's gold clearances listed after it).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal[0])

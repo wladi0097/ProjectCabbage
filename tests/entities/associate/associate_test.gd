@@ -217,20 +217,19 @@ func test_bullion_clearance_frees_golden_cabbages_for_hired_hands_and_the_sample
 	assert_bool(Associate.takes_golden(save, false)).is_false()
 	assert_bool(Associate.takes_golden(save, true)).is_false()
 
-	save.tree_bought.append(Associate.GOLD_SALE)
+	save.stamped.append(Associate.GOLD_SALE)
 	assert_bool(Associate.takes_golden(save, false)).is_true()
 	assert_bool(Associate.takes_golden(save, true)).is_false()
 
-	save.tree_bought = PackedStringArray([Associate.GOLD_LAB])
+	save.stamped = PackedStringArray([Associate.GOLD_LAB])
 	assert_bool(Associate.takes_golden(save, false)).is_false()
 	assert_bool(Associate.takes_golden(save, true)).is_true()
 
 
-func test_the_golden_hand_nodes_hang_under_the_golden_branch_and_cost_coins() -> void:
-	assert_that(Projector.node_data(Associate.GOLD_SALE).get("parent")).is_equal("gold_sale_1")
-	assert_that(Projector.node_data(Associate.GOLD_LAB).get("parent")).is_equal("gold_lab_1")
+func test_the_golden_hand_clearances_are_desk_cards_not_projector_nodes() -> void:
 	for id: String in [Associate.GOLD_SALE, Associate.GOLD_LAB]:
-		assert_int(int(Projector.node_data(id).price)).is_between(5000, 20000)
+		assert_dict(Projector.node_data(id)).override_failure_message(id).is_empty()
+		assert_dict(UpgradeDesk.card_data(id)).override_failure_message(id).is_not_empty()
 
 
 func test_a_hired_hand_without_the_clearance_leaves_a_golden_cabbage_and_looks_again() -> void:

@@ -406,7 +406,7 @@ func test_everything_needed_before_chapter_3_is_affordable_under_the_starting_li
 	var save := SaveGame.new()
 	# Every desk card up to chapter 2's last one, then the card that opens chapter 3 and the cash card.
 	var ids: Array = UpgradeDesk.CARDS.map(func(card: Dictionary) -> String: return card.id)
-	assert_int(ids.find("cash_holding")).is_equal(ids.find("consolidation") + 2)
+	assert_int(ids.find("cash_holding")).is_equal(ids.find("consolidation") + 4)  # The two gold clearances, then the chapter 3 opener.
 	for card: Dictionary in UpgradeDesk.CARDS.slice(0, ids.find("big_ideas") + 1):
 		var bill := UpgradeDesk.costs(card)
 		assert_int(bill.get("coins", 0)).override_failure_message(card.id).is_less_equal(save.coin_limit)

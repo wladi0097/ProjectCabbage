@@ -179,12 +179,12 @@ func test_nothing_waits_on_the_handling_schedule_but_the_gold_annex() -> void:
 			assert_str(node.id).is_equal(HandSchedule.GOLD_NODE)
 
 
-func test_the_blue_and_mini_annexes_are_gone_and_the_gold_one_sits_under_the_bullion_clearance() -> void:
+func test_the_blue_and_mini_annexes_are_gone_and_the_gold_one_waits_for_the_bullion_clearance() -> void:
 	for id: String in UpgradeDesk.RETIRED_ANNEXES:
 		assert_dict(Projector.node_data(id)).override_failure_message(id).is_empty()
 	var node := Projector.node_data(HandSchedule.GOLD_NODE)
-	assert_str(node.parent).is_equal(Associate.GOLD_SALE)
-	assert_array(node.needs).contains(["golden_cabbage", HandSchedule.CARD])
+	assert_str(node.parent).is_equal("gold_sale_1")
+	assert_array(node.needs).contains(["golden_cabbage", HandSchedule.CARD, Associate.GOLD_SALE])
 	assert_int(int(node.price)).is_between(3000, 7000)
 
 
@@ -192,7 +192,7 @@ func test_the_gold_annex_is_not_on_show_before_the_schedule_is_stamped() -> void
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(UpgradeDesk.CARDS.map(func(each: Dictionary) -> String: return each.id))
 	save.stamped.remove_at(save.stamped.find(HandSchedule.CARD))
-	save.tree_bought = PackedStringArray(["storage_2", "gold_sale_1", Associate.GOLD_SALE])
+	save.tree_bought = PackedStringArray(["storage_2", "gold_sale_1"])
 	save.coins = 100000
 	assert_bool(Projector.is_shown(HandSchedule.GOLD_NODE, save)).is_false()
 	save.stamped.append(HandSchedule.CARD)

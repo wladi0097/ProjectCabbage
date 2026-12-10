@@ -151,9 +151,10 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	# it waits for OFF-SITE STORAGE, which unlocks those (else the tray can lock up on it), then
 	# GREEN THUMB (70, after the hand: `needs`). Paced in tools/pace.py: ~74 and ~76 min, the farm ~59.
 	# GREEN THUMB rewards the hand farming before the tractors take over: FarmScreen.harvest(by_hand).
+	# It costs $1,000 on top of its 70 cabbages (user 2026-12-10).
 	{id = "seasonal_workforce", price = 110, currency = "stock", title = "AUTHORISE A SEASONAL WORKFORCE", needs = ["farm_terminal", "offsite_storage"],
 		body = "Seasonal. Indefinitely.\nA farm hand plants empty squares for you, using your seeds. More hands on channel 2."},
-	{id = "green_thumb", price = 70, currency = "stock", title = "GREEN THUMB COMMENDATION", needs = ["seasonal_workforce"],
+	{id = "green_thumb", price = 1000, also = {stock = 70}, title = "GREEN THUMB COMMENDATION", needs = ["seasonal_workforce"],
 		body = "Manual labour is recognised. Briefly.\nSquares you harvest by hand (pull the cabbage out) yield 2× the cabbages. Tractor harvests don't. More on channel 2."},
 	# Golden units: FarmScreen.sow rolls save.golden_chance, the chute sends save.golden_stock down as
 	# gold units (Cabbage.golden), SaleWindow / QaBay pay golden_sale / golden_lab times. Dealt after
@@ -177,12 +178,11 @@ Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whe
 	# too, so they wait for the chute lever like every card paid in units): the player's own work pays
 	# more than the helpers'. apply sets save.own_sale / own_lab to 1.2, the projector's chains raise
 	# them to 1.6 (Projector own_sale_1.., own_lab_1..). SaleWindow.own_factor, QaBay.findings_for.
-	{id = "own_sales", price = 150, currency = "stock", title = "SOLD BY A MANAGER", event = "promotion", needs = ["mechanisation"],
-		body = "A sale made by a manager is a managerial sale. It is billed accordingly.
-Every cabbage you flick out of the window yourself pays 20% more. Hired hands' sales are unchanged. More on the projector."},
-	{id = "own_research", price = 150, currency = "stock", title = "RESEARCHED BY A MANAGER", event = "promotion", needs = ["mechanisation"],
-		body = "Findings signed by a manager are more significant. Statistically.
-Every cabbage you flick into the research lab yourself gives 20% more Findings. Lab hands and the tube are unchanged. More on the projector."},
+	# Each costs 150 units plus $1,500 (sales) or ¶800 (research) (user 2026-12-10).
+	{id = "own_sales", price = 1500, also = {stock = 150}, title = "SOLD BY A MANAGER", event = "promotion", needs = ["mechanisation"],
+		body = "Every cabbage you flick out of the window yourself pays 20% more. Hired hands' sales are unchanged. More on the projector."},
+	{id = "own_research", price = 800, currency = "findings", also = {stock = 150}, title = "RESEARCHED BY A MANAGER", event = "promotion", needs = ["mechanisation"],
+		body = "Every cabbage you flick into the research lab yourself gives 20% more Findings. Lab hands and the tube are unchanged. More on the projector."},
 	# Stage 2 mini cards (reports/mini_cabbages_2026-11-08.md). mini_thinning: entities/mini_drop/ sends one
 	# mini per farm harvest; micro_samples: QaBay.findings_for; mini_station: entities/growing_station/,
 	# its chance raised by the projector's growth chain. Paced in tools/pace.py; micro samples (¶500)
@@ -207,7 +207,14 @@ Every cabbage you flick into the research lab yourself gives 20% more Findings. 
 	# 1,900 units and ¶4,000 (the ¶ ready under 2 min after the units). Paced in tools/pace.py storage.
 	{id = "consolidation", price = 1900, currency = "stock", also = {findings = 4000, coins = 20000}, priority = true, title = "CONSOLIDATED GROWTH REQUISITION",
 		needs = ["seasonal_workforce"], waits = ["farm_readout", "green_thumb", "golden_cabbage", "mechanisation", "standing_seed_order"],
-		body = "The desk has outgrown the desk.\nApprove it to open the next chapter. Paid in cabbages from stock, more than the regional depot holds: add storage, shut the chute and let the farm fill it."},
+		body = "Ends chapter 2 and opens chapter 3, where you buy up other farms. It costs more cabbages than your storage holds now: add storage on the projector, shut the chute with its lever and let the farm fill it."},
+	# Chapter 2's last optional forms, once projector nodes (user 2026-12-10; old saves: migrate_gold_hands).
+	# Listed after consolidation, so they never push it out of the tray, and consolidation never waits
+	# for them. Until one is stamped no hand of its kind touches a golden unit (Associate.takes_golden).
+	{id = "gold_hands", price = 7000, also = {stock = 400}, title = "BULLION HANDLING CLEARANCE", needs = ["own_sales"],
+		body = "Hired hands throw golden cabbages out of the window too. Until now that was your job."},
+	{id = "gold_lab_hands", price = 1500, currency = "findings", also = {stock = 400}, title = "PRECIOUS SAMPLE PROTOCOL", needs = ["own_research"],
+		body = "Lab hands toss golden cabbages into the research lab too. Until now that was your job."},
 	# ---- Chapter 3 (the farms on the map table). Its cards follow each other by `needs` (no event
 	# deals them but the first), loose enough that the tray mostly holds two or three: the cash card,
 	# BIG MINDS and the archive card once the first is stamped (any order), then CONDENSE and
@@ -223,8 +230,7 @@ Every cabbage you flick into the research lab yourself gives 20% more Findings. 
 	# on its spot (worlds/components/field_exchange.gd): its handset is the way to the map table.
 	# ¶1,500: about 2 min of Findings at chapter 2's end (¶650-850 a minute), right after the last card took ¶4,000.
 	{id = "market_intelligence", price = 1500, currency = "findings", title = "PROCURE MARKET INTELLIGENCE", event = "invest_in_growth", needs = ["consolidation"],
-		body = "We no longer buy cabbages. We buy what is known about those who grow them.
-Opens the map table, where you buy farms. A field line replaces the supply console, so no more crates: its lamps count the farms you own, of 24. Lift its handset to go there."},
+		body = "You get a map table, where you buy farms."},
 	# The limits (save.coin_limit $40,000, save.findings_limit ¶8,000 from the start: nothing is hoarded
 	# through chapter 2's end) go up five times each, early in chapter 3 and before anything that costs
 	# more than they allow: the cash card before the first farm ($60,000), the archive card before
@@ -1170,6 +1176,7 @@ static func migrate(save: SaveGame) -> void:
 	if save.migration < 8:
 		Projector.migrate_round_two(save)  # ARCHIVE moved to the projector, the consultant's steps, one condensing chain per kind.
 	Projector.migrate_condense_cap(save)  # CONDENSE VI bought before the chain stopped at V: its card is filed.
+	migrate_gold_hands(save)  # The golden hand clearances, once projector nodes, are desk cards.
 	if save.migration < 9:
 		migrate_schedule(save)
 		if not save.farms_owned.is_empty() or save.map_sheet != "" or not save.haggles.is_empty():
@@ -1208,6 +1215,16 @@ static func migrate_schedule(save: SaveGame) -> void:
 	else:
 		save.hands_forbidden.erase("research")
 		save.lab_hands_forbidden.erase("research")
+
+
+## The golden hand clearances, once projector nodes, are desk cards: a save that bought one keeps it
+## as stamped.
+static func migrate_gold_hands(save: SaveGame) -> void:
+	for id: String in [Associate.GOLD_SALE, Associate.GOLD_LAB]:
+		if save.tree_bought.has(id):
+			save.tree_bought.remove_at(save.tree_bought.find(id))
+			if not save.stamped.has(id):
+				save.stamped.append(id)
 
 
 ## Figures of unit types that no longer exist (the compliance officer) leave the army, the training

@@ -22,7 +22,7 @@ const KINDS: Array[String] = ["regular", "research", "mini", "golden"]
 const SEEN := {research = "research_cabbage", mini = "mini_cabbages", golden = "golden_cabbage"}
 ## MEMO: LAB PRIORITY: lists blue, and its stamp strikes blue for hired hands (UpgradeDesk.apply).
 const LAB_CARD := "lab_priority"
-## The projector node (under BULLION HANDLING CLEARANCE) that lists golden cabbages.
+## The projector node (after the desk card BULLION HANDLING CLEARANCE) that lists golden cabbages.
 const GOLD_NODE := "schedule_golden"
 
 ## What the switch's toggle and lamp show (anything struck).
