@@ -465,10 +465,13 @@ static func _near_border(p: Vector2, ring: PackedVector2Array) -> float:
 ## The marker as the save has it: on its camp's point.
 func _show_camp() -> void:
 	var save := SaveManager.save
+	var fresh := _shown_camp >= 0  # Not the camp already standing when the sheet loaded.
 	_shown_camp = save.bandit_camp
 	if BanditCamp.is_open(save):
 		var at := camp_pixel(save.bandit_camp)
 		_camp.position = Vector3(at.x / PIXELS_PER_METRE - SIZE.x / 2.0, 0.0, at.y / PIXELS_PER_METRE)
+		if fresh and open >= 1.0 and is_visible_in_tree():
+			$CampPin.cue(_camp.global_position)  # A pin pushed in, heard only over the open sheet.
 	reprint()
 
 

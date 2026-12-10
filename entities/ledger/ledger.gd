@@ -74,6 +74,7 @@ var _cached_pages := []
 var _pages_frame := -1
 
 @onready var _binder: Node3D = $"../Binder"
+@onready var _hover: AudioStreamPlayer = $"../Hover"
 @onready var _binder_rest := _binder.position
 
 
@@ -85,6 +86,7 @@ func _ready() -> void:
 	hit.grabbed.connect(func() -> void:
 		_play(latch_sound)
 		_settle(true))
+	hit.hovered.connect(_hover.play)
 	hit.hovered.connect(_lift.bind(HOVER_LIFT))
 	hit.unhovered.connect(_lift.bind(0.0))
 	_binder.visible = unlocked(SaveManager.save)

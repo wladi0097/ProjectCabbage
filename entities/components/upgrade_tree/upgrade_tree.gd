@@ -130,9 +130,16 @@ static var _ring := PackedVector2Array()
 
 @onready var _layer: Node2D = $Layer
 @onready var _top: Control = $Top
+## A faint relay tick as the mouse comes onto a node; a ratchet winding up while one is held to buy.
+@onready var _hover_tick: AudioStreamPlayer = $HoverTick
+@onready var _wind: AudioStreamPlayer = $HoldWind
+## The bus the tree's own tick and wind play on: the survey sheet's lies on the telescope's clear War bus.
+@export var sound_bus: StringName = &"SFX"
 
 
 func _ready() -> void:
+	_hover_tick.bus = sound_bus
+	_wind.bus = sound_bus
 	_layer.draw.connect(_draw_layer)
 	_top.draw.connect(_draw_top)
 
@@ -153,6 +160,12 @@ func _process(delta: float) -> void:
 		elif _denied == 0.0:
 			_denied = 0.5
 			denied.emit()
+	# The wind-up runs only while a hold that can pay is filling; let go early, it stops.
+	var winding: bool = _holding != "" and light > 0.9 and rules.can_buy(_holding, save)
+	if winding and not _wind.playing:
+		_wind.play()
+	elif not winding and _wind.playing:
+		_wind.stop()
 	if not is_visible_in_tree():
 		return
 	var keys := Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
@@ -413,8 +426,16 @@ func home(zoom: float, time: float, pan := Vector2.ZERO) -> void:
 
 ## What is under `point`: a node (_hovered), else a theme heading (_hovered_theme). OFF: nothing.
 func _hover(point: Vector2) -> void:
+	var before := _hovered
 	_hovered = _node_at(point)
+	if ticks_on_hover(before, _hovered):
+		_hover_tick.play()
 	_hovered_theme = _theme_at(point) if _hovered == "" else -1
+
+
+## Whether moving the hover from node `before` to `now` ticks: only coming onto a new node.
+static func ticks_on_hover(before: String, now: String) -> bool:
+	return now != "" and now != before
 
 
 ## The index of the THEMES heading showing under `point`, or -1.

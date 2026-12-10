@@ -1,8 +1,18 @@
 [gd_scene format=3 uid="uid://d25xio4rl6oik"]
 
 [ext_resource type="Script" uid="uid://b77voeb6kwja4" path="res://ui/elements/button_with_sound.gd" id="1_script"]
-[ext_resource type="AudioStream" uid="uid://c6dci7apysw4" path="res://assets/audio/ui/keyboard_spacebar.wav" id="2_hover"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_1.wav" id="ui_tick_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_2.wav" id="ui_tick_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_3.wav" id="ui_tick_3"]
 [ext_resource type="AudioStream" uid="uid://bbtc8slom47tj" path="res://assets/audio/ui/keyboard_keystroke.wav" id="3_click"]
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_ui_tick"]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("ui_tick_1")
+stream_1/stream = ExtResource("ui_tick_2")
+stream_2/stream = ExtResource("ui_tick_3")
 
 [node name="ButtonWithSound" type="Button" unique_id=1157173990]
 anchors_preset = 15
@@ -15,8 +25,8 @@ text = "REPLACE ME"
 script = ExtResource("1_script")
 
 [node name="HoverAudio" type="AudioStreamPlayer" parent="." unique_id=1972453012]
-stream = ExtResource("2_hover")
-volume_db = -25.0
+stream = SubResource("Rand_ui_tick")
+volume_db = -12.0
 bus = &"SFX"
 
 [node name="ClickAudio" type="AudioStreamPlayer" parent="." unique_id=652996758]

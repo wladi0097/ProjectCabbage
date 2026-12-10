@@ -104,3 +104,27 @@ func _switch(text: String) -> CogSwitch:
 	switch.tooltip = text
 	add_child(switch)
 	return switch
+
+
+func test_hovering_a_gear_ticks_once_and_not_again_while_the_hand_stays_on_it() -> void:
+	var switch := _switch("Desk lamp")
+	var tick: AudioStreamPlayer3D = switch.get_node("Hover")
+	Hand._set_hovered(Interactable.of(switch))
+	assert_bool(tick.playing).is_true()
+	tick.stop()
+	Hand._set_hovered(Interactable.of(switch))  # The hand checks every frame; still on it.
+	switch.set_hovered(true)  # An owner whose own hit box covers the switch reports it again.
+	assert_bool(tick.playing).is_false()
+	Hand._set_hovered(null)
+	assert_bool(tick.playing).is_false()  # Leaving is silent.
+	Hand._set_hovered(Interactable.of(switch))
+	assert_bool(tick.playing).is_true()  # Coming back ticks again.
+	Hand._set_hovered(null)
+
+
+func test_clicking_a_gear_gives_its_ratchet_click() -> void:
+	var switch := _switch("Desk lamp")
+	var click: AudioStreamPlayer3D = switch.get_node("Click")
+	assert_bool(click.playing).is_false()
+	Interactable.of(switch).grabbed.emit()
+	assert_bool(click.playing).is_true()

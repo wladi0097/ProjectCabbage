@@ -110,7 +110,7 @@ outline_size = 0
 
 [node name="Refuse" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_refuse")
-volume_db = -8.0
+volume_db = 4.0
 bus = &"SFX"
 script = ExtResource("3_cue")
 

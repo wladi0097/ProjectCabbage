@@ -479,3 +479,36 @@ func test_a_manager_at_the_window_when_the_ending_starts_is_gone_at_once() -> vo
 	assert_bool(manager._shadow.visible).is_false()
 	_run(manager, 600.0)
 	assert_int(manager.phase).is_equal(Manager.Phase.AWAY)  # And he never comes back.
+
+
+func test_he_announces_himself_with_a_formal_rap_on_the_glass_not_a_voice() -> void:
+	var manager := _manager()
+	var knock := (manager.get_node("Knock") as AudioStreamPlayer).stream as AudioStreamRandomizer
+	assert_int(knock.streams_count).is_greater_equal(3)
+	for i in knock.streams_count:
+		assert_str(knock.get_stream(i).resource_path).contains("manager_knock")
+
+	_asking(manager)
+
+	assert_bool((manager.get_node("Knock") as AudioStreamPlayer).playing).is_true()
+
+
+func test_a_met_quota_is_approved_with_a_curt_stamp() -> void:
+	var manager := _manager()
+	_asking(manager)
+
+	SaveManager.save.sold += manager.quota
+	_run(manager, STEP)
+
+	assert_bool((manager.get_node("Approve") as AudioStreamPlayer).playing).is_true()
+	assert_bool((manager.get_node("Rap") as AudioStreamPlayer).playing).is_false()
+
+
+func test_a_missed_quota_gets_one_disappointed_rap_on_the_glass() -> void:
+	var manager := _manager()
+	_asking(manager)
+
+	_run(manager, SaveManager.save.manager_time + STEP)
+
+	assert_bool((manager.get_node("Rap") as AudioStreamPlayer).playing).is_true()
+	assert_bool((manager.get_node("Approve") as AudioStreamPlayer).playing).is_false()

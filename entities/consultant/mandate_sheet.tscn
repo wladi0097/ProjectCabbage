@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://entities/consultant/mandate_sheet.gd" id="1_script"]
 [ext_resource type="Theme" path="res://entities/consultant/mandate_theme.tres" id="2_theme"]
 [ext_resource type="AudioStream" uid="uid://bbtc8slom47tj" path="res://assets/audio/ui/keyboard_keystroke.wav" id="3_click"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_out.wav" id="4_sheet_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_back.wav" id="5_sheet_back"]
 
 [node name="Mandate" type="CanvasLayer" unique_id=2100400001]
 layer = 2
@@ -234,6 +236,16 @@ autowrap_mode = 3
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=2100400040]
 stream = ExtResource("3_click")
 volume_db = -10.0
+bus = &"SFX"
+
+[node name="SheetOut" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_sheet_out")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="SheetBack" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_sheet_back")
+volume_db = -8.0
 bus = &"SFX"
 
 [connection signal="button_down" from="Sheet/Paper/Stack/Head/Close" to="Click" method="play"]

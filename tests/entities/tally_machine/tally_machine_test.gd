@@ -272,3 +272,27 @@ func test_a_full_purse_still_reads_full_in_red_beside_the_digital_readout() -> v
 		_fill(machine)
 		assert_bool((machine.get_node("Full") as Label3D).visible).is_true()
 		assert_bool((machine.get_node("Readout") as Node3D).visible).is_true()
+
+
+## Peak of a 16-bit PCM wav's samples, in dBFS (read from the source file).
+static func _peak_db(path: String) -> float:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var at := 12
+	while at + 8 <= bytes.size():
+		var size := bytes.decode_u32(at + 4)
+		if bytes.slice(at, at + 4).get_string_from_ascii() == "data":
+			var peak := 0
+			for i in range(at + 8, at + 8 + size - 1, 2):
+				peak = maxi(peak, absi(bytes.decode_s16(i)))
+			return linear_to_db(peak / 32768.0)
+		at += 8 + size + (size & 1)
+	return -INF
+
+
+func test_the_purse_full_alert_cuts_through_at_about_minus_ten_dbfs() -> void:
+	for path in COUNTERS:
+		var machine := _counter(path)
+		var refuse := machine.get_node("Refuse") as AudioStreamPlayer3D
+		var wav := (refuse.stream as AudioStreamRandomizer).get_stream(0)
+		var level := _peak_db(wav.resource_path) + refuse.volume_db
+		assert_float(level).override_failure_message(path).is_between(-12.0, -8.0)

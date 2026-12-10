@@ -385,3 +385,41 @@ func test_the_summary_reports_coins_and_findings_earned_to_date_not_what_is_left
 	assert_str(rows["COINS EARNED TO DATE"]).is_equal("$12.5K")
 	assert_str(rows["FINDINGS EARNED TO DATE"]).is_equal("¶980")
 	assert_str(rows["COINS ON HAND"]).is_equal("$40")
+
+func test_hovering_the_ledger_rustles_once_and_not_again_while_the_hand_stays_on_it() -> void:
+	var layer: Node = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
+	add_child(layer)
+	var hit := layer.get_node("Binder/Hit/Interactable") as Interactable
+	var rustle := layer.get_node("Hover") as AudioStreamPlayer
+	(layer.get_node("Binder") as Node3D).visible = true
+	hit.enabled = true
+	Hand._set_hovered(hit)
+	assert_bool(rustle.playing).is_true()
+	rustle.stop()
+	Hand._set_hovered(hit)  # The hand checks every frame; still on it.
+	assert_bool(rustle.playing).is_false()
+	Hand._set_hovered(null)
+	assert_bool(rustle.playing).is_false()  # Leaving is silent.
+
+
+func test_clicking_the_ledger_opens_it_with_the_same_book_click_as_the_menu_book() -> void:
+	var ledger: Node = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
+	var book: Node = auto_free(load("res://entities/menu_book/menu_book.tscn").instantiate())
+	var latch := (ledger.get_node("Book") as Ledger).latch_sound as AudioStreamRandomizer
+	var menu_latch := (book.get_node("Latch") as AudioStreamPlayer).stream as AudioStreamRandomizer
+	assert_str(latch.get_stream(0).resource_path).contains("book_click")
+	assert_array(range(latch.streams_count).map(func(i: int) -> String: return latch.get_stream(i).resource_path)).is_equal(
+			range(menu_latch.streams_count).map(func(i: int) -> String: return menu_latch.get_stream(i).resource_path))
+
+
+func test_the_ledger_lands_and_shuts_with_a_heavy_binder_thud_and_turns_real_pages() -> void:
+	var ledger: Node = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
+	var book := ledger.get_node("Book") as Ledger
+	var thud := book.thud_sound as AudioStreamRandomizer
+	var page := book.page_sound as AudioStreamRandomizer
+	assert_int(thud.streams_count).is_greater_equal(2)
+	assert_int(page.streams_count).is_greater_equal(2)
+	for i in thud.streams_count:
+		assert_str(thud.get_stream(i).resource_path).contains("ledger_thud")
+	for i in page.streams_count:
+		assert_str(page.get_stream(i).resource_path).contains("ledger_page")

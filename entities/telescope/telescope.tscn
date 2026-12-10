@@ -6,7 +6,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/telescope_lens.res" id="4_lens"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/chute_lever_land.wav" id="5_land"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="6_interactable"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/card_hover_1.wav" id="7_hover"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/telescope_hover.wav" id="7_hover"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_1.wav" id="8_click"]
 [ext_resource type="PackedScene" path="res://entities/telescope/telescope_view.tscn" id="9_view"]
 
@@ -60,7 +60,6 @@ bus = &"SFX"
 
 [node name="Hover" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("7_hover")
-volume_db = -8.0
 bus = &"SFX"
 
 [node name="Click" type="AudioStreamPlayer" parent="."]

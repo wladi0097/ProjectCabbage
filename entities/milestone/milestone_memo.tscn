@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://entities/milestone/milestone_memo.gd" id="1_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_land_1.wav" id="2_land"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_hover_1.wav" id="4_rustle"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/files_drawer_out.wav" id="11_drawer_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/files_drawer_back.wav" id="12_drawer_back"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/files_tab_flick_1.wav" id="13_tab_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/files_tab_flick_2.wav" id="14_tab_2"]
 [ext_resource type="PackedScene" path="res://assets/meshes/Props/files_folder.blend" id="5_folder"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="7_interactable"]
@@ -85,6 +89,13 @@ VScrollBar/styles/grabber_pressed = SubResource("ScrollGrabLit")
 VScrollBar/styles/scroll = SubResource("ScrollTrack")
 VScrollBar/styles/scroll_focus = SubResource("ScrollTrack")
 
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_tab_flick"]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("13_tab_1")
+stream_1/stream = ExtResource("14_tab_2")
 [node name="MilestoneMemo" type="CanvasLayer"]
 layer = 2
 script = ExtResource("1_script")
@@ -217,4 +228,19 @@ bus = &"SFX"
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_rustle")
 volume_db = -8.0
+bus = &"SFX"
+
+[node name="FilesOut" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_drawer_out")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="FilesBack" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_drawer_back")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="TabFlick" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_tab_flick")
+volume_db = -12.0
 bus = &"SFX"

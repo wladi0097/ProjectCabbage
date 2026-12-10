@@ -57,3 +57,11 @@ func test_the_telescope_says_what_it_is_when_hovered() -> void:
 	var hit := _telescope(_stamped()).get_node("Tube/Hit/Interactable") as Interactable
 	assert_str(hit.tooltip).is_not_empty()
 	assert_bool(hit.pressable).is_true()
+
+
+func test_hovering_the_telescope_ticks_its_focus_ring_not_a_desk_card() -> void:
+	var telescope := _telescope(_stamped())
+	var tick := telescope.get_node("Hover") as AudioStreamPlayer3D
+	assert_str(tick.stream.resource_path).ends_with("telescope_hover.wav")
+	telescope._hovered(true)
+	assert_bool(tick.playing).is_true()

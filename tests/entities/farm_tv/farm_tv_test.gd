@@ -565,3 +565,49 @@ func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera
 	set_scene._dip_tween.custom_step(10.0)
 	assert_bool(set_scene.telescope.is_looking()).is_true()
 	assert_bool(FarmTv.away).is_false()
+
+
+func test_hovering_the_remote_ticks_once_and_not_again_while_the_hand_stays_on_it() -> void:
+	var farm_tv := _tv_at_desk()
+	var hit := farm_tv.get_node("Remote/Interactable") as Interactable
+	var tick := farm_tv.get_node("RemoteHover") as AudioStreamPlayer3D
+	(farm_tv.get_node("Remote") as Node3D).visible = true
+	Hand._set_hovered(hit)
+	assert_bool(tick.playing).is_true()
+	tick.stop()
+	Hand._set_hovered(hit)  # The hand checks every frame; still on it.
+	assert_bool(tick.playing).is_false()
+	Hand._set_hovered(null)
+	assert_bool(tick.playing).is_false()  # Leaving is silent.
+
+
+func test_clicking_the_remote_clicks_its_button() -> void:
+	var farm_tv := _tv_at_desk()
+	var click := farm_tv.get_node("Click") as AudioStreamPlayer3D
+	(farm_tv.get_node("Remote/Interactable") as Interactable).grabbed.emit()
+	assert_bool(click.playing).is_true()
+
+
+func test_switching_the_channel_hisses_with_crt_static() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	var hiss := farm_tv.get_node("ChannelStatic") as AudioStreamPlayer3D
+	assert_str(hiss.stream.resource_path).ends_with("tv_channel_static.wav")
+	farm_tv._switch(2)
+	assert_bool(hiss.playing).is_true()
+
+
+func test_the_keys_on_the_set_tick_like_the_remote_when_the_hand_comes_onto_them() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	var tick := farm_tv.get_node("RemoteHover") as AudioStreamPlayer3D
+	for hover: Callable in [farm_tv._hover_back.bind(true), farm_tv._hover_map.bind(true), farm_tv._hover_space.bind(true), farm_tv._hover_channel.bind(2)]:
+		tick.stop()
+		(tick as SoundCue)._last_msec = -100000  # Past the cue's min_interval.
+		hover.call()
+		assert_bool(tick.playing).is_true()
+	tick.stop()
+	farm_tv._hover_map(false)  # Leaving is silent.
+	assert_bool(tick.playing).is_false()

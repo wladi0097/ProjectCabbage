@@ -170,7 +170,7 @@ func test_a_hovering_hand_stirs_the_handset_but_does_not_open_the_line() -> void
 
 func test_every_sound_moment_of_the_machine_has_its_sound() -> void:
 	var machine := _machine()
-	for cue: String in ["Lift", "LineOpen", "HangUp", "Relay", "Land"]:
+	for cue: String in ["Lift", "LineOpen", "HangUp", "Relay", "Land", "Stir"]:
 		assert_object((machine.get_node(cue) as SoundCue).stream).override_failure_message(cue).is_not_null()
 
 
@@ -246,3 +246,13 @@ func test_lifting_the_handset_stops_the_ringing() -> void:
 	machine.ringing = true
 	machine.lift()
 	assert_bool(machine.ringing).is_false()
+
+
+func test_the_handset_rattles_in_its_cradle_when_the_hand_comes_onto_the_phone_and_not_when_it_leaves() -> void:
+	var machine := _machine()
+	var stir := machine.get_node("Stir") as SoundCue
+	var box := machine.get_node("Body/Interactable") as Interactable
+	box.unhovered.emit()
+	assert_bool(stir.playing).is_false()
+	box.hovered.emit()
+	assert_bool(stir.playing).is_true()

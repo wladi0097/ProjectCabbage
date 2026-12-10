@@ -34,6 +34,10 @@ const SIZE := Vector2(640, 400)
 const SIGN_BOX := Rect2(30, 300, 330, 74)
 const OK_BOX := Rect2(470, 318, 140, 50)
 const SIGN_INK := 120.0
+## The pen scratches while it moves on the paper: it falls silent PEN_STILL s after the last move
+## (or at once when lifted), and each stroke starts somewhere in the first PEN_START s of the loop.
+const PEN_STILL := 0.08
+const PEN_START := 3.0
 const INK := Color(0.1, 0.12, 0.2)
 const CHECK_EVERY := 0.5
 ## Seconds to drop in and the flight into the folder.
@@ -82,6 +86,8 @@ var _check_in := 0.0
 ## The signature: strokes of paper px, and whether the pen is down.
 var _strokes: Array[PackedVector2Array] = []
 var _pen_down := false
+## Seconds since the pen last moved on the paper.
+var _pen_still := INF
 ## layout() of the report up, and the "id|locale" it was computed for.
 var _fit := {}
 var _fit_key := ""
@@ -141,6 +147,8 @@ func _process(delta: float) -> void:
 		up = true
 		$Land.play()
 	_t += delta
+	_pen_still += delta
+	_scratch(scratches(_pen_down, _pen_still))
 	var view := get_viewport().get_visible_rect().size
 	var docked := telescope != null and telescope.is_looking() and docks(_id)
 	blocks_mouse = not docked
@@ -236,6 +244,20 @@ static func _height(font: Font, text: String, width: float, size: int) -> float:
 	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
 
 
+## Whether the pen sounds: down on the paper and moved within PEN_STILL s (`still` s ago).
+static func scratches(pen_down: bool, still: float) -> bool:
+	return pen_down and still < PEN_STILL
+
+
+## The pen's scratch on or off; a stroke longer than the take starts it over.
+func _scratch(on: bool) -> void:
+	var pen: AudioStreamPlayer = $Pen
+	if on and not pen.playing:
+		pen.play(randf() * PEN_START)
+	elif not on and pen.playing:
+		pen.stop()
+
+
 ## The ink a stroke through `points` adds: its length in px.
 static func ink_of(points: PackedVector2Array) -> float:
 	var out := 0.0
@@ -305,6 +327,7 @@ func _on_paper_input(event: InputEvent) -> void:
 		if not in_box:
 			_pen_down = false
 			return
+		_pen_still = 0.0
 		var stroke := _strokes[-1]
 		stroke.append(at)
 		_strokes[-1] = stroke

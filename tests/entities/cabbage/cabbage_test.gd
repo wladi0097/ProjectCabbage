@@ -801,3 +801,34 @@ func test_a_three_digit_count_fits_the_decal_with_every_digit_showing() -> void:
 		for y in image.get_height():
 			assert_float(image.get_pixel(0, y).a).is_less(0.5)
 			assert_float(image.get_pixel(image.get_width() - 1, y).a).is_less(0.5)
+
+
+func test_a_swollen_rotten_cabbage_creaks_quietly_just_before_it_bursts() -> void:
+	var rotten := spawn(func(c: Cabbage) -> void: c.rotten = true)
+	var creak := rotten.get_node("Creak") as AudioStreamPlayer3D
+
+	_tick(rotten, Cabbage.FUSE - Cabbage.CREAK_FROM - 1.0)
+	assert_bool(creak.playing).is_false()
+
+	_tick(rotten, 1.0)
+	assert_bool(creak.playing).is_true()
+	assert_float(creak.stream.get_length()).is_less_equal(Cabbage.CREAK_FROM + 0.1)
+
+
+func test_a_burst_goes_off_with_a_muffled_pop() -> void:
+	var rotten := spawn(func(c: Cabbage) -> void: c.rotten = true)
+	var earlier := find_children("*", "CPUParticles3D", false, false)
+	rotten.burst()
+	var puff := find_children("*", "CPUParticles3D", false, false).filter(func(p: Node) -> bool: return not earlier.has(p))[0] as Node
+	assert_bool((puff.get_node("Pop") as AudioStreamPlayer3D).playing).is_true()
+
+
+func test_a_gentle_let_go_is_silent_and_a_fast_flick_swishes() -> void:
+	var cabbage := spawn()
+	var throw := cabbage.get_node("Throw") as SoundCue
+	cabbage.linear_velocity = Vector3(1.0, 0.0, 0.0)
+	cabbage._on_released()
+	assert_bool(throw.playing).override_failure_message("gentle").is_false()
+	cabbage.linear_velocity = Vector3(9.0, 0.0, 0.0)
+	cabbage._on_released()
+	assert_bool(throw.playing).override_failure_message("flicked").is_true()

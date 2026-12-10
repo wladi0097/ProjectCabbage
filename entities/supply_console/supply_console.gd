@@ -222,7 +222,7 @@ func _show_auto(animate := true) -> void:
 
 func _toggle_auto() -> void:
 	SaveManager.save.auto_buy = not SaveManager.save.auto_buy
-	$Press.cue($AutoSwitch.global_position)
+	$AutoSnap.cue($AutoSwitch.global_position)  # A small bakelite toggle, not the buy button's thump.
 	_show_auto()
 
 

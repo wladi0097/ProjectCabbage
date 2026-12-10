@@ -17,6 +17,9 @@ const POP := 1.15
 const COMBO_EVERY := 5
 const COMBO_PITCH := 0.05
 const COMBO_PITCH_MAX := 1.3
+## A miss that ends a streak of at least LOST_AT catches clunks the counter back ($Lost); a lone
+## catch lost is not worth a sound (misses are frequent).
+const LOST_AT := 2
 
 var steps := 0
 var streak := 0
@@ -74,10 +77,17 @@ func missed() -> void:
 	if (steps == 0 and streak == 0) or not missed_counts(FarmTv.away, BossReport.up, at_the_desk(Hand.held)):
 		return
 	var save := SaveManager.save
+	if streak_lost(streak):
+		$Lost.play()
 	steps = kept_steps(steps, save.miss_keep)
 	streak = 0
 	_pop = 0.0
 	_show(save)
+
+
+## Whether a miss ending a streak of `count` catches in a row clunks the counter back.
+static func streak_lost(count: int) -> bool:
+	return count >= LOST_AT
 
 
 ## The steps left after a miss at `count` steps, keeping `keep` (0..1) of them, rounded down.

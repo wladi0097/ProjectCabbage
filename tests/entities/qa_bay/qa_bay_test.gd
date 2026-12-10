@@ -731,3 +731,19 @@ func test_in_chapter_4_a_blue_cabbage_the_player_flicks_in_gives_at_most_a_twent
 	var lobbed := _unit(false, true)
 	lobbed.lobbed = true  # A hand's throw.
 	assert_int(_bay()._take(lobbed)).is_equal(100000)
+
+
+func test_merging_findings_tokens_shuffles_the_slips_and_staples_them_as_they_meet() -> void:
+	var bay := _bay_in_tree()
+	var tokens: Array[Node3D] = []
+	for i in 5:
+		var slip := _slip(Vector3(0.2 * i, QaBay.DESK_Y + 0.005, 0.5), 1)
+		slip.set_meta(&"cell", Vector2i(i, 0))
+		slip.set_meta(&"thick", 0.01)
+		tokens.append(slip)
+	bay._slips = tokens.duplicate()
+	var merge := bay.get_node("Merge") as SoundCue
+	assert_str(merge.stream.resource_path).contains("findings_merge")
+	assert_bool(merge.playing).is_false()
+	assert_bool(bay.merge_once(100)).is_true()
+	assert_bool(merge.playing).is_true()

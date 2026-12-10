@@ -871,7 +871,7 @@ bus = &"War"
 
 [node name="Lost" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_war_lost")
-volume_db = -10.0
+volume_db = -3.0
 bus = &"War"
 
 [node name="Captured" type="AudioStreamPlayer" parent="View/Sounds"]

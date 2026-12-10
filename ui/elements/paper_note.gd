@@ -70,8 +70,9 @@ static var _italics := {}
 
 ## Shows card `card` (an UpgradeDesk.CARDS entry); `wait` (UpgradeDesk.share_wait) stands left of
 ## its price, which then prints faded like the card's (UpgradeCard.WAIT_INK). A survey count (`gate`:
-## SurveyGate.line) stands there instead, after its box (ticked once met) and icon.
-func set_card(card: Dictionary, wait := "", gate := {}) -> void:
+## SurveyGate.line) stands there instead, after its box (ticked once met) and icon. `bill` replaces
+## the printed price (UpgradeDesk.costs) when given: the family farm's with today's fee.
+func set_card(card: Dictionary, wait := "", gate := {}, bill := {}) -> void:
 	_wait = wait
 	_gate = gate
 	_form = tr(UpgradeCard.form_of(card))
@@ -80,7 +81,7 @@ func set_card(card: Dictionary, wait := "", gate := {}) -> void:
 	if _tint == Color.WHITE:
 		_paper = SPACE_PAPER if UpgradeCard.space_card(card) else WAR_PAPER if UpgradeCard.war_card(card) else PAPER
 	_title = tr(card.title)
-	_bill = UpgradeDesk.costs(card)
+	_bill = bill if not bill.is_empty() else UpgradeDesk.costs(card)
 	_body.clear()
 	_body.width = (TEXT_RIGHT - TEXT_LEFT) * SCALE
 	var parts := flavour_split(tr(card.body))

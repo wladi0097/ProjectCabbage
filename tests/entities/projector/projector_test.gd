@@ -535,7 +535,6 @@ func test_the_off_site_lock_sits_between_the_stock_room_and_the_basement_annex()
 	assert_str(Projector.node_data(locked[0]).lock).is_equal("offsite_storage")
 	assert_int(chain.find(locked[0])).is_greater(chain.find("storage_1"))
 	assert_int(chain.find(locked[0])).is_less_equal(chain.find("storage_2"))
-	assert_str(UpgradeDesk.card_data("offsite_storage").tree).is_equal("storage_1")
 	assert_bool(UpgradeDesk.card_data("golden_cabbage").has("tree")).is_false()  # It waits for a card, not a node.
 
 
@@ -1494,13 +1493,6 @@ func test_chapter_twos_last_card_never_needs_a_node_behind_big_ideas() -> void:
 	assert_bool(save.tree_bought.has("stock_2000")).is_true()
 	assert_bool(save.tree_bought.has("stock_3000")).is_false()
 	assert_int(save.storage_cap).is_greater(UpgradeDesk.card_data("consolidation").price)
-	for card: Dictionary in UpgradeDesk.CARDS:  # No card is dealt by a node that moved.
-		if card.has("tree"):
-			assert_bool(Projector.is_shown(card.tree, _early())).override_failure_message(card.id).is_true()
-
-
-func _early() -> SaveGame:
-	return _stamped_but(["market_intelligence", "big_ideas", "condense", "stars"])
 
 
 func test_a_save_that_bought_a_late_node_keeps_its_effect_and_its_place_on_the_tree() -> void:
@@ -2171,3 +2163,30 @@ func test_before_the_family_farm_every_node_dearer_than_the_desk_limits_is_padlo
 	assert_array(Projector.requirement("mat_7", save)).contains([UpgradeDesk.card_data(SaveGame.DESK_CARD).get("title")])
 	save.stamped.append(SaveGame.DESK_CARD)
 	assert_str(Projector.locked_by("mat_7", save)).is_empty()
+
+
+func test_the_pull_tab_creaks_its_cord_once_when_the_hand_comes_onto_it() -> void:
+	var projector := _projector(_save(["projector"]))
+	var creak := projector.get_node("TabHover") as AudioStreamPlayer
+	projector._touch_tab(true)
+	assert_bool(creak.playing).is_true()
+	creak.stop()
+	projector._touch_tab(true)  # Still on it.
+	projector._touch_tab(false)  # Leaving is silent.
+	assert_bool(creak.playing).is_false()
+
+
+func test_grabbing_the_pull_tab_clicks_the_roller_ratchet() -> void:
+	var projector := _projector(_save(["projector"]))
+	var ratchet := projector.get_node("TabGrab") as AudioStreamPlayer
+	projector._grab()
+	assert_bool(ratchet.playing).is_true()
+
+
+func test_the_pull_thuds_when_it_drops_in_on_unlock_not_when_it_starts_to_fall() -> void:
+	var projector := _projector(_save(["projector"]))
+	var thud := projector.get_node("Arrive") as AudioStreamPlayer
+	projector._show(true)
+	assert_bool(thud.playing).is_false()
+	await get_tree().create_timer(0.3).timeout
+	assert_bool(thud.playing).is_true()

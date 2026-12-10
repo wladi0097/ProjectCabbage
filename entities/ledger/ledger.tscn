@@ -1,16 +1,51 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/ledger/ledger.gd" id="1_ledger"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/qa_flap_shut_1.wav" id="2_latch"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/press_denied_1.wav" id="3_thud"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_1.wav" id="4_page"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/book_hover_1.wav" id="book_hover_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/book_hover_2.wav" id="book_hover_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/book_click_1.wav" id="book_click_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/book_click_2.wav" id="book_click_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ledger_thud_1.wav" id="3_thud_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ledger_thud_2.wav" id="3_thud_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ledger_page_1.wav" id="4_page_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ledger_page_2.wav" id="4_page_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ledger_page_3.wav" id="4_page_3"]
 [ext_resource type="PackedScene" path="res://assets/meshes/Props/ledger_binder.blend" id="5_binder"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="7_interactable"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 
+[sub_resource type="AudioStreamRandomizer" id="Rand_book_hover"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("book_hover_1")
+stream_1/stream = ExtResource("book_hover_2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_book_click"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("book_click_1")
+stream_1/stream = ExtResource("book_click_2")
+
 [sub_resource type="BoxShape3D" id="BinderShape"]
 size = Vector3(0.23, 0.06, 0.3)
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_thud"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("3_thud_1")
+stream_1/stream = ExtResource("3_thud_2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_page"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 3
+stream_0/stream = ExtResource("4_page_1")
+stream_1/stream = ExtResource("4_page_2")
+stream_2/stream = ExtResource("4_page_3")
 
 [node name="Ledger" type="CanvasLayer"]
 
@@ -22,9 +57,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ledger")
-latch_sound = ExtResource("2_latch")
-thud_sound = ExtResource("3_thud")
-page_sound = ExtResource("4_page")
+latch_sound = SubResource("Rand_book_click")
+thud_sound = SubResource("Rand_thud")
+page_sound = SubResource("Rand_page")
 
 [node name="Binder" type="Node3D" parent="."]
 transform = Transform3D(0.9925, 0, 0.1219, 0, 1, 0, -0.1219, 0, 0.9925, -1.1, 0.75, 0.2)
@@ -56,3 +91,8 @@ script = ExtResource("7_interactable")
 tooltip = "The ledger: your sales, earnings per minute, staff and approvals. Click to open."
 enabled = false
 pressable = true
+
+[node name="Hover" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_book_hover")
+volume_db = -6.0
+bus = &"SFX"

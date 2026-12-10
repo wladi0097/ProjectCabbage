@@ -141,13 +141,14 @@ func test_clearing_a_plot_opens_one_more_empty_square_and_the_next_gets_dearer()
 func test_plots_get_about_a_third_dearer_each() -> void:
 	var save := _farm()
 	save.farm_plots = 14
-	assert_int(FarmScreen.plot_price(save)).is_equal(roundi(150 * pow(1.32, 10)))
+	assert_int(FarmScreen.plot_price(save)).is_equal(roundi(FarmScreen.PLOT_PRICE * pow(1.32, 10)))
 	assert_int(FarmScreen.plot_price_of(14)).is_equal(FarmScreen.plot_price(save))
 
 
-func test_the_first_few_squares_stay_cheap() -> void:
+func test_the_first_square_costs_300_and_the_first_few_stay_under_a_thousand() -> void:
+	assert_int(FarmScreen.plot_price_of(FarmScreen.START_PLOTS)).is_equal(300)
 	for i in range(FarmScreen.START_PLOTS, FarmScreen.START_PLOTS + 4):
-		assert_int(FarmScreen.plot_price_of(i)).is_less_equal(400)
+		assert_int(FarmScreen.plot_price_of(i)).is_less(1000)
 
 
 func test_the_last_squares_cost_far_more_than_the_first() -> void:
@@ -156,8 +157,11 @@ func test_the_last_squares_cost_far_more_than_the_first() -> void:
 	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 2)).is_greater_equal(10000)
 
 
-func test_the_last_square_fits_the_starting_purse() -> void:
-	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 1)).is_less_equal(SaveGame.new().coin_limit)
+func test_the_last_two_squares_wait_for_the_cash_card_and_fit_the_purse_it_gives() -> void:
+	var purse := SaveGame.new().coin_limit
+	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 3)).is_less_equal(purse)
+	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 2)).is_greater(purse)
+	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 1)).is_less_equal(purse * UpgradeDesk.LIMIT_RAISE)
 
 
 func test_no_plot_can_be_cleared_beyond_twenty_four_squares() -> void:
@@ -519,6 +523,36 @@ func test_pulling_a_cabbage_out_by_hand_records_the_first_harvest() -> void:
 	screen._press(_at(0))
 	screen._drag(_at(0) + Vector2(FarmScreen.PULL_DISTANCE, 0))
 	assert_float(save.farm_first_harvest).is_equal(12.0)
+
+
+## `player`'s randomizer holds `count` takes, all named `prefix`_1.. (not a borrowed desk sound).
+func _assert_takes(player: AudioStreamPlayer, prefix: String, count: int) -> void:
+	var takes := player.stream as AudioStreamRandomizer
+	assert_object(takes).is_not_null()
+	assert_int(takes.streams_count).is_equal(count)
+	for k in count:
+		assert_str(takes.get_stream(k).resource_path).contains(prefix)
+
+
+func test_planting_a_cabbage_by_hand_plays_a_soil_pat_from_three_takes() -> void:
+	var save := _farm()
+	var screen := _screen(save)
+	var plant: AudioStreamPlayer = screen.get_node("Plant")
+	_assert_takes(plant, "farm_plant_", 3)
+	screen._press(BOX.get_center())
+	screen._release(_at(0))
+	assert_bool(plant.playing).is_true()
+
+
+func test_pulling_a_cabbage_out_by_hand_plays_a_root_tear_from_three_takes() -> void:
+	var save := _ripe()
+	var screen := _screen(save)
+	var harvest: AudioStreamPlayer = screen.get_node("Harvest")
+	_assert_takes(harvest, "farm_harvest_", 3)
+	screen._press(_at(0))
+	assert_bool(harvest.playing).is_false()
+	screen._drag(_at(0) + Vector2(FarmScreen.PULL_DISTANCE, 0))
+	assert_bool(harvest.playing).is_true()
 
 
 func test_a_pulled_cabbage_leans_toward_the_mouse_but_never_further_than_its_strain() -> void:
@@ -2171,3 +2205,51 @@ func test_a_ripe_farm_squares_chapter_4_harvest_prints_short_like_every_count() 
 	assert_str(label).ends_with("K")
 	assert_int(label.length()).is_less_equal(6)
 	TranslationServer.set_locale(locale)
+
+
+func test_picking_a_seed_out_of_the_box_rattles_dry_seeds() -> void:
+	var screen := _screen(_farm())
+	var pick: AudioStreamPlayer = screen.get_node("SeedPick")
+	_assert_takes(pick, "farm_seed_pick_", 2)
+	screen._press(BOX.get_center())
+	assert_bool(pick.playing).is_true()
+
+
+func test_a_seed_let_go_off_the_field_rattles_back_into_the_box() -> void:
+	var screen := _screen(_farm())
+	var back: AudioStreamPlayer = screen.get_node("SeedBack")
+	screen._press(BOX.get_center())
+	screen._release(Vector2(-100, -100))
+	assert_bool(back.playing).is_false()  # Not before it lands.
+	await await_millis(int(FarmScreen.SEED_BACK * 1000.0) + 150)
+	assert_bool(back.playing).is_true()
+
+
+func test_a_cabbage_let_go_before_it_comes_out_thumps_back_into_the_soil() -> void:
+	var screen := _screen(_ripe())
+	var thump: AudioStreamPlayer = screen.get_node("SoilThump")
+	_assert_takes(thump, "farm_soil_thump_", 2)
+	screen._press(_at(0))
+	assert_bool(thump.playing).is_false()
+	screen._release(_at(0))
+	assert_bool(thump.playing).is_true()
+
+
+func test_a_square_cleared_out_of_order_sounds_the_refusal() -> void:
+	var save := _farm()
+	var screen := _screen(save)
+	var denied: AudioStreamPlayer = screen.get_node("Denied")
+	screen._press(_at(save.farm_plots + 1))
+	assert_bool(denied.playing).is_true()
+
+
+func test_clicking_an_empty_square_without_a_seed_sounds_the_refusal() -> void:
+	var screen := _screen(_farm())
+	var denied: AudioStreamPlayer = screen.get_node("Denied")
+	screen._press(_at(0))
+	assert_bool(denied.playing).is_true()
+
+
+func test_farm_purchases_ring_their_own_till_not_the_desk_coin() -> void:
+	var screen := _screen(_farm())
+	assert_str((screen.get_node("Buy") as AudioStreamPlayer).stream.resource_path).ends_with("farm_buy.wav")

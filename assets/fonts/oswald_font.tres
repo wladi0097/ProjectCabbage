@@ -1,7 +1,7 @@
-[gd_resource type="FontVariation" format=3]
+[gd_resource type="FontVariation" format=3 uid="uid://dv0750smem56r"]
 
 [ext_resource type="FontFile" uid="uid://t5a1wkev2xne" path="res://assets/fonts/Oswald.ttf" id="1_oswald"]
-[ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="2_sup"]
+[ext_resource type="FontFile" uid="uid://dvabbb2ykq4m6" path="res://assets/fonts/OswaldSuperscripts.ttf" id="2_sup"]
 [ext_resource type="FontFile" uid="uid://bbgygyl5r28dn" path="res://assets/fonts/NotoSansJP.ttf" id="3_jp"]
 [ext_resource type="FontFile" uid="uid://cgsodsybxd6el" path="res://assets/fonts/NotoSansKR.ttf" id="4_kr"]
 [ext_resource type="FontFile" uid="uid://b3c4yklgner77" path="res://assets/fonts/NotoSansSC.ttf" id="5_sc"]

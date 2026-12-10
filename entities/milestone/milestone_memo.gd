@@ -380,6 +380,7 @@ func _ready() -> void:
 	_shade.draw.connect(_draw_shade)
 	_shade.gui_input.connect(_on_shade_input)
 	_boss_tab.toggled.connect(_show_tab)
+	_boss_tab.toggled.connect(func(_boss: bool) -> void: $TabFlick.play())
 	_files.visible = false
 	Profile.migrate(SaveManager.save.milestones)
 	_file_due(false)
@@ -451,7 +452,7 @@ func _file_due(with_paper: bool) -> void:
 ## Esc closes it, in _input so it gets Esc before the in-game menu (later in the tree, unhandled) opens.
 func _input(event: InputEvent) -> void:
 	if _files.visible and event.is_action_pressed("ui_cancel"):
-		_files.visible = false
+		_close_files()
 		get_viewport().set_input_as_handled()
 
 
@@ -488,6 +489,13 @@ func _open_files() -> void:
 	_memos_tab.text = memos_tab_text(tr("MEMOS"), Profile.filed())
 	_show_tab(_boss_tab.button_pressed)
 	_files.visible = true
+	$FilesOut.play()  # The filing drawer runs out.
+
+
+## The files go away: the drawer slides back in.
+func _close_files() -> void:
+	_files.visible = false
+	$FilesBack.play()
 
 
 ## Shows the boss notes (`boss`) or the memos, from the top.
@@ -502,7 +510,7 @@ func _show_tab(boss: bool) -> void:
 func _on_shade_input(event: InputEvent) -> void:
 	var at := _shade.get_global_mouse_position()
 	if _clicked(event) and (_close_rect().has_point(at) or not _list.get_global_rect().intersection(_column.get_global_rect()).has_point(at)):
-		_files.visible = false
+		_close_files()
 
 
 ## The close X's rect on the shade, top right.

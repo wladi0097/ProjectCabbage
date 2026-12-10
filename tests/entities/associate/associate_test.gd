@@ -587,3 +587,13 @@ func test_the_ending_sends_every_hired_hand_home_and_stops_its_work() -> void:
 		hand._process(0.05)
 	assert_int(hand._phase).is_equal(Associate.Phase.IDLE)  # Home, and it never sets off again.
 	assert_vector(hand._tip).is_equal_approx(Associate.park_spot(0, false), Vector3.ONE * 0.001)
+
+
+func test_a_hand_robbed_of_its_cabbage_flinches_with_a_small_glove_creak() -> void:
+	var hand := _hand()
+	var flinch := hand.get_node("Flinch") as AudioStreamPlayer3D
+	assert_bool(flinch.playing).is_false()
+
+	hand._flinch()
+
+	assert_bool(flinch.playing).is_true()

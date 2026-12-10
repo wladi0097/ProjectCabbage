@@ -7,6 +7,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_1.wav" id="sfx_grab_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_2.wav" id="sfx_grab_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_3.wav" id="sfx_grab_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/associate_flinch_1.wav" id="sfx_flinch_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/associate_flinch_2.wav" id="sfx_flinch_2"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_grab"]
 random_pitch = 1.1
@@ -15,6 +17,12 @@ streams_count = 3
 stream_0/stream = ExtResource("sfx_grab_1")
 stream_1/stream = ExtResource("sfx_grab_2")
 stream_2/stream = ExtResource("sfx_grab_3")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_flinch"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("sfx_flinch_1")
+stream_1/stream = ExtResource("sfx_flinch_2")
 
 [node name="Associate" type="Node3D"]
 script = ExtResource("1_script")
@@ -30,3 +38,9 @@ volume_db = -3.0
 bus = &"SFX"
 script = ExtResource("3_cue")
 min_interval = 0.1
+
+[node name="Flinch" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_flinch")
+bus = &"SFX"
+script = ExtResource("3_cue")
+min_interval = 0.2

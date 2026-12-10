@@ -156,6 +156,7 @@ var _blinking: Tween
 ## What show_share_wait was last given (a blink puts it back).
 var _wait_line := ""
 var _wait_gate := {}
+var _wait_note := ""
 ## Whether the wait line has its own row above the prices (stacked), and the heading as translated.
 var _stacked := false
 var _title := ""
@@ -430,7 +431,7 @@ func blink() -> void:
 			for label in labels:
 				label.set(&"modulate", colour))
 		_blinking.tween_interval(BLINK_TIME)
-	_blinking.tween_callback(func() -> void: show_share_wait(_wait_line, _wait_gate))
+	_blinking.tween_callback(func() -> void: show_share_wait(_wait_line, _wait_gate, _wait_note))
 	var shake := create_tween()
 	for x in [SHAKE, -SHAKE, SHAKE * 0.5, 0.0]:
 		shake.tween_property(_look, "position:x", x, 0.04)
@@ -438,12 +439,14 @@ func blink() -> void:
 
 ## Waiting (`line`: UpgradeDesk.share_wait), the card prints `line` bottom left and fades its prices
 ## (WAIT_INK); "" clears both. A survey count (`gate`: SurveyGate.line) prints instead, after its box and
-## icon, and stays once met, its box ticked and its prices back in INK.
-func show_share_wait(line: String, gate := {}) -> void:
+## icon, and stays once met, its box ticked and its prices back in INK. With neither, `note`
+## (UpgradeDesk.fee_line) prints there in INK, the prices unfaded.
+func show_share_wait(line: String, gate := {}, note := "") -> void:
 	_wait_line = line
 	_wait_gate = gate
+	_wait_note = note
 	var counted := not gate.is_empty()
-	var shown: String = gate.text if counted else line
+	var shown: String = gate.text if counted else line if line != "" else note
 	var left := WAIT_LEFT + (WAIT_ICON_ROOM if counted else 0.0)
 	_share_wait.position.x = left
 	if _stacked and not counted:

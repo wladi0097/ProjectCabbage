@@ -451,6 +451,7 @@ func _flinch() -> void:
 	_tip += FLINCH
 	_flinch_left = FLINCH_TIME
 	_phase = Phase.FLINCH
+	$Flinch.cue(_model.global_position)
 
 
 func _withdraw() -> void:

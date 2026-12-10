@@ -105,6 +105,7 @@ func _ready() -> void:
 		var label: Label3D = body.get_node("Label")
 		var interactable: Interactable = body.get_node("Interactable")
 		interactable.hovered.connect(_light.bind(label, true))
+		interactable.hovered.connect(func() -> void: $ArrowHover.cue(body.global_position))
 		interactable.unhovered.connect(_light.bind(label, false))
 		interactable.grabbed.connect(_press.bind(arrow[1]))
 		interactable.released.connect(func() -> void: _step = 0)
@@ -212,7 +213,9 @@ static func needle_angle(p: float) -> float:
 func _press(step: int) -> void:
 	_step = step
 	_wait = HOLD_DELAY
-	_rewrite(step)
+	# At the floor or the ceiling the chalk taps once, blunt: no. Held there, the repeats stay quiet.
+	if not _rewrite(step):
+		$Blocked.cue(_price.global_position)
 	player_rewrote.emit()
 
 
@@ -229,14 +232,16 @@ func arrow_at(step: int) -> Vector3:
 	return ($Down if step < 0 else $Up).global_position
 
 
-func _rewrite(step: int) -> void:
+## Moves the price `step`; false (nothing written) when it is already at the floor or the ceiling.
+func _rewrite(step: int) -> bool:
 	var save := SaveManager.save
 	var price := clampi(save.sale_price + step, MIN_PRICE, max_price(save.marketing))
 	if price == save.sale_price:
-		return
+		return false
 	save.sale_price = price
 	_show_price(price)
 	$Tap.cue(_price.global_position)
+	return true
 
 
 func _notification(what: int) -> void:

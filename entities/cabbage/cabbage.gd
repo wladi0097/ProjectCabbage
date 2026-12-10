@@ -88,6 +88,8 @@ const FUSE := 180.0
 const SWELL_FROM := 30.0
 const SWELL := 0.25
 const QUIVER_FROM := 5.0
+## Seconds before the burst its swelling creaks (the creak runs into the pop).
+const CREAK_FROM := 2.4
 ## Shake: the mesh's sway (m) as the swelling starts and at the burst, and how fast it shakes
 ## (rad/s) while swelling and in the quiver.
 const SHAKE := Vector2(0.002, 0.008)
@@ -357,6 +359,8 @@ func burning() -> bool:
 ## shakes, at 0 it bursts.
 func _tick_fuse(delta: float) -> void:
 	fuse -= delta
+	if fuse <= CREAK_FROM and fuse + delta > CREAK_FROM:
+		$Creak.play()
 	if fuse <= 0.0:
 		burst()
 	elif fuse <= SWELL_FROM:
@@ -551,6 +555,8 @@ func _on_grabbed() -> void:
 func _on_released() -> void:
 	_held = false
 	gravity_scale = 1.0
+	# A flick swishes, louder the faster it leaves the hand; a gentle let-go is silent (Throw's silent_strength).
+	$Throw.cue(global_position, linear_velocity.length())
 	# Only let go near the bin: one dropped elsewhere that later rolls in is popped back out.
 	var bin := get_tree().get_first_node_in_group(&"rotten_bin") as RottenBin
 	if bin != null and bin.visible and RottenBin.let_go_over(bin.global_position, global_position, bin.mouth_reach()):

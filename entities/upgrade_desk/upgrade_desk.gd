@@ -115,31 +115,36 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 		needs = ["coin_collector", "desk_space"], body = "Floor space is a privilege, not a right.\nOne more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last."},
 	# Stage 2 (GameEvents "supply_warning"): only dealt once that event has started (`event`), into a
 	# free tray slot. entities/farm_tv/ shows the remote and the TV, entities/farm_screen/ the farm.
+	# On top of its coins it takes half the Findings banked when stamped, at least ¶100 (farm_fee, the
+	# card prints it live: fee_line; user 2026-12-09: chapter 1's full ¶1,000 bought five cards at once).
 	{id = "family_farm", price = 1600, title = "ACQUIRE THE FAMILY FARM", event = "supply_warning", priority = true,
 		body = "Your uncle is selling. Family rates apply.\nYour own farm grows cabbages for your stock. Click the new TV remote to see it. You can now hold $40K and ¶8K instead of $5K and ¶1K."},
 	# Dealt with the farm, before any card paid in units, and itself paid in Findings: only units in
 	# stock pay those (UpgradeDesk.spendable), and with the chute open stock keeps rolling out onto the
 	# mat, so every "stock" card needs this one (in its `needs` or through their chain). No effect here:
 	# entities/chute_lever/ drops the lever onto the chute once it is stamped and
-	# worlds/components/cabbage_feeder.gd stops while it is pulled (save.chute_blocked). Paced in
-	# tools/pace.py: stamped within a minute of the farm.
-	{id = "chute_control", price = 25, currency = "findings", title = "INSTALL A SUPPLY INTERRUPTION LEVER", needs = ["family_farm"],
+	# worlds/components/cabbage_feeder.gd stops while it is pulled (save.chute_blocked).
+	# Stage 2's Findings cards cost STAGE_TWO_FINDINGS_MIN and up; the farm's fee leaves a full ¶1,000
+	# bank ¶500, enough for three of the cards the farm deals, not four (tools/pace.py).
+	{id = "chute_control", price = 100, currency = "findings", title = "INSTALL A SUPPLY INTERRUPTION LEVER", needs = ["family_farm"],
 		body = "The street will adjust.\nLets you save up stock: pull the lever on the back of the chute down and no cabbages come down. Pull it up to reopen."},
-	# Paid in units from stock (currency "stock"): 60 only fit once STOCK ROOM (projector storage_1,
-	# `tree`) holds 75, so it is dealt once that node is bought, and only after the chute lever (which
-	# comes with the farm). Unlocks the storage chain past it (Projector stock_100's `lock`).
-	{id = "offsite_storage", price = 60, currency = "stock", tree = "storage_1", needs = ["chute_control"], title = "REQUISITION OFF-SITE STORAGE",
-		body = "Space is allocated to those who can prove they need it.\nUnlocks more storage on the projector, past the stock room. Paid in cabbages from your stock, not coins: fill the stock room first."},
 	# The farm's big steps. The terminal opens CH2 on the TV (entities/farm_tree/): dealt with the farm,
-	# and the cheapest Findings card of stage 2 after the chute lever, so it comes within a minute or two
-	# of the farm (tools/pace.py: 59 min, the farm 58). Stage 2's cards are paid in Findings
+	# and the cheapest Findings card of stage 2 after the chute lever, so what the farm's fee leaves of
+	# chapter 1's ¶ pays it at once (tools/pace.py). Stage 2's cards are paid in Findings
 	# (¶) or cabbages, the farm aside: coins stay for the projector.
 	{id = "farm_terminal", price = 150, currency = "findings", title = "FARM ADMINISTRATION TERMINAL", needs = ["family_farm"],
 		body = "The farm is now managed remotely.\nUnlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it."},
+	# Dealt after the chute lever (which comes with the farm), with no projector node to wait for, so
+	# chapter 2 never stalls on an empty tray (user 2026-12-10). Listed after the terminal, so the
+	# terminal is never stuck behind this card's coins in a tray with one free slot (tools/pace.py).
+	# Costs coins and 60 units from stock: more than the 50 FILING CABINET holds, so the 60 also asks
+	# for STOCK ROOM (projector storage_1, 75). Unlocks the storage chain past it (Projector stock_100's `lock`).
+	{id = "offsite_storage", price = 1000, also = {stock = 60}, needs = ["chute_control"], title = "REQUISITION OFF-SITE STORAGE",
+		body = "Space is allocated to those who can prove they need it.\nUnlocks more storage on the projector, past the stock room. Also takes 60 cabbages from your stock: buy the stock room first."},
 	# No effect here: entities/farm_screen/ draws its status row (FarmScreen.status_shown) once it is
-	# stamped. Dealt once the farm is bought (no card waits on a timer).
-	# ponytail: the price is a placeholder, unpaced (tools/pace.py).
-	{id = "farm_readout", price = 150, currency = "findings", title = "FARM TELEMETRY PACKAGE", needs = ["family_farm"],
+	# stamped. Dealt once the farm is bought (no card waits on a timer). Comfort only, so dearer than the
+	# lever and the terminal (tools/pace.py).
+	{id = "farm_readout", price = 175, currency = "findings", title = "FARM TELEMETRY PACKAGE", needs = ["family_farm"],
 		body = "What is measured can be reported.\nKeeps your seeds, stock against storage and coins in view along the top of the farm screen (channel 1)."},
 	# From stage 2 on the next desk cards are paid in cabbages (units from stock): the first farm hand
 	# (110) from CORRIDOR OVERFLOW (Projector stock_125, 125; more than the OFF-SITE LOCKER's 100), so
@@ -180,13 +185,13 @@ Every cabbage you flick out of the window yourself pays 20% more. Hired hands' s
 Every cabbage you flick into the research lab yourself gives 20% more Findings. Lab hands and the tube are unchanged. More on the projector."},
 	# Stage 2 mini cards (reports/mini_cabbages_2026-11-08.md). mini_thinning: entities/mini_drop/ sends one
 	# mini per farm harvest; micro_samples: QaBay.findings_for; mini_station: entities/growing_station/,
-	# its chance raised by the projector's growth chain. Prices are placeholders, not paced yet
-	# (tools/pace.py); micro samples is dear (¶1000) because a tube on RESEARCH floods the lab with minis.
-	{id = "mini_thinning", price = 200, currency = "findings", title = "FIELD THINNING PROGRAMME", needs = ["family_farm"],
+	# its chance raised by the projector's growth chain. Paced in tools/pace.py; micro samples (¶500)
+	# multiplies the lab's ¶, so it comes early in chapter 2.
+	{id = "mini_thinning", price = 250, currency = "findings", title = "FIELD THINNING PROGRAMME", needs = ["family_farm"],
 		body = "The field produces waste. Waste is a product.\nEvery farm harvest also sends a free mini cabbage down the tube (up to 6 out at once)."},
-	{id = "micro_samples", price = 1000, currency = "findings", title = "RESEARCH: MICRO-SAMPLE PROTOCOL", needs = ["tube_lever", "family_farm"],
+	{id = "micro_samples", price = 500, currency = "findings", title = "RESEARCH: MICRO-SAMPLE PROTOCOL", needs = ["tube_lever", "family_farm"],
 		body = "Research has established that a sample need not be large. Or whole.\nA mini sent to the research lab yields eight times its usual share of Findings."},
-	{id = "mini_station", price = 500, currency = "findings", title = "INSTALL A CABBAGE GROWING STATION", needs = ["mini_thinning", "mini_tube"],
+	{id = "mini_station", price = 600, currency = "findings", title = "INSTALL A CABBAGE GROWING STATION", needs = ["mini_thinning", "mini_tube"],
 		body = "Small cabbages are a temporary condition.\n1 mini in 20 grows into a full cabbage: it uses no stock, sells at your full price and counts as sold. The growing chamber sits over the tube's intake."},
 	# Stage 2's end (`priority`: the oxblood form, like the farm card). Dealt once every other stage-2
 	# card is stamped (these `needs` reach all of them, the mini cards aside; golden_cabbage named too, as
@@ -592,6 +597,14 @@ Every 2 s the coins on the desk merge: 5 × $1 into a $5, 2 × $5 into a $10 and
 The Findings tokens in front of the research lab merge like the coins: 5 × ¶1 into a ¶5, 2 × ¶5 into a ¶10 and so on, as fast and as far as the coins."},
 ]
 const OFFERED := 3
+## The least a stage 2 card or farm node paid in Findings costs (user 2026-12-09: ¶25 was nothing).
+const STAGE_TWO_FINDINGS_MIN := 100
+## The family farm's acquisition fee (farm_fee): FARM_FEE_SHARE of the Findings banked when it is
+## stamped, at least FARM_FEE_MIN (short of that it can't be stamped). Printed on the card (fee_line).
+const FARM_CARD := "family_farm"
+const FARM_FEE_SHARE := 0.5
+const FARM_FEE_MIN := 100
+const FARM_FEE_LINE := "ACQUISITION FEE: 50%% OF RESEARCH HOLDINGS (%s) +"
 const Events := preload("res://globalScripts/game_events.gd")
 const TRAY_COINS := 15
 ## The card slots in the tray and the card's spot on the press pad, in their own node's space.
@@ -761,7 +774,7 @@ func _process(delta: float) -> void:
 	if _shock_in <= 0.0 and save.tray_unlocked and _tray.position.is_equal_approx(_tray_rest) and _leaving == null \
 			and _offered.size() < OFFERED and next_cards(save.stamped, OFFERED, save).any(func(id: String) -> bool: return not _offered.any(
 				func(card: UpgradeCard) -> bool: return card.id == id)):
-		_deal()  # A `tree` card whose projector node was just bought, into a free slot.
+		_deal()  # A card that just came due, into a free slot.
 	if _shock_in <= 0.0 and save.tray_unlocked and _leaving == null and _offered.size() >= OFFERED and pushes_in(save):
 		_make_room()  # The finale's papers never wait behind a tray of forms nobody wants.
 		_deal()
@@ -805,7 +818,7 @@ func _tick_progress(save: SaveGame, delta: float) -> void:
 	var approved := _approved_seen >= 0 and save.stamped.size() != _approved_seen
 	_approved_seen = save.stamped.size()
 	var bills := _offered.filter(func(card: UpgradeCard) -> bool: return not save.stamped.has(card.id) and share_reached(card_data(card.id), save)) \
-			.map(func(card: UpgradeCard) -> Dictionary: return card.costs)
+			.map(func(card: UpgradeCard) -> Dictionary: return bill_now(card, save))
 	var affordable := any_affordable(save, bills, units_out(get_tree().get_nodes_in_group(&"cabbages")))
 	save.progress_wait = Events.progress_clock(save.progress_wait, delta, affordable, approved)
 	if Events.progress_due(save.progress_wait, save.progress_warned, affordable):
@@ -830,7 +843,7 @@ static func first_stamp_hint(stamped_ever: bool, affordable: bool, on_pad: bool,
 ## looked at again (_hinting).
 func _hint(save: SaveGame, beat := false) -> void:
 	var out := units_out(get_tree().get_nodes_in_group(&"cabbages"))
-	var affordable := _offered.filter(func(card: UpgradeCard) -> bool: return affords(save, card.costs, out))
+	var affordable := _offered.filter(func(card: UpgradeCard) -> bool: return affords(save, bill_now(card, save), out))
 	var hint := first_stamp_hint(not save.stamped.is_empty(), not affordable.is_empty(), _on_press != null, Hand.held != null)
 	var ghost := hint == Hint.PAD or hint == Hint.NUDGE
 	if ghost and not _ghost.visible:
@@ -895,7 +908,7 @@ static func any_affordable(save: SaveGame, bills: Array, out := Vector2i.ZERO) -
 
 
 ## The next `count` cards in the queue that are not stamped yet and whose `needs` all are. A timed
-## card (an `event`, a `tree` node, the `launch`; never its SurveyGate count) also waits until it is due in `save`
+## card (an `event`, the `launch`; never its SurveyGate count) also waits until it is due in `save`
 ## (never without a save), and once it is, comes before the rest. Of the `survey` cards at most one
 ## still short of its count (share_reached), so waiting forms never crowd out stampable ones: a card
 ## on offer in the tray (save.offered) keeps its place, else the first open one; the stampable ones all come.
@@ -933,12 +946,12 @@ static func retired(id: String, stamped: PackedStringArray) -> bool:
 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
-## of UNTIMED_EVENTS, never a clock), a projector node bought (`tree`), a survey count (SurveyGate),
+## of UNTIMED_EVENTS, never a clock), a survey count (SurveyGate),
 ## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`,
 ## `battles_lost`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
-	return card.has("event") or card.has("tree") or SurveyGate.unit_of(card) != "" or card.has("launch") \
+	return card.has("event") or SurveyGate.unit_of(card) != "" or card.has("launch") \
 			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("battles_lost") \
 			or card.has("done") or card.has("finale")
 
@@ -976,13 +989,12 @@ static func tier_turns(save: SaveGame, tier: int) -> bool:
 	return tier != 0 or save.stamped.has(GALAXY_CARD)
 
 
-## Whether timed card `card` is due in `save` (dealt): its event has started, its projector node is bought,
+## Whether timed card `card` is due in `save` (dealt): its event has started,
 ## the rocket has launched, SYSTEM has sealed or the survey
 ## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` and lost `battles_lost` battles, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
-			and (not card.has("tree") or save.tree_bought.has(card.tree)) \
 			and (not card.has("launch") or save.rocket_launched) \
 			and (not card.has("sealed") or save.survey_sealed or save.survey_tier > 0) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
@@ -1291,11 +1303,13 @@ static func apply(id: String, save: SaveGame) -> void:
 ## What card `card` (a CARDS entry) costs, {currency: amount}: its `price` in `currency` and its
 ## `also`, coins first, then Findings, then units (the order the card prints them). A card's `farms`
 ## stands before them all: farms the company must own, checked like a price (affords) but never
-## taken (pay).
-static func costs(card: Dictionary) -> Dictionary:
+## taken (pay). With `save`, the family farm's bill holds its fee in Findings (farm_fee).
+static func costs(card: Dictionary, save: SaveGame = null) -> Dictionary:
 	var all: Dictionary = card.get("also", {}).duplicate()
 	if card.get("price", 0) > 0:  # The reminder slip's NOTICE has none; HOME PORTFOLIO REVIEW only counts farms.
 		all[card.get("currency", "coins")] = card.price
+	if save != null and card.get("id") == FARM_CARD:
+		all["findings"] = farm_fee(save)
 	for owned: String in ["farms", "home_farms"]:
 		if card.has(owned):
 			all[owned] = card[owned]
@@ -1304,6 +1318,24 @@ static func costs(card: Dictionary) -> Dictionary:
 		if all.has(paid_in):
 			out[paid_in] = all[paid_in]
 	return out
+
+
+## The family farm's acquisition fee in Findings for `save` as it is now: half the bank, at least FARM_FEE_MIN.
+static func farm_fee(save: SaveGame) -> int:
+	return maxi(FARM_FEE_MIN, floori(save.findings * FARM_FEE_SHARE))
+
+
+## What `card` on offer costs `save` now: its printed bill, the family farm's with its fee (costs).
+static func bill_now(card: UpgradeCard, save: SaveGame) -> Dictionary:
+	return costs(card_data(card.id), save) if card.id == FARM_CARD else card.costs
+
+
+## The family farm card's fee line, bottom left of its prices (UpgradeCard.show_share_wait `note`): the
+## rule and today's amount; "" for every other card.
+static func fee_line(card: Dictionary, save: SaveGame) -> String:
+	if card.get("id") != FARM_CARD:
+		return ""
+	return TranslationServer.translate(FARM_FEE_LINE) % UpgradeCard.price_text(farm_fee(save), "findings")
 
 
 ## Whether the save covers every currency of `bill` (costs), units only from the store (spendable).
@@ -1362,7 +1394,8 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 	on = on and card != _on_press and _offered.has(card)
 	card.lift(on)
 	if on:
-		$Note/Center/Paper.set_card(card_data(card.id), share_wait(card_data(card.id), SaveManager.save), SurveyGate.line(card_data(card.id), SaveManager.save))
+		$Note/Center/Paper.set_card(card_data(card.id), share_wait(card_data(card.id), SaveManager.save), SurveyGate.line(card_data(card.id), SaveManager.save),
+				bill_now(card, SaveManager.save))
 	_fade_note(on, instant)
 
 
@@ -1370,6 +1403,7 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 func _on_slip_hover(on: bool) -> void:
 	if on:
 		$Note/Center/Paper.set_card(NOTICE)
+		$Hover.cue($Tray/Slip.global_position)  # The same rustle a form in the tray gives.
 	_fade_note(on, false)
 
 
@@ -1393,6 +1427,13 @@ func _open_approved() -> void:
 		_papers.add_child(paper)
 		paper.set_card(card_data(id))
 	$Approved.visible = true
+	$Pickup.cue(_spike.global_position)  # The papers lifted off the spike.
+
+
+## The approved list closes: the papers drop softly back onto the spike.
+func _close_approved() -> void:
+	$Approved.visible = false
+	$Land.cue(_spike.global_position)
 
 
 ## The stamped cards that still exist, the last stamped first.
@@ -1409,7 +1450,7 @@ func _on_shade_input(event: InputEvent) -> void:
 		return
 	var list: Control = $Approved/Shade/List
 	if not list.get_global_rect().intersection(_papers.get_global_rect()).has_point(list.get_global_mouse_position()):
-		$Approved.visible = false
+		_close_approved()
 
 
 ## Card `card` has come down on the spike: it is the new top, the old top is freed into the stack.
@@ -1521,7 +1562,7 @@ func _record_offered() -> void:
 ## Every card on offer prints what it still waits for (share_wait) and its count line, ticked once met.
 func _show_share_waits(save: SaveGame) -> void:
 	for card in _offered:
-		card.show_share_wait(share_wait(card_data(card.id), save), SurveyGate.line(card_data(card.id), save))
+		card.show_share_wait(share_wait(card_data(card.id), save), SurveyGate.line(card_data(card.id), save), fee_line(card_data(card.id), save))
 
 
 ## Fills the free slots from the queue (new cards sail in one after another) and moves the cards
@@ -1615,18 +1656,19 @@ func _bottom_out() -> void:
 	var save := SaveManager.save
 	var card := _on_press
 	var out := units_out(get_tree().get_nodes_in_group(&"cabbages"))
-	if card == null or not affords(save, card.costs, out) or not share_reached(card_data(card.id), save):
+	var bill := bill_now(card, save) if card != null else {}  # Taken before paying: the farm's fee is a share of the bank.
+	if card == null or not affords(save, bill, out) or not share_reached(card_data(card.id), save):
 		$Denied.cue(_pad())
 		if card != null:
 			card.blink()
 		return
-	for paid_in: String in card.costs:  # All or nothing: affords covered every currency.
-		pay(save, paid_in, card.costs[paid_in], out)
+	for paid_in: String in bill:  # All or nothing: affords covered every currency.
+		pay(save, paid_in, bill[paid_in], out)
 	save.stamped.append(card.id)
 	apply(card.id, save)
-	for paid_in: String in card.costs:  # One log line per currency (SaveGame.LOG_COLUMNS: one price each).
+	for paid_in: String in bill:  # One log line per currency (SaveGame.LOG_COLUMNS: one price each).
 		if paid_in not in ["farms", "home_farms"]:  # A requirement, not a payment.
-			SaveManager.log_event("card", card.id, card.costs[paid_in], paid_in)
+			SaveManager.log_event("card", card.id, bill[paid_in], paid_in)
 	$Stamp.cue(_pad())
 	card.stamp()
 	_ring()
@@ -1646,7 +1688,7 @@ func _bottom_out() -> void:
 ## the second lands while it flies back: any double click right after a drop counts).
 func _input(event: InputEvent) -> void:
 	if $Approved.visible and event.is_action_pressed("ui_cancel"):
-		$Approved.visible = false
+		_close_approved()
 		get_viewport().set_input_as_handled()
 		return
 	var click := event as InputEventMouseButton

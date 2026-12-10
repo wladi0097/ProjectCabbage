@@ -148,6 +148,20 @@ func test_every_node_costs_something() -> void:
 		assert_int(node.price).override_failure_message(node.id).is_greater(0)
 
 
+func test_every_farm_node_paid_in_findings_costs_at_least_stage_twos_minimum() -> void:
+	for node: Dictionary in FarmTree.NODES:
+		if node.get("currency") == "findings":
+			assert_int(node.price).override_failure_message(node.id).is_greater_equal(UpgradeDesk.STAGE_TWO_FINDINGS_MIN)
+
+
+func test_what_the_farms_fee_leaves_of_chapter_ones_full_archive_pays_the_terminal_and_a_first_node() -> void:
+	var save := SaveGame.new()
+	save.findings = SaveGame.DESK_LIMITS[&"findings"]
+	var left := save.findings - UpgradeDesk.farm_fee(save)
+	var first := mini(FarmTree.node_data("seed_contract").price, FarmTree.node_data("fertiliser").price)
+	assert_int(UpgradeDesk.card_data("farm_terminal").price + first).is_less_equal(left)
+
+
 func test_no_two_nodes_sit_on_the_same_spot_and_every_heading_names_real_first_nodes() -> void:
 	for a: Dictionary in FarmTree.NODES:
 		assert_float(a.at.length()).override_failure_message("%s on the hub" % a.id).is_greater(0.4)
@@ -677,3 +691,8 @@ func _run(prefix: String, count: int) -> Array:
 		out.append("%s_%d" % [prefix, i])
 	assert_dict(FarmTree.node_data("%s_%d" % [prefix, count + 1])).override_failure_message(prefix).is_empty()  # And no further.
 	return out
+
+
+func test_an_approved_farm_form_is_stamped_like_the_projectors_not_paid_with_a_desk_coin() -> void:
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	assert_str(screen.approve_sound.resource_path).ends_with("projector_approve.wav")

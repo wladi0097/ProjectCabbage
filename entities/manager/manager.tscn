@@ -7,6 +7,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/manager_knock_2.wav" id="sfx_knock_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/manager_knock_3.wav" id="sfx_knock_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="sfx_tick"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/manager_approve.wav" id="sfx_approve"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/manager_rap.wav" id="sfx_rap"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_knock"]
 random_pitch = 1.05
@@ -45,4 +47,12 @@ bus = &"SFX"
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_tick")
 volume_db = -6.0
+bus = &"SFX"
+
+[node name="Approve" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_approve")
+bus = &"SFX"
+
+[node name="Rap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_rap")
 bus = &"SFX"

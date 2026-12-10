@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/game_logo.png" id="2_logo"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="3_oswald"]
 [ext_resource type="FontVariation" path="res://assets/fonts/nunito_font.tres" id="4_nunito"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_bump_1.wav" id="5_thud"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/end_slam.wav" id="5_thud"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_widen.wav" id="6_swell"]
 
 [sub_resource type="Theme" id="CreditsTheme"]
@@ -85,7 +85,6 @@ horizontal_alignment = 1
 
 [node name="Thud" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_thud")
-volume_db = -4.0
 bus = &"War"
 
 [node name="LogoSwell" type="AudioStreamPlayer" parent="."]

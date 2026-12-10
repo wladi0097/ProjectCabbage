@@ -687,3 +687,22 @@ func test_a_merged_coin_swells_at_the_top_of_its_hop_and_is_its_own_size_before_
 	assert_float(CoinPile.pop_scale(CoinPile.MERGE_POP)).is_equal_approx(1.0, 0.001)
 	assert_float(CoinPile.pop_scale(CoinPile.MERGE_POP * 0.5)).is_equal_approx(1.0 + CoinPile.MERGE_SWELL, 0.001)
 	assert_float(CoinPile.pop_scale(0.0)).is_equal(1.0)
+
+
+func test_a_merge_cues_its_slide_and_pop_once_where_the_coins_meet_and_no_merge_is_silent() -> void:
+	var pile := _pile_with([[Vector2i(0, 0), [1, 1, 1]], [Vector2i(3, 0), [1, 1, 10]]])
+	var cues: Array[Vector3] = []
+	pile.merging.connect(func(at: Vector3) -> void: cues.append(at))
+	assert_bool(pile.merge_once(100)).is_true()
+	assert_array(cues).has_size(1)
+	assert_bool(pile.merge_once(100)).is_false()  # One $5 and one $10: nothing more to merge.
+	assert_array(cues).has_size(1)
+
+
+func test_the_desk_coins_play_the_merge_sound_from_the_world() -> void:
+	var world := preload("res://worlds/MainStoryWorld.tscn").get_state()
+	var wired := false
+	for i in world.get_connection_count():
+		if world.get_connection_signal(i) == &"merging" and str(world.get_connection_target(i)) == "Coins/Merge":
+			wired = true
+	assert_bool(wired).is_true()

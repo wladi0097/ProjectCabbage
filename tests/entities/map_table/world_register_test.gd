@@ -535,3 +535,20 @@ func test_stamping_the_recovery_operation_pays_its_fee_and_sends_the_staff_to_th
 	assert_dict(sheet.committed).is_equal({field_associate = 4})
 	await await_millis(1200)
 	assert_array(asked).is_equal([[&"war", BanditCamp.SITE]])
+
+
+func test_a_new_camp_pins_onto_the_open_sheet_but_a_camp_standing_at_load_or_one_on_a_rolled_sheet_is_silent() -> void:
+	var save := _camp_save()
+	SaveManager.save = save
+	var sheet := _sheet()
+	var pin := sheet.get_node("CampPin") as SoundCue
+	sheet._process(0.0)
+	assert_bool(pin.playing).is_false()  # Already standing when the sheet came out.
+	save.bandit_camp = (save.bandit_camp + 2) | 1
+	sheet._process(0.0)
+	assert_bool(pin.playing).is_true()
+	pin.stop()
+	sheet.open = 0.0  # Rolled up.
+	save.bandit_camp = (save.bandit_camp + 2) | 1
+	sheet._process(0.0)
+	assert_bool(pin.playing).is_false()

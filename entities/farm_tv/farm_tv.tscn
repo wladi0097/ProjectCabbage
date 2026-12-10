@@ -5,9 +5,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_drop.wav" id="sfx_drop"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_1.wav" id="sfx_click_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_2.wav" id="sfx_click_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/remote_hover_1.wav" id="sfx_remote_hover_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/remote_hover_2.wav" id="sfx_remote_hover_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tv_on.wav" id="sfx_on"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tv_off.wav" id="sfx_off"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tv_hum.wav" id="sfx_hum"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tv_channel_static.wav" id="sfx_static"]
 [ext_resource type="PackedScene" path="res://entities/farm_screen/farm_screen.tscn" id="farm_screen_1"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="3_interactable"]
 [ext_resource type="PackedScene" path="res://assets/meshes/Props/tv_remote.blend" id="4_remote"]
@@ -33,6 +36,13 @@ random_volume_offset_db = 1.5
 streams_count = 2
 stream_0/stream = ExtResource("sfx_click_1")
 stream_1/stream = ExtResource("sfx_click_2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_remote_hover"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("sfx_remote_hover_1")
+stream_1/stream = ExtResource("sfx_remote_hover_2")
 
 [sub_resource type="BoxShape3D" id="RemoteBox"]
 size = Vector3(0.165, 0.105, 0.405)
@@ -163,6 +173,13 @@ bus = &"SFX"
 script = ExtResource("2_cue")
 min_interval = 0.05
 
+[node name="RemoteHover" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_remote_hover")
+volume_db = -4.0
+bus = &"SFX"
+script = ExtResource("2_cue")
+min_interval = 0.05
+
 [node name="TvOn" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_on")
 volume_db = -2.0
@@ -175,8 +192,15 @@ volume_db = -4.0
 bus = &"SFX"
 script = ExtResource("2_cue")
 
+[node name="ChannelStatic" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("sfx_static")
+bus = &"SFX"
+script = ExtResource("2_cue")
+min_interval = 0.1
+
 [node name="Hum" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_hum")
+volume_db = 3.0
 bus = &"SFX"
 
 [node name="Remote" type="StaticBody3D" parent="."]

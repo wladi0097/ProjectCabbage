@@ -122,3 +122,17 @@ func test_the_duty_box_is_ticked_exactly_while_the_consultant_is_on() -> void:
 
 	duty.toggled.emit(false)
 	assert_bool(SaveManager.save.consultant_on).override_failure_message("unticking sends it away").is_false()
+
+
+func test_the_mandate_slides_out_and_back_like_the_handling_sheets_form_drawer() -> void:
+	var sheet := _sheet()
+	var out: AudioStreamPlayer = sheet.get_parent().get_node("SheetOut")
+	var back: AudioStreamPlayer = sheet.get_parent().get_node("SheetBack")
+	assert_str(out.stream.resource_path).is_equal("res://assets/audio/effects/schedule_sheet_out.wav")
+	assert_str(back.stream.resource_path).is_equal("res://assets/audio/effects/schedule_sheet_back.wav")
+	sheet.close()
+	assert_bool(back.playing).override_failure_message("closing a shut sheet").is_false()
+	sheet.open()
+	assert_bool(out.playing).is_true()
+	sheet.close()
+	assert_bool(back.playing).is_true()

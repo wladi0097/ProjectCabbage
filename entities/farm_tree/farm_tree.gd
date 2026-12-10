@@ -23,8 +23,9 @@ const NUCLEAR_CARD := "nuclear_research"
 const ZOOM_MIN_WIDE := 0.2
 const WIDEN_TIME := 0.9
 ## Every node (UpgradeTree's format: parent, at, icon, price, currency, add/mul on save numbers,
-## needs). ponytail: prices are placeholders, unpaced (the old coin prices / ~12, the sim's $ per ¶
-## at 70-90 min); set them with tools/pace.py once CH1's workers are in.
+## needs). Stage 2's ¶ prices start at UpgradeDesk.STAGE_TWO_FINDINGS_MIN; chapter 1's ¶ bank is
+## halved by the family farm's fee (UpgradeDesk.farm_fee), so the cheap first nodes don't all go at once
+## (tools/pace.py).
 const NODES := [
 	{id = "hand_2", parent = "", at = Vector2(-0.6, -0.42), icon = "hand", price = 400, currency = "findings",
 		needs = ["seasonal_workforce"], add = {farm_hands = 1}, title = "SECOND FARM HAND",

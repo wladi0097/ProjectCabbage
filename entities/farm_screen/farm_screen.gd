@@ -78,9 +78,10 @@ const START_SEEDS := 10
 const SEED_PACKS := [[10, 50], [50, 220]]
 ## The desk card that adds the AUTO SEED switch (auto_seed).
 const AUTO_CARD := "standing_seed_order"
-## Clearing a plot: the first costs PLOT_PRICE, each next PLOT_STEP times more ($150 up to ~$29k for
-## the 24th: the first few are bought in the farm's first minutes, the last ones close chapter 2).
-const PLOT_PRICE := 150
+## Clearing a plot: the first costs PLOT_PRICE, each next PLOT_STEP times more ($300 up to ~$59k for
+## the 24th; user 2026-12-09: twice the old $150 start, every square). The first few are bought in the
+## farm's first minutes; the last two ($44k, $59k) pass chapter 2's $40K purse and wait for the cash card.
+const PLOT_PRICE := 300
 const PLOT_STEP := 1.32
 ## Workers at speed 1.0 (save.farm_hand_speed / farm_tractor_speed multiply both walking and work):
 ## a farm hand walks HAND_SPEED px/s across the 1512 px screen (a square is ~157 px apart, the field
@@ -1131,6 +1132,7 @@ func _press(point: Vector2) -> void:
 	if SEED_BOX.has_point(point):
 		if save.farm_seeds > 0:
 			_held = true
+			$SeedPick.play()  # A dry rattle of seeds out of the box.
 			_carry = mini(carry(save), save.farm_seeds)
 			if _carry > 1:
 				_say(tr("%d seeds in hand. Let go over an empty square: they fill it and its neighbours.") % _carry)
@@ -1147,6 +1149,7 @@ func _press(point: Vector2) -> void:
 		return
 	if i >= save.farm_plots:
 		if i > save.farm_plots:
+			$Denied.play()
 			_warn(tr("Clear the squares in order."))
 		elif clear_plot(save):
 			$Buy.play()
@@ -1167,6 +1170,7 @@ func _press(point: Vector2) -> void:
 		_tug = Vector2.ZERO
 		$Grip.play()
 	elif save.farm_growth[i] == EMPTY:
+		$Denied.play()
 		_warn(tr("Drag a seed from the box onto an empty square."))
 
 
@@ -1239,7 +1243,9 @@ func _release(point: Vector2) -> void:
 	_fly = point
 	var back := create_tween()
 	back.tween_property(self, "_fly", SEED_BOX.get_center(), SEED_BACK).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	back.tween_callback(func() -> void: _flying = false)
+	back.tween_callback(func() -> void:
+		_flying = false
+		$SeedBack.play())  # A light rattle as it drops into the box.
 	if planted == 0:
 		_say(tr("Seed back in the box."))
 
@@ -1259,6 +1265,7 @@ func _farm_placed(save: SaveGame, i: int) -> void:
 ## Square `i`'s cabbage springs back into the ground from where it was pulled to.
 func _spring_back(i: int) -> void:
 	_snap = i
+	$SoilThump.play()  # Damp soil taking it back.
 	var snap := create_tween()
 	snap.tween_property(self, "_tug", Vector2.ZERO, SNAP_TIME).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	snap.tween_callback(func() -> void: _snap = -1)
@@ -1301,7 +1308,7 @@ func _warn(text: String) -> void:
 ## The AUTO SEED switch flicked.
 func _switch_auto_seed(on: bool) -> void:
 	SaveManager.save.farm_auto_seed = on
-	$Plant.play()
+	$SeedTick.play()  # A switch click, not the soil pat of planting.
 
 
 func _refresh(save: SaveGame) -> void:

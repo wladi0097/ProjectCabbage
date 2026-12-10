@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/war/fight/puff.gd" id="1_puff"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/rot_pop_1.wav" id="2_pop_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/rot_pop_2.wav" id="3_pop_2"]
 
 [sub_resource type="StandardMaterial3D" id="Rot"]
 transparency = 1
@@ -21,6 +23,12 @@ point_count = 3
 
 [sub_resource type="Gradient" id="Fade"]
 colors = PackedColorArray(0.55, 0.6, 0.46, 0.85, 0.42, 0.46, 0.38, 0)
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_pop"]
+random_pitch = 1.06
+streams_count = 2
+stream_0/stream = ExtResource("2_pop_1")
+stream_1/stream = ExtResource("3_pop_2")
 
 [node name="RotPuff" type="CPUParticles3D"]
 emitting = false
@@ -43,3 +51,8 @@ scale_amount_max = 1.6
 scale_amount_curve = SubResource("Grow")
 color_ramp = SubResource("Fade")
 script = ExtResource("1_puff")
+
+[node name="Pop" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_pop")
+autoplay = true
+bus = &"SFX"

@@ -308,3 +308,62 @@ func test_no_mini_comes_down_the_tube_once_the_gun_is_bought() -> void:
 	assert_bool(MiniDrop.sends(save)).is_true()
 	save.stamped.append(MiniDrop.Feeder.Events.GUN_CARD)
 	assert_bool(MiniDrop.sends(save)).is_false()
+
+
+## A drop in the tree with the tube lever bought, on SALES.
+func _lever_drop() -> MiniDrop:
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.stamped = PackedStringArray(["mini_tube", "tube_lever"])
+	SaveManager.save.tube_split = 0.0
+	var drop: MiniDrop = auto_free(SCENE.instantiate())
+	add_child(drop)
+	return drop
+
+
+func test_every_flip_of_the_tube_lever_to_a_new_setting_clacks() -> void:
+	var drop := _lever_drop()
+	var clack := drop.get_node("Flip") as AudioStreamPlayer3D
+	for split: float in [0.5, 1.0, 0.0]:  # A click steps it: SPLIT, RESEARCH, back to SALES.
+		clack.stop()
+		drop._grab_lever()
+		drop._let_go_lever()
+		assert_float(SaveManager.save.tube_split).is_equal(split)
+		assert_bool(clack.playing).is_true()
+
+
+func test_a_tube_lever_dragged_back_onto_its_own_notch_stays_silent() -> void:
+	var drop := _lever_drop()
+	var clack := drop.get_node("Flip") as AudioStreamPlayer3D
+	drop._grab_lever()
+	drop._angle = MiniDrop.lever_angle(0.0) - MiniDrop.CLICK * 2.0  # Dragged a little, not a click,
+	drop._let_go_lever()  # and let go nearer SALES than SPLIT.
+	assert_float(SaveManager.save.tube_split).is_equal(0.0)
+	assert_bool(clack.playing).is_false()
+
+
+func test_dragging_the_tube_lever_across_two_notches_ticks_twice() -> void:
+	# A sweep from SALES to RESEARCH in small steps, as frames move it.
+	var ticks := 0
+	var at := MiniDrop.lever_angle(0.0)
+	while at > MiniDrop.lever_angle(1.0):
+		var next := maxf(at - 0.05, MiniDrop.lever_angle(1.0))
+		ticks += MiniDrop.notches_crossed(at, next)
+		at = next
+	assert_int(ticks).is_equal(2)
+
+
+func test_a_tube_lever_wiggled_within_one_notch_never_ticks() -> void:
+	var sales := MiniDrop.lever_angle(0.0)
+	assert_int(MiniDrop.notches_crossed(sales, sales - MiniDrop.SWING * 0.4)).is_equal(0)
+
+
+func test_dragging_the_tube_lever_over_a_notch_plays_a_tick() -> void:
+	var drop := _lever_drop()
+	var tick := drop.get_node("Tick") as AudioStreamPlayer3D
+	drop._drag_to(MiniDrop.lever_angle(0.5))
+	assert_bool(tick.playing).is_true()
+
+
+func test_a_fast_sweep_over_the_tube_levers_notches_cannot_machine_gun_ticks() -> void:
+	var tick := _lever_drop().get_node("Tick") as SoundCue
+	assert_float(tick.min_interval).is_greater_equal(0.05)

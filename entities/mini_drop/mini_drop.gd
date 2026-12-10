@@ -123,8 +123,7 @@ func _process(delta: float) -> void:
 	if not _lever.visible and _tube.visible and save.stamped.has("tube_lever"):
 		_pop_lever()
 	if _dragging:
-		_angle = move_toward(_angle, _angle_under_mouse(), LEVER_RATE * delta)
-		_pose_lever()
+		_drag_to(move_toward(_angle, _angle_under_mouse(), LEVER_RATE * delta))
 	if not sends(save):
 		return
 	_thin(delta)
@@ -212,6 +211,11 @@ static func lever_angle(split: float) -> float:
 ## The notch nearest to the lever's turn `angle`, as a split (0, 0.5 or 1).
 static func split_at(angle: float) -> float:
 	return clampf(roundf(1.0 - angle / SWING), 0.0, 2.0) / 2.0
+
+
+## How many notches a drag from turn `from` to `to` passes over (the lit slot changing each time).
+static func notches_crossed(from: float, to: float) -> int:
+	return absi(roundi((split_at(to) - split_at(from)) * 2.0))
 
 
 ## A click steps the lever SALES -> SPLIT -> RESEARCH -> SALES.
@@ -356,7 +360,16 @@ func _let_go_lever() -> void:
 		_angle = a
 		_pose_lever(), _angle, lever_angle(save.tube_split), SNAP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if save.tube_split != before:
-		$Clunk.cue(PIVOT)
+		$Flip.cue(PIVOT)
+
+
+## The held lever turned to `angle`: a quiet tick for each notch it passes (the Tick cue's
+## min_interval keeps a fast sweep from machine-gunning); the clack is for the landing.
+func _drag_to(angle: float) -> void:
+	if notches_crossed(_angle, angle) > 0:
+		$Tick.cue(PIVOT)
+	_angle = angle
+	_pose_lever()
 
 
 ## The lever's turn under the mouse, read off the plane it swings in.

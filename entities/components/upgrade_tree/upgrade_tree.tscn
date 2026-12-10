@@ -1,6 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/components/upgrade_tree/upgrade_tree.gd" id="1_tree"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tree_hover_tick_1.wav" id="2_tick1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tree_hover_tick_2.wav" id="3_tick2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tree_hold_wind.wav" id="4_wind"]
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_tick"]
+random_pitch = 1.08
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("2_tick1")
+stream_1/stream = ExtResource("3_tick2")
 
 [node name="UpgradeTree" type="Control"]
 clip_contents = true
@@ -14,3 +24,14 @@ script = ExtResource("1_tree")
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
+
+[node name="HoverTick" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_tick")
+volume_db = -20.0
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="HoldWind" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_wind")
+volume_db = -9.0
+bus = &"SFX"

@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://entities/map_table/props/bandit_marker.tscn" id="8_camp"]
 [ext_resource type="PackedScene" path="res://entities/map_table/props/unrest_clock.tscn" id="9_clock"]
 [ext_resource type="PackedScene" path="res://entities/map_table/spoils_slip.tscn" id="10_spoils"]
+[ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="11_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/world_camp_pin.wav" id="12_pin"]
 
 [sub_resource type="ShaderMaterial" id="Spread_kohlmark"]
 shader = ExtResource("6_spread")
@@ -1138,3 +1140,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.21)
 
 [node name="Deed" parent="." instance=ExtResource("7_deed")]
 visible = false
+
+[node name="CampPin" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("12_pin")
+bus = &"SFX"
+script = ExtResource("11_cue")

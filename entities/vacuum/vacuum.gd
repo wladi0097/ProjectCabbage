@@ -433,6 +433,7 @@ func _set_down(unit: Unit) -> void:
 	unit.body.global_transform = Transform3D(Basis(Vector3.UP, _yaw(unit)), at)
 	unit.state = set_down(unit.state)
 	unit.wait = 0.0
+	$SetDown.cue(at)
 	_settle(unit)
 
 
@@ -490,7 +491,8 @@ func _add_unit() -> void:
 	grip.grabbed.connect(func() -> void:
 		unit.held = true
 		unit.ghost = true
-		unit.body.collision_layer = Interactable.HOVER_LAYER)
+		unit.body.collision_layer = Interactable.HOVER_LAYER
+		$Lift.cue(unit.body.global_position))
 	grip.released.connect(func() -> void: _set_down(unit))
 	unit.help = Label3D.new()
 	unit.help.text = HELP_TEXT

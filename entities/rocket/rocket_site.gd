@@ -74,7 +74,7 @@ const PRESS_TIME := 0.3
 ## The countdown: from COUNT_FROM to lift-off on zero (the only place its length is set). Venting
 ## starts on the first count, the engine lights IGNITION_AT counts out, the three lamps light on the
 ## last three counts. The Voice slot (a recorded countdown) starts with COUNT_FROM, so its "lift-off"
-## lands at lift_off_time() (3.0 s): the recording's contract.
+## lands at lift_off_time() (4.5 s): the recording's contract.
 const COUNT_FROM := 3
 const IGNITION_AT := 1
 ## Extra lines on the slip under the count, by counts left.
@@ -96,7 +96,7 @@ const KICK_TIME := 1.5
 const RUMBLE_DB := -6.0
 
 ## Seconds per count and of the climb out of sight; how high it climbs.
-@export var countdown_step := 1.0
+@export var countdown_step := 1.5
 @export var flight_time := 6.0
 @export var flight_height := 90.0
 

@@ -15,6 +15,9 @@ const WAYS_ONLY := {1: "UP", -1: "DOWN", 0: "NO MOVE"}
 const TIME_ONLY := "IN %s"
 
 @onready var _duty: CheckBox = %Duty
+## The handling sheet's form drawer: out on open, back on close.
+@onready var _out: AudioStreamPlayer = $"../SheetOut"
+@onready var _back: AudioStreamPlayer = $"../SheetBack"
 
 
 func _ready() -> void:
@@ -34,11 +37,15 @@ func _ready() -> void:
 
 
 func open() -> void:
+	if not visible:
+		_out.play()
 	visible = true
 	_show(SaveManager.save)
 
 
 func close() -> void:
+	if visible:
+		_back.play()
 	visible = false
 
 

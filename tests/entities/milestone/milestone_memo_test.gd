@@ -811,3 +811,28 @@ func test_every_memo_waits_on_something_the_game_itself_raises_never_only_a_test
 		for field: String in fields:
 			assert_bool(SaveGame.new().get(field) != null).override_failure_message("%s: no save field %s" % [m.id, field]).is_true()
 			assert_bool(_written(sources, field)).override_failure_message("%s: nothing in the game writes %s" % [m.id, field]).is_true()
+
+
+func test_the_files_drawer_runs_out_on_open_and_back_in_on_close() -> void:
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	var out := memo.get_node("FilesOut") as AudioStreamPlayer
+	var back := memo.get_node("FilesBack") as AudioStreamPlayer
+	assert_bool(out.playing).is_false()  # Not on load, when the files start shut.
+	memo._open_files()
+	assert_bool(out.playing).is_true()
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	memo._input(esc)
+	assert_bool(back.playing).is_true()
+
+
+func test_switching_the_files_tab_flicks_a_cardboard_tab() -> void:
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	var flick := memo.get_node("TabFlick") as AudioStreamPlayer
+	assert_bool(flick.playing).is_false()
+	memo._boss_tab.button_pressed = true
+	assert_bool(flick.playing).is_true()

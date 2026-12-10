@@ -5,6 +5,9 @@ extends Control
 @onready var settings_ui: Control = $SettingsUi
 @onready var credits_ui: Control = $CreditsUi
 @onready var chapter_select: ChapterSelect = $ChapterSelect
+## The menu's binder thumps open on Esc and shut (a little lower) whenever it closes.
+@onready var _open_sound: AudioStreamPlayer = $OpenSound
+@onready var _close_sound: AudioStreamPlayer = $CloseSound
 
 
 ## CHAPTERS shows once the game has been finished (ChapterSelect.unlock).
@@ -21,12 +24,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		else:
 			show()
+			_open_sound.play()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
 func close() -> void:
+	if visible:
+		_close_sound.play()
 	settings_ui.go_back()
 	credits_ui.go_back()
 	chapter_select.go_back()

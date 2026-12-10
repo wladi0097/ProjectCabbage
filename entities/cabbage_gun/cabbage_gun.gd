@@ -130,6 +130,7 @@ func raise() -> void:
 	visible = true
 	_pivot.transform = Transform3D(Basis(Vector3.RIGHT, LOWERED_TIP), LOWERED) * _rest
 	_slosh_point = _liquid.to_global(SLOSH_POINT)
+	$Raise.play()
 	var tween := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	tween.tween_property(_pivot, ^"transform", _rest, RAISE_TIME)
 	await tween.finished

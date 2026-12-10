@@ -182,6 +182,7 @@ func _ready() -> void:
 		_lamp_energy.append(light.light_energy)
 	var hit := $Remote/Interactable as Interactable
 	hit.grabbed.connect(_toggle)
+	hit.hovered.connect(func() -> void: $RemoteHover.cue(_remote.global_position))
 	hit.hovered.connect(_lift_remote.bind(1.0))
 	hit.unhovered.connect(_lift_remote.bind(0.0))
 	_glass.set_shader_parameter(&"screen_tex", _screen.get_texture())
@@ -415,6 +416,7 @@ func _switch(channel: int) -> void:
 		return
 	SaveManager.save.farm_channel = channel
 	_static_left = STATIC_TIME
+	$ChannelStatic.cue(screen_frame().origin)  # The hiss under the picture's snow.
 	if _on_glass:
 		_on_glass = false
 		_screen.notification(NOTIFICATION_VP_MOUSE_EXIT)
@@ -433,6 +435,8 @@ func _hover_channel(channel: int) -> void:
 	if channel == _channel_hover:
 		return
 	_channel_hover = channel
+	if channel > 0:
+		$RemoteHover.cue(channel_frame(channel).origin)  # The remote's switch-contact tick.
 	_light_buttons()
 	_set_cursor()
 
@@ -676,6 +680,7 @@ func _hover_back(on: bool) -> void:
 	_arrow_mesh.position.z = ARROW_LIFT if on else 0.0
 	if on:
 		_hint.text = HINTS[VIEW_DESK]
+		$RemoteHover.cue(key_frame(KEY_DESK).origin)
 	_set_cursor()
 
 
@@ -689,6 +694,7 @@ func _hover_map(on: bool) -> void:
 	_map_arrow.position.z = _map_rest.z + (ARROW_LIFT if on else 0.0)
 	if on:
 		_hint.text = HINTS[VIEW_MAP]
+		$RemoteHover.cue(key_frame(KEY_MAP).origin)
 	_set_cursor()
 
 
@@ -703,4 +709,5 @@ func _hover_space(on: bool) -> void:
 	_space_arrow.position.z = _space_rest.z + (ARROW_LIFT if on else 0.0)
 	if on:
 		_hint.text = HINTS[VIEW_SPACE]
+		$RemoteHover.cue(key_frame(KEY_SPACE).origin)
 	_set_cursor()

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const SCENE := "res://ui/sub/end_card.tscn"
+const TallyTest := preload("res://tests/entities/tally_machine/tally_machine_test.gd")  # _peak_db
 
 
 func after_test() -> void:
@@ -212,3 +213,12 @@ func test_with_no_signatures_the_roll_is_as_before() -> void:
 	card._add_signatures()
 	Signatures.dir = real_dir
 	assert_int(card.get_node("Roll/Credits/Signatures").get_child_count()).is_equal(0)
+
+
+func test_the_last_beat_is_a_heavy_ledger_slam_loud_enough_to_hear_clearly() -> void:
+	var card: EndCard = auto_free(load(SCENE).instantiate())
+	var thud := card.get_node("Thud") as AudioStreamPlayer
+	assert_str(thud.stream.resource_path).contains("end_slam")
+	var level := TallyTest._peak_db(thud.stream.resource_path) + thud.volume_db
+	assert_float(level).is_greater(-8.0)
+	assert_float(thud.stream.get_length()).is_greater(1.5)  # The hall rings on after the slam.

@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/press_stamp_1.wav" id="3_stamp"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_hover_1.wav" id="4_rustle"]
 [ext_resource type="PackedScene" path="res://ui/sub/alpha_end.tscn" id="5_alpha"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/pen_scribble_1.wav" id="6_pen"]
 
 [node name="BossReport" type="CanvasLayer"]
 layer = 8
@@ -40,4 +41,9 @@ bus = &"SFX"
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_rustle")
 volume_db = -8.0
+bus = &"SFX"
+
+[node name="Pen" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_pen")
+volume_db = -6.0
 bus = &"SFX"

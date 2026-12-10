@@ -271,3 +271,9 @@ func test_a_click_on_the_switch_brings_up_the_paper() -> void:
 	assert_bool(sheet.visible).is_false()
 	(schedule.get_node("Switch") as CogSwitch).flicked.emit()
 	assert_bool(sheet.visible).is_true()
+
+
+func test_the_schedule_switch_clicks_with_the_gears_own_sound_only_not_a_second_one() -> void:
+	var schedule: Node = auto_free(SCHEDULE.instantiate())
+	assert_array(schedule.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer)).is_empty()
+	assert_object(schedule.get_node("Switch/Click")).is_not_null()

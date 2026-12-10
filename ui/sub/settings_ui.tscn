@@ -7,6 +7,18 @@
 [ext_resource type="AudioStream" uid="uid://bbtc8slom47tj" path="res://assets/audio/ui/keyboard_keystroke.wav" id="9_keystroke"]
 [ext_resource type="PackedScene" path="res://ui/elements/confirm_panel.tscn" id="14_confirm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/dotted_rule.svg" id="15_dotted"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_1.wav" id="ui_tick_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_2.wav" id="ui_tick_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_3.wav" id="ui_tick_3"]
+
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_ui_tick"]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("ui_tick_1")
+stream_1/stream = ExtResource("ui_tick_2")
+stream_2/stream = ExtResource("ui_tick_3")
 
 [node name="SettingsUi" type="Control" unique_id=112779336]
 layout_mode = 3
@@ -560,9 +572,8 @@ text = "settings.formNote"
 autowrap_mode = 3
 
 [node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=990835887]
-stream = ExtResource("5_spacebar")
-volume_db = -25.0
-pitch_scale = 2.0
+stream = SubResource("Rand_ui_tick")
+volume_db = -12.0
 max_polyphony = 5
 bus = &"SFX"
 

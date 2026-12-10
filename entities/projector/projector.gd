@@ -2070,14 +2070,18 @@ func _show(arrive: bool) -> void:
 	if arrive:
 		_arrive = -80.0
 		create_tween().tween_property(self, "_arrive", 0.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		get_tree().create_timer(0.18).timeout.connect($Arrive.play)  # The bounce's first touch down (0.5 s / 2.75).
 	($Grip/Tab/Word as Label3D).font_size = pull_size(TranslationServer.translate("PULL"))
 
 
 func _touch_tab(hot: bool) -> void:
+	if hot and not _tab_hot:
+		$TabHover.play()  # The cord creaks under the hand.
 	_tab_hot = hot
 
 
 func _grab() -> void:
+	$TabGrab.play()  # The roller's ratchet lets go.
 	_dragging = true
 	_press_y = get_local_mouse_position().y
 	_press_drop = _drop

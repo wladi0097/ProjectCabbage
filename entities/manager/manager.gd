@@ -268,6 +268,7 @@ func _verdict(save: SaveGame, success: bool) -> void:
 		save.quota_misses_row = 0
 		SaveManager.log_event("quota_met", "", bonus)
 		coins.throw_in_after(0.5, COINS_FROM, bonus)
+		$Approve.play()
 	else:
 		line = tr(SCORN.pick_random())
 		save.quotas_missed += 1
@@ -275,6 +276,7 @@ func _verdict(save: SaveGame, success: bool) -> void:
 		SaveManager.log_event("quota_missed", "", quota)
 		memo.post({re = "PERFORMANCE CONCERN", note = tr("A quota of %d cabbages was set. %d were moved.") % [quota, moved],
 				bonus = "Nothing. This memo is the consequence."})
+		$Rap.play()
 	_bubble.pop()
 
 

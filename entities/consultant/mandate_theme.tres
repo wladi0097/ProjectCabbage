@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://4hxn8qtjqhop"]
 
-[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="1_font"]
+[ext_resource type="FontVariation" uid="uid://dv0750smem56r" path="res://assets/fonts/oswald_font.tres" id="1_font"]
 [ext_resource type="Texture2D" uid="uid://dchlqkan6d0w7" path="res://assets/sprites/ui/mandate_box_off.svg" id="2_box_off"]
 [ext_resource type="Texture2D" uid="uid://b8fu8hvqf7g1k" path="res://assets/sprites/ui/mandate_box_on.svg" id="3_box_on"]
 

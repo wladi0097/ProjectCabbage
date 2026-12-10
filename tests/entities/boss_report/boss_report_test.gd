@@ -310,3 +310,20 @@ func test_the_survey_instructions_show_centred_and_big_even_over_the_open_survey
 func test_the_chapter_4_milestone_papers_show_centred_over_the_open_survey() -> void:
 	for id: String in ["moon_acquired", "sun_asset", "galaxy_open", "first_opposition", "universe_open", "head_office_operational", "one_percent"]:
 		assert_bool(Report.docks(id)).override_failure_message(id).is_false()
+
+
+func test_the_pen_scratches_only_while_it_moves_on_the_paper() -> void:
+	assert_bool(Report.scratches(true, 0.0)).is_true()
+	assert_bool(Report.scratches(true, Report.PEN_STILL * 2.0)).is_false()  # Held still.
+	assert_bool(Report.scratches(false, 0.0)).is_false()  # Lifted.
+
+
+func test_signing_a_report_plays_the_pen_and_lifting_it_stops_the_sound() -> void:
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	add_child(boss)
+	var pen := boss.get_node("Pen") as AudioStreamPlayer
+	boss._scratch(true)
+	assert_bool(pen.playing).is_true()
+	boss._scratch(false)
+	assert_bool(pen.playing).is_false()
+	Report.up = false  # Static: a report left "up" would excuse misses in later suites.

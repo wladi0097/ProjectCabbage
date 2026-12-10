@@ -178,6 +178,8 @@ func drop_in() -> void:
 func _stir(rise: float) -> void:
 	if _open:
 		return
+	if rise > 0.0:
+		$Stir.cue(global_position)  # The handset rattles in its cradle.
 	_move()
 	_moving.tween_property(self, "_rise", rise, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_moving.tween_property(self, "_swing", rise * 0.5, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

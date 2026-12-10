@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="2_interactable"]
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="3_cue"]
 [ext_resource type="PackedScene" path="res://entities/components/light_switch.tscn" id="6_switch"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_switch.wav" id="sfx_schedule_switch"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/pack_buy.svg" id="4_icon"]
 [ext_resource type="PackedScene" path="res://assets/meshes/Machines/supply_console.blend" id="5_model"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_drop.wav" id="sfx_console_drop"]
@@ -168,6 +169,13 @@ script = ExtResource("3_cue")
 stream = ExtResource("sfx_console_lift")
 bus = &"SFX"
 script = ExtResource("3_cue")
+
+[node name="AutoSnap" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("sfx_schedule_switch")
+volume_db = -6.0
+bus = &"SFX"
+script = ExtResource("3_cue")
+min_interval = 0.08
 
 [node name="Press" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_press_console_press")

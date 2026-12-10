@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://entities/hand_schedule/hand_schedule.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://entities/components/cog_switch.tscn" id="2_switch"]
 [ext_resource type="PackedScene" path="res://entities/hand_schedule/handling_sheet.tscn" id="3_sheet"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_switch.wav" id="4_click"]
 
 [node name="HandSchedule" type="Node3D"]
 script = ExtResource("1_script")
@@ -14,8 +13,3 @@ visible = false
 tooltip = "Handling schedule. Click to choose which cabbages your lab hands and hired hands leave alone. The lamp is lit while any are struck off."
 
 [node name="Schedule" parent="." instance=ExtResource("3_sheet")]
-
-[node name="Click" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_click")
-volume_db = -8.0
-bus = &"SFX"

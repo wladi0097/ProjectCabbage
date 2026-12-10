@@ -114,7 +114,6 @@ static func any_struck(save: SaveGame) -> bool:
 
 
 func _flick() -> void:
-	$Click.play()
 	_sheet.open()
 
 

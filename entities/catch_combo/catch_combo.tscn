@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="3_cue"]
 [ext_resource type="AudioStream" uid="uid://bbbo22sd4tyyy" path="res://assets/audio/effects/tally_tick_2.wav" id="4_tick"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/combo_sting_1.wav" id="5_sting1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/combo_lost.wav" id="8_lost"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/combo_sting_2.wav" id="6_sting2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/combo_sting_3.wav" id="7_sting3"]
 
@@ -43,4 +44,9 @@ min_interval = 0.05
 [node name="Combo" type="AudioStreamPlayer" parent="."]
 stream = SubResource("StingTakes")
 volume_db = -2.0
+bus = &"SFX"
+
+[node name="Lost" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_lost")
+volume_db = -8.0
 bus = &"SFX"

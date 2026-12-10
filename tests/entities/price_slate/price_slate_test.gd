@@ -308,3 +308,26 @@ func test_a_price_changed_off_the_slate_like_the_no_taxes_card_is_chalked_anew()
 	slate._process(0.0)
 	assert_str(label.text).is_equal("$" + Num.text(11900))
 	assert_float(label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x).is_less_equal(Slate.PRICE_ROOM)
+
+
+func test_pressing_an_arrow_at_the_floor_taps_a_blunt_no_and_a_price_that_moves_does_not() -> void:
+	var save := _slate_save()
+	save.sale_price = Slate.MIN_PRICE
+	var slate := _slate()
+	var blocked := slate.get_node("Blocked") as SoundCue
+	(slate.get_node("Up/Interactable") as Interactable).grabbed.emit()
+	assert_bool(blocked.playing).override_failure_message("price moved up").is_false()
+	(slate.get_node("Down/Interactable") as Interactable).released.emit()
+	save.sale_price = Slate.MIN_PRICE
+	(slate.get_node("Down/Interactable") as Interactable).grabbed.emit()
+	assert_int(save.sale_price).is_equal(Slate.MIN_PRICE)
+	assert_bool(blocked.playing).override_failure_message("at the floor").is_true()
+
+
+func test_hovering_an_arrow_ticks_its_chalk_faintly() -> void:
+	_slate_save()
+	var slate := _slate()
+	var hover := slate.get_node("ArrowHover") as SoundCue
+	(slate.get_node("Up/Interactable") as Interactable).hovered.emit()
+	assert_bool(hover.playing).is_true()
+	assert_float(hover.volume_db).is_less((slate.get_node("Tap") as SoundCue).volume_db)

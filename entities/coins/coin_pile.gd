@@ -24,6 +24,8 @@ signal collected(position: Vector3)
 signal deposited(position: Vector3)
 ## Part of a payout did not fit under the coin limit and was lost.
 signal refused(position: Vector3)
+## A merge starts at `position` (where the coins meet): its sound runs the slide and the pop.
+signal merging(position: Vector3)
 
 enum State { FLYING, SETTLING, RESTING, HOMING, MERGING }
 
@@ -583,6 +585,7 @@ func merge_once(top: int) -> bool:
 	first.cell = cells[pick[0]]
 	for cell: Vector2i in touched:
 		_drop_down(cell)
+	merging.emit(spot)
 	return true
 
 

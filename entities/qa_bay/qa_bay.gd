@@ -466,6 +466,7 @@ func merge_once(top: int) -> bool:
 	_restack()
 	var spot := group[0].global_position + Vector3.UP * CoinPile.MERGE_LIFT
 	var value := values[pick[0]] * pick.size()
+	$Merge.cue(spot)  # Slips shuffled together, then the stapler as they meet (timed to MERGE_SHAKE + MERGE_TIME).
 	var tween := create_tween().set_parallel()
 	_merges = _merges.filter(func(running: Tween) -> bool: return running.is_valid())
 	_merges.append(tween)

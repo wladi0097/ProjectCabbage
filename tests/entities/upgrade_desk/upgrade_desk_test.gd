@@ -163,16 +163,115 @@ func test_stage_two_cards_are_paid_in_findings_the_farm_in_coins_and_the_farms_b
 	for id: String in ["chute_control", "farm_terminal", "farm_readout", "mini_thinning", "micro_samples", "mini_station"]:
 		assert_str(UpgradeDesk.card_data(id).get("currency", "coins")).override_failure_message(id).is_equal("findings")
 	assert_str(UpgradeDesk.card_data("family_farm").get("currency", "coins")).is_equal("coins")
-	for id: String in ["offsite_storage", "green_thumb", "seasonal_workforce", "golden_cabbage", "mechanisation"]:
+	for id: String in ["green_thumb", "seasonal_workforce", "golden_cabbage", "mechanisation"]:
 		assert_str(UpgradeDesk.card_data(id).get("currency", "coins")).override_failure_message(id).is_equal("stock")
 
 
 func test_the_farm_terminal_is_the_cheapest_findings_card_of_stage_two_after_the_chute_lever_so_it_comes_next() -> void:
 	var terminal: int = UpgradeDesk.card_data("farm_terminal").price
 	assert_int(UpgradeDesk.card_data("chute_control").price).is_less(terminal)
-	for card: Dictionary in UpgradeDesk.CARDS:
-		if card.get("currency") == "findings" and card.get("needs", []).has("family_farm") and card.id != "chute_control":
+	for card: Dictionary in _stage_two_findings_cards():
+		if card.id not in ["chute_control", "farm_terminal"]:
 			assert_int(card.price).override_failure_message(card.id).is_greater_equal(terminal)
+
+
+## Stage 2's cards paid in Findings: those waiting on the family farm, directly or through another
+## stage 2 card (chapter 2's last card ends the stage, so nothing past it counts).
+func _stage_two_findings_cards() -> Array[Dictionary]:
+	var stage := {"family_farm": true}
+	var grew := true
+	while grew:
+		grew = false
+		for card: Dictionary in UpgradeDesk.CARDS:
+			if card.id != "consolidation" and not stage.has(card.id) \
+					and card.get("needs", []).any(func(id: String) -> bool: return stage.has(id)):
+				stage[card.id] = true
+				grew = true
+	var found: Array[Dictionary] = []
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if stage.has(card.id) and card.get("currency") == "findings":
+			found.append(card)
+	return found
+
+
+func test_every_findings_card_of_stage_two_costs_at_least_the_stage_two_minimum() -> void:
+	var cards := _stage_two_findings_cards()
+	assert_bool(cards.any(func(c: Dictionary) -> bool: return c.id == "chute_control")).is_true()
+	for card: Dictionary in cards:
+		assert_int(card.price).override_failure_message(card.id).is_greater_equal(UpgradeDesk.STAGE_TWO_FINDINGS_MIN)
+
+
+func _farm_card_bill(findings: int) -> Dictionary:
+	var save := SaveGame.new()
+	save.findings = findings
+	return UpgradeDesk.costs(UpgradeDesk.card_data(UpgradeDesk.FARM_CARD), save)
+
+
+func test_the_family_farm_also_takes_half_the_findings_banked_when_stamped() -> void:
+	assert_dict(_farm_card_bill(904)).is_equal({coins = 1600, findings = 452})
+	assert_dict(_farm_card_bill(1000)).is_equal({coins = 1600, findings = 500})
+	assert_dict(_farm_card_bill(901)).is_equal({coins = 1600, findings = 450})  # Rounded down.
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data(UpgradeDesk.FARM_CARD))).is_equal({coins = 1600})  # As printed: the fee prints apart (fee_line).
+
+
+func test_the_farms_fee_is_at_least_100_findings_so_a_poorer_archive_cannot_stamp_it() -> void:
+	assert_int(_farm_card_bill(150).findings).is_equal(100)
+	assert_int(_farm_card_bill(0).findings).is_equal(100)
+	var save := SaveGame.new()
+	save.coins = 1600
+	save.findings = 100
+	var card := UpgradeDesk.card_data(UpgradeDesk.FARM_CARD)
+	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card, save))).is_true()
+	save.findings = 99
+	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card, save))).is_false()
+
+
+func test_no_card_but_the_family_farm_charges_a_fee() -> void:
+	var save := SaveGame.new()
+	save.findings = 5000
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if card.id != UpgradeDesk.FARM_CARD:
+			assert_dict(UpgradeDesk.costs(card, save)).override_failure_message(card.id).is_equal(UpgradeDesk.costs(card))
+			assert_str(UpgradeDesk.fee_line(card, save)).override_failure_message(card.id).is_empty()
+
+
+func test_the_farm_card_prints_its_fee_with_todays_amount() -> void:
+	var save := SaveGame.new()
+	save.findings = 904
+	var line := UpgradeDesk.fee_line(UpgradeDesk.card_data(UpgradeDesk.FARM_CARD), save)
+	assert_str(line).contains("50").contains("%").contains("¶452")  # In any language.
+	assert_bool(line.contains("%%")).is_false()
+
+
+func test_chapter_ones_full_archive_after_the_farms_fee_pays_for_at_most_three_of_the_findings_cards_the_farm_deals() -> void:
+	var save := SaveGame.new()
+	save.findings = SaveGame.DESK_LIMITS[&"findings"]
+	var left := save.findings - UpgradeDesk.farm_fee(save)
+	var prices: Array[int] = []
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if card.get("currency") == "findings" and card.get("needs", []).has("family_farm"):
+			prices.append(int(card.price))
+	prices.sort()
+	assert_int(prices.size()).is_greater_equal(4)
+	assert_int(prices[0] + prices[1]).is_less_equal(left)  # The lever and the terminal come at once.
+	assert_int(prices[0] + prices[1] + prices[2] + prices[3]).is_greater(left)
+
+
+func test_stamping_the_family_farm_takes_its_fee_and_logs_the_findings_paid() -> void:
+	var save := _warned()
+	save.tray_unlocked = true
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var card: UpgradeCard = desk._offered.filter(func(c: UpgradeCard) -> bool: return c.id == UpgradeDesk.FARM_CARD).front()
+	save.coins = 1600
+	save.findings = 904
+	desk._on_press = card
+	desk._bottom_out()
+	assert_bool(save.stamped.has(UpgradeDesk.FARM_CARD)).is_true()
+	assert_array([save.coins, save.findings]).is_equal([0, 452])
+	var paid := save.playtest_log.filter(func(e: Dictionary) -> bool: return e.kind == "card" and e.id == UpgradeDesk.FARM_CARD)
+	assert_array(paid.map(func(e: Dictionary) -> Array: return [e.currency, e.price])).is_equal([["coins", 1600], ["findings", 452]])
 
 
 func test_the_first_farm_hand_costs_more_cabbages_than_the_off_site_locker_holds_and_fits_the_corridor_overflow() -> void:
@@ -622,23 +721,6 @@ func test_no_card_is_dealt_before_the_dropping_tray_has_landed() -> void:
 	assert_array(_ids(desk._offered)).is_empty()
 
 
-func test_a_card_dealt_by_a_projector_node_comes_into_a_free_slot_as_soon_as_the_node_is_bought() -> void:
-	var save := _all_stamped_but(["offsite_storage", "seasonal_workforce", "green_thumb", "golden_cabbage", "mechanisation",
-			"standing_seed_order", "own_sales", "own_research", "consolidation"])
-	save.tray_unlocked = true
-	save.supply_warning = true
-	save.supply_shock = true
-	SaveManager.save = save
-	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
-	add_child(desk)
-	assert_array(_ids(desk._offered)).is_empty()
-
-	save.tree_bought.append("storage_1")
-	desk._process(0.0)
-
-	assert_array(_ids(desk._offered)).is_equal(["offsite_storage"])
-
-
 func test_the_consolidation_card_waits_for_the_golden_card_even_on_an_old_save_with_mechanisation() -> void:
 	var save := _all_stamped_but(["golden_cabbage", "consolidation"])
 	assert_bool(UpgradeDesk.share_reached(UpgradeDesk.card_data("consolidation"), save)).is_false()
@@ -786,19 +868,24 @@ func test_an_old_save_with_the_first_three_bin_rebates_gets_five_dollars_a_rotte
 	assert_int(old.bin_coins).is_equal(5)
 
 
-func test_off_site_storage_is_dealt_only_once_the_stock_room_is_bought() -> void:
-	var save := _all_stamped_but(["offsite_storage"])
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["offsite_storage"])
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size())).not_contains(["offsite_storage"])
-	save.tree_bought.append("storage_1")
+func test_off_site_storage_is_dealt_without_the_stock_room_and_costs_1000_coins_and_60_cabbages() -> void:
+	var save := _all_stamped_but(["offsite_storage"])  # No projector node bought.
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["offsite_storage"])
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("offsite_storage"))).is_equal({coins = 1000, stock = 60})
 
 
-func test_off_site_storage_costs_more_units_than_the_start_holds_but_fits_the_stock_room() -> void:
-	var card := UpgradeDesk.card_data("offsite_storage")
-	assert_str(card.currency).is_equal("stock")
-	assert_int(card.price).is_greater(Projector.cap_at(Projector.node_data("storage_1").parent))
-	assert_int(card.price).is_less_equal(Projector.cap_at("storage_1"))
+func test_the_farm_terminal_is_dealt_before_off_site_storage() -> void:
+	var save := _all_stamped_but(["family_farm", "chute_control", "farm_terminal", "offsite_storage"])
+	save.stamped.append("family_farm")
+	save.stamped.append("chute_control")
+	var queue := _next(save.stamped, UpgradeDesk.CARDS.size(), save)
+	assert_int(queue.find("farm_terminal")).is_less(queue.find("offsite_storage"))
+
+
+func test_off_site_storages_cabbages_fit_only_once_the_stock_room_is_bought() -> void:
+	var stock: int = UpgradeDesk.costs(UpgradeDesk.card_data("offsite_storage")).stock
+	assert_int(stock).is_greater(Projector.cap_at(Projector.node_data("storage_1").parent))
+	assert_int(stock).is_less_equal(Projector.cap_at("storage_1"))
 
 
 func test_the_storage_past_the_stock_room_shows_but_waits_for_off_site_storage() -> void:
@@ -3013,3 +3100,28 @@ func test_a_chapter_4_or_5_form_says_what_it_does_in_under_190_english_character
 		var effect := PaperNote.flavour_split(TranslationServer.translate(card.body))[1]
 		assert_int(effect.length()).override_failure_message("%s: %s" % [card.id, effect]).is_less(190)
 	TranslationServer.set_locale(locale)
+
+func test_the_approved_list_lifts_its_papers_off_the_spike_and_drops_them_back_on_close() -> void:
+	SaveManager.save = SaveGame.new()
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var lift := desk.get_node("Pickup") as SoundCue
+	var drop := desk.get_node("Land") as SoundCue
+	desk._open_approved()
+	assert_bool(lift.playing).is_true()
+	assert_bool(drop.playing).is_false()
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	desk._input(esc)
+	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).is_false()
+	assert_bool(drop.playing).is_true()
+
+
+func test_hovering_the_reminder_slip_rustles_like_a_form_in_the_tray() -> void:
+	SaveManager.save = SaveGame.new()
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var rustle := desk.get_node("Hover") as SoundCue
+	desk._on_slip_hover(true)
+	assert_bool(rustle.playing).is_true()

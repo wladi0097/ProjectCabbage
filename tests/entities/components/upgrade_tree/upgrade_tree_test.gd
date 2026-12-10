@@ -135,26 +135,26 @@ func test_a_form_in_the_tray_is_to_be_approved_on_the_desk() -> void:
 	assert_array(UpgradeTree.form_lock(dealt, save)).is_equal(["LOCKED", UpgradeDesk.card_data(dealt).title, UpgradeTree.FORM_ON_DESK])
 
 
-## Every form stamped but OFF-SITE STORAGE (waiting for the STORAGE node) and more than a tray of others.
+## Every form stamped but THE FAMILY FARM (waiting for the boss's warning) and more than a tray of others.
 func _full_tray_save() -> SaveGame:
 	var save := SaveGame.new()
 	save.tray_unlocked = true
 	for card: Dictionary in UpgradeDesk.CARDS:
-		if card.id not in ["offsite_storage", "golden_lamp", "mat_allowance", "stats_ledger", "spoilage_memo", "lab_priority"]:
+		if card.id not in ["family_farm", "golden_lamp", "mat_allowance", "stats_ledger", "spoilage_memo", "lab_priority"]:
 			save.stamped.append(card.id)
 	return save
 
 
 func test_a_locked_node_only_says_its_form_is_on_the_desk_when_that_form_is_really_in_the_tray() -> void:
 	var save := _full_tray_save()
-	# A full tray, dealt before the STORAGE node was bought.
+	# A full tray, dealt before the boss warned.
 	save.offered = PackedStringArray(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save))
 	assert_int(save.offered.size()).is_equal(UpgradeDesk.OFFERED)
-	save.tree_bought = PackedStringArray(["storage_1"])
-	# The queue now puts OFF-SITE STORAGE first, but it waits for a free slot...
+	save.supply_warning = true
+	# The queue now puts THE FAMILY FARM first, but it waits for a free slot...
 	var queue := UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)
-	assert_str(queue[0]).is_equal("offsite_storage")
-	assert_str(UpgradeTree.form_lock("offsite_storage", save)[2]).is_equal(UpgradeTree.FORM_NOT_YET)
+	assert_str(queue[0]).is_equal("family_farm")
+	assert_str(UpgradeTree.form_lock("family_farm", save)[2]).is_equal(UpgradeTree.FORM_NOT_YET)
 	# ...while the form it pushed out of the queue's first three is still in the tray.
 	var pushed_out: String = save.offered[-1]
 	assert_bool(queue.has(pushed_out)).is_false()
@@ -169,12 +169,12 @@ func test_the_desk_keeps_the_forms_in_its_tray_in_the_save_for_the_locked_nodes_
 	desk.set_process(false)
 	var tray := func() -> Array: return desk._offered.map(func(card: UpgradeCard) -> String: return card.id)
 	assert_array(Array(save.offered)).is_equal(tray.call())
-	save.tree_bought = PackedStringArray(["storage_1"])
-	desk._deal()  # A full tray: OFF-SITE STORAGE waits for a slot.
-	assert_str(UpgradeTree.form_lock("offsite_storage", save)[2]).is_equal(UpgradeTree.FORM_NOT_YET)
+	save.supply_warning = true
+	desk._deal()  # A full tray: THE FAMILY FARM waits for a slot.
+	assert_str(UpgradeTree.form_lock("family_farm", save)[2]).is_equal(UpgradeTree.FORM_NOT_YET)
 	desk._stamp_free(desk._offered[0])  # A slot comes free and the form is dealt into it.
 	assert_array(Array(save.offered)).is_equal(tray.call())
-	assert_str(UpgradeTree.form_lock("offsite_storage", save)[2]).is_equal(UpgradeTree.FORM_ON_DESK)
+	assert_str(UpgradeTree.form_lock("family_farm", save)[2]).is_equal(UpgradeTree.FORM_ON_DESK)
 
 func test_a_form_not_dealt_yet_is_named_but_said_not_to_have_reached_the_desk() -> void:
 	var save := SaveGame.new()
@@ -286,10 +286,10 @@ func test_a_category_holds_its_branch_up_to_where_the_next_heading_starts() -> v
 
 func test_the_farm_tree_categories_point_at_upgrades_paid_in_findings() -> void:
 	var save := _rich(["farm_terminal"], 0)
-	save.findings = 260
+	save.findings = FarmTree.price_of("fertiliser", save)
 	var soil := UpgradeTree.theme_members(FarmTree, _theme(FarmTree, "SOIL"))
 	assert_dict(UpgradeTree.next_pick(FarmTree, soil, save)).is_equal({id = "fertiliser", state = "buy"})
-	save.findings = 100
+	save.findings -= 1
 	assert_dict(UpgradeTree.next_pick(FarmTree, soil, save)).is_equal({id = "fertiliser", state = "short"})
 
 
@@ -642,3 +642,34 @@ func test_a_double_click_on_a_node_buys_it_free_and_says_so_like_a_bought_hold()
 	tree._gui_input(click)
 	assert_array(paid).is_equal([["slogan_1", 0]])
 	assert_array(Array(save.tree_bought)).contains(["slogan_1"])
+
+
+func test_a_relay_ticks_only_when_the_mouse_comes_onto_a_new_node() -> void:
+	assert_bool(UpgradeTree.ticks_on_hover("", "slogan_1")).is_true()
+	assert_bool(UpgradeTree.ticks_on_hover("slogan_1", "slogan_2")).is_true()
+	assert_bool(UpgradeTree.ticks_on_hover("slogan_1", "slogan_1")).is_false()  # Still on it: no machine gun.
+	assert_bool(UpgradeTree.ticks_on_hover("slogan_1", "")).is_false()  # Leaving a node is silent.
+
+
+func test_holding_a_node_winds_up_and_letting_go_early_stops_the_wind() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 100
+	var tree := _tree(Projector, save)
+	var wind: AudioStreamPlayer = tree.get_node("HoldWind")
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME * 0.3)
+	assert_bool(wind.playing).override_failure_message("winding while held").is_true()
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	tree._gui_input(release)
+	tree._process(0.0)
+	assert_bool(wind.playing).override_failure_message("stopped on release").is_false()
+
+
+func test_a_node_the_save_cannot_pay_for_does_not_wind_up() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME * 0.3)
+	assert_bool((tree.get_node("HoldWind") as AudioStreamPlayer).playing).is_false()

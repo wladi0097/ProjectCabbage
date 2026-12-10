@@ -53,7 +53,7 @@ extends Node3D
 ## Everything is hidden and does nothing until chapter 3 opens (GameEvents.chapter_3). Sits at the
 ## world origin; the layout is in map_table.tscn.
 ##
-## The swap, in seconds from the request (assets/audio/sources/map_swap/layers puts a hit on each
+## The swap, in seconds from the request (assets/audio/effects/map_swap.wav puts a hit on each
 ## step: change both together):
 ## WEIGHTS_OFF_AT the weights hop off the corners, the things on the sheet tuck away and the free
 ## edge curls up (a roll in the holder that is not the new sheet leaves now); ROLL_UP_AT the sheet

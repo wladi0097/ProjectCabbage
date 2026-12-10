@@ -6,6 +6,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_approve.wav" id="4_approve"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_denied.wav" id="5_denied"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_widen.wav" id="sfx_widen"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/projector_tab_hover.wav" id="sfx_tab_hover"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/projector_tab_grab.wav" id="sfx_tab_grab"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/console_drop.wav" id="sfx_arrive"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="6_interactable"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="7_font"]
 [ext_resource type="PackedScene" path="res://entities/components/upgrade_tree/upgrade_tree.tscn" id="8_tree"]
@@ -99,6 +102,20 @@ layout_mode = 0
 shimmer = true
 
 [node name="Sfx" type="AudioStreamPlayer" parent="Screen"]
+bus = &"SFX"
+
+[node name="TabHover" type="AudioStreamPlayer" parent="Screen"]
+stream = ExtResource("sfx_tab_hover")
+bus = &"SFX"
+
+[node name="TabGrab" type="AudioStreamPlayer" parent="Screen"]
+stream = ExtResource("sfx_tab_grab")
+bus = &"SFX"
+
+[node name="Arrive" type="AudioStreamPlayer" parent="Screen"]
+stream = ExtResource("sfx_arrive")
+volume_db = -8.0
+pitch_scale = 1.12
 bus = &"SFX"
 
 [node name="Grip" type="StaticBody3D" parent="Screen"]

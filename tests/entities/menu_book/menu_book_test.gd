@@ -126,3 +126,26 @@ func test_coins_and_cabbages_pass_the_menu_book_as_they_do_the_ledger() -> void:
 	var ledger_hit := ledger.get_node("Binder/Hit") as StaticBody3D
 	assert_int(hit.collision_layer).is_equal(ledger_hit.collision_layer)
 	assert_int(hit.collision_mask).is_equal(ledger_hit.collision_mask)
+
+
+func test_hovering_the_menu_book_rustles_once_and_not_again_while_the_hand_stays_on_it() -> void:
+	var book := _book()
+	await await_idle_frame()
+	var hit := book.get_node("Book/Hit/Interactable") as Interactable
+	var rustle := book.get_node("Hover") as AudioStreamPlayer
+	Hand._set_hovered(hit)
+	assert_bool(rustle.playing).is_true()
+	rustle.stop()
+	Hand._set_hovered(hit)  # The hand checks every frame; still on it.
+	assert_bool(rustle.playing).is_false()
+	Hand._set_hovered(null)
+	assert_bool(rustle.playing).is_false()  # Leaving is silent.
+
+
+func test_clicking_the_menu_book_thumps_its_cover_with_a_book_click() -> void:
+	var book := _book()
+	await await_idle_frame()
+	var latch := book.get_node("Latch") as AudioStreamPlayer
+	assert_str((latch.stream as AudioStreamRandomizer).get_stream(0).resource_path).contains("book_click")
+	(book.get_node("Book/Hit/Interactable") as Interactable).grabbed.emit()
+	assert_bool(latch.playing).is_true()

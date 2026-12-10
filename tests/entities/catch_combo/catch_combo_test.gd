@@ -14,6 +14,9 @@ func before_test() -> void:
 	SaveManager.save = SaveGame.new()
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
+	# Statics an earlier suite may leave set would excuse every miss (missed_counts).
+	BossReport.up = false
+	FarmTv.away = false
 
 
 func after_test() -> void:
@@ -246,3 +249,17 @@ func test_the_longest_streak_stays_in_the_save_after_a_miss() -> void:
 	combo.missed()
 	catch_times(combo, 2)
 	assert_int(SaveManager.save.best_streak).is_equal(6)
+
+
+func test_losing_a_streak_clunks_the_counter_back_but_a_lone_catch_lost_is_silent() -> void:
+	assert_bool(Combo.streak_lost(0)).is_false()
+	assert_bool(Combo.streak_lost(1)).is_false()
+	assert_bool(Combo.streak_lost(Combo.LOST_AT)).is_true()
+	var combo := spawn()
+	var lost := combo.get_node("Lost") as AudioStreamPlayer
+	catch_times(combo, 1)
+	combo.missed()
+	assert_bool(lost.playing).override_failure_message("one catch lost").is_false()
+	catch_times(combo, 3)
+	combo.missed()
+	assert_bool(lost.playing).override_failure_message("a streak of 3 lost").is_true()

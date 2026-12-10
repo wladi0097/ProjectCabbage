@@ -236,6 +236,11 @@ func test_the_auto_lamp_and_switch_follow_the_standing_order_when_the_shock_swit
 	UpgradeDesk.start_shock(save)
 	console._process(0.0)
 	await await_millis(int(LightSwitch.FLICK_TIME * 1000.0) + 100)
+	# The flick overshoots (TRANS_BACK): under a loaded full run it can still be swinging, so let it settle.
+	for i in 120:
+		if is_equal_approx(console._toggle._pivot.rotation.x, LightSwitch.TILT):
+			break
+		await get_tree().process_frame
 
 	assert_bool(save.auto_buy).is_false()
 	assert_that(console._auto.modulate).is_equal(Console.AUTO_OFF)
@@ -395,3 +400,13 @@ func test_only_a_crate_bought_by_hand_that_costs_more_than_its_cabbages_sell_for
 	console._press()
 	console._press(true)  # The standing order's crate does not count.
 	assert_int(save.loss_packs).is_equal(1)
+
+
+func test_the_auto_switch_snaps_like_a_small_toggle_not_the_buy_buttons_thump() -> void:
+	var console := _rich_console([])
+	var snap := console.get_node("AutoSnap") as SoundCue
+	var press := console.get_node("Press") as SoundCue
+	assert_str(snap.stream.resource_path).contains("schedule_switch")
+	console._toggle_auto()
+	assert_bool(snap.playing).is_true()
+	assert_bool(press.playing).is_false()

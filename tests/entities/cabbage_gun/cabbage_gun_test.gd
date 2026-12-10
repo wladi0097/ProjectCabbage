@@ -280,3 +280,12 @@ func test_a_shot_shakes_the_camera_only_while_camera_shake_is_allowed() -> void:
 		moved = moved or _camera.h_offset != 0.0 or _camera.v_offset != 0.0
 	assert_bool(moved).is_true()
 	SaveManager.settings = kept
+
+
+func test_the_gun_rises_into_the_hand_with_a_slosh_and_a_mechanical_clack() -> void:
+	var gun := spawn()
+	var raise_sound := gun.get_node("Raise") as AudioStreamPlayer
+	assert_bool(raise_sound.playing).is_false()
+	gun.raise()
+	assert_bool(raise_sound.playing).is_true()
+	assert_float(raise_sound.stream.get_length()).is_less_equal(CabbageGun.RAISE_TIME + 0.3)

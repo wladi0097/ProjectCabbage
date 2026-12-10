@@ -298,10 +298,10 @@ func test_the_rocket_waits_on_no_clock_under_a_boss_report_or_the_menu() -> void
 	SaveManager.save = kept
 
 
-func test_the_countdown_starts_at_3_with_the_voice_and_its_lift_off_lands_3_seconds_later() -> void:
+func test_the_countdown_starts_at_3_with_the_voice_and_its_lift_off_lands_4_and_a_half_seconds_later() -> void:
 	var site := _site(_save(_authorised(), RocketSite.PARTS))
 	assert_int(RocketSite.COUNT_FROM).is_equal(3)
-	assert_float(site.lift_off_time()).is_equal(3.0)  # The recording's contract: "lift-off" at 3.0 s.
+	assert_float(site.lift_off_time()).is_equal(4.5)  # The recording's contract: "start" at 4.5 s, a count every 1.5 s.
 	var voice := site.get_node("Voice") as AudioStreamPlayer
 	assert_object(voice.stream).is_not_null()
 	assert_str(String(voice.bus)).is_equal("War")

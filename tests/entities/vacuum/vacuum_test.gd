@@ -282,3 +282,17 @@ func test_in_the_ending_the_robots_fetch_nothing_more_and_drive_home() -> void:
 
 	assert_int(vacuums._spots.size()).is_equal(0)  # The coins stay where they lie,
 	assert_int(vacuums._units[0].state).is_equal(CoinVacuums.State.RETURN)  # and the robot out heads home.
+
+
+func test_picking_a_robot_up_clatters_and_setting_it_down_thunks_and_restarts_its_motor() -> void:
+	var vacuums := _fleet()
+	var unit := vacuums._units[0]
+	var lift := vacuums.get_node("Lift") as AudioStreamPlayer3D
+	var set_down := vacuums.get_node("SetDown") as AudioStreamPlayer3D
+
+	_grip(unit).grabbed.emit()
+	assert_bool(lift.playing).is_true()
+	assert_bool(set_down.playing).is_false()
+
+	_grip(unit).released.emit()
+	assert_bool(set_down.playing).is_true()

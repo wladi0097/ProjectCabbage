@@ -1,9 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/farm_screen/farm_screen.gd" id="1_script"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_bump_1.wav" id="2_plant"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_2.wav" id="3_harvest"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/coin_deposit_1.wav" id="4_buy"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_plant_1.wav" id="fp1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_plant_2.wav" id="fp2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_plant_3.wav" id="fp3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_harvest_1.wav" id="fh1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_harvest_2.wav" id="fh2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_harvest_3.wav" id="fh3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_buy.wav" id="4_buy"]
 [ext_resource type="SystemFont" path="res://assets/fonts/terminal_font.tres" id="5_font"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="6_denied"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_1.wav" id="7_grip"]
@@ -23,6 +27,25 @@
 [ext_resource type="AudioStream" uid="uid://or6jc2voq8j5" path="res://assets/audio/effects/farm_batch_1.wav" id="fb1"]
 [ext_resource type="AudioStream" uid="uid://b4w7x1m7xxb7g" path="res://assets/audio/effects/farm_batch_2.wav" id="fb2"]
 [ext_resource type="AudioStream" uid="uid://rhs7fuq1ytc7" path="res://assets/audio/effects/farm_seed_tick.wav" id="st1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_seed_pick_1.wav" id="sp1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_seed_pick_2.wav" id="sp2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_seed_return.wav" id="sb1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_soil_thump_1.wav" id="sth1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/farm_soil_thump_2.wav" id="sth2"]
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_Plant"]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("fp1")
+stream_1/stream = ExtResource("fp2")
+stream_2/stream = ExtResource("fp3")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_Harvest"]
+random_pitch = 1.06
+streams_count = 3
+stream_0/stream = ExtResource("fh1")
+stream_1/stream = ExtResource("fh2")
+stream_2/stream = ExtResource("fh3")
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_Batch"]
 random_pitch = 1.06
@@ -41,6 +64,18 @@ random_pitch = 1.05
 streams_count = 2
 stream_0/stream = ExtResource("rt1")
 stream_1/stream = ExtResource("rt2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_SeedPick"]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("sp1")
+stream_1/stream = ExtResource("sp2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_SoilThump"]
+random_pitch = 1.06
+streams_count = 2
+stream_0/stream = ExtResource("sth1")
+stream_1/stream = ExtResource("sth2")
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_Clear"]
 random_pitch = 1.05
@@ -163,7 +198,7 @@ theme = SubResource("Terminal")
 script = ExtResource("1_script")
 
 [node name="Plant" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("2_plant")
+stream = SubResource("Rand_Plant")
 volume_db = -8.0
 bus = &"SFX"
 
@@ -181,8 +216,8 @@ volume_db = -6.0
 bus = &"SFX"
 
 [node name="Harvest" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_harvest")
-volume_db = -6.0
+stream = SubResource("Rand_Harvest")
+volume_db = -3.0
 bus = &"SFX"
 
 [node name="GoldHarvest" type="AudioStreamPlayer" parent="."]
@@ -202,7 +237,6 @@ bus = &"SFX"
 
 [node name="Buy" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_buy")
-volume_db = -6.0
 bus = &"SFX"
 
 [node name="Denied" type="AudioStreamPlayer" parent="."]
@@ -212,7 +246,19 @@ bus = &"SFX"
 
 [node name="Grip" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7_grip")
-volume_db = -12.0
+volume_db = -2.5
+bus = &"SFX"
+
+[node name="SeedPick" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_SeedPick")
+bus = &"SFX"
+
+[node name="SeedBack" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sb1")
+bus = &"SFX"
+
+[node name="SoilThump" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_SoilThump")
 bus = &"SFX"
 
 [node name="AutoSeed" type="Button" parent="."]

@@ -412,11 +412,9 @@ func test_everything_needed_before_chapter_3_is_affordable_under_the_starting_li
 		assert_int(bill.get("coins", 0)).override_failure_message(card.id).is_less_equal(save.coin_limit)
 		assert_int(bill.get("findings", 0)).override_failure_message(card.id).is_less_equal(save.findings_limit)
 	# The storage chain to ANNEXED PROVINCE (the last card is paid in more cabbages than the depot
-	# holds; the steps past it are chapter 3's, behind the cash card), and every projector node a card waits for.
-	var needed: Array = UpgradeDesk.CARDS.filter(func(card: Dictionary) -> bool: return card.has("tree")).map(func(card: Dictionary) -> String: return card.tree)
-	assert_array(needed).is_not_empty()
+	# holds; the steps past it are chapter 3's, behind the cash card).
 	for node: Dictionary in Projector.NODES:
-		if (node.get("add", {}).has("storage_cap") and Projector.cap_at(node.id) <= 15000) or node.id in needed:
+		if node.get("add", {}).has("storage_cap") and Projector.cap_at(node.id) <= 15000:
 			assert_int(node.price).override_failure_message(node.id).is_less_equal(save.coin_limit)
 
 

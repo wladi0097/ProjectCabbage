@@ -4,12 +4,28 @@
 [ext_resource type="PackedScene" path="res://entities/vacuum/vacuum_dock.tscn" id="2_dock"]
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="3_cue"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/vacuum_beep.wav" id="4_beep"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/vacuum_lift_1.wav" id="5_lift_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/vacuum_lift_2.wav" id="6_lift_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/vacuum_set_down_1.wav" id="7_down_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/vacuum_set_down_2.wav" id="8_down_2"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_beep"]
 random_pitch = 1.04
 random_volume_offset_db = 1.0
 streams_count = 1
 stream_0/stream = ExtResource("4_beep")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_lift"]
+random_pitch = 1.05
+streams_count = 2
+stream_0/stream = ExtResource("5_lift_1")
+stream_1/stream = ExtResource("6_lift_2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_set_down"]
+random_pitch = 1.04
+streams_count = 2
+stream_0/stream = ExtResource("7_down_1")
+stream_1/stream = ExtResource("8_down_2")
 
 [node name="CoinVacuums" type="Node3D"]
 script = ExtResource("1_script")
@@ -18,6 +34,18 @@ script = ExtResource("1_script")
 
 [node name="Beep" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_beep")
+bus = &"SFX"
+script = ExtResource("3_cue")
+min_interval = 0.2
+
+[node name="Lift" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_lift")
+bus = &"SFX"
+script = ExtResource("3_cue")
+min_interval = 0.2
+
+[node name="SetDown" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_set_down")
 bus = &"SFX"
 script = ExtResource("3_cue")
 min_interval = 0.2

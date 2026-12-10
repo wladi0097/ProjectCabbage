@@ -3,9 +3,9 @@ extends StaticBody3D
 ## A setting's switch: a chunky steel cog on a short post over a small enamel plate, tilted 45° toward
 ## the camera so its teeth read from above. It lies in its own XY plane facing +Z (like a Label3D),
 ## so it can sit flat on any face. Hovered, the cog lifts a little and turns steadily (easing in, and
-## out again once the hand leaves); clicked, it gives a brisk quarter turn and emits `flicked`. The
-## owner flips its setting and calls show_on with the new state. The owner sets `tooltip` (what it
-## switches). Instance cog_switch.tscn. An amber lamp in the cog's hub glows while on and stays
+## out again once the hand leaves) with a small tick; clicked, it gives a brisk quarter turn with a
+## ratchet click and emits `flicked`. The owner flips its setting and calls show_on with the new state.
+## The owner sets `tooltip` (what it switches). Instance cog_switch.tscn. An amber lamp in the cog's hub glows while on and stays
 ## dark while off, so its state reads at a glance.
 
 signal flicked
@@ -36,6 +36,8 @@ var _kicking: Tween
 @onready var _cog: Node3D = $Pivot/Cog
 @onready var _lamp_node: Node3D = $Lamp
 @onready var _interactable: Interactable = $Interactable
+@onready var _hover_sound: AudioStreamPlayer3D = $Hover
+@onready var _click_sound: AudioStreamPlayer3D = $Click
 @onready var _lamp: StandardMaterial3D = _lamp_node.material_override
 @onready var _pivot_rest := _pivot.position
 @onready var _lamp_rest := _lamp_node.position
@@ -65,8 +67,10 @@ static func eased_speed(speed: float, hovered: bool, delta: float) -> float:
 	return 0.0 if not hovered and speed < SPIN_SPEED * 0.01 else speed
 
 
-## Hovered or left (for an owner whose own hit box covers the switch).
+## Hovered or left (for an owner whose own hit box covers the switch). Coming onto it ticks once.
 func set_hovered(on: bool) -> void:
+	if on and not _hovered:
+		_hover_sound.play()
 	_hovered = on
 
 
@@ -80,6 +84,7 @@ func turn() -> void:
 
 
 func _click() -> void:
+	_click_sound.play()
 	turn()
 	flicked.emit()
 
