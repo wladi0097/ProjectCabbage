@@ -332,3 +332,13 @@ func test_the_debug_start_list_shows_its_entries_in_two_columns() -> void:
 	assert_str((left.get_child(0) as Button).text).is_equal(DebugStarts.label_of(DebugStarts.entries()[0]))
 	assert_str((right.get_child(0) as Button).text).is_equal(DebugStarts.label_of(DebugStarts.entries()[ceili(count / 2.0)]))
 	assert_bool(right.get_child_count() >= left.get_child_count() - 1).is_true()
+
+
+func test_every_start_past_chapter_two_holds_the_gold_clearances_as_stamped_cards_not_projector_nodes() -> void:
+	# They were projector nodes once (UpgradeDesk.migrate_gold_hands): a later start has them filed, never in the tray.
+	for path: String in Array(DebugStarts.entries()) + ChapterSelect.STARTS.filter(func(p: String) -> bool: return not p.is_empty()):
+		var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+		for id: String in [Associate.GOLD_SALE, Associate.GOLD_LAB]:
+			assert_bool(save.tree_bought.has(id)).override_failure_message("%s: %s" % [path, id]).is_false()
+			if save.stamped.has("consolidation"):
+				assert_bool(save.stamped.has(id)).override_failure_message("%s: %s" % [path, id]).is_true()
