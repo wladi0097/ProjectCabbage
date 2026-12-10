@@ -20,7 +20,7 @@ script = ExtResource("1_script")
 
 [node name="Shadow" type="Decal" parent="."]
 visible = false
-size = Vector3(0.9, 1.0, 1.4)
+size = Vector3(1.0, 1.0, 1.56)
 texture_albedo = ExtResource("3_shadow")
 modulate = Color(1, 1, 1, 0)
 upper_fade = 0.05
