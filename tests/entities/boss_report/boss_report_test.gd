@@ -14,6 +14,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	TranslationServer.set_locale(_locale)
+	ProjectSettings.set_setting("game/demo", false)
 
 
 func test_a_new_game_opens_with_the_welcome_report_alone() -> void:
@@ -116,6 +117,29 @@ func test_a_report_held_back_comes_up_only_when_the_hold_has_run_out() -> void:
 	boss._process(0.6)
 	assert_bool(Report.up).is_true()
 	SaveManager.save = real
+	Report.up = false
+
+
+func test_the_demos_end_waits_until_the_probation_complete_memo_has_been_shown() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	save.reports = PackedStringArray(["welcome"])
+	save.stamped.append("family_farm")
+	save.milestones.append("demo_complete")
+	SaveManager.save = save
+	ProjectSettings.set_setting("game/demo", true)
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	boss.memo = memo
+	add_child(boss)
+	memo.post(Report.Memo.DEMO_COMPLETE)
+	boss._process(0.6)
+	assert_bool(Report.up).is_false()  # The memo's paper first: DONE on the end quits the demo.
+	memo._queue.clear()
+	boss._process(0.6)
+	ProjectSettings.set_setting("game/demo", false)
+	SaveManager.save = real
+	assert_bool(Report.up).is_true()
 	Report.up = false
 
 

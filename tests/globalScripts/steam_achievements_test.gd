@@ -35,6 +35,7 @@ class FakeSteam:
 
 func after_test() -> void:
 	Profile.clear()
+	ProjectSettings.set_setting("game/demo", false)
 
 
 func test_the_full_game_starts_steam_as_its_own_app_and_the_demo_leaves_it_to_steam() -> void:
@@ -70,3 +71,17 @@ func test_an_unlock_stores_the_stats() -> void:
 	achievements.unlock("units_25")
 	assert_array(fake.achieved).is_equal(["UNITS_25"])
 	assert_int(fake.stores).is_equal(1)
+
+
+func test_steam_only_gets_the_achievements_this_build_has() -> void:
+	Profile.clear()
+	Profile.file(PackedStringArray(["units_25", "demo_complete", "chapter_2"]))
+	var achievements: Node = auto_free(Achievements.new())
+	var fake := FakeSteam.new()
+	achievements.start(fake)
+	assert_array(fake.achieved).is_equal(["UNITS_25", "CHAPTER_2"])
+	ProjectSettings.set_setting("game/demo", true)
+	fake.achieved.clear()
+	achievements.sync(Profile.filed())
+	ProjectSettings.set_setting("game/demo", false)
+	assert_array(fake.achieved).is_equal(["UNITS_25", "DEMO_COMPLETE"])

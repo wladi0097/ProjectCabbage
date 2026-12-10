@@ -278,6 +278,8 @@ func test_the_demo_ends_when_the_family_farm_is_bought_and_its_end_is_the_only_p
 	save.supply_warning = true
 	assert_array(Report.due(save)).not_contains("demo_end")
 	save.stamped.append("family_farm")
+	assert_array(Report.due(save)).is_empty()  # PROBATION COMPLETE first: DONE on the end quits.
+	save.milestones.append("demo_complete")
 	assert_array(Report.due(save)).is_equal(["demo_end"])
 	save.reports.append("demo_end")  # Filed or not, it comes back every time the demo starts.
 	assert_array(Report.due(save)).is_equal(["demo_end"])

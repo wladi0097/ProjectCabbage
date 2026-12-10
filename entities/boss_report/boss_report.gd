@@ -133,6 +133,9 @@ func _process(delta: float) -> void:
 	if _id.is_empty():
 		if _alpha_end.visible or hold > 0.0:
 			return
+		# The demo's end quits on DONE: the memos' papers (PROBATION COMPLETE) go first.
+		if _queue.has("demo_end") and memo is Memo and (memo as Memo).busy():
+			return
 		if _queue.is_empty():
 			if AlphaEnd.due(SaveManager.save):
 				_alpha_end.open()
@@ -178,11 +181,13 @@ func _process(delta: float) -> void:
 
 
 ## The reports due in `save` and not shown yet: the closing paper (a new game after the ending), the
-## welcome, then started events in EVENTS order. Once the demo is over, only its end (demo_end).
+## welcome, then started events in EVENTS order. Once the demo is over, only its end (demo_end), once
+## its memo (DEMO_COMPLETE) is earned.
 static func due(save: SaveGame) -> Array[String]:
 	var out: Array[String] = []
 	if Events.Demo.over(save):
-		out.append("demo_end")
+		if save.milestones.has(Memo.DEMO_COMPLETE.id):  # Its memo first: DONE quits.
+			out.append("demo_end")
 		return out
 	if save.closing_paper and not save.reports.has("closing"):
 		out.append("closing")

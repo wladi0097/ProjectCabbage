@@ -10,6 +10,7 @@ extends Node
 ## takes the id from Steam's launch instead (app_id()).
 const APP_ID := 5613070
 const Demo := preload("res://globalScripts/demo.gd")
+const Memo := preload("res://entities/milestone/milestone_memo.gd")
 
 ## The running Steam (GodotSteam singleton, or a test's fake); null while Steam is not running.
 var steam: Object
@@ -47,8 +48,12 @@ func unlock(id: String) -> void:
 
 
 ## Marks every id in `ids` achieved on Steam (on load: memos filed offline or before Steam), one upload.
+## Only this build's memos (Memo.memos()): the profile may hold the other app's (demo_complete, chapter_2).
 func sync(ids: PackedStringArray) -> void:
-	if ids.is_empty() or steam == null:
+	if steam == null:
+		return
+	ids = PackedStringArray(Array(ids).filter(func(id: String) -> bool: return not Memo.memo(id).is_empty()))
+	if ids.is_empty():
 		return
 	for id in ids:
 		steam.setAchievement(api_name(id))

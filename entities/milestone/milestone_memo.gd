@@ -279,6 +279,10 @@ const MEMOS := [
 	{id = "end_prompt", hook = true, chapter = 5, re = "NO FURTHER QUESTIONS", how = "At the very end, click within 2 seconds.",
 		icon = "clock", note = "You did not hesitate. This has also been noted."},
 ]
+## The demo's own memo (its Steam app's DEMO_COMPLETE), in chapter_2's place: the demo ends where the
+## full game's chapter 2 starts, so FAMILY BUSINESS stays the full game's. Never in the full game (memos()).
+const DEMO_COMPLETE := {id = "demo_complete", card = "family_farm", re = "PROBATION COMPLETE", how = "Finish the demo.",
+	icon = "stamp", note = "Your probation has ended. A full contract is being drafted."}
 ## Ending memos: misses for end_misses, seconds facing the gun for end_hold (at least) and end_prompt (at most).
 const END_MISSES := 25
 const END_HOLD := 60.0
@@ -462,6 +466,11 @@ func post(m: Dictionary) -> void:
 	_queue.append(m)
 
 
+## Whether a paper is up or waiting (the demo's end report waits for it: DONE quits).
+func busy() -> bool:
+	return not _memo.is_empty() or not _queue.is_empty()
+
+
 func _on_paper_input(event: InputEvent) -> void:
 	if _clicked(event):
 		_memo = {}
@@ -625,7 +634,7 @@ static func met(save: SaveGame, m: Dictionary) -> bool:
 ## The first memo met in `save` and not yet earned in it, or {} if none (the Profile aside: a bonus
 ## is earned again in every run).
 static func due(save: SaveGame) -> Dictionary:
-	for m: Dictionary in MEMOS:
+	for m: Dictionary in memos():
 		if not save.milestones.has(m.id) and met(save, m):
 			return m
 	return {}
@@ -656,7 +665,7 @@ static func files_order(filed: PackedStringArray) -> Array[Dictionary]:
 		var m := memo(filed[i])
 		if not m.is_empty():
 			out.append(m)
-	for m: Dictionary in MEMOS:
+	for m: Dictionary in memos():
 		if not filed.has(m.id):
 			out.append(m)
 	return out
@@ -675,17 +684,24 @@ static func reports_order(save: SaveGame) -> Array[String]:
 ## How many of the achievements (MEMOS) are in `filed` (Profile.filed): retired ids and the posted
 ## papers (the spike memo, the closing paper) never count.
 static func filed_count(filed: PackedStringArray) -> int:
-	return MEMOS.filter(func(m: Dictionary) -> bool: return filed.has(m.id)).size()
+	return memos().filter(func(m: Dictionary) -> bool: return filed.has(m.id)).size()
 
 
 ## The memos tab's label: `title` (translated) and the count filed of all, "MEMOS  12 / 34".
 static func memos_tab_text(title: String, filed: PackedStringArray) -> String:
-	return "%s  %d / %d" % [title, filed_count(filed), MEMOS.size()]
+	return "%s  %d / %d" % [title, filed_count(filed), memos().size()]
 
 
-## The memo with id `id`, or {} if there is none.
+## This build's memos (its Steam achievements): MEMOS, in the demo with DEMO_COMPLETE for chapter_2.
+static func memos() -> Array:
+	if not Events.Demo.active():
+		return MEMOS
+	return MEMOS.map(func(m: Dictionary) -> Dictionary: return DEMO_COMPLETE if m.id == "chapter_2" else m)
+
+
+## The memo with id `id` in this build (memos()), or {} if there is none.
 static func memo(id: String) -> Dictionary:
-	for m: Dictionary in MEMOS:
+	for m: Dictionary in memos():
 		if m.id == id:
 			return m
 	return {}

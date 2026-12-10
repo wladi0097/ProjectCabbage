@@ -491,7 +491,7 @@ func test_every_memo_body_and_its_re_line_fit_the_paper_in_every_language() -> v
 	var was := TranslationServer.get_locale()
 	for locale: String in preload("res://tests/game_locales.gd").all():
 		TranslationServer.set_locale(locale)
-		for m: Dictionary in Memo.MEMOS:
+		for m: Dictionary in Memo.MEMOS + [Memo.DEMO_COMPLETE]:
 			var line: String = tr("Effective immediately: ") + tr(m.bonus) if m.has("bonus") else tr(Memo.NO_BONUS)
 			var body := tr(m.get("note", "")) + "\n" + line
 			var drawn := Memo.FONT.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, width, Memo.body_size(body, width))
@@ -836,3 +836,31 @@ func test_switching_the_files_tab_flicks_a_cardboard_tab() -> void:
 	assert_bool(flick.playing).is_false()
 	memo._boss_tab.button_pressed = true
 	assert_bool(flick.playing).is_true()
+
+
+func after_test() -> void:
+	ProjectSettings.set_setting("game/demo", false)
+
+
+func test_the_demo_files_probation_complete_once_the_family_farm_is_bought_in_family_businesss_place() -> void:
+	ProjectSettings.set_setting("game/demo", true)
+	var save := SaveGame.new()
+	save.sold = 50000
+	save.coins = 100000
+	assert_array(Array(_file_all(save))).not_contains(["demo_complete"])  # Not before the farm.
+	save.stamped.append("family_farm")
+	assert_array(Array(_file_all(save))).is_equal(["demo_complete"])  # FAMILY BUSINESS is the full game's.
+	assert_str(Memo.memo("demo_complete").re).is_equal("PROBATION COMPLETE")
+	assert_dict(Memo.memo("chapter_2")).is_empty()
+	assert_int(Memo.memos().size()).is_equal(Memo.MEMOS.size())
+
+
+func test_the_full_game_has_no_demo_memo_in_its_files_counts_or_steam_list() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("family_farm")
+	assert_array(Array(_file_all(save))).not_contains(["demo_complete"])
+	assert_array(Memo.memos().map(func(m: Dictionary) -> String: return m.id)).not_contains(["demo_complete"])
+	assert_dict(Memo.memo("demo_complete")).is_empty()
+	var filed := PackedStringArray(["units_10", "demo_complete"])  # A profile shared with the demo.
+	assert_int(Memo.filed_count(filed)).is_equal(1)
+	assert_array(Memo.files_order(filed).map(func(m: Dictionary) -> String: return m.id)).not_contains(["demo_complete"])
