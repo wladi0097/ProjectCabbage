@@ -8,9 +8,9 @@
 [ext_resource type="PackedScene" path="res://entities/growing_station/growing_station.tscn" id="6_station"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="7_font"]
 [ext_resource type="Script" uid="uid://beu650sdlos0" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
-[ext_resource type="AudioStream" uid="uid://ddh0se6i6mr73" path="res://assets/audio/effects/cabbage_roll_1.wav" id="sfx_cabbage_roll_1"]
-[ext_resource type="AudioStream" uid="uid://kd55yx57t4n6" path="res://assets/audio/effects/cabbage_roll_2.wav" id="sfx_cabbage_roll_2"]
-[ext_resource type="AudioStream" uid="uid://ckxk87o70aaxt" path="res://assets/audio/effects/cabbage_roll_3.wav" id="sfx_cabbage_roll_3"]
+[ext_resource type="AudioStream" uid="uid://jib8m4p7spdv" path="res://assets/audio/effects/mini_chute_drop_1.wav" id="sfx_mini_chute_drop_1"]
+[ext_resource type="AudioStream" uid="uid://dwih513t2kx2m" path="res://assets/audio/effects/mini_chute_drop_2.wav" id="sfx_mini_chute_drop_2"]
+[ext_resource type="AudioStream" uid="uid://dsv0uw0a6vckt" path="res://assets/audio/effects/mini_chute_drop_3.wav" id="sfx_mini_chute_drop_3"]
 [ext_resource type="AudioStream" uid="uid://bg7f15vdlfa0q" path="res://assets/audio/effects/press_lever_1.wav" id="sfx_press_lever_1"]
 [ext_resource type="AudioStream" uid="uid://c0h6xlxy48ea" path="res://assets/audio/effects/press_lever_2.wav" id="sfx_press_lever_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tube_lever_1.wav" id="sfx_tube_lever_1"]
@@ -60,9 +60,9 @@ stream_2/stream = ExtResource("sfx_tube_tick_3")
 random_pitch = 1.15
 random_volume_offset_db = 1.5
 streams_count = 3
-stream_0/stream = ExtResource("sfx_cabbage_roll_1")
-stream_1/stream = ExtResource("sfx_cabbage_roll_2")
-stream_2/stream = ExtResource("sfx_cabbage_roll_3")
+stream_0/stream = ExtResource("sfx_mini_chute_drop_1")
+stream_1/stream = ExtResource("sfx_mini_chute_drop_2")
+stream_2/stream = ExtResource("sfx_mini_chute_drop_3")
 
 [node name="MiniDrop" type="Node3D" unique_id=170863201]
 script = ExtResource("1_drop")

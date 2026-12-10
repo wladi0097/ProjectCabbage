@@ -38,3 +38,10 @@ func test_a_grown_mini_lights_the_collar_cold_blue_and_it_fades_back_to_dark() -
 	assert_float(glow.emission_energy_multiplier).is_greater(0.5)
 	await get_tree().create_timer(GrowingStation.GLOW_FADE + 0.2).timeout
 	assert_float(glow.emission_energy_multiplier).is_equal_approx(0.0, 0.001)
+
+
+func test_a_mini_growing_hums_quietly_under_the_stations_own_delivery_thud() -> void:
+	var station: Node3D = auto_free(load("res://entities/growing_station/growing_station.tscn").instantiate())
+	var clunk := station.get_node("Clunk") as AudioStreamPlayer3D
+	var thud := station.get_node("Thud") as AudioStreamPlayer3D
+	assert_float(clunk.volume_db).is_less(thud.volume_db)  # It happens often: a background pulse, never a hit.

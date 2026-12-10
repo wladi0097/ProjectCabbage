@@ -367,3 +367,11 @@ func test_dragging_the_tube_lever_over_a_notch_plays_a_tick() -> void:
 func test_a_fast_sweep_over_the_tube_levers_notches_cannot_machine_gun_ticks() -> void:
 	var tick := _lever_drop().get_node("Tick") as SoundCue
 	assert_float(tick.min_interval).is_greater_equal(0.05)
+
+
+func test_a_mini_dropping_into_the_chute_plays_its_own_soft_chute_takes_not_the_feeders_roll() -> void:
+	var drop: MiniDrop = auto_free(SCENE.instantiate())
+	var takes := (drop.get_node("Whoosh") as AudioStreamPlayer3D).stream as AudioStreamRandomizer
+	assert_int(takes.streams_count).is_equal(3)
+	for i in takes.streams_count:
+		assert_str(takes.get_stream(i).resource_path).contains("mini_chute_drop_")

@@ -706,3 +706,28 @@ func test_the_desk_coins_play_the_merge_sound_from_the_world() -> void:
 		if world.get_connection_signal(i) == &"merging" and str(world.get_connection_target(i)) == "Coins/Merge":
 			wired = true
 	assert_bool(wired).is_true()
+
+
+## Property `prop` of node `path` as set in MainStoryWorld.tscn (null if left at its default).
+func _world_prop(world: SceneState, path: String, prop: StringName) -> Variant:
+	for n in world.get_node_count():
+		if str(world.get_node_path(n)) == "./" + path:
+			for p in world.get_node_property_count(n):
+				if world.get_node_property_name(n, p) == prop:
+					return world.get_node_property_value(n, p)
+	return null
+
+
+func test_a_shower_of_coins_on_the_desk_never_stacks_into_a_wall_of_hits() -> void:
+	var world := preload("res://worlds/MainStoryWorld.tscn").get_state()
+	for path in ["Coins/Bounce", "Coins/Land"]:
+		assert_int(_world_prop(world, path, &"max_polyphony")).is_less_equal(2)
+		assert_float(_world_prop(world, path, &"min_interval")).is_greater_equal(0.05)
+
+
+func test_a_coin_landing_on_the_desk_plays_its_own_soft_takes_not_the_shared_coin_land() -> void:
+	var world := preload("res://worlds/MainStoryWorld.tscn").get_state()
+	var takes := _world_prop(world, "Coins/Land", &"stream") as AudioStreamRandomizer
+	assert_int(takes.streams_count).is_equal(3)
+	for i in takes.streams_count:
+		assert_str(takes.get_stream(i).resource_path).contains("coin_desk_land_")

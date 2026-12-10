@@ -68,8 +68,9 @@
 [ext_resource type="AudioStream" uid="uid://bxe3gjijfkysf" path="res://assets/audio/effects/coin_deposit_1.wav" id="sfx_coin_deposit_1"]
 [ext_resource type="AudioStream" uid="uid://c7oewpivfqmbt" path="res://assets/audio/effects/coin_deposit_2.wav" id="sfx_coin_deposit_2"]
 [ext_resource type="AudioStream" uid="uid://cwa0pheh5fb70" path="res://assets/audio/effects/coin_deposit_3.wav" id="sfx_coin_deposit_3"]
-[ext_resource type="AudioStream" uid="uid://c1k1glyx6wyap" path="res://assets/audio/effects/coin_land_1.wav" id="sfx_coin_land_1"]
-[ext_resource type="AudioStream" uid="uid://cmixmtnt1wv5u" path="res://assets/audio/effects/coin_land_2.wav" id="sfx_coin_land_2"]
+[ext_resource type="AudioStream" uid="uid://c4cxqwhddj4dg" path="res://assets/audio/effects/coin_desk_land_1.wav" id="sfx_coin_desk_land_1"]
+[ext_resource type="AudioStream" uid="uid://dslw06d4kifxb" path="res://assets/audio/effects/coin_desk_land_2.wav" id="sfx_coin_desk_land_2"]
+[ext_resource type="AudioStream" uid="uid://i4tbp50niuph" path="res://assets/audio/effects/coin_desk_land_3.wav" id="sfx_coin_desk_land_3"]
 [ext_resource type="AudioStream" uid="uid://68bbg5xw06t1" path="res://assets/audio/effects/coin_return_1.wav" id="sfx_coin_return_1"]
 [ext_resource type="AudioStream" uid="uid://cunasb3j5nubi" path="res://assets/audio/effects/coin_return_2.wav" id="sfx_coin_return_2"]
 [ext_resource type="AudioStream" uid="uid://dc4ljvl6l0dq2" path="res://assets/audio/effects/tally_tick_1.wav" id="sfx_tally_tick_1"]
@@ -206,9 +207,10 @@ stream_2/stream = ExtResource("sfx_coin_bounce_3")
 [sub_resource type="AudioStreamRandomizer" id="Rand_coin_land"]
 random_pitch = 1.15
 random_volume_offset_db = 1.5
-streams_count = 2
-stream_0/stream = ExtResource("sfx_coin_land_1")
-stream_1/stream = ExtResource("sfx_coin_land_2")
+streams_count = 3
+stream_0/stream = ExtResource("sfx_coin_desk_land_1")
+stream_1/stream = ExtResource("sfx_coin_desk_land_2")
+stream_2/stream = ExtResource("sfx_coin_desk_land_3")
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_coin_collect"]
 random_pitch = 1.12
@@ -426,16 +428,18 @@ deposit = NodePath("../TallyMachine/Intake")
 
 [node name="Bounce" type="AudioStreamPlayer3D" parent="Coins" unique_id=1514279270]
 stream = SubResource("Rand_coin_bounce")
-max_polyphony = 3
+max_polyphony = 2
 bus = &"SFX"
 script = ExtResource("13_cue")
+min_interval = 0.05
 
 [node name="Land" type="AudioStreamPlayer3D" parent="Coins" unique_id=1765195357]
 stream = SubResource("Rand_coin_land")
 volume_db = -4.0
-max_polyphony = 3
+max_polyphony = 2
 bus = &"SFX"
 script = ExtResource("13_cue")
+min_interval = 0.05
 
 [node name="Collect" type="AudioStreamPlayer3D" parent="Coins" unique_id=767670609]
 stream = SubResource("Rand_coin_collect")
