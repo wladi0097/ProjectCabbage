@@ -67,6 +67,22 @@ func test_a_memo_without_a_bonus_only_files_itself() -> void:
 	assert_int(save.findings_per_cabbage).is_equal(fresh.findings_per_cabbage)
 
 
+func test_memos_kept_off_steam_are_still_filed_in_the_game_with_their_bonus() -> void:
+	var off := ["units_10", "units_25", "units_250", "units_2500", "coins_10000", "catches_50", "harvest_1"]
+	var save := SaveGame.new()
+	save.sold = 2500
+	save.coins = 10000
+	save.catches = 50
+	save.farm_harvests = 1
+	_file_all(save)
+	for id: String in off:
+		assert_bool(Memo.memo(id).get("steam", true)).override_failure_message(id).is_false()
+		assert_bool(save.milestones.has(id)).override_failure_message(id).is_true()
+	var fresh := SaveGame.new()
+	Memo.apply(fresh, Memo.memo("units_25"))
+	assert_float(fresh.marketing).is_equal_approx(SaveGame.new().marketing * 1.25, 0.0001)
+
+
 func test_coin_memos_count_coins_on_hand() -> void:
 	var save := SaveGame.new()
 	save.coins = 999

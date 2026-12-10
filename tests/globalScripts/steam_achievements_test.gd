@@ -55,11 +55,11 @@ func test_the_game_runs_without_steam() -> void:
 
 func test_filed_memos_sync_to_steam_on_startup() -> void:
 	Profile.clear()
-	Profile.file(PackedStringArray(["units_25", "units_100"]))
+	Profile.file(PackedStringArray(["units_1000", "units_100"]))
 	var achievements: Node = auto_free(Achievements.new())
 	var fake := FakeSteam.new()
 	achievements.start(fake)
-	assert_array(fake.achieved).is_equal(["UNITS_25", "UNITS_100"])
+	assert_array(fake.achieved).is_equal(["UNITS_1000", "UNITS_100"])
 	assert_int(fake.stores).is_equal(1)
 
 
@@ -68,20 +68,49 @@ func test_an_unlock_stores_the_stats() -> void:
 	var achievements: Node = auto_free(Achievements.new())
 	var fake := FakeSteam.new()
 	achievements.start(fake)
-	achievements.unlock("units_25")
-	assert_array(fake.achieved).is_equal(["UNITS_25"])
+	achievements.unlock("units_1000")
+	assert_array(fake.achieved).is_equal(["UNITS_1000"])
 	assert_int(fake.stores).is_equal(1)
 
 
 func test_steam_only_gets_the_achievements_this_build_has() -> void:
 	Profile.clear()
-	Profile.file(PackedStringArray(["units_25", "demo_complete", "chapter_2"]))
+	Profile.file(PackedStringArray(["units_1000", "demo_complete", "chapter_2"]))
 	var achievements: Node = auto_free(Achievements.new())
 	var fake := FakeSteam.new()
 	achievements.start(fake)
-	assert_array(fake.achieved).is_equal(["UNITS_25", "CHAPTER_2"])
+	assert_array(fake.achieved).is_equal(["UNITS_1000", "CHAPTER_2"])
 	ProjectSettings.set_setting("game/demo", true)
 	fake.achieved.clear()
 	achievements.sync(Profile.filed())
 	ProjectSettings.set_setting("game/demo", false)
-	assert_array(fake.achieved).is_equal(["UNITS_25", "DEMO_COMPLETE"])
+	assert_array(fake.achieved).is_equal(["UNITS_1000", "DEMO_COMPLETE"])
+
+
+const OFF_STEAM := ["units_10", "units_25", "units_250", "units_2500", "coins_10000", "catches_50", "harvest_1"]
+
+
+func test_the_seven_small_memos_are_never_sent_to_steam() -> void:
+	Profile.clear()
+	Profile.file(PackedStringArray(OFF_STEAM + ["units_100"]))
+	var achievements: Node = auto_free(Achievements.new())
+	var fake := FakeSteam.new()
+	achievements.start(fake)
+	assert_array(fake.achieved).is_equal(["UNITS_100"])
+	achievements.unlock("units_25")
+	assert_array(fake.achieved).is_equal(["UNITS_100"])
+	assert_int(fake.stores).is_equal(1)
+	for id: String in OFF_STEAM:
+		assert_bool(Achievements.is_steam(Memo.memo(id))).override_failure_message(id).is_false()
+
+
+func _steam_count() -> int:
+	return Memo.memos().filter(func(m: Dictionary) -> bool: return Achievements.is_steam(m)).size()
+
+
+func test_neither_the_full_game_nor_the_demo_sends_more_than_steams_100_achievements() -> void:
+	assert_int(_steam_count()).is_less_equal(100)
+	ProjectSettings.set_setting("game/demo", true)
+	var demo := _steam_count()
+	ProjectSettings.set_setting("game/demo", false)
+	assert_int(demo).is_less_equal(100)

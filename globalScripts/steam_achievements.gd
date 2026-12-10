@@ -49,15 +49,21 @@ func unlock(id: String) -> void:
 
 ## Marks every id in `ids` achieved on Steam (on load: memos filed offline or before Steam), one upload.
 ## Only this build's memos (Memo.memos()): the profile may hold the other app's (demo_complete, chapter_2).
+## Never one marked `steam = false` (is_steam).
 func sync(ids: PackedStringArray) -> void:
 	if steam == null:
 		return
-	ids = PackedStringArray(Array(ids).filter(func(id: String) -> bool: return not Memo.memo(id).is_empty()))
+	ids = PackedStringArray(Array(ids).filter(func(id: String) -> bool: return is_steam(Memo.memo(id))))
 	if ids.is_empty():
 		return
 	for id in ids:
 		steam.setAchievement(api_name(id))
 	steam.storeStats()
+
+
+## Whether `memo` (a memos() entry, or {} for none in this build) is a Steam achievement.
+static func is_steam(memo: Dictionary) -> bool:
+	return not memo.is_empty() and memo.get("steam", true)
 
 
 ## The Steam API name of memo `id`.

@@ -35,21 +35,23 @@ const Events := preload("res://globalScripts/game_events.gd")
 ## ending, which is never saved).
 ## Optional `chapter`: until the Profile has seen that chapter (Profile.reached) the unfiled memo is
 ## a "?" card in the FILES, so its title spoils nothing.
+## Optional `steam = false`: never sent to Steam (Steam allows 100 achievements per app and the full
+## game has more memos); still filed, shown in the FILES and its bonus applied like any other.
 const MEMOS := [
-	{id = "units_10", stat = "sold", at = 10, re = "NOTED IN TRIPLICATE", how = "Sell 10 cabbages.", icon = "cabbage",
+	{id = "units_10", steam = false, stat = "sold", at = 10, re = "NOTED IN TRIPLICATE", how = "Sell 10 cabbages.", icon = "cabbage",
 		note = "Ten cabbages have left the building. This has been noted in triplicate."},
-	{id = "units_25", stat = "sold", at = 25, key = "marketing", mul = 1.25, re = "OUTPUT OBSERVED", how = "Sell 25 cabbages.",
+	{id = "units_25", steam = false, stat = "sold", at = 25, key = "marketing", mul = 1.25, re = "OUTPUT OBSERVED", how = "Sell 25 cabbages.",
 		icon = "cabbage", note = "Your output has been observed.", bonus = "The street accepts prices 25% higher."},
 	{id = "units_100", stat = "sold", at = 100, key = "findings_per_cabbage", mul = 2, re = "CONTRIBUTION NOTED",
 		how = "Sell 100 cabbages.", icon = "cabbage", note = "Management notes your contribution.",
 		bonus = "The research lab files twice the Findings."},
-	{id = "units_250", stat = "sold", at = 250, key = "associate_speed", mul = 1.5, re = "WALKING IS BILLABLE",
+	{id = "units_250", steam = false, stat = "sold", at = 250, key = "associate_speed", mul = 1.5, re = "WALKING IS BILLABLE",
 		how = "Sell 250 cabbages.", icon = "cabbage", note = "Associates were reminded that walking is billable.",
 		bonus = "Hired hands move 50% faster."},
 	{id = "units_1000", stat = "sold", at = 1000, key = "hand_output", mul = 1.5, re = "THE BOARD DID NOT RESPOND",
 		how = "Sell 1K cabbages.", icon = "cabbage", note = "The board has been informed. It did not respond.",
 		bonus = "Hired hands make 50% more trips."},
-	{id = "units_2500", stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "LAMINATED",
+	{id = "units_2500", steam = false, stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "LAMINATED",
 		how = "Sell 2.5K cabbages.", icon = "cabbage", note = "Your figures have been laminated.",
 		bonus = "Hired hands move 50% faster."},
 	# The street pays double from 8,500 sold (round 2 point 19: at 10,000 it came 13 min after the
@@ -61,13 +63,13 @@ const MEMOS := [
 		icon = "cabbage", note = "The plaque has been reconsidered."},
 	{id = "coins_1000", stat = "coins", at = 1000, re = "LIQUIDITY DETECTED", how = "Hold $1K at once.",
 		icon = "coin", note = "Liquidity has been detected at your desk."},
-	{id = "coins_10000", stat = "coins", at = 10000, re = "PLEASE STOP COUNTING ALOUD", how = "Hold $10K at once.",
+	{id = "coins_10000", steam = false, stat = "coins", at = 10000, re = "PLEASE STOP COUNTING ALOUD", how = "Hold $10K at once.",
 		icon = "coin", note = "Accounts asks that you stop counting it aloud."},
 	{id = "coins_100000", stat = "coins", at = 100000, re = "PROPERTY OF A SPREADSHEET", how = "Hold $100K at once.",
 		icon = "coin", note = "This sum is now the property of a spreadsheet."},
 	{id = "catches_1", stat = "catches", at = 1, re = "CABBAGE INTERCEPTED", how = "Catch a cabbage as it leaves the chute.",
 		icon = "catch", note = "Gravity has been overruled. Gravity has been informed."},
-	{id = "catches_50", stat = "catches", at = 50, re = "COMPANY REFLEXES", how = "Catch 50 cabbages in mid-air.",
+	{id = "catches_50", steam = false, stat = "catches", at = 50, re = "COMPANY REFLEXES", how = "Catch 50 cabbages in mid-air.",
 		icon = "catch", note = "Your reflexes are company property."},
 	{id = "catches_500", stat = "catches", at = 500, re = "THE CHUTE HAS COMPLAINED", how = "Catch 500 cabbages in mid-air.",
 		icon = "catch", note = "The chute has filed a complaint."},
@@ -122,7 +124,7 @@ const MEMOS := [
 		how = "Land a sale in a lit crate in a Golden Age, with the catch combo at its maximum.", icon = "chart",
 		note = "Three initiatives aligned at once. A consultant has asked to be credited."},
 	# ---- Chapter 2: the family farm on the TV.
-	{id = "harvest_1", stat = "farm_harvests", at = 1, chapter = 2, re = "FIRST HARVEST", how = "Harvest a square on the farm.",
+	{id = "harvest_1", steam = false, stat = "farm_harvests", at = 1, chapter = 2, re = "FIRST HARVEST", how = "Harvest a square on the farm.",
 		icon = "field", note = "The soil has delivered. It will be asked to do so again."},
 	{id = "harvest_500", stat = "farm_harvests", at = 500, chapter = 2, re = "NO WEEKENDS", how = "Harvest 500 squares on the farm.",
 		icon = "field", note = "The farm is now a process. It does not get weekends."},
