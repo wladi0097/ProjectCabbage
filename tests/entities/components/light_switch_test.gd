@@ -17,6 +17,28 @@ func test_pressing_a_switch_flicks_it() -> void:
 	assert_int(flicks[0]).is_equal(1)
 
 
+func test_flicking_the_switch_by_hand_snaps_it_with_a_bakelite_click() -> void:
+	var switch := _switch("Desk lamp")
+	var click := switch.get_node("Click") as SoundCue
+	assert_bool(click.playing).is_false()
+	Interactable.of(switch).grabbed.emit()
+	assert_bool(click.playing).is_true()
+
+
+func test_a_hovered_switch_lifts_its_toggle_a_hair_and_settles_back_after() -> void:
+	var switch := _switch("Desk lamp")
+	var pivot := switch.get_node("Pivot") as Node3D
+	var rest := pivot.position
+	var hover := Interactable.of(switch)
+	assert_bool(hover.has_feel()).is_true()
+	hover.hovered.emit()
+	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
+	assert_float(pivot.position.z).is_greater(rest.z)
+	hover.unhovered.emit()
+	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
+	assert_vector(pivot.position).is_equal_approx(rest, Vector3.ONE * 0.0001)
+
+
 func test_a_disabled_switch_does_not_catch_the_hand() -> void:
 	var switch := _switch("Desk lamp")
 	switch.set_enabled(false)

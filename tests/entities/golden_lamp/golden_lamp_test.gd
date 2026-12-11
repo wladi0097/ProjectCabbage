@@ -248,3 +248,13 @@ func test_the_research_lights_rings_turn_slowly_and_steadily_never_a_blink() -> 
 	var was := ring.rotation.y
 	light._spin(1.0)
 	assert_float(ring.rotation.y - was).is_equal_approx(light.spin_speed, 0.0001)
+
+
+func test_the_lamp_reacts_to_the_hand_and_a_tap_gives_a_small_metal_tink() -> void:
+	stamp()
+	var lamp := spawn()
+	var hint := lamp.get_node("Hit/Interactable") as Interactable
+	assert_bool(hint.has_feel()).is_true()
+	assert_object(hint.feel_node).is_same(lamp.get_node("Model"))
+	hint.grabbed.emit()
+	assert_bool((lamp.get_node("Tap") as SoundCue).playing).is_true()

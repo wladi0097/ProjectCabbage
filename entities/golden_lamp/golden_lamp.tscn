@@ -7,6 +7,18 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tray_drop.wav" id="5_thud"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_font"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="7_interactable"]
+[ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="tap_cue"]
+[ext_resource type="AudioStream" uid="uid://i7ijmk5u3mxh" path="res://assets/audio/effects/gear_click_1.wav" id="tap_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/gear_click_2.wav" id="tap_2"]
+[ext_resource type="AudioStream" uid="uid://dmx7jmvbknm4b" path="res://assets/audio/effects/gear_click_3.wav" id="tap_3"]
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_tap"]
+random_pitch = 1.08
+random_volume_offset_db = 1.0
+streams_count = 3
+stream_0/stream = ExtResource("tap_1")
+stream_1/stream = ExtResource("tap_2")
+stream_2/stream = ExtResource("tap_3")
 
 [sub_resource type="BoxShape3D" id="LampShape"]
 size = Vector3(0.26, 0.34, 0.18)
@@ -24,8 +36,12 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.067, 0.132, 0.023)
 shape = SubResource("LampShape")
 
-[node name="Interactable" type="Node" parent="Hit"]
+[node name="Interactable" type="Node" parent="Hit" node_paths=PackedStringArray("feel_node")]
 script = ExtResource("7_interactable")
+feel_node = NodePath("../../Model")
+feel_offset = Vector3(0, 0.005, 0)
+press_offset = Vector3(0, -0.004, 0)
+feel_hover = true
 
 [node name="Glow" type="OmniLight3D" parent="."]
 light_bake_mode = 0
@@ -63,3 +79,11 @@ bus = &"SFX"
 stream = ExtResource("5_thud")
 volume_db = -4.0
 bus = &"SFX"
+
+[node name="Tap" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_tap")
+volume_db = -14.0
+pitch_scale = 1.1
+bus = &"SFX"
+script = ExtResource("tap_cue")
+min_interval = 0.08

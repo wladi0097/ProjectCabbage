@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/chute_shut.wav" id="7_shut"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/chute_lift.wav" id="8_lift"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/chute_lever_land.wav" id="9_land"]
+[ext_resource type="PackedScene" path="res://entities/components/hover_tick.tscn" id="hover_tick_1"]
 
 [sub_resource type="BoxShape3D" id="HandleHit"]
 size = Vector3(0.12, 0.34, 0.16)
@@ -60,3 +61,5 @@ tooltip = "Supply interruption lever.
 Pull down to shut the chute and keep cabbages in stock. Pull up to reopen."
 grip_height = 0.03
 reach = true
+
+[node name="HoverTick" parent="." instance=ExtResource("hover_tick_1")]

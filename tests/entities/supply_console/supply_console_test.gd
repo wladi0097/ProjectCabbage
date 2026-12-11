@@ -410,3 +410,32 @@ func test_the_auto_switch_snaps_like_a_small_toggle_not_the_buy_buttons_thump() 
 	console._toggle_auto()
 	assert_bool(snap.playing).is_true()
 	assert_bool(press.playing).is_false()
+
+
+func test_hovering_the_buy_button_sinks_its_plunger_a_little_with_a_tick_and_it_comes_back_up_after() -> void:
+	var console := _rich_console([])
+	var skeleton := console.get_node("Model/Armature/Skeleton3D") as Skeleton3D
+	var bone := skeleton.find_bone("Plunger")
+	var rest := skeleton.get_bone_rest(bone).origin
+	var button := console.get_node("Button/Interactable") as Interactable
+	button.hovered.emit()
+	assert_bool((console.get_node("HoverTick") as SoundCue).playing).is_true()
+	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
+	assert_float(skeleton.get_bone_pose_position(bone).distance_to(rest)).is_greater(0.0)
+	button.unhovered.emit()
+	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
+	assert_vector(skeleton.get_bone_pose_position(bone)).is_equal_approx(rest, Vector3.ONE * 0.0001)
+
+
+func test_hovering_the_auto_buy_switch_lifts_its_toggle_and_it_settles_back_after() -> void:
+	var console := _rich_console([])
+	var pivot := console.get_node("Auto/Toggle/Pivot") as Node3D
+	var rest := pivot.position
+	var hit := console.get_node("AutoSwitch/Interactable") as Interactable
+	assert_bool(hit.has_feel()).is_true()
+	hit.hovered.emit()
+	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
+	assert_float(pivot.position.z).is_greater(rest.z)
+	hit.unhovered.emit()
+	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
+	assert_vector(pivot.position).is_equal_approx(rest, Vector3.ONE * 0.0001)

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" uid="uid://bx20i773v4fc8" path="res://assets/audio/effects/gear_hover_1.wav" id="2_tick_1"]
+[ext_resource type="AudioStream" uid="uid://cproxoqhktx0e" path="res://assets/audio/effects/gear_hover_2.wav" id="3_tick_2"]
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_tick"]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("2_tick_1")
+stream_1/stream = ExtResource("3_tick_2")
+
+[node name="HoverTick" type="AudioStreamPlayer3D"]
+stream = SubResource("Rand_tick")
+volume_db = -16.0
+bus = &"SFX"
+script = ExtResource("1_cue")
+min_interval = 0.1
+max_instances = 2

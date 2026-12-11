@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://entities/components/light_switch.gd" id="1_switch"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="2_interactable"]
+[ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="3_cue"]
+[ext_resource type="AudioStream" uid="uid://d0rnf1uywupsm" path="res://assets/audio/effects/schedule_switch.wav" id="4_snap"]
 
 [sub_resource type="BoxMesh" id="PlateBox"]
 size = Vector3(0.036, 0.05, 0.006)
@@ -30,6 +32,12 @@ roughness = 0.3
 emission_enabled = true
 emission = Color(1, 0.62, 0.18, 1)
 emission_energy_multiplier = 0.0
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_snap"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("4_snap")
 
 [sub_resource type="BoxShape3D" id="Hit"]
 size = Vector3(0.046, 0.06, 0.02)
@@ -60,7 +68,17 @@ material_override = SubResource("LampGlass")
 [node name="Shape" type="CollisionShape3D" parent="."]
 shape = SubResource("Hit")
 
-[node name="Interactable" type="Node" parent="."]
+[node name="Interactable" type="Node" parent="." node_paths=PackedStringArray("feel_node")]
 script = ExtResource("2_interactable")
 pressable = true
 grip_height = 0.02
+feel_node = NodePath("../Pivot")
+feel_offset = Vector3(0, 0, 0.002)
+press_offset = Vector3(0, 0, -0.002)
+
+[node name="Click" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("Rand_snap")
+volume_db = -6.0
+bus = &"SFX"
+script = ExtResource("3_cue")
+min_interval = 0.08

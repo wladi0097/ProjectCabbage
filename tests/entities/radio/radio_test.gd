@@ -46,3 +46,25 @@ func test_a_war_pauses_the_radio_and_only_a_radio_left_on_plays_again_after_it()
 	assert_bool(Radio.playing(true, false)).is_true()  # On before: back after.
 	assert_bool(Radio.playing(false, false)).is_false()  # Off before: stays off.
 	assert_bool(Radio.playing(false, true)).is_false()
+
+
+func test_hovering_a_key_sinks_its_cap_a_little_with_a_tick_and_it_comes_back_up_after() -> void:
+	var real := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.stamped.append("radio")
+	var radio: Radio = auto_free(load("res://entities/radio/radio.tscn").instantiate())
+	add_child(radio)
+	var skeleton := radio.get_node("Model/Armature/Skeleton3D") as Skeleton3D
+	var bone := skeleton.find_bone("PlayKey")
+	var rest := skeleton.get_bone_rest(bone).origin
+	var key := radio.get_node("PlayKey/Interactable") as Interactable
+	key.hovered.emit()
+	assert_bool((radio.get_node("HoverTick") as SoundCue).playing).is_true()
+	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
+	var sunk := rest.y - skeleton.get_bone_pose_position(bone).y
+	assert_float(sunk).is_greater(0.0)
+	assert_float(sunk).is_less(Radio.KEY_DEPTH * 0.5)
+	key.unhovered.emit()
+	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
+	assert_vector(skeleton.get_bone_pose_position(bone)).is_equal_approx(rest, Vector3.ONE * 0.0001)
+	SaveManager.save = real

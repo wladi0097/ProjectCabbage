@@ -99,3 +99,25 @@ func test_the_lever_thuds_onto_the_chute_when_its_card_is_stamped() -> void:
 	save.stamped.append("chute_control")
 	lever._process(0.0)
 	assert_bool(land.playing).is_true()
+
+
+func test_hovered_the_lever_takes_up_its_slack_toward_the_way_it_will_swing() -> void:
+	assert_float(ChuteLever.hover_nudge(false)).is_greater(0.0)  # Open: the next pull swings it down.
+	assert_float(ChuteLever.hover_nudge(true)).is_less(0.0)  # Shut: the next pull lifts it.
+	assert_float(signf(ChuteLever.hover_nudge(false))).is_equal(
+			signf(ChuteLever.lever_angle(true) - ChuteLever.lever_angle(false)))
+
+
+func test_hovering_the_lever_ticks_and_nudges_it_and_it_settles_back_when_the_hand_leaves() -> void:
+	var save := SaveGame.new()
+	save.stamped.append(ChuteLever.CARD)
+	var lever := _lever(save)
+	var handle := lever.get_node("Arm/Handle/Interactable") as Interactable
+	var arm := lever.get_node("Arm/Lever") as Node3D
+	handle.hovered.emit()
+	assert_bool((lever.get_node("HoverTick") as SoundCue).playing).is_true()
+	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
+	assert_float(arm.rotation.z).is_equal_approx(ChuteLever.hover_nudge(false), 0.001)
+	handle.unhovered.emit()
+	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
+	assert_float(arm.rotation.z).is_equal_approx(0.0, 0.001)
