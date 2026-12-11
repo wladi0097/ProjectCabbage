@@ -201,6 +201,8 @@ const THEMES := [
 
 ## Nodes on show when the view was last fitted (a card that shows more refits it).
 var _fitted := -1
+## The ON HAND cash: rolls while the sheet is watched.
+var _coins := RollingNumber.new()
 
 
 func _ready() -> void:
@@ -217,7 +219,9 @@ func _process(_delta: float) -> void:
 	var save: SaveGame = SaveManager.save
 	if shown_ids(save).size() != _fitted:
 		_refit(0.4)
-	_balance.text = balance_text(save)
+	var tv := get_viewport() as SubViewport
+	_coins.follow(save.coins, self, is_visible_in_tree() and (tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED))
+	_balance.text = balance_text(save, _coins.value())
 	_silence.visible = save.stamped.has(SILENCE_CARD)
 	if _silence.visible:
 		var left := save.silence_until - save.play_seconds
@@ -300,15 +304,17 @@ static func shown_ids(save: SaveGame) -> Array:
 
 ## The sheet's corner: what the player holds of each currency a node on show is paid in, in a fixed
 ## order (cash, Findings, commendations, cabbages): "ON HAND: $1.2M · ¶150K FINDINGS" (the ¶ named: this
-## sheet is often where a player first meets it).
-static func balance_text(save: SaveGame) -> String:
+## sheet is often where a player first meets it). `coins` is the cash figure to print (rolling), the
+## save's own by default.
+static func balance_text(save: SaveGame, coins: Variant = null) -> String:
 	var used := {}
 	for id: String in shown_ids(save):
 		used[UpgradeTree.currency_of(node_data(id))] = true
 	var parts: Array[String] = []
 	for currency: String in ["coins", "findings", "commendations", "stock"]:
 		if used.has(currency):
-			var tag := UpgradeTree.price_tag(currency, save.get(currency))
+			var held: int = coins if currency == "coins" and coins != null else save.get(currency)
+			var tag := UpgradeTree.price_tag(currency, held)
 			parts.append(tag + " " + TranslationServer.translate("FINDINGS") if currency == "findings" else tag)
 	return TranslationServer.translate("ON HAND: %s") % " · ".join(parts) if not parts.is_empty() else ""
 

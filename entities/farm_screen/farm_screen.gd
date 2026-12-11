@@ -342,6 +342,8 @@ var _glow_on := false
 var _pack_tweens: Array[Tween] = [null, null]
 var _seed_from := 0
 var _seed_left := 0.0
+## The "$" figure at the top right: rolls while the TV is watched.
+var _money := RollingNumber.new()
 
 ## Something was bought on the screen (a plot cleared, a seed pack): the set flashes its glass.
 signal purchased
@@ -351,6 +353,7 @@ func _ready() -> void:
 	if SaveManager.save.stamped.has("family_farm"):
 		ensure(SaveManager.save)  # The first draw comes before the first _process.
 	return_carried(SaveManager.save)
+	_money.follow(SaveManager.save.coins, self, false)  # The first draw comes before the first _process.
 	restart_overdue(SaveManager.save)
 	for i in _seed_buttons.size():
 		_seed_buttons[i].pressed.connect(_buy_seeds.bind(i))
@@ -365,6 +368,10 @@ static func runs(save: SaveGame) -> bool:
 
 func _process(delta: float) -> void:
 	var save := SaveManager.save
+	# Only redrawn while the TV's viewport renders (the camera is off the desk) or shown on its own.
+	var tv := get_viewport() as SubViewport
+	var watched := tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED
+	_money.follow(save.coins, self, watched)
 	if not runs(save):
 		return
 	ensure(save)
@@ -391,9 +398,7 @@ func _process(delta: float) -> void:
 		_pull = -1  # A tractor harvested it under the cursor.
 	if (_held or _pull >= 0) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_release(_mouse)
-	# Only redrawn while the TV's viewport renders (the camera is off the desk) or shown on its own.
-	var tv := get_viewport() as SubViewport
-	if tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+	if watched:
 		if rotted > 0:
 			$Rot.play()
 		if save.golden_stock > golden_before:  # A tractor pulled a golden square.
@@ -1521,7 +1526,7 @@ func _draw() -> void:
 		draw_string(_font, Vector2(36, 52), seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, DENIED_RED if blink else PHOSPHOR)
 		var after := 36.0 + _font.get_string_size(seeds + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 		draw_string(_font, Vector2(after, 52), tr("CABBAGES %s/%s") % [Num.text(save.stock), Num.text(save.storage_cap)], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PHOSPHOR)
-		var money := "$ %s" % Num.text(save.coins)
+		var money := "$ %s" % Num.text(_money.value())
 		draw_string(_font, Vector2(0, 52), money, HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 36, 32, PHOSPHOR)
 		if save.stamped.has(ALLOT_CARD):  # ORBITAL ALLOTMENTS, left of the money.
 			var room := SIZE.x - 36 - _font.get_string_size(money + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x

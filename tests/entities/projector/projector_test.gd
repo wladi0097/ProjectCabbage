@@ -2190,3 +2190,20 @@ func test_the_pull_thuds_when_it_drops_in_on_unlock_not_when_it_starts_to_fall()
 	assert_bool(thud.playing).is_false()
 	await get_tree().create_timer(0.3).timeout
 	assert_bool(thud.playing).is_true()
+
+
+func test_the_budget_line_rolls_to_a_new_total_and_ends_exactly_on_it() -> void:
+	var real := SaveManager.save
+	var save := _save(["projector"], 5000)
+	var projector := _projector(save)
+	SaveManager.save = save
+	projector.visible = true
+	projector._lamp = 1.0
+	projector._process(0.0)
+	assert_int(projector._budget.value()).is_equal(5000)  # First show: no roll up from 0.
+	save.coins = 1234
+	projector._process(0.0)
+	assert_bool(projector._budget.rolling()).is_true()  # Rolls, no jump.
+	projector._budget._roll.custom_step(1.0)
+	assert_int(projector._budget.value()).is_equal(1234)
+	SaveManager.save = real

@@ -57,3 +57,17 @@ func test_out_of_sight_the_figure_jumps_straight_to_the_total() -> void:
 	money.to(1000, host, false)
 	assert_bool(money.rolling()).is_false()
 	assert_int(money.value()).is_equal(1000)
+
+
+func test_a_screen_figure_snaps_on_first_show_and_out_of_sight_and_rolls_only_while_watched() -> void:
+	var money := RollingNumber.new()
+	var host := _owner()
+	money.follow(500, host, true)  # First show: no roll up from 0.
+	assert_int(money.value()).is_equal(500)
+	money.follow(900, host, false)  # Out of sight: at once.
+	assert_int(money.value()).is_equal(900)
+	money.follow(900, host, true)
+	money.follow(100, host, true)  # Watched: rolls.
+	assert_bool(money.rolling()).is_true()
+	money._roll.custom_step(1.0)
+	assert_int(money.value()).is_equal(100)

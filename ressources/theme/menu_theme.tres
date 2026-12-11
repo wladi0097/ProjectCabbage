@@ -1,0 +1,72 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" uid="uid://ceq4gaq1r3kxd" path="res://assets/sprites/ui/dotted_box.svg" id="i_dbox"]
+[ext_resource type="Texture2D" uid="uid://du1j7j2yoonjv" path="res://assets/sprites/ui/dotted_box_hover.svg" id="i_dbox_hover"]
+[ext_resource type="Texture2D" uid="uid://cny6jh33e4vsw" path="res://assets/sprites/ui/dotted_underline.svg" id="i_dline"]
+
+[sub_resource type="StyleBoxTexture" id="prim"]
+content_margin_left = 22.0
+content_margin_top = 7.0
+content_margin_right = 22.0
+content_margin_bottom = 7.0
+texture = ExtResource("i_dbox")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="prim_hover"]
+content_margin_left = 22.0
+content_margin_top = 7.0
+content_margin_right = 22.0
+content_margin_bottom = 7.0
+texture = ExtResource("i_dbox_hover")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="nav_hover"]
+content_margin_top = 4.0
+content_margin_bottom = 8.0
+texture = ExtResource("i_dline")
+texture_margin_bottom = 4.0
+expand_margin_bottom = -7.0
+axis_stretch_horizontal = 1
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="none"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="field_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.863, 0.902, 0.784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.31, 0.541, 0.169, 1)
+
+; The settings screen and in-game menu keep the pressed look they had before the 2 px press-in
+; (main_theme's prim_pressed / nav_pressed): only the pressed styles, the rest falls through to
+; main_theme. Owner themes win per type, so every button type with its own pressed style in
+; main_theme is repeated here, or it would pick up Button's.
+[resource]
+Button/styles/pressed = SubResource("prim_hover")
+CheckBox/styles/pressed = SubResource("none")
+CheckButton/styles/pressed = SubResource("none")
+DangerButton/styles/pressed = SubResource("prim_hover")
+NavButton/styles/pressed = SubResource("nav_hover")
+OptionButton/styles/pressed = SubResource("field_hover")
+PrimaryButton/styles/pressed = SubResource("prim")

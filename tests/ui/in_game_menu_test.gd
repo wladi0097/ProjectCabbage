@@ -51,3 +51,25 @@ func test_closing_a_menu_that_is_already_shut_makes_no_sound() -> void:
 	add_child(menu)
 	menu.close()
 	assert_bool((menu.get_node("CloseSound") as AudioStreamPlayer).playing).is_false()
+
+
+## Pressed text sits lower than hovered text: the 2 px press-in of the main theme.
+func presses_in(button: Button) -> bool:
+	return button.get_theme_stylebox(&"pressed").content_margin_top > button.get_theme_stylebox(&"hover").content_margin_top
+
+
+func test_menu_and_settings_buttons_keep_their_old_press_while_other_buttons_press_in() -> void:
+	var menu: Control = auto_free(SCENE.instantiate())
+	add_child(menu)
+	var settings: Control = auto_free(preload("res://ui/sub/settings_ui.tscn").instantiate())
+	add_child(settings)
+	var game_button: Button = auto_free(Button.new())
+	add_child(game_button)
+	var old: Array[Node] = [menu.find_child("Continue", true, false), menu.find_child("BackButton", true, false)]
+	for id: String in ["BackButton", "ResetProgress", "Language", "Vsync"]:
+		old.append(settings.find_child(id, true, false))
+	for button: Button in old:
+		assert_bool(presses_in(button)).override_failure_message(str(button.get_path())).is_false()
+	for type: StringName in [&"", &"NavButton", &"PrimaryButton", &"DangerButton"]:
+		game_button.theme_type_variation = type
+		assert_bool(presses_in(game_button)).override_failure_message(type).is_true()

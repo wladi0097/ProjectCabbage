@@ -1452,6 +1452,8 @@ var _grab_offset := Vector3.ZERO
 ## The tab on screen (px) and its reach there, for the click-through.
 var _grip_px := Vector2(-1000.0, -1000.0)
 var _grip_r := 40.0
+## The BUDGET line's figure: rolls while the sheet is lit, snaps while it is dark.
+var _budget := RollingNumber.new()
 
 
 func _ready() -> void:
@@ -1511,6 +1513,7 @@ func _process(delta: float) -> void:
 	_tree.size = area.size
 	_tree.visible = _lamp > 0.0
 	_tree.light = _lamp
+	_budget.follow(save.coins, self, _lamp > 0.0)
 	_tree.zoom_min = lerpf(UpgradeTree.ZOOM_MIN, ZOOM_WIDE, clampf(_wide, 0.0, 1.0))
 	# Rolled up, _draw draws nothing: one last redraw clears the sheet, then none.
 	if _drop > 0.0 or _sheet_drawn:
@@ -2241,7 +2244,7 @@ func _draw_content(save: SaveGame, fabric: Rect2) -> void:
 	# What there is to spend, live, in the sheet's top-left corner.
 	var stat := int(head * 0.62)
 	var corner := Vector2(fabric.position.x + 22.0, top + stat)
-	draw_string(FONT, corner, tr("BUDGET  $%s") % Num.text(save.coins), HORIZONTAL_ALIGNMENT_LEFT, -1, stat, ink)
+	draw_string(FONT, corner, tr("BUDGET  $%s") % Num.text(_budget.value()), HORIZONTAL_ALIGNMENT_LEFT, -1, stat, ink)
 	draw_string(FONT, corner + Vector2(0.0, stat * 1.2), tr("FINDINGS  ¶%s") % Num.text(save.findings), HORIZONTAL_ALIGNMENT_LEFT, -1, stat, ink)
 	# The close button: a dark stamped square with an X, top right.
 	var close := _close_rect()

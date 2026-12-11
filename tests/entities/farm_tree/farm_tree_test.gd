@@ -713,3 +713,18 @@ func test_a_node_approved_on_channel_two_tells_the_set_so_its_glass_can_flash() 
 	assert_int(heard[0]).is_equal(1)
 	tree.denied.emit()
 	assert_int(heard[0]).is_equal(1)  # A refusal is no buy.
+
+
+func test_the_budget_line_rolls_to_a_new_total_and_ends_exactly_on_it() -> void:
+	var save := _save(["farm_terminal"], 5000)
+	SaveManager.save = save
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	screen._process(0.0)
+	assert_int(screen._coins.value()).is_equal(5000)  # First show: no roll up from 0.
+	save.coins = 1234
+	screen._process(0.0)
+	assert_bool(screen._coins.rolling()).is_true()  # Rolls, no jump.
+	screen._coins._roll.custom_step(1.0)
+	screen._process(0.0)
+	assert_str(screen.get_node("BudgetLine").text).contains("$" + Num.text(1234))

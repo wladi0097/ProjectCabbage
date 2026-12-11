@@ -12,6 +12,7 @@ const SCALE_JUMP := 1e6
 var target := 0
 var _shown := 0.0
 var _roll: Tween
+var _seen := false
 
 
 func _init(start := 0) -> void:
@@ -39,6 +40,13 @@ func to(total: int, host: Node, animate := true) -> void:
 	_roll = host.create_tween()
 	_roll.tween_method(func(v: float) -> void: _shown = v, _shown, float(total), roll_time(total - _shown)) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## For a figure on a screen that comes and goes: rolls only while `seen` now and at the last call;
+## on first show and while out of sight it snaps to `total`.
+func follow(total: int, host: Node, seen: bool) -> void:
+	to(total, host, seen and _seen)
+	_seen = seen
 
 
 func rolling() -> bool:

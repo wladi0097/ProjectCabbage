@@ -638,3 +638,18 @@ func test_survey_upgrades_have_no_grey_flavour_line_and_a_short_effect_in_any_la
 func test_an_approved_survey_form_is_stamped_like_the_projectors_not_paid_with_a_desk_coin() -> void:
 	var sheet: SurveyTree = auto_free(SHEET.instantiate())
 	assert_str(sheet.approve_sound.resource_path).ends_with("projector_approve.wav")
+
+
+func test_the_cash_on_hand_rolls_to_a_new_total_and_ends_exactly_on_it() -> void:
+	var save := _save(PLACE_AT_68)
+	SaveManager.save = save
+	var sheet: SurveyTree = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	sheet._process(0.0)
+	save.coins = 1234
+	sheet._process(0.0)
+	assert_bool(sheet._coins.rolling()).is_true()
+	sheet._coins._roll.custom_step(1.0)
+	sheet._process(0.0)
+	assert_str((sheet.get_node("%Balance") as Label).text).is_equal(SurveyTree.balance_text(save))
+	assert_str((sheet.get_node("%Balance") as Label).text).contains("$" + Num.text(1234))

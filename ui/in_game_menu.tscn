@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/sub/chapter_select.tscn" id="7_chapters"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/book_click_1.wav" id="8_book_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/book_click_2.wav" id="9_book_2"]
+[ext_resource type="Theme" path="res://ressources/theme/menu_theme.tres" id="menu_theme"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_book_click"]
 random_pitch = 1.05
@@ -25,6 +26,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("menu_theme")
 script = ExtResource("1_script")
 
 [node name="Scrim" type="ColorRect" parent="."]

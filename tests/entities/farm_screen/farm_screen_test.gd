@@ -2435,3 +2435,17 @@ func test_hovering_the_next_plot_eases_its_glow_in_and_ticks_once() -> void:
 	screen._hover_plot(false)
 	screen._glow_tween.custom_step(1.0)
 	assert_float(screen._glow).is_equal(0.0)
+
+
+func test_the_money_on_the_tv_rolls_to_a_new_total_and_ends_exactly_on_it() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("family_farm")
+	save.coins = 5000
+	var screen := _screen(save)
+	assert_int(screen._money.value()).is_equal(5000)  # The first draw: no roll up from 0.
+	screen._process(0.0)
+	save.coins = 1234
+	screen._process(0.0)
+	assert_bool(screen._money.rolling()).is_true()  # Rolls, no jump.
+	screen._money._roll.custom_step(1.0)
+	assert_int(screen._money.value()).is_equal(1234)

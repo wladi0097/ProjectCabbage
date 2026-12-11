@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_1.wav" id="ui_tick_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_2.wav" id="ui_tick_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ui_hover_tick_3.wav" id="ui_tick_3"]
+[ext_resource type="Theme" path="res://ressources/theme/menu_theme.tres" id="menu_theme"]
 
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_ui_tick"]
@@ -28,6 +29,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("menu_theme")
 script = ExtResource("2_script")
 
 [node name="Page" type="PanelContainer" parent="." unique_id=1402286311]

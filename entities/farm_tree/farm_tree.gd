@@ -437,6 +437,7 @@ signal purchased
 ## Oswald Bold) and the terminal words share a baseline whatever the fonts' ascents.
 @onready var _budget: RichTextLabel = $BudgetLine
 @onready var _sfx: AudioStreamPlayer = $Sfx
+var _coins := RollingNumber.new()
 
 
 func _ready() -> void:
@@ -453,15 +454,16 @@ func _process(_delta: float) -> void:
 	# STRUCTURED FARM: the view settles zoomed out; the first time it is watched (the TV's viewport
 	# renders) it eases out with the widening sound, after that it is simply there.
 	var tv := get_viewport() as SubViewport
+	var watched := is_visible_in_tree() and (tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED)
 	var settle := home_zoom(save)
-	if open and wide(save) and _tree.zoom_home != settle and is_visible_in_tree() \
-			and (tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED):
+	if open and wide(save) and _tree.zoom_home != settle and watched:
 		_tree.zoom_min = ZOOM_MIN_WIDE
 		if not save.farm_tree_wide:
 			_play(widen_sound)
 		_tree.home(settle, 0.0 if save.farm_tree_wide else WIDEN_TIME)
 		save.farm_tree_wide = true
-	var line := tr("BUDGET  $%s   |   FINDINGS") % Num.text(save.coins) \
+	_coins.follow(save.coins, self, watched)  # Rolls while the TV is watched.
+	var line := tr("BUDGET  $%s   |   FINDINGS") % Num.text(_coins.value()) \
 			+ " [b][color=%s]¶%s[/color][/b]" % [findings_color.to_html(false), Num.text(save.findings)]
 	if _budget.text != line:
 		_budget.text = line
