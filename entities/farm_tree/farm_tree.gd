@@ -421,6 +421,9 @@ const THEMES := [
 		"The field is thinned for its own good.\nMore mini cabbages from farm harvests out at once."],
 ]
 
+## A node was approved here: the set flashes its glass (FarmTv).
+signal purchased
+
 @export var approve_sound: AudioStream
 @export var denied_sound: AudioStream
 ## The view opening up, the first time it shows after WIDE_CARD (the projector sheet's widening).
@@ -467,6 +470,7 @@ func _process(_delta: float) -> void:
 func _approved(id: String, paid: int) -> void:
 	SaveManager.log_event("farm", id, paid, UpgradeTree.currency_of(node_data(id)))
 	_play(approve_sound)
+	purchased.emit()
 
 
 func _play(stream: AudioStream) -> void:

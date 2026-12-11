@@ -2253,3 +2253,185 @@ func test_clicking_an_empty_square_without_a_seed_sounds_the_refusal() -> void:
 func test_farm_purchases_ring_their_own_till_not_the_desk_coin() -> void:
 	var screen := _screen(_farm())
 	assert_str((screen.get_node("Buy") as AudioStreamPlayer).stream.resource_path).ends_with("farm_buy.wav")
+
+
+# --- A field bought: its arrival and the refusals (cosmetic; the save changes at the click) ---
+
+func test_clearing_a_plot_charges_exactly_its_price_and_the_next_square_is_clearable_at_once() -> void:
+	var save := _farm()
+	save.coins = 10000
+	var screen := _screen(save)
+	var price := FarmScreen.plot_price(save)
+	screen._press(FarmScreen.square(4).get_center())
+	assert_int(save.coins).is_equal(10000 - price)
+	assert_int(save.farm_plots).is_equal(5)
+	assert_float(screen._cleared_t).is_equal(0.0)  # Its arrival has only begun...
+	var next := FarmScreen.plot_price(save)
+	screen._press(FarmScreen.square(5).get_center())  # ...and the next square already takes the click.
+	assert_int(save.farm_plots).is_equal(6)
+	assert_int(save.coins).is_equal(10000 - price - next)
+
+
+func test_a_cleared_field_prints_in_then_the_next_square_powers_on_with_one_relay_tick() -> void:
+	var save := _farm()
+	save.coins = 10000
+	var screen := _screen(save)
+	screen._press(FarmScreen.square(4).get_center())
+	assert_int(screen._cleared).is_equal(4)
+	assert_int(screen._cleared_next).is_equal(5)
+	var tick := screen.get_node("PowerOn") as AudioStreamPlayer
+	screen._step_reactions(FarmScreen.TRACE_AT + FarmScreen.TRACE_TIME - 0.01)
+	assert_bool(tick.playing).is_false()  # The signal is still on its way.
+	screen._step_reactions(0.02)
+	assert_bool(tick.playing).is_true()
+	tick.stop()
+	screen._step_reactions(0.1)
+	assert_bool(tick.playing).is_false()  # Once.
+	screen._step_reactions(FarmScreen.arrival_time())
+	assert_float(screen._cleared_t).is_equal(-1.0)
+
+
+func test_the_last_square_cleared_sends_no_signal_on() -> void:
+	var save := _farm()
+	save.farm_plots = FarmScreen.MAX_PLOTS - 1
+	FarmScreen.ensure(save)
+	save.coins = 10000000
+	var screen := _screen(save)
+	screen._press(FarmScreen.square(FarmScreen.MAX_PLOTS - 1).get_center())
+	assert_int(save.farm_plots).is_equal(FarmScreen.MAX_PLOTS)
+	assert_int(screen._cleared_next).is_equal(-1)
+
+
+func test_a_field_arrives_in_about_a_second() -> void:
+	assert_float(FarmScreen.arrival_time()).is_between(0.8, 1.3)
+
+
+func test_a_field_prints_in_whole_rows_from_nothing_to_all_of_it() -> void:
+	var side := FarmScreen.square(0).size.y
+	assert_float(FarmScreen.printed(0.0, side)).is_equal(0.0)
+	assert_float(FarmScreen.printed(FarmScreen.PRINT_AT + FarmScreen.PRINT_TIME, side)).is_equal(1.0)
+	var last := 0.0
+	for k in 20:
+		var done := FarmScreen.printed(FarmScreen.PRINT_AT + FarmScreen.PRINT_TIME * k / 20.0, side)
+		assert_float(done).is_greater_equal(last)
+		var rows := done * side / FarmScreen.PRINT_ROW
+		assert_float(absf(rows - roundf(rows))).is_less(0.001)
+		last = done
+
+
+func test_the_signal_runs_from_the_cleared_square_to_the_next_one_along_the_gaps() -> void:
+	for pair: Array in [[4, 5], [5, 6], [11, 12]]:
+		var path := FarmScreen.trace_path(pair[0], pair[1])
+		var from := FarmScreen.square(pair[0]).grow(1.0)
+		var to := FarmScreen.square(pair[1]).grow(1.0)
+		assert_bool(from.has_point(path[0])).is_true()
+		assert_bool(to.has_point(path[path.size() - 1])).is_true()
+		assert_bool(path[0].is_equal_approx(FarmScreen.path_part(path, 0.0)[0])).is_true()
+		var whole := FarmScreen.path_part(path, 1.0)
+		assert_bool(whole[whole.size() - 1].is_equal_approx(path[path.size() - 1])).is_true()
+
+
+func test_the_next_square_powers_on_dark_first_then_flickers_and_stays_on() -> void:
+	assert_bool(FarmScreen.flicker_lit(-0.1)).is_false()
+	assert_bool(FarmScreen.flicker_lit(0.01)).is_false()
+	assert_bool(FarmScreen.flicker_lit(DigitalReadout.FLICKER[0] + 0.01)).is_true()
+	assert_bool(FarmScreen.flicker_lit(5.0)).is_true()
+
+
+func test_a_count_rolls_up_from_the_old_figure_and_lands_on_the_new_never_past_it() -> void:
+	var last := 300
+	for k in 11:
+		var shown := FarmScreen.rolled(300, 396, k / 10.0)
+		assert_int(shown).is_between(last, 396)
+		last = shown
+	assert_int(FarmScreen.rolled(300, 396, 1.0)).is_equal(396)
+
+
+func test_a_refused_plot_charges_nothing_and_shakes_a_few_pixels_for_a_fifth_of_a_second() -> void:
+	var save := _farm()
+	save.coins = 10
+	var screen := _screen(save)
+	screen._press(FarmScreen.square(4).get_center())
+	assert_int(save.coins).is_equal(10)
+	assert_int(save.farm_plots).is_equal(4)
+	assert_int(screen._refused).is_equal(4)
+	assert_float(FarmScreen.REFUSE_TIME).is_between(0.15, 0.25)
+	for k in 21:
+		assert_float(absf(FarmScreen.refuse_offset(FarmScreen.REFUSE_TIME * k / 20.0))).is_less_equal(FarmScreen.REFUSE_PX)
+	assert_float(FarmScreen.refuse_offset(0.0)).is_equal(0.0)
+	screen._step_reactions(FarmScreen.REFUSE_TIME)
+	assert_float(screen._refuse_left).is_equal(0.0)
+
+
+func test_a_square_out_of_order_shakes_too() -> void:
+	var save := _farm()
+	save.coins = 10000
+	var screen := _screen(save)
+	screen._press(FarmScreen.square(9).get_center())
+	assert_int(screen._refused).is_equal(9)
+	assert_int(save.coins).is_equal(10000)
+
+
+func test_a_seed_pack_charges_exactly_its_price_and_the_count_rolls_up_to_the_true_count() -> void:
+	var save := _farm()
+	save.coins = 1000
+	var screen := _screen(save)
+	screen._buy_seeds(0)
+	assert_int(save.coins).is_equal(1000 - FarmScreen.seed_price(0, save))
+	assert_int(save.farm_seeds).is_equal(20)
+	assert_int(screen.seeds_shown(save)).is_equal(10)  # Rolling from the old count...
+	screen._step_reactions(FarmScreen.ROLL_TIME / 2.0)
+	assert_int(screen.seeds_shown(save)).is_between(11, 20)
+	screen._step_reactions(FarmScreen.ROLL_TIME)
+	assert_int(screen.seeds_shown(save)).is_equal(20)  # ...to the true one.
+
+
+func test_a_refused_seed_pack_charges_nothing_shakes_and_settles_back_in_place() -> void:
+	var save := _farm()
+	save.coins = 1
+	var screen := _screen(save)
+	screen._buy_seeds(1)
+	assert_int(save.coins).is_equal(1)
+	var tween: Tween = screen._pack_tweens[1]
+	assert_object(tween).is_not_null()
+	tween.custom_step(1.0)
+	var row := screen.get_node("Packs/Seeds1/Row") as Control
+	assert_float(row.position.x).is_equal(0.0)
+	assert_bool((row.get_node("Price") as Label).get_theme_color("font_color").is_equal_approx(FarmScreen.PACK_INK)).is_true()
+
+
+func test_buying_on_the_screen_tells_the_set_so_its_glass_can_flash() -> void:
+	var save := _farm()
+	save.coins = 10000
+	var screen := _screen(save)
+	var heard := [0]
+	screen.purchased.connect(func() -> void: heard[0] += 1)
+	screen._buy_seeds(0)
+	screen._press(FarmScreen.square(4).get_center())
+	assert_int(heard[0]).is_equal(2)
+	save.coins = 0
+	screen._buy_seeds(0)
+	screen._press(FarmScreen.square(5).get_center())
+	assert_int(heard[0]).is_equal(2)  # A refusal is no buy.
+
+
+func test_the_seed_packs_and_the_auto_seed_switch_keep_their_own_sounds_without_the_shared_button_feel() -> void:
+	var screen := _screen(_farm())
+	for path: String in ["Packs/Seeds0", "Packs/Seeds1", "AutoSeed"]:
+		assert_bool(screen.get_node(path).get_meta(&"feel_off", false)).override_failure_message(path).is_true()
+
+
+func test_hovering_the_next_plot_eases_its_glow_in_and_ticks_once() -> void:
+	var screen := _screen(_farm())
+	var tick := screen.get_node("PlotHover") as AudioStreamPlayer
+	assert_float(tick.volume_db).is_less_equal(-14.0)  # Hovers are almost silent.
+	screen._hover_plot(true)
+	assert_bool(tick.playing).is_true()
+	tick.stop()
+	screen._hover_plot(true)
+	assert_bool(tick.playing).is_false()
+	screen._glow_tween.custom_step(1.0)
+	assert_float(screen._glow).is_equal(1.0)
+	screen._hover_plot(false)
+	screen._glow_tween.custom_step(1.0)
+	assert_float(screen._glow).is_equal(0.0)

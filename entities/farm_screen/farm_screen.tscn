@@ -32,6 +32,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/farm_seed_return.wav" id="sb1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/farm_soil_thump_1.wav" id="sth1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/farm_soil_thump_2.wav" id="sth2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tree_hover_tick_1.wav" id="th1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tree_hover_tick_2.wav" id="th2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_1.wav" id="tt1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="tt2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_3.wav" id="tt3"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_Plant"]
 random_pitch = 1.08
@@ -82,6 +87,19 @@ random_pitch = 1.05
 streams_count = 2
 stream_0/stream = ExtResource("cl1")
 stream_1/stream = ExtResource("cl2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_PlotHover"]
+random_pitch = 1.04
+streams_count = 2
+stream_0/stream = ExtResource("th1")
+stream_1/stream = ExtResource("th2")
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_PowerOn"]
+random_pitch = 1.04
+streams_count = 3
+stream_0/stream = ExtResource("tt1")
+stream_1/stream = ExtResource("tt2")
+stream_2/stream = ExtResource("tt3")
 
 [sub_resource type="StyleBoxFlat" id="Line"]
 content_margin_left = 8.0
@@ -261,6 +279,16 @@ bus = &"SFX"
 stream = SubResource("Rand_SoilThump")
 bus = &"SFX"
 
+[node name="PlotHover" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_PlotHover")
+volume_db = -16.0
+bus = &"SFX"
+
+[node name="PowerOn" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_PowerOn")
+volume_db = -10.0
+bus = &"SFX"
+
 [node name="AutoSeed" type="Button" parent="."]
 visible = false
 layout_mode = 0
@@ -279,6 +307,7 @@ auto_translate_mode = 2
 toggle_mode = true
 text = "AUTO SEED: ON"
 autowrap_mode = 2
+metadata/feel_off = true
 
 [node name="Packs" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -293,6 +322,7 @@ layout_mode = 2
 theme_type_variation = &"SeedPack"
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
+metadata/feel_off = true
 
 [node name="Row" type="HBoxContainer" parent="Packs/Seeds0"]
 layout_mode = 1
@@ -326,6 +356,7 @@ layout_mode = 2
 theme_type_variation = &"SeedPack"
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
+metadata/feel_off = true
 
 [node name="Row" type="HBoxContainer" parent="Packs/Seeds1"]
 layout_mode = 1

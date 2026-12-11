@@ -611,3 +611,61 @@ func test_the_keys_on_the_set_tick_like_the_remote_when_the_hand_comes_onto_them
 	tick.stop()
 	farm_tv._hover_map(false)  # Leaving is silent.
 	assert_bool(tick.playing).is_false()
+
+
+func test_a_buy_on_either_channel_flashes_the_glass_and_it_settles_back() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	var glass: ShaderMaterial = farm_tv._glass
+	for channel: CanvasItem in farm_tv._channels:
+		if channel is FarmScreen:
+			(channel as FarmScreen).purchased.emit()
+		else:
+			(channel as FarmTree).purchased.emit()
+		farm_tv._refresh_tween.custom_step(FarmTv.REFRESH_IN)
+		assert_float(glass.get_shader_parameter(&"brightness")).is_greater(1.0)
+		assert_float(glass.get_shader_parameter(&"brightness")).is_less_equal(1.0 + FarmTv.REFRESH_GAIN + 0.001)
+		farm_tv._refresh_tween.custom_step(1.0)
+		assert_float(glass.get_shader_parameter(&"brightness")).is_equal_approx(1.0, 0.001)
+
+
+func test_a_channel_switch_rolls_the_picture_and_it_settles_still() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	var glass: ShaderMaterial = farm_tv._glass
+	farm_tv._switch(2)
+	assert_float(glass.get_shader_parameter(&"roll")).is_greater(0.0)
+	assert_float(FarmTv.ROLL_TIME).is_less_equal(0.3)
+	farm_tv._roll_tween.custom_step(1.0)
+	assert_float(glass.get_shader_parameter(&"roll")).is_equal(0.0)
+
+
+func test_a_pressed_key_goes_into_the_panel_and_comes_back_up_to_its_hover_lift() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	var key: MeshInstance3D = farm_tv._buttons[0]
+	farm_tv._hover_channel(1)
+	farm_tv._key_tweens[key].custom_step(1.0)
+	assert_float(key.position.z).is_equal_approx(FarmTv.ARROW_LIFT, 0.00001)
+	farm_tv._press_key(key, 0.0)
+	farm_tv._key_tweens[key].custom_step(FarmTv.KEY_DOWN)
+	assert_float(key.position.z).is_equal_approx(-FarmTv.KEY_DEPTH, 0.00001)
+	farm_tv._key_tweens[key].custom_step(1.0)
+	assert_float(key.position.z).is_equal_approx(FarmTv.ARROW_LIFT, 0.00001)
+	farm_tv._hover_channel(0)
+	farm_tv._key_tweens[key].custom_step(1.0)
+	assert_float(key.position.z).is_equal_approx(0.0, 0.00001)
+
+
+func test_hovering_a_key_eases_it_up_instead_of_jumping() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	var arrow: MeshInstance3D = farm_tv._arrow_mesh
+	farm_tv._hover_back(true)
+	assert_float(arrow.position.z).is_less(FarmTv.ARROW_LIFT)
+	farm_tv._key_tweens[arrow].custom_step(FarmTv.KEY_IN)
+	assert_float(arrow.position.z).is_equal_approx(FarmTv.ARROW_LIFT, 0.00001)

@@ -85,6 +85,24 @@ const REMOTE_LIFT := 0.03
 const REMOTE_TILT := 0.14
 const REMOTE_HOVER_TIME := 0.15
 const STATIC_TIME := 0.12
+## A channel switch also slips the vertical hold: the picture rolls ROLL_FROM of its height and
+## settles back over ROLL_TIME s (the glass shader's `roll`), under the static.
+const ROLL_FROM := 0.3
+const ROLL_TIME := 0.22
+## A buy on either channel (their `purchased`): the glass flashes like a CRT refresh, up REFRESH_GAIN
+## over REFRESH_IN s and back over REFRESH_OUT s (the glass shader's `brightness`).
+const REFRESH_GAIN := 0.14
+const REFRESH_IN := 0.04
+const REFRESH_OUT := 0.26
+## The set's keys: hovered they rise (ARROW_LIFT) over KEY_IN s and sink back over KEY_OUT s; pressed
+## they go KEY_DEPTH m into the panel over KEY_DOWN s and come back up over KEY_UP s with a short
+## overshoot. The remote on the desk dips REMOTE_DIP m when clicked, the same way.
+const KEY_IN := 0.1
+const KEY_OUT := 0.14
+const KEY_DEPTH := 0.002
+const KEY_DOWN := 0.06
+const KEY_UP := 0.15
+const REMOTE_DIP := 0.006
 ## The shortcuts (TO FARM, TO MAP) do not fly the camera across the room (twice the desk glides' way and
 ## a half turn with a roll, in the same time: it made players sick). The screen dips to dark over
 ## DIP_OUT s, the camera cuts to SETTLE_FROM of the way along the destination's own glide from the
@@ -136,6 +154,10 @@ var _on_glass := false
 var _tween: Tween
 var _remote_tween: Tween
 var _camera: Camera3D
+## One tween per key mesh (its lift and press), the glass's refresh and roll tweens.
+var _key_tweens := {}
+var _refresh_tween: Tween
+var _roll_tween: Tween
 var _desk_view: Transform3D
 
 @onready var _screen: SubViewport = $ScreenViewport
@@ -191,6 +213,10 @@ func _ready() -> void:
 		var channel: CanvasItem = scene.instantiate()
 		_screen.add_child(channel)
 		_channels.append(channel)
+		if channel is FarmScreen:
+			(channel as FarmScreen).purchased.connect(refresh)
+		elif channel is FarmTree:
+			(channel as FarmTree).purchased.connect(refresh)
 	_show_channel()
 	var owned := bought(SaveManager.save)
 	_remote.visible = owned
@@ -274,6 +300,7 @@ func _input(event: InputEvent) -> void:
 			return
 		if _channel_hover > 0:
 			$Click.cue(channel_frame(_channel_hover).origin)
+			_press_key(_buttons[_channel_hover - 1], 0.0)
 			_switch(_channel_hover)
 			return
 		if leaves_tv(_back_hover):
@@ -292,6 +319,7 @@ static func views_listed(shown: Dictionary) -> Array[StringName]:
 ## View key `key` pressed: off to where it goes (key_view).
 func _press(key: int) -> void:
 	$Click.cue(key_frame(key).origin)
+	_press_key(_key_mesh(key), _key_rest(key))
 	match key_view(key):
 		VIEW_DESK:
 			_pan(false)
@@ -416,6 +444,7 @@ func _switch(channel: int) -> void:
 		return
 	SaveManager.save.farm_channel = channel
 	_static_left = STATIC_TIME
+	_roll()
 	$ChannelStatic.cue(screen_frame().origin)  # The hiss under the picture's snow.
 	if _on_glass:
 		_on_glass = false
@@ -434,6 +463,10 @@ func _show_channel() -> void:
 func _hover_channel(channel: int) -> void:
 	if channel == _channel_hover:
 		return
+	if _channel_hover > 0:
+		_lift_key(_buttons[_channel_hover - 1], 0.0, false)
+	if channel > 0:
+		_lift_key(_buttons[channel - 1], 0.0, true)
 	_channel_hover = channel
 	if channel > 0:
 		$RemoteHover.cue(channel_frame(channel).origin)  # The remote's switch-contact tick.
@@ -446,7 +479,6 @@ func _light_buttons() -> void:
 	for i in _buttons.size():
 		var glow := 2 if _channel_hover == i + 1 else 1 if channel == i + 1 else 0
 		(_buttons[i].material_override as StandardMaterial3D).emission_energy_multiplier = key_glow(glow, _power)
-		_buttons[i].position.z = ARROW_LIFT if glow == 2 else 0.0
 
 
 func _exit_tree() -> void:
@@ -657,6 +689,7 @@ func _lift_remote(k: float) -> void:
 
 func _toggle() -> void:
 	$Click.cue(_remote.global_position)
+	_press_remote()
 	_pan(not _at_tv)
 
 
@@ -677,7 +710,7 @@ func _hover_back(on: bool) -> void:
 		return
 	_back_hover = on
 	_arrow.emission_energy_multiplier = 2.4 if on else 0.0
-	_arrow_mesh.position.z = ARROW_LIFT if on else 0.0
+	_lift_key(_arrow_mesh, 0.0, on)
 	if on:
 		_hint.text = HINTS[VIEW_DESK]
 		$RemoteHover.cue(key_frame(KEY_DESK).origin)
@@ -691,7 +724,7 @@ func _hover_map(on: bool) -> void:
 	_map_hover = on
 	_map_stencil.modulate = MAP_HOVER_INK if on else _map_ink
 	(_map_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
-	_map_arrow.position.z = _map_rest.z + (ARROW_LIFT if on else 0.0)
+	_lift_key(_map_arrow, _map_rest.z, on)
 	if on:
 		_hint.text = HINTS[VIEW_MAP]
 		$RemoteHover.cue(key_frame(KEY_MAP).origin)
@@ -706,8 +739,75 @@ func _hover_space(on: bool) -> void:
 	_space_hover = on
 	_space_stencil.modulate = MAP_HOVER_INK if on else _map_ink
 	(_space_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
-	_space_arrow.position.z = _space_rest.z + (ARROW_LIFT if on else 0.0)
+	_lift_key(_space_arrow, _space_rest.z, on)
 	if on:
 		_hint.text = HINTS[VIEW_SPACE]
 		$RemoteHover.cue(key_frame(KEY_SPACE).origin)
 	_set_cursor()
+
+
+## The remote's button goes down under the click and comes back up (to its hovered lift).
+func _press_remote() -> void:
+	if _remote_tween != null:
+		_remote_tween.kill()
+	var lift := _model.position.y
+	_remote_tween = create_tween()
+	_remote_tween.tween_property(_model, "position:y", lift - REMOTE_DIP, KEY_DOWN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_remote_tween.tween_property(_model, "position:y", lift, KEY_UP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## View key `key`'s arrow (the part that lifts and presses) and its resting z.
+func _key_mesh(key: int) -> MeshInstance3D:
+	return [_arrow_mesh, _map_arrow, _space_arrow][key]
+
+
+func _key_rest(key: int) -> float:
+	return [0.0, _map_rest.z, _space_rest.z][key]
+
+
+## Key `mesh` (resting at z `rest`) rises ARROW_LIFT while hovered (`on`) or sinks back, eased.
+func _lift_key(mesh: Node3D, rest: float, on: bool) -> void:
+	var tween := _key_tween(mesh).set_trans(Tween.TRANS_CUBIC if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mesh, "position:z", rest + (ARROW_LIFT if on else 0.0), KEY_IN if on else KEY_OUT)
+
+
+## Key `mesh` pressed: down KEY_DEPTH into the panel, then back up to its hovered lift with a short overshoot.
+func _press_key(mesh: Node3D, rest: float) -> void:
+	var tween := _key_tween(mesh)
+	tween.tween_property(mesh, "position:z", rest - KEY_DEPTH, KEY_DOWN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mesh, "position:z", rest + ARROW_LIFT, KEY_UP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## `mesh`'s one tween, the old one killed.
+func _key_tween(mesh: Node3D) -> Tween:
+	var old: Tween = _key_tweens.get(mesh)
+	if old != null:
+		old.kill()
+	var tween := create_tween()
+	_key_tweens[mesh] = tween
+	return tween
+
+
+## A buy on the screen: the glass flashes up and settles back, like a CRT refresh.
+func refresh() -> void:
+	if _refresh_tween != null:
+		_refresh_tween.kill()
+	_refresh_tween = create_tween()
+	_refresh_tween.tween_method(_set_brightness, 1.0, 1.0 + REFRESH_GAIN, REFRESH_IN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_refresh_tween.tween_method(_set_brightness, 1.0 + REFRESH_GAIN, 1.0, REFRESH_OUT).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _set_brightness(b: float) -> void:
+	_glass.set_shader_parameter(&"brightness", b)
+
+
+## The channel switch's roll: the picture slips ROLL_FROM up and settles.
+func _roll() -> void:
+	if _roll_tween != null:
+		_roll_tween.kill()
+	_roll_tween = create_tween()
+	_roll_tween.tween_method(_set_roll, ROLL_FROM, 0.0, ROLL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _set_roll(r: float) -> void:
+	_glass.set_shader_parameter(&"roll", r)
