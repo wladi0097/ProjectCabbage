@@ -1,13 +1,14 @@
 extends Node
 ## Steam achievements: every memo (entities/milestone/, MEMOS) is one, its API name the memo id
 ## upper-cased (units_25 -> UNITS_25). Starts Steam itself (GodotSteam 4.22, addons/godotsteam) and
-## does nothing when Steam is not there (editor without Steam, tests, DRM-free copies), so gameplay
+## does nothing when Steam is not there (editor, tests, probes, DRM-free copies), so gameplay
 ## never needs to know. Steam is only reached through Engine.get_singleton, never the `Steam` class,
 ## so this script still compiles if the extension is missing.
 
-## Project Cabbage's Steam app id (the full game). Passed to steamInitEx, so editor and dist/ runs
-## reach Steam too while the Steam client is running. The demo has its own app id: it passes 0 and
-## takes the id from Steam's launch instead (app_id()).
+## Project Cabbage's Steam app id (the full game). Passed to steamInitEx. Only exported builds reach
+## Steam (reaches_steam()); the editor binary, tests and probes never do, so a probe profile with every
+## memo filed can't unlock them on a real account. The demo has its own app id: it passes 0 and takes
+## the id from Steam's launch instead (app_id()).
 const APP_ID := 5613070
 const Demo := preload("res://globalScripts/demo.gd")
 const Memo := preload("res://entities/milestone/milestone_memo.gd")
@@ -17,7 +18,7 @@ var steam: Object
 
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless" or not Engine.has_singleton("Steam"):
+	if not reaches_steam(DisplayServer.get_name() == "headless", OS.has_feature("editor"), Engine.has_singleton("Steam")):
 		return
 	var api := Engine.get_singleton("Steam")
 	# embed_callbacks = true: GodotSteam runs Steam's callbacks every frame itself.
@@ -26,6 +27,12 @@ func _ready() -> void:
 		print("Steam not running: %s" % result.get("verbal"))
 		return
 	start(api)
+
+
+## Whether this run starts Steam: only an exported build (never the editor binary, even running the
+## game) with a display and the GodotSteam singleton loaded.
+static func reaches_steam(headless: bool, editor: bool, has_singleton: bool) -> bool:
+	return not headless and not editor and has_singleton
 
 
 ## The app id Steam starts with: the full game's, or 0 in the demo (Steam's launch names the demo's).

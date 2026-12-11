@@ -43,6 +43,16 @@ func test_the_full_game_starts_steam_as_its_own_app_and_the_demo_leaves_it_to_st
 	assert_int(Achievements.app_id(true)).is_equal(0)
 
 
+func test_only_an_exported_build_reaches_steam() -> void:
+	assert_bool(Achievements.reaches_steam(false, false, true)).is_true()
+
+
+func test_the_editor_never_reaches_steam_even_with_steam_running() -> void:
+	assert_bool(Achievements.reaches_steam(false, true, true)).is_false()
+	assert_bool(Achievements.reaches_steam(true, false, true)).is_false()
+	assert_bool(Achievements.reaches_steam(false, false, false)).is_false()
+
+
 func test_the_game_runs_without_steam() -> void:
 	# Tests run headless, so the autoload never starts Steam, whether or not the extension is loaded.
 	assert_object(SteamAchievements.steam).is_null()
