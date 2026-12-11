@@ -10,6 +10,8 @@ extends Node3D
 ## exports: its own save numbers (`stats`: lab_lamp_mult, _time, _every), a cold cyan, the lab's
 ## boost (QaBay.boosts, "lab_lamp": every Findings token ×lab_lamp_mult, a golden unit only with the
 ## projector's LAB_GOLD) and its rings (Spin* nodes) turning slowly, a little faster while it glows.
+## Hovered, either lifts a hair with a quiet tick (the Interactable's default feel, feel_hover);
+## tapped, it gives under the finger with a small metal tink and springs back. Tapping does nothing else.
 
 const CARD := "golden_lamp"
 const GOLD := Color(1.0, 0.78, 0.29)
@@ -83,6 +85,7 @@ func _ready() -> void:
 	$Tag.modulate = color
 	visible = SaveManager.save.stamped.has(card)
 	$Hit/Shape.disabled = not visible  # Hidden before its card: no invisible box eating clicks.
+	_hint.grabbed.connect(func() -> void: $Tap.cue($Model.global_position))
 	_light(0.0)
 
 

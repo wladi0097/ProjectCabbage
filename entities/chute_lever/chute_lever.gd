@@ -5,6 +5,8 @@ extends Node3D
 ## chute (save.chute_blocked): the feeder sends nothing more and stock piles up. Clicked again it
 ## swings up and the flap is hauled back up, clear of the units rolling under it. Units already on
 ## the chute or the mat are left alone. Absent until the card is stamped, then drops onto the chute.
+## Hovered, the lever takes up its slack: it eases a little toward the way it will swing, with a
+## quiet metal tick, and settles back when the hand leaves or pulls it.
 ## Its own frame: x up the chute, y world up, z across it (front +z); the world scene places it.
 
 const CARD := "chute_control"
@@ -25,10 +27,14 @@ const BOUNCE := 0.07
 const LIFT_TIME := 0.8
 const ARRIVE_HEIGHT := 1.6
 const ARRIVE_TIME := 0.45
+## Hovered, how far the lever eases toward its next swing (rad, about its hub).
+const HOVER_NUDGE := 0.06
 
 var _tween: Tween
+var _nudging: Tween
 
 @onready var _arm: Node3D = $Arm
+@onready var _lever: Node3D = $Arm/Lever
 @onready var _flap: Node3D = $Flap
 @onready var _rest := position
 @onready var _shape: CollisionShape3D = $Arm/Handle/Shape
@@ -38,7 +44,10 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	($Arm/Handle/Interactable as Interactable).grabbed.connect(pull)
+	var handle: Interactable = $Arm/Handle/Interactable
+	handle.grabbed.connect(pull)
+	handle.hovered.connect(_hover.bind(true))
+	handle.unhovered.connect(_hover.bind(false))
 	var save := SaveManager.save
 	_show(bought(save))
 	_arm.rotation.z = lever_angle(save.chute_blocked)
@@ -64,8 +73,27 @@ static func flap_angle(blocked: bool) -> float:
 	return FLAP_SHUT if blocked else FLAP_OPEN
 
 
+## Hovered, the lever's turn about its hub toward the way a pull would swing it (`blocked`: up).
+static func hover_nudge(blocked: bool) -> float:
+	return -HOVER_NUDGE if blocked else HOVER_NUDGE
+
+
+func _hover(on: bool) -> void:
+	if on:
+		$HoverTick.cue(_lever.global_position)
+	_nudge(hover_nudge(SaveManager.save.chute_blocked) if on else 0.0, Interactable.HOVER_IN if on else Interactable.HOVER_OUT)
+
+
+func _nudge(angle: float, time: float) -> void:
+	if _nudging != null:
+		_nudging.kill()
+	_nudging = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_nudging.tween_property(_lever, "rotation:z", angle, time)
+
+
 ## Flips the chute: pulled down it shuts, pulled up it opens.
 func pull() -> void:
+	_nudge(0.0, Interactable.PRESS_DOWN)  # The swing takes the slack.
 	var save := SaveManager.save
 	save.chute_blocked = not save.chute_blocked
 	var blocked := save.chute_blocked

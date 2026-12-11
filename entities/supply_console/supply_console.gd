@@ -77,14 +77,17 @@ var _auto_on := true
 @onready var _price: Label3D = $Price
 @onready var _spark: MeshInstance3D = $Sparkline
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
-@onready var _plunger := _skeleton.find_bone("Plunger")
 @onready var _rest := position
+## The buy button's plunger: sinks a little hovered, bottoms out pressed, springs back.
+@onready var _key := BoneKey.new(self, _skeleton, "Plunger", PRESS_DEPTH)
 
 
 func _ready() -> void:
 	_button.grabbed.connect(_press)
-	_button.grabbed.connect(_push.bind(true))
-	_button.released.connect(_push.bind(false))
+	_button.grabbed.connect(_key.press.bind(true))
+	_button.released.connect(_key.press.bind(false))
+	_button.hovered.connect(_hover_button.bind(true))
+	_button.unhovered.connect(_hover_button.bind(false))
 	_auto_switch.grabbed.connect(_toggle_auto)
 	_show_auto(false)
 	var save := SaveManager.save
@@ -129,8 +132,8 @@ func _process(delta: float) -> void:
 			and not (save.supply_shock and _cost() / float(save.pack_size) >= save.sale_price):
 		_auto_wait = AUTO_COOLDOWN
 		_press(true)
-		_push(true)
-		get_tree().create_timer(0.12).timeout.connect(_push.bind(false))
+		_key.press(true)
+		get_tree().create_timer(0.12).timeout.connect(_key.press.bind(false))
 	# Pack size and discount change between ticks; the ticker follows at once.
 	if _price.text != _price_text():
 		_price.text = _price_text()
@@ -226,10 +229,11 @@ func _toggle_auto() -> void:
 	_show_auto()
 
 
-func _push(down: bool) -> void:
-	var rest := _skeleton.get_bone_rest(_plunger).origin
-	create_tween().tween_method(func(at: Vector3) -> void: _skeleton.set_bone_pose_position(_plunger, at),
-			_skeleton.get_bone_pose_position(_plunger), rest + (PRESS_DEPTH if down else Vector3.ZERO), 0.05)
+## Hovered, the plunger sinks a little under the fingertip with a quiet metal tick.
+func _hover_button(on: bool) -> void:
+	if on:
+		$HoverTick.cue($Button.global_position)
+	_key.hover(on)
 
 
 func _drop() -> void:

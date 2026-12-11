@@ -4,7 +4,9 @@ extends StaticBody3D
 ## It lies in its own XY plane facing +Z (like a Label3D), so it can sit flat on any face. Clicked,
 ## it emits `flicked`; the owner flips its setting and calls show_on with the new state. The owner
 ## sets `tooltip` (what it switches). Instance light_switch.tscn. A pilot lamp over the toggle glows
-## amber while on and stays dark while off, so its state reads at a glance.
+## amber while on and stays dark while off, so its state reads at a glance. Hovered it lifts a hair
+## with a quiet tick (the Interactable's default feel); clicked, the toggle presses in and snaps
+## with a bakelite click.
 
 signal flicked
 
@@ -19,12 +21,18 @@ const LAMP_ON := 2.2
 
 @onready var _pivot: Node3D = $Pivot
 @onready var _interactable: Interactable = $Interactable
+@onready var _click: SoundCue = $Click
 @onready var _lamp: StandardMaterial3D = ($Lamp as MeshInstance3D).material_override
 
 
 func _ready() -> void:
 	_interactable.tooltip = tooltip
-	_interactable.grabbed.connect(flicked.emit)
+	_interactable.grabbed.connect(_flick)
+
+
+func _flick() -> void:
+	_click.cue(global_position)
+	flicked.emit()
 
 
 ## Shows the toggle up (`on`) or down; `animate` flicks it there, else it is set at once.

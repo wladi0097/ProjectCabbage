@@ -95,9 +95,11 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape3D" parent="Tube/Handle" unique_id=409096367]
 shape = SubResource("HandleShape")
 
-[node name="Interactable" type="Node" parent="Tube/Handle" unique_id=258084853]
+[node name="Interactable" type="Node" parent="Tube/Handle" unique_id=258084853 node_paths=PackedStringArray("feel_node")]
 script = ExtResource("3_interactable")
 tooltip = "Tube lever. SALES: minis roll out of the window and sell. RESEARCH: they go to the research lab for Findings. SPLIT: every other one. Drag it, or click to step."
+feel_node = NodePath("../../Model/Lever")
+feel_offset = Vector3(-0.0005, 0.004, 0.0007)
 
 [node name="Heading" type="Label3D" parent="Tube" unique_id=2064260973]
 transform = Transform3D(0.9898, 0.0442, -0.1354, 0.1248, 0.1879, 0.9742, 0.0688, -0.9812, 0.1805, 0.58538646, 0.8413895, 1.0522912)

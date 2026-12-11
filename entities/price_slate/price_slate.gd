@@ -39,6 +39,10 @@ const HOLD_REPEAT := 0.12
 const CHALK := Color(0.9, 0.89, 0.84, 0.75)
 const CHALK_LIT := Color(1.0, 1.0, 0.96, 1.0)
 const HOVER_SCALE := 1.35
+## Pressed, an arrow's chalk sinks this far into the slate and shrinks to PRESS_SCALE of its lit
+## size, like a key under the finger; a hidden counter behind the slate ticks (Press).
+const PRESS_DEPTH := 0.004
+const PRESS_SCALE := 0.94
 ## A refused cabbage thrown back makes the price wiggle: this many radians at first, dying out over WIGGLE_TIME.
 const WIGGLE := 0.18
 const WIGGLE_TIME := 0.5
@@ -80,6 +84,12 @@ var _needle := 0.0
 var _needle_speed := 0.0
 ## The price the chalk shows: when the save's price changes elsewhere (the NO TAXES card) it is rewritten.
 var _shown_price := 0
+## Per arrow Label3D: lit (hovered or tapped by the consultant), pressed in, its one tween, and
+## where its chalk rests.
+var _arrow_lit := {}
+var _arrow_down := {}
+var _arrow_tween := {}
+var _arrow_rest := {}
 
 @onready var _price: Label3D = $Price
 @onready var _rest := position
@@ -108,8 +118,12 @@ func _ready() -> void:
 		interactable.hovered.connect(func() -> void: $ArrowHover.cue(body.global_position))
 		interactable.unhovered.connect(_light.bind(label, false))
 		interactable.grabbed.connect(_press.bind(arrow[1]))
+		interactable.grabbed.connect(_push_arrow.bind(label, true))
+		interactable.grabbed.connect(func() -> void: $Press.cue(body.global_position))
 		interactable.released.connect(func() -> void: _step = 0)
+		interactable.released.connect(_push_arrow.bind(label, false))
 		label.modulate = CHALK
+		_arrow_rest[label] = label.position
 	_show_price(SaveManager.save.sale_price)
 	Interactable.hover_box(_gauge, GAUGE_BOX, GAUGE_TIP)
 	_gauge.visible = SaveManager.save.stamped.has("acceptance_meter")
@@ -155,9 +169,45 @@ func _process(delta: float) -> void:
 		player_rewrote.emit()
 
 
+## Lights an arrow's chalk (hover, the consultant's tap) or lets it go dull again, eased.
 func _light(label: Label3D, lit: bool) -> void:
-	label.modulate = CHALK_LIT if lit else CHALK
-	label.scale = Vector3.ONE * (HOVER_SCALE if lit else 1.0)
+	_arrow_lit[label] = lit
+	if lit:
+		_pose_arrow(label, Interactable.HOVER_IN, Tween.TRANS_CUBIC)
+	else:
+		_pose_arrow(label, Interactable.HOVER_OUT, Tween.TRANS_QUAD)
+
+
+## Presses an arrow's chalk into the slate, or lets it spring back.
+func _push_arrow(label: Label3D, down: bool) -> void:
+	_arrow_down[label] = down
+	if down:
+		_pose_arrow(label, Interactable.PRESS_DOWN, Tween.TRANS_QUAD)
+	else:
+		_pose_arrow(label, Interactable.PRESS_UP, -1)
+
+
+## An arrow's chalk colour, size (of its rest size) and sink into the slate while `lit` and/or `down`.
+static func arrow_look(lit: bool, down: bool) -> Array:
+	return [CHALK_LIT if lit or down else CHALK, (HOVER_SCALE if lit else 1.0) * (PRESS_SCALE if down else 1.0),
+			PRESS_DEPTH if down else 0.0]
+
+
+## Eases an arrow to its look in `time`: `trans` with EASE_OUT, or -1 for the release's small
+## mechanical overshoot (Interactable.back_out).
+func _pose_arrow(label: Label3D, time: float, trans: int) -> void:
+	var tween: Tween = _arrow_tween.get(label)
+	if tween != null:
+		tween.kill()
+	var look := arrow_look(_arrow_lit.get(label, false), _arrow_down.get(label, false))
+	var from := [label.modulate, label.scale.x, (_arrow_rest[label] as Vector3).z - label.position.z]
+	tween = create_tween()
+	_arrow_tween[label] = tween
+	tween.tween_method(func(t: float) -> void:
+		var k := Interactable.back_out(t) if trans < 0 else Tween.interpolate_value(0.0, 1.0, t, 1.0, trans, Tween.EASE_OUT) as float
+		label.modulate = (from[0] as Color).lerp(look[0], clampf(k, 0.0, 1.0))
+		label.scale = Vector3.ONE * lerpf(from[1], look[1], k)
+		label.position = _arrow_rest[label] + Vector3.FORWARD * lerpf(from[2], look[2], k), 0.0, 1.0, time)
 
 
 func _set_arrows(on: bool) -> void:

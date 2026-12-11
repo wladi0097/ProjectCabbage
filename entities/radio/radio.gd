@@ -31,6 +31,8 @@ var _cur := 0
 var _mix := 1.0
 ## Play/stop fade, 0 silent to 1 full.
 var _level := 0.0
+## The two keys' caps (BoneKey): sink a little hovered, bottom out pressed, spring back.
+var _keys := {}
 
 @onready var _players: Array[AudioStreamPlayer] = [$SongA, $SongB]
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
@@ -43,9 +45,14 @@ func _ready() -> void:
 		_tracks.append(load(MUSIC_DIR + path))
 	$PlayKey/Interactable.grabbed.connect(_toggle)
 	$SkipKey/Interactable.grabbed.connect(_skip)
-	for key in ["PlayKey", "SkipKey"]:
-		get_node(key + "/Interactable").grabbed.connect(_push.bind(key, true))
-		get_node(key + "/Interactable").released.connect(_push.bind(key, false))
+	for key: String in ["PlayKey", "SkipKey"]:
+		var cap := BoneKey.new(self, _skeleton, key, Vector3.DOWN * KEY_DEPTH)
+		_keys[key] = cap
+		var hit: Interactable = get_node(key + "/Interactable")
+		hit.grabbed.connect(cap.press.bind(true))
+		hit.released.connect(cap.press.bind(false))
+		hit.hovered.connect(_hover_key.bind(key, true))
+		hit.unhovered.connect(_hover_key.bind(key, false))
 	var save := SaveManager.save
 	if _tracks.size() > 0:
 		save.radio_track = posmod(save.radio_track, _tracks.size())
@@ -153,12 +160,11 @@ func _skip() -> void:
 	_change(next_track(SaveManager.save.radio_track, _tracks.size()))
 
 
-## The key's cap sinks while held and springs back on release.
-func _push(key: String, down: bool) -> void:
-	var bone := _skeleton.find_bone(key)
-	var rest := _skeleton.get_bone_rest(bone).origin
-	create_tween().tween_method(func(at: Vector3) -> void: _skeleton.set_bone_pose_position(bone, at),
-			_skeleton.get_bone_pose_position(bone), rest + (Vector3.DOWN * KEY_DEPTH if down else Vector3.ZERO), 0.05)
+## Hovered, the key's cap sinks a little under the fingertip with a quiet metal tick.
+func _hover_key(key: String, on: bool) -> void:
+	if on:
+		$HoverTick.cue(get_node(key).global_position)
+	(_keys[key] as BoneKey).hover(on)
 
 
 func _show_track() -> void:

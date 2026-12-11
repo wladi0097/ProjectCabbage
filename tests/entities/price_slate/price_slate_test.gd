@@ -331,3 +331,35 @@ func test_hovering_an_arrow_ticks_its_chalk_faintly() -> void:
 	(slate.get_node("Up/Interactable") as Interactable).hovered.emit()
 	assert_bool(hover.playing).is_true()
 	assert_float(hover.volume_db).is_less((slate.get_node("Tap") as SoundCue).volume_db)
+
+
+func test_a_hovered_arrow_brightens_its_chalk_and_goes_dull_again_when_the_hand_leaves() -> void:
+	_slate_save()
+	var slate := _slate()
+	var label := slate.get_node("Up/Label") as Label3D
+	var hit := slate.get_node("Up/Interactable") as Interactable
+	hit.hovered.emit()
+	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
+	assert_that(label.modulate).is_equal(Slate.CHALK_LIT)
+	hit.unhovered.emit()
+	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
+	assert_that(label.modulate).is_equal(Slate.CHALK)
+	assert_float(label.scale.x).is_equal_approx(1.0, 0.0001)
+
+
+func test_pressing_an_arrow_sinks_its_chalk_into_the_slate_with_a_counter_tick_and_it_springs_back() -> void:
+	_slate_save()
+	var slate := _slate()
+	var label := slate.get_node("Up/Label") as Label3D
+	var rest := label.position
+	var hit := slate.get_node("Up/Interactable") as Interactable
+	hit.hovered.emit()
+	hit.grabbed.emit()
+	assert_bool((slate.get_node("Press") as SoundCue).playing).is_true()
+	await await_millis(int(Interactable.PRESS_DOWN * 1000.0) + 250)
+	assert_float(rest.z - label.position.z).is_equal_approx(Slate.PRESS_DEPTH, 0.0001)
+	assert_float(label.scale.x).is_less(Slate.HOVER_SCALE)
+	hit.released.emit()
+	await await_millis(int(Interactable.PRESS_UP * 1000.0) + 250)
+	assert_vector(label.position).is_equal_approx(rest, Vector3.ONE * 0.0001)
+	assert_float(label.scale.x).is_equal_approx(Slate.HOVER_SCALE, 0.0001)
