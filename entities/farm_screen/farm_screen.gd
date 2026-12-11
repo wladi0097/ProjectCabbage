@@ -184,6 +184,28 @@ const RIPE_SIZE := 22
 const RIPE_PAD := 8.0
 ## The burst's soil bits.
 const SOIL_INK := Color(0.52, 0.51, 0.44)
+## A field bought (a plot cleared, _cleared): it arrives like a survey printout. Its outline traces
+## itself round over OUTLINE_TIME s, then the soil prints in line by line under a print head (PRINT_AT
+## to PRINT_AT + PRINT_TIME, in PRINT_ROW px rows) and the frame stamps shut. From TRACE_AT a signal
+## runs along the gap to the next locked square over TRACE_TIME s and that square powers on: its
+## frame and CLEAR A PLOT flicker in (DigitalReadout.FLICKER). A seed pack's seeds roll up on the
+## SEEDS count over ROLL_TIME s. All cosmetic: the save changed at the click. A farm placed (_farm_placed) prints its
+## sprite in the same way under its stamp.
+const OUTLINE_TIME := 0.16
+const PRINT_AT := 0.1
+const PRINT_TIME := 0.32
+const PRINT_ROW := 7.0
+const TRACE_AT := 0.34
+const TRACE_TIME := 0.4
+const ROLL_TIME := 0.35
+## A refused buy (no money, out of order): the square or pack shakes REFUSE_PX px side to side,
+## REFUSE_HZ swings a second, dying away linearly over REFUSE_TIME s, its price in red ink.
+const REFUSE_TIME := 0.2
+const REFUSE_PX := 4.0
+const REFUSE_HZ := 12.5
+## The next plot's hover glow: up in HOVER_IN s, down in HOVER_OUT s.
+const HOVER_IN := 0.1
+const HOVER_OUT := 0.14
 
 const GLASS := Color(0.05, 0.07, 0.06)
 const PHOSPHOR := Color(0.88, 0.94, 0.89)
@@ -304,6 +326,25 @@ var _was_choosing := false
 ## moving onto it until the next thing said (_say) or the mouse leaves it.
 var _hover_key := ""
 var _hovering := false
+## A field just bought (_cleared): the square, the next one it powers on (-1: none, all cleared) and
+## the seconds since (-1: no arrival running).
+var _cleared := -1
+var _cleared_next := -1
+var _cleared_t := -1.0
+var _powered := false
+## A refused square and the seconds its shake has left; the next plot's hover glow (0..1) and its tween.
+var _refused := -1
+var _refuse_left := 0.0
+var _glow := 0.0
+var _glow_tween: Tween
+var _glow_on := false
+## A seed pack's refusal shake (one tween per pack) and the SEEDS count rolling up after a buy.
+var _pack_tweens: Array[Tween] = [null, null]
+var _seed_from := 0
+var _seed_left := 0.0
+
+## Something was bought on the screen (a plot cleared, a seed pack): the set flashes its glass.
+signal purchased
 
 
 func _ready() -> void:
@@ -341,6 +382,7 @@ func _process(delta: float) -> void:
 	_stamp_left = maxf(_stamp_left - delta, 0.0)
 	_leave_left = maxf(_leave_left - delta, 0.0)
 	_arrow_time += delta
+	_step_reactions(delta)
 	for bit: Array in _bits:
 		bit[0] += bit[1] * delta
 		bit[1].y += 900.0 * delta
@@ -370,6 +412,7 @@ func _process(delta: float) -> void:
 		_held = false  # Left the TV (Esc, BACK): the seed goes back in the box, the cabbage stays.
 		_pull = -1
 		_hover_key = ""  # Nor is anything still pointed at: no stale hint on the way back.
+		_hover_plot(false)
 		_hovering = false
 
 
@@ -1096,12 +1139,156 @@ static func auto_seed(save: SaveGame) -> int:
 
 
 func _buy_seeds(pack: int) -> void:
+	var before := SaveManager.save.farm_seeds
 	if not buy_seeds(SaveManager.save, pack):
 		$Denied.play()
+		_refuse_pack(pack)
 		_warn(tr("Not enough money for seeds."))
 		return
 	$Buy.play()
+	_seed_from = before
+	_seed_left = ROLL_TIME
+	purchased.emit()
 	_say(tr("%d seeds delivered.") % SEED_PACKS[pack][0])
+
+
+## Square `i` was just cleared: it prints in, the next locked square powers on (cosmetic, _draw).
+func _said_cleared(save: SaveGame, i: int) -> void:
+	_cleared = i
+	_cleared_next = save.farm_plots if save.farm_plots < MAX_PLOTS else -1
+	_cleared_t = 0.0
+	_powered = false
+	purchased.emit()
+	_say(tr("Square cleared."))
+
+
+## Square `i` refuses a click: it shakes, its price in red.
+func _refuse(i: int) -> void:
+	_refused = i
+	_refuse_left = REFUSE_TIME
+
+
+## Seed pack `pack` refuses: the button shakes (REFUSE_*), its price flashing red.
+func _refuse_pack(pack: int) -> void:
+	if _pack_tweens[pack] != null:
+		_pack_tweens[pack].kill()
+	_pack_tweens[pack] = create_tween()
+	_pack_tweens[pack].tween_method(_shake_pack.bind(pack), 0.0, REFUSE_TIME, REFUSE_TIME)
+
+
+## Seed pack `pack`, `t` seconds into its refusal: off its place, its price going from red back to ink.
+func _shake_pack(t: float, pack: int) -> void:
+	var row := _seed_buttons[pack].get_node("Row") as Control
+	row.position.x = refuse_offset(REFUSE_TIME - t)
+	var price := row.get_node("Price") as Label
+	price.add_theme_color_override("font_color", PACK_RED.lerp(PACK_INK, clampf(t / REFUSE_TIME, 0.0, 1.0)))
+
+
+## The pack's price ink while refused: a dark oxblood that reads on the pale paper.
+const PACK_RED := Color(0.55, 0.08, 0.06)
+const PACK_INK := Color(0.1, 0.11, 0.1)
+
+
+## Moves the screen's reactions `delta` seconds on: the arrival, a refusal, the seed roll.
+func _step_reactions(delta: float) -> void:
+	_refuse_left = maxf(_refuse_left - delta, 0.0)
+	_seed_left = maxf(_seed_left - delta, 0.0)
+	if _cleared_t < 0.0:
+		return
+	_cleared_t += delta
+	if not _powered and _cleared_next >= 0 and _cleared_t >= TRACE_AT + TRACE_TIME:
+		_powered = true
+		$PowerOn.play()  # A relay tick as the signal lands and the next square comes on.
+	if _cleared_t >= arrival_time():
+		_cleared_t = -1.0
+
+
+## Seconds a field's whole arrival takes: printed in, traced on, the next square flickered on.
+static func arrival_time() -> float:
+	var flicker := 0.0
+	for span in DigitalReadout.FLICKER:
+		flicker += span
+	return TRACE_AT + TRACE_TIME + flicker
+
+
+## How far a refused square or pack sits off its place with `left` seconds of its shake to go: at
+## most REFUSE_PX, dying away linearly, 0 once over.
+static func refuse_offset(left: float) -> float:
+	if left <= 0.0:
+		return 0.0
+	return sin((REFUSE_TIME - left) * TAU * REFUSE_HZ) * REFUSE_PX * minf(left / REFUSE_TIME, 1.0)
+
+
+## Whether a square powering on is lit `t` seconds in (DigitalReadout.FLICKER: dark first, off and on, then on).
+static func flicker_lit(t: float) -> bool:
+	if t < 0.0:
+		return false
+	var k := 0
+	for span in DigitalReadout.FLICKER:
+		if t < span:
+			return k % 2 == 1
+		t -= span
+		k += 1
+	return true
+
+
+## A figure rolling from `from` to `to`, `k` (0..1) of the way: eased out, whole, never past `to`.
+static func rolled(from: int, to: int, k: float) -> int:
+	var eased := 1.0 - pow(1.0 - clampf(k, 0.0, 1.0), 3.0)
+	return roundi(lerpf(from, to, eased))
+
+
+## The signal's route from square `from` to square `to` along the gaps: straight across to a
+## neighbour in the row, or down out of `from`, along the gap under its row and down into `to`.
+static func trace_path(from: int, to: int) -> PackedVector2Array:
+	var a := square(from)
+	var b := square(to)
+	if floori(from / float(COLUMNS)) == floori(to / float(COLUMNS)):
+		return PackedVector2Array([Vector2(a.end.x, a.get_center().y), Vector2(b.position.x, b.get_center().y)])
+	var gap := a.end.y + GAP * 0.5
+	return PackedVector2Array([Vector2(a.get_center().x, a.end.y), Vector2(a.get_center().x, gap),
+			Vector2(b.get_center().x, gap), Vector2(b.get_center().x, b.position.y)])
+
+
+## The part of `path` the signal has run `k` (0..1) of the way along it.
+static func path_part(path: PackedVector2Array, k: float) -> PackedVector2Array:
+	var total := 0.0
+	for n in range(1, path.size()):
+		total += path[n - 1].distance_to(path[n])
+	var left := total * clampf(k, 0.0, 1.0)
+	var out := PackedVector2Array([path[0]])
+	for n in range(1, path.size()):
+		var leg := path[n - 1].distance_to(path[n])
+		if left <= leg:
+			out.append(path[n - 1].move_toward(path[n], left))
+			return out
+		out.append(path[n])
+		left -= leg
+	return out
+
+
+## Where the SEEDS count stands while it rolls up after a buy (the true count once done).
+func seeds_shown(save: SaveGame) -> int:
+	if _seed_left <= 0.0 or save.farm_seeds < _seed_from:
+		return save.farm_seeds
+	return rolled(_seed_from, save.farm_seeds, 1.0 - _seed_left / ROLL_TIME)
+
+
+## The next plot's hover glow, eased in and out (one tween, killed before the next).
+func _hover_plot(on: bool) -> void:
+	if on == _glow_on:
+		return
+	_glow_on = on
+	if on:
+		$PlotHover.play()
+	if _glow_tween != null:
+		_glow_tween.kill()
+	_glow_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC if on else Tween.TRANS_QUAD)
+	_glow_tween.tween_method(_set_glow, _glow, 1.0 if on else 0.0, HOVER_IN if on else HOVER_OUT)
+
+
+func _set_glow(k: float) -> void:
+	_glow = k
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -1110,6 +1297,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	_mouse = mouse.position
 	_hot = square_at(mouse.position)
+	_hover_plot(_hot >= 0 and _hot == SaveManager.save.farm_plots)
 	var key := hover_at(SaveManager.save, mouse.position)
 	if key != _hover_key:
 		_hover_key = key
@@ -1150,13 +1338,15 @@ func _press(point: Vector2) -> void:
 	if i >= save.farm_plots:
 		if i > save.farm_plots:
 			$Denied.play()
+			_refuse(i)
 			_warn(tr("Clear the squares in order."))
 		elif clear_plot(save):
 			$Buy.play()
 			SaveManager.log_event("farm", "plot", plot_price_of(i), "coins")
-			_say(tr("Square cleared."))
+			_said_cleared(save, i)
 		else:
 			$Denied.play()
+			_refuse(i)
 			_warn(tr("Not enough money."))
 		return
 	if clear_rot(save, i):
@@ -1295,6 +1485,7 @@ func _say(text: String) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_hover_key = ""
+		_hover_plot(false)
 		_hovering = false
 
 
@@ -1326,7 +1517,7 @@ func _draw() -> void:
 	var blink := blink_on(_seed_blink)
 	draw_rect(Rect2(Vector2.ZERO, SIZE), GLASS)
 	if status_shown(save):  # Top: seeds and cabbages left, money right.
-		var seeds := tr("SEEDS %d") % save.farm_seeds
+		var seeds := tr("SEEDS %d") % seeds_shown(save)
 		draw_string(_font, Vector2(36, 52), seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, DENIED_RED if blink else PHOSPHOR)
 		var after := 36.0 + _font.get_string_size(seeds + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 		draw_string(_font, Vector2(after, 52), tr("CABBAGES %s/%s") % [Num.text(save.stock), Num.text(save.storage_cap)], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PHOSPHOR)
@@ -1339,6 +1530,7 @@ func _draw() -> void:
 	for i in MAX_PLOTS:
 		_draw_square(save, i)
 		_draw_seed_count(save, i)
+	_draw_arrival()
 	_draw_yard(save, blink)
 	for w in _workers:
 		if not indoors(w):
@@ -1370,17 +1562,21 @@ func _draw_square(save: SaveGame, i: int) -> void:
 	var r := square(i)
 	var mid := r.get_center().y
 	if i >= save.farm_plots:
-		var next := i == save.farm_plots
-		draw_rect(r, Color(0.14, 0.15, 0.13) if next and i == _hot else Color(0.1, 0.11, 0.1))
-		for k in range(0, int(r.size.x * 2), 12):
-			var a := r.position + Vector2(k, 0)
-			var b := r.position + Vector2(k - r.size.y, r.size.y)
-			draw_line(a.clamp(r.position, r.end), b.clamp(r.position, r.end), Color(0.15, 0.17, 0.15), 4.0)
+		# Powering on after the last field's arrival: drawn locked until the signal lands, then flickers on.
+		var powering := i == _cleared_next and _cleared_t >= 0.0
+		var next := i == save.farm_plots and (not powering or flicker_lit(_cleared_t - TRACE_AT - TRACE_TIME))
+		var shake := refuse_offset(_refuse_left) if i == _refused else 0.0
+		r.position.x += shake
+		var glow := _glow if i == save.farm_plots else 0.0
+		draw_rect(r, Color(0.1, 0.11, 0.1).lerp(Color(0.14, 0.15, 0.13), glow))
+		_draw_hatch(r)
 		if next:
-			draw_rect(r, LINE, false, 2.0)
+			draw_rect(r, LINE.lerp(DIM, glow), false, 2.0)
 		var ink := DIM if next else LINE
 		draw_string(_font, Vector2(r.position.x, mid - 6), tr("CLEAR A PLOT") if next else tr("LOCKED"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, ink)
-		draw_string(_font, Vector2(r.position.x, mid + 22), "$" + Num.text(plot_price_of(i)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, ink)
+		var price := plot_price_of(i)
+		var price_ink := DENIED_RED.lerp(ink, 1.0 - _refuse_left / REFUSE_TIME) if i == _refused and _refuse_left > 0.0 else ink
+		draw_string(_font, Vector2(r.position.x, mid + 22), "$" + Num.text(price), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, price_ink)
 		return
 	var grown: float = save.farm_growth[i]
 	var open := grown == EMPTY
@@ -1407,6 +1603,69 @@ func _draw_square(save: SaveGame, i: int) -> void:
 		var bar := Rect2(r.position + Vector2(10, r.size.y - 14), Vector2(r.size.x - 20, 6))
 		draw_rect(bar, LINE)
 		draw_rect(Rect2(bar.position, Vector2(floorf(bar.size.x * growing / ripe / 6.0) * 6.0, bar.size.y)), DIM)
+
+
+## A locked square's diagonal hatching over `r`.
+func _draw_hatch(r: Rect2) -> void:
+	for k in range(0, int(r.size.x * 2), 12):
+		var a := r.position + Vector2(k, 0)
+		var b := r.position + Vector2(k - r.size.y, r.size.y)
+		draw_line(a.clamp(r.position, r.end), b.clamp(r.position, r.end), Color(0.15, 0.17, 0.15), 4.0)
+
+
+## How much of a square has printed in, `t` seconds into its arrival: 0 until PRINT_AT, 1 after
+## PRINT_TIME more, in whole PRINT_ROW px rows of a square `height` px tall.
+static func printed(t: float, height: float) -> float:
+	var k := clampf((t - PRINT_AT) / PRINT_TIME, 0.0, 1.0)
+	return minf(floorf(k * height / PRINT_ROW) * PRINT_ROW / height, 1.0) if k < 1.0 else 1.0
+
+
+## A field arriving (_cleared): its outline tracing round, the part not printed yet still hatched
+## under a bright print head, a closing stamp flash; the signal running on to the next square.
+## A farm placed (_stamp) prints its sprite in under its stamp the same way.
+func _draw_arrival() -> void:
+	if _stamp_left > 0.0 and _stamp >= 0:
+		var farm := square(_stamp)
+		var done := printed(STAMP_TIME - _stamp_left + PRINT_AT, farm.size.y)
+		if done < 1.0:
+			var unprinted := Rect2(farm.position + Vector2(0, farm.size.y * done), Vector2(farm.size.x, farm.size.y * (1.0 - done)))
+			draw_rect(unprinted, GLASS)
+			draw_rect(Rect2(unprinted.position, Vector2(farm.size.x, 3)), PHOSPHOR)
+	if _cleared_t < 0.0 or _cleared < 0:
+		return
+	var r := square(_cleared)
+	var t := _cleared_t
+	var k := printed(t, r.size.y)
+	if k < 1.0:
+		var rest := Rect2(r.position + Vector2(0, r.size.y * k), Vector2(r.size.x, r.size.y * (1.0 - k)))
+		draw_rect(rest, Color(0.1, 0.11, 0.1))
+		_draw_hatch(rest)
+		if k > 0.0:
+			draw_rect(Rect2(rest.position - Vector2(0, 2), Vector2(r.size.x, 4)), PHOSPHOR)  # The print head.
+	# The outline, run round clockwise from the top left.
+	var round_k := clampf(t / OUTLINE_TIME, 0.0, 1.0)
+	var rim := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
+	draw_polyline(path_part(rim, round_k), PHOSPHOR, 3.0)
+	# Printed: the frame stamps shut, a flash closing in.
+	var shut := clampf((t - PRINT_AT - PRINT_TIME) / 0.2, 0.0, 1.0)
+	if shut > 0.0 and shut < 1.0:
+		draw_rect(r, Color(PHOSPHOR, 0.3 * (1.0 - shut)))
+		draw_rect(r.grow(floorf(12.0 * (1.0 - shut) / 3.0) * 3.0), Color(PHOSPHOR, 1.0 - shut), false, 3.0)
+	if _cleared_next < 0:
+		return
+	var run := (t - TRACE_AT) / TRACE_TIME
+	if run <= 0.0:
+		return
+	var path := trace_path(_cleared, _cleared_next)
+	var fade := clampf(1.0 - (run - 1.0) * 2.0, 0.0, 1.0)  # The line fades once the signal is in.
+	if fade <= 0.0:
+		return
+	var part := path_part(path, 1.0 - pow(1.0 - minf(run, 1.0), 3.0))
+	draw_polyline(path, Color(LINE, 0.6 * fade), 2.0)
+	draw_polyline(part, Color(PHOSPHOR, fade), 3.0)
+	if run < 1.0:
+		var head := part[part.size() - 1]
+		draw_rect(Rect2(head - Vector2(5, 5), Vector2(10, 10)), PHOSPHOR)
 
 
 ## A farm square's seed count ("1/2", or "1/2/4" with its ripe batches in front, in cabbage green) in
@@ -1560,7 +1819,7 @@ func _draw_yard(save: SaveGame, blink: bool) -> void:
 		draw_texture_rect(SEED_PILES[stage - 1], pile_rect(), false, tint)
 	draw_texture_rect(SEED_CRATE, crate, false, tint)
 	var label := Rect2(crate.position + Vector2(6, 4) * SEED_SCALE, Vector2(20, 5) * SEED_SCALE)
-	draw_string(_font, Vector2(label.position.x, label.get_center().y + 8), tr("SEEDS %d") % save.farm_seeds, HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 22, DENIED_RED if blink else CRATE_INK)
+	draw_string(_font, Vector2(label.position.x, label.get_center().y + 8), tr("SEEDS %d") % seeds_shown(save), HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 22, DENIED_RED if blink else CRATE_INK)
 
 
 ## Tractor `n`'s parking bay: painted lines on three sides, open toward the field, its number in the

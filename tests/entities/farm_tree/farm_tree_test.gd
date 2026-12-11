@@ -696,3 +696,20 @@ func _run(prefix: String, count: int) -> Array:
 func test_an_approved_farm_form_is_stamped_like_the_projectors_not_paid_with_a_desk_coin() -> void:
 	var screen: FarmTree = auto_free(SCENE.instantiate())
 	assert_str(screen.approve_sound.resource_path).ends_with("projector_approve.wav")
+
+
+func test_a_node_approved_on_channel_two_tells_the_set_so_its_glass_can_flash() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("farm_terminal")
+	save.findings = 1000
+	SaveManager.save = save
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	var heard := [0]
+	screen.purchased.connect(func() -> void: heard[0] += 1)
+	var tree: UpgradeTree = screen.get_node("Tree")
+	assert_bool(FarmTree.buy("fertiliser", save)).is_true()
+	tree.bought.emit("fertiliser", 250)
+	assert_int(heard[0]).is_equal(1)
+	tree.denied.emit()
+	assert_int(heard[0]).is_equal(1)  # A refusal is no buy.
