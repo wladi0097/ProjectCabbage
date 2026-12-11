@@ -22,3 +22,7 @@ reports/*
 
 # Addon demo/sample scenes - vendor content, not ours
 addons/*/demo/
+
+# Claude Code scratch: subagent worktrees and temp run folders
+.claude/worktrees/
+.claude/tmp-*/
