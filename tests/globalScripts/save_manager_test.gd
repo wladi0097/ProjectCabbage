@@ -42,6 +42,75 @@ func test_a_save_from_the_old_godot_folder_is_copied_over_once_and_never_over_a_
 		DirAccess.remove_absolute(dir)
 
 
+func test_the_demo_never_uses_the_full_games_save_or_logs() -> void:
+	var full := SaveManagerScript.build_files(false)
+	var demo := SaveManagerScript.build_files(true)
+	assert_array(Array(full)).contains_exactly(["savegame.tres", "playtest_log.csv", "playtest_log_prev.csv"])
+	assert_array(Array(demo)).contains_exactly(["savegame_demo.tres", "playtest_log_demo.csv", "playtest_log_demo_prev.csv"])
+	for file in demo:
+		assert_array(Array(full)).not_contains([file])
+
+
+func test_the_running_build_saves_and_reports_its_own_files() -> void:
+	var files := SaveManagerScript.build_files(SaveManagerScript.Demo.active())
+	assert_array(Array(SaveManager.report_files)).is_equal(Array(files))
+	assert_str(SaveManager.save_path).is_equal("user://" + files[0])
+	assert_str(SaveManager.log_path).is_equal("user://" + files[1])
+	assert_str(SaveManager.log_prev_path).is_equal("user://" + files[2])
+
+
+func test_the_full_game_takes_over_a_demo_save_when_it_has_none_of_its_own() -> void:
+	var dir := _adopt_dir()
+	FileAccess.open(dir.path_join("savegame_demo.tres"), FileAccess.WRITE).store_string("demo save")
+	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log")
+	FileAccess.open(dir.path_join("playtest_log.csv"), FileAccess.WRITE).store_string("stray log")
+
+	SaveManagerScript.adopt_demo_files(dir)
+
+	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame.tres"))).is_equal("demo save")
+	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log.csv"))).is_equal("demo log")
+	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log_prev.csv"))).is_equal("stray log")
+	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame_demo.tres"))).is_equal("demo save")
+	_remove_dir(dir)
+
+
+func test_the_full_game_never_overwrites_its_own_save_with_the_demos() -> void:
+	var dir := _adopt_dir()
+	FileAccess.open(dir.path_join("savegame_demo.tres"), FileAccess.WRITE).store_string("demo save")
+	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log")
+	FileAccess.open(dir.path_join("savegame.tres"), FileAccess.WRITE).store_string("full save")
+	FileAccess.open(dir.path_join("playtest_log.csv"), FileAccess.WRITE).store_string("full log")
+
+	SaveManagerScript.adopt_demo_files(dir)
+
+	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame.tres"))).is_equal("full save")
+	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log.csv"))).is_equal("full log")
+	assert_bool(FileAccess.file_exists(dir.path_join("playtest_log_prev.csv"))).is_false()
+	_remove_dir(dir)
+
+
+func test_without_a_demo_save_the_full_game_adopts_nothing() -> void:
+	var dir := _adopt_dir()
+	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log")
+	SaveManagerScript.adopt_demo_files(dir)
+	assert_array(Array(DirAccess.get_files_at(dir))).contains_exactly(["playtest_log_demo.csv"])
+	_remove_dir(dir)
+
+
+func _adopt_dir() -> String:
+	var dir := OS.get_user_data_dir().path_join("adopt_demo_test")
+	if DirAccess.dir_exists_absolute(dir):
+		_remove_dir(dir)
+	DirAccess.make_dir_recursive_absolute(dir)
+	return dir
+
+
+func _remove_dir(dir: String) -> void:
+	for file in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(file))
+	DirAccess.remove_absolute(dir)
+
+
 func test_play_time_counts_whole_seconds_on_top_of_the_saved_time() -> void:
 	assert_int(SaveManagerScript.played_seconds(100, 5000, 5000)).is_equal(100)
 	assert_int(SaveManagerScript.played_seconds(100, 5000, 7999)).is_equal(102)
@@ -182,10 +251,10 @@ func test_a_new_game_moves_the_log_to_prev_and_the_next_entry_starts_a_fresh_one
 
 
 func test_a_playtest_report_zips_the_save_the_logs_and_an_info_sheet() -> void:
-	for file: String in SaveManagerScript.REPORT_FILES:
+	for file: String in SaveManagerScript.FULL_FILES:
 		FileAccess.open(_temp(file), FileAccess.WRITE).store_string("contents of " + file)
 	var zip_path := _temp("report.zip")
-	assert_int(SaveManagerScript.pack_report(zip_path, TEMP_DIR, SaveManagerScript.REPORT_FILES, "build: full\n")).is_equal(OK)
+	assert_int(SaveManagerScript.pack_report(zip_path, TEMP_DIR, SaveManagerScript.FULL_FILES, "build: full\n")).is_equal(OK)
 
 	var zip := ZIPReader.new()
 	assert_int(zip.open(zip_path)).is_equal(OK)
@@ -200,7 +269,7 @@ func test_a_playtest_report_zips_the_save_the_logs_and_an_info_sheet() -> void:
 func test_a_playtest_report_skips_a_log_that_isnt_there() -> void:
 	FileAccess.open(_temp("savegame.tres"), FileAccess.WRITE).store_string("save")
 	var zip_path := _temp("report.zip")
-	SaveManagerScript.pack_report(zip_path, TEMP_DIR, SaveManagerScript.REPORT_FILES, "")
+	SaveManagerScript.pack_report(zip_path, TEMP_DIR, SaveManagerScript.FULL_FILES, "")
 	var zip := ZIPReader.new()
 	zip.open(zip_path)
 	assert_array(Array(zip.get_files())).contains_exactly_in_any_order(["savegame.tres", "info.txt"])

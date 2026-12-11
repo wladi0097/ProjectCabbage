@@ -1,17 +1,15 @@
 extends Node
 
 const SETTINGS_PATH := "user://settings.tres"
-const SAVE_PATH := "user://savegame.tres"
-## The playtest log (SaveGame.LOG_COLUMNS): appended one line per entry, never rewritten. A new game
-## (reset, debug start) moves it to LOG_PREV_PATH and starts a fresh one.
-const LOG_PATH := "user://playtest_log.csv"
-const LOG_PREV_PATH := "user://playtest_log_prev.csv"
+## The save, the playtest log and the log before it (build_files). The demo has its own, so a full
+## game save never breaks the demo and the demo's autosave never cuts a full save down to what it
+## knows. Settings, Profile and Signatures stay shared.
+const FULL_FILES: Array[String] = ["savegame.tres", "playtest_log.csv", "playtest_log_prev.csv"]
+const DEMO_FILES: Array[String] = ["savegame_demo.tres", "playtest_log_demo.csv", "playtest_log_demo_prev.csv"]
 ## Seconds between autosaves.
 const SAVE_EVERY := 30.0
 ## Play seconds between the log's "minute" rows.
 const LOG_MINUTE := 60.0
-## What a playtest report zips from the user folder (file_report).
-const REPORT_FILES := ["savegame.tres", "playtest_log.csv", "playtest_log_prev.csv"]
 const Demo := preload("res://globalScripts/demo.gd")
 const Signatures := preload("res://globalScripts/signatures.gd")
 
@@ -27,9 +25,17 @@ var pending_coins := Callable()
 ## The same for the Findings not filed yet (QaBay.unfiled: benches, slips, those held back).
 var pending_findings := Callable()
 
+## The running build's files (build_files): also what a playtest report zips (file_report).
+var report_files := build_files(Demo.active())
+var save_path := "user://".path_join(report_files[0])
+## The playtest log (SaveGame.LOG_COLUMNS): appended one line per entry, never rewritten. A new game
+## (reset, debug start) moves it to log_prev_path and starts a fresh one.
+var log_path := "user://".path_join(report_files[1])
+var log_prev_path := "user://".path_join(report_files[2])
+
 var _played_since_msec := 0
 var _save_timer := 0.0
-## LOG_PATH kept open for appending (opened on the first entry, closed before a new game moves it).
+## log_path kept open for appending (opened on the first entry, closed before a new game moves it).
 var _log_file: FileAccess
 var _minute_timer := 0.0
 
@@ -37,6 +43,8 @@ var _minute_timer := 0.0
 func _init() -> void:
 	if writes_allowed():
 		adopt_old_files(OS.get_data_dir().path_join("Godot/app_userdata/ProjectCabbage"), OS.get_user_data_dir())
+		if not Demo.active():
+			adopt_demo_files(OS.get_user_data_dir())
 	load_settings()
 	load_save()
 
@@ -71,14 +79,14 @@ func autosave() -> void:
 
 
 ## Adds a playtest log line (see SaveGame.LOG_COLUMNS): a "card" or "node" purchase, a "session" start
-## (id = seconds away), a "minute"... Kept in memory (the ledger reads it) and appended to LOG_PATH.
+## (id = seconds away), a "minute"... Kept in memory (the ledger reads it) and appended to log_path.
 func log_event(kind: String, id := "", price := 0, currency := "") -> void:
 	var entry := save.log_entry(played_now(), kind, id, price, currency)
 	save.playtest_log.append(entry)
 	if not writes_allowed():
 		return
 	if _log_file == null:
-		_log_file = SaveGame.open_log(LOG_PATH)
+		_log_file = SaveGame.open_log(log_path)
 	if _log_file != null:
 		_log_file.store_line(SaveGame.log_line(entry))
 		_log_file.flush()
@@ -112,7 +120,7 @@ static func rotate_log(path: String, prev: String) -> void:
 
 
 ## FILE A PLAYTEST REPORT (settings): the save is written now, then one zip goes to the desktop
-## (the user folder if there is none) with it, the playtest logs (REPORT_FILES) and info.txt. No
+## (the user folder if there is none) with it, the playtest logs (report_files) and info.txt. No
 ## names or paths of the player's go in. Returns the zip's path, "" if it couldn't be written.
 func file_report() -> String:
 	autosave()
@@ -125,7 +133,7 @@ func file_report() -> String:
 			"build: %s" % ("demo" if Demo.active() else "full"), "os: %s" % OS.get_name(),
 			"play_seconds: %d" % played_now(), "language: %s" % TranslationServer.get_locale(),
 			"filed: %s" % stamp]) + "\n"
-	return zip if pack_report(zip, "user://", REPORT_FILES, info) == OK else ""
+	return zip if pack_report(zip, "user://", report_files, info) == OK else ""
 
 
 ## Zips the files `names` found in `from_dir` (missing ones skipped) and `info` as info.txt into `zip_path`.
@@ -154,6 +162,22 @@ static func adopt_old_files(old_dir: String, new_dir: String) -> void:
 			DirAccess.copy_absolute(old_dir.path_join(file), new_dir.path_join(file))
 
 
+## The files of the demo build (`demo`) or the full game: never the other's.
+static func build_files(demo: bool) -> Array[String]:
+	return DEMO_FILES if demo else FULL_FILES
+
+
+## The full game with no save of its own in `dir` takes over the demo's save and log once, so the
+## demo's progress carries on (a stray full log moves to prev first). The demo never reads the full game's.
+static func adopt_demo_files(dir: String) -> void:
+	if FileAccess.file_exists(dir.path_join(FULL_FILES[0])) or not FileAccess.file_exists(dir.path_join(DEMO_FILES[0])):
+		return
+	rotate_log(dir.path_join(FULL_FILES[1]), dir.path_join(FULL_FILES[2]))
+	for i in 2:
+		if FileAccess.file_exists(dir.path_join(DEMO_FILES[i])):
+			DirAccess.copy_absolute(dir.path_join(DEMO_FILES[i]), dir.path_join(FULL_FILES[i]))
+
+
 ## Test scenes and -s probe scripts never write the player's save, on any path (autosave, quit, reset).
 static func writes_allowed() -> bool:
 	return DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("-s") and not OS.get_cmdline_args().has("--script")
@@ -179,14 +203,14 @@ func write_settings() -> void:
 
 
 func load_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		save = SafeResourceLoader.load(SAVE_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	if FileAccess.file_exists(save_path):
+		save = SafeResourceLoader.load(save_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 	seconds_away = away_seconds(save.last_played, int(Time.get_unix_time_from_system())) if save != null else 0
 	_played_since_msec = Time.get_ticks_msec()
 	if save == null:
 		save = _new_save()
 		write_save()
-	elif adopt_log(save, LOG_PATH, writes_allowed()):
+	elif adopt_log(save, log_path, writes_allowed()):
 		write_save()
 
 
@@ -197,13 +221,13 @@ func write_save() -> void:
 	save.last_played = int(Time.get_unix_time_from_system())
 	if not writes_allowed():
 		return
-	ResourceSaver.save(save, SAVE_PATH)
+	ResourceSaver.save(save, save_path)
 
 
 func reset_save() -> void:
 	_log_file = null  # Closed, so it can be moved.
 	if writes_allowed():
-		rotate_log(LOG_PATH, LOG_PREV_PATH)
+		rotate_log(log_path, log_prev_path)
 		Signatures.clear()  # A new run: the old run's signatures don't reach its credits.
 	save = _new_save()
 	seconds_away = 0
@@ -214,11 +238,11 @@ func reset_save() -> void:
 
 ## Swaps in `replacement` as the save (the debug start points, ui/sub/debug_starts), writes it over
 ## the real save and reloads the world.
-## The player's log is rotated (LOG_PREV_PATH) and the signatures cleared, like on a reset.
+## The player's log is rotated (log_prev_path) and the signatures cleared, like on a reset.
 func replace_save(replacement: SaveGame) -> void:
 	_log_file = null  # Closed, so it can be moved.
 	if writes_allowed():
-		rotate_log(LOG_PATH, LOG_PREV_PATH)
+		rotate_log(log_path, log_prev_path)
 		Signatures.clear()  # A new run: the old run's signatures don't reach its credits.
 	save = replacement
 	seconds_away = 0

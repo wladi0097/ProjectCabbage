@@ -524,7 +524,7 @@ extends Resource
 ## FINAL DIRECTIVE: HOME MARKET has played out (FinalDirective): the street outside the window is
 ## cabbage, and chapter 5's gun card is dealt.
 @export var finale_done := false
-## The playtest log in memory (not saved: it lives in SaveManager.LOG_PATH, appended line by line).
+## The playtest log in memory (not saved: it lives in SaveManager.log_path, appended line by line).
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
 
@@ -591,7 +591,7 @@ func earn(field: StringName, amount: int) -> int:
 	set(field, get(field) + fits)
 	return fits
 
-## The playtest log (SaveManager.LOG_PATH, a CSV appended one line per entry; tools/pace.py reads it).
+## The playtest log (SaveManager.log_path, a CSV appended one line per entry; tools/pace.py reads it).
 ## A line starting "t,kind," is a header: a build with other columns appends a new one, and every
 ## line after it follows that header. Rows: "session" (id = seconds away), "minute" (every
 ## SaveManager.LOG_MINUTE s of play), "card"/"node"/"farm" (a purchase: id, price, currency), "farm_bought"/"war_won"
