@@ -21,9 +21,29 @@ const HOLD_HEIGHT := 0.9
 const NEAREST_WALL_Z := -0.68
 ## Each cabbage is up to this much smaller or bigger (mesh, collider and mass).
 const SIZE_SPREAD := 0.1
-## How flat a grab squashes it (0.18 = 18% lower, wider to match), springing back over SQUISH_TIME.
-const SQUISH := 0.18
-const SQUISH_TIME := 0.6
+## A grab squeezes it GRIP narrower along the camera's screen-horizontal (the pinch, the way the
+## glove closes on it), deeper and taller to keep its volume: in over GRIP_IN seconds, then back
+## critically damped (never past round) by GRIP_TIME. A firm squeeze, not jelly.
+const GRIP := 0.11
+const GRIP_IN := 0.05
+const GRIP_TIME := 0.2
+## Held, it leans its top toward where it is dragged: up to TILT (rad) at max_speed, eased in at TILT_RATE.
+const TILT := deg_to_rad(8.0)
+const TILT_RATE := 10.0
+## Let go, it stretches up to STRETCH longer along the throw (full at STRETCH_FULL m/s), relaxing in STRETCH_TIME.
+const STRETCH := 0.03
+const STRETCH_FULL := 5.0
+const STRETCH_TIME := 0.12
+## A bump squashes it along the world's up: BUMP_SQUASH.x at the Bump sound's softest audible speed,
+## BUMP_SQUASH.y at its loudest (m/s, BUMP_SPEED), gone in BUMP_TIME, no rebound.
+const BUMP_SQUASH := Vector2(0.02, 0.06)
+const BUMP_SPEED := Vector2(0.4, 3.0)
+const BUMP_TIME := 0.08
+## Hovered (and not held), it lifts HOVER_LIFT m, easing up at LIFT_RATE.x and down at LIFT_RATE.y.
+const HOVER_LIFT := 0.01
+const LIFT_RATE := Vector2(30.0, 20.0)
+## Hovering cabbages rustle at most once in this many seconds over all of them (sweeping a pile).
+const RUSTLE_GAP := 0.15
 ## A mid-air catch turns it a quarter turn (rad) in the hand over CATCH_SPIN_TIME seconds, easing out.
 const CATCH_TURN := TAU / 4.0
 const CATCH_SPIN_TIME := 0.45
@@ -146,11 +166,23 @@ var _left_stock := false
 ## Until this tick (msec) the RottenBin may take it (aim_for_bin).
 var _bin_until := 0
 var _look := Basis()
-var _squishing: Tween
-var _squish := 0.0:
-	set(amount):
-		_squish = amount
-		_pose()
+## Seconds since the grab, the throw and the last bump (each shapes it for a moment: grip_at,
+## stretch_at, bump_at), the axes they act along and how hard.
+var _grip_t := INF
+var _throw_t := INF
+var _bump_t := INF
+var _pinch := Vector3.RIGHT
+var _throw_dir := Vector3.FORWARD
+var _throw_power := 0.0
+var _bump := 0.0
+## The held lean (axis * angle, world) and the hover lift (m), both eased.
+var _tilt := Vector3.ZERO
+var _lift := 0.0
+var _hovered := false
+## A swelling rotten one's sway (m, world).
+var _shake := Vector3.ZERO
+## When any cabbage last rustled under the hand (msec).
+static var _rustled_at := -100000
 ## Caught in mid-air: the turn (rad, about the world's up) of its little spin in the hand.
 var _spin := 0.0:
 	set(angle):
@@ -202,6 +234,8 @@ func _ready() -> void:
 	$Shape.shape = ball
 	$Interactable.grabbed.connect(_on_grabbed)
 	$Interactable.released.connect(_on_released)
+	$Interactable.hovered.connect(_on_hovered.bind(true))
+	$Interactable.unhovered.connect(_on_hovered.bind(false))
 	body_entered.connect(func(body: Node) -> void:
 		if in_flight and lands_on(body, global_position.y):
 			_land()
@@ -209,6 +243,7 @@ func _ready() -> void:
 	$Bump.pitch_scale = heavy_pitch(units)
 	$Grab.pitch_scale = heavy_pitch(units)
 	bumped.connect(func(speed: float) -> void: $Bump.cue(global_position, speed))
+	bumped.connect(_on_bumped)
 	$Interactable.grabbed.connect(func() -> void: $Grab.cue(global_position))
 	if SaveManager.save.stamped.has(SHIELD_CARD):
 		quarantine()
@@ -258,11 +293,34 @@ static func number_basis(view: Basis) -> Basis:
 	return Basis(turn.x, turn.z, -turn.y)
 
 
-## A condensed cabbage's number, every frame: just in front of its centre, facing the camera.
-func _process(_delta: float) -> void:
-	var camera := get_viewport().get_camera_3d()
-	var level := Basis.IDENTITY if camera == null else number_basis(camera.global_basis)
-	_number.global_transform = Transform3D(level, global_position + level.y * NUMBER_LIFT)
+## A condensed cabbage's number, every frame: just in front of its centre, facing the camera. And
+## while it is being handled (grip, lean, stretch, bump, hover lift) its shape; once all of that has
+## settled a plain cabbage stops processing until the next touch (_wake).
+func _process(delta: float) -> void:
+	if units > 1:
+		var camera := get_viewport().get_camera_3d()
+		var level := Basis.IDENTITY if camera == null else number_basis(camera.global_basis)
+		_number.global_transform = Transform3D(level, global_position + level.y * NUMBER_LIFT)
+	_grip_t += delta
+	_throw_t += delta
+	_bump_t += delta
+	var lean := tilt_toward(linear_velocity, max_speed) if _held else Vector3.ZERO
+	_tilt = _tilt.lerp(lean, 1.0 - exp(-TILT_RATE * delta))
+	var up := HOVER_LIFT if _hovered and not _held else 0.0
+	_lift = lerpf(_lift, up, 1.0 - exp(-(LIFT_RATE.x if up > _lift else LIFT_RATE.y) * delta))
+	var resting := not _held and not _hovered and _grip_t >= GRIP_TIME and _throw_t >= STRETCH_TIME \
+			and _bump_t >= BUMP_TIME and _tilt.length() < 0.001 and _lift < 0.0002
+	if resting:
+		_tilt = Vector3.ZERO
+		_lift = 0.0
+	_pose()
+	if resting:
+		set_process(units > 1)
+
+
+## Something started shaping it: process until it has settled again.
+func _wake() -> void:
+	set_process(true)
 
 
 ## Whether it came out of the stock (and so leaves it when sold, binned or analysed): minis and
@@ -367,8 +425,8 @@ func _tick_fuse(delta: float) -> void:
 		_swell = swell_at(fuse)
 		var speed := SHAKE_SPEED.y if fuse <= QUIVER_FROM else SHAKE_SPEED.x
 		var time := Time.get_ticks_msec() / 1000.0 * speed
+		_shake = Vector3(sin(time * 1.3), 0.0, cos(time)) * shake_at(fuse)
 		_pose()
-		$Mesh.position = global_basis.orthonormalized().inverse() * Vector3(sin(time * 1.3), 0.0, cos(time)) * shake_at(fuse)
 
 
 ## How much bigger a rotten one is drawn with `left` seconds of fuse: 1 until SWELL_FROM, then
@@ -414,15 +472,63 @@ func quarantine() -> void:
 			other.add_collision_exception_with(self)
 
 
-## The grab squash `time` seconds in: pressed flat, springing back past round once, settling.
-static func squish_at(time: float) -> float:
-	return SQUISH * exp(-5.0 * time) * cos(10.0 * time) if time < SQUISH_TIME else 0.0
+## How much narrower the grip squeezes it `time` seconds after the grab: eased in to GRIP by
+## GRIP_IN, then back critically damped, never past round, exactly 0 from GRIP_TIME on.
+static func grip_at(time: float) -> float:
+	if time < 0.0 or time >= GRIP_TIME:
+		return 0.0
+	if time < GRIP_IN:
+		return GRIP * (1.0 - pow(1.0 - time / GRIP_IN, 2.0))
+	var tail := _damped(GRIP_TIME - GRIP_IN)
+	return GRIP * (_damped(time - GRIP_IN) - tail) / (1.0 - tail)
 
 
-## Squashed down by `amount`, bulging sideways to keep roughly the same volume.
-static func squish_scale(amount: float) -> Vector3:
-	var wide := 1.0 / sqrt(1.0 - amount)
-	return Vector3(wide, 1.0 - amount, wide)
+## A critically damped return from 1 toward 0, `u` seconds in.
+static func _damped(u: float) -> float:
+	return (1.0 + 30.0 * u) * exp(-30.0 * u)
+
+
+## How much longer the throw stretches it `time` seconds after letting go at full power: STRETCH,
+## relaxing smoothly to 0 by STRETCH_TIME.
+static func stretch_at(time: float) -> float:
+	return STRETCH * pow(1.0 - time / STRETCH_TIME, 2.0) if time >= 0.0 and time < STRETCH_TIME else 0.0
+
+
+## How hard a bump at `speed` (m/s) squashes it: nothing under BUMP_SPEED.x (the Bump sound is silent
+## there too), BUMP_SQUASH.x to .y up to BUMP_SPEED.y.
+static func bump_squash(speed: float) -> float:
+	if speed < BUMP_SPEED.x:
+		return 0.0
+	return lerpf(BUMP_SQUASH.x, BUMP_SQUASH.y, clampf(inverse_lerp(BUMP_SPEED.x, BUMP_SPEED.y, speed), 0.0, 1.0))
+
+
+## A bump's squash `time` seconds in: `amount` at the hit, easing off to 0 by BUMP_TIME, no rebound.
+static func bump_at(time: float, amount: float) -> float:
+	return amount * pow(1.0 - time / BUMP_TIME, 2.0) if time >= 0.0 and time < BUMP_TIME else 0.0
+
+
+## Squeezed `amount` narrower along the unit `axis` (negative: stretched), evenly fatter across it
+## so its volume stays the same.
+static func squeeze(axis: Vector3, amount: float) -> Basis:
+	var along := 1.0 - amount
+	var across := 1.0 / sqrt(along)
+	var bulge := axis * (along - across)
+	return Basis(Vector3(across, 0, 0) + bulge * axis.x, Vector3(0, across, 0) + bulge * axis.y,
+			Vector3(0, 0, across) + bulge * axis.z)
+
+
+## The lean (axis * angle) of a held cabbage moving at `velocity`: its top toward where it goes
+## across the desk, TILT at `top_speed` and over, upright when still.
+static func tilt_toward(velocity: Vector3, top_speed: float) -> Vector3:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 0.05:
+		return Vector3.ZERO
+	return Vector3.UP.cross(flat.normalized()) * TILT * clampf(flat.length() / top_speed, 0.0, 1.0)
+
+
+## Whether a hovered cabbage may rustle at `now` (msec) when one last rustled at `last`: once in RUSTLE_GAP.
+static func may_rustle(now: int, last: int) -> bool:
+	return now - last >= RUSTLE_GAP * 1000.0
 
 
 static func carry_velocity(velocity: Vector3, to_target: Vector3, delta: float, pull: float,
@@ -512,10 +618,16 @@ func _pull_out(to: Vector3, time: float, over_y := -INF) -> Tween:
 	return tween
 
 
-## Squashed along the world's up (the hand presses from above) and spun about it, however the body is turned.
+## Shaped in the world's frame, however the body is turned: spun about the up (catch), swollen
+## (rotten), squashed by a bump, stretched along the throw, squeezed by the grip across the screen,
+## leaned while held, and lifted and shaken (hover, rotten).
 func _pose() -> void:
 	var turn := global_basis.orthonormalized()
-	$Mesh.basis = turn.inverse() * Basis(Vector3.UP, _spin) * Basis.from_scale(squish_scale(_squish) * _swell) * turn * _look
+	var lean := Basis() if _tilt.is_zero_approx() else Basis(_tilt.normalized(), _tilt.length())
+	var shape := lean * squeeze(_pinch, grip_at(_grip_t)) * squeeze(_throw_dir, -stretch_at(_throw_t) * _throw_power) \
+			* squeeze(Vector3.UP, bump_at(_bump_t, _bump)) * Basis(Vector3.UP, _spin) * Basis.from_scale(Vector3.ONE * _swell)
+	$Mesh.basis = turn.inverse() * shape * turn * _look
+	$Mesh.position = turn.inverse() * (_shake + Vector3.UP * _lift)
 
 
 ## Last thrown by the player: no hired hand lobbed it and the tube did not send it (managerial work,
@@ -530,10 +642,10 @@ static func catch_spin_at(t: float) -> float:
 
 
 func _on_grabbed() -> void:
-	if _squishing != null:
-		_squishing.kill()
-	_squishing = create_tween()
-	_squishing.tween_method(func(time: float) -> void: _squish = squish_at(time), 0.0, SQUISH_TIME, SQUISH_TIME)
+	var camera := get_viewport().get_camera_3d()
+	_pinch = Vector3.RIGHT if camera == null else camera.global_basis.x.normalized()
+	_grip_t = 0.0
+	_wake()
 	lobbed = false
 	tubed = false
 	if in_flight:
@@ -557,6 +669,11 @@ func _on_released() -> void:
 	gravity_scale = 1.0
 	# A flick swishes, louder the faster it leaves the hand; a gentle let-go is silent (Throw's silent_strength).
 	$Throw.cue(global_position, linear_velocity.length())
+	if linear_velocity.length() > 0.1:
+		_throw_dir = linear_velocity.normalized()
+		_throw_power = clampf(linear_velocity.length() / STRETCH_FULL, 0.0, 1.0)
+		_throw_t = 0.0
+		_wake()
 	# Only let go near the bin: one dropped elsewhere that later rolls in is popped back out.
 	var bin := get_tree().get_first_node_in_group(&"rotten_bin") as RottenBin
 	if bin != null and bin.visible and RottenBin.let_go_over(bin.global_position, global_position, bin.mouth_reach()):
@@ -571,3 +688,20 @@ func aim_for_bin(seconds: float) -> void:
 
 func meant_for_bin() -> bool:
 	return Time.get_ticks_msec() < _bin_until
+
+
+func _on_bumped(speed: float) -> void:
+	var amount := bump_squash(speed)
+	if amount > 0.0:
+		_bump = amount
+		_bump_t = 0.0
+		_wake()
+
+
+func _on_hovered(on: bool) -> void:
+	_hovered = on
+	_wake()
+	var now := Time.get_ticks_msec()
+	if on and not _held and may_rustle(now, _rustled_at):
+		_rustled_at = now
+		$Rustle.cue(global_position)

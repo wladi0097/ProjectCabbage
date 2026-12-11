@@ -41,30 +41,111 @@ func radius_of(cabbage: Cabbage) -> float:
 	return ((cabbage.get_node("Shape") as CollisionShape3D).shape as SphereShape3D).radius
 
 
-func test_a_grab_presses_the_cabbage_fully_flat_at_first() -> void:
-	assert_float(CabbageScript.squish_at(0.0)).is_equal_approx(CabbageScript.SQUISH, 0.0001)
+func test_a_grab_squeezes_in_quickly_but_not_instantly() -> void:
+	assert_float(CabbageScript.grip_at(0.0)).is_equal(0.0)
+	assert_float(CabbageScript.grip_at(0.025)).is_between(0.05, CabbageScript.GRIP)
+	assert_float(CabbageScript.grip_at(CabbageScript.GRIP_IN)).is_equal_approx(CabbageScript.GRIP, 0.0001)
 
 
-func test_a_grab_squash_springs_back_past_round_once() -> void:
-	assert_float(CabbageScript.squish_at(0.2)).is_less(0.0)
+func test_a_grab_squeezes_ten_to_twelve_percent() -> void:
+	assert_float(CabbageScript.GRIP).is_between(0.10, 0.12)
 
 
-func test_a_grab_squash_has_settled_by_squish_time() -> void:
-	assert_float(absf(CabbageScript.squish_at(0.5))).is_less(0.02)
-	assert_float(CabbageScript.squish_at(CabbageScript.SQUISH_TIME)).is_equal(0.0)
-	assert_float(CabbageScript.squish_at(5.0)).is_equal(0.0)
+func test_a_grab_squeeze_lets_go_without_ever_passing_round() -> void:
+	var last := CabbageScript.grip_at(CabbageScript.GRIP_IN)
+	var t := CabbageScript.GRIP_IN
+	while t < 1.0:
+		t += 0.004
+		var now := CabbageScript.grip_at(t)
+		assert_float(now).is_greater_equal(0.0).is_less_equal(last)
+		last = now
 
 
-func test_a_squashed_cabbage_bulges_sideways_and_keeps_its_volume() -> void:
-	var squashed := CabbageScript.squish_scale(0.18)
-
-	assert_float(squashed.y).is_equal_approx(0.82, 0.0001)
-	assert_float(squashed.x).is_greater(1.0)
-	assert_float(squashed.x * squashed.y * squashed.z).is_equal_approx(1.0, 0.0001)
+func test_a_grab_squeeze_is_gone_by_grip_time() -> void:
+	assert_float(CabbageScript.grip_at(CabbageScript.GRIP_TIME - 0.05)).is_less(CabbageScript.GRIP * 0.2)
+	assert_float(CabbageScript.grip_at(CabbageScript.GRIP_TIME)).is_equal(0.0)
+	assert_float(CabbageScript.grip_at(5.0)).is_equal(0.0)
 
 
-func test_an_unsquashed_cabbage_is_its_normal_shape() -> void:
-	assert_vector(CabbageScript.squish_scale(0.0)).is_equal(Vector3.ONE)
+func test_a_squeezed_cabbage_is_narrower_along_the_squeeze_and_keeps_its_volume() -> void:
+	var axis := Vector3(1, 0, 1).normalized()
+	var squeezed := CabbageScript.squeeze(axis, 0.11)
+
+	assert_float((squeezed * axis).dot(axis)).is_equal_approx(0.89, 0.0001)
+	assert_float((squeezed * Vector3.UP).length()).is_greater(1.0)
+	assert_float(squeezed.determinant()).is_equal_approx(1.0, 0.0001)
+
+
+func test_an_unsqueezed_cabbage_is_its_normal_shape() -> void:
+	assert_bool(CabbageScript.squeeze(Vector3.RIGHT, 0.0).is_equal_approx(Basis())).is_true()
+
+
+func test_a_grab_squeezes_across_the_screen_where_the_glove_pinches() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.global_basis = Basis(Vector3.UP, 0.7) * Basis(Vector3.RIGHT, deg_to_rad(-61.0))
+	camera.make_current()
+	var cabbage := spawn()
+	cabbage._on_grabbed()
+	cabbage._grip_t = CabbageScript.GRIP_IN
+	cabbage._pose()
+	var mesh := cabbage.get_node("Mesh") as MeshInstance3D
+	var shape := mesh.global_basis * cabbage._look.inverse()
+	var across := camera.global_basis.x.normalized()
+
+	assert_float((shape * across).dot(across)).is_equal_approx(1.0 - CabbageScript.GRIP, 0.001)
+
+
+func test_a_held_cabbage_leans_its_top_toward_where_it_is_dragged_at_most_eight_degrees() -> void:
+	var lean := CabbageScript.tilt_toward(Vector3(20, 0, 0), 5.5)
+	var top := Basis(lean.normalized(), lean.length()) * Vector3.UP
+
+	assert_float(top.x).is_greater(0.0)
+	assert_float(rad_to_deg(lean.length())).is_equal_approx(8.0, 0.001)
+	assert_float(CabbageScript.tilt_toward(Vector3(2.75, 0, 0), 5.5).length()).is_equal_approx(CabbageScript.TILT / 2.0, 0.0001)
+
+
+func test_a_held_cabbage_standing_still_or_moving_straight_up_stays_upright() -> void:
+	assert_vector(CabbageScript.tilt_toward(Vector3.ZERO, 5.5)).is_equal(Vector3.ZERO)
+	assert_vector(CabbageScript.tilt_toward(Vector3(0, 4, 0), 5.5)).is_equal(Vector3.ZERO)
+
+
+func test_a_throw_stretches_it_three_percent_and_relaxes_without_rebound() -> void:
+	assert_float(CabbageScript.stretch_at(0.0)).is_equal_approx(0.03, 0.0001)
+	assert_float(CabbageScript.stretch_at(0.06)).is_between(0.0, 0.03)
+	assert_float(CabbageScript.stretch_at(CabbageScript.STRETCH_TIME)).is_equal(0.0)
+	assert_float(CabbageScript.STRETCH_TIME).is_between(0.1, 0.14)
+
+
+func test_a_harder_bump_squashes_it_more_between_two_and_six_percent() -> void:
+	assert_float(CabbageScript.bump_squash(0.1)).is_equal(0.0)
+	assert_float(CabbageScript.bump_squash(CabbageScript.BUMP_SPEED.x)).is_equal_approx(0.02, 0.0001)
+	assert_float(CabbageScript.bump_squash(1.5)).is_between(0.02, 0.06)
+	assert_float(CabbageScript.bump_squash(50.0)).is_equal_approx(0.06, 0.0001)
+
+
+func test_a_bump_squash_eases_off_by_eighty_milliseconds_without_rebound() -> void:
+	assert_float(CabbageScript.bump_at(0.0, 0.05)).is_equal_approx(0.05, 0.0001)
+	assert_float(CabbageScript.bump_at(0.04, 0.05)).is_between(0.0, 0.05)
+	assert_float(CabbageScript.bump_at(0.08, 0.05)).is_equal(0.0)
+
+
+func test_hovering_a_pile_rustles_at_most_once_in_a_hundred_and_fifty_milliseconds() -> void:
+	assert_bool(CabbageScript.may_rustle(1100, 1000)).is_false()
+	assert_bool(CabbageScript.may_rustle(1150, 1000)).is_true()
+
+
+func test_a_hovered_cabbage_lifts_about_a_centimetre_and_settles_back_when_left() -> void:
+	var cabbage := spawn()
+	cabbage._on_hovered(true)
+	for i in 30:
+		cabbage._process(1.0 / 60.0)
+	assert_float(cabbage._lift).is_equal_approx(CabbageScript.HOVER_LIFT, 0.001)
+	cabbage._on_hovered(false)
+	for i in 30:
+		cabbage._process(1.0 / 60.0)
+	assert_float(cabbage._lift).is_equal(0.0)
+	assert_bool(cabbage.is_processing()).is_false()
 
 
 func test_a_held_cabbage_never_carries_faster_than_its_top_speed() -> void:
