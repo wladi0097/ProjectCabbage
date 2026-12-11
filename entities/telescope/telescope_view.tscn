@@ -388,6 +388,7 @@ layout_mode = 1
 offset_bottom = -34.0
 
 [node name="SurveyTab" type="Button" parent="View"]
+metadata/feel_quiet = true
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -417,6 +418,7 @@ text = "SURVEY"
 icon = ExtResource("12_survey")
 
 [node name="Back" type="Button" parent="View"]
+metadata/feel_quiet = true
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -445,6 +447,7 @@ text = "TO DESK"
 icon = ExtResource("13_desk")
 
 [node name="Help" type="Button" parent="View"]
+metadata/feel_quiet = true
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

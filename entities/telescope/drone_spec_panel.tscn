@@ -324,6 +324,7 @@ layout_mode = 2
 theme_override_constants/separation = -1
 
 [node name="InForce" type="Button" parent="Rows/Autopilot"]
+metadata/feel_quiet = true
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -342,6 +343,7 @@ button_group = SubResource("OrdersGroup")
 text = "IN FORCE"
 
 [node name="Suspended" type="Button" parent="Rows/Autopilot"]
+metadata/feel_quiet = true
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -434,6 +436,7 @@ text = "+0%"
 layout_mode = 2
 
 [node name="Minus" type="Button" parent="Rows/Config/Speed/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -447,6 +450,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Plus" type="Button" parent="Rows/Config/Speed/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -480,6 +484,7 @@ text = "+0%"
 layout_mode = 2
 
 [node name="Minus" type="Button" parent="Rows/Config/Replication/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -493,6 +498,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Plus" type="Button" parent="Rows/Config/Replication/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -526,6 +532,7 @@ text = "+0%"
 layout_mode = 2
 
 [node name="Minus" type="Button" parent="Rows/Config/Conversion/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -539,6 +546,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Plus" type="Button" parent="Rows/Config/Conversion/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -572,6 +580,7 @@ text = "+0%"
 layout_mode = 2
 
 [node name="Minus" type="Button" parent="Rows/Config/Combat/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -585,6 +594,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Plus" type="Button" parent="Rows/Config/Combat/Bar"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(38, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2

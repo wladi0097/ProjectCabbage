@@ -500,13 +500,14 @@ func _open_files() -> void:
 	_memos_tab.text = memos_tab_text(tr("MEMOS"), Profile.filed())
 	_show_tab(_boss_tab.button_pressed)
 	_files.visible = true
+	UiFeel.panel_in(_shade)
 	$FilesOut.play()  # The filing drawer runs out.
 
 
-## The files go away: the drawer slides back in.
+## The files go away: the drawer slides back in (UiFeel.panel_out, then hidden).
 func _close_files() -> void:
-	_files.visible = false
-	$FilesBack.play()
+	if _files.visible and UiFeel.panel_out(_shade, _files.hide):
+		$FilesBack.play()
 
 
 ## Shows the boss notes (`boss`) or the memos, from the top.

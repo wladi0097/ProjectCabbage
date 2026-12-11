@@ -167,6 +167,7 @@ theme = SubResource("TabTheme")
 theme_override_constants/separation = 8
 
 [node name="Memos" type="Button" parent="Files/Shade/Tabs"]
+metadata/feel_quiet = true
 layout_mode = 2
 auto_translate_mode = 2
 focus_mode = 0
@@ -176,6 +177,7 @@ button_group = SubResource("TabGroup")
 text = "MEMOS"
 
 [node name="Boss" type="Button" parent="Files/Shade/Tabs"]
+metadata/feel_quiet = true
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true

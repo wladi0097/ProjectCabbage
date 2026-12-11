@@ -52,6 +52,19 @@ texture_margin_bottom = 4.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxTexture" id="prim_pressed"]
+content_margin_left = 22.0
+content_margin_top = 9.0
+content_margin_right = 22.0
+content_margin_bottom = 5.0
+texture = ExtResource("i_dbox_hover")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [sub_resource type="StyleBoxTexture" id="card"]
 content_margin_left = 48.0
 content_margin_top = 36.0
@@ -142,6 +155,15 @@ content_margin_bottom = 8.0
 [sub_resource type="StyleBoxTexture" id="nav_hover"]
 content_margin_top = 4.0
 content_margin_bottom = 8.0
+texture = ExtResource("i_dline")
+texture_margin_bottom = 4.0
+expand_margin_bottom = -7.0
+axis_stretch_horizontal = 1
+draw_center = false
+
+[sub_resource type="StyleBoxTexture" id="nav_pressed"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
 texture = ExtResource("i_dline")
 texture_margin_bottom = 4.0
 expand_margin_bottom = -7.0
@@ -258,7 +280,7 @@ Button/styles/focus = SubResource("none")
 Button/styles/hover = SubResource("prim_hover")
 Button/styles/hover_pressed = SubResource("prim_hover")
 Button/styles/normal = SubResource("prim")
-Button/styles/pressed = SubResource("prim_hover")
+Button/styles/pressed = SubResource("prim_pressed")
 CheckBox/icons/checked = ExtResource("i_box_on")
 CheckBox/icons/unchecked = ExtResource("i_box_off")
 CheckBox/styles/disabled = SubResource("none")
@@ -289,7 +311,7 @@ DangerButton/fonts/font = SubResource("F_title")
 DangerButton/styles/hover = SubResource("prim_hover")
 DangerButton/styles/hover_pressed = SubResource("prim_hover")
 DangerButton/styles/normal = SubResource("prim")
-DangerButton/styles/pressed = SubResource("prim_hover")
+DangerButton/styles/pressed = SubResource("prim_pressed")
 DialogPanel/base_type = &"PanelContainer"
 DialogPanel/styles/panel = SubResource("card")
 FormLabel/base_type = &"Label"
@@ -328,7 +350,7 @@ NavButton/styles/focus = SubResource("none")
 NavButton/styles/hover = SubResource("nav_hover")
 NavButton/styles/hover_pressed = SubResource("nav_hover")
 NavButton/styles/normal = SubResource("nav")
-NavButton/styles/pressed = SubResource("nav_hover")
+NavButton/styles/pressed = SubResource("nav_pressed")
 NoteLabel/base_type = &"Label"
 NoteLabel/colors/font_color = Color(0.486, 0.502, 0.439, 1)
 NoteLabel/font_sizes/font_size = 15
@@ -355,7 +377,7 @@ PrimaryButton/fonts/font = SubResource("F_title")
 PrimaryButton/styles/hover = SubResource("prim_hover")
 PrimaryButton/styles/hover_pressed = SubResource("prim")
 PrimaryButton/styles/normal = SubResource("prim")
-PrimaryButton/styles/pressed = SubResource("prim")
+PrimaryButton/styles/pressed = SubResource("prim_pressed")
 StrongLabel/base_type = &"Label"
 StrongLabel/fonts/font = SubResource("F_title")
 TabBar/colors/font_hovered_color = Color(0.137, 0.145, 0.122, 1)

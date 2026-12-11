@@ -36,17 +36,19 @@ func _ready() -> void:
 			close())
 
 
+## Slides up and fades in (UiFeel.panel_in); while it shows, only brings it up to date.
 func open() -> void:
-	if not visible:
+	if not visible or UiFeel.closing(self):
 		_out.play()
-	visible = true
+		visible = true
+		UiFeel.panel_in(self)
 	_show(SaveManager.save)
 
 
+## Drops and fades out, faster (UiFeel.panel_out), then hides.
 func close() -> void:
-	if visible:
+	if visible and UiFeel.panel_out(self, hide):
 		_back.play()
-	visible = false
 
 
 func _process(_delta: float) -> void:
@@ -56,7 +58,7 @@ func _process(_delta: float) -> void:
 
 ## Esc closes it, in _input so it gets Esc before the in-game menu (unhandled) opens.
 func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
+	if visible and not UiFeel.closing(self) and event.is_action_pressed("ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 

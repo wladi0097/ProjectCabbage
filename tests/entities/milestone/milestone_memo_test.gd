@@ -211,6 +211,7 @@ func test_esc_closes_the_open_files_before_the_pause_menu_can_take_it() -> void:
 	esc.action = "ui_cancel"
 	esc.pressed = true
 	memo._input(esc)  # _input runs before any _unhandled_input, so the menu never sees this Esc.
+	UiFeel.finish(memo._shade)  # The drawer's slide back.
 	assert_bool(memo._files.visible).is_false()
 	assert_bool(get_viewport().is_input_handled()).is_true()
 

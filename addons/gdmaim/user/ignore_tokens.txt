@@ -826,3 +826,5 @@ wait_height
 wait_size
 wait_z
 steam
+_tip_rise
+self_modulate

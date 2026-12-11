@@ -157,3 +157,15 @@ func test_the_tooltip_slip_draws_the_raised_digits_of_a_power_of_ten() -> void:
 	for digit in "⁰¹²³⁴⁵⁶⁷⁸⁹":
 		var drawn := face.has_char(digit.unicode_at(0)) or face.fallbacks.any(func(f: Font) -> bool: return f.has_char(digit.unicode_at(0)))
 		assert_bool(drawn).override_failure_message(digit).is_true()
+
+
+func test_a_tooltip_fades_in_rising_a_few_pixels_into_place() -> void:
+	var text := "ui feel probe tip"
+	Hand._show_tooltip(text, 0.0)
+	assert_float(Hand._tip_slip.modulate.a).is_equal(0.0)
+	assert_float(Hand._tip_rise).is_equal(HandScript.TOOLTIP_RISE)
+	Hand._tip_fade.custom_step(1.0)
+	assert_float(Hand._tip_slip.modulate.a).is_equal(1.0)
+	assert_float(Hand._tip_rise).is_equal(0.0)
+	Hand._show_tooltip("", 0.0)
+	SaveManager.save.tooltips_seen.erase(text)

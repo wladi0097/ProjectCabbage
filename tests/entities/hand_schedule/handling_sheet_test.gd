@@ -94,6 +94,7 @@ func test_the_paper_closes_on_x_esc_or_a_click_outside() -> void:
 	var sheet := _sheet()
 	sheet.open()
 	(sheet.get_node("%Close") as Button).pressed.emit()
+	UiFeel.finish(sheet)
 	assert_bool(sheet.visible).override_failure_message("X").is_false()
 
 	sheet.open()
@@ -101,6 +102,7 @@ func test_the_paper_closes_on_x_esc_or_a_click_outside() -> void:
 	esc.action = "ui_cancel"
 	esc.pressed = true
 	sheet._input(esc)
+	UiFeel.finish(sheet)
 	assert_bool(sheet.visible).override_failure_message("Esc").is_false()
 
 	sheet.open()
@@ -108,6 +110,7 @@ func test_the_paper_closes_on_x_esc_or_a_click_outside() -> void:
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	sheet.get_node("Shade").gui_input.emit(click)
+	UiFeel.finish(sheet)
 	assert_bool(sheet.visible).override_failure_message("a click outside").is_false()
 
 

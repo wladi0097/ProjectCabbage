@@ -69,6 +69,7 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 
 func _ready() -> void:
 	_buy.pressed.connect(_on_buy)
+	_buy.gui_input.connect(_on_buy_input)
 	_in_force.toggled.connect(func(on: bool) -> void:
 		set_autopilot(SaveManager.save, on)
 		_switch.play())
@@ -126,6 +127,13 @@ func _on_buy() -> void:
 	if buy_point(save):
 		SaveManager.log_event("survey", "autonomy_%d" % bought(save), price, "findings")
 		point_bought.emit(bought(save))
+
+
+## A click on BUY while it is greyed out (too few Findings, or at the cap): the shared refusal.
+func _on_buy_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if _buy.disabled and click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		UiFeel.refuse(_buy)
 
 
 func _refresh(save: SaveGame) -> void:
