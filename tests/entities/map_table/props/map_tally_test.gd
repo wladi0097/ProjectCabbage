@@ -67,6 +67,10 @@ func test_the_tally_changes_when_a_farm_is_bought() -> void:
 	tally.live = true
 	assert_bool(FarmRegister.buy(SaveManager.save, &"K-2")).is_true()
 	tally.show_save(SaveManager.save)
+	tally._coins._roll.custom_step(0.05)
+	tally.show_save(SaveManager.save)
+	tally._coins._roll.custom_step(1.0)
+	tally.show_save(SaveManager.save)
 	assert_array(_shown(tally)).is_equal(["24.2K", "1.2K", "3.1K", "1/24"])
 	# What the farm cost (coins only) and the farm itself flick over; what it did not touch stays still.
 	assert_array([0, 1, 2, 3].map(tally.flicking)).is_equal([true, false, false, true])
@@ -100,6 +104,21 @@ func test_a_number_that_ticks_all_the_time_flicks_once_and_then_changes_quietly(
 	assert_bool(tally.flicking(1)).is_false()
 	assert_bool(MapTally.rested(MapTally.REST)).is_true()
 	assert_bool(MapTally.rested(0.5)).is_false()
+
+
+func test_at_the_map_the_coins_roll_down_to_what_a_purchase_left_instead_of_jumping() -> void:
+	var tally := _tally()
+	tally.live = true
+	SaveManager.save.coins = 24250
+	tally.show_save(SaveManager.save)
+	tally._coins._roll.custom_step(0.1)
+	tally.show_save(SaveManager.save)
+	var midway := tally._coins.value()
+	assert_int(midway).is_less(84250).is_greater(24250)
+	assert_str((tally.get_node("Windows/Coins") as Label3D).text).is_equal(Num.text(midway))
+	tally._coins._roll.custom_step(1.0)
+	tally.show_save(SaveManager.save)
+	assert_str((tally.get_node("Windows/Coins") as Label3D).text).is_equal("24.2K")
 
 
 func test_away_from_the_map_the_tally_follows_the_save_without_flicking() -> void:
@@ -164,6 +183,8 @@ func test_a_window_at_its_limit_turns_red_and_flicks_over_and_turns_back_under_i
 	tally._flicks[0].custom_step(1.0)
 	assert_bool(coins.modulate.is_equal_approx(MapTally.FULL_INK)).is_true()
 	assert_float(MapTally.FULL_INK.r).is_greater(MapTally.FULL_INK.g + 0.5)
+	tally._coins._roll.custom_step(1.0)  # The coins roll up to the limit.
+	tally.show_save(save)
 	assert_str(coins.text).is_equal(Num.text(save.coin_limit))  # Still the number, no word.
 	# A farm is paid for: under the limit again, at once, whenever the window last flicked.
 	save.coins -= 1000

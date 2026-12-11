@@ -13,7 +13,8 @@ extends Node3D
 ## it every frame. While the camera is at the map (`live`, set by MapTable) a window whose number
 ## changes flicks its flaps over (FLICK_TIME, the new flap coming up out of the dark) with one `Tick`,
 ## at most once in REST seconds a window; away from the
-## map, and on a loaded save, the numbers change silently.
+## map, and on a loaded save, the numbers change silently. While live the coins also roll to their new
+## total (RollingNumber) instead of jumping.
 ## A window whose number is at its limit (coins and Findings: SaveGame.room is 0, nothing more comes
 ## in) prints it in FULL_INK, the desk counters' FULL red, and flicks over as it turns; under the
 ## limit again it flicks back to its own colour.
@@ -41,6 +42,8 @@ var _flicks: Array[Tween] = [null, null, null, null]
 var _flicked_at: Array[float] = [-REST, -REST, -REST, -REST]
 ## Which windows print in FULL_INK right now.
 var _full: Array[bool] = [false, false, false, false]
+## The coins window's figure.
+var _coins := RollingNumber.new()
 
 @onready var _windows: Array[Label3D] = [$Windows/Coins, $Windows/Cabbages, $Windows/Findings, $Windows/Farms]
 @onready var _tick: SoundCue = $Tick
@@ -76,7 +79,9 @@ static func at_limit(save: SaveGame) -> Array[bool]:
 ## Prints `save` in the windows; with `animate`, every window whose number changed flicks over, and
 ## one that reached or left its limit always does (it changes colour).
 func show_save(save: SaveGame, animate := true) -> void:
+	_coins.to(save.coins, self, animate)
 	var texts := readout(save)
+	texts[0] = Num.text(_coins.value())
 	var full := at_limit(save)
 	for i in _windows.size():
 		var turned := full[i] != _full[i]
