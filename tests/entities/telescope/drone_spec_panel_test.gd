@@ -356,3 +356,20 @@ func test_the_job_description_shows_the_commendations_on_hand() -> void:
 	save.commendations += 3  # Live: the next frame shows the new amount.
 	panel._process(0.0)
 	assert_str(shown.text).is_equal(Num.text(1253))
+
+
+func test_a_click_on_a_greyed_out_buy_gets_the_shared_refusal() -> void:
+	SaveManager.save = _save(0)
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	panel._process(0.0)
+	var buy := panel.get_node("%Buy") as Button
+	assert_bool(buy.disabled).is_true()
+	UiFeel.get_node("Denied").stop()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	buy.gui_input.emit(click)
+	assert_bool(UiFeel.get_node("Denied").playing).is_true()
+	UiFeel.finish(buy)

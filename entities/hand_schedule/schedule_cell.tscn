@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/padlock.svg" id="3_padlock"]
 
 [node name="ScheduleCell" type="Button"]
+metadata/feel_quiet = true
 custom_minimum_size = Vector2(108, 118)
 focus_mode = 0
 mouse_default_cursor_shape = 2

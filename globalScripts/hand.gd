@@ -38,6 +38,9 @@ const TOOLTIP_WIDTH := 360.0
 const TOOLTIP_OFFSET := Vector2(34, -20)
 const TOOLTIP_PAPER := Color(0.72, 0.73, 0.69)
 const TOOLTIP_INK := Color(0.13, 0.15, 0.14)
+## A tooltip coming up fades in over TOOLTIP_FADE s while rising TOOLTIP_RISE px into place.
+const TOOLTIP_FADE := 0.12
+const TOOLTIP_RISE := 4.0
 
 var hovered: Interactable
 var held: Interactable
@@ -62,6 +65,9 @@ var _tip_slip := PanelContainer.new()
 var _tip_label := Label.new()
 var _tip := ""
 var _tip_wait := 0.0
+## How far below its place the slip still is while it comes up, and that fade's tween.
+var _tip_rise := 0.0
+var _tip_fade: Tween
 ## Tooltip text a view that blocks the hand lends it (show_tip), and the frame it was last lent on.
 var _lent_tip := ""
 var _lent_frame := -2
@@ -214,10 +220,17 @@ func _show_tooltip(text: String, delta: float) -> void:
 		_tip_label.text = tr(_tip)
 		_tip_slip.reset_size()
 		_tip_slip.visible = true
+		_tip_slip.modulate.a = 0.0
+		_tip_rise = TOOLTIP_RISE
+		if _tip_fade != null:
+			_tip_fade.kill()
+		_tip_fade = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tip_fade.tween_property(_tip_slip, "modulate:a", 1.0, TOOLTIP_FADE)
+		_tip_fade.tween_property(self, "_tip_rise", 0.0, TOOLTIP_FADE)
 		if not save.tooltips_seen.has(_tip):
 			save.tooltips_seen.append(_tip)
 	var view := get_viewport().get_visible_rect().size
-	var at := get_viewport().get_mouse_position() + TOOLTIP_OFFSET
+	var at := get_viewport().get_mouse_position() + TOOLTIP_OFFSET + Vector2(0, _tip_rise)
 	if at.x + _tip_slip.size.x > view.x:
 		at.x -= _tip_slip.size.x + TOOLTIP_OFFSET.x * 2.0  # No room right of the mouse: left of it.
 	_tip_slip.position = at.clamp(Vector2.ZERO, view - _tip_slip.size)

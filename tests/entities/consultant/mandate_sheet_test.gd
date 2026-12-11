@@ -31,6 +31,7 @@ func test_the_mandate_closes_on_x_esc_or_a_click_outside() -> void:
 	var sheet := _sheet()
 	sheet.open()
 	(sheet.get_node("%Close") as Button).pressed.emit()
+	UiFeel.finish(sheet)
 	assert_bool(sheet.visible).override_failure_message("X").is_false()
 
 	sheet.open()
@@ -38,6 +39,7 @@ func test_the_mandate_closes_on_x_esc_or_a_click_outside() -> void:
 	esc.action = "ui_cancel"
 	esc.pressed = true
 	sheet._input(esc)
+	UiFeel.finish(sheet)
 	assert_bool(sheet.visible).override_failure_message("Esc").is_false()
 
 	sheet.open()
@@ -45,6 +47,7 @@ func test_the_mandate_closes_on_x_esc_or_a_click_outside() -> void:
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	sheet.get_node("Shade").gui_input.emit(click)
+	UiFeel.finish(sheet)
 	assert_bool(sheet.visible).override_failure_message("a click outside").is_false()
 
 
@@ -68,6 +71,7 @@ func test_every_button_on_the_mandate_clicks_like_the_menus() -> void:
 	assert_int(buttons.size()).is_equal(8)
 	for button: Button in buttons:
 		assert_bool(button.button_down.is_connected(click.play)).override_failure_message(button.name + " is silent").is_true()
+		assert_bool(button.get_meta(&"feel_quiet", false)).override_failure_message(button.name + " clicks twice").is_true()
 
 
 func test_the_mandate_shows_the_price_and_the_refusals_right_now() -> void:

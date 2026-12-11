@@ -23,6 +23,7 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 text = "REPLACE ME"
 script = ExtResource("1_script")
+metadata/feel_off = true
 
 [node name="HoverAudio" type="AudioStreamPlayer" parent="." unique_id=1972453012]
 stream = SubResource("Rand_ui_tick")

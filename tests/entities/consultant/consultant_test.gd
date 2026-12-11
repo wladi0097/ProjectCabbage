@@ -342,6 +342,7 @@ func test_clicking_the_slate_switch_opens_the_mandate_and_a_click_beside_it_clos
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	consultant._sheet.get_node("Shade").gui_input.emit(click)
+	UiFeel.finish(consultant._sheet)  # Its slide out.
 	assert_bool(consultant._sheet.visible).is_false()
 
 

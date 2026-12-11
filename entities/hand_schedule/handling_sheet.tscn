@@ -70,6 +70,7 @@ theme_type_variation = &"MandateTitle"
 text = "HANDLING ASSIGNMENT SCHEDULE"
 
 [node name="Close" type="Button" parent="Sheet/Paper/Stack/Head"]
+metadata/feel_quiet = true
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
