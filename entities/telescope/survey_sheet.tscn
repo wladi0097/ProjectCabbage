@@ -268,6 +268,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "OBSERVE A MINUTE'S SILENCE · ¶4M"
+metadata/feel_off = true
 
 [node name="Note" type="Label" parent="Side/Silence/Rows"]
 layout_mode = 2

@@ -60,6 +60,23 @@ const TITLE_LEAST := 22
 const SETTLE := 0.12
 ## A point off every view: hovering it hovers nothing.
 const OFF := Vector2(-1e9, -1e9)
+## The feel of a purchase (seconds), weighty like office equipment, never bouncy: the hover glow
+## easing in and out; a hold let go early draining back; the stamp's rim settling and its one ring
+## spreading; the ink line running out to each upgrade a purchase opens, and that upgrade lighting up
+## as it arrives; a refused hold's shake (SHAKE_PX, a few beats, dying out).
+const HOVER_IN := 0.1
+const HOVER_OUT := 0.14
+const SPRING_BACK := 0.15
+const STAMP_TIME := 0.16
+const STAMP_RING := 0.35
+const FLOW_TIME := 0.45
+const REVEAL_TIME := 0.3
+const SHAKE_TIME := 0.2
+const SHAKE_PX := 4.0
+## A hold ticks a counter notch at each quarter, each tick a little higher, never past NOTCH_PITCH_MAX.
+const NOTCHES := 4
+const NOTCH_PITCH_STEP := 0.06
+const NOTCH_PITCH_MAX := 1.15
 
 @export var font: Font = FONT
 ## The face of a popup's ¶ cost figure, when it differs from `font` (CH2's terminal font: the
@@ -124,6 +141,25 @@ var _fresh: Array[String] = []
 ## both worked out when the layer is.
 var _themes_shown: Array[bool] = []
 var _shown := {}
+## The hover glow (0..1) and the node it is on (kept while it fades out).
+var _glow := 0.0
+var _glow_id := ""
+## The hold gauge as drawn (drains back after an early let-go), the node it is on, the notches passed.
+var _gauge := 0.0
+var _gauge_id := ""
+var _notch := 0
+## The node just bought and the seconds since (its stamp), -1: none.
+var _stamp_id := ""
+var _stamp_t := -1.0
+## Upgrades a purchase just opened, waiting for their ink line (id -> it was locked rather than out of
+## reach before, so it is drawn as it was until the line arrives), and the seconds the lines have run.
+var _flows := {}
+var _flow_t := 0.0
+## Upgrades the line has just reached (lighting up) and the seconds since.
+var _reveal: Array[String] = []
+var _reveal_t := -1.0
+## Seconds of a refused hold's shake left.
+var _shake := 0.0
 static var _plate_style: StyleBoxFlat
 ## The unit circle ring() scales and moves.
 static var _ring := PackedVector2Array()
@@ -133,13 +169,16 @@ static var _ring := PackedVector2Array()
 ## A faint relay tick as the mouse comes onto a node; a ratchet winding up while one is held to buy.
 @onready var _hover_tick: AudioStreamPlayer = $HoverTick
 @onready var _wind: AudioStreamPlayer = $HoldWind
+## A counter notch at each quarter of a hold; a relay as the ink line reaches an upgrade it opened.
+@onready var _notch_tick: AudioStreamPlayer = $HoldNotch
+@onready var _reveal_relay: AudioStreamPlayer = $Reveal
 ## The bus the tree's own tick and wind play on: the survey sheet's lies on the telescope's clear War bus.
 @export var sound_bus: StringName = &"SFX"
 
 
 func _ready() -> void:
-	_hover_tick.bus = sound_bus
-	_wind.bus = sound_bus
+	for player: AudioStreamPlayer in [_hover_tick, _wind, _notch_tick, _reveal_relay]:
+		player.bus = sound_bus
 	_layer.draw.connect(_draw_layer)
 	_top.draw.connect(_draw_top)
 
@@ -147,18 +186,29 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var save: SaveGame = SaveManager.save
 	_denied = maxf(_denied - delta, 0.0)
+	_animate(delta)
 	if _holding != "" and light > 0.9:
 		if rules.can_buy(_holding, save):
 			_hold += delta / HOLD_TIME
+			_gauge = minf(_hold, 1.0)
+			_gauge_id = _holding
+			var notch := mini(int(_hold * NOTCHES), NOTCHES - 1)
+			if notch > _notch:
+				_notch = notch
+				_notch_tick.pitch_scale = notch_pitch(notch)
+				_notch_tick.play()
 			if _hold >= 1.0:
 				var id := _holding
 				var paid: int = rules.price_of(id, save)
+				var before := _states(save)
 				rules.buy(id, save)
 				_holding = ""
 				_hold = 0.0
+				_purchased(id, before, save)
 				bought.emit(id, paid)
 		elif _denied == 0.0:
 			_denied = 0.5
+			_shake = SHAKE_TIME
 			denied.emit()
 	# The wind-up runs only while a hold that can pay is filling; let go early, it stops.
 	var winding: bool = _holding != "" and light > 0.9 and rules.can_buy(_holding, save)
@@ -199,10 +249,104 @@ func _process(delta: float) -> void:
 	_top.queue_redraw()
 
 
+## Moves the purchase feel on by `delta` s: the hover glow, a let-go gauge draining, the stamp, the
+## ink lines (their end reveals what they open: drawn as it is now) and the light-up, the shake.
+func _animate(delta: float) -> void:
+	if _hovered != "":
+		if _glow_id != _hovered:
+			_glow = 0.0
+			_glow_id = _hovered
+		_glow = minf(_glow + delta / HOVER_IN, 1.0)
+	else:
+		_glow = maxf(_glow - delta / HOVER_OUT, 0.0)
+	if _holding == "":
+		_gauge = maxf(_gauge - delta / SPRING_BACK, 0.0)
+		_notch = 0
+	if _stamp_t >= 0.0:
+		_stamp_t = -1.0 if _stamp_t + delta > STAMP_RING else _stamp_t + delta
+	_shake = maxf(_shake - delta, 0.0)
+	if _reveal_t >= 0.0:
+		_reveal_t += delta
+		if _reveal_t > REVEAL_TIME:
+			_reveal_t = -1.0
+			_reveal.clear()
+	if not _flows.is_empty():
+		_flow_t += delta
+		if _flow_t >= FLOW_TIME:
+			_land_flows()
+
+
+## The ink lines arrive: what they opened is drawn open now and lights up, with a relay.
+func _land_flows() -> void:
+	_reveal.assign(_flows.keys())
+	_reveal_t = 0.0
+	_flows.clear()
+	_layer_key = []
+	_reveal_relay.play()
+
+
+## Each upgrade showing (departments aside) in `save` and how open it is (_state: 0 out of reach, 1
+## locked, 2 open to buy or bought), to tell what a purchase opens.
+func _states(save: SaveGame) -> Dictionary:
+	var out := {}
+	for node: Dictionary in rules.NODES:
+		if not rules.is_dept(node.id) and rules.is_shown(node.id, save):
+			out[node.id] = state_of(rules, node.id, save)
+	return out
+
+
+## How open node `id` of tree `tree` is in `save`: 0 out of reach, 1 locked, 2 open (bought counts).
+static func state_of(tree: Variant, id: String, save: SaveGame) -> int:
+	if not tree.is_reachable(id, save):
+		return 0
+	return 1 if tree.locked_by(id, save) != "" else 2
+
+
+## state_of as drawn: an upgrade still waiting for its ink line is drawn as it was before the purchase.
+func _state(id: String, save: SaveGame) -> int:
+	if _flows.has(id):
+		return 1 if _flows[id] else 0
+	return state_of(rules, id, save)
+
+
+## Node `id` was just bought (`before`: _states before it): its stamp starts, and an ink line runs out
+## to each upgrade that purchase opened, which shows as it was until the line arrives.
+func _purchased(id: String, before: Dictionary, save: SaveGame) -> void:
+	if not _flows.is_empty():
+		_land_flows()  # A second purchase before the last lines arrived: those land at once.
+	_gauge = 0.0
+	_stamp_id = id
+	_stamp_t = 0.0
+	_flows = opened(before, _states(save))
+	_flow_t = 0.0
+
+
+## The upgrades open in `after` that were not in `before` (both _states), each mapped to whether it
+## was locked (rather than out of reach or hidden) before.
+static func opened(before: Dictionary, after: Dictionary) -> Dictionary:
+	var out := {}
+	for id: String in after:
+		if after[id] == 2 and before.get(id, 0) != 2:
+			out[id] = before.get(id, 0) == 1
+	return out
+
+
+## The pitch of a hold's notch tick `notch` (1 at the first quarter): a little higher each, capped.
+static func notch_pitch(notch: int) -> float:
+	return minf(1.0 + notch * NOTCH_PITCH_STEP, NOTCH_PITCH_MAX)
+
+
 ## The view goes dark: hover and hold drop, and the ids marked NEW are handed back (seen now).
 func close() -> PackedStringArray:
 	var seen := PackedStringArray(_fresh)
 	_fresh.clear()
+	_flows.clear()
+	_reveal.clear()
+	_reveal_t = -1.0
+	_stamp_t = -1.0
+	_gauge = 0.0
+	_glow = 0.0
+	_shake = 0.0
 	_layer_key = []
 	_drawn_unit = Vector2.ZERO
 	_hovered = ""
@@ -295,11 +439,14 @@ func _gui_input(event: InputEvent) -> void:
 			# Only a node that can be held reacts (bought or out of reach: no denied blink and sound).
 			_holding = _hovered if rules.can_hold(_hovered, save) else ""
 			_hold = 0.0
+			_notch = 0
+			var before := _states(save) if button.double_click and _hovered != "" else {}
 			if button.double_click and _hovered == "":
 				_recentre()
 			elif button.double_click and buy_free(rules, _hovered, save, OS.is_debug_build()):
 				print("debug: bought %s free" % _hovered)
 				_holding = ""
+				_purchased(_hovered, before, save)
 				bought.emit(_hovered, 0)
 		elif not button.pressed:
 			_panning = false
@@ -482,19 +629,14 @@ func _draw_layer() -> void:
 	for node: Dictionary in rules.NODES:
 		if not _shown.has(node.id):
 			continue
-		# Edge to edge: the line stops at both circles instead of running into them (under a
-		# department's opaque plate it simply runs on to its centre).
-		var from: Vector2 = Vector2.ZERO if node.parent == "" else rules.node_data(node.parent).at * unit
-		var from_r := r * 1.1 if node.parent == "" else _size(node.parent, r)
-		# A branch's first node hangs off its heading, and the heading off the parent: the heading is
-		# part of the branch (its opaque plate hides where the lines meet under it).
-		var branch := theme_of(rules.THEMES, node.id)
-		if branch >= 0:
-			var spot: Vector2 = rules.THEMES[branch][1] * unit
-			_edge(faint, locked, from, spot, from_r, 0.0, r, node.id, save)
-			from = spot
-			from_r = 0.0
-		_edge(faint, locked, from, node.at * unit, from_r, _size(node.id, r), r, node.id, save)
+		var state := _state(node.id, save)
+		for segment: Array in _edge_path(node, unit, r):
+			if state == 0:
+				_dashes(faint, segment[0], segment[1], 7.0)
+			elif state == 1:
+				_dashes(locked, segment[0], segment[1], 9.0)
+			else:
+				_layer.draw_line(segment[0], segment[1], Color(ink, 0.6), 3.0, true)
 	if not faint.is_empty():
 		_layer.draw_multiline(faint, Color(ink, 0.15), 2.0)
 	if not locked.is_empty():
@@ -519,21 +661,50 @@ func _draw_layer() -> void:
 			_draw_node(node, node.at * unit, r, save)
 
 
-## One edge, rim to rim (`from_r`, `to_r`), styled by node `id`: solid when reachable, dashed when
-## locked, faint dashes when out of reach.
-func _edge(faint: PackedVector2Array, locked: PackedVector2Array, from: Vector2, to: Vector2, from_r: float,
-		to_r: float, r: float, id: String, save: SaveGame) -> void:
+## Node `node`'s edge from its parent (or the hub) as [start, end] segments around the hub, at wheel
+## scale `unit` and node radius `r`: drawn solid when open, dashed when locked, faint dashes when out of
+## reach (_draw_layer), and run along by a purchase's ink line (_draw_flows).
+func _edge_path(node: Dictionary, unit: Vector2, r: float) -> Array:
+	var out := []
+	# Edge to edge: the line stops at both circles instead of running into them (under a
+	# department's opaque plate it simply runs on to its centre).
+	var from: Vector2 = Vector2.ZERO if node.parent == "" else rules.node_data(node.parent).at * unit
+	var from_r := r * 1.1 if node.parent == "" else _size(node.parent, r)
+	# A branch's first node hangs off its heading, and the heading off the parent: the heading is
+	# part of the branch (its opaque plate hides where the lines meet under it).
+	var branch := theme_of(rules.THEMES, node.id)
+	if branch >= 0:
+		var spot: Vector2 = rules.THEMES[branch][1] * unit
+		_segment(out, from, spot, from_r, 0.0, r)
+		from = spot
+		from_r = 0.0
+	_segment(out, from, node.at * unit, from_r, _size(node.id, r), r)
+	return out
+
+
+## One edge segment rim to rim (`from_r`, `to_r`) added to `into`, none when the circles nearly touch.
+static func _segment(into: Array, from: Vector2, to: Vector2, from_r: float, to_r: float, r: float) -> void:
 	if from.distance_to(to) <= from_r + to_r + r * 0.5:
 		return
 	var dir := from.direction_to(to)
-	var start := from + dir * from_r
-	var end := to - dir * to_r
-	if not rules.is_reachable(id, save):
-		_dashes(faint, start, end, 7.0)
-	elif rules.locked_by(id, save) != "":
-		_dashes(locked, start, end, 9.0)
-	else:
-		_layer.draw_line(start, end, Color(ink, 0.6), 3.0, true)
+	into.append([from + dir * from_r, to - dir * to_r])
+
+
+## The first `part` (0..1) of `segments` (_edge_path) by length: the segments it covers, the last cut
+## short where the ink has got to.
+static func path_part(segments: Array, part: float) -> Array:
+	var total := 0.0
+	for segment: Array in segments:
+		total += (segment[0] as Vector2).distance_to(segment[1])
+	var left := total * clampf(part, 0.0, 1.0)
+	var out := []
+	for segment: Array in segments:
+		var length := (segment[0] as Vector2).distance_to(segment[1])
+		if left <= 0.0:
+			break
+		out.append([segment[0], (segment[0] as Vector2).move_toward(segment[1], left)])
+		left -= length
+	return out
 
 
 ## The index of the heading in `themes` whose first nodes include `id`, or -1.
@@ -575,12 +746,14 @@ func _draw_top() -> void:
 	var area := Rect2(Vector2.ZERO, size)
 	var hint := tr("DRAG TO MOVE   |   WHEEL TO ZOOM") if _pan.is_equal_approx(pan_home) and is_equal_approx(_zoom, zoom_home) else tr("DOUBLE-CLICK TO RECENTRE")
 	_top.draw_string(font, area.end - Vector2(area.size.x, 12.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, area.size.x - 14.0, 15, Color(ink, light * 0.55))
-	if _holding != "":
-		var at: Vector2 = wheel[0] + rules.node_data(_holding).at * wheel[1]
-		if _denied > 0.0:
-			_top.draw_arc(at, r + 4.0, 0.0, TAU, 32, Color(refused, light), 4.0, true)
-		elif _hold > 0.0:
-			_top.draw_arc(at, r + 6.0, -PI / 2.0, -PI / 2.0 + TAU * _hold, 40, Color(ink, light), 5.0, true)
+	# A refused hold shakes its ring and the popup sideways a few beats, dying out (shake_offset).
+	var shake := Vector2(shake_offset(SHAKE_TIME - _shake), 0.0) if _shake > 0.0 else Vector2.ZERO
+	if _holding != "" and _denied > 0.0:
+		var at: Vector2 = wheel[0] + rules.node_data(_holding).at * wheel[1] + shake
+		_top.draw_arc(at, r + 4.0, 0.0, TAU, 32, Color(refused, light), 4.0, true)
+	elif _gauge > 0.0 and _gauge_id != "":
+		_draw_gauge(wheel[0] + rules.node_data(_gauge_id).at * wheel[1], r)
+	_draw_purchase(wheel, r)
 	# NEW: a ring pulsing out from each node showing for the first time.
 	# The circles' rings go out in one call: a ring each (an antialiased arc) cost a whole frame
 	# once a new ring of the tree had a hundred nodes marked NEW.
@@ -588,6 +761,8 @@ func _draw_top() -> void:
 	var fade := Color(ink, light * 0.7 * (1.0 - beat))
 	var rings := PackedVector2Array()
 	for id in _fresh:
+		if _flows.has(id):
+			continue  # Marked NEW once its ink line gets there.
 		var at: Vector2 = wheel[0] + rules.node_data(id).at * wheel[1]
 		var corner := Vector2(r * 0.8, r * 1.05)
 		if rules.is_dept(id):
@@ -599,17 +774,24 @@ func _draw_top() -> void:
 		_top.draw_string(font, at + corner, tr("NEW"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(clampf(r * 0.6, 14.0, 28.0)), Color(ink, light))
 	if not rings.is_empty():
 		_top.draw_multiline(rings, fade, 3.0, true)
+	# The hover glow eases in and out (on the node the mouse just left too); the popup shows at once.
+	if _glow > 0.0 and _glow_id != "" and _shown.has(_glow_id):
+		var eased := 1.0 - (1.0 - _glow) * (1.0 - _glow)
+		var lit := Color(glow, glow.a * light * eased)
+		var glow_at: Vector2 = wheel[0] + rules.node_data(_glow_id).at * wheel[1]
+		if rules.is_dept(_glow_id):
+			_draw_plate(_top, _plate(_glow_id, glow_at, r), lit, Color.TRANSPARENT, 0.0)
+		else:
+			_top.draw_circle(glow_at, r, lit)
+			# A thin rim lifts off the node, like a key under a fingertip.
+			_top.draw_arc(glow_at, r + 2.0 + 2.0 * eased, 0.0, TAU, 40, Color(ink, light * 0.35 * eased), 2.0, true)
 	if _hovered != "":
 		var at: Vector2 = wheel[0] + rules.node_data(_hovered).at * wheel[1]
-		var lit := Color(glow, glow.a * light)
 		var reach := r
 		if rules.is_dept(_hovered):
-			var box := _plate(_hovered, at, r)
-			_draw_plate(_top, box, lit, Color.TRANSPARENT, 0.0)
-			reach = box.size.x / 2.0
-		else:
-			_top.draw_circle(at, r, lit)
+			reach = _plate(_hovered, at, r).size.x / 2.0
 		# popup_scale: drawn bigger about the node, kept inside the view all the same.
+		at += shake
 		_top.draw_set_transform(at * (1.0 - popup_scale), 0.0, Vector2.ONE * popup_scale)
 		_draw_popup(rules.node_data(_hovered), at, reach / popup_scale, save, light,
 				Rect2(at + (area.position - at) / popup_scale, area.size / popup_scale))
@@ -621,6 +803,72 @@ func _draw_top() -> void:
 		_draw_plate(_top, box, Color(glow, glow.a * light), Color.TRANSPARENT, 0.0)
 		_draw_category(heading[0], heading[3], theme_members(rules, _hovered_theme), box.get_center(), box.size.x / 2.0,
 				save, light, area)
+
+
+## A hold filling node at `at` (radius `r`): ink soaks up from the bottom of the circle like a stamp
+## pad, a ring winds round it with a notch at each quarter, and the whole sits a hair pressed in.
+## Let go early, it all drains back (SPRING_BACK).
+func _draw_gauge(at: Vector2, r: float) -> void:
+	var pressed := r * (1.0 - 0.03 * minf(_gauge * 4.0, 1.0)) - 1.5
+	var soak := soak_polygon(at, pressed, _gauge)
+	if soak.size() >= 3:
+		_top.draw_colored_polygon(soak, Color(ink, light * 0.5))
+	_top.draw_arc(at, r + 6.0, -PI / 2.0, -PI / 2.0 + TAU * _gauge, 40, Color(ink, light), 5.0, true)
+	for i in range(1, NOTCHES):
+		var dir := Vector2.from_angle(-PI / 2.0 + TAU * i / NOTCHES)
+		_top.draw_line(at + dir * (r + 2.0), at + dir * (r + 11.0), Color(ink, light * (0.9 if _gauge * NOTCHES >= i else 0.3)), 2.0, true)
+
+
+## The part of a circle (`at`, `radius`) under its water line at `level` (0 empty .. 1 full), as a
+## polygon; empty under a sliver.
+static func soak_polygon(at: Vector2, radius: float, level: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if level < 0.02:
+		return out
+	# The water line sits `level` of the way up; theta is the half-angle of the arc under it, from straight down.
+	var theta := acos(clampf(1.0 - 2.0 * level, -1.0, 1.0))
+	for i in 25:
+		out.append(at + Vector2.from_angle(PI / 2.0 - theta + 2.0 * theta * i / 24.0) * radius)
+	return out
+
+
+## A refused hold's sideways shake `time` s in: SHAKE_PX, two and a half beats, dying out by SHAKE_TIME.
+static func shake_offset(time: float) -> float:
+	var left := clampf(1.0 - time / SHAKE_TIME, 0.0, 1.0)
+	return SHAKE_PX * left * sin(TAU * 2.5 * time / SHAKE_TIME)
+
+
+## A purchase: the stamp on the bought node (its rim pressed in and settling, one ink ring spreading),
+## the ink lines running out to what it opened (a bead at each head), and each upgrade lighting up as
+## its line arrives.
+func _draw_purchase(wheel: Array, r: float) -> void:
+	var unit: Vector2 = wheel[1]
+	if _stamp_t >= 0.0 and _shown.has(_stamp_id):
+		var at: Vector2 = wheel[0] + rules.node_data(_stamp_id).at * unit
+		var settle := minf(_stamp_t / STAMP_TIME, 1.0)
+		var rim: float = Tween.interpolate_value(r * 0.94, r * 0.06, settle, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
+		_top.draw_arc(at, rim, 0.0, TAU, 40, Color(ink, light * (1.0 - settle * 0.6)), 5.0, true)
+		var spread := _stamp_t / STAMP_RING
+		var ease_out := 1.0 - pow(1.0 - spread, 3.0)
+		_top.draw_arc(at, r * (1.05 + 0.4 * ease_out), 0.0, TAU, 40, Color(ink, light * 0.6 * (1.0 - spread)), 3.0, true)
+	if not _flows.is_empty():
+		var t := _flow_t / FLOW_TIME
+		var part := 1.0 - pow(1.0 - t, 3.0)
+		for id: String in _flows:
+			var run := path_part(_edge_path(rules.node_data(id), unit, r), part)
+			for segment: Array in run:
+				_top.draw_line(wheel[0] + segment[0], wheel[0] + segment[1], Color(ink, light * 0.85), 3.5, true)
+			if not run.is_empty():
+				_top.draw_circle(wheel[0] + run[-1][1], 4.5, Color(ink, light))
+	if _reveal_t >= 0.0:
+		var t := _reveal_t / REVEAL_TIME
+		var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
+		for id in _reveal:
+			if not _shown.has(id):
+				continue
+			var at: Vector2 = wheel[0] + rules.node_data(id).at * unit
+			_top.draw_circle(at, r, Color(glow, glow.a * light * 1.6 * (1.0 - t)))
+			_top.draw_arc(at, r * (1.0 + 0.3 * ease_out), 0.0, TAU, 40, Color(ink, light * 0.7 * (1.0 - t)), 3.0, true)
 
 
 ## A circle of `radius` round `at` as line segments (pairs of points), to batch into one draw_multiline.
@@ -642,8 +890,9 @@ func _draw_node(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void
 		_draw_dept(node, at, r, save)
 		return
 	var is_bought: bool = rules.is_bought(node.id, save)
-	var reachable: bool = rules.is_reachable(node.id, save)
-	var locked: bool = reachable and rules.locked_by(node.id, save) != ""
+	var state := _state(node.id, save)
+	var reachable := state > 0
+	var locked := state == 1
 	var alpha := 0.16 if not reachable else 0.3 if locked else 1.0 if is_bought or save.get(currency_of(node)) >= rules.price_of(node.id, save) else 0.35
 	var line := Color(ink, alpha)
 	if is_bought:
@@ -951,7 +1200,9 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	var price: int = rules.price_of(node.id, save)
 	var cost := tr("APPROVED") if is_bought else cost_text(node, price)
 	var short: bool = not is_bought and save.get(currency_of(node)) < price
-	_draw_cost(pos + Vector2(16, height - 16), cost, Color(warn, lit) if short else text)
+	# Refused: the price flashes a brighter red ink, fading with the shake.
+	var flash := warn.lightened(0.45 * _shake / SHAKE_TIME)
+	_draw_cost(pos + Vector2(16, height - 16), cost, Color(flash, lit) if short else text)
 
 
 ## Node `node`'s count line while it is not bought (SurveyGate.line: {text, icon, met}); {} for a

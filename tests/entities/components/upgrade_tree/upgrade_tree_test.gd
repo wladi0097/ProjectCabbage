@@ -673,3 +673,93 @@ func test_a_node_the_save_cannot_pay_for_does_not_wind_up() -> void:
 	var tree := _tree(Projector, save)
 	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME * 0.3)
 	assert_bool((tree.get_node("HoldWind") as AudioStreamPlayer).playing).is_false()
+
+
+func _release(tree: UpgradeTree) -> void:
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	tree._gui_input(release)
+
+
+func test_letting_go_of_a_hold_early_buys_nothing_and_the_gauge_drains_back_to_rest() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 100
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME * 0.5)
+	assert_float(tree._gauge).override_failure_message("filling while held").is_greater(0.4)
+	_release(tree)
+	tree._process(UpgradeTree.SPRING_BACK * 0.25)  # A full gauge drains in SPRING_BACK, this half one in half that.
+	assert_float(tree._gauge).override_failure_message("drains, not snaps").is_between(0.1, 0.4)
+	tree._process(UpgradeTree.SPRING_BACK)
+	assert_float(tree._gauge).is_equal(0.0)
+	assert_bool(save.tree_bought.has("slogan_1")).is_false()
+	assert_int(save.coins).is_equal(100)
+
+
+func test_a_purchase_opens_the_next_upgrades_at_once_and_draws_them_open_once_the_ink_line_arrives() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 1000
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME + 0.05)
+	# The rules have it open straight away; only the drawing waits for the line.
+	assert_bool(Projector.can_hold("slogan_2", save)).is_true()
+	assert_bool(tree._flows.has("slogan_2")).is_true()
+	assert_int(tree._state("slogan_2", save)).override_failure_message("drawn as it was while the line runs").is_equal(0)
+	assert_bool(tree._flows.has("slogan_1")).override_failure_message("the bought node is stamped, not revealed").is_false()
+	tree._process(UpgradeTree.FLOW_TIME)
+	assert_bool(tree._flows.is_empty()).is_true()
+	assert_array(tree._reveal).contains(["slogan_2"])
+	assert_int(tree._state("slogan_2", save)).is_equal(2)
+
+
+func test_a_purchase_charges_exactly_the_price_once_whatever_the_animation_does() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 1000
+	var tree := _tree(Projector, save)
+	var price := Projector.price_of("slogan_1", save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME + 0.05)
+	for i in 10:
+		tree._process(0.1)
+	assert_int(save.coins).is_equal(1000 - price)
+
+
+func test_an_upgrade_opened_from_locked_keeps_its_locked_look_until_the_line_arrives() -> void:
+	var opened := UpgradeTree.opened({a = 2, b = 1, c = 0, d = 2}, {a = 2, b = 2, c = 2, d = 2, e = 2, f = 1})
+	assert_dict(opened).is_equal({b = true, c = false, e = false})
+
+
+func test_the_hold_notches_tick_higher_each_quarter_but_never_past_the_cap() -> void:
+	assert_float(UpgradeTree.notch_pitch(2)).is_greater(UpgradeTree.notch_pitch(1))
+	for notch in 50:
+		assert_float(UpgradeTree.notch_pitch(notch)).is_less_equal(UpgradeTree.NOTCH_PITCH_MAX)
+
+
+func test_a_refused_hold_shakes_a_few_pixels_and_comes_to_rest() -> void:
+	for i in 21:
+		assert_float(absf(UpgradeTree.shake_offset(UpgradeTree.SHAKE_TIME * i / 20.0))).is_less_equal(UpgradeTree.SHAKE_PX)
+	assert_float(UpgradeTree.shake_offset(UpgradeTree.SHAKE_TIME)).is_equal_approx(0.0, 0.001)
+
+
+func test_the_hold_gauge_soaks_up_from_the_bottom_of_the_node() -> void:
+	assert_bool(UpgradeTree.soak_polygon(Vector2.ZERO, 10.0, 0.0).is_empty()).is_true()
+	var half := UpgradeTree.soak_polygon(Vector2.ZERO, 10.0, 0.5)
+	for point in half:
+		assert_float(point.y).is_greater_equal(-0.01)  # Below the middle (y down): the lower half.
+	var full := UpgradeTree.soak_polygon(Vector2.ZERO, 10.0, 1.0)
+	var top := 0.0
+	for point in full:
+		top = minf(top, point.y)
+	assert_float(top).is_equal_approx(-10.0, 0.5)
+
+
+func test_the_ink_line_runs_along_the_edge_by_length() -> void:
+	var path := [[Vector2.ZERO, Vector2(10, 0)], [Vector2(10, 0), Vector2(10, 30)]]
+	assert_array(UpgradeTree.path_part(path, 0.0)).is_empty()
+	var half := UpgradeTree.path_part(path, 0.5)
+	assert_int(half.size()).is_equal(2)
+	assert_vector(half[1][1]).is_equal_approx(Vector2(10, 10), Vector2.ONE * 0.01)
+	assert_vector(UpgradeTree.path_part(path, 1.0)[-1][1]).is_equal_approx(Vector2(10, 30), Vector2.ONE * 0.01)
