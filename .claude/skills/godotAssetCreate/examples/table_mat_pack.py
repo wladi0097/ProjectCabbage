@@ -61,11 +61,13 @@ for inset in (0.011, BW - 0.009):
             d.line([(p[0] / W * PX * SS, p[1] / H * PY * SS), (q[0] / W * PX * SS, q[1] / H * PY * SS)], fill=255, width=int(2.4 * SS))
 stitch = np.asarray(st.resize((PX, PY), Image.LANCZOS), np.float32) / 255
 
-# Steel corner caps: right triangles over each corner, rivet near the corner.
+# Steel corner caps: right triangles over each corner, rivet near the corner. The caps are real raised
+# plates in the mesh (table_mat_caps.py), so the texture only gives them steel, the rivet and a contact
+# shadow on the leather along the long edge (no painted bevel: that read as cut into the leather).
 ax = np.minimum(X, W - X); ay = np.minimum(Y, H - Y)
 capd = (CAP - ax - ay) / np.sqrt(2)          # >0 inside the cap, metres to the hypotenuse
 cap = smooth((capd > 0).astype(np.float32), 1.0)
-cap_bevel = np.clip(capd / 0.004, 0, 1)
+shadow = np.clip(1 + capd / 0.012, 0, 1) ** 2 * (capd < 0)   # 12 mm soft falloff off the cap's edge
 rivet = np.clip(1 - np.hypot(ax - 0.034, ay - 0.034) / 0.0045, 0, 1)
 stitch *= 1 - (capd > -0.004)                # stitches stop under the caps
 
@@ -83,13 +85,14 @@ thread = np.array([96, 96, 90], np.float32)
 alb = alb * (1 - stitch[..., None]) + thread * stitch[..., None]
 brushed = np.asarray(Image.fromarray((rng.random((PY, PX // 48)) * 255).astype(np.uint8)).resize((PX, PY), Image.BILINEAR), np.float32) / 255
 steel = (92 + 16 * (brushed - 0.5) + 4 * noise(1.0))[..., None] * np.array([1.0, 1.01, 1.03], np.float32)
-steel = steel * (0.75 + 0.25 * cap_bevel[..., None]) * (1 - 0.25 * rivet[..., None])
+steel = steel * (1 - 0.25 * rivet[..., None])
+alb *= (1 - 0.7 * shadow)[..., None]
 alb = alb * (1 - cap[..., None]) + steel * cap[..., None]
 Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8)).save(f"{out}/table_mat_albedo.png")
 
 # Height -> normal (OpenGL, +Y up in UV; image rows run down so dv = -drow)
 h = 0.15 * grain * (1 - cap) + 0.6 * band_s + 1.2 * stitch \
-    - 1.0 * smooth((np.abs(sdf(BW, 0.004)) < 0.0012).astype(np.float32), 1.2) + 2.5 * cap_bevel * cap + 1.5 * rivet
+    - 1.0 * smooth((np.abs(sdf(BW, 0.004)) < 0.0012).astype(np.float32), 1.2) * (1 - cap) + 1.5 * rivet
 h = h.astype(np.float32)
 k = 0.35
 nx = -(np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k
@@ -98,7 +101,7 @@ n = np.stack([nx, ny, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=2, keep
 Image.fromarray(np.clip((n + 1) * 127.5, 0, 255).astype(np.uint8)).save(f"{out}/table_mat_normal.png")
 
 # ORM: AO dips in seams/stitches, roughness leather 0.72 / band 0.6 / steel 0.38, metal on caps
-ao = 1 - 0.3 * smooth((np.abs(sdf(BW, 0.004)) < 0.002).astype(np.float32), 2) - 0.15 * stitch
+ao = (1 - 0.3 * smooth((np.abs(sdf(BW, 0.004)) < 0.002).astype(np.float32), 2) - 0.15 * stitch) * (1 - 0.6 * shadow)
 rough = 0.72 + 0.04 * grain + 0.16 * band_s - 0.08 * wear
 rough = rough * (1 - cap) + (0.38 + 0.05 * (brushed - 0.5)) * cap
 metal = cap
