@@ -711,8 +711,67 @@ func test_a_purchase_opens_the_next_upgrades_at_once_and_draws_them_open_once_th
 	assert_bool(tree._flows.has("slogan_1")).override_failure_message("the bought node is stamped, not revealed").is_false()
 	tree._process(UpgradeTree.FLOW_TIME)
 	assert_bool(tree._flows.is_empty()).is_true()
-	assert_array(tree._reveal).contains(["slogan_2"])
+	assert_bool(tree._lights.has("slogan_2")).override_failure_message("lights up as the line lands").is_true()
 	assert_int(tree._state("slogan_2", save)).is_equal(2)
+
+
+func test_an_upgrade_opened_by_a_purchase_eases_from_its_old_look_and_ends_exactly_in_the_new_one() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 1000
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME + 0.05)
+	tree._process(UpgradeTree.FLOW_TIME)
+	var lit: Array = tree._lights["slogan_2"]
+	assert_int(lit[0]).override_failure_message("eases from the look it had").is_equal(0)
+	assert_bool(lit[2]).override_failure_message("opened, not only afforded").is_true()
+	# The state is immediate: buyable while it still eases in.
+	assert_bool(Projector.can_buy("slogan_2", save)).is_true()
+	assert_float(UpgradeTree.light_blend(0.0, UpgradeTree.UNLOCK_TIME)).is_equal(0.0)
+	var last := 0.0
+	for i in range(1, 11):
+		var blend := UpgradeTree.light_blend(UpgradeTree.UNLOCK_TIME * i / 10.0, UpgradeTree.UNLOCK_TIME)
+		assert_float(blend).override_failure_message("never overshoots or goes back").is_between(last, 1.0)
+		last = blend
+	assert_float(last).is_equal(1.0)
+	tree._process(UpgradeTree.UNLOCK_TIME)
+	assert_bool(tree._lights.is_empty()).override_failure_message("settled, back on the layer").is_true()
+	assert_int(tree._look(Projector.node_data("slogan_2"), save)).is_equal(3)
+
+
+func test_only_a_change_that_makes_an_upgrade_buyable_lights_it_up() -> void:
+	assert_int(UpgradeTree.light_kind(0, 3)).is_equal(1)
+	assert_int(UpgradeTree.light_kind(1, 2)).is_equal(1)
+	assert_int(UpgradeTree.light_kind(2, 3)).is_equal(2)
+	for change: Array in [[3, 4], [3, 2], [2, 1], [3, 3], [4, 3]]:
+		assert_int(UpgradeTree.light_kind(change[0], change[1])).is_equal(0)
+
+
+func test_an_upgrade_becoming_affordable_eases_in_but_rings_at_most_once_per_cooldown() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	var price := Projector.price_of("slogan_1", save)
+	var tree := _tree(Projector, save)
+	assert_bool(tree._lights.has("slogan_1")).is_false()
+	save.coins = price
+	tree._process(0.0)
+	# Affordable at once: the look only follows.
+	assert_bool(Projector.can_buy("slogan_1", save)).is_true()
+	assert_array(tree._lights["slogan_1"]).is_equal([2, 0.0, false, true])
+	tree._process(UpgradeTree.AFFORD_TIME)
+	assert_bool(tree._lights.is_empty()).is_true()
+	# Income dips under the price and crosses it again: eased in, no second ring.
+	save.coins = price - 1
+	tree._process(0.0)
+	save.coins = price
+	tree._process(0.0)
+	assert_bool(tree._lights["slogan_1"][3]).override_failure_message("no ring within the cooldown").is_false()
+	tree._process(UpgradeTree.AFFORD_COOLDOWN)
+	save.coins = price - 1
+	tree._process(0.0)
+	save.coins = price
+	tree._process(0.0)
+	assert_bool(tree._lights["slogan_1"][3]).override_failure_message("rings again once it has passed").is_true()
 
 
 func test_a_purchase_charges_exactly_the_price_once_whatever_the_animation_does() -> void:

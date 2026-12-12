@@ -70,7 +70,14 @@ const SPRING_BACK := 0.15
 const STAMP_TIME := 0.16
 const STAMP_RING := 0.35
 const FLOW_TIME := 0.45
-const REVEAL_TIME := 0.3
+## An upgrade becoming buyable eases from its old look to the new (the state itself is immediate):
+## opened (out of reach or locked before), its ring draws itself round in UNLOCK_SWEEP and the glow
+## swells once and settles over UNLOCK_TIME; only newly affordable, a shorter AFFORD_TIME ease with
+## one faint ring, that ring at most once per AFFORD_COOLDOWN a node (passive income crosses prices often).
+const UNLOCK_TIME := 0.4
+const UNLOCK_SWEEP := 0.25
+const AFFORD_TIME := 0.25
+const AFFORD_COOLDOWN := 8.0
 const SHAKE_TIME := 0.2
 const SHAKE_PX := 4.0
 ## A hold ticks a counter notch at each quarter, each tick a little higher, never past NOTCH_PITCH_MAX.
@@ -155,9 +162,14 @@ var _stamp_t := -1.0
 ## reach before, so it is drawn as it was until the line arrives), and the seconds the lines have run.
 var _flows := {}
 var _flow_t := 0.0
-## Upgrades the line has just reached (lighting up) and the seconds since.
-var _reveal: Array[String] = []
-var _reveal_t := -1.0
+## Each upgrade's look as the layer last drew it (_look), to tell what just became buyable.
+var _looks := {}
+## Upgrades easing into a buyable look (drawn on Top, left off the layer meanwhile): id -> [the look
+## they had, seconds in, it was opened rather than only afforded, it rings].
+var _lights := {}
+## Seconds the tree has run (_animate), and when each upgrade last rang as affordable.
+var _clock := 0.0
+var _afford_at := {}
 ## Seconds of a refused hold's shake left.
 var _shake := 0.0
 static var _plate_style: StyleBoxFlat
@@ -244,13 +256,14 @@ func _process(delta: float) -> void:
 			for id: String in rules.fresh(save):
 				if not _fresh.has(id):
 					_fresh.append(id)
+		_light_up(save)
 		_layer.queue_redraw()
 	_layer.scale = stretch(_drawn_unit, unit)
 	_top.queue_redraw()
 
 
 ## Moves the purchase feel on by `delta` s: the hover glow, a let-go gauge draining, the stamp, the
-## ink lines (their end reveals what they open: drawn as it is now) and the light-up, the shake.
+## ink lines (their end reveals what they open: drawn as it is now), the light-ups, the shake.
 func _animate(delta: float) -> void:
 	if _hovered != "":
 		if _glow_id != _hovered:
@@ -265,24 +278,68 @@ func _animate(delta: float) -> void:
 	if _stamp_t >= 0.0:
 		_stamp_t = -1.0 if _stamp_t + delta > STAMP_RING else _stamp_t + delta
 	_shake = maxf(_shake - delta, 0.0)
-	if _reveal_t >= 0.0:
-		_reveal_t += delta
-		if _reveal_t > REVEAL_TIME:
-			_reveal_t = -1.0
-			_reveal.clear()
+	_clock += delta
+	for id: String in _lights.keys():
+		_lights[id][1] += delta
+		if _lights[id][1] >= (UNLOCK_TIME if _lights[id][2] else AFFORD_TIME):
+			_lights.erase(id)
+			_layer_key = []  # Settled: back on the layer, in its new look.
 	if not _flows.is_empty():
 		_flow_t += delta
 		if _flow_t >= FLOW_TIME:
 			_land_flows()
 
 
-## The ink lines arrive: what they opened is drawn open now and lights up, with a relay.
+## The ink lines arrive: what they opened is drawn open now (and lights up, _light_up), with a relay.
 func _land_flows() -> void:
-	_reveal.assign(_flows.keys())
-	_reveal_t = 0.0
 	_flows.clear()
 	_layer_key = []
 	_reveal_relay.play()
+
+
+## An upgrade's look in `save` as drawn: 0 out of reach, 1 locked, 2 open but not paid for, 3 open
+## and paid for, 4 bought.
+func _look(node: Dictionary, save: SaveGame) -> int:
+	if rules.is_bought(node.id, save):
+		return 4
+	var state := _state(node.id, save)
+	if state < 2:
+		return state
+	return 3 if save.get(currency_of(node)) >= rules.price_of(node.id, save) else 2
+
+
+## How an upgrade going from look `from` to `to` (_look) lights up: 1 opened (it was out of reach or
+## locked), 2 only afforded now, 0 not at all (it got no more buyable, or was bought).
+static func light_kind(from: int, to: int) -> int:
+	if from <= 1 and (to == 2 or to == 3):
+		return 1
+	return 2 if from == 2 and to == 3 else 0
+
+
+## How far an ease into a new look `seconds` in (of `time`) has come: 0 the old look .. exactly 1
+## the new, cubic out (weighty, no overshoot).
+static func light_blend(seconds: float, time: float) -> float:
+	var t := clampf(seconds / time, 0.0, 1.0)
+	return 1.0 - pow(1.0 - t, 3.0)
+
+
+## The layer is about to be drawn again: each upgrade that has become buyable since it last was
+## starts easing into its new look (light_kind; an affordable ring at most once per AFFORD_COOLDOWN).
+func _light_up(save: SaveGame) -> void:
+	var looks := {}
+	for node: Dictionary in rules.NODES:
+		if not _shown.has(node.id) or rules.is_dept(node.id):
+			continue
+		var look := _look(node, save)
+		looks[node.id] = look
+		var kind := light_kind(_looks.get(node.id, 4), look)
+		if kind == 0:
+			continue
+		var rings: bool = kind == 1 or _clock - _afford_at.get(node.id, -AFFORD_COOLDOWN) >= AFFORD_COOLDOWN
+		if kind == 2 and rings:
+			_afford_at[node.id] = _clock
+		_lights[node.id] = [_looks[node.id], 0.0, kind == 1, rings]
+	_looks = looks
 
 
 ## Each upgrade showing (departments aside) in `save` and how open it is (_state: 0 out of reach, 1
@@ -341,8 +398,8 @@ func close() -> PackedStringArray:
 	var seen := PackedStringArray(_fresh)
 	_fresh.clear()
 	_flows.clear()
-	_reveal.clear()
-	_reveal_t = -1.0
+	_lights.clear()
+	_looks.clear()
 	_stamp_t = -1.0
 	_gauge = 0.0
 	_glow = 0.0
@@ -860,15 +917,27 @@ func _draw_purchase(wheel: Array, r: float) -> void:
 				_top.draw_line(wheel[0] + segment[0], wheel[0] + segment[1], Color(ink, light * 0.85), 3.5, true)
 			if not run.is_empty():
 				_top.draw_circle(wheel[0] + run[-1][1], 4.5, Color(ink, light))
-	if _reveal_t >= 0.0:
-		var t := _reveal_t / REVEAL_TIME
-		var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
-		for id in _reveal:
-			if not _shown.has(id):
-				continue
-			var at: Vector2 = wheel[0] + rules.node_data(id).at * unit
-			_top.draw_circle(at, r, Color(glow, glow.a * light * 1.6 * (1.0 - t)))
-			_top.draw_arc(at, r * (1.0 + 0.3 * ease_out), 0.0, TAU, 40, Color(ink, light * 0.7 * (1.0 - t)), 3.0, true)
+	# Becoming buyable: the old look fades under the new one (both drawn here until it settles).
+	var save: SaveGame = SaveManager.save
+	for id: String in _lights:
+		if not _shown.has(id):
+			continue
+		var node := rules.node_data(id) as Dictionary
+		var at: Vector2 = wheel[0] + node.at * unit
+		var seconds: float = _lights[id][1]
+		var unlocked: bool = _lights[id][2]
+		var time := UNLOCK_TIME if unlocked else AFFORD_TIME
+		var blend := light_blend(seconds, time)
+		var t := minf(seconds / time, 1.0)
+		if unlocked:
+			# One soft swell of the glow that settles, and the ring drawing itself round from the top.
+			_top.draw_circle(at, r, Color(glow, glow.a * light * 1.4 * sin(PI * t)))
+			var sweep := light_blend(seconds, UNLOCK_SWEEP)
+			_top.draw_arc(at, r + 4.0, -PI / 2.0, -PI / 2.0 + TAU * sweep, 40, Color(ink, light * 0.8 * (1.0 - t)), 3.0, true)
+		elif _lights[id][3]:
+			_top.draw_arc(at, r * (1.0 + 0.15 * blend), 0.0, TAU, 40, Color(ink, light * 0.3 * (1.0 - t)), 2.0, true)
+		_draw_upgrade(_top, node, at, r, save, _lights[id][0], light * (1.0 - blend))
+		_draw_upgrade(_top, node, at, r, save, _look(node, save), light * blend)
 
 
 ## A circle of `radius` round `at` as line segments (pairs of points), to batch into one draw_multiline.
@@ -889,14 +958,19 @@ func _draw_node(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void
 	if node.get("dept", false):
 		_draw_dept(node, at, r, save)
 		return
-	var is_bought: bool = rules.is_bought(node.id, save)
-	var state := _state(node.id, save)
-	var reachable := state > 0
-	var locked := state == 1
-	var alpha := 0.16 if not reachable else 0.3 if locked else 1.0 if is_bought or save.get(currency_of(node)) >= rules.price_of(node.id, save) else 0.35
-	var line := Color(ink, alpha)
+	if not _lights.has(node.id):  # Easing into a new look: drawn on Top until it settles.
+		_draw_upgrade(_layer, node, at, r, save, _look(node, save), 1.0)
+
+
+## Upgrade `node` on `canvas` at `at` (radius `r`) in look `look` (_look), at `fade` of its strength.
+func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, save: SaveGame, look: int, fade: float) -> void:
+	var is_bought := look == 4
+	var reachable := look > 0
+	var locked := look == 1
+	var alpha: float = [0.16, 0.3, 0.35, 1.0, 1.0][look]
+	var line := Color(ink, alpha * fade)
 	if is_bought:
-		_layer.draw_circle(at, r, line)
+		canvas.draw_circle(at, r, line)
 	if locked or not reachable:
 		# A broken rim: on the plan, not yet approved (a padlock when research holds it).
 		var rim := PackedVector2Array()
@@ -904,20 +978,20 @@ func _draw_node(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void
 			for j in 3:
 				rim.append(at + Vector2.from_angle(TAU * (i + 0.2 * j) / 12.0) * r)
 				rim.append(at + Vector2.from_angle(TAU * (i + 0.2 * (j + 1)) / 12.0) * r)
-		_layer.draw_multiline(rim, line, 3.0)
+		canvas.draw_multiline(rim, line, 3.0)
 	else:
-		_layer.draw_circle(at, r, line, false, 3.0, true)
-	_draw_icon("padlock" if locked else node.icon, at, r * 0.55, Color(beam, alpha) if is_bought else line)
+		canvas.draw_circle(at, r, line, false, 3.0, true)
+	_draw_icon("padlock" if locked else node.icon, at, r * 0.55, Color(beam, alpha * fade) if is_bought else line, canvas)
 	# Bought shows as the filled disc (the popup says APPROVED): a word under it would run into
 	# the next node's title in the vertical chains.
 	var font_size := Num.home_size(node.title, title_font(r), font)
-	_layer.draw_string(font, at + Vector2(-200.0, -r - 8.0), tr(node.title), HORIZONTAL_ALIGNMENT_CENTER, 400.0, font_size, line)
+	canvas.draw_string(font, at + Vector2(-200.0, -r - 8.0), tr(node.title), HORIZONTAL_ALIGNMENT_CENTER, 400.0, font_size, line)
 	# The price on its right at the node's middle, in the node's ink: greyed with it while it can't be
 	# paid or waits, but never past reading (TAG_ALPHA).
 	if show_prices and not is_bought:
 		var tag_size := int(clampf(r * 0.55, 9.0, 30.0))
-		_layer.draw_string(font, at + Vector2(r + 6.0, tag_size * 0.36), price_tag(currency_of(node), rules.price_of(node.id, save)),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, Color(ink, maxf(alpha, TAG_ALPHA)))
+		canvas.draw_string(font, at + Vector2(r + 6.0, tag_size * 0.36), price_tag(currency_of(node), rules.price_of(node.id, save)),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, Color(ink, maxf(alpha, TAG_ALPHA) * fade))
 
 
 ## A department: info only, so a rounded plate in the hub's green with its glyph and name, never
@@ -1086,74 +1160,75 @@ static func _draw_plate(canvas: CanvasItem, box: Rect2, fill: Color, border: Col
 
 
 ## Simple line glyphs, centred on `at`, about `s` from the centre to the edge.
-func _draw_icon(icon: String, at: Vector2, s: float, color: Color) -> void:
+func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: CanvasItem = null) -> void:
+	var c: CanvasItem = canvas if canvas else _layer
 	match icon:
 		"megaphone":
-			_layer.draw_colored_polygon(PackedVector2Array([at + Vector2(-s * 0.6, -s * 0.3), at + Vector2(s * 0.7, -s * 0.8),
+			c.draw_colored_polygon(PackedVector2Array([at + Vector2(-s * 0.6, -s * 0.3), at + Vector2(s * 0.7, -s * 0.8),
 					at + Vector2(s * 0.7, s * 0.8), at + Vector2(-s * 0.6, s * 0.3)]), color)
-			_layer.draw_rect(Rect2(at + Vector2(-s, -s * 0.3), Vector2(s * 0.4, s * 0.6)), color)
+			c.draw_rect(Rect2(at + Vector2(-s, -s * 0.3), Vector2(s * 0.4, s * 0.6)), color)
 		"crate":
 			var box := Rect2(at - Vector2(s, s) * 0.8, Vector2(s, s) * 1.6)
-			_layer.draw_rect(box, color, false, 2.5)
-			_layer.draw_line(box.position, box.end, color, 2.0)
-			_layer.draw_line(Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y), color, 2.0)
+			c.draw_rect(box, color, false, 2.5)
+			c.draw_line(box.position, box.end, color, 2.0)
+			c.draw_line(Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y), color, 2.0)
 		"clock":
-			_layer.draw_arc(at, s * 0.85, 0.0, TAU, 24, color, 2.5, true)
-			_layer.draw_line(at, at + Vector2(0, -s * 0.6), color, 2.5)
-			_layer.draw_line(at, at + Vector2(s * 0.45, 0), color, 2.5)
+			c.draw_arc(at, s * 0.85, 0.0, TAU, 24, color, 2.5, true)
+			c.draw_line(at, at + Vector2(0, -s * 0.6), color, 2.5)
+			c.draw_line(at, at + Vector2(s * 0.45, 0), color, 2.5)
 		"lens":
-			_layer.draw_arc(at + Vector2(-s * 0.2, -s * 0.2), s * 0.55, 0.0, TAU, 20, color, 2.5, true)
-			_layer.draw_line(at + Vector2(s * 0.2, s * 0.2), at + Vector2(s * 0.85, s * 0.85), color, 4.0)
+			c.draw_arc(at + Vector2(-s * 0.2, -s * 0.2), s * 0.55, 0.0, TAU, 20, color, 2.5, true)
+			c.draw_line(at + Vector2(s * 0.2, s * 0.2), at + Vector2(s * 0.85, s * 0.85), color, 4.0)
 		"hand":
 			# A mitten-like office hand: palm, four fingers, a thumb.
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.5, -s * 0.15), Vector2(s, s * 0.85)), color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.5, -s * 0.15), Vector2(s, s * 0.85)), color)
 			for i in 4:
 				var tall := s * (0.55 if i in [0, 3] else 0.7)
-				_layer.draw_rect(Rect2(at + Vector2(-s * 0.5 + i * s * 0.26, -s * 0.15 - tall), Vector2(s * 0.2, tall)), color)
-			_layer.draw_colored_polygon(PackedVector2Array([at + Vector2(-s * 0.5, s * 0.05), at + Vector2(-s * 0.95, -s * 0.3),
+				c.draw_rect(Rect2(at + Vector2(-s * 0.5 + i * s * 0.26, -s * 0.15 - tall), Vector2(s * 0.2, tall)), color)
+			c.draw_colored_polygon(PackedVector2Array([at + Vector2(-s * 0.5, s * 0.05), at + Vector2(-s * 0.95, -s * 0.3),
 					at + Vector2(-s * 0.8, -s * 0.45), at + Vector2(-s * 0.5, -s * 0.2)]), color)
 		"belt":
 			for x: float in [-0.55, 0.55]:
-				_layer.draw_arc(at + Vector2(s * x, 0), s * 0.3, 0.0, TAU, 14, color, 2.5, true)
-			_layer.draw_line(at + Vector2(-s * 0.55, -s * 0.3), at + Vector2(s * 0.55, -s * 0.3), color, 2.5)
-			_layer.draw_line(at + Vector2(-s * 0.55, s * 0.3), at + Vector2(s * 0.55, s * 0.3), color, 2.5)
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.25, -s * 0.75), Vector2(s * 0.5, s * 0.4)), color)
+				c.draw_arc(at + Vector2(s * x, 0), s * 0.3, 0.0, TAU, 14, color, 2.5, true)
+			c.draw_line(at + Vector2(-s * 0.55, -s * 0.3), at + Vector2(s * 0.55, -s * 0.3), color, 2.5)
+			c.draw_line(at + Vector2(-s * 0.55, s * 0.3), at + Vector2(s * 0.55, s * 0.3), color, 2.5)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.25, -s * 0.75), Vector2(s * 0.5, s * 0.4)), color)
 		"padlock":
-			_layer.draw_arc(at + Vector2(0, -s * 0.15), s * 0.42, PI, TAU, 12, color, 3.0, true)
+			c.draw_arc(at + Vector2(0, -s * 0.15), s * 0.42, PI, TAU, 12, color, 3.0, true)
 			for x: float in [-0.42, 0.42]:
-				_layer.draw_line(at + Vector2(s * x, -s * 0.15), at + Vector2(s * x, s * 0.1), color, 3.0)
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.7, s * 0.05), Vector2(s * 1.4, s * 0.85)), color)
-			_layer.draw_circle(at + Vector2(0, s * 0.4), s * 0.13, Color(ground, color.a))
+				c.draw_line(at + Vector2(s * x, -s * 0.15), at + Vector2(s * x, s * 0.1), color, 3.0)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.7, s * 0.05), Vector2(s * 1.4, s * 0.85)), color)
+			c.draw_circle(at + Vector2(0, s * 0.4), s * 0.13, Color(ground, color.a))
 		"pilcrow":
-			_layer.draw_string(font, at + Vector2(-s, s * 0.6), "¶+", HORIZONTAL_ALIGNMENT_CENTER, s * 2.0, int(s * 1.5), color)
+			c.draw_string(font, at + Vector2(-s, s * 0.6), "¶+", HORIZONTAL_ALIGNMENT_CENTER, s * 2.0, int(s * 1.5), color)
 		"desk":
 			# A desk top seen from above, with two units on it.
-			_layer.draw_rect(Rect2(at - Vector2(s * 0.9, s * 0.6), Vector2(s * 1.8, s * 1.2)), color, false, 2.5)
+			c.draw_rect(Rect2(at - Vector2(s * 0.9, s * 0.6), Vector2(s * 1.8, s * 1.2)), color, false, 2.5)
 			for x: float in [-0.4, 0.4]:
-				_layer.draw_circle(at + Vector2(s * x, 0), s * 0.28, color)
+				c.draw_circle(at + Vector2(s * x, 0), s * 0.28, color)
 		"puck":
 			# The coin unit: a disc with its lamp, and a coin beside it.
-			_layer.draw_arc(at + Vector2(-s * 0.15, 0), s * 0.7, 0.0, TAU, 20, color, 2.5, true)
-			_layer.draw_circle(at + Vector2(-s * 0.15, -s * 0.4), s * 0.14, color)
-			_layer.draw_circle(at + Vector2(s * 0.75, s * 0.55), s * 0.22, color)
+			c.draw_arc(at + Vector2(-s * 0.15, 0), s * 0.7, 0.0, TAU, 20, color, 2.5, true)
+			c.draw_circle(at + Vector2(-s * 0.15, -s * 0.4), s * 0.14, color)
+			c.draw_circle(at + Vector2(s * 0.75, s * 0.55), s * 0.22, color)
 		"chair":
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.5, -s * 0.8), Vector2(s * 0.25, s * 1.0)), color)
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.5, 0), Vector2(s * 1.0, s * 0.22)), color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.5, -s * 0.8), Vector2(s * 0.25, s * 1.0)), color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.5, 0), Vector2(s * 1.0, s * 0.22)), color)
 			for x: float in [-0.45, 0.4]:
-				_layer.draw_line(at + Vector2(s * x, s * 0.2), at + Vector2(s * x, s * 0.85), color, 2.5)
+				c.draw_line(at + Vector2(s * x, s * 0.2), at + Vector2(s * x, s * 0.85), color, 2.5)
 		"tractor":
 			# Side on: a cab over a body, a big rear wheel and a small front one.
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.55, -s * 0.85), Vector2(s * 0.5, s * 0.55)), color, false, 2.5)
-			_layer.draw_rect(Rect2(at + Vector2(-s * 0.7, -s * 0.3), Vector2(s * 1.5, s * 0.4)), color)
-			_layer.draw_arc(at + Vector2(-s * 0.35, s * 0.4), s * 0.42, 0.0, TAU, 18, color, 2.5, true)
-			_layer.draw_circle(at + Vector2(s * 0.55, s * 0.5), s * 0.25, color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.55, -s * 0.85), Vector2(s * 0.5, s * 0.55)), color, false, 2.5)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.7, -s * 0.3), Vector2(s * 1.5, s * 0.4)), color)
+			c.draw_arc(at + Vector2(-s * 0.35, s * 0.4), s * 0.42, 0.0, TAU, 18, color, 2.5, true)
+			c.draw_circle(at + Vector2(s * 0.55, s * 0.5), s * 0.25, color)
 		"sprout":
 			# A stem with two leaves out of a line of soil.
-			_layer.draw_line(at + Vector2(-s * 0.8, s * 0.7), at + Vector2(s * 0.8, s * 0.7), color, 2.5)
-			_layer.draw_line(at + Vector2(0, s * 0.7), at + Vector2(0, -s * 0.2), color, 2.5)
-			_layer.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s * 0.1), at + Vector2(-s * 0.75, -s * 0.55),
+			c.draw_line(at + Vector2(-s * 0.8, s * 0.7), at + Vector2(s * 0.8, s * 0.7), color, 2.5)
+			c.draw_line(at + Vector2(0, s * 0.7), at + Vector2(0, -s * 0.2), color, 2.5)
+			c.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s * 0.1), at + Vector2(-s * 0.75, -s * 0.55),
 					at + Vector2(-s * 0.3, -s * 0.05)]), color)
-			_layer.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s * 0.2), at + Vector2(s * 0.7, -s * 0.85),
+			c.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s * 0.2), at + Vector2(s * 0.7, -s * 0.85),
 					at + Vector2(s * 0.35, -s * 0.15)]), color)
 
 
