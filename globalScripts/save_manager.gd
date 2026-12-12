@@ -187,7 +187,22 @@ func write_save() -> void:
 	save.last_played = int(Time.get_unix_time_from_system())
 	if not writes_allowed():
 		return
-	ResourceSaver.save(save, save_path)
+	var error := write_resource(save, save_path)
+	if error != OK:
+		push_error("Saving %s failed: %s (%d)" % [save_path, error_string(error), error])
+
+
+## Saves `resource` to `path` through a temp file renamed over it, so a failed or interrupted write
+## never destroys the save already there. The error, OK on success.
+static func write_resource(resource: Resource, path: String) -> Error:
+	if path.get_file().is_empty():
+		return ERR_FILE_BAD_PATH
+	var temp := path.get_basename() + ".tmp." + path.get_extension()
+	var error := ResourceSaver.save(resource, temp)
+	if error != OK:
+		DirAccess.remove_absolute(temp)
+		return error
+	return DirAccess.rename_absolute(temp, path)
 
 
 func reset_save() -> void:

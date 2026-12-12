@@ -82,6 +82,9 @@ func test_the_obfuscator_keeps_what_the_release_build_needs() -> void:
 	assert_bool(config.get_value("post_process", "strip_static_typing", true)).is_false()
 	# Text, not binary: binary scenes lose material overrides on nodes inside instanced models.
 	assert_int(config.get_value("post_process", "export_mode", 2)).is_equal(0)
+	# Keeps declaration order: shuffled, SaveManager's `save_path` was initialized before the
+	# `report_files` it reads, so the demo and full builds of 2026-12-12 never wrote a save.
+	assert_bool(config.get_value("obfuscator", "shuffle_top_level", true)).is_false()
 	# A private seed: with seed 0 anyone with the public addon can hash likely names back.
 	assert_int(config.get_value("id", "seed", 0)).is_not_equal(0)
 
