@@ -1,7 +1,8 @@
 extends RefCounted
 ## The player's signatures: every boss report signed is kept as a transparent PNG, its ink strokes
 ## only, in DIR as "<report id>.png" (signing the same report again overwrites it). The end card's
-## credits show them all (paths(), oldest first). A new game clears them (clear(): SaveManager).
+## credits show them all (paths(), oldest first), each boss note in the FILES its own (texture()).
+## A new game clears them (clear(): SaveManager), as it clears the save's boss notes.
 
 ## Where the PNGs go. Tests point it at a temp folder.
 static var dir := "user://signatures"
@@ -56,6 +57,25 @@ static func save(id: String, strokes: Array[PackedVector2Array]) -> void:
 	if image == null or id.is_empty() or DirAccess.make_dir_recursive_absolute(dir) != OK:
 		return
 	image.save_png(dir.path_join(id + ".png"))
+
+
+## Loaded signatures by path: [file's modified time, texture]. A file signed again (newer time) is read anew.
+static var _textures := {}
+
+
+## Report `id`'s saved signature as a texture, or null if it was never signed (or the file is gone).
+## Cached: an unchanged file is read once.
+static func texture(id: String) -> Texture2D:
+	var path := dir.path_join(id + ".png")
+	if id.is_empty() or not FileAccess.file_exists(path):
+		return null
+	var time := FileAccess.get_modified_time(path)
+	var hit: Array = _textures.get(path, [])
+	if hit.is_empty() or hit[0] != time:
+		var image := Image.load_from_file(path)
+		hit = [time, null if image == null or image.is_empty() else ImageTexture.create_from_image(image)]
+		_textures[path] = hit
+	return hit[1]
 
 
 ## Every saved signature's path, oldest first (the order they were signed).

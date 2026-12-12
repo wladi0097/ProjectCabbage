@@ -12,7 +12,8 @@ extends CanvasLayer
 ## holds a memo, so from the start of every new game after the first memo), opens on hover a little and, clicked, shows every memo as a grid of paper cards on a dark
 ## shade: the filed ones newest first, then the ones not yet filed, greyed. Two tabs on top switch
 ## between the memos and the boss's signed notes (newest first), each tab keeping its scroll this session.
-## A card shows its Steam achievement image, a Steam badge (tooltip on hover) and when it was filed.
+## A card shows its Steam achievement image, a Steam badge bottom right (tooltip on hover) and when it was
+## filed, top right. A boss note carries the player's own signature on its line (none saved: a blank line).
 ## The demo lists only the memos it can earn (files_memos).
 ## An X in the top-right corner, a click outside the cards or Esc closes it.
 
@@ -27,6 +28,7 @@ const CABBAGE := Color(0.42, 0.68, 0.25)
 const CYAN := Color(0.35, 0.85, 0.95)
 const Events := preload("res://globalScripts/game_events.gd")
 const Achievements := preload("res://globalScripts/steam_achievements.gd")
+const Signatures := preload("res://globalScripts/signatures.gd")
 
 ## id: save key and, upper-cased, the Steam achievement API name (never rename one). re: the title.
 ## how: how to file it. Condition, one of: `stat` (a save number) at least `at`; `card` stamped on the
@@ -316,15 +318,22 @@ const HOLD := 6.0
 const SHORT_HOLD := 2.5
 ## One card in the FILES grid.
 const CARD := Vector2(540, 150)
-## One signed boss report in the FILES (its tab, two to a row): wide and tall, for its whole text in readable type.
-const REPORT_CARD := Vector2(822, 420)
+## One signed boss report in the FILES (its tab, two to a row): wide and tall, for its whole text in readable
+## type and the signature line under it.
+const REPORT_CARD := Vector2(822, 460)
 ## The FILES view's close button (px square), in its top-right corner.
 const CLOSE := 40.0
 ## Frames a tab's kept scroll is set again after it is shown (_restore_frames).
 const RESTORE_FRAMES := 4
-## A Steam achievement's badge on its memo card (top-right corner, card px) and the tooltip on it.
+## A Steam achievement's badge on its memo card (bottom-right corner, card px) and the tooltip on it.
 const STEAM_LOGO := preload("res://assets/sprites/icons/steam_logo.svg")
-const BADGE := Rect2(CARD.x - 34.0, 10.0, 22.0, 22.0)
+const BADGE := Rect2(CARD.x - 36.0, CARD.y - 36.0, 24.0, 24.0)
+## A memo card's FILED date: right-aligned, its baseline ending here (top-right corner, card px).
+const DATE_AT := Vector2(CARD.x - 18.0, 20.0)
+## A boss note's signature line (card px, bottom right) and the box the player's signature fits in,
+## standing on the line.
+const SIGN_LINE := Rect2(REPORT_CARD.x - 300.0, REPORT_CARD.y - 28.0, 282.0, 0.0)
+const SIGN_BOX := Vector2(240.0, 60.0)
 const STEAM_TIP := "This memo is also a Steam achievement."
 ## A memo's Steam achievement image (reports/achievements/steam, 128 px): API_NAME.png, and
 ## API_NAME_locked.png while not filed.
@@ -914,18 +923,20 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 	card.draw_rect(box, Color(INK, 0.45), false, 2.0)
 	var x := box.end.x + 18.0
 	var w := CARD.x - x - 18.0
+	var foot_w := w
 	if card.get_meta(&"steam", false):
 		card.draw_texture_rect(STEAM_LOGO, BADGE, false, Color(ink, 0.8))
+		foot_w = BADGE.position.x - 10.0 - x  # The foot stops short of the badge.
 	if filed:
-		card.draw_string(FONT, Vector2(x, 20), filed_here(Profile.filed_at(m.id)), HORIZONTAL_ALIGNMENT_RIGHT,
-				BADGE.position.x - 10.0 - x, 12, Color(ink, 0.55))
+		card.draw_string(FONT, Vector2(x, DATE_AT.y), filed_here(Profile.filed_at(m.id)), HORIZONTAL_ALIGNMENT_RIGHT,
+				DATE_AT.x - x, 12, Color(ink, 0.55))
 	if secret:
 		card.draw_string(FONT, Vector2(x, 42), "?", HORIZONTAL_ALIGNMENT_LEFT, w, 24, ink)
 		return
 	card.draw_string(FONT, Vector2(x, 42), tr(m.re), HORIZONTAL_ALIGNMENT_LEFT, w, 24, ink)
 	card.draw_multiline_string(BODY_FONT, Vector2(x, 72), tr(m.how), HORIZONTAL_ALIGNMENT_LEFT, w, 17, 2, Color(ink, 0.85))
 	var foot: String = tr("Effective: ") + tr(m.bonus) if m.has("bonus") else (tr(m.note) if filed else "")
-	card.draw_multiline_string(FONT, Vector2(x, 122), foot, HORIZONTAL_ALIGNMENT_LEFT, w, 15, 2, Color(ink, 0.7))
+	card.draw_multiline_string(FONT, Vector2(x, 122), foot, HORIZONTAL_ALIGNMENT_LEFT, foot_w, 15, 2, Color(ink, 0.7))
 
 
 ## A signed boss report `r` (id `id`) as a card in the FILES: when it was signed, its headline and its whole text.
@@ -938,6 +949,19 @@ func _draw_report(card: Control, r: Dictionary, id: String) -> void:
 	card.draw_multiline_string(FONT, Vector2(18, 66), tr(r.re), HORIZONTAL_ALIGNMENT_LEFT, w, 30, 2, INK)
 	card.draw_line(Vector2(18, 108), Vector2(REPORT_CARD.x - 18, 108), Color(INK, 0.4), 1.5)
 	card.draw_multiline_string(BODY_FONT, Vector2(18, 144), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w, 22, 9, INK)
+	# The player's own signature on the line (Signatures, cached), or the line left blank.
+	card.draw_line(SIGN_LINE.position, SIGN_LINE.end, Color(INK, 0.5), 1.5)
+	var signature := Signatures.texture(id)
+	if signature != null:
+		card.draw_texture_rect(signature, signature_rect(signature.get_size()), false)
+
+
+## Where a signature image `size` px big is drawn on a boss note's card: scaled down to fit SIGN_BOX
+## (never up), its foot on SIGN_LINE, centred along it.
+static func signature_rect(size: Vector2) -> Rect2:
+	var s := minf(1.0, minf(SIGN_BOX.x / size.x, SIGN_BOX.y / size.y))
+	var drawn := size * s
+	return Rect2(Vector2(SIGN_LINE.get_center().x - drawn.x / 2.0, SIGN_LINE.position.y - drawn.y + 6.0), drawn)
 
 
 ## Simple glyphs on `item`, centred on `at`, about `s` from the centre to the edge. The cabbage
