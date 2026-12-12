@@ -881,3 +881,125 @@ func test_the_full_game_has_no_demo_memo_in_its_files_counts_or_steam_list() -> 
 	var filed := PackedStringArray(["units_10", "demo_complete"])  # A profile shared with the demo.
 	assert_int(Memo.filed_count(filed)).is_equal(1)
 	assert_array(Memo.files_order(filed).map(func(m: Dictionary) -> String: return m.id)).not_contains(["demo_complete"])
+
+
+func test_a_steam_memo_shows_the_steam_badge_and_a_memo_kept_off_steam_does_not() -> void:
+	Profile.clear()
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	var order := Memo.files_order(Profile.filed())
+	var cards: Array[Node] = memo._grid.get_children()
+	var badge := {}
+	for i in order.size():
+		badge[order[i].id] = cards[i].get_meta(&"steam")
+	assert_bool(badge.units_100).is_true()
+	assert_bool(badge.units_10).is_false()
+	assert_bool(badge.harvest_1).is_false()
+	# The badge in view takes the mouse for its tooltip (the first card's, at the top of the list).
+	await await_idle_frame()
+	var first: Control = cards[0]
+	assert_bool(memo._on_badge(first.global_position + Memo.BADGE.get_center())).is_equal(first.get_meta(&"steam"))
+
+
+func test_the_badges_tooltip_names_it_a_steam_achievement() -> void:
+	assert_str(Memo.STEAM_TIP).contains("Steam achievement")
+
+
+func test_a_steam_memo_shows_its_steam_image_and_a_memo_off_steam_keeps_its_glyph() -> void:
+	assert_str(Memo.steam_image(Memo.memo("units_100"), false)).is_equal("res://assets/sprites/achievements/UNITS_100.png")
+	assert_str(Memo.steam_image(Memo.memo("units_100"), true)).is_equal("res://assets/sprites/achievements/UNITS_100_locked.png")
+	assert_str(Memo.steam_image(Memo.memo("units_10"), false)).is_empty()
+	for m: Dictionary in Memo.MEMOS:
+		if Memo.Achievements.is_steam(m):
+			assert_str(Memo.steam_image(m, false)).is_not_empty()
+			assert_str(Memo.steam_image(m, true)).is_not_empty()
+	assert_str(Memo.steam_image(Memo.DEMO_COMPLETE, false)).is_not_empty()
+
+
+func test_a_steam_memos_card_holds_its_image_so_it_is_drawn_not_blank() -> void:
+	Profile.clear()
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	await _frames(3)
+	var card: Control = memo._grid.get_child(Memo.files_order(Profile.filed()).find(Memo.memo("units_100")))
+	assert_object(card.get_meta(&"image", null)).is_instanceof(Texture2D)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await await_idle_frame()
+
+
+func test_reopening_the_files_finds_each_tab_scrolled_where_it_was_left() -> void:
+	Profile.clear()
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	await _frames(Memo.RESTORE_FRAMES + 2)
+	memo._list.scroll_vertical = 600
+	memo._close_files()
+	UiFeel.finish(memo._shade)
+	assert_bool(memo._files.visible).is_false()
+	memo._open_files()
+	await _frames(Memo.RESTORE_FRAMES + 2)
+	assert_int(memo._list.scroll_vertical).is_equal(600)
+	memo._boss_tab.button_pressed = true  # The boss notes have their own place: the top.
+	await _frames(Memo.RESTORE_FRAMES + 2)
+	assert_int(memo._list.scroll_vertical).is_equal(0)
+	memo._memos_tab.button_pressed = true
+	await _frames(Memo.RESTORE_FRAMES + 2)
+	assert_int(memo._list.scroll_vertical).is_equal(600)
+
+
+func test_filing_a_memo_records_its_time_once_and_never_overwrites_it() -> void:
+	Profile.clear()
+	Profile.file(PackedStringArray(["units_10"]))
+	var first := Profile.filed_at("units_10")
+	assert_int(first).is_greater(0)
+	var times: Dictionary = Profile.read("files", "times", {})
+	times["units_10"] = 5
+	Profile.write("files", "times", times)
+	Profile.file(PackedStringArray(["units_10", "units_25"]))
+	assert_int(Profile.filed_at("units_10")).is_equal(5)
+	assert_int(Profile.filed_at("units_25")).is_greater(0)
+	Profile.clear()
+
+
+func test_an_old_saves_memos_moved_into_the_profile_get_no_made_up_time() -> void:
+	Profile.clear()
+	Profile.migrate(PackedStringArray(["units_10"]))
+	assert_int(Profile.filed_at("units_10")).is_equal(0)
+	Profile.clear()
+
+
+func test_signing_a_boss_report_records_its_time_once() -> void:
+	var save := SaveGame.new()
+	save.file_report("welcome")
+	assert_array(Array(save.reports)).is_equal(["welcome"])
+	assert_int(save.report_times.welcome).is_greater(0)
+	assert_bool(SaveGame.stamp(save.report_times, "welcome", 7)).is_false()
+	assert_int(save.report_times.welcome).is_not_equal(7)
+
+
+func test_an_entry_filed_without_a_time_says_so_and_never_shows_a_made_up_date() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_str(Memo.filed_line(0, 0)).is_equal("FILED: date not recorded")
+	# 2026-12-12 13:32 UTC, an hour east of it.
+	assert_str(Memo.filed_line(1797082320, 60)).is_equal("FILED 2026-12-12, 14:32")
+	TranslationServer.set_locale(locale)
+
+
+func test_the_demos_files_list_only_the_memos_the_demo_can_earn_and_the_full_game_lists_all() -> void:
+	ProjectSettings.set_setting("game/demo", true)
+	var demo := Memo.files_order(PackedStringArray(["units_10", "harvest_500"]))
+	var tab := Memo.memos_tab_text("MEMOS", PackedStringArray(["units_10", "harvest_500"]))
+	ProjectSettings.set_setting("game/demo", false)
+	var ids := demo.map(func(m: Dictionary) -> String: return m.id)
+	assert_bool(ids.has("demo_complete") and ids.has("units_10")).is_true()
+	assert_bool(ids.has("harvest_500") or ids.has("game_end") or ids.has("chapter_2")).is_false()
+	assert_bool(demo.all(func(m: Dictionary) -> bool: return m.get("chapter", 1) <= 1)).is_true()
+	assert_str(tab).is_equal("MEMOS  1 / %d" % demo.size())
+	assert_int(Memo.files_order(PackedStringArray()).size()).is_equal(Memo.MEMOS.size())

@@ -54,6 +54,8 @@ Licensed under the MIT License
 
 # ---- Icons
 Material Symbols by Google (Apache License 2.0)
+Steam logo from Simple Icons (simpleicons.org, CC0 1.0)
+Steam and the Steam logo are trademarks of Valve Corporation
 
 # ---- Sound effects
 ZapSplat (zapsplat.com)

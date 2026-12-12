@@ -384,6 +384,9 @@ extends Resource
 @export var chute_blocked := false
 ## Big events whose boss report has been shown or filed (entities/boss_report/), GameEvents ids.
 @export var reports := PackedStringArray()
+## When each boss report in `reports` was signed (id -> unix seconds), shown in the FILES. One signed
+## before this was kept has none (the FILES say so).
+@export var report_times := {}
 ## The alpha's end popup (ui/sub/alpha_end/, the CABBAGE STAR PROGRAMME card stamped) has been closed: it never comes again.
 @export var alpha_end := false
 ## A new game started by the ending's credits (entities/ending/): its first boss paper is the
@@ -622,6 +625,21 @@ const LOG_COLUMNS := ["t", "kind", "id", "price", "currency", "coins", "findings
 ## The first LOG_EVENT columns describe the event; the rest are save fields, read by name.
 const LOG_EVENT := 5
 const LOG_TEXT := ["kind", "id", "currency"]
+
+
+## Records `now` as the time `id` was unlocked in `times` (report_times, the Profile's memo times),
+## only the first time: whether it was new.
+static func stamp(times: Dictionary, id: String, now: int) -> bool:
+	if times.has(id):
+		return false
+	times[id] = now
+	return true
+
+
+## Signs boss report `id` into the FILES: listed in `reports`, its time kept (report_times).
+func file_report(id: String) -> void:
+	reports.append(id)
+	stamp(report_times, id, int(Time.get_unix_time_from_system()))
 
 
 ## One playtest log line: what happened at play second `t`, and the state right after it.

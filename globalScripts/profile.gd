@@ -29,17 +29,27 @@ static func filed() -> PackedStringArray:
 	return read("files", "filed", PackedStringArray())
 
 
-## Adds `ids` not filed yet to the record (in order); whether any was new.
-static func file(ids: PackedStringArray) -> bool:
+## Adds `ids` not filed yet to the record (in order); whether any was new. Each new one gets its
+## filing time (filed_at) unless `timed` is false (an old save's memos moved in: their time is unknown).
+static func file(ids: PackedStringArray, timed := true) -> bool:
 	var record := filed()
+	var times: Dictionary = read("files", "times", {})
 	var before := record.size()
 	for id in ids:
 		if not record.has(id):
 			record.append(id)
+			if timed:
+				SaveGame.stamp(times, id, int(Time.get_unix_time_from_system()))
 	if record.size() == before:
 		return false
+	write("files", "times", times)
 	write("files", "filed", record)
 	return true
+
+
+## When memo `id` was filed (unix seconds), or 0 if not filed or filed before times were kept.
+static func filed_at(id: String) -> int:
+	return read("files", "times", {}).get(id, 0)
 
 
 ## The furthest chapter ever reached (1..5; MilestoneMemo.chapter_of): the FILES hide a later
@@ -58,7 +68,7 @@ static func reach(chapter: int) -> void:
 static func migrate(milestones: PackedStringArray) -> void:
 	if read("files", "migrated", false):
 		return
-	file(milestones)
+	file(milestones, false)
 	write("files", "migrated", true)
 
 
