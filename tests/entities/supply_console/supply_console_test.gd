@@ -412,7 +412,7 @@ func test_the_auto_switch_snaps_like_a_small_toggle_not_the_buy_buttons_thump() 
 	assert_bool(press.playing).is_false()
 
 
-func test_hovering_the_buy_button_sinks_its_plunger_a_little_with_a_tick_and_it_comes_back_up_after() -> void:
+func test_hovering_the_buy_button_sinks_its_plunger_clearly_with_a_tick_and_it_comes_back_up_after() -> void:
 	var console := _rich_console([])
 	var skeleton := console.get_node("Model/Armature/Skeleton3D") as Skeleton3D
 	var bone := skeleton.find_bone("Plunger")
@@ -421,10 +421,16 @@ func test_hovering_the_buy_button_sinks_its_plunger_a_little_with_a_tick_and_it_
 	button.hovered.emit()
 	assert_bool((console.get_node("HoverTick") as SoundCue).playing).is_true()
 	await await_millis(int(Interactable.HOVER_IN * 1000.0) + 250)
-	assert_float(skeleton.get_bone_pose_position(bone).distance_to(rest)).is_greater(0.0)
+	assert_float(skeleton.get_bone_pose_position(bone).distance_to(rest)).is_equal_approx(
+			Console.PRESS_DEPTH.length() * Console.HOVER_SINK, 0.0002)
 	button.unhovered.emit()
 	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
 	assert_vector(skeleton.get_bone_pose_position(bone)).is_equal_approx(rest, Vector3.ONE * 0.0001)
+
+
+func test_the_buy_buttons_hover_sink_is_well_past_a_radio_keys_but_far_from_a_full_press() -> void:
+	assert_float(Console.HOVER_SINK).is_greater_equal(BoneKey.HOVER_SINK * 2.5)
+	assert_float(Console.HOVER_SINK).is_less_equal(0.5)
 
 
 func test_hovering_the_auto_buy_switch_lifts_its_toggle_and_it_settles_back_after() -> void:

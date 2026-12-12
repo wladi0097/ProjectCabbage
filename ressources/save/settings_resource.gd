@@ -148,6 +148,13 @@ static func camera_shake_allowed() -> bool:
 			TranslationServer.set_locale(lang)
 
 
+## The screen mode of a very first start (no settings file yet): fullscreen in the game, but windowed
+## from the editor binary (F5, tests, probes and trailer captures with a fresh profile), so those
+## never take over the screen.
+static func first_screen_mode(editor: bool) -> int:
+	return ScreenMode.WINDOWED if editor else ScreenMode.EXCLUSIVE_FULLSCREEN
+
+
 static func toggled_screen_mode(mode: int) -> int:
 	return ScreenMode.EXCLUSIVE_FULLSCREEN if mode == ScreenMode.WINDOWED else ScreenMode.WINDOWED
 

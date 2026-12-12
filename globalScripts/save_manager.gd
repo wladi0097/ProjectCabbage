@@ -25,7 +25,7 @@ var pending_coins := Callable()
 ## The same for the Findings not filed yet (QaBay.unfiled: benches, slips, those held back).
 var pending_findings := Callable()
 
-## The running build's files (build_files): also what a playtest report zips (file_report).
+## The running build's files (build_files): the save, the playtest log and the previous log.
 var report_files := build_files(Demo.active())
 var save_path := "user://".path_join(report_files[0])
 ## The playtest log (SaveGame.LOG_COLUMNS): appended one line per entry, never rewritten. A new game
@@ -119,41 +119,6 @@ static func rotate_log(path: String, prev: String) -> void:
 	DirAccess.rename_absolute(path, prev)
 
 
-## FILE A PLAYTEST REPORT (settings): the save is written now, then one zip goes to the desktop
-## (the user folder if there is none) with it, the playtest logs (report_files) and info.txt. No
-## names or paths of the player's go in. Returns the zip's path, "" if it couldn't be written.
-func file_report() -> String:
-	autosave()
-	var dir := OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)
-	if dir.is_empty() or not DirAccess.dir_exists_absolute(dir):
-		dir = OS.get_user_data_dir()
-	var stamp := Time.get_datetime_string_from_system(false, true).replace(" ", "_").replace(":", "-")
-	var zip := dir.path_join("ProjectCabbage_playtest_%s.zip" % stamp)
-	var info := "\n".join(["game: Project Cabbage %s" % get_current_version(),
-			"build: %s" % ("demo" if Demo.active() else "full"), "os: %s" % OS.get_name(),
-			"play_seconds: %d" % played_now(), "language: %s" % TranslationServer.get_locale(),
-			"filed: %s" % stamp]) + "\n"
-	return zip if pack_report(zip, "user://", report_files, info) == OK else ""
-
-
-## Zips the files `names` found in `from_dir` (missing ones skipped) and `info` as info.txt into `zip_path`.
-static func pack_report(zip_path: String, from_dir: String, names: Array, info: String) -> Error:
-	var zip := ZIPPacker.new()
-	var opened := zip.open(zip_path)
-	if opened != OK:
-		return opened
-	for file: String in names:
-		var path := from_dir.path_join(file)
-		if FileAccess.file_exists(path):
-			zip.start_file(file)
-			zip.write_file(FileAccess.get_file_as_bytes(path))
-			zip.close_file()
-	zip.start_file("info.txt")
-	zip.write_file(info.to_utf8_buffer())
-	zip.close_file()
-	return zip.close()
-
-
 ## Builds before the custom user folder kept the save and settings under Godot's own folder
 ## (`old_dir`): each one missing in `new_dir` is copied over once, so nobody loses their progress.
 static func adopt_old_files(old_dir: String, new_dir: String) -> void:
@@ -194,6 +159,7 @@ func load_settings() -> void:
 				ResourceLoader.CACHE_MODE_IGNORE) as SettingsResource
 	if settings == null:
 		settings = SettingsResource.new()
+		settings.screen_mode = SettingsResource.first_screen_mode(OS.has_feature("editor"))
 		settings.version = get_current_version()
 		write_settings()
 

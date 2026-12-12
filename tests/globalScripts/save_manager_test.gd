@@ -248,30 +248,3 @@ func test_a_new_game_moves_the_log_to_prev_and_the_next_entry_starts_a_fresh_one
 	SaveGame.append_log(log_path, save.log_entry(1, "minute"))
 	assert_int(SaveGame.parse_log(FileAccess.get_file_as_string(log_path)).size()).is_equal(1)
 	_clear_temp()
-
-
-func test_a_playtest_report_zips_the_save_the_logs_and_an_info_sheet() -> void:
-	for file: String in SaveManagerScript.FULL_FILES:
-		FileAccess.open(_temp(file), FileAccess.WRITE).store_string("contents of " + file)
-	var zip_path := _temp("report.zip")
-	assert_int(SaveManagerScript.pack_report(zip_path, TEMP_DIR, SaveManagerScript.FULL_FILES, "build: full\n")).is_equal(OK)
-
-	var zip := ZIPReader.new()
-	assert_int(zip.open(zip_path)).is_equal(OK)
-	assert_array(Array(zip.get_files())).contains_exactly_in_any_order(
-			["savegame.tres", "playtest_log.csv", "playtest_log_prev.csv", "info.txt"])
-	assert_str(zip.read_file("playtest_log.csv").get_string_from_utf8()).is_equal("contents of playtest_log.csv")
-	assert_str(zip.read_file("info.txt").get_string_from_utf8()).is_equal("build: full\n")
-	zip.close()
-	_clear_temp()
-
-
-func test_a_playtest_report_skips_a_log_that_isnt_there() -> void:
-	FileAccess.open(_temp("savegame.tres"), FileAccess.WRITE).store_string("save")
-	var zip_path := _temp("report.zip")
-	SaveManagerScript.pack_report(zip_path, TEMP_DIR, SaveManagerScript.FULL_FILES, "")
-	var zip := ZIPReader.new()
-	zip.open(zip_path)
-	assert_array(Array(zip.get_files())).contains_exactly_in_any_order(["savegame.tres", "info.txt"])
-	zip.close()
-	_clear_temp()

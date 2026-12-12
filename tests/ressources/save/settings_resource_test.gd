@@ -63,3 +63,19 @@ func test_camera_shake_is_allowed_only_while_the_setting_is_on() -> void:
 	SaveManager.settings.allow_camera_shake = false
 	assert_bool(SettingsResource.camera_shake_allowed()).is_false()
 	SaveManager.settings = kept
+
+
+func test_the_very_first_start_of_the_game_is_fullscreen_but_never_from_the_editor_binary() -> void:
+	assert_int(SettingsResource.new().screen_mode).is_equal(SettingsResource.ScreenMode.EXCLUSIVE_FULLSCREEN)
+	assert_int(SettingsResource.first_screen_mode(false)).is_equal(SettingsResource.ScreenMode.EXCLUSIVE_FULLSCREEN)
+	assert_int(SettingsResource.first_screen_mode(true)).is_equal(SettingsResource.ScreenMode.WINDOWED)
+
+
+func test_a_saved_windowed_choice_is_kept_on_the_next_start() -> void:
+	var path := "user://settings_resource_test.tres"
+	var settings := SettingsResource.new()
+	settings.screen_mode = SettingsResource.ScreenMode.WINDOWED
+	assert_int(ResourceSaver.save(settings, path)).is_equal(OK)
+	var loaded := SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SettingsResource
+	DirAccess.remove_absolute(path)
+	assert_int(loaded.screen_mode).is_equal(SettingsResource.ScreenMode.WINDOWED)

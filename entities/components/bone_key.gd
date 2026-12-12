@@ -5,7 +5,7 @@ extends RefCounted
 ## press time, released it springs back with the Interactable's short mechanical overshoot (or to
 ## the hover sink while the hand is still on it). One stored tween, killed before the next.
 
-## Hovered, the key sinks this share of its full depth.
+## Hovered, the key sinks this share of its full depth (unless its owner gives its own hover_sink).
 const HOVER_SINK := 0.15
 
 var _host: Node
@@ -13,24 +13,27 @@ var _skeleton: Skeleton3D
 var _bone: int
 var _depth: Vector3
 var _press_time: float
+var _hover_sink: float
 var _hover := false
 var _down := false
 var _tween: Tween
 
 
-## Bone `bone` of `skeleton` sinks by `depth` (bone space) when pressed, in `press_time`; tweens run
-## on `host`.
-func _init(host: Node, skeleton: Skeleton3D, bone: String, depth: Vector3, press_time := 0.05) -> void:
+## Bone `bone` of `skeleton` sinks by `depth` (bone space) when pressed, in `press_time`, and by
+## `hover_sink` of it when hovered; tweens run on `host`.
+func _init(host: Node, skeleton: Skeleton3D, bone: String, depth: Vector3, press_time := 0.05,
+		hover_sink := HOVER_SINK) -> void:
 	_host = host
 	_skeleton = skeleton
 	_bone = skeleton.find_bone(bone)
 	_depth = depth
 	_press_time = press_time
+	_hover_sink = hover_sink
 
 
-## How far the key sinks (of its full depth): all the way while `down`, a little while `hovered`.
-static func sink(hovered: bool, down: bool) -> float:
-	return 1.0 if down else (HOVER_SINK if hovered else 0.0)
+## How far the key sinks (of its full depth): all the way while `down`, `hover_sink` while `hovered`.
+static func sink(hovered: bool, down: bool, hover_sink := HOVER_SINK) -> float:
+	return 1.0 if down else (hover_sink if hovered else 0.0)
 
 
 func hover(on: bool) -> void:
@@ -62,7 +65,7 @@ func _go(time: float, trans: int) -> void:
 	if _tween != null:
 		_tween.kill()
 	var from := at()
-	var to := rest() + _depth * sink(_hover, _down)
+	var to := rest() + _depth * sink(_hover, _down, _hover_sink)
 	_tween = _host.create_tween()
 	_tween.tween_method(func(t: float) -> void:
 		var k := Interactable.back_out(t) if trans < 0 else Tween.interpolate_value(0.0, 1.0, t, 1.0, trans, Tween.EASE_OUT) as float

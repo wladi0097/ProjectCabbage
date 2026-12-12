@@ -1353,10 +1353,14 @@ const TIE_HEIGHT := 1.6
 ## overlapping waves (wind_at).
 const WIND := Vector2(1.1, 0.6)
 ## Tugs to draw the eye (tug_at): a push at the pull's own swing rate, so it swings hard. Until the
-## screen has been opened once it swings at TUG_FIRST (~25°); after that, for TUG_TIME whenever an
+## screen has been opened once it swings at TUG_FIRST (~25°), but only for its first FIRST_TUG_TIME
+## seconds on show (first_tug: easing out over the last FIRST_TUG_EASE, so with DAMP it has come to
+## rest within about 4 s, then only the draught stirs it); after that, for TUG_TIME whenever an
 ## upgrade becomes affordable for the first time, at TUG_OFFER (~15°): coins dipping under a price
 ## and back don't tug again. Offers are checked every OFFER_CHECK seconds.
 const TUG_FIRST := 3.0
+const FIRST_TUG_TIME := 3.0
+const FIRST_TUG_EASE := 1.0
 const TUG_OFFER := 2.0
 const TUG_TIME := 3.0
 const OFFER_CHECK := 0.5
@@ -1438,6 +1442,8 @@ var _wind_time := 0.0
 ## Seconds of offer tug left, seconds to the next offer count, and the last count (upgrades that can
 ## be held, ones that can be bought; -1 before the first count, which never tugs).
 var _tug_left := 0.0
+## Seconds the pull has been on show this session (first_tug).
+var _shown_for := 0.0
 var _offer_in := 0.0
 ## Ids of the upgrades the pull has already tugged for (affordable once); null until the first check.
 var _announced: Variant = null
@@ -1501,6 +1507,8 @@ func _process(delta: float) -> void:
 		_count.text = count_text(offers(save).y)
 		_badge.visible = _count.text != ""
 	_tug_left = maxf(_tug_left - delta, 0.0)
+	if _grip.visible:
+		_shown_for += delta
 	_flash = maxf(_flash - delta, 0.0)
 	_enamel.emission_energy_multiplier = maxf(0.35 if _tab_hot else 0.0, FLASH_GLOW * _flash / FLASH_TIME)
 	_move_pull(delta)
@@ -1993,13 +2001,20 @@ static func announce(save: SaveGame, announced: Dictionary) -> bool:
 	return grew
 
 
-## The tug's strength now: hard until the screen was first opened (an old save that bought upgrades
-## has), then TUG_OFFER while _tug_left runs (easing out over its last second).
+## The tug's strength now: hard for its first seconds on show until the screen was first opened (an
+## old save that bought upgrades has; first_tug), then TUG_OFFER while _tug_left runs (easing out
+## over its last second).
 func _tug() -> float:
 	var save := SaveManager.save
 	if not save.projector_opened and save.tree_bought.is_empty():
-		return TUG_FIRST
+		return first_tug(_shown_for)
 	return TUG_OFFER * clampf(_tug_left, 0.0, 1.0)
+
+
+## The first tug's strength `shown_for` seconds after the pull turned up: TUG_FIRST, easing to 0
+## over FIRST_TUG_EASE by FIRST_TUG_TIME, never again (it does not swing forever until grabbed).
+static func first_tug(shown_for: float) -> float:
+	return TUG_FIRST * clampf((FIRST_TUG_TIME - shown_for) / FIRST_TUG_EASE, 0.0, 1.0)
 
 
 ## The draught's push `time` seconds in: slow gusts that never quite repeat, never still for long.

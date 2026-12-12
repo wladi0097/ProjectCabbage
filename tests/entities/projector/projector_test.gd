@@ -2207,3 +2207,25 @@ func test_the_budget_line_rolls_to_a_new_total_and_ends_exactly_on_it() -> void:
 	projector._budget._roll.custom_step(1.0)
 	assert_int(projector._budget.value()).is_equal(1234)
 	SaveManager.save = real
+
+
+func test_the_pulls_first_swing_eases_out_and_has_ended_four_seconds_after_it_turns_up() -> void:
+	assert_float(Projector.first_tug(0.0)).is_equal(Projector.TUG_FIRST)
+	assert_float(Projector.first_tug(Projector.FIRST_TUG_TIME - Projector.FIRST_TUG_EASE / 2.0)).is_between(0.01, Projector.TUG_FIRST - 0.01)
+	assert_float(Projector.first_tug(Projector.FIRST_TUG_TIME)).is_equal(0.0)
+	assert_float(Projector.first_tug(60.0)).is_equal(0.0)
+	# The pendulum itself (no draught): swung hard at first, all but still by 4 s.
+	var tie := Vector3.ZERO
+	var bob := tie + Vector3.DOWN * Projector.CORD
+	var last := bob
+	var peak := 0.0
+	var time := 0.0
+	while time < 4.0:
+		var next := Projector.swing(bob, last, tie, Projector.STEP, Projector.tug_at(time, Projector.first_tug(time)))
+		last = bob
+		bob = next
+		time += Projector.STEP
+		peak = maxf(peak, absf(bob.x))
+	assert_float(peak).is_greater(0.03)
+	assert_float(absf(bob.x)).is_less(peak * 0.1)
+	assert_float(bob.distance_to(last)).is_less(0.0005)

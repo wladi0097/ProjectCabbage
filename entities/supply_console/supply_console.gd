@@ -38,6 +38,9 @@ const DROP_TIME := 0.45
 const LIFT_TIME := 0.45
 ## How far the button sinks along the slope normal (Godot space) when pressed.
 const PRESS_DEPTH := Vector3(0, -0.0115, -0.0034)
+## Hovered, the button sinks this share of PRESS_DEPTH: well past a radio key's (BoneKey.HOVER_SINK),
+## so the buy button clearly answers the fingertip, still a heavy plunger and not a bounce.
+const HOVER_SINK := 0.4
 ## A short beat, so the price drop reads as the desk answering, not a glitch. Checked every frame.
 const BAILOUT_WAIT := 1.2
 ## Full cabbages sold before the bailout retires (it also waits for the minis; see bails_out).
@@ -78,8 +81,8 @@ var _auto_on := true
 @onready var _spark: MeshInstance3D = $Sparkline
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 @onready var _rest := position
-## The buy button's plunger: sinks a little hovered, bottoms out pressed, springs back.
-@onready var _key := BoneKey.new(self, _skeleton, "Plunger", PRESS_DEPTH)
+## The buy button's plunger: sinks HOVER_SINK hovered, bottoms out pressed, springs back.
+@onready var _key := BoneKey.new(self, _skeleton, "Plunger", PRESS_DEPTH, 0.05, HOVER_SINK)
 
 
 func _ready() -> void:
@@ -229,7 +232,7 @@ func _toggle_auto() -> void:
 	_show_auto()
 
 
-## Hovered, the plunger sinks a little under the fingertip with a quiet metal tick.
+## Hovered, the plunger sinks well under the fingertip with a quiet metal tick.
 func _hover_button(on: bool) -> void:
 	if on:
 		$HoverTick.cue($Button.global_position)

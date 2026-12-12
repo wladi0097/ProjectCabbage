@@ -43,12 +43,12 @@ func radius_of(cabbage: Cabbage) -> float:
 
 func test_a_grab_squeezes_in_quickly_but_not_instantly() -> void:
 	assert_float(CabbageScript.grip_at(0.0)).is_equal(0.0)
-	assert_float(CabbageScript.grip_at(0.025)).is_between(0.05, CabbageScript.GRIP)
+	assert_float(CabbageScript.grip_at(0.025)).is_between(0.1, CabbageScript.GRIP)
 	assert_float(CabbageScript.grip_at(CabbageScript.GRIP_IN)).is_equal_approx(CabbageScript.GRIP, 0.0001)
 
 
-func test_a_grab_squeezes_ten_to_twelve_percent() -> void:
-	assert_float(CabbageScript.GRIP).is_between(0.10, 0.12)
+func test_a_grab_squeezes_about_a_fifth_narrower() -> void:
+	assert_float(CabbageScript.GRIP).is_between(0.20, 0.24)
 
 
 func test_a_grab_squeeze_lets_go_without_ever_passing_round() -> void:
