@@ -637,12 +637,12 @@ const BOTTOM := 0.97
 ## The head must come back up past this before the stamped card leaves for the spike.
 const CLEAR := 0.3
 ## The hovered paper lifts out of its 3D card (from the card's place on screen to mid-screen) in
-## NOTE_GROW, a blank sheet scanning off it top-down in NOTE_SCAN after NOTE_SCAN_DELAY, and drops
-## back onto the card in NOTE_SHRINK. The blank is faded in by the time the scan starts.
+## NOTE_GROW, fading in over NOTE_FADE, and drops back onto the card in NOTE_SHRINK. Hovering
+## another card while it is up swaps the text in place: it dips to NOTE_SWAP_DIP and fades back in NOTE_FADE.
 const NOTE_GROW := 0.22
-const NOTE_SCAN := 0.2
-const NOTE_SCAN_DELAY := 0.09
 const NOTE_SHRINK := 0.12
+const NOTE_FADE := 0.15
+const NOTE_SWAP_DIP := 0.4
 ## Hovered, the top spiked paper rises RIFFLE_LIFT and tips up RIFFLE_TIP radians; the stack under
 ## it rises STACK_LIFT.
 const RIFFLE_LIFT := 0.06
@@ -731,7 +731,6 @@ var _hint_beats := 0
 @onready var _note: Control = $Note/Center
 @onready var _note_layer: CanvasLayer = $Note
 @onready var _note_paper: Control = $Note/Center/Paper
-@onready var _note_blank: Control = $Note/Center/Paper/Blank
 @onready var _papers: Control = $Approved/Shade/List/Papers
 @onready var _ghost: MeshInstance3D = $Press/Ghost
 @onready var _tag: Node3D = $Press/Handle/Tag
@@ -1425,7 +1424,6 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 		var data := card_data(card.id)
 		$Note/Center/Paper.set_card(data, share_wait(data, SaveManager.save), SurveyGate.line(data, SaveManager.save),
 				bill_now(card, SaveManager.save))
-		_note_blank.self_modulate = UpgradeCard.paper_tint(data)
 	_fade_note(on, instant, card.get_node("Look/Paper"))
 
 
@@ -1433,14 +1431,13 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 func _on_slip_hover(on: bool) -> void:
 	if on:
 		$Note/Center/Paper.set_card(NOTICE)
-		_note_blank.self_modulate = Color.WHITE
 		$Hover.cue($Tray/Slip.global_position)  # The same rustle a form in the tray gives.
 	_fade_note(on, false, _slip)
 
 
 ## The hovered paper lifts out of `sheet` (the 3D paper it shows) to mid-screen (`on`) or drops back
-## onto it, or is gone at once (`instant`). It starts from where it is, so going from card to card
-## glides instead of starting over.
+## onto it, or is gone at once (`instant`). Already up (moving from card to card), it stays mid-screen
+## and the new text fades in in place.
 func _fade_note(on: bool, instant: bool, sheet: MeshInstance3D) -> void:
 	if _fading != null:
 		_fading.kill()
@@ -1456,23 +1453,17 @@ func _fade_note(on: bool, instant: bool, sheet: MeshInstance3D) -> void:
 	var from := _note_layer.transform
 	var alpha := _note.modulate.a
 	_fading = create_tween().set_parallel()
-	if on:
-		# Hidden, it starts on the card; half shown, from where it is (a glide between cards).
-		from = lerp_transform(on_card, from, alpha)
-		if alpha < 0.5:  # A fresh sheet: blank, its print under the scan.
-			_note_blank.offset_top = 0.0
-			_note_paper.self_modulate.a = 0.0
-		_pose_note(0.0, from, from)  # On the card from this frame, not the next.
-		_fading.tween_method(_pose_note.bind(from, Transform2D.IDENTITY), 0.0, 1.0, NOTE_GROW).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_fading.tween_property(_note, "modulate:a", 1.0, NOTE_SCAN_DELAY)
-		# A parent's fade lets the print show through the blank, so the print only comes on under it.
-		_fading.tween_property(_note_paper, "self_modulate:a", 1.0, 0.01).set_delay(NOTE_SCAN_DELAY)
-		_fading.tween_property(_note_blank, "offset_top", size.y, NOTE_SCAN).set_delay(NOTE_SCAN_DELAY).set_trans(Tween.TRANS_SINE)
+	if on and alpha > 0.0:
+		_note.modulate.a = minf(alpha, NOTE_SWAP_DIP)
+		_fading.tween_method(_pose_note.bind(from, Transform2D.IDENTITY), 0.0, 1.0, NOTE_FADE)
+		_fading.tween_property(_note, "modulate:a", 1.0, NOTE_FADE)
+	elif on:
+		_pose_note(0.0, on_card, on_card)  # On the card from this frame, not the next.
+		_fading.tween_method(_pose_note.bind(on_card, Transform2D.IDENTITY), 0.0, 1.0, NOTE_GROW).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_fading.tween_property(_note, "modulate:a", 1.0, NOTE_FADE)
 	else:
 		_fading.tween_method(_pose_note.bind(from, on_card), 0.0, 1.0, NOTE_SHRINK).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		_fading.tween_property(_note, "modulate:a", 0.0, NOTE_SHRINK).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_fading.tween_property(_note_blank, "offset_top", 0.0, NOTE_SHRINK * 0.6)
-		_fading.tween_property(_note_paper, "self_modulate:a", 0.0, 0.01).set_delay(NOTE_SHRINK * 0.6)
 
 
 func _pose_note(p: float, from: Transform2D, to: Transform2D) -> void:

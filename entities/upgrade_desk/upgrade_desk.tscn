@@ -395,25 +395,6 @@ mouse_filter = 2
 [node name="Paper" parent="Note/Center" unique_id=445284691 instance=ExtResource("8_note")]
 layout_mode = 2
 
-[node name="Blank" type="ColorRect" parent="Note/Center/Paper" unique_id=445284692]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.22, 0.24, 0.22, 1)
-
-[node name="Scan" type="ColorRect" parent="Note/Center/Paper/Blank" unique_id=445284693]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 3.0
-grow_horizontal = 2
-mouse_filter = 2
-color = Color(0.86, 0.9, 0.86, 0.75)
-
 [node name="Approved" type="CanvasLayer" parent="." unique_id=1414743955]
 layer = 6
 visible = false

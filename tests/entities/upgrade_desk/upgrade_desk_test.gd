@@ -3171,6 +3171,7 @@ func test_the_hovered_papers_start_lays_it_corner_on_corner_over_its_card_on_scr
 func _hover_desk() -> Array:
 	SaveManager.save = SaveGame.new()
 	SaveManager.save.tray_unlocked = true
+	SaveManager.save.stamped.append_array(["price_slate", "radio"])  # Three forms in the tray.
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)
 	camera.look_at_from_position(Vector3(0.5, 2.0, 1.5), Vector3(0.0, 0.75, 0.0))
@@ -3216,3 +3217,27 @@ func test_an_unhovered_cards_paper_drops_back_onto_the_card() -> void:
 	assert_vector(layer.transform.origin).is_equal_approx(back.origin, Vector2.ONE * 2.0)
 	assert_vector(layer.transform.x).is_equal_approx(back.x, Vector2.ONE * 0.02)
 	assert_float(desk._note.modulate.a).is_equal_approx(0.0, 0.001)
+
+
+func test_hovering_another_card_while_the_paper_is_up_swaps_its_text_in_place_with_a_quick_fade() -> void:
+	var parts := _hover_desk()
+	var desk: UpgradeDesk = parts[0]
+	var other: UpgradeCard = desk._offered[1]
+	other.position = desk._slot(1)
+	desk._on_card_hover(parts[1], true, false)
+	await await_millis(int(UpgradeDesk.NOTE_GROW * 1000) + 150)
+	desk._on_card_hover(parts[1], false, false)  # The hand leaves one card and finds the next, same frame.
+	desk._on_card_hover(other, true, false)
+	var layer := desk.get_node("Note") as CanvasLayer
+	assert_bool(layer.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()  # Not flown from the new card.
+	assert_float(desk._note.modulate.a).is_less(UpgradeDesk.NOTE_SWAP_DIP + 0.001)
+	await await_millis(int(UpgradeDesk.NOTE_FADE * 1000) + 150)
+	assert_bool(layer.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()
+	assert_float(desk._note.modulate.a).is_equal_approx(1.0, 0.001)
+
+
+func test_the_hovered_paper_shows_its_full_text_with_no_blank_sheet_over_it() -> void:
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	var paper := desk.get_node("Note/Center/Paper")
+	assert_object(paper.get_node_or_null("Blank")).is_null()
+	assert_object(paper.find_child("Scan", true, false)).is_null()
