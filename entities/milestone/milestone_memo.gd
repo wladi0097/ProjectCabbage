@@ -11,7 +11,9 @@ extends CanvasLayer
 ## The FILES folder, a 3D manila folder lying in the desk's bottom-right corner (once the Profile
 ## holds a memo, so from the start of every new game after the first memo), opens on hover a little and, clicked, shows every memo as a grid of paper cards on a dark
 ## shade: the filed ones newest first, then the ones not yet filed, greyed. Two tabs on top switch
-## between the memos and the boss's signed notes (newest first).
+## between the memos and the boss's signed notes (newest first), each tab keeping its scroll this session.
+## A card shows its Steam achievement image, a Steam badge (tooltip on hover) and when it was filed.
+## The demo lists only the memos it can earn (files_memos).
 ## An X in the top-right corner, a click outside the cards or Esc closes it.
 
 const FONT := preload("res://assets/fonts/oswald_font.tres")
@@ -24,6 +26,7 @@ const STAMP := Color(0.55, 0.12, 0.1)
 const CABBAGE := Color(0.42, 0.68, 0.25)
 const CYAN := Color(0.35, 0.85, 0.95)
 const Events := preload("res://globalScripts/game_events.gd")
+const Achievements := preload("res://globalScripts/steam_achievements.gd")
 
 ## id: save key and, upper-cased, the Steam achievement API name (never rename one). re: the title.
 ## how: how to file it. Condition, one of: `stat` (a save number) at least `at`; `card` stamped on the
@@ -317,6 +320,15 @@ const CARD := Vector2(540, 150)
 const REPORT_CARD := Vector2(822, 420)
 ## The FILES view's close button (px square), in its top-right corner.
 const CLOSE := 40.0
+## Frames a tab's kept scroll is set again after it is shown (_restore_frames).
+const RESTORE_FRAMES := 4
+## A Steam achievement's badge on its memo card (top-right corner, card px) and the tooltip on it.
+const STEAM_LOGO := preload("res://assets/sprites/icons/steam_logo.svg")
+const BADGE := Rect2(CARD.x - 34.0, 10.0, 22.0, 22.0)
+const STEAM_TIP := "This memo is also a Steam achievement."
+## A memo's Steam achievement image (reports/achievements/steam, 128 px): API_NAME.png, and
+## API_NAME_locked.png while not filed.
+const STEAM_IMAGES := "res://assets/sprites/achievements/%s%s.png"
 ## The FILES folder on the desk: hover animation seconds, how far the cover opens (rad), the
 ## papers rise (m) and it grows hovered, and its glow band's brightest emission.
 const HOVER_TIME := 0.15
@@ -347,6 +359,11 @@ var _hover := 0.0
 var _hovering: Tween
 ## The glow band's own material (the model's surface 1), its emission driven by glow_at().
 var _glow: StandardMaterial3D
+## Each tab's scroll (boss notes: true), kept while the FILES are shut or on the other tab (this session).
+var _scroll := {false: 0, true: 0}
+## Frames left in which the shown tab's scroll is set again (_show_tab): the list lays out its cards over
+## the next frames, and a scroll set before that is cut to the old, shorter range.
+var _restore_frames := 0
 
 @onready var _paper: Control = $Paper
 @onready var _folder: Node3D = $Folder
@@ -385,7 +402,9 @@ func _ready() -> void:
 	_set_hover(0.0)
 	_shade.draw.connect(_draw_shade)
 	_shade.gui_input.connect(_on_shade_input)
-	_boss_tab.toggled.connect(_show_tab)
+	# Each tab's own press (the group may unpress the other without a signal).
+	_boss_tab.toggled.connect(func(on: bool) -> void: if on: _on_tab(true))
+	_memos_tab.toggled.connect(func(on: bool) -> void: if on: _on_tab(false))
 	_boss_tab.toggled.connect(func(_boss: bool) -> void: $TabFlick.play())
 	_files.visible = false
 	Profile.migrate(SaveManager.save.milestones)
@@ -404,6 +423,12 @@ func _process(delta: float) -> void:
 		_file_due(true)
 		_folder.visible = not Profile.filed().is_empty()
 		$Folder/Hit/Interactable.enabled = _folder.visible and not _files.visible
+	if _restore_frames > 0:
+		_restore_frames -= 1
+		_list.scroll_vertical = _scroll[_boss_tab.button_pressed]
+		_list.queue_sort()  # The column regrown under it (a tab back) does not re-sort it by itself.
+	if _files.visible and _on_badge(_shade.get_global_mouse_position()):
+		Hand.show_tip(STEAM_TIP)
 	if (telescope != null and telescope.is_looking()) or BossReport.up:  # Never over a boss report.
 		_paper.visible = false
 		return
@@ -489,13 +514,14 @@ func _open_files() -> void:
 		var card := Control.new()
 		card.custom_minimum_size = REPORT_CARD
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.draw.connect(_draw_report.bind(card, BossReport.report(id)))
+		card.draw.connect(_draw_report.bind(card, BossReport.report(id), id))
 		_reports.add_child(card)
 	for m in files_order(Profile.filed()):
 		var card := Control.new()
 		card.custom_minimum_size = CARD
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.draw.connect(_draw_card.bind(card, m))
+		card.set_meta(&"steam", Achievements.is_steam(m))
 		_grid.add_child(card)
 	_memos_tab.text = memos_tab_text(tr("MEMOS"), Profile.filed())
 	_show_tab(_boss_tab.button_pressed)
@@ -506,16 +532,37 @@ func _open_files() -> void:
 
 ## The files go away: the drawer slides back in (UiFeel.panel_out, then hidden).
 func _close_files() -> void:
-	if _files.visible and UiFeel.panel_out(_shade, _files.hide):
+	if not _files.visible:
+		return
+	_scroll[_boss_tab.button_pressed] = _list.scroll_vertical
+	if UiFeel.panel_out(_shade, _files.hide):
 		$FilesBack.play()
 
 
-## Shows the boss notes (`boss`) or the memos, from the top.
+## The tabs switched to the boss notes (`boss`) or the memos: the one left keeps its scroll.
+func _on_tab(boss: bool) -> void:
+	_scroll[not boss] = _list.scroll_vertical
+	_show_tab(boss)
+
+
+## Shows the boss notes (`boss`) or the memos, scrolled where that tab was left (_scroll), set again
+## for RESTORE_FRAMES frames while the list lays out.
 func _show_tab(boss: bool) -> void:
 	_reports.visible = boss
 	_grid.visible = not boss
-	_list.scroll_vertical = 0
+	_list.scroll_vertical = _scroll[boss]
+	_restore_frames = RESTORE_FRAMES
 	_shade.queue_redraw()
+
+
+## Whether `at` (FILES px) is on a Steam badge of a memo card in view.
+func _on_badge(at: Vector2) -> bool:
+	if not _grid.visible or not _list.get_global_rect().has_point(at):
+		return false
+	for card: Control in _grid.get_children():
+		if card.get_meta(&"steam", false) and Rect2(card.global_position + BADGE.position, BADGE.size).grow(4.0).has_point(at):
+			return true
+	return false
 
 
 ## A click on the X or on the shade outside the cards closes the files (the shade keeps it from the desk).
@@ -662,13 +709,15 @@ static func apply(save: SaveGame, m: Dictionary) -> void:
 
 
 ## The FILES grid's order: the `filed` memos (Profile.filed) newest first, then the rest in MEMOS order.
+## Only files_memos().
 static func files_order(filed: PackedStringArray) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var shown := files_memos()
 	for i in range(filed.size() - 1, -1, -1):
 		var m := memo(filed[i])
-		if not m.is_empty():
+		if shown.has(m):
 			out.append(m)
-	for m: Dictionary in memos():
+	for m: Dictionary in shown:
 		if not filed.has(m.id):
 			out.append(m)
 	return out
@@ -684,15 +733,23 @@ static func reports_order(save: SaveGame) -> Array[String]:
 	return out
 
 
-## How many of the achievements (MEMOS) are in `filed` (Profile.filed): retired ids and the posted
+## How many of the FILES' memos (files_memos) are in `filed` (Profile.filed): retired ids and the posted
 ## papers (the spike memo, the closing paper) never count.
 static func filed_count(filed: PackedStringArray) -> int:
-	return memos().filter(func(m: Dictionary) -> bool: return filed.has(m.id)).size()
+	return files_memos().filter(func(m: Dictionary) -> bool: return filed.has(m.id)).size()
 
 
 ## The memos tab's label: `title` (translated) and the count filed of all, "MEMOS  12 / 34".
 static func memos_tab_text(title: String, filed: PackedStringArray) -> String:
-	return "%s  %d / %d" % [title, filed_count(filed), memos().size()]
+	return "%s  %d / %d" % [title, filed_count(filed), files_memos().size()]
+
+
+## The memos the FILES list: this build's (memos()), in the demo only the ones it can earn (chapter 1:
+## no `chapter` tag past 1; the demo ends where chapter 2 starts).
+static func files_memos() -> Array:
+	if not Events.Demo.active():
+		return memos()
+	return memos().filter(func(m: Dictionary) -> bool: return m.get("chapter", 1) <= 1)
 
 
 ## This build's memos (its Steam achievements): MEMOS, in the demo with DEMO_COMPLETE for chapter_2.
@@ -700,6 +757,30 @@ static func memos() -> Array:
 	if not Events.Demo.active():
 		return MEMOS
 	return MEMOS.map(func(m: Dictionary) -> Dictionary: return DEMO_COMPLETE if m.id == "chapter_2" else m)
+
+
+## Memo `m`'s Steam achievement image (its `locked` one while not filed), or "" for a memo that is no
+## Steam achievement (steam = false) or has no image: its drawn glyph then.
+static func steam_image(m: Dictionary, locked: bool) -> String:
+	if not Achievements.is_steam(m):
+		return ""
+	var path := STEAM_IMAGES % [Achievements.api_name(m.id), "_locked" if locked else ""]
+	return path if ResourceLoader.exists(path) else ""
+
+
+## The FILES' line for when an entry was filed: unix seconds `at` (0: not recorded) shown in the
+## player's time zone, `bias` minutes off UTC. "FILED 2026-12-12, 14:32".
+static func filed_line(at: int, bias: int) -> String:
+	if at <= 0:
+		return TranslationServer.translate("FILED: date not recorded")
+	var d := Time.get_datetime_dict_from_unix_time(at + bias * 60)
+	return TranslationServer.translate("FILED %s") % ("%04d-%02d-%02d, %02d:%02d" % [d.year, d.month, d.day, d.hour, d.minute])
+
+
+## filed_line in the system's own time zone (its offset now, summer time included).
+static func filed_here(at: int) -> String:
+	var zone := Time.get_unix_time_from_datetime_dict(Time.get_datetime_dict_from_system()) - Time.get_unix_time_from_system()
+	return filed_line(at, roundi(zone / 60.0))
 
 
 ## The memo with id `id` in this build (memos()), or {} if there is none.
@@ -824,10 +905,20 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 	card.draw_rect(Rect2(Vector2.ZERO, CARD), PAPER if filed else PAPER.darkened(0.4))
 	var box := Rect2(16, 16, CARD.y - 32, CARD.y - 32)
 	card.draw_rect(box, Color(INK, 0.1))
+	var image := "" if secret else steam_image(m, not filed)
+	if image != "":
+		card.set_meta(&"image", load(image))  # Held by the card: drawn by RID, a texture nobody holds is freed.
+		card.draw_texture_rect(card.get_meta(&"image"), box, false)
+	else:
+		_draw_icon(card, "?" if secret else m.icon, box.get_center(), box.size.x * 0.32, ink, filed)
 	card.draw_rect(box, Color(INK, 0.45), false, 2.0)
-	_draw_icon(card, "?" if secret else m.icon, box.get_center(), box.size.x * 0.32, ink, filed)
 	var x := box.end.x + 18.0
 	var w := CARD.x - x - 18.0
+	if card.get_meta(&"steam", false):
+		card.draw_texture_rect(STEAM_LOGO, BADGE, false, Color(ink, 0.8))
+	if filed:
+		card.draw_string(FONT, Vector2(x, 20), filed_here(Profile.filed_at(m.id)), HORIZONTAL_ALIGNMENT_RIGHT,
+				BADGE.position.x - 10.0 - x, 12, Color(ink, 0.55))
 	if secret:
 		card.draw_string(FONT, Vector2(x, 42), "?", HORIZONTAL_ALIGNMENT_LEFT, w, 24, ink)
 		return
@@ -837,12 +928,13 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 	card.draw_multiline_string(FONT, Vector2(x, 122), foot, HORIZONTAL_ALIGNMENT_LEFT, w, 15, 2, Color(ink, 0.7))
 
 
-## A signed boss report `r` as a card in the FILES: its headline and its whole text.
-func _draw_report(card: Control, r: Dictionary) -> void:
+## A signed boss report `r` (id `id`) as a card in the FILES: when it was signed, its headline and its whole text.
+func _draw_report(card: Control, r: Dictionary, id: String) -> void:
 	card.draw_rect(Rect2(Vector2(6, 6), REPORT_CARD), Color(0, 0, 0, 0.4))
 	card.draw_rect(Rect2(Vector2.ZERO, REPORT_CARD), PAPER)
 	var w := REPORT_CARD.x - 36.0
 	card.draw_string(FONT, Vector2(18, 30), tr("MEMORANDUM"), HORIZONTAL_ALIGNMENT_LEFT, w, 16, Color(INK, 0.6))
+	card.draw_string(FONT, Vector2(18, 30), filed_here(SaveManager.save.report_times.get(id, 0)), HORIZONTAL_ALIGNMENT_RIGHT, w, 14, Color(INK, 0.55))
 	card.draw_multiline_string(FONT, Vector2(18, 66), tr(r.re), HORIZONTAL_ALIGNMENT_LEFT, w, 30, 2, INK)
 	card.draw_line(Vector2(18, 108), Vector2(REPORT_CARD.x - 18, 108), Color(INK, 0.4), 1.5)
 	card.draw_multiline_string(BODY_FONT, Vector2(18, 144), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w, 22, 9, INK)

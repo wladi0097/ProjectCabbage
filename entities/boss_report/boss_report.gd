@@ -171,7 +171,7 @@ func _process(delta: float) -> void:
 	_paper.rotation = deg_to_rad(lerpf(TILT, 14.0, p))
 	_paper.position = centre - SIZE * 0.5
 	if p >= 1.0:
-		SaveManager.save.reports.append(_id)  # Filed only once signed: quit before, it comes again.
+		SaveManager.save.file_report(_id)  # Filed only once signed: quit before, it comes again.
 		_id = ""
 		_paper.visible = false
 		_backdrop.visible = false

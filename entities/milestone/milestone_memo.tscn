@@ -11,6 +11,8 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="Script" path="res://entities/components/interactable.gd" id="7_interactable"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/memo_tab_icon.svg" id="15_memo_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/envelope_icon.svg" id="16_boss_icon"]
 
 [sub_resource type="StyleBoxFlat" id="ScrollTrack"]
 content_margin_left = 7.0
@@ -69,6 +71,13 @@ Button/colors/font_hover_color = Color(0.9, 0.89, 0.84, 1)
 Button/colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
 Button/colors/font_hover_pressed_color = Color(0.13, 0.15, 0.14, 1)
 Button/colors/font_focus_color = Color(0.72, 0.73, 0.69, 1)
+Button/colors/icon_normal_color = Color(0.72, 0.73, 0.69, 1)
+Button/colors/icon_hover_color = Color(0.9, 0.89, 0.84, 1)
+Button/colors/icon_pressed_color = Color(0.13, 0.15, 0.14, 1)
+Button/colors/icon_hover_pressed_color = Color(0.13, 0.15, 0.14, 1)
+Button/colors/icon_focus_color = Color(0.72, 0.73, 0.69, 1)
+Button/constants/h_separation = 10
+Button/constants/icon_max_width = 24
 Button/font_sizes/font_size = 24
 Button/fonts/font = ExtResource("6_oswald")
 Button/styles/focus = SubResource("TabFocus")
@@ -175,6 +184,7 @@ toggle_mode = true
 button_pressed = true
 button_group = SubResource("TabGroup")
 text = "MEMOS"
+icon = ExtResource("15_memo_icon")
 
 [node name="Boss" type="Button" parent="Files/Shade/Tabs"]
 metadata/feel_quiet = true
@@ -183,6 +193,7 @@ focus_mode = 0
 toggle_mode = true
 button_group = SubResource("TabGroup")
 text = "BOSS NOTES"
+icon = ExtResource("16_boss_icon")
 
 [node name="List" type="ScrollContainer" parent="Files/Shade"]
 anchors_preset = 13
