@@ -10,7 +10,7 @@ extends Node3D
 ## flies back. A card with `needs` is only dealt once all the cards it lists are stamped. Further
 ## hands are hired in the projector tree, not here. Retired ids in old saves (bulk_procurement,
 ## regional_billboard, rotten_bin) are skipped (migrate); a stamped billboard keeps the ×1.5 marketing it gave.
-## Hovering a card in the tray lifts it and fades its full text in mid-screen (Note); clicking the spike file lists every approved card (Approved). Sits at the world origin;
+## Hovering a card in the tray lifts it and lifts its full text out of it to mid-screen (Note, _fade_note); clicking the spike file lists every approved card (Approved). Sits at the world origin;
 ## the positions below are world space.
 
 const CARDS := [
@@ -629,12 +629,20 @@ const HANDLE_REACH := 0.31
 const LEVER_REST := 0.1745
 const LEVER_SWING := 0.6109
 const HEAD_DROP := 0.08
+## The head's underside at rest, press space (approval_press.blend): a card flying onto the pad stays under it.
+const HEAD_BOTTOM := 0.127
 ## The crank follows the hand at most this fast (crank per second): the lever is heavy.
 const CRANK_SPEED := 5.0
 const BOTTOM := 0.97
 ## The head must come back up past this before the stamped card leaves for the spike.
 const CLEAR := 0.3
-const NOTE_FADE := 0.15
+## The hovered paper lifts out of its 3D card (from the card's place on screen to mid-screen) in
+## NOTE_GROW, a blank sheet scanning off it top-down in NOTE_SCAN after NOTE_SCAN_DELAY, and drops
+## back onto the card in NOTE_SHRINK. The blank is faded in by the time the scan starts.
+const NOTE_GROW := 0.22
+const NOTE_SCAN := 0.2
+const NOTE_SCAN_DELAY := 0.09
+const NOTE_SHRINK := 0.12
 ## Hovered, the top spiked paper rises RIFFLE_LIFT and tips up RIFFLE_TIP radians; the stack under
 ## it rises STACK_LIFT.
 const RIFFLE_LIFT := 0.06
@@ -721,6 +729,9 @@ var _hint_beats := 0
 @onready var _slip: Node3D = $Tray/Slip
 @onready var _slip_rest := _slip.position
 @onready var _note: Control = $Note/Center
+@onready var _note_layer: CanvasLayer = $Note
+@onready var _note_paper: Control = $Note/Center/Paper
+@onready var _note_blank: Control = $Note/Center/Paper/Blank
 @onready var _papers: Control = $Approved/Shade/List/Papers
 @onready var _ghost: MeshInstance3D = $Press/Ghost
 @onready var _tag: Node3D = $Press/Handle/Tag
@@ -1411,28 +1422,92 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 	on = on and card != _on_press and _offered.has(card)
 	card.lift(on)
 	if on:
-		$Note/Center/Paper.set_card(card_data(card.id), share_wait(card_data(card.id), SaveManager.save), SurveyGate.line(card_data(card.id), SaveManager.save),
+		var data := card_data(card.id)
+		$Note/Center/Paper.set_card(data, share_wait(data, SaveManager.save), SurveyGate.line(data, SaveManager.save),
 				bill_now(card, SaveManager.save))
-	_fade_note(on, instant)
+		_note_blank.self_modulate = UpgradeCard.paper_tint(data)
+	_fade_note(on, instant, card.get_node("Look/Paper"))
 
 
 ## The reminder slip hovered: its NOTICE on the same paper a form shows, the same way.
 func _on_slip_hover(on: bool) -> void:
 	if on:
 		$Note/Center/Paper.set_card(NOTICE)
+		_note_blank.self_modulate = Color.WHITE
 		$Hover.cue($Tray/Slip.global_position)  # The same rustle a form in the tray gives.
-	_fade_note(on, false)
+	_fade_note(on, false, _slip)
 
 
-## The hovered paper fades in (`on`) or out, or is gone at once (`instant`).
-func _fade_note(on: bool, instant: bool) -> void:
+## The hovered paper lifts out of `sheet` (the 3D paper it shows) to mid-screen (`on`) or drops back
+## onto it, or is gone at once (`instant`). It starts from where it is, so going from card to card
+## glides instead of starting over.
+func _fade_note(on: bool, instant: bool, sheet: MeshInstance3D) -> void:
 	if _fading != null:
 		_fading.kill()
 	if instant:
 		_note.modulate.a = 0.0
 		return
-	_fading = create_tween()
-	_fading.tween_property(_note, "modulate:a", 1.0 if on else 0.0, NOTE_FADE)
+	var size: Vector2 = _note_paper.get_combined_minimum_size()
+	var rest := rest_rect(_note.size, size)
+	var camera := get_viewport().get_camera_3d()
+	var on_card := Transform2D.IDENTITY  # No camera (a test): it only fades.
+	if camera != null:
+		on_card = quad_fit(rest, screen_quad(camera, sheet.global_transform, (sheet.mesh as PlaneMesh).size))
+	var from := _note_layer.transform
+	var alpha := _note.modulate.a
+	_fading = create_tween().set_parallel()
+	if on:
+		# Hidden, it starts on the card; half shown, from where it is (a glide between cards).
+		from = lerp_transform(on_card, from, alpha)
+		if alpha < 0.5:  # A fresh sheet: blank, its print under the scan.
+			_note_blank.offset_top = 0.0
+			_note_paper.self_modulate.a = 0.0
+		_pose_note(0.0, from, from)  # On the card from this frame, not the next.
+		_fading.tween_method(_pose_note.bind(from, Transform2D.IDENTITY), 0.0, 1.0, NOTE_GROW).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_fading.tween_property(_note, "modulate:a", 1.0, NOTE_SCAN_DELAY)
+		# A parent's fade lets the print show through the blank, so the print only comes on under it.
+		_fading.tween_property(_note_paper, "self_modulate:a", 1.0, 0.01).set_delay(NOTE_SCAN_DELAY)
+		_fading.tween_property(_note_blank, "offset_top", size.y, NOTE_SCAN).set_delay(NOTE_SCAN_DELAY).set_trans(Tween.TRANS_SINE)
+	else:
+		_fading.tween_method(_pose_note.bind(from, on_card), 0.0, 1.0, NOTE_SHRINK).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_fading.tween_property(_note, "modulate:a", 0.0, NOTE_SHRINK).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_fading.tween_property(_note_blank, "offset_top", 0.0, NOTE_SHRINK * 0.6)
+		_fading.tween_property(_note_paper, "self_modulate:a", 0.0, 0.01).set_delay(NOTE_SHRINK * 0.6)
+
+
+func _pose_note(p: float, from: Transform2D, to: Transform2D) -> void:
+	_note_layer.transform = lerp_transform(from, to, p)
+
+
+## Where the hovered paper rests: `size` centred on a `screen` that size (as Note/Center lays it out).
+static func rest_rect(screen: Vector2, size: Vector2) -> Rect2:
+	return Rect2(((screen - size) * 0.5).floor(), size)
+
+
+## The corners of a `size` plane (PlaneMesh, lying in its XZ) at `xform` on screen: far left, far right,
+## near right, near left (the paper's top left, top right, bottom right, bottom left).
+static func screen_quad(camera: Camera3D, xform: Transform3D, size: Vector2) -> PackedVector2Array:
+	var half := size * 0.5
+	var out := PackedVector2Array()
+	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		out.append(camera.unproject_position(xform * Vector3(half.x * corner.x, 0.0, half.y * corner.y)))
+	return out
+
+
+## The 2D transform that lays `rest` over `quad` (screen_quad's corner order): centre on centre, each
+## side along the quad's mean side, so a card seen at an angle comes out slightly skewed.
+static func quad_fit(rest: Rect2, quad: PackedVector2Array) -> Transform2D:
+	var x := ((quad[1] - quad[0]) + (quad[2] - quad[3])) * 0.5 / rest.size.x
+	var y := ((quad[3] - quad[0]) + (quad[2] - quad[1])) * 0.5 / rest.size.y
+	var centre := (quad[0] + quad[1] + quad[2] + quad[3]) * 0.25
+	var fit := Transform2D(x, y, Vector2.ZERO)
+	fit.origin = centre - fit.basis_xform(rest.get_center())
+	return fit
+
+
+## Straight-line blend of two 2D transforms, column by column (no turning: the paper never spins).
+static func lerp_transform(a: Transform2D, b: Transform2D, p: float) -> Transform2D:
+	return Transform2D(a.x.lerp(b.x, p), a.y.lerp(b.y, p), a.origin.lerp(b.origin, p))
 
 
 ## The spike clicked: every approved card, newest on top, as paper on a grey shade.
@@ -1627,7 +1702,7 @@ func _on_dropped(card: UpgradeCard) -> void:
 		if _on_press != null and _on_press != card:
 			_on_press.fly_to(_slot(_offered.find(_on_press)))
 		_on_press = card
-		card.fly_to(pad, true, _press.rotation.y)
+		card.press_to(pad, _press.rotation.y)
 	else:
 		if _on_press == card:
 			_on_press = null

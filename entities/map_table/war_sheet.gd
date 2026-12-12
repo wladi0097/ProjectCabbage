@@ -120,7 +120,7 @@ const DUCK_OUT := 1.0
 ## fingertip touches a button this far toward the player from the cap's middle (m), like the desk's.
 const HOVER := 0.16
 const TIP_BACK := 0.02
-## The debut slip's card fades in and out this fast (s), like a form's in the tray (UpgradeDesk.NOTE_FADE).
+## The debut slip's card fades in and out this fast (s).
 const NOTE_FADE := 0.15
 
 ## The farm the war is for (&"": none yet).

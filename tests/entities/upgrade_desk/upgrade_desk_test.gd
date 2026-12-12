@@ -3156,3 +3156,63 @@ func test_hovering_the_reminder_slip_rustles_like_a_form_in_the_tray() -> void:
 	var rustle := desk.get_node("Hover") as SoundCue
 	desk._on_slip_hover(true)
 	assert_bool(rustle.playing).is_true()
+
+
+func test_the_hovered_papers_start_lays_it_corner_on_corner_over_its_card_on_screen() -> void:
+	var rest := Rect2(700, 300, 800, 500)
+	# A card seen at an angle: a slanted parallelogram, smaller than the paper.
+	var quad := PackedVector2Array([Vector2(100, 600), Vector2(260, 610), Vector2(250, 700), Vector2(90, 690)])
+	var fit := UpgradeDesk.quad_fit(rest, quad)
+	var corners := [rest.position, Vector2(rest.end.x, rest.position.y), rest.end, Vector2(rest.position.x, rest.end.y)]
+	for i in 4:
+		assert_vector(fit * corners[i]).is_equal_approx(quad[i], Vector2.ONE * 0.01)
+
+
+func _hover_desk() -> Array:
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.tray_unlocked = true
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.look_at_from_position(Vector3(0.5, 2.0, 1.5), Vector3(0.0, 0.75, 0.0))
+	camera.make_current()
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var card := desk._offered[0]
+	card.position = desk._slot(0)
+	return [desk, card, camera]
+
+
+func _on_card(desk: UpgradeDesk, card: UpgradeCard, camera: Camera3D) -> Transform2D:
+	var paper := card.get_node("Look/Paper") as MeshInstance3D
+	var size: Vector2 = desk.get_node("Note/Center/Paper").get_combined_minimum_size()
+	var rest := UpgradeDesk.rest_rect(desk._note.size, size)
+	return UpgradeDesk.quad_fit(rest, UpgradeDesk.screen_quad(camera, paper.global_transform, (paper.mesh as PlaneMesh).size))
+
+
+func test_a_hovered_cards_paper_lifts_out_of_the_card_and_comes_to_rest_mid_screen() -> void:
+	var parts := _hover_desk()
+	var desk: UpgradeDesk = parts[0]
+	var card: UpgradeCard = parts[1]
+	desk._on_card_hover(card, true, false)
+	var layer := desk.get_node("Note") as CanvasLayer
+	var start := layer.transform
+	assert_vector(start.origin).is_equal_approx(_on_card(desk, card, parts[2]).origin, Vector2.ONE * 2.0)
+	assert_float(start.x.length()).is_less(0.6)  # Card-sized, not full size.
+	await await_millis(int(UpgradeDesk.NOTE_GROW * 1000) + 150)
+	assert_bool(layer.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()
+	assert_float(desk._note.modulate.a).is_equal_approx(1.0, 0.001)
+
+
+func test_an_unhovered_cards_paper_drops_back_onto_the_card() -> void:
+	var parts := _hover_desk()
+	var desk: UpgradeDesk = parts[0]
+	var card: UpgradeCard = parts[1]
+	desk._on_card_hover(card, true, false)
+	await await_millis(int(UpgradeDesk.NOTE_GROW * 1000) + 150)
+	desk._on_card_hover(card, false, false)
+	var back := _on_card(desk, card, parts[2])  # Where the card is as it is let go.
+	await await_millis(int(UpgradeDesk.NOTE_SHRINK * 1000) + 150)
+	var layer := desk.get_node("Note") as CanvasLayer
+	assert_vector(layer.transform.origin).is_equal_approx(back.origin, Vector2.ONE * 2.0)
+	assert_vector(layer.transform.x).is_equal_approx(back.x, Vector2.ONE * 0.02)
+	assert_float(desk._note.modulate.a).is_equal_approx(0.0, 0.001)

@@ -35,6 +35,12 @@ const HOLD_RISE := 20.0
 ## A move takes FLY_TIME and arcs ARC high; dealt cards come from off-screen left, slower and higher.
 const FLY_TIME := 0.3
 const ARC := 0.12
+## Onto the press (press_to): PRESS_TIME long, falling for its first PRESS_FALL, then hopping
+## PRESS_HOP high (under the head even with the lever a little down), rocking PRESS_ROCK of a flutter.
+const PRESS_TIME := 0.34
+const PRESS_FALL := 0.4
+const PRESS_HOP := 0.03
+const PRESS_ROCK := 0.25
 const DEAL_FROM := Vector3(-1.75, 0.95, 0.6)
 const DEAL_TIME := 0.55
 const DEAL_ARC := 0.15
@@ -386,6 +392,38 @@ func fly_to(to: Vector3, grabbable := true, yaw := 0.0, time := FLY_TIME, arc :=
 		_interactable.enabled = grabbable
 		_cue(&"Land"))
 	return _flying
+
+
+## Let go over the approval press: it drops straight down under the head, then makes a little hop
+## onto the pad (press_path), rocking only a little, so it never rises into the head. Turns to `yaw`.
+func press_to(to: Vector3, yaw: float) -> Tween:
+	_interactable.enabled = false
+	if _flying != null:
+		_flying.kill()
+	var start := position
+	var start_yaw := rotation.y
+	_flying = create_tween()
+	_flying.tween_method(func(p: float) -> void:
+		position = press_path(start, to, p)
+		rotation.y = lerp_angle(start_yaw, yaw, ease(p, -1.8))
+		_look.rotation = Vector3(flutter_at(p) * 0.15, 0.0, flutter_at(p) * PRESS_ROCK), 0.0, 1.0, PRESS_TIME)
+	_flying.tween_callback(func() -> void:
+		_look.rotation = Vector3.ZERO
+		_interactable.enabled = true
+		_cue(&"Land"))
+	return _flying
+
+
+## Where a card let go at `start` is `p` of the way onto the press pad `to`: across the desk easing
+## out all along; down at a fall's growing pace for the first PRESS_FALL of it to just above the pad,
+## then a PRESS_HOP-high hop onto it.
+static func press_path(start: Vector3, to: Vector3, p: float) -> Vector3:
+	var out := start.lerp(to, 1.0 - pow(1.0 - p, 3.0))
+	if p < PRESS_FALL:
+		out.y = lerpf(start.y, to.y, pow(p / PRESS_FALL, 2.0))
+	else:
+		out.y = to.y + PRESS_HOP * sin(PI * (p - PRESS_FALL) / (1.0 - PRESS_FALL))
+	return out
 
 
 ## Dealt into the tray: sails in from off-screen left.
