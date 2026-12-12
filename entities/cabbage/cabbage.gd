@@ -659,9 +659,20 @@ func _on_grabbed() -> void:
 		# Turns on from where the last catch left it, so a second catch doesn't snap back first.
 		var from := fposmod(_spin, TAU)
 		_spinning.tween_method(func(t: float) -> void: _spin = from + catch_spin_at(t), 0.0, 1.0, CATCH_SPIN_TIME)
+		_spinning.tween_callback(_keep_spin)
 	_held = true
 	gravity_scale = 0.0
 	angular_velocity *= 0.3
+
+
+## The finished catch turn becomes part of its look, in the body's frame, so the mesh rolls with the
+## body again. Left as a turn about the world's up (_pose), it would stay applied in the world's frame
+## after the body rolls on: the mesh then turns about the wrong axes, and stuck at a stale angle
+## once _process stops.
+func _keep_spin() -> void:
+	var turn := global_basis.orthonormalized()
+	_look = turn.inverse() * Basis(Vector3.UP, _spin) * turn * _look
+	_spin = 0.0
 
 
 func _on_released() -> void:

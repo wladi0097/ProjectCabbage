@@ -41,15 +41,16 @@ gi_mode = 0
 mesh = ExtResource("4_lens")
 surface_material_override/0 = SubResource("Lens")
 
-[node name="Hit" type="StaticBody3D" parent="Tube"]
+[node name="Hit" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.970296, -0.241922, 0, 0.241922, 0.970296, 0, -0.109192, 0.09703)
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Tube/Hit"]
+[node name="Shape" type="CollisionShape3D" parent="Hit"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.08)
 shape = SubResource("Reach")
 
-[node name="Interactable" type="Node" parent="Tube/Hit"]
+[node name="Interactable" type="Node" parent="Hit"]
 script = ExtResource("6_interactable")
 tooltip = "Survey telescope. Click to see the launch site, and later everything the company does not own yet."
 pressable = true

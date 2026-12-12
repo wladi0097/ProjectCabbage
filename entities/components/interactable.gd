@@ -44,6 +44,8 @@ var carry_offset := Vector3.ZERO
 ## itself: hovered, a quiet metal tick, and feel_node (if set) moves feel_offset (its parent's space)
 ## and turns feel_turn (rad); a button presses feel_node in by press_offset while held and springs
 ## back on release; a handle stays lifted while held. Like expensive office equipment: small, quick, weighty.
+## feel_node is a look part beside the parent body, never the body or above it: a pick box that lifts
+## slides out from under the mouse at its edge and the hover flickers on and off.
 @export var feel_node: Node3D
 @export var feel_offset := Vector3.ZERO
 @export var feel_turn := Vector3.ZERO

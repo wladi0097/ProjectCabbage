@@ -65,17 +65,26 @@ func test_the_menu_book_opens_the_same_in_game_menu_esc_opens() -> void:
 
 func test_hovered_the_menu_book_lifts_and_tips_like_the_ledger_and_settles_back() -> void:
 	var book := _book()
-	await await_idle_frame()
 	var hit := book.get_node("Book/Hit/Interactable") as Interactable
-	var lying := (book.get_node("Book") as Node3D).position
+	var model := book.get_node("Book/Model") as Node3D
+	var lying := model.global_position
 	hit.hovered.emit()
-	await await_millis(int(Ledger.HOVER_TIME * 1000) + 150)
-	assert_float((book.get_node("Book") as Node3D).position.y - lying.y).is_equal_approx(Ledger.HOVER_LIFT, 0.001)
-	assert_float((book.get_node("Book/Model") as Node3D).rotation.x).is_equal_approx(-Ledger.HOVER_TILT, 0.001)
+	book._lifting.custom_step(1.0)
+	assert_float(model.global_position.y - lying.y).is_equal_approx(Ledger.HOVER_LIFT, 0.001)
+	assert_float(model.rotation.x).is_equal_approx(-Ledger.HOVER_TILT, 0.001)
 	hit.unhovered.emit()
-	await await_millis(int(Ledger.HOVER_TIME * 1000) + 150)
-	assert_vector((book.get_node("Book") as Node3D).position).is_equal_approx(lying, Vector3.ONE * 0.001)
-	assert_float((book.get_node("Book/Model") as Node3D).rotation.x).is_equal_approx(0.0, 0.001)
+	book._lifting.custom_step(1.0)
+	assert_vector(model.global_position).is_equal_approx(lying, Vector3.ONE * 0.001)
+	assert_float(model.rotation.x).is_equal_approx(0.0, 0.001)
+
+
+func test_a_menu_book_hovered_at_its_edge_stays_hovered_as_it_lifts() -> void:
+	var book := _book()
+	var body := book.get_node("Book/Hit") as Node3D
+	var resting := body.global_transform
+	(book.get_node("Book/Hit/Interactable") as Interactable).hovered.emit()
+	book._lifting.custom_step(1.0)
+	assert_bool(body.global_transform.is_equal_approx(resting)).is_true()  # Only the look lifts.
 
 
 func test_the_menu_book_is_visibly_smaller_than_the_ledger() -> void:

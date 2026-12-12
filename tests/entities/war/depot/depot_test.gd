@@ -76,6 +76,23 @@ func test_hovering_lifts_the_depot_and_raises_its_shutter() -> void:
 	assert_float((depot.get_node("Shutter") as Node3D).position.y).is_equal_approx(shutter, 0.0001)
 
 
+func test_the_depot_hovered_at_its_edge_stays_hovered_as_it_lifts() -> void:
+	var depot: Depot = auto_free(SCENE.instantiate())
+	add_child(depot)
+	depot.show()
+	var slant := Vector3(0, -1, 0.6).normalized()  # The map camera looks down at a slant.
+	var rays := func() -> Array:
+		var on := []
+		for i in 41:
+			on.append(depot.hit(Vector3(0, 2, -1.0 + i * 0.05), slant))
+		return on
+	var resting: Array = rays.call()
+	assert_bool(resting.has(true) and resting.has(false)).is_true()  # The rays cross its edge.
+	depot.hover(true)
+	depot._hover_tween.custom_step(10.0)
+	assert_array(rays.call()).is_equal(resting)
+
+
 func test_the_depot_carries_its_name_stencilled_on_the_roof_in_english_and_german() -> void:
 	var depot: Depot = auto_free(SCENE.instantiate())
 	add_child(depot)

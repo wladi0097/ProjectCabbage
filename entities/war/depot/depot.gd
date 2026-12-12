@@ -63,11 +63,12 @@ static func standing(save: SaveGame) -> bool:
 	return unlocked(save) and save.depot_dropped
 
 
-## Whether a ray (the mouse at the map) is on the depot.
+## Whether a ray (the mouse at the map) is on the depot, where it stands at rest: the hover lift
+## never takes it out from under the mouse (which would drop it back under it, over and over).
 func hit(from: Vector3, dir: Vector3) -> bool:
 	if not visible or _drop_tween != null:
 		return false
-	var inv := global_transform.affine_inverse()
+	var inv := (global_transform * transform.affine_inverse() * Transform3D(basis, _rest)).affine_inverse()
 	return _box.intersects_ray(inv * from, inv.basis * dir) != null
 
 
