@@ -73,3 +73,46 @@ func test_menu_and_settings_buttons_keep_their_old_press_while_other_buttons_pre
 	for type: StringName in [&"", &"NavButton", &"PrimaryButton", &"DangerButton"]:
 		game_button.theme_type_variation = type
 		assert_bool(presses_in(game_button)).override_failure_message(type).is_true()
+
+
+func _open_menu() -> Control:
+	var menu: Control = auto_free(SCENE.instantiate())
+	add_child(menu)
+	menu.show()
+	return menu
+
+
+func _click(menu: Control, at: Vector2) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = at
+	click.global_position = at
+	menu._gui_input(click)
+
+
+func test_a_click_on_the_grey_beside_the_menu_closes_it_with_its_thump() -> void:
+	var menu := _open_menu()
+	await get_tree().process_frame
+	_click(menu, Vector2(4, 4))
+	assert_bool(menu.visible).is_false()
+	assert_bool((menu.get_node("CloseSound") as AudioStreamPlayer).playing).is_true()
+
+
+func test_a_click_on_the_menu_card_leaves_it_open() -> void:
+	var menu := _open_menu()
+	await get_tree().process_frame
+	_click(menu, (menu.get_node("Page/Card") as Control).get_global_rect().get_center())
+	assert_bool(menu.visible).is_true()
+
+
+func test_a_click_beside_the_settings_goes_back_to_the_menu_page_like_esc() -> void:
+	var menu := _open_menu()
+	menu.call(&"_on_settings_clicked")
+	await get_tree().process_frame
+	_click(menu, (menu.get_node("SettingsUi/Page") as Control).get_global_rect().get_center())
+	assert_bool(menu.settings_ui.visible).is_true()
+	_click(menu, Vector2(4, 4))
+	assert_bool(menu.settings_ui.visible).is_false()
+	assert_bool(menu.page.visible).is_true()
+	assert_bool(menu.visible).is_true()

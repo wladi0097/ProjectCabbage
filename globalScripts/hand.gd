@@ -110,7 +110,7 @@ func _physics_process(_delta: float) -> void:
 	if held == null:
 		# Over a GUI control (the projector overlay) nothing behind it is hovered or caught.
 		_set_hovered(null if get_viewport().gui_get_hovered_control() != null else _pick())
-		if hovered != null and hovered.catchable and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if hovered != null and hovered.catchable and hovered.grabbable() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			held = hovered
 			held.grabbed.emit()
 
@@ -170,7 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
 		return
-	if hovered != null and held == null:
+	if hovered != null and held == null and hovered.grabbable():
 		held = hovered
 		held.grabbed.emit()
 		get_viewport().set_input_as_handled()

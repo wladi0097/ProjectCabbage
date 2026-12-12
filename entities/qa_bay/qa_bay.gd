@@ -264,8 +264,9 @@ func _admit(cabbage: Cabbage) -> void:
 
 
 ## Findings one analysed unit is worth: a golden unit golden_lab times findings_per_cabbage, a research unit research_mult times findings_per_cabbage,
-## a mini mini_value of it (MICRO-SAMPLE PROTOCOL, micro_samples: MICRO_SAMPLE times that), any other
-## findings_per_cabbage. A mini's share is exact, not rounded: _take tallies the fractions. Flicked in
+## a mini mini_value of it (MICRO-SAMPLE PROTOCOL, micro_samples: MICRO_SAMPLE times that) but never
+## under 1 (like a mini's $1 floor at the window), any other findings_per_cabbage. Above 1 a mini's
+## share is exact, not rounded: _take tallies the fractions. Flicked in
 ## by the player themself (Cabbage.by_player: no lab hand, not the tube), all of it times
 ## save.own_lab (managerial work), fractions tallied the same way. A condensed cabbage
 ## (Cabbage.units) is worth each cabbage it holds.
@@ -277,7 +278,7 @@ static func findings_for(cabbage: Cabbage, save: SaveGame) -> float:
 		return roundf(save.findings_per_cabbage * save.research_mult) * own
 	if cabbage.mini:
 		var share := save.mini_value * (MICRO_SAMPLE if save.stamped.has("micro_samples") else 1.0)
-		return save.findings_per_cabbage * share * own
+		return maxf(save.findings_per_cabbage * share, 1.0) * own
 	return save.findings_per_cabbage * own
 
 

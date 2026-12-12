@@ -78,6 +78,12 @@ func has_feel() -> bool:
 	return hovered.get_connections().all(func(c: Dictionary) -> bool: return (c.callable as Callable).get_object() == self)
 
 
+## Something to grab or press: its owner listens to `grabbed`. A display that only explains itself
+## (a hover_box, the price slate's board, a gauge) is not: the hand shows its tooltip and leaves it be.
+func grabbable() -> bool:
+	return grabbed.get_connections().any(func(c: Dictionary) -> bool: return (c.callable as Callable).get_object() != self)
+
+
 ## Hovered, held or neither, the feel's target: (lift, press).
 func feel_target() -> Vector2:
 	if _held and (pressable or feel_hover) and not reach:
