@@ -38,7 +38,7 @@ var _since_nod := 0.0
 
 
 func _ready() -> void:
-	var hit: Interactable = $Tube/Hit/Interactable
+	var hit: Interactable = $Hit/Interactable
 	hit.hovered.connect(_hovered.bind(true))
 	hit.unhovered.connect(_hovered.bind(false))
 	hit.grabbed.connect(look)

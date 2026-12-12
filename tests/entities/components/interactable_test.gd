@@ -150,6 +150,33 @@ func test_every_desk_button_and_handle_reacts_to_hover_with_its_own_reaction_or_
 	SaveManager.save = real
 
 
+func test_no_default_hover_feel_moves_the_box_the_hand_picks() -> void:
+	# A lifted pick box slides out from under the mouse at its edge, drops back under it, and the
+	# hover flickers on and off for good. The feel moves only a look part beside the box.
+	var scenes := _scenes_with_feel("res://entities")
+	var checked := 0
+	for path: String in scenes:
+		var scene: Node = auto_free(load(path).instantiate())
+		for hit: Interactable in scene.find_children("*", "Node", true, false).filter(func(n: Node) -> bool: return n is Interactable):
+			if hit.feel_node == null:
+				continue
+			var body := hit.get_parent()
+			var moves_box := hit.feel_node == body or hit.feel_node.is_ancestor_of(body)
+			assert_bool(moves_box).override_failure_message("%s: %s lifts its own pick box" % [path.get_file(), scene.get_path_to(hit)]).is_false()
+			checked += 1
+	assert_int(checked).is_greater_equal(5)  # light switch, both lamps, mini drop, supply console.
+
+
+func _scenes_with_feel(dir: String) -> Array:
+	var found := []
+	for sub: String in DirAccess.get_directories_at(dir):
+		found.append_array(_scenes_with_feel(dir.path_join(sub)))
+	for file: String in DirAccess.get_files_at(dir):
+		if file.ends_with(".tscn") and FileAccess.get_file_as_string(dir.path_join(file)).contains("feel_node"):
+			found.append(dir.path_join(file))
+	return found
+
+
 ## A pressable body whose key (its feel_node) lifts 3 mm hovered and sinks 2 mm pressed.
 func _button() -> Interactable:
 	var body: StaticBody3D = auto_free(StaticBody3D.new())

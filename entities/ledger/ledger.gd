@@ -76,6 +76,12 @@ var _pages_frame := -1
 @onready var _binder: Node3D = $"../Binder"
 @onready var _hover: AudioStreamPlayer = $"../Hover"
 @onready var _binder_rest := _binder.position
+## Hovered, only the look lifts (model and cover label): the Hit stays put, so the lift never
+## takes the binder out from under the mouse (which would drop it back under it, over and over).
+@onready var _model: Node3D = $"../Binder/Model"
+@onready var _label: Node3D = $"../Binder/Label"
+@onready var _model_rest := _model.position
+@onready var _label_rest := _label.position
 
 
 func _ready() -> void:
@@ -111,13 +117,14 @@ func _drop() -> void:
 		$"../Binder/Hit/Interactable".enabled = true)
 
 
-## Lifts the binder `height` above where it lies (hover), eased.
+## Lifts the binder's look `height` above where it lies (hover), eased; its Hit stays.
 func _lift(height: float) -> void:
 	if _lifting != null:
 		_lifting.kill()
 	_lifting = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_lifting.tween_property(_binder, "position", _binder_rest + Vector3.UP * height, HOVER_TIME)
-	_lifting.parallel().tween_property($"../Binder/Model", "rotation:x", -HOVER_TILT * height / HOVER_LIFT, HOVER_TIME)
+	_lifting.tween_property(_model, "position", _model_rest + Vector3.UP * height, HOVER_TIME)
+	_lifting.parallel().tween_property(_label, "position", _label_rest + Vector3.UP * height, HOVER_TIME)
+	_lifting.parallel().tween_property(_model, "rotation:x", -HOVER_TILT * height / HOVER_LIFT, HOVER_TIME)
 
 
 static func unlocked(save: SaveGame) -> bool:

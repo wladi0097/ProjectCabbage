@@ -402,6 +402,19 @@ func test_hovering_the_ledger_rustles_once_and_not_again_while_the_hand_stays_on
 	assert_bool(rustle.playing).is_false()  # Leaving is silent.
 
 
+func test_the_ledger_hovered_at_its_edge_stays_hovered_as_it_lifts() -> void:
+	var layer: Node = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
+	add_child(layer)
+	var body := layer.get_node("Binder/Hit") as Node3D
+	var model := layer.get_node("Binder/Model") as Node3D
+	var resting := body.global_transform
+	var lying := model.global_position.y
+	(layer.get_node("Binder/Hit/Interactable") as Interactable).hovered.emit()
+	(layer.get_node("Book") as Ledger)._lifting.custom_step(1.0)
+	assert_float(model.global_position.y - lying).is_equal_approx(Ledger.HOVER_LIFT, 0.001)
+	assert_bool(body.global_transform.is_equal_approx(resting)).is_true()  # Only the look lifts.
+
+
 func test_clicking_the_ledger_opens_it_with_the_same_book_click_as_the_menu_book() -> void:
 	var ledger: Node = auto_free(load("res://entities/ledger/ledger.tscn").instantiate())
 	var book: Node = auto_free(load("res://entities/menu_book/menu_book.tscn").instantiate())

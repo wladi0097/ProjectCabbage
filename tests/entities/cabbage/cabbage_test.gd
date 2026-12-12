@@ -307,6 +307,27 @@ func test_catching_a_cabbage_in_flight_counts_a_catch_and_ends_the_flight() -> v
 	assert_bool((cabbage.get_node("Interactable") as Interactable).catchable).is_false()
 
 
+func test_a_cabbage_caught_mid_air_and_put_down_rolls_like_any_other() -> void:
+	var cabbage := spawn()
+	cabbage.set_physics_process(false)
+	var look := cabbage._look
+	var hand := cabbage.get_node("Interactable") as Interactable
+	cabbage.in_flight = true
+	hand.grabbed.emit()
+	cabbage._spinning.custom_step(CabbageScript.CATCH_SPIN_TIME + 0.01)
+	hand.released.emit()
+	cabbage._grip_t = INF  # The grip has let go.
+	# The quarter turn is kept, as part of its look (the body is unturned here)...
+	assert_float(cabbage._spin).is_equal(0.0)
+	assert_bool(cabbage._look.is_equal_approx(Basis(Vector3.UP, CabbageScript.CATCH_TURN) * look)).is_true()
+	# ...so however the body rolls on afterwards, the mesh turns with it, no extra twist.
+	var mesh := cabbage.get_node("Mesh") as Node3D
+	for roll: Basis in [Basis(Vector3.RIGHT, 1.0), Basis(Vector3.FORWARD, 2.0), Basis(Vector3(1, 1, 0).normalized(), 2.5)]:
+		cabbage.global_basis = roll
+		cabbage._pose()
+		assert_bool(mesh.basis.is_equal_approx(cabbage._look)).is_true()
+
+
 func test_grabbing_a_cabbage_that_is_not_flying_is_no_catch() -> void:
 	var cabbage := spawn()
 	cabbage.set_physics_process(false)
