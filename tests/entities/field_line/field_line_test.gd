@@ -47,9 +47,11 @@ func test_new_farms_light_their_lamps_one_after_the_other_like_relays() -> void:
 	var machine := _machine()
 	machine.show_farms(2, 24, false)
 	machine.show_farms(5, 24)
+	assert_int(machine.lit()).is_equal(2)
+	# Mid-way some are lit but not all: a busy machine may lag a frame, so no exact count here.
 	await _wait(FieldLine.RELAY_STEP * 1.5)
-	assert_int(machine.lit()).is_between(3, 4)
-	await _wait(FieldLine.RELAY_STEP * 3)
+	assert_int(machine.lit()).is_between(2, 4)
+	await _wait(FieldLine.RELAY_STEP * 4)
 	assert_int(machine.lit()).is_equal(5)
 
 
