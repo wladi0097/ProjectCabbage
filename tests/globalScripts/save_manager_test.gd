@@ -186,6 +186,32 @@ func _clear_temp() -> void:
 	DirAccess.remove_absolute(TEMP_DIR)
 
 
+func test_a_written_save_loads_back_with_its_progress_and_overwrites_the_old_one() -> void:
+	var path := _temp("round_trip.tres")
+	var save := SaveGame.new()
+	save.coins = 1
+	assert_int(SaveManagerScript.write_resource(save, path)).is_equal(OK)
+	save.coins = 1234
+	save.play_seconds = 567
+	save.stamped = PackedStringArray(["acceptance_meter"])
+	assert_int(SaveManagerScript.write_resource(save, path)).is_equal(OK)
+	var loaded := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	var left := DirAccess.get_files_at(TEMP_DIR)
+	_clear_temp()
+	assert_object(loaded).is_not_null()
+	assert_int(loaded.coins).is_equal(1234)
+	assert_int(loaded.play_seconds).is_equal(567)
+	assert_array(Array(loaded.stamped)).is_equal(["acceptance_meter"])
+	assert_array(Array(left)).is_equal(["round_trip.tres"])  # No temp file left behind.
+
+
+## The shipped 2026-12-12 builds saved to a broken path and nothing said so.
+func test_a_save_that_cannot_be_written_reports_its_error_and_keeps_nothing_half_written() -> void:
+	assert_int(SaveManagerScript.write_resource(SaveGame.new(), "user://")).is_not_equal(OK)
+	assert_int(SaveManagerScript.write_resource(SaveGame.new(), "user://no_such_folder_9f3/save.tres")).is_not_equal(OK)
+	assert_bool(DirAccess.dir_exists_absolute("user://no_such_folder_9f3")).is_false()
+
+
 func test_every_full_minute_of_play_logs_one_minute_row() -> void:
 	SaveManager._minute_timer = 0.0
 	for k in 5:
