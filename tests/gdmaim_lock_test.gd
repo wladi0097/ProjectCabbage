@@ -325,3 +325,29 @@ static func collect_files(dir: String, extension: String, into: Array[String]) -
 			into.append(dir.path_join(file))
 	for sub in DirAccess.get_directories_at(dir):
 		collect_files(dir.path_join(sub), extension, into)
+
+
+## Time's date dictionaries are read by key. `d.hour` is a dot read, and GDMaim renames `hour` because it is
+## also a name in game code: the release FILES then showed "FILED %04d-%02d-%02d, %02d:%02d" unformatted.
+const TIME_DICT := r'var (\w+)\s*:?=\s*Time\.get_\w*dict\w*\('
+
+
+func test_time_date_dictionaries_are_read_by_string_key_never_with_a_dot() -> void:
+	var scripts: Array[String] = []
+	for dir in SOURCE_DIRS:
+		collect_scripts(dir, scripts)
+	var found: Array[String] = []
+	for path in scripts:
+		var source := FileAccess.get_file_as_string(path)
+		for hit in RegEx.create_from_string(TIME_DICT).search_all(source):
+			var dot := RegEx.create_from_string(r'\b%s\.(year|month|day|weekday|hour|minute|second|dst)\b' % hit.get_string(1))
+			for read in dot.search_all(source):
+				found.append("%s: %s" % [path, read.get_string()])
+	assert_array(found).is_empty()
+
+
+func test_a_dot_read_of_a_time_date_dictionary_is_caught() -> void:
+	var source := 'var d := Time.get_datetime_dict_from_unix_time(0)\nreturn d.hour'
+	var hit := RegEx.create_from_string(TIME_DICT).search(source)
+	assert_str(hit.get_string(1)).is_equal("d")
+	assert_bool(RegEx.create_from_string(r'\bd\.(hour)\b').search(source) != null).is_true()

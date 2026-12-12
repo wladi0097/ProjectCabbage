@@ -783,7 +783,7 @@ static func filed_line(at: int, bias: int) -> String:
 	if at <= 0:
 		return TranslationServer.translate("FILED: date not recorded")
 	var d := Time.get_datetime_dict_from_unix_time(at + bias * 60)
-	return TranslationServer.translate("FILED %s") % ("%04d-%02d-%02d, %02d:%02d" % [d.year, d.month, d.day, d.hour, d.minute])
+	return TranslationServer.translate("FILED %s") % ("%04d-%02d-%02d, %02d:%02d" % [d["year"], d["month"], d["day"], d["hour"], d["minute"]])
 
 
 ## filed_line in the system's own time zone (its offset now, summer time included).

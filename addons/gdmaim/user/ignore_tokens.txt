@@ -829,3 +829,8 @@ wait_z
 steam
 _tip_rise
 self_modulate
+day
+hour
+minute
+month
+year
