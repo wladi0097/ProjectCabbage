@@ -363,3 +363,31 @@ func test_pressing_an_arrow_sinks_its_chalk_into_the_slate_with_a_counter_tick_a
 	await await_millis(int(Interactable.PRESS_UP * 1000.0) + 250)
 	assert_vector(label.position).is_equal_approx(rest, Vector3.ONE * 0.0001)
 	assert_float(label.scale.x).is_equal_approx(Slate.HOVER_SCALE, 0.0001)
+
+
+func _hand_clicks(thing: Interactable) -> bool:
+	Hand.held = null
+	Hand.hovered = thing
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	Hand._unhandled_input(click)
+	var holds := Hand.held == thing
+	Hand._release()
+	Hand.hovered = null
+	return holds
+
+
+func test_the_slate_board_and_its_gauge_cannot_be_grabbed_but_its_arrows_still_press() -> void:
+	var save := _slate_save()
+	save.sale_price = 3
+	var slate := _slate()
+	var gauge_boxes := slate.get_node("Gauge").get_children().filter(func(n: Node) -> bool: return n.has_meta(&"interactable"))
+	assert_int(gauge_boxes.size()).is_equal(1)
+	assert_bool(_hand_clicks(slate.get_node("Board/Interactable"))).is_false()
+	assert_bool(_hand_clicks(gauge_boxes[0].get_meta(&"interactable"))).is_false()
+	assert_str((gauge_boxes[0].get_meta(&"interactable") as Interactable).tooltip).is_not_empty()
+	assert_bool(_hand_clicks(slate.get_node("Up/Interactable"))).is_true()
+	assert_int(save.sale_price).is_equal(4)
+	assert_bool(_hand_clicks(slate.get_node("Down/Interactable"))).is_true()
+	assert_int(save.sale_price).is_equal(3)

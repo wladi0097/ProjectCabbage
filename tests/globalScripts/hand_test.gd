@@ -169,3 +169,46 @@ func test_a_tooltip_fades_in_rising_a_few_pixels_into_place() -> void:
 	assert_float(Hand._tip_rise).is_equal(0.0)
 	Hand._show_tooltip("", 0.0)
 	SaveManager.save.tooltips_seen.erase(text)
+
+
+## Clicks the hand on `thing` (hovered) and says whether it took hold of it; lets go after.
+func _clicked_holds(thing: Interactable) -> bool:
+	Hand.locked = false
+	Hand.held = null
+	Hand.hovered = thing
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	Hand._unhandled_input(click)
+	var holds := Hand.held == thing
+	Hand._release()
+	Hand.hovered = null
+	return holds
+
+
+func test_a_display_that_only_explains_itself_cannot_be_grabbed() -> void:
+	var display: Node3D = auto_free(Node3D.new())
+	add_child(display)
+	var box := Interactable.hover_box(display, AABB(Vector3.ZERO, Vector3.ONE), "Coins: the money you have.")
+	assert_bool(box.grabbable()).is_false()
+	assert_bool(_clicked_holds(box)).is_false()
+
+
+func test_a_button_whose_owner_listens_is_still_pressed_by_a_click() -> void:
+	var body: StaticBody3D = auto_free(StaticBody3D.new())
+	var button := Interactable.new()
+	button.pressable = true
+	body.add_child(button)
+	add_child(body)
+	var presses := [0]
+	button.grabbed.connect(func() -> void: presses[0] += 1)
+	assert_bool(_clicked_holds(button)).is_true()
+	assert_int(presses[0]).is_equal(1)
+
+
+func test_the_money_counter_cannot_be_grabbed() -> void:
+	var machine: Node3D = auto_free(preload("res://entities/tally_machine/tally_machine.tscn").instantiate())
+	add_child(machine)
+	var boxes := machine.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D and n.has_meta(&"interactable"))
+	assert_int(boxes.size()).is_equal(1)
+	assert_bool(_clicked_holds(Interactable.of(boxes[0]))).is_false()

@@ -146,3 +146,11 @@ func test_the_ledger_book_and_files_folder_stay_on_the_desk_after_the_universe_o
 	assert_object(world.get_node_or_null("MilestoneMemo/Folder")).is_not_null()
 	Profile.clear()
 	SaveManager.save = kept
+
+
+func test_coins_dropping_into_the_tally_stay_soft_and_a_stream_of_them_never_stacks_up() -> void:
+	var deposit := _world().get_node("Coins/Deposit") as SoundCue
+	assert_float(deposit.volume_db).is_less_equal(-12.0)
+	assert_float(deposit.min_interval).is_greater_equal(0.05)
+	assert_int(deposit.max_instances).is_less_equal(2)
+	assert_int(deposit.max_polyphony).is_less_equal(2)

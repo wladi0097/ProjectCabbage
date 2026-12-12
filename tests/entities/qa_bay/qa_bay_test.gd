@@ -47,22 +47,30 @@ func test_a_research_unit_yields_research_mult_times_the_findings() -> void:
 
 func test_a_mini_is_worth_its_exact_share_of_the_findings() -> void:
 	_save.mini_value = 0.25
-	_save.findings_per_cabbage = 2
-	assert_float(QaBay.findings_for(_unit(true), _save)).is_equal_approx(0.5, 0.0001)
+	_save.findings_per_cabbage = 10
+	assert_float(QaBay.findings_for(_unit(true), _save)).is_equal_approx(2.5, 0.0001)
+
+
+func test_a_mini_always_gives_at_least_one_finding_even_with_no_upgrades() -> void:
+	var fresh := SaveGame.new()
+	var bay := _bay()
+	assert_float(QaBay.findings_for(_unit(true), fresh)).is_equal(1.0)
+	for i in 3:
+		assert_int(bay._take(_unit(true))).is_equal(1)
 
 
 func test_minis_fractions_of_a_finding_add_up_on_the_bay_tally() -> void:
 	_save.mini_value = 0.25
-	_save.findings_per_cabbage = 2
+	_save.findings_per_cabbage = 6
 	var bay := _bay()
 	var total := 0
 	for i in 4:
 		total += bay._take(_unit(true))
-	assert_int(total).is_equal(2)
+	assert_int(total).is_equal(6)
 
 
 func test_mini_value_upgrades_raise_a_research_minis_findings() -> void:
-	_save.findings_per_cabbage = 3
+	_save.findings_per_cabbage = 8
 	var findings_at := func(value: float) -> int:
 		_save.mini_value = value
 		var bay := _bay()
@@ -73,9 +81,9 @@ func test_mini_value_upgrades_raise_a_research_minis_findings() -> void:
 	var base: int = findings_at.call(0.25)
 	var portion_review: int = findings_at.call(0.33)
 	var half_unit: int = findings_at.call(0.5)
-	assert_int(base).is_equal(9)
+	assert_int(base).is_equal(24)
 	assert_int(portion_review).is_greater(base)
-	assert_int(half_unit).is_equal(18)
+	assert_int(half_unit).is_equal(48)
 
 
 func test_a_research_mini_yields_two_units_of_findings_with_the_micro_sample_protocol() -> void:
@@ -747,3 +755,11 @@ func test_merging_findings_tokens_shuffles_the_slips_and_staples_them_as_they_me
 	assert_bool(merge.playing).is_false()
 	assert_bool(bay.merge_once(100)).is_true()
 	assert_bool(merge.playing).is_true()
+
+
+func test_the_lab_scan_hums_quietly_in_the_background_one_at_a_time() -> void:
+	var bay: Node = auto_free(preload("res://entities/qa_bay/qa_bay.tscn").instantiate())
+	var scan := bay.get_node("ScanSound") as SoundCue
+	assert_float(scan.volume_db).is_less_equal(-12.0)
+	assert_float(scan.min_interval).is_greater_equal(0.3)
+	assert_int(scan.max_instances).is_equal(1)

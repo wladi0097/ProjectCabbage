@@ -8,6 +8,8 @@ extends Control
 ## The menu's binder thumps open on Esc and shut (a little lower) whenever it closes.
 @onready var _open_sound: AudioStreamPlayer = $OpenSound
 @onready var _close_sound: AudioStreamPlayer = $CloseSound
+## The panel of each layer, topmost first: a click outside the shown one closes that layer.
+@onready var _panels: Array[Control] = [$ChapterSelect/Center/Page, $CreditsUi/Page, $SettingsUi/Page, $Page/Card]
 
 
 ## CHAPTERS shows once the game has been finished (ChapterSelect.unlock).
@@ -28,6 +30,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## A click on the grey beside the panel closes the topmost layer, like Esc (and like the Files):
+## a sub-screen goes back to the menu page, the page closes the menu. Clicks on a panel stay there.
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	for panel in _panels:
+		if panel.is_visible_in_tree():
+			if not panel.get_global_rect().has_point(button.global_position):
+				close_top()
+				accept_event()
+			return
+
+
+## Closes the topmost layer: an open sub-screen back to the page, else the whole menu.
+func close_top() -> void:
+	if settings_ui.visible or credits_ui.visible or chapter_select.visible:
+		settings_ui.go_back()
+		credits_ui.go_back()
+		chapter_select.go_back()
+	else:
+		close()
 
 
 func close() -> void:
