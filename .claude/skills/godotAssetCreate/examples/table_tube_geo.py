@@ -261,4 +261,5 @@ for p in mat_ob.data.polygons:
     for li in p.loop_indices:
         co = mat_ob.location + mat_ob.data.vertices[mat_ob.data.loops[li].vertex_index].co
         muv[li].uv = ((co.x - MX0) / (MX1 - MX0), (co.y - MY0) / (MY1 - MY0))
+# Then run table_mat_caps.py on the saved .blend (raised steel caps).
 FRAME = ((0.3, -0.6, 1.5), (0.1, 0.4, 0.7), 30, 1280, 960)

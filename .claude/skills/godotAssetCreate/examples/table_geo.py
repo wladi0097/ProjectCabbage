@@ -211,7 +211,7 @@ for e in mb.edges:   # crisp binding edge; also stops the big field n-gon from s
     if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(10):
         e.smooth = False
 mat_ob = finish("cabbage_mat", mb, [matm], ((MX0 + MX1) / 2, (MY0 + MY1) / 2, TOP))
-# Non-tiling UVs: 0..1 over the mat's bounding box, straight down.
+# Non-tiling UVs: 0..1 over the mat's bounding box, straight down. Then run table_mat_caps.py on the saved .blend (raised steel caps).
 muv = mat_ob.data.uv_layers["UVMap"].data
 for p in mat_ob.data.polygons:
     for li in p.loop_indices:

@@ -49,6 +49,14 @@ func test_the_golden_lamps_multiplier_tag_floats_clear_of_the_card_on_the_spike(
 	assert_float(Vector2(tag.x - spike.x, tag.z - spike.z).length()).is_greater(Vector2(0.18, 0.1).length() + 0.05)
 
 
+func test_the_mats_steel_corner_caps_sit_on_top_of_the_leather() -> void:
+	# The mat is 1 cm of leather; the caps are plates on it (table_mat_caps.py), never flush with it.
+	var world := _world()
+	for path in ["Table/cabbage_mat", "MiniDrop/TubeDesk/cabbage_mat_tube"]:
+		var mesh := (world.get_node(path) as MeshInstance3D).mesh
+		assert_float(mesh.get_aabb().end.y).override_failure_message(path + " caps are flush").is_greater(0.012)
+
+
 func test_the_room_and_the_desk_are_marked_static_for_the_lightmap() -> void:
 	var world := _world()
 	for path in BAKED:
