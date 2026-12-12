@@ -906,6 +906,37 @@ func test_the_badges_tooltip_names_it_a_steam_achievement() -> void:
 	assert_str(Memo.STEAM_TIP).contains("Steam achievement")
 
 
+func test_a_memo_cards_steam_badge_sits_bottom_right_and_its_filed_date_top_right() -> void:
+	var card := Rect2(Vector2.ZERO, Memo.CARD)
+	assert_bool(card.encloses(Memo.BADGE)).is_true()
+	assert_float(Memo.BADGE.end.x).is_greater(Memo.CARD.x * 0.9)
+	assert_float(Memo.BADGE.end.y).is_greater(Memo.CARD.y * 0.8)
+	assert_float(Memo.DATE_AT.x).is_greater(Memo.CARD.x * 0.9)
+	assert_float(Memo.DATE_AT.y).is_less(Memo.CARD.y * 0.2)
+	assert_float(Memo.DATE_AT.y).is_less(Memo.BADGE.position.y)  # The two never meet.
+
+
+func test_a_boss_note_shows_the_signature_signed_on_it_and_one_never_signed_shows_none() -> void:
+	var Signatures := preload("res://globalScripts/signatures.gd")
+	var real_dir := Signatures.dir
+	Signatures.dir = OS.get_temp_dir().path_join("cabbage_files_signatures_test")
+	Signatures.clear()
+	Signatures.save("welcome", [PackedVector2Array([Vector2(40, 320), Vector2(120, 345), Vector2(200, 330)])] as Array[PackedVector2Array])
+	var signed := Signatures.texture("welcome")
+	var unsigned := Signatures.texture("supply_squeeze")
+	var again := Signatures.texture("welcome")
+	Signatures.clear()
+	Signatures.dir = real_dir
+	assert_object(signed).is_not_null()
+	assert_object(unsigned).is_null()
+	assert_object(again).is_same(signed)  # Read once, then cached.
+	# Drawn small, on the signature line, inside the card.
+	var at := Memo.signature_rect(signed.get_size())
+	assert_bool(at.size.x <= Memo.SIGN_BOX.x and at.size.y <= Memo.SIGN_BOX.y).is_true()
+	assert_bool(Rect2(Vector2.ZERO, Memo.REPORT_CARD).encloses(at)).is_true()
+	assert_float(at.end.y).is_greater(Memo.SIGN_LINE.position.y - 1.0)
+
+
 func test_a_steam_memo_shows_its_steam_image_and_a_memo_off_steam_keeps_its_glyph() -> void:
 	assert_str(Memo.steam_image(Memo.memo("units_100"), false)).is_equal("res://assets/sprites/achievements/UNITS_100.png")
 	assert_str(Memo.steam_image(Memo.memo("units_100"), true)).is_equal("res://assets/sprites/achievements/UNITS_100_locked.png")
