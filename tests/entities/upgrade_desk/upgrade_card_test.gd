@@ -516,3 +516,23 @@ func test_a_card_dealt_ahead_prints_what_to_approve_first_on_its_own_row_readabl
 			assert_float(heading.position.z).is_equal_approx(-0.005 - UpgradeCard.WIDE_HEADING_UP, 1e-6)
 	TranslationServer.set_locale("en")
 	assert_int(stacked).is_greater_equal(2 * GameLocales.all().size())
+
+
+func test_a_card_dropped_onto_the_press_falls_under_the_head_and_its_hop_never_rises_into_it() -> void:
+	var pad := UpgradeDesk.PAD
+	# The head can be cranked down a little (under CLEAR) when a card is let go; the card may rock.
+	var head := UpgradeDesk.HEAD_BOTTOM - UpgradeDesk.HEAD_DROP * UpgradeDesk.CLEAR
+	var rock := UpgradeCard.FLUTTER * UpgradeCard.PRESS_ROCK * UpgradeCard.SIZE.x * 0.5
+	for offset: Vector3 in [Vector3.ZERO, Vector3(0.15, 0.0, 0.1), Vector3(-0.12, 0.0, -0.15)]:
+		# Let go at the hand's carry height (press space: the press stands on the desk at 0.75).
+		var start := pad + offset + Vector3.UP * (UpgradeCard.DRAG_HEIGHT - 0.75 - pad.y)
+		var last := start.y
+		for i in 101:
+			var p := i / 100.0
+			var y := UpgradeCard.press_path(start, pad, p).y
+			if p <= UpgradeCard.PRESS_FALL:
+				assert_float(y).is_less_equal(last + 0.0001)  # Falling, never rising.
+			else:
+				assert_float(y + rock).is_less(head)
+			last = y
+		assert_vector(UpgradeCard.press_path(start, pad, 1.0)).is_equal_approx(pad, Vector3.ONE * 0.0001)
