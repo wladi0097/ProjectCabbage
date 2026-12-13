@@ -104,3 +104,78 @@ func test_the_depot_carries_its_name_stencilled_on_the_roof_in_english_and_germa
 		TranslationServer.set_locale(pair[0])
 		assert_str(stencil.tr(stencil.text)).starts_with(pair[1])
 	TranslationServer.set_locale(locale)
+
+
+func _training_depot() -> Depot:
+	var depot: Depot = auto_free(SCENE.instantiate())
+	add_child(depot)
+	depot.show()
+	return depot
+
+
+func _queue(unit: String, seconds: float) -> void:
+	SaveManager.save.army_training.append({unit = unit, left = seconds, total = seconds})
+
+
+func _lamp(depot: Depot) -> float:
+	return depot._glass.emission_energy_multiplier
+
+
+func test_the_hut_lamp_burns_while_staff_train_and_goes_out_when_the_queue_is_empty() -> void:
+	var depot := _training_depot()
+	assert_float(_lamp(depot)).is_equal(0.0)  # Idle: dark.
+	_queue("field_associate", 10.0)
+	depot.watch()
+	depot._lamp_tween.custom_step(10.0)
+	assert_float(_lamp(depot)).is_equal_approx(Depot.LAMP_ON, 0.0001)
+	WarRules.tick_training(SaveManager.save, 11.0)
+	depot.watch()
+	depot._lamp_tween.custom_step(10.0)
+	assert_float(_lamp(depot)).is_equal(0.0)
+
+
+func test_the_lamp_glass_is_the_huts_own_so_one_depot_lighting_lights_no_other() -> void:
+	var one := _training_depot()
+	var other := _training_depot()
+	assert_object(one._glass).is_not_same(other._glass)
+
+
+func test_the_shutter_clanks_once_for_every_trainee_that_finishes_and_never_for_a_dismissal() -> void:
+	assert_int(Depot.trainees_finished(3, 0, 1, 2)).is_equal(2)  # Two reported.
+	assert_int(Depot.trainees_finished(3, 0, 2, 0)).is_equal(0)  # A trainee dismissed.
+	assert_int(Depot.trainees_finished(1, 4, 1, 3)).is_equal(0)  # A ready figure dismissed.
+	assert_int(Depot.trainees_finished(0, 0, 1, 0)).is_equal(0)  # One hired.
+	var depot := _training_depot()
+	_queue("field_associate", 5.0)
+	_queue("field_associate", 5.0)
+	_queue("courier", 5.0)
+	depot.watch()
+	WarRules.dismiss(SaveManager.save, "courier")
+	depot.watch()
+	WarRules.tick_training(SaveManager.save, 11.0)  # Both associates report at once.
+	depot.watch()
+	await get_tree().create_timer(Depot.CLANK_GAP + Depot.HOVER_TIME * 2.5).timeout
+	assert_int(depot.clanks).is_equal(2)  # One each, none for the hire or the dismissal.
+	var shutter := depot.get_node("Shutter") as Node3D
+	assert_vector(shutter.position).is_equal_approx(depot._shutter_rest, Vector3.ONE * 0.0001)  # Back down after.
+
+
+func test_the_roof_gauge_fills_with_the_queue_toward_its_last_figure_and_hides_when_idle() -> void:
+	var depot := _training_depot()
+	assert_float(depot.gauge()).is_equal(-1.0)  # Idle: hidden.
+	_queue("field_associate", 10.0)
+	_queue("senior_asset", 30.0)
+	depot.watch()
+	assert_float(depot.gauge()).is_less(0.01)
+	WarRules.tick_training(SaveManager.save, 20.0)  # Half of the 40 s to the senior asset, the one ready last.
+	depot.watch()
+	depot._gauge_tween.custom_step(10.0)
+	assert_float(depot.gauge()).is_equal_approx(0.5, 0.001)
+	_queue("field_associate", 40.0)  # More queued: further to go, the gauge drops back.
+	depot.watch()
+	depot._gauge_tween.custom_step(10.0)
+	assert_float(depot.gauge()).is_equal_approx(0.25, 0.001)
+	WarRules.tick_training(SaveManager.save, 100.0)
+	depot.watch()
+	assert_float(depot.gauge()).is_equal(-1.0)
+	assert_float(Depot.gauge_fill(5.0, 0.0)).is_equal(0.0)

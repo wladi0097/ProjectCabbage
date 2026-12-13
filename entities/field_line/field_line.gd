@@ -18,6 +18,8 @@ signal line_opened
 const LAMPS := 24
 ## Seconds between two lamps lighting when the count rises: a relay clicking through.
 const RELAY_STEP := 0.09
+## Each lamp warms up over this long as its relay clicks, like a filament heating (no hard switch).
+const WARM_TIME := 0.09
 ## The lifted handset, from its cradle (Godot space, m and rad about up): it rises straight up and
 ## swings its left end forward, baring the rings and the hook switch. It does not come toward the
 ## player: the lamps lie in front of it and it would hang over them.
@@ -60,6 +62,7 @@ var _open := false
 var _lit := 0
 var _moving: Tween
 var _relay: Tween
+var _warm: Tween
 
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 @onready var _receiver := _skeleton.find_bone("Receiver")
@@ -121,7 +124,7 @@ func show_farms(owned: int, total: int, animate := true) -> void:
 		return
 	_relay = create_tween()
 	for n in range(_lit + 1, target + 1):
-		_relay.tween_callback(_light.bind(n))
+		_relay.tween_callback(_light.bind(n, true))
 		_relay.tween_callback(_relay_sound.cue.bind(global_position))
 		_relay.tween_interval(RELAY_STEP)
 
@@ -201,9 +204,20 @@ func _move() -> void:
 	_moving = create_tween().set_parallel()
 
 
-func _light(lamps: int) -> void:
+## The first `lamps` glow; `warm`: the newest heats up from dark over WARM_TIME (the shader's `lit`).
+func _light(lamps: int, warm := false) -> void:
 	_lit = lamps
-	_lamps.set_instance_shader_parameter(&"lit", float(lamps))
+	if _warm != null:
+		_warm.kill()
+	if not warm:
+		_glow(float(lamps))
+		return
+	_warm = create_tween()
+	_warm.tween_method(_glow, float(lamps - 1), float(lamps), WARM_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+func _glow(lit_now: float) -> void:
+	_lamps.set_instance_shader_parameter(&"lit", lit_now)
 
 
 func _pose() -> void:

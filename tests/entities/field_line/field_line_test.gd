@@ -55,6 +55,28 @@ func test_new_farms_light_their_lamps_one_after_the_other_like_relays() -> void:
 	assert_int(machine.lit()).is_equal(5)
 
 
+func test_each_new_lamp_warms_up_like_a_filament_in_relay_order_and_ends_fully_lit() -> void:
+	var machine := _machine()
+	var lamps := machine.get_node("Model/Lamps") as MeshInstance3D
+	machine.show_farms(2, 24, false)
+	machine.show_farms(4, 24)
+	var seen: Array[float] = []
+	var until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		seen.append(lamps.get_instance_shader_parameter(&"lit"))
+	assert_float(seen.back()).is_equal(4.0)
+	assert_bool(seen.any(func(v: float) -> bool: return v > 2.0 and v < 4.0 and not is_equal_approx(v, roundf(v)))).is_true()  # Part-way: warming, not switched.
+	for i in range(1, seen.size()):
+		assert_float(seen[i]).is_greater_equal(seen[i - 1])  # Lamp 3 warms before lamp 4, never backwards.
+
+
+func test_a_loaded_save_lights_its_lamps_fully_at_once() -> void:
+	var machine := _machine()
+	machine.show_farms(6, 24, false)
+	assert_float((machine.get_node("Model/Lamps") as MeshInstance3D).get_instance_shader_parameter(&"lit")).is_equal(6.0)
+
+
 func test_farms_lost_put_their_lamps_out_at_once() -> void:
 	var machine := _machine()
 	machine.show_farms(9, 24, false)

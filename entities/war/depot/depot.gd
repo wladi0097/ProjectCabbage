@@ -7,6 +7,11 @@ extends Node3D
 ## The mouse on it (MapTable.pick: hit) lifts it a little and rattles its shutter up (hover); a
 ## click rolls out the depot sheet (DepotSheet). Sounds: Drop as it starts to fall (its thud lands
 ## DROP_TIME in), Rattle as the hover rattles the shutter up.
+## While staff train (save.army_training), wherever the camera is, the hut shows it: its lamp burns
+## a dull warm white (LAMP_ON), a thin gauge on the roof (Gauge, hidden while idle) fills with the
+## queue's training toward its last figure (the one ready last), and each trainee that finishes
+## clanks the shutter half-way up and down with the Rattle at half strength. Watch (a timer)
+## looks at the queue a few times a second; nothing runs per frame.
 
 ## The desk card that brings the depot (and the field associates).
 const WAR_CARD := "war_mode"
@@ -25,6 +30,14 @@ const HOVER_LIFT := 0.025
 const SHUTTER_UP := 0.012
 const RATTLE := 0.002
 const HOVER_TIME := 0.14
+## Training: the lamp's glow and how fast it comes and goes; the gauge eases to each reading in
+## GAUGE_TIME s (the Watch timer's beat); a finished trainee's clank is CLANK of the hover rattle,
+## CLANK_GAP s apart when several finish at once (the Rattle's own min_interval is shorter).
+const LAMP_ON := 1.2
+const LAMP_TIME := 0.3
+const GAUGE_TIME := 0.25
+const CLANK := 0.5
+const CLANK_GAP := 0.35
 
 ## The click box (the model's Body3D shape), in the depot's own space.
 @onready var _box: AABB = _shape_box()
@@ -34,10 +47,29 @@ const HOVER_TIME := 0.14
 @onready var _rattle_sound: SoundCue = $Rattle
 @onready var _dust: CPUParticles3D = $Dust
 @onready var _rest := position
+@onready var _glass: StandardMaterial3D = ($Lamp as MeshInstance3D).get_surface_override_material(0)
+@onready var _gauge: Node3D = $Gauge
+@onready var _fill: Node3D = $Gauge/Fill
 
 var _hover_tween: Tween
 var _drop_tween: Tween
+var _hovered := false
+## The training queue as the last look saw it (-1: not looked yet), the figures ready then, the
+## seconds still to train then, and the gauge's full length (s): the queue's total once it started,
+## raised by every figure queued since.
+var _training := -1
+var _army := 0
+var _left := 0.0
+var _queue_seconds := 0.0
+## Shutter clanks played (trainees reported) since the hut was made.
+var clanks := 0
+var _lamp_tween: Tween
+var _gauge_tween: Tween
 
+
+func _ready() -> void:
+	($Watch as Timer).timeout.connect(watch)
+	watch()
 
 ## Whether the depot belongs on the table for `save`: the war card is stamped.
 static func unlocked(save: SaveGame) -> bool:
@@ -61,6 +93,101 @@ static func units(save: SaveGame) -> Array[String]:
 ## Whether the depot stands on the table as `save` has it (unlocked and landed, or landing).
 static func standing(save: SaveGame) -> bool:
 	return unlocked(save) and save.depot_dropped
+
+
+## How many trainees finished between two looks at the queue: figures that left training and joined
+## the ready staff (a dismissed trainee leaves training without joining, a dismissed ready one leaves
+## the staff).
+static func trainees_finished(training_before: int, army_before: int, training_now: int, army_now: int) -> int:
+	return mini(maxi(training_before - training_now, 0), maxi(army_now - army_before, 0))
+
+
+## How full the gauge stands with left s still to train of a queue queue_seconds long (0..1).
+static func gauge_fill(left: float, queue_seconds: float) -> float:
+	return clampf(1.0 - left / queue_seconds, 0.0, 1.0) if queue_seconds > 0.0 else 0.0
+
+
+## Looks at the training queue (the Watch timer): the lamp, the gauge, and a clank per trainee done.
+func watch() -> void:
+	var save := SaveManager.save
+	var army := 0
+	for count: int in save.army.values():
+		army += count
+	var training := save.army_training.size()
+	var left := 0.0
+	var total := 0.0
+	for entry: Dictionary in save.army_training:
+		left += float(entry.left)
+		total += float(entry.get("total", entry.left))
+	if _training >= 0:
+		for k in trainees_finished(_training, _army, training, army):
+			_clank(k * CLANK_GAP)
+	if _training < 0 or (training > 0) != (_training > 0):
+		_light(training > 0, _training >= 0)
+	if training == 0:
+		_queue_seconds = 0.0
+	elif _queue_seconds <= 0.0:
+		_queue_seconds = total
+	else:
+		_queue_seconds += maxf(left - _left, 0.0)  # Figures queued since: the gauge has further to go.
+	_training = training
+	_army = army
+	_left = left
+	_show_gauge(training > 0, gauge_fill(left, _queue_seconds))
+
+
+## Whether the gauge shows, and how full (0..1).
+func gauge() -> float:
+	return _fill.scale.x if _gauge.visible else -1.0
+
+
+## The lamp burns (`on`) or goes out, over LAMP_TIME s when `fade`.
+func _light(on: bool, fade: bool) -> void:
+	if _lamp_tween != null:
+		_lamp_tween.kill()
+	var energy := LAMP_ON if on else 0.0
+	if not fade:
+		_glass.emission_energy_multiplier = energy
+		return
+	_lamp_tween = create_tween()
+	_lamp_tween.tween_property(_glass, "emission_energy_multiplier", energy, LAMP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _show_gauge(on: bool, fill: float) -> void:
+	if _gauge_tween != null:
+		_gauge_tween.kill()
+	var was := _gauge.visible
+	_gauge.visible = on
+	if not on:
+		return
+	var to := Vector3(maxf(fill, 0.001), 1.0, 1.0)
+	if not was:
+		_fill.scale = to
+		return
+	_gauge_tween = create_tween()
+	_gauge_tween.tween_property(_fill, "scale", to, GAUGE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## A trainee reported: `after` s from now the shutter clanks CLANK of the way up and back, with the
+## Rattle at half strength. Under a hovering hand the shutter stays up; only the sound plays.
+func _clank(after: float) -> void:
+	var clank := create_tween()
+	clank.tween_interval(after)
+	clank.tween_callback(func() -> void:
+		clanks += 1
+		_rattle_sound.cue(global_position, CLANK))
+	var up := _shutter_rest + Vector3.UP * SHUTTER_UP * CLANK
+	var from := _shutter_rest
+	for k: float in [0.4, 0.3, 0.8, 0.65, 1.0]:
+		var to := _shutter_rest.lerp(up, k) + Vector3.FORWARD * RATTLE * CLANK * (1.0 - k)
+		clank.tween_method(_clank_to, from, to, HOVER_TIME / 4.0)
+		from = to
+	clank.tween_method(_clank_to, from, _shutter_rest, HOVER_TIME / 4.0)  # And down again.
+
+
+func _clank_to(at: Vector3) -> void:
+	if not _hovered:
+		_shutter.position = at
 
 
 ## Whether a ray (the mouse at the map) is on the depot, where it stands at rest: the hover lift
@@ -98,6 +225,7 @@ func dropping() -> bool:
 func hover(on: bool) -> void:
 	if _drop_tween != null:
 		return
+	_hovered = on
 	if _hover_tween != null:
 		_hover_tween.kill()
 	_hover_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

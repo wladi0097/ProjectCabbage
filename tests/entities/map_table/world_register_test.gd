@@ -408,6 +408,7 @@ func test_a_country_shows_fully_green_only_when_every_farm_is_ours() -> void:
 	sheet._process(0.0)
 	assert_bool(layer.visible).is_true()  # Both: wholly green.
 	assert_bool(_patchy(sheet, &"veldmark")).is_false()
+	sheet._spread.custom_step(10.0)  # Its pattern spreads in, then covers it.
 	assert_float((layer.material as ShaderMaterial).get_shader_parameter("reach")).is_equal(WorldRegister.FULL)
 	assert_bool(sheet._sites[&"veldmark"].owned).is_true()
 	assert_str(sheet._tag(&"veldmark").text).is_equal("2/2")
@@ -552,3 +553,43 @@ func test_a_new_camp_pins_onto_the_open_sheet_but_a_camp_standing_at_load_or_one
 	save.bandit_camp = (save.bandit_camp + 2) | 1
 	sheet._process(0.0)
 	assert_bool(pin.playing).is_false()
+
+
+func _reach_of(sheet: WorldRegister, country: StringName) -> float:
+	return (sheet._layer(country).material as ShaderMaterial).get_shader_parameter("reach")
+
+
+func test_a_country_taken_spreads_its_pattern_in_from_its_token_and_ends_covering_the_sheet() -> void:
+	var sheet := _sheet()
+	_own(SaveManager.save, [&"ostrevia"])
+	sheet.refresh()
+	assert_float(_reach_of(sheet, &"ostrevia")).is_equal(0.0)  # Not popped in: it waits to spread.
+	sheet._process(0.0)
+	assert_object(sheet._spread).is_not_null()
+	sheet._spread.custom_step(WorldRegister.SPREAD_AFTER + WorldRegister.SPREAD_ALL * 0.3)
+	var mid := _reach_of(sheet, &"ostrevia")
+	assert_float(mid).is_greater(0.0)
+	assert_float(mid).is_less(sheet.spread_extent(&"ostrevia"))  # Part-way across its land.
+	sheet._spread.custom_step(10.0)
+	assert_float(_reach_of(sheet, &"ostrevia")).is_equal(WorldRegister.FULL)
+	assert_object(sheet._spread).is_null()
+
+
+func test_the_spread_plays_the_long_cue_for_a_whole_country_and_waits_for_the_sheet_to_lie_open() -> void:
+	var sheet := _sheet()
+	sheet.open = 0.5  # Still rolling out.
+	_own(SaveManager.save, [&"ostrevia"])
+	sheet._process(0.0)
+	assert_object(sheet._spread).is_null()
+	sheet.open = 1.0
+	sheet._process(0.0)
+	sheet._spread.custom_step(WorldRegister.SPREAD_AFTER + 0.01)
+	assert_bool((sheet.get_node("Flash/SpreadLong") as SoundCue).playing).is_true()
+
+
+func test_a_loaded_save_shows_its_countries_at_once_without_spreading() -> void:
+	_own(SaveManager.save, [&"ostrevia"])
+	var sheet := _sheet()
+	assert_float(_reach_of(sheet, &"ostrevia")).is_equal(WorldRegister.FULL)
+	sheet._process(0.0)
+	assert_object(sheet._spread).is_null()
