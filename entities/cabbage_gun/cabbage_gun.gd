@@ -64,6 +64,9 @@ const NEEDLE_SPRING := 180.0
 const NEEDLE_DAMPING := 11.0
 ## How far the needle shivers while the gun turns on the player (rad).
 const NEEDLE_SHIVER := 0.05
+## A miss leaves a scorch where the shot met the scenery, fading over SCORCH_FADE s (a pool of four,
+## reused oldest first); every shot leaves a pale wisp rising from the muzzle.
+const SCORCH_FADE := 2.5
 const CROSSHAIR := preload("res://entities/cabbage_gun/crosshair.res")
 const CROSSHAIR_HOTSPOT := Vector2(24, 24)
 
@@ -88,6 +91,8 @@ var _needle_dip := Vector2.ZERO
 ## Where the last ray met its target, or ended (RANGE away) on a miss.
 var _last_point := Vector3.ZERO
 var _trail_fade: Tween
+var _next_scorch := 0
+var _scorch_fades: Array[Tween] = [null, null, null, null]
 @onready var _rest := ($Rig/Pivot as Node3D).transform
 @onready var _pivot: Node3D = $Rig/Pivot
 @onready var _kick: Node3D = $Rig/Pivot/Kick
@@ -103,6 +108,8 @@ var _trail_fade: Tween
 @onready var _cabbage_rest := ($Rig/Pivot/Kick/Cabbage as Node3D).position
 @onready var _blocker: Control = $Crosshair/Blocker
 @onready var _shot: AudioStreamPlayer = $Shot
+@onready var _wisp: ParticleCue = $Rig/Pivot/Kick/Muzzle/Wisp
+@onready var _scorches: Array[Node] = $Scorches.get_children()
 
 
 func _ready() -> void:
@@ -191,8 +198,11 @@ func fire(screen: Vector2) -> void:
 	_kick_back()
 	_needle_dip = needle_kick(_needle_dip)
 	var hit := _target(screen)
+	_wisp.cue(_muzzle.global_position)
 	if _camera() != null:
 		_show_trail(_last_point)
+		if hit == null:
+			_scorch(screen)
 	if hit != null:
 		hit.convert_at(_last_point)
 	fired.emit(hit)
@@ -235,6 +245,34 @@ func _show_trail(to: Vector3) -> void:
 	_trail_fade = create_tween()
 	_trail_fade.tween_property(_beam, ^"transparency", 1.0, TRAIL_TIME)
 	_trail_fade.tween_callback(_trail.hide)
+
+
+## A miss at `screen`: the scenery under the crosshair takes a scorch, which fades out.
+func _scorch(screen: Vector2) -> void:
+	var camera := _camera()
+	var from := camera.project_ray_origin(screen)
+	var result := get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, from + camera.project_ray_normal(screen) * RANGE))
+	if result.is_empty():
+		return
+	var mark: Decal = _scorches[_next_scorch]
+	if _scorch_fades[_next_scorch] != null:
+		_scorch_fades[_next_scorch].kill()
+	mark.global_transform = scorch_pose(result.position, result.normal)
+	mark.modulate.a = 1.0
+	mark.visible = true
+	var fade := create_tween()
+	fade.tween_property(mark, ^"modulate:a", 0.0, SCORCH_FADE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	fade.tween_callback(mark.hide)
+	_scorch_fades[_next_scorch] = fade
+	_next_scorch = (_next_scorch + 1) % _scorches.size()
+
+
+## Where a scorch decal goes on a surface at `at` facing `normal`: its projection (-Y) into the surface.
+static func scorch_pose(at: Vector3, normal: Vector3) -> Transform3D:
+	var up := normal.normalized()
+	var side := up.cross(Vector3.FORWARD if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
+	return Transform3D(Basis(side, up, side.cross(up)), at)
 
 
 func _kick_back() -> void:

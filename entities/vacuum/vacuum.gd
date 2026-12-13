@@ -70,6 +70,28 @@ const HELP_TEXT := "UNIT INVERTED
 PLEASE ASSIST"
 const HELP_HEIGHT := 0.11
 const HELP_SHAKE := 0.004
+## Each gulp of coins (a unit taking coins, at most one per GULP_GAP s per unit): the lamp flares
+## GULP_FLARE times for GULP_LAMP s, the body squats GULP_SQUAT (m, down in 0.04 s, back in 0.1 s) and
+## the brush spins twice as fast for GULP_BRUSH s. A full stack reads as gulp-gulp-gulp.
+const GULP_GAP := 0.08
+const GULP_FLARE := 1.6
+const GULP_LAMP := 0.06
+const GULP_SQUAT := 0.001
+const GULP_BRUSH := 0.2
+## Falling over: a TIP_ROLL s roll onto its back (tip_pose), the beep and a TIP_SQUASH squash on contact.
+const TIP_ROLL := 0.22
+const TIP_SQUASH := 0.02
+## Set down: dropped the last SET_DROP (m) in SET_DROP_TIME s, then squashed SET_SQUASH for 0.05 s.
+const SET_DROP := 0.01
+const SET_DROP_TIME := 0.06
+const SET_SQUASH := 0.03
+## A unit bought later rolls out of its dock's back over ROLL_OUT_TIME, from ROLL_OUT (m) in.
+const ROLL_OUT := 0.09
+const ROLL_OUT_TIME := 0.35
+## The dock lamp: a charge gauge from DOCK_LOW to full over the rest, then blinks twice (DOCK_BLINK s
+## on, off, on) when the unit is ready (dock_glow).
+const DOCK_LOW := 0.1
+const DOCK_BLINK := 0.06
 
 @export var coins: CoinPile
 
@@ -101,6 +123,17 @@ class Unit:
 	var fallen_yaw := 0.0
 	## The plea over it while it lies on its back.
 	var help: Label3D
+	## Its drawn model (moved for squats, drops and roll-outs; the body itself is driven).
+	var look: Node3D
+	## When it last gulped coins (msec) and the fleet clock then (s).
+	var gulped_msec := -100000
+	var gulped_at := -100.0
+	## Seconds into its fall onto its back (TIP_ROLL) and where it stood.
+	var tip_t := INF
+	var tip_from := Vector3.ZERO
+	## The rest it is charging for (s) and seconds since it was ready (dock_glow).
+	var rest := 1.0
+	var ready_t := INF
 
 
 var _units: Array[Unit] = []
@@ -114,6 +147,8 @@ var _rescan := 0.0
 ## The QA bay, found on the first _bay call.
 var _qa: QaBay
 var _tip_in := randf_range(TIP_EVERY.x, TIP_EVERY.y)
+## The units there at the start are in; any added after roll out of their dock.
+var _fleet_in := false
 
 @onready var _rest := position
 
@@ -130,6 +165,7 @@ func _physics_process(delta: float) -> void:
 		return
 	while _units.size() < save.vacuums:
 		_add_unit()
+	_fleet_in = true
 	_time += delta
 	_rescan -= delta
 	if _rescan <= 0.0:
@@ -160,7 +196,34 @@ func _physics_process(delta: float) -> void:
 		if unit.help.visible:
 			unit.help.global_position = unit.body.global_position + Vector3(HELP_SHAKE * sin(_time * 47.0),
 					HELP_HEIGHT + HELP_SHAKE * 0.6 * sin(_time * 61.0), 0.0)
-		unit.dock_lamp.emission_energy_multiplier = LAMP_ON * 0.5 if unit.state == State.PARKED and unit.wait > 0.0 else 0.0
+		var charging := unit.state == State.PARKED and unit.wait > 0.0
+		unit.ready_t = 0.0 if charging else unit.ready_t + delta
+		unit.dock_lamp.emission_energy_multiplier = LAMP_ON * dock_glow(unit.wait if charging else 0.0, unit.rest, unit.ready_t)
+
+
+## The dock lamp's share of LAMP_ON for a unit with `wait` s of a `rest` s charge left, `since_ready`
+## s after it was charged: a gauge from DOCK_LOW to full while charging, then on-off-on (DOCK_BLINK
+## each) at ready, then off.
+static func dock_glow(wait: float, rest: float, since_ready: float) -> float:
+	if wait > 0.0:
+		return lerpf(DOCK_LOW, 1.0, 1.0 - clampf(wait / maxf(rest, 0.001), 0.0, 1.0))
+	if since_ready < DOCK_BLINK * 3.0:
+		return 1.0 if fmod(since_ready, DOCK_BLINK * 2.0) < DOCK_BLINK else 0.0
+	return 0.0
+
+
+## Whether a unit that last gulped at `last` (msec) gulps again at `now`: at most once per GULP_GAP.
+static func may_gulp(now: int, last: int) -> bool:
+	return now - last >= GULP_GAP * 1000.0
+
+
+## A unit falling onto its back `t` (0..1) of the way from standing at `from` facing `yaw`: rolled
+## over to upside down (fast at the end), lifted over its edge on the way, HEIGHT up when it lands.
+static func tip_pose(yaw: float, from: Vector3, t: float) -> Transform3D:
+	var k := clampf(t, 0.0, 1.0)
+	var roll := PI * k * k
+	var lift := HEIGHT * k * k + RADIUS * sin(roll)
+	return Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll), from + Vector3.UP * lift)
 
 
 ## The QA bay, when the units may take its slips (TOKEN_CARD stamped); else null.
@@ -269,6 +332,13 @@ func _drive(unit: Unit, spots: Array[Vector3], save: SaveGame, delta: float) -> 
 	var at := unit.body.global_position
 	unit.wait -= delta
 	match unit.state:
+		State.TIPPED when unit.tip_t < TIP_ROLL:
+			unit.tip_t += delta
+			unit.body.global_transform = tip_pose(unit.fallen_yaw, unit.tip_from, unit.tip_t / TIP_ROLL)
+			if unit.tip_t >= TIP_ROLL:
+				$Beep.cue(unit.tip_from)
+				_squash(unit, TIP_SQUASH, 0.0)
+			return
 		State.TIPPED:
 			# On its back: the brush spins in the air, the lamp blinks, nothing is collected.
 			unit.lamp.emission_energy_multiplier = LAMP_ON if fmod(_time, 0.8) < 0.4 else 0.0
@@ -294,6 +364,8 @@ func _drive(unit: Unit, spots: Array[Vector3], save: SaveGame, delta: float) -> 
 			if unit.trip != Trip.SLIPS:
 				got = coins.vacuum_at(at, save.vacuum_reach, save.vacuum_capacity - unit.loaded)
 			unit.loaded += got.x
+			if got.x > 0:
+				_gulp(unit)
 			var bay := _bay(save)
 			if bay != null and unit.trip != Trip.COINS:
 				var slips := bay.vacuum_at(at, save.vacuum_reach, save.vacuum_capacity - unit.loaded)
@@ -305,7 +377,8 @@ func _drive(unit: Unit, spots: Array[Vector3], save: SaveGame, delta: float) -> 
 				_rescan = 0.0  # a stack shrank or went: look again next tick
 			unit.value += got.y
 			unit.lamp.emission = LAMP_SLIPS if unit.trip == Trip.SLIPS else LAMP_COINS
-			unit.lamp.emission_energy_multiplier = LAMP_ON * (0.8 + 0.2 * sin(_time * 3.0))
+			var flare := GULP_FLARE if _time - unit.gulped_at < GULP_LAMP else 1.0
+			unit.lamp.emission_energy_multiplier = LAMP_ON * (0.8 + 0.2 * sin(_time * 3.0)) * flare
 			if unit.loaded >= save.vacuum_capacity or spots.is_empty():
 				unit.state = State.RETURN
 			elif unit.wait <= 0.0 or at.distance_to(unit.goal) < ARRIVE:
@@ -348,7 +421,7 @@ func _steer(unit: Unit, save: SaveGame, delta: float) -> void:
 	unit.body.global_transform = drive_step(unit.body.global_transform, unit.goal, others,
 			TURN_SPEED * save.vacuum_speed * delta, BASE_SPEED * save.vacuum_speed * delta)
 	if unit.brush != null:
-		unit.brush.rotate_y(delta * 14.0)
+		unit.brush.rotate_y(delta * 14.0 * (2.0 if _time - unit.gulped_at < GULP_BRUSH else 1.0))
 
 
 ## One drive step from `xf` toward `goal`: turns by at most `turn`, rolls forward up to `step` while
@@ -405,13 +478,33 @@ static func angle_from(from: Vector3, to: Vector3) -> float:
 	return fposmod(atan2(from.x * to.z - from.z * to.x, from.x * to.x + from.z * to.z), TAU)
 
 
-## Falls onto its back where it is: stops until the hand picks it up.
+## Falls onto its back where it is (a short roll, tip_pose; it beeps as it lands): stops until the
+## hand picks it up.
 func _tip(unit: Unit) -> void:
 	unit.state = State.TIPPED
 	var xf := unit.body.global_transform
 	unit.fallen_yaw = xf.basis.get_euler().y
-	unit.body.global_position = xf.origin + Vector3.UP * HEIGHT
-	$Beep.cue(xf.origin)
+	unit.tip_from = xf.origin
+	unit.tip_t = 0.0
+
+
+## A gulp of coins: the lamp flares, the brush spins up and the body squats (at most once per GULP_GAP).
+func _gulp(unit: Unit) -> void:
+	var now := Time.get_ticks_msec()
+	if not may_gulp(now, unit.gulped_msec):
+		return
+	unit.gulped_msec = now
+	unit.gulped_at = _time
+	var squat := unit.look.create_tween()
+	squat.tween_property(unit.look, "position:y", -GULP_SQUAT, 0.04)
+	squat.tween_property(unit.look, "position:y", 0.0, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Squashes the drawn unit by `amount` for 0.05 s after `delay` s (a landing).
+func _squash(unit: Unit, amount: float, delay: float) -> void:
+	var squash := unit.look.create_tween()
+	squash.tween_property(unit.look, "scale", Vector3(1.0 + amount * 0.5, 1.0 - amount, 1.0 + amount * 0.5), 0.02).set_delay(delay)
+	squash.tween_property(unit.look, "scale", Vector3.ONE, 0.05)
 
 
 ## In the hand: upright, hanging under it, never off the mat.
@@ -433,7 +526,11 @@ func _set_down(unit: Unit) -> void:
 	unit.body.global_transform = Transform3D(Basis(Vector3.UP, _yaw(unit)), at)
 	unit.state = set_down(unit.state)
 	unit.wait = 0.0
+	unit.tip_t = INF
 	$SetDown.cue(at)
+	unit.look.position.y = SET_DROP
+	unit.look.create_tween().tween_property(unit.look, "position:y", 0.0, SET_DROP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_squash(unit, SET_SQUASH, SET_DROP_TIME)
 	_settle(unit)
 
 
@@ -453,6 +550,7 @@ func _unload(unit: Unit) -> void:
 	unit.body.global_transform = global_transform * unit.home
 	unit.state = State.PARKED
 	unit.wait = SaveManager.save.vacuum_rest
+	unit.rest = unit.wait
 	var bulk := SaveManager.save.tree_bought.has(BULK_DISCHARGE)
 	if not unit.slips.is_empty():
 		_bay(SaveManager.save).file_from(unit.slips, unit.body.global_position + Vector3.UP * HEIGHT, bulk)
@@ -512,6 +610,7 @@ func _add_unit() -> void:
 	unit.last_coins = starts_on_slips(_units.size())
 	var model := BODY.instantiate()
 	unit.body.add_child(model)
+	unit.look = model
 	add_child(unit.body)
 	unit.brush = model.get_node_or_null("Model/Brush")
 	unit.lamp = model.get_node("Model/Lamp").material_override
@@ -531,6 +630,11 @@ func _add_unit() -> void:
 	unit.body.global_transform = global_transform * unit.home
 	pair_targets(model.get_node("Convertible"), dock.get_node("Convertible"))
 	_units.append(unit)
+	if _fleet_in:
+		# Bought now: it rolls out of its dock's back (+z, the unit faces away from the dock), one lamp blink.
+		model.position.z = ROLL_OUT
+		model.create_tween().tween_property(model, "position:z", 0.0, ROLL_OUT_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		unit.ready_t = DOCK_BLINK * 2.0
 
 
 ## A robot and its dock are one thing to the ending's gun (entities/ending/): shooting either converts
@@ -546,4 +650,6 @@ func _arrive() -> void:
 	position = _rest + SLIDE_FROM
 	var tween := create_tween()
 	tween.tween_property(self, "position", _rest, SLIDE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(func() -> void: $Beep.cue(global_position))
+	tween.tween_callback(func() -> void:
+		$Beep.cue(global_position)
+		DeskDust.puff(self, global_position, 2.0))

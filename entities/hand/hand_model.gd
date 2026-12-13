@@ -49,6 +49,13 @@ const PUNCH_SPEED := 10.0
 ## Seconds after a pose change until the blend is done (exp(-POSE_SPEED * 1.5) ~ 4e-11): the fingers
 ## then snap to the pose exactly and the skeleton is left alone until the next change.
 const SETTLE_TIME := 1.5
+## A clerk's impatience (only a glove that `fidgets`, the player's): pointing and left still for
+## IDLE_AFTER s, the index taps twice (TAP_CURL deeper, TAP_TIME s each), then again every
+## TAP_AGAIN s (random in that range). Any motion ends it.
+const IDLE_AFTER := 8.0
+const TAP_CURL := -12.0
+const TAP_TIME := 0.09
+const TAP_AGAIN := Vector2(4.0, 7.0)
 
 var pose := Pose.POINT:
 	set(value):
@@ -60,6 +67,8 @@ var pose := Pose.POINT:
 @export var size := 1.0
 ## The cuff's scale (the sleeve bone): below 1 where a long dark sleeve would hide the glove.
 @export var sleeve := 1.0
+## Taps its index when left idle (the player's glove only).
+@export var fidgets := false
 var _punch := 0.0
 var _angles: Array = POSES[Pose.POINT].duplicate(true)
 var _anchor: Vector3 = ANCHORS[Pose.POINT]
@@ -71,6 +80,9 @@ var _bones: Array[PackedInt32Array] = []
 var _sleeve := -1
 ## Seconds of pose blend left (SETTLE_TIME); 0 once the fingers sit exactly on the pose.
 var _settling := 0.0
+## Seconds the hand has stood still, and when (on that clock) the next tap starts.
+var _idle := 0.0
+var _next_tap := IDLE_AFTER
 
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 
@@ -101,9 +113,36 @@ func move_to(target: Vector3, delta: float) -> void:
 			_angles = blend(_angles, POSES[pose], t)
 			_apply_angles()
 		_punch *= exp(-PUNCH_SPEED * delta)
+		if fidgets:
+			_fidget(target, delta)
 	_last_target = target
 	basis = Basis.from_euler(_sway + Vector3(_pitch, _yaw, 0.0)) * Basis.from_scale(squash(_punch) * size)
 	global_position = target - basis * _anchor
+
+
+## Idle and pointing: taps the index now and then (tap_curl), straight back on any motion.
+func _fidget(target: Vector3, delta: float) -> void:
+	if target != _last_target or pose != Pose.POINT or _settling > 0.0:
+		if _idle > IDLE_AFTER:
+			_apply_angles()  # Mid-tap: the finger back on its pose.
+		_idle = 0.0
+		_next_tap = IDLE_AFTER
+		return
+	_idle += delta
+	var tap := _idle - _next_tap
+	if tap < 0.0:
+		return
+	var curl := tap_curl(tap)
+	_apply_angles(curl)
+	if tap >= TAP_TIME * 4.0:
+		_next_tap = _idle + randf_range(TAP_AGAIN.x, TAP_AGAIN.y)
+
+
+## The index's extra curl (degrees) `t` s into a double tap: down and up twice, TAP_TIME each way.
+static func tap_curl(t: float) -> float:
+	if t < 0.0 or t >= TAP_TIME * 4.0:
+		return 0.0
+	return TAP_CURL * sin(PI * fmod(t, TAP_TIME * 2.0) / (TAP_TIME * 2.0))
 
 
 ## Buttons (`pressing`) are pointed at and pressed with the index, never grabbed; paper
@@ -145,7 +184,8 @@ static func blend(from: Array, to: Array, t: float) -> Array:
 	return out
 
 
-func _apply_angles() -> void:
+## `index_tap`: extra curl (degrees) on the index's first segment (the idle tap).
+func _apply_angles(index_tap := 0.0) -> void:
 	# the sleeve stays level while the glove pitches
 	_skeleton.set_bone_pose_rotation(_sleeve, Quaternion(Vector3.RIGHT, -_pitch))
 	_skeleton.set_bone_pose_scale(_sleeve, Vector3.ONE * sleeve)
@@ -153,4 +193,5 @@ func _apply_angles() -> void:
 		for s in 3:
 			var bone := _bones[f][s]
 			var rest := _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
-			_skeleton.set_bone_pose_rotation(bone, segment_rotation(f, s, _angles[f][s], _angles[f][3]) * rest)
+			var curl: float = _angles[f][s] + (index_tap if f == 0 and s == 0 else 0.0)
+			_skeleton.set_bone_pose_rotation(bone, segment_rotation(f, s, curl, _angles[f][3]) * rest)

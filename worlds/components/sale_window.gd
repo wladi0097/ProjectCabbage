@@ -52,10 +52,23 @@ const OUTSIDE_Z := -0.95
 const MAT := Rect2(-0.6, -0.6, 2.45, 1.85)
 const HIDDEN := Rect2(1.45, -0.8, 1.0, 1.45)
 const STRAY_TIME := 1.5
+## Every unit pulled out draws the room's air after it: the Draft attractor at the gap pulls the
+## dust motes at up to DRAFT strength and lets go over DRAFT_TIME (draft_at). A refused one thrown
+## back in pushes them the other way (REFUSE_DRAFT).
+const DRAFT := 1.5
+const DRAFT_TIME := SUCK_TIME + 0.2
+const REFUSE_DRAFT := -0.8
+## A sale landing in the street crates dips them CRATE_DIP (m) in DIP_DOWN s, back in DIP_UP s, once
+## per thud (dip_times).
+const CRATE_DIP := 0.012
+const DIP_DOWN := 0.05
+const DIP_UP := 0.18
 
 @export var coins: CoinPile
 ## Where thrown-back coins start, hidden below the sill outside (x follows the sold cabbage).
 @export var throw_from := Vector3(0.0, 0.42, -1.12)
+## The street crates outside (the room's), which take each sale's landing.
+@export var crates: Node3D
 
 ## Running tally of sales owed: each cabbage adds its chance, and a sale happens each time it
 ## reaches a whole one. Exact odds without unlucky streaks, and a new price counts at once.
@@ -65,6 +78,12 @@ var _gap_x := GAP_X
 ## effect sets and erases its own entry, payout() multiplies them all into the price.
 var boosts := {}
 var _bubble: RefusalBubble
+var _drafting: Tween
+var _dipping: Tween
+var _crates_y := 0.0
+
+## The world scene's draft (a bare window, as in the rule tests, has none).
+@onready var _draft := get_node_or_null(^"Draft") as GPUParticlesAttractorSphere3D
 
 
 func _ready() -> void:
@@ -73,6 +92,48 @@ func _ready() -> void:
 	add_child(layer)
 	_bubble = RefusalBubble.new()
 	layer.add_child(_bubble)
+	if crates != null:
+		_crates_y = crates.position.y
+
+
+## The draft's strength `t` seconds after a unit went out at `peak`: up and down again over DRAFT_TIME.
+static func draft_at(t: float, peak: float) -> float:
+	return peak * sin(PI * clampf(t / DRAFT_TIME, 0.0, 1.0))
+
+
+## When (s after it goes out) the street crates dip for a unit holding `units`: one per thud.
+static func dip_times(units: int) -> Array[float]:
+	var times: Array[float] = [SUCK_TIME]
+	if thuds(units) > 1:
+		times.append(SUCK_TIME + SECOND_THUD)
+	return times
+
+
+## The motes over the mat lean toward (or, `peak` below 0, away from) the gap at `x` for a moment.
+func _pull_draft(x: float, peak: float) -> void:
+	if _draft == null:
+		return
+	if _drafting != null:
+		_drafting.kill()
+	_draft.global_position.x = x
+	_drafting = create_tween()
+	_drafting.tween_method(func(t: float) -> void: _draft.strength = draft_at(t, peak), 0.0, DRAFT_TIME, DRAFT_TIME)
+
+
+## The street crates take a sold unit holding `units`: a short dip per thud.
+func _dip_crates(units: int) -> void:
+	if crates == null:
+		return
+	if _dipping != null:
+		_dipping.kill()
+	crates.position.y = _crates_y
+	_dipping = create_tween()
+	var at := 0.0
+	for time in dip_times(units):
+		_dipping.tween_interval(time - at)
+		_dipping.tween_property(crates, "position:y", _crates_y - CRATE_DIP, DIP_DOWN)
+		_dipping.tween_property(crates, "position:y", _crates_y, DIP_UP).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		at = time + DIP_DOWN + DIP_UP
 
 
 ## Coins for one sale at `price` (a mini's is a share of the chalked price) with every factor in
@@ -169,6 +230,7 @@ func _judge(cabbage: Cabbage) -> void:
 	var price := save.sale_price
 	var x := clampf(cabbage.global_position.x, _gap_x.x, _gap_x.y)
 	var out := Vector3(x, GAP_MID_Y, SUCK_TO_Z)
+	_pull_draft(x, DRAFT)
 	$Suck.pitch_scale = Cabbage.heavy_pitch(cabbage.units)
 	$Suck.cue(cabbage.global_position)
 	if thuds(cabbage.units) > 1:
@@ -201,6 +263,7 @@ func _judge(cabbage: Cabbage) -> void:
 		if cabbage.golden:
 			cabbage.ring_golden_sale()
 	paid = int(save.hand_capped(&"coins", paid, cabbage.by_player()))
+	_dip_crates(cabbage.units)
 	count_seller(save, cabbage.lobbed, cabbage.units)
 	sold.emit(cabbage, paid)
 	coins.throw_in_after(THROW_DELAY, Vector3(x, throw_from.y, throw_from.z), paid)
@@ -236,7 +299,9 @@ func _send_back(cabbage: Cabbage, wait: float, refused_unit := false) -> void:
 		var to := REFUSE_TO.position + REFUSE_TO.size * Vector3(randf(), 0.0, randf())
 		cabbage.throw_in(from, Feeder.ballistic_velocity(from, to, REFUSE_TIME), CLEAR_TIME, REFUSE_TIME)
 		$Refuse.cue(from)
+		_pull_draft(x, REFUSE_DRAFT)
 		if refused_unit:
+			cabbage.mark_returned()
 			thrown_back.emit(cabbage)).set_delay(wait)
 
 

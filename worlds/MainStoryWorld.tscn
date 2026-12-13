@@ -48,6 +48,7 @@
 [ext_resource type="PackedScene" path="res://entities/rotten_bin/rotten_bin.tscn" id="sales_bin"]
 [ext_resource type="PackedScene" uid="uid://h1fle8wtkkts" path="res://entities/catch_combo/catch_combo.tscn" id="sales_combo"]
 [ext_resource type="PackedScene" path="res://entities/cabbage/grab_puff.tscn" id="grab_puff_1"]
+[ext_resource type="PackedScene" path="res://entities/components/desk_dust.tscn" id="desk_dust_1"]
 [ext_resource type="PackedScene" path="res://entities/golden_lamp/golden_lamp.tscn" id="sales_lamp"]
 [ext_resource type="PackedScene" path="res://entities/golden_lamp/research_light.tscn" id="research_light"]
 [ext_resource type="PackedScene" path="res://entities/window_targets/window_targets.tscn" id="sales_targets"]
@@ -398,12 +399,18 @@ transform = Transform3D(0.79053783, -0.0023870962, 0.12265411, 0.009796036, 0.79
 [node name="UpgradeDesk" parent="." unique_id=613601056 node_paths=PackedStringArray("memo") instance=ExtResource("19_upgrades")]
 memo = NodePath("../MilestoneMemo")
 
-[node name="SaleWindow" type="Area3D" parent="." unique_id=1285898375 node_paths=PackedStringArray("coins")]
+[node name="SaleWindow" type="Area3D" parent="." unique_id=1285898375 node_paths=PackedStringArray("coins", "crates")]
 collision_layer = 0
 collision_mask = 4
 monitorable = false
 script = ExtResource("9_sale")
 coins = NodePath("../Coins")
+crates = NodePath("../Room/crates")
+
+[node name="Draft" type="GPUParticlesAttractorSphere3D" parent="SaleWindow" unique_id=1730418562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.92, -0.8)
+strength = 0.0
+radius = 0.6
 
 [node name="Zone" type="CollisionShape3D" parent="SaleWindow" unique_id=1834349578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.92, -1.01)
@@ -521,6 +528,8 @@ desk_light = NodePath("../DeskLamp")
 transform = Transform3D(0.8955, 0.1815, -0.4064, 0.4133, 0, 0.9106, 0.1653, -0.9835, -0.075, 1.673, 1.003, 0.46)
 
 [node name="GrabPuff" parent="." unique_id=1907316427 instance=ExtResource("grab_puff_1")]
+
+[node name="DeskDust" parent="." unique_id=1592648207 instance=ExtResource("desk_dust_1")]
 
 [node name="RottenBin" parent="." unique_id=1814032041 node_paths=PackedStringArray("coins") instance=ExtResource("sales_bin")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.76, 1.04)

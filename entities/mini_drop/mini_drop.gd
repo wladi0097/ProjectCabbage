@@ -67,6 +67,16 @@ const SNAP_TIME := 0.18
 const CLICK := 0.08
 const LABEL_LIT := Color(0.86, 0.85, 0.8, 0.95)
 const LABEL_DIM := Color(0.5, 0.52, 0.5, 0.6)
+## A notch taken: the new label catches like a relay lamp (dim, RELAY_KICK times lit for RELAY_TIME,
+## then lit), the old one fades to dim over RELAY_FADE.
+const RELAY_KICK := 1.15
+const RELAY_TIME := 0.04
+const RELAY_FADE := 0.14
+## The trench's glass lid (shared material) glints as a mini rolls in under it: its roughness drops
+## to GLINT_ROUGHNESS for GLINT_TIME.
+const GLASS := preload("res://assets/materials/tube_glass.tres")
+const GLINT_ROUGHNESS := 0.02
+const GLINT_TIME := 0.08
 ## Seconds between two thinning minis (a tractor's sweep harvests several at once).
 const THIN_GAP := 0.35
 
@@ -86,6 +96,12 @@ var _snapping: Tween
 var _harvests_seen := 0
 var _thinned := 0
 var _thin_wait := 0.0
+## The label lit now (-1 before the first pose) and the running relay and glint tweens.
+var _lit := -1
+var _relays: Array[Tween] = []
+var _glinting: Tween
+var _glass: StandardMaterial3D = GLASS
+var _glass_roughness := GLASS.roughness
 
 @onready var _tube: Node3D = $Tube
 @onready var _lever: Node3D = $Tube/Model/Lever
@@ -273,6 +289,7 @@ func _send_down_tube(thinned: bool) -> void:
 	ride.tween_callback(func() -> void:
 		cabbage.visible = false
 		$Whoosh.cue(INTAKE)
+		DeskDust.breath(self, INTAKE)
 		if _station.visible and grows_in_tube(save, randf(), research):
 			cabbage.grow()
 			_station.pulse())
@@ -282,7 +299,8 @@ func _send_down_tube(thinned: bool) -> void:
 		return
 	ride.tween_callback(func() -> void:
 		cabbage.global_position = GLASS_FROM
-		cabbage.visible = true)
+		cabbage.visible = true
+		_glint())
 	ride.tween_method(func(t: float) -> void: cabbage.global_position = zip_at(t), 0.0, 1.0, glass / speed)
 	ride.parallel().tween_property(cabbage, "rotation:x", cabbage.rotation.x - TAU * glass / ROLL_PER_TURN, glass / speed)
 	ride.tween_property(cabbage, "global_position", HOP_TO, HOP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -318,7 +336,29 @@ func _deliver() -> void:
 	tween.tween_property(_tube, "position", _tube_rest, DROP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		$Thud.cue(INTAKE)
-		$Thud.cue(GLASS_FROM))
+		$Thud.cue(GLASS_FROM)
+		DeskDust.puff(self, INTAKE, 1.4)
+		DeskDust.puff(self, GLASS_FROM.lerp(GLASS_TO, 0.5), 1.6))
+
+
+## A mini enters the trench: the glass lid glints once.
+func _glint() -> void:
+	if _glinting != null:
+		_glinting.kill()
+	_glass.roughness = GLINT_ROUGHNESS
+	_glinting = create_tween()
+	_glinting.tween_method(func(r: float) -> void: _glass.roughness = r, GLINT_ROUGHNESS, _glass_roughness, GLINT_TIME)
+
+
+## A notch label's colour `t` s into catching: dim at 0, RELAY_KICK times lit until RELAY_TIME, then lit.
+static func relay_colour(t: float) -> Color:
+	if t <= 0.0:
+		return LABEL_DIM
+	if t < RELAY_TIME:
+		var kick := LABEL_LIT * RELAY_KICK
+		kick.a = LABEL_LIT.a
+		return kick
+	return LABEL_LIT
 
 
 func _pop_lever() -> void:
@@ -389,5 +429,21 @@ func _pose_lever() -> void:
 	_lever.basis = turn * _lever_rest
 	_handle.position = PIVOT + turn * KNOB
 	var lit := roundi(split_at(_angle) * 2.0)
+	if lit == _lit:
+		return
+	var first := _lit < 0
+	_lit = lit
+	for relay in _relays:
+		relay.kill()
+	_relays.clear()
 	for i in _labels.size():
-		_labels[i].modulate = LABEL_LIT if i == lit else LABEL_DIM
+		if first:
+			_labels[i].modulate = LABEL_LIT if i == lit else LABEL_DIM
+		elif i == lit:
+			var relay := create_tween()
+			relay.tween_method(func(t: float) -> void: _labels[i].modulate = relay_colour(t), 0.0, RELAY_TIME * 2.0, RELAY_TIME * 2.0)
+			_relays.append(relay)
+		elif _labels[i].modulate != LABEL_DIM:
+			var fade := create_tween()
+			fade.tween_property(_labels[i], "modulate", LABEL_DIM, RELAY_FADE)
+			_relays.append(fade)

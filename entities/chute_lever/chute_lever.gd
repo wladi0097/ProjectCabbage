@@ -110,6 +110,7 @@ func pull() -> void:
 	if blocked:
 		# The latch lets go at the bottom of the swing: the flap falls, slams, settles.
 		_tween.tween_property(_flap, "rotation:z", FLAP_SHUT, DROP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_tween.tween_callback(_slammed)
 		# The rebound kicks back toward the side it fell from.
 		_tween.tween_property(_flap, "rotation:z", FLAP_SHUT + BOUNCE * signf(FLAP_OPEN), 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		_tween.tween_property(_flap, "rotation:z", FLAP_SHUT, 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -123,7 +124,18 @@ func _arrive() -> void:
 	position = _rest + Vector3.UP * ARRIVE_HEIGHT
 	# The file's thunk sits at ARRIVE_TIME, where the fall ends on the chute.
 	_land_sound.play()
-	create_tween().tween_property(self, "position", _rest, ARRIVE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var fall := create_tween()
+	fall.tween_property(self, "position", _rest, ARRIVE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_callback(func() -> void: DeskDust.puff(self, global_position, 1.4))
+
+
+## The flap hits the chute: a puff of dust where it lands and the whole chute bed's stencil (the
+## catch combo) shudders with it.
+func _slammed() -> void:
+	var at := _flap.global_position
+	DeskDust.puff(self, Vector3(at.x, global_position.y, at.z), 1.2)
+	for combo: CatchCombo in get_tree().get_nodes_in_group(&"catch_combo"):
+		combo.jolt()
 
 
 ## Hidden, its handle must not catch the hand.

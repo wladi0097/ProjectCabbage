@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/components/desk_dust.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/components/particle_cue.gd" id="2_cue"]
+[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="3_material"]
+
+[sub_resource type="QuadMesh" id="Fleck"]
+material = ExtResource("3_material")
+size = Vector2(0.026, 0.026)
+
+[sub_resource type="Curve" id="Grow"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.62, 0.62, 0.58, 0.45, 0.62, 0.62, 0.58, 0.38, 0.6, 0.6, 0.56, 0)
+
+[sub_resource type="Gradient" id="BreathFade"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.66, 0.66, 0.62, 0.0, 0.66, 0.66, 0.62, 0.32, 0.62, 0.62, 0.58, 0)
+
+[node name="DeskDust" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Ring0" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.1
+emission_ring_inner_radius = 0.07
+direction = Vector3(1, 0, 0)
+spread = 180.0
+flatness = 1.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.3
+radial_accel_min = 0.2
+radial_accel_max = 0.4
+damping_min = 0.5
+damping_max = 0.8
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("Fade")
+script = ExtResource("2_cue")
+
+[node name="Ring1" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.1
+emission_ring_inner_radius = 0.07
+direction = Vector3(1, 0, 0)
+spread = 180.0
+flatness = 1.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.3
+radial_accel_min = 0.2
+radial_accel_max = 0.4
+damping_min = 0.5
+damping_max = 0.8
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("Fade")
+script = ExtResource("2_cue")
+
+[node name="Ring2" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.1
+emission_ring_inner_radius = 0.07
+direction = Vector3(1, 0, 0)
+spread = 180.0
+flatness = 1.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.3
+radial_accel_min = 0.2
+radial_accel_max = 0.4
+damping_min = 0.5
+damping_max = 0.8
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("Fade")
+script = ExtResource("2_cue")
+
+[node name="Breath" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("Fleck")
+emission_shape = 1
+emission_sphere_radius = 0.03
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.45
+damping_min = 0.6
+damping_max = 1.0
+scale_amount_curve = SubResource("Grow")
+color_ramp = SubResource("BreathFade")
+script = ExtResource("2_cue")
+min_interval = 0.12

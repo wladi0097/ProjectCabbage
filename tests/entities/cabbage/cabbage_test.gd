@@ -966,3 +966,38 @@ func test_a_gentle_let_go_is_silent_and_a_fast_flick_swishes() -> void:
 	cabbage.linear_velocity = Vector3(9.0, 0.0, 0.0)
 	cabbage._on_released()
 	assert_bool(throw.playing).override_failure_message("flicked").is_true()
+
+
+func test_a_cabbage_pulled_out_through_the_gap_stretches_along_the_pull_and_a_refused_one_less() -> void:
+	assert_float(Cabbage.pull_stretch_at(0.0, Cabbage.PULL_STRETCH)).is_equal(0.0)
+	assert_float(Cabbage.pull_stretch_at(0.5, Cabbage.PULL_STRETCH)).is_less(Cabbage.PULL_STRETCH / 2.0)  # Eases in with the pull.
+	assert_float(Cabbage.pull_stretch_at(1.0, Cabbage.PULL_STRETCH)).is_equal_approx(0.08, 0.0001)
+	assert_float(Cabbage.PULL_STRETCH_REFUSED).is_equal_approx(Cabbage.PULL_STRETCH / 2.0, 0.0001)
+
+
+func test_a_cabbage_pulled_out_stretches_only_its_drawn_mesh_never_its_body() -> void:
+	var cabbage: Cabbage = auto_free(SCENE.instantiate())
+	add_child(cabbage)
+	var ball := (cabbage.get_node("Shape") as CollisionShape3D).shape as SphereShape3D
+	var radius := ball.radius
+	cabbage.suck_out(cabbage.global_position + Vector3(0, 0, -1), 1.0)
+	await get_tree().create_timer(0.8).timeout
+	assert_float(cabbage._pull_stretch).is_greater(0.03)
+	# The drawn mesh is (shape) x (turn and uniform size): its reach along a world direction shows the shape.
+	var drawn := (cabbage.get_node("Mesh") as Node3D).global_basis.transposed()
+	assert_float((drawn * Vector3.FORWARD).length() / (drawn * Vector3.RIGHT).length()).is_greater(1.03)
+	assert_float(ball.radius).is_equal(radius)
+
+
+func test_a_refused_cabbage_comes_back_looking_like_returned_goods_then_its_own_look_again() -> void:
+	assert_float(Cabbage.returned_at(0.0)).is_equal(1.0)
+	assert_float(Cabbage.returned_at(Cabbage.RETURNED_HOLD)).is_equal(1.0)
+	assert_float(Cabbage.returned_at(Cabbage.RETURNED_HOLD + Cabbage.RETURNED_FADE / 2.0)).is_equal_approx(0.5, 0.001)
+	assert_float(Cabbage.returned_at(Cabbage.RETURNED_HOLD + Cabbage.RETURNED_FADE)).is_equal_approx(0.0, 0.0001)
+	var cabbage: Cabbage = auto_free(SCENE.instantiate())
+	add_child(cabbage)
+	cabbage.mark_returned()
+	var mesh: MeshInstance3D = cabbage.get_node("Mesh")
+	assert_object(mesh.material_overlay).is_same(Cabbage.RETURNED)
+	await get_tree().create_timer(Cabbage.RETURNED_HOLD + Cabbage.RETURNED_FADE + 0.1).timeout
+	assert_object(mesh.material_overlay).is_null()
