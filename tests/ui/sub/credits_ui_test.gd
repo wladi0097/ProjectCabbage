@@ -86,3 +86,9 @@ func test_the_whole_credits_page_with_its_back_button_fits_a_16_by_9_screen() ->
 		shown += column.get_child_count()
 	assert_int(shown).is_equal(CreditsUi.parse(FileAccess.get_file_as_string(CreditsUi.CREDITS_PATH)).sections.size())
 
+
+
+func test_the_credits_name_kenneys_particle_pack() -> void:
+	var text := FileAccess.get_file_as_string(CreditsUi.CREDITS_PATH)
+	assert_str(text).contains("Particle Pack by Kenney Vleugels")
+	assert_str(text).contains("kenney.nl")

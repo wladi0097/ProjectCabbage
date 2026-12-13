@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/dirt_01.png" id="1_tex"]
+
+[resource]
+transparency = 1
+blend_mode = 0
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.32, 0.31, 0.28, 1)
+albedo_texture = ExtResource("1_tex")
+billboard_mode = 3
+billboard_keep_scale = true
