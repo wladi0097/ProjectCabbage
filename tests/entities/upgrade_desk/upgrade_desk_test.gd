@@ -3241,3 +3241,40 @@ func test_the_hovered_paper_shows_its_full_text_with_no_blank_sheet_over_it() ->
 	var paper := desk.get_node("Note/Center/Paper")
 	assert_object(paper.get_node_or_null("Blank")).is_null()
 	assert_object(paper.find_child("Scan", true, false)).is_null()
+
+
+func _count_nodes(node: Node) -> int:
+	return node.find_children("*", "", true, false).size()
+
+
+func test_a_stamp_bursts_ink_once_on_the_heads_contact_and_a_refused_thud_does_not() -> void:
+	var desk := _progress_desk()
+	var ink: CPUParticles3D = desk.get_node("Press/Ink")
+	assert_bool(ink.one_shot and not ink.emitting).is_true()
+	desk._bottom_out()  # Nothing on the pad: a dry thud.
+	assert_bool(ink.emitting).is_false()
+	desk._on_press = desk._offered[0]
+	desk._bottom_out()
+	assert_bool(ink.emitting).is_true()
+
+
+func test_the_stamps_ink_ring_ends_hidden_and_fully_faded() -> void:
+	var desk := _progress_desk()
+	var ring: MeshInstance3D = desk.get_node("Press/Ring")
+	var tween := desk._ring()
+	assert_bool(ring.visible).is_true()
+	tween.custom_step(UpgradeDesk.RING_TIME + 0.01)
+	assert_bool(ring.visible).is_false()
+	assert_float((ring.material_override as StandardMaterial3D).albedo_color.a).is_equal(0.0)
+
+
+func test_a_stamps_impact_creates_no_nodes_and_every_effect_is_short() -> void:
+	var desk := _progress_desk()
+	var nodes := _count_nodes(desk)
+	desk._on_press = desk._offered[0]
+	desk._bottom_out()
+	assert_bool(SaveManager.save.stamped.has(desk._leaving.id)).is_true()
+	assert_int(_count_nodes(desk)).is_equal(nodes)
+	for path: String in ["Press/Ink", "Press/Puff"]:
+		assert_float((desk.get_node(path) as CPUParticles3D).lifetime).is_less_equal(0.4)
+	assert_float(UpgradeDesk.RING_TIME).is_less_equal(0.4)

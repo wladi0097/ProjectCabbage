@@ -24,7 +24,7 @@ const SIZE_SPREAD := 0.1
 ## A grab squeezes it GRIP narrower along the camera's screen-horizontal (the pinch, the way the
 ## glove closes on it), deeper and taller to keep its volume: in over GRIP_IN seconds, then back
 ## critically damped (never past round) by GRIP_TIME. A firm squeeze, not jelly.
-const GRIP := 0.22
+const GRIP := 0.33
 const GRIP_IN := 0.05
 const GRIP_TIME := 0.2
 ## Held, it leans its top toward where it is dragged: up to TILT (rad) at max_speed, eased in at TILT_RATE.
@@ -648,6 +648,9 @@ func _on_grabbed() -> void:
 	_wake()
 	lobbed = false
 	tubed = false
+	var puff := get_tree().get_first_node_in_group(&"grab_puff") as GrabPuff
+	if puff != null:
+		puff.fire(global_position, in_flight)
 	if in_flight:
 		in_flight = false
 		SaveManager.save.catches += 1

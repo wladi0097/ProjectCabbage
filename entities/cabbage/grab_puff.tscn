@@ -1,0 +1,242 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/cabbage/grab_puff.gd" id="1_script"]
+[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="2_material"]
+
+[sub_resource type="QuadMesh" id="Fleck"]
+material = ExtResource("2_material")
+size = Vector2(0.026, 0.018)
+
+[sub_resource type="SphereMesh" id="Mote"]
+material = ExtResource("2_material")
+radius = 0.016
+height = 0.032
+radial_segments = 8
+rings = 3
+
+[sub_resource type="Curve" id="FleckSize"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="FleckFade"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.9, 0.92, 0.88, 0.9, 0.8, 0.82, 0.78, 0)
+
+[sub_resource type="Gradient" id="Leaves"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.3, 0.5, 0.13, 1, 0.19, 0.34, 0.08, 1)
+
+[sub_resource type="Curve" id="MoteSize"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="MoteFade"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.27, 0.26, 0.23, 0, 0.27, 0.26, 0.23, 0.2, 0.25, 0.24, 0.22, 0)
+
+[node name="GrabPuff" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Slot0" type="Node3D" parent="."]
+
+[node name="Flecks" type="CPUParticles3D" parent="Slot0"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 2
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -420.0
+angular_velocity_max = 420.0
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("FleckSize")
+color_ramp = SubResource("FleckFade")
+color_initial_ramp = SubResource("Leaves")
+
+[node name="Dust" type="CPUParticles3D" parent="Slot0"]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("Mote")
+emission_shape = 2
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+damping_min = 0.6
+damping_max = 1.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("MoteSize")
+color_ramp = SubResource("MoteFade")
+
+[node name="Slot1" type="Node3D" parent="."]
+
+[node name="Flecks" type="CPUParticles3D" parent="Slot1"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 2
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -420.0
+angular_velocity_max = 420.0
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("FleckSize")
+color_ramp = SubResource("FleckFade")
+color_initial_ramp = SubResource("Leaves")
+
+[node name="Dust" type="CPUParticles3D" parent="Slot1"]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("Mote")
+emission_shape = 2
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+damping_min = 0.6
+damping_max = 1.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("MoteSize")
+color_ramp = SubResource("MoteFade")
+
+[node name="Slot2" type="Node3D" parent="."]
+
+[node name="Flecks" type="CPUParticles3D" parent="Slot2"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 2
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -420.0
+angular_velocity_max = 420.0
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("FleckSize")
+color_ramp = SubResource("FleckFade")
+color_initial_ramp = SubResource("Leaves")
+
+[node name="Dust" type="CPUParticles3D" parent="Slot2"]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("Mote")
+emission_shape = 2
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+damping_min = 0.6
+damping_max = 1.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("MoteSize")
+color_ramp = SubResource("MoteFade")
+
+[node name="Slot3" type="Node3D" parent="."]
+
+[node name="Flecks" type="CPUParticles3D" parent="Slot3"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Fleck")
+emission_shape = 2
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.2
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -420.0
+angular_velocity_max = 420.0
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("FleckSize")
+color_ramp = SubResource("FleckFade")
+color_initial_ramp = SubResource("Leaves")
+
+[node name="Dust" type="CPUParticles3D" parent="Slot3"]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("Mote")
+emission_shape = 2
+emission_sphere_radius = 0.13
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+damping_min = 0.6
+damping_max = 1.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("MoteSize")
+color_ramp = SubResource("MoteFade")

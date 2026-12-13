@@ -233,6 +233,46 @@ func test_the_files_open_on_the_memos_and_the_boss_notes_tab_shows_only_the_boss
 	assert_bool(memo._grid.visible).is_false()
 
 
+## Runs every card's lift tween to its end (a timer races the tween under load).
+func _settle(cards: Array[Node]) -> void:
+	for c in cards:
+		if c.has_meta(&"lifting"):
+			(c.get_meta(&"lifting") as Tween).custom_step(1.0)
+
+
+func _lifted(cards: Array[Node]) -> Array[Node]:
+	return cards.filter(func(c: Node) -> bool: return c.get_meta(&"lift", 0.0) > 0.0)
+
+
+func test_a_files_card_under_the_mouse_lifts_alone_and_settles_back_when_the_mouse_leaves() -> void:
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	var cards: Array[Node] = memo._grid.get_children()
+	cards[0].mouse_entered.emit()
+	_settle(cards)
+	assert_array(_lifted(cards)).is_equal([cards[0]])
+	assert_float(cards[0].get_meta(&"lift")).is_equal(1.0)
+	cards[0].mouse_exited.emit()
+	_settle(cards)
+	assert_array(_lifted(cards)).is_empty()
+	assert_int(cards[0].z_index).is_equal(0)
+
+
+func test_moving_from_one_files_card_to_the_next_lowers_the_first_and_lifts_the_second() -> void:
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	var cards: Array[Node] = memo._grid.get_children()
+	cards[0].mouse_entered.emit()
+	_settle(cards)
+	cards[0].mouse_exited.emit()
+	cards[1].mouse_entered.emit()
+	_settle(cards)
+	assert_array(_lifted(cards)).is_equal([cards[1]])
+	assert_float(cards[1].get_meta(&"lift")).is_equal(1.0)
+
+
 func test_filed_memos_stay_filed_after_a_new_game() -> void:
 	Profile.clear()
 	var save := SaveGame.new()

@@ -107,6 +107,7 @@ var _arrow_rest := {}
 @onready var _arrow_x := _forecast_arrow.position.x
 @onready var _time_x := _forecast_time.position.x
 @onready var _board: Interactable = $Board/Interactable
+@onready var _chalk: ParticleCue = $Chalk
 
 
 func _ready() -> void:
@@ -299,7 +300,10 @@ func _notification(what: int) -> void:
 		_show_price(SaveManager.save.sale_price)  # The decimal mark ("10.5K" / "10,5K").
 
 
+## Rewrites the chalk; a new price puffs a little chalk dust off the board (the first write doesn't).
 func _show_price(price: int) -> void:
+	if _shown_price != 0 and price != _shown_price:
+		_chalk.cue(_price.global_position)
 	_shown_price = price
 	_price.text = "$" + Num.text(price)
 	_price.font_size = Num.fit_size(_price.font, _price.text, PRICE_ROOM, PRICE_SIZE)
