@@ -937,18 +937,29 @@ func test_a_boss_note_shows_the_signature_signed_on_it_and_one_never_signed_show
 	assert_float(at.end.y).is_greater(Memo.SIGN_LINE.position.y - 1.0)
 
 
-func test_a_steam_memo_shows_its_steam_image_and_a_memo_off_steam_keeps_its_glyph() -> void:
-	assert_str(Memo.steam_image(Memo.memo("units_100"), false)).is_equal("res://assets/sprites/achievements/UNITS_100.png")
-	assert_str(Memo.steam_image(Memo.memo("units_100"), true)).is_equal("res://assets/sprites/achievements/UNITS_100_locked.png")
-	assert_str(Memo.steam_image(Memo.memo("units_10"), false)).is_empty()
-	for m: Dictionary in Memo.MEMOS:
-		if Memo.Achievements.is_steam(m):
-			assert_str(Memo.steam_image(m, false)).is_not_empty()
-			assert_str(Memo.steam_image(m, true)).is_not_empty()
-	assert_str(Memo.steam_image(Memo.DEMO_COMPLETE, false)).is_not_empty()
+func test_every_memo_has_an_image_and_a_locked_image() -> void:
+	assert_str(Memo.memo_image(Memo.memo("units_100"), false)).is_equal("res://assets/sprites/achievements/UNITS_100.png")
+	assert_str(Memo.memo_image(Memo.memo("units_100"), true)).is_equal("res://assets/sprites/achievements/UNITS_100_locked.png")
+	for m: Dictionary in Memo.MEMOS + [Memo.DEMO_COMPLETE]:
+		assert_str(Memo.memo_image(m, false)).override_failure_message(m.id + " has no image").is_not_empty()
+		assert_str(Memo.memo_image(m, true)).override_failure_message(m.id + " has no locked image").is_not_empty()
 
 
-func test_a_steam_memos_card_holds_its_image_so_it_is_drawn_not_blank() -> void:
+func test_a_memo_kept_off_steam_shows_its_image_but_no_steam_badge() -> void:
+	Profile.clear()
+	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
+	add_child(memo)
+	memo._open_files()
+	var order := Memo.files_order(Profile.filed())
+	var off_steam := ["units_10", "units_25", "units_250", "units_2500", "coins_10000", "catches_50", "harvest_1"]
+	for id: String in off_steam:
+		assert_bool(Memo.Achievements.is_steam(Memo.memo(id))).is_false()
+		assert_str(Memo.memo_image(Memo.memo(id), false)).is_not_empty()
+		var card: Control = memo._grid.get_child(order.find(Memo.memo(id)))
+		assert_bool(card.get_meta(&"steam")).override_failure_message(id + " shows the Steam badge").is_false()
+
+
+func test_a_memos_card_holds_its_image_so_it_is_drawn_not_blank() -> void:
 	Profile.clear()
 	var memo: CanvasLayer = auto_free(load("res://entities/milestone/milestone_memo.tscn").instantiate())
 	add_child(memo)

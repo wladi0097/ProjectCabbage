@@ -335,9 +335,9 @@ const DATE_AT := Vector2(CARD.x - 18.0, 20.0)
 const SIGN_LINE := Rect2(REPORT_CARD.x - 300.0, REPORT_CARD.y - 28.0, 282.0, 0.0)
 const SIGN_BOX := Vector2(240.0, 60.0)
 const STEAM_TIP := "This memo is also a Steam achievement."
-## A memo's Steam achievement image (reports/achievements/steam, 128 px): API_NAME.png, and
+## A memo's image (128 px copies of reports/achievements/icons, Steam or not): API_NAME.png, and
 ## API_NAME_locked.png while not filed.
-const STEAM_IMAGES := "res://assets/sprites/achievements/%s%s.png"
+const MEMO_IMAGES := "res://assets/sprites/achievements/%s%s.png"
 ## The FILES folder on the desk: hover animation seconds, how far the cover opens (rad), the
 ## papers rise (m) and it grows hovered, and its glow band's brightest emission.
 const HOVER_TIME := 0.15
@@ -768,12 +768,10 @@ static func memos() -> Array:
 	return MEMOS.map(func(m: Dictionary) -> Dictionary: return DEMO_COMPLETE if m.id == "chapter_2" else m)
 
 
-## Memo `m`'s Steam achievement image (its `locked` one while not filed), or "" for a memo that is no
-## Steam achievement (steam = false) or has no image: its drawn glyph then.
-static func steam_image(m: Dictionary, locked: bool) -> String:
-	if not Achievements.is_steam(m):
-		return ""
-	var path := STEAM_IMAGES % [Achievements.api_name(m.id), "_locked" if locked else ""]
+## Memo `m`'s image (its `locked` one while not filed), Steam achievement or not, or "" when it has
+## no image file: its drawn glyph then.
+static func memo_image(m: Dictionary, locked: bool) -> String:
+	var path := MEMO_IMAGES % [Achievements.api_name(m.id), "_locked" if locked else ""]
 	return path if ResourceLoader.exists(path) else ""
 
 
@@ -914,7 +912,7 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 	card.draw_rect(Rect2(Vector2.ZERO, CARD), PAPER if filed else PAPER.darkened(0.4))
 	var box := Rect2(16, 16, CARD.y - 32, CARD.y - 32)
 	card.draw_rect(box, Color(INK, 0.1))
-	var image := "" if secret else steam_image(m, not filed)
+	var image := "" if secret else memo_image(m, not filed)
 	if image != "":
 		card.set_meta(&"image", load(image))  # Held by the card: drawn by RID, a texture nobody holds is freed.
 		card.draw_texture_rect(card.get_meta(&"image"), box, false)
