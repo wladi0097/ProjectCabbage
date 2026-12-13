@@ -88,7 +88,7 @@ static func _columns_needed(rows: PackedInt32Array, tallest: int) -> int:
 
 
 static func is_fine_print(line: String) -> bool:
-	return line.begins_with("Licensed") || line.begins_with("http")
+	return line.begins_with("Licensed") || line.begins_with("http") || line.contains("are trademarks of")
 
 
 func _ready() -> void:

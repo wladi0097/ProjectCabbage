@@ -16,8 +16,11 @@ Wladislaw Koschemako
 # ---- Voice of the Boss
 Wladislaw Koschemako
 
-# ---- 2D Artist and Capsule Designer
+# ---- 2D Artist
 Viktoria Zimmermann
+
+# ---- Capsule Designer
+Frost Earth Studio
 
 # ---- QA
 Michael L.
@@ -60,9 +63,12 @@ Material Symbols by Google (Apache License 2.0)
 Steam logo from Simple Icons (simpleicons.org, CC0 1.0)
 Steam and the Steam logo are trademarks of Valve Corporation
 
+# ---- Audio Editing and Mastering
+Nickolas Khimerik
+
 # ---- Sound effects
 ZapSplat (zapsplat.com)
-Licensed under the ZapSplat Premium licence (paid; no attribution required)
+Licensed under the ZapSplat Premium licence
 
 # ---- Music
 "Study And Relax"
@@ -80,4 +86,4 @@ Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 
 "On The Job" from ZapSplat (zapsplat.com)
-Licensed under the ZapSplat Premium licence (paid; no attribution required)
+Licensed under the ZapSplat Premium licence

@@ -23,6 +23,7 @@ func test_license_lines_and_links_are_fine_print_but_names_are_not() -> void:
 	assert_bool(CreditsUi.is_fine_print("Licensed under the MIT License")).is_true()
 	assert_bool(CreditsUi.is_fine_print("http://creativecommons.org/licenses/by/4.0/")).is_true()
 	assert_bool(CreditsUi.is_fine_print("ZapSplat (zapsplat.com)")).is_false()
+	assert_bool(CreditsUi.is_fine_print("Steam and the Steam logo are trademarks of Valve Corporation")).is_true()
 
 
 func test_the_shipped_credits_have_no_todo_and_every_section_credits_someone() -> void:
