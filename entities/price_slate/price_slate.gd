@@ -60,6 +60,8 @@ const GAUGE_DROP := 0.6
 ## The price's chalk is PRICE_SIZE big, and smaller once it would be wider than PRICE_ROOM px (at
 ## the label's pixel size: the slate between the two arrows), so "$25.3K" stays on the board.
 const PRICE_SIZE := 96
+## The chalk dust puffs this far (m) below the price's centre, under the digits, so the number stays readable.
+const CHALK_DROP := 0.085
 const PRICE_ROOM := 195.0
 ## What hovering the slate and the gauge explains; the gauge's dial (its own space) is hoverable.
 const BOARD_TIP := "Your price per cabbage. Click \"<\" or \">\" to change it by $1. Higher pays more per sale, but the street refuses more cabbages."
@@ -303,7 +305,7 @@ func _notification(what: int) -> void:
 ## Rewrites the chalk; a new price puffs a little chalk dust off the board (the first write doesn't).
 func _show_price(price: int) -> void:
 	if _shown_price != 0 and price != _shown_price:
-		_chalk.cue(_price.global_position)
+		_chalk.cue(_price.global_position - _price.global_basis.y.normalized() * CHALK_DROP)
 	_shown_price = price
 	_price.text = "$" + Num.text(price)
 	_price.font_size = Num.fit_size(_price.font, _price.text, PRICE_ROOM, PRICE_SIZE)

@@ -249,6 +249,19 @@ func test_rewriting_the_price_puffs_chalk_dust_once() -> void:
 	assert_bool(chalk.emitting).is_true()
 
 
+func test_the_chalk_dust_puffs_from_under_the_digits_so_the_price_stays_readable() -> void:
+	_slate_save().sale_price = 3
+	var slate := _slate()
+	var chalk: ParticleCue = slate.get_node("Chalk")
+	var price: Label3D = slate.get_node("Price")
+	(slate.get_node("Up/Interactable") as Interactable).grabbed.emit()
+	var up := price.global_basis.y.normalized()
+	var below := (chalk.global_position - price.global_position).dot(up)
+	var digits := price.font_size * price.pixel_size * 0.5  # Half the digits' height.
+	assert_float(below + chalk.emission_box_extents.y).is_less(-digits * 0.5)
+	assert_float(chalk.direction.y).is_less(0.0)  # Drifting on down, away from the number.
+
+
 func test_no_chalk_dust_when_the_price_stays_the_same() -> void:
 	var save := _slate_save()
 	save.sale_price = Slate.MIN_PRICE

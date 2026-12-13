@@ -26,3 +26,13 @@ func test_the_grab_puff_is_small_short_and_uses_the_shared_particle_sprites() ->
 		assert_str(look.resource_path).starts_with("res://assets/sprites/particles/")
 		looks[look] = true
 	assert_int(looks.size()).is_equal(2)  # Leaf flecks and a dust puff.
+
+
+func test_the_puff_stays_close_to_the_cabbage_even_on_a_catch() -> void:
+	var puff: GrabPuff = auto_free(SCENE.instantiate())
+	for particles: CPUParticles3D in puff.find_children("*", "CPUParticles3D", true, false):
+		# Even undamped, a caught fleck would fly no further than this in its life.
+		var reach := particles.initial_velocity_max * GrabPuff.CATCH_KICK * particles.lifetime
+		assert_float(reach).override_failure_message(String(particles.get_path())).is_less_equal(0.36)
+		assert_float(particles.spread).is_less_equal(60.0)
+	assert_float(GrabPuff.CATCH_KICK).is_between(1.1, 1.4)

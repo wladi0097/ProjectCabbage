@@ -6,7 +6,7 @@ extends Node3D
 ## material) reused round-robin, so no node is made per grab however many cabbages there are.
 
 ## A catch throws the flecks and dust this many times faster than a plain pick-up.
-const CATCH_KICK := 1.6
+const CATCH_KICK := 1.3
 
 var _slots: Array[Node3D] = []
 var _next := 0

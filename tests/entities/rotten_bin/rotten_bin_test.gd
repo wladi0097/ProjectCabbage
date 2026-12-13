@@ -254,6 +254,17 @@ func test_binning_a_fresh_cabbage_puffs_too_with_a_paler_dry_breath() -> void:
 	assert_int(got[1]).is_equal(1)
 
 
+func test_the_bins_dust_ring_hugs_its_rim_and_its_breath_stays_at_the_mouth() -> void:
+	var got := _flicked("rotten", Vector3(0.03, 0.1, 0.0), Vector3.ZERO)
+	await get_tree().create_timer(Bin.FALL_TIME).timeout
+	var ring: ParticleCue = (got[2] as Node).get_children().filter(func(c: Node) -> bool: return c is ParticleCue and c.bursts > 0)[0]
+	var mouth := Bin.MOUTH * Bin.MODEL_SCALE
+	assert_float(ring.scale.x * ring.emission_ring_radius).is_less_equal(mouth * 1.3)
+	assert_float(ring.scale.x * ring.emission_ring_radius).is_greater_equal(mouth)  # Round the rim, not inside it.
+	var exhale: ParticleCue = (got[1] as Node).get_node("Exhale")
+	assert_float(exhale.initial_velocity_max * exhale.lifetime).is_less_equal(0.1)
+
+
 func test_a_flicked_rotten_cabbage_gets_the_bin_puff_too() -> void:
 	var got := _flicked("rotten", Vector3(0.0, 0.12, -0.45), Vector3(0.0, 0.0, 3.5))
 	await get_tree().create_timer(Bin.FALL_TIME).timeout
