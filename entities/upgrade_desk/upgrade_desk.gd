@@ -636,6 +636,8 @@ const CRANK_SPEED := 5.0
 const BOTTOM := 0.97
 ## The head must come back up past this before the stamped card leaves for the spike.
 const CLEAR := 0.3
+## How long the stamp's ink ring takes to spread out and fade (_ring).
+const RING_TIME := 0.3
 ## The hovered paper lifts out of its 3D card (from the card's place on screen to mid-screen) in
 ## NOTE_GROW, fading in over NOTE_FADE, and drops back onto the card in NOTE_SHRINK. Hovering
 ## another card while it is up swaps the text in place: it dips to NOTE_SWAP_DIP and fades back in NOTE_FADE.
@@ -1754,6 +1756,7 @@ func _bottom_out() -> void:
 			SaveManager.log_event("card", card.id, bill[paid_in], paid_in)
 	$Stamp.cue(_pad())
 	card.stamp()
+	$Press/Ink.restart()
 	_ring()
 	_on_press = null
 	_offered.erase(card)
@@ -1805,17 +1808,19 @@ func _stamp_free(card: UpgradeCard) -> void:
 	print("debug: stamped %s free" % card.id)
 
 
-## A thin pale ring of air pushed out flat from under the head, gone in a blink.
-func _ring() -> void:
+## A thin ring of stamp ink shoved out flat across the pad from under the head, gone by RING_TIME.
+## The returned tween is the ring's whole life (it ends hidden).
+func _ring() -> Tween:
 	var ring: MeshInstance3D = $Press/Ring
 	var ink := ring.material_override as StandardMaterial3D
 	ring.visible = true
-	ring.scale = Vector3(0.5, 1.0, 0.5)
-	ink.albedo_color.a = 0.8
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tween.tween_property(ring, "scale", Vector3(1.6, 1.0, 1.6), 0.32)
-	tween.tween_property(ink, "albedo_color:a", 0.0, 0.32)
+	ring.scale = Vector3(0.6, 0.3, 0.6)
+	ink.albedo_color.a = 0.95
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring, "scale", Vector3(1.7, 0.3, 1.7), RING_TIME)
+	tween.tween_property(ink, "albedo_color:a", 0.0, RING_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(ring.hide)
+	return tween
 
 
 func _pose_press() -> void:
