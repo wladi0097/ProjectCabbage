@@ -4,6 +4,9 @@ extends Control
 ## its tail pointing up at him. It says the quota, counts the cabbages moved against it in big figures
 ## and drains a bar with the time left;
 ## at the verdict it pops again with his praise or scorn. Drawn only while he is there; never takes the mouse.
+## A fixed spot on the screen (no 3D anchor): while he is there it redraws every frame (the bar drains,
+## the clock and the count run, the pop eases); once he goes it clears itself and stops processing
+## until the next pop.
 
 const FONT := preload("res://assets/fonts/oswald_font.tres")
 const PAPER := Color(0.72, 0.73, 0.69)
@@ -31,11 +34,19 @@ func _ready() -> void:
 
 func pop() -> void:
 	_pop = 0.0
+	set_process(true)
 
 
 func _process(delta: float) -> void:
 	_pop = minf(_pop + delta / POP_TIME, 1.0)
 	queue_redraw()
+	if not shown():
+		set_process(false)  # Cleared by this last redraw; pop() wakes it for the next quota.
+
+
+## Whether there is anything to draw: he is at the window with a quota or his verdict.
+func shown() -> bool:
+	return manager != null and manager.phase in [Manager.Phase.QUOTA, Manager.Phase.VERDICT]
 
 
 ## The bubble's centre (px) on a view `width` px wide.
@@ -44,7 +55,7 @@ static func centre_x(width: float) -> float:
 
 
 func _draw() -> void:
-	if manager == null or manager.phase not in [Manager.Phase.QUOTA, Manager.Phase.VERDICT]:
+	if not shown():
 		return
 	var view := get_viewport_rect().size
 	var scale_by := lerpf(0.85, 1.0, ease(_pop, 0.4)) * SCALE

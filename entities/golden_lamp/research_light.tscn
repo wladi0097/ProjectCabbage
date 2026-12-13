@@ -42,6 +42,7 @@ desk_tint = 0.22
 bulb_energy = 2.4
 light_energy = 0.7
 albedo_share = 0.0
+strike = true
 
 [node name="Model" type="Node3D" parent="."]
 

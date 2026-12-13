@@ -10,6 +10,10 @@ extends Node3D
 ## exports: its own save numbers (`stats`: lab_lamp_mult, _time, _every), a cold cyan, the lab's
 ## boost (QaBay.boosts, "lab_lamp": every Findings token ×lab_lamp_mult, a golden unit only with the
 ## projector's LAB_GOLD) and its rings (Spin* nodes) turning slowly, a little faster while it glows.
+## Neither snaps on or off. The golden lamp is a filament: it catches over WARM_TIME and cools over
+## COOL_TIME. The research light (`strike`) is a fluorescent tube: one dim strike, a beat dark, then
+## up (STRIKE); off, a hard cut to TUBE_DIE and a short fade. One flash, once: never a flicker.
+## The desk tint follows the bulbs.
 ## Hovered, either lifts a hair with a quiet tick (the Interactable's default feel, feel_hover);
 ## tapped, it gives under the finger with a small metal tink and springs back. Tapping does nothing else.
 
@@ -30,6 +34,12 @@ const GLOW_ENERGY := 2.5
 const GOLD_HINT := "Golden Age lamp. About every %d s a Golden Age dawns for %d s: while it lasts, every sale pays %s×."
 ## How much faster the Spin* nodes turn while it glows.
 const SPIN_GLOWING := 2.5
+const WARM_TIME := 0.45
+const COOL_TIME := 0.6
+## The tube's strike: (brightness, seconds held, seconds dark, seconds up to full).
+const STRIKE := [0.35, 0.12, 0.08, 0.25]
+const TUBE_DIE := 0.15
+const TUBE_FADE := 0.3
 
 @export var card := CARD
 ## The save numbers it reads: <stats>_mult, <stats>_time, <stats>_every.
@@ -54,6 +64,8 @@ const SPIN_GLOWING := 2.5
 ## How much of `color` the glow meshes' albedo takes when lit (less: the colour comes from the
 ## emission alone and stays saturated under the desk lamp).
 @export var albedo_share := 1.0
+## Lights like a fluorescent tube (a strike, a quick die-off) instead of a filament.
+@export var strike := false
 
 ## The desk's main light, tinted gold while the lamp glows.
 @export var desk_light: Light3D
@@ -64,6 +76,11 @@ var _left := 0.0
 var _rest := Vector3.ZERO
 var _desk_color := Color.WHITE
 var _bulb_material := StandardMaterial3D.new()
+## How far it has warmed up (0..1), times the glow; tweened on and off (_ramping).
+var _ramp := 0.0
+## The brightness it was last lit at, so cooling fades from there.
+var _level := 0.0
+var _ramping: Tween
 
 @onready var _bulbs: Array[Node] = $Model.find_children("Bulb*", "MeshInstance3D", true, false)
 @onready var _spinners: Array[Node] = $Model.find_children("Spin*", "Node3D", true, false)
@@ -102,20 +119,60 @@ func _process(delta: float) -> void:
 		if _wait <= 0.0:
 			glowing = true
 			_left = save.get(stats + "_time")
+			_warm()
 			$On.play()
 		return
 	_left -= delta
 	if _left <= 0.0:
 		glowing = false
 		_wait = next_wait(save.get(stats + "_every"), randf())
-		_light(0.0)
+		_cool()
 		_window_boost(0.0)
 		$Off.play()
 		return
 	var mult: float = save.get(stats + "_mult")
 	$Tag.text = "×%s" % Num.dec(mult, 1).trim_suffix(Num.point() + "0")
-	_light(glow_at(_left, Time.get_ticks_msec() / 1000.0))
+	_level = glow_at(_left, Time.get_ticks_msec() / 1000.0)
+	_light(_level * _ramp)
 	_window_boost(mult)
+
+
+## Coming on: a filament catches (slow, then quick); a tube strikes once, goes dark a beat, comes up.
+func _warm() -> void:
+	var tween := _retween()
+	_ramp = 0.0
+	# Methods, not property names: the obfuscator renames _ramp.
+	var to := func(ramp: float) -> void: _ramp = ramp
+	if strike:
+		tween.tween_callback(to.bind(STRIKE[0]))
+		tween.tween_interval(STRIKE[1])
+		tween.tween_callback(to.bind(0.0))
+		tween.tween_interval(STRIKE[2])
+		tween.tween_method(to, 0.0, 1.0, STRIKE[3]).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		tween.tween_method(to, 0.0, 1.0, WARM_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+
+## Going out from where it was: a filament dims fast and glows on faintly; a tube cuts to TUBE_DIE
+## and fades. Ends exactly dark.
+func _cool() -> void:
+	var tween := _retween()
+	if strike:
+		tween.tween_method(_dim, TUBE_DIE, 0.0, TUBE_FADE)
+	else:
+		tween.tween_method(_dim, 1.0, 0.0, COOL_TIME).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+
+func _dim(ramp: float) -> void:
+	_ramp = ramp
+	_light(_level * ramp)
+
+
+func _retween() -> Tween:
+	if _ramping != null:
+		_ramping.kill()
+	_ramping = create_tween()
+	return _ramping
 
 
 ## Seconds to the next glow: `every` spread over 0.6..1.4 of it by `roll` (0..1).

@@ -68,3 +68,47 @@ func test_hovering_a_key_sinks_its_cap_a_little_with_a_tick_and_it_comes_back_up
 	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
 	assert_vector(skeleton.get_bone_pose_position(bone)).is_equal_approx(rest, Vector3.ONE * 0.0001)
 	SaveManager.save = real
+
+
+func _radio_in_tree() -> Radio:
+	SaveManager.save.stamped.append("radio")
+	var radio: Radio = auto_free(load("res://entities/radio/radio.tscn").instantiate())
+	add_child(radio)
+	radio.set_process(false)
+	return radio
+
+
+func test_the_radio_window_warms_up_like_a_valve_with_the_sound_and_cools_when_stopped() -> void:
+	var real := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.radio_on = false
+	var radio := _radio_in_tree()
+	var window := radio.get_node("Track") as Label3D
+	assert_object(window.modulate).is_equal(Radio.AMBER_OFF)
+	radio._toggle()
+	assert_object(window.modulate).is_equal(Radio.AMBER_OFF)  # A valve: not lit at once.
+	await radio._glow.finished
+	assert_object(window.modulate).is_equal(Radio.AMBER)
+	radio._toggle()
+	await radio._glow.finished
+	assert_object(window.modulate).is_equal(Radio.AMBER_OFF)
+	assert_float(Radio.WARM_DELAY).is_less(Radio.FADE)
+	SaveManager.save = real
+
+
+func test_skipping_rolls_the_track_number_over_and_it_lands_upright_on_the_next_song() -> void:
+	var real := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var radio := _radio_in_tree()
+	var window := radio.get_node("Track") as Label3D
+	var was := window.text
+	radio._skip()
+	var flattest := 1.0
+	for i in int((Radio.ROLL_OUT + Radio.ROLL_IN) / 0.005) + 2:
+		radio._flipping.custom_step(0.005)
+		flattest = minf(flattest, window.scale.y)
+	assert_float(flattest).is_less(0.5)  # It rolled over.
+	assert_str(window.text).is_not_equal(was)
+	assert_str(window.text).is_equal("%02d" % (SaveManager.save.radio_track + 1))
+	assert_float(window.scale.y).is_equal_approx(1.0, 0.0001)
+	SaveManager.save = real

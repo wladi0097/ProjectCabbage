@@ -258,3 +258,43 @@ func test_the_lamp_reacts_to_the_hand_and_a_tap_gives_a_small_metal_tink() -> vo
 	assert_object(hint.feel_node).is_same(lamp.get_node("Model"))
 	hint.grabbed.emit()
 	assert_bool((lamp.get_node("Tap") as SoundCue).playing).is_true()
+
+
+## Brings `lamp` on, waits out its warm-up, then lets it go out and waits out the cool-down,
+## checking it eases both ways (never full on the first frame, never dark on the last) and lands
+## exactly on full, then exactly on dark.
+func _eases_on_and_off(lamp: GoldenLamp, glow_time: float) -> void:
+	var glow := lamp.get_node("Glow") as OmniLight3D
+	lamp._process(Lamp.FIRST_WAIT + 0.01)
+	assert_bool(lamp.glowing).is_true()
+	lamp._process(0.0)
+	assert_float(glow.light_energy).is_less(lamp.light_energy)  # Not snapped on.
+	await lamp._ramping.finished
+	lamp._process(0.0)
+	assert_float(glow.light_energy).is_equal_approx(lamp.light_energy, 0.0001)
+	lamp._process(glow_time)
+	assert_bool(lamp.glowing).is_false()
+	assert_float(glow.light_energy).is_greater(0.0)  # Not snapped off.
+	await lamp._ramping.finished
+	assert_float(glow.light_energy).is_equal(0.0)
+	assert_bool(glow.visible).is_false()
+	assert_bool((lamp.get_node("Tag") as Label3D).visible).is_false()
+
+
+func test_the_golden_lamp_warms_up_and_cools_down_like_a_filament_ending_exactly_on_and_off() -> void:
+	stamp()
+	var lamp := spawn()
+	assert_bool(lamp.strike).is_false()
+	await _eases_on_and_off(lamp, SaveManager.save.lamp_time)
+	assert_float(Lamp.WARM_TIME).is_between(0.3, 0.6)
+	assert_float(Lamp.COOL_TIME).is_between(0.4, 0.8)
+
+
+func test_the_research_light_strikes_like_a_tube_and_dies_quickly_ending_exactly_on_and_off() -> void:
+	SaveManager.save.stamped.append("research_light")
+	var light := _light()
+	light._process(0.0)
+	assert_bool(light.strike).is_true()
+	assert_float(Lamp.STRIKE[1] + Lamp.STRIKE[2]).is_greater(1.0 / 6.0)  # Its one flash is slower than 3 Hz.
+	await _eases_on_and_off(light, SaveManager.save.lab_lamp_time)
+
