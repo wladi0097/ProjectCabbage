@@ -27,6 +27,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_1.wav" id="25_lift_off"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_sign.res" id="26_sign"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="27_fit"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_arm_low.res" id="28_arm_low"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_arm_high.res" id="29_arm_high"]
 
 [sub_resource type="StyleBoxFlat" id="NoticePaper"]
 content_margin_left = 20.0
@@ -216,12 +218,62 @@ _data = {
 &"hover": SubResource("Anim_sign_hover")
 }
 
+[sub_resource type="Animation" id="Anim_arms_swing"]
+resource_name = "swing"
+length = 0.98
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ArmLow:rotation:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.75, 0.9),
+"transitions": PackedFloat32Array(-2.4, -1.6, 1),
+"update": 0,
+"values": [0.0, -1.53, -1.48]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ArmHigh:rotation:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.83, 0.98),
+"transitions": PackedFloat32Array(1, -2.4, -1.6, 1),
+"update": 0,
+"values": [0.0, 0.0, -1.53, -1.48]
+}
+
+[sub_resource type="AnimationLibrary" id="Lib_arms"]
+_data = {
+&"swing": SubResource("Anim_arms_swing")
+}
+
 [node name="RocketSite" type="Node3D"]
 script = ExtResource("1_site")
 
 [node name="Pad" type="MeshInstance3D" parent="."]
 gi_mode = 0
 mesh = ExtResource("2_pad")
+
+[node name="Arms" type="Node3D" parent="."]
+
+[node name="ArmLow" type="MeshInstance3D" parent="Arms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9334, 0, -1.9334)
+gi_mode = 0
+mesh = ExtResource("28_arm_low")
+
+[node name="ArmHigh" type="MeshInstance3D" parent="Arms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9334, 0, -1.9334)
+gi_mode = 0
+mesh = ExtResource("29_arm_high")
+
+[node name="Swing" type="AnimationPlayer" parent="Arms"]
+libraries = {
+&"": SubResource("Lib_arms")
+}
 
 [node name="Stack" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)

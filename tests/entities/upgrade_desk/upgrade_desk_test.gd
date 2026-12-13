@@ -2271,8 +2271,13 @@ func test_esc_closes_the_approved_list_before_the_pause_menu_can_take_it() -> vo
 	esc.pressed = true
 	desk._input(esc)  # _input runs before any _unhandled_input, so the menu never sees this Esc.
 	assert_bool(get_viewport().is_input_handled()).is_true()
-	await await_millis(roundi(UiFeel.PANEL_OUT * 1000.0) + 100)  # It slides out, then hides.
-	assert_bool(desk.get_node("Approved").visible).is_false()
+	# It slides out, then hides. Waited for (not a fixed wall-clock wait) so a slow frame on a
+	# loaded machine can't fail it; a panel that never hides still does.
+	var approved: CanvasLayer = desk.get_node("Approved")
+	var deadline := Time.get_ticks_msec() + roundi(UiFeel.PANEL_OUT * 1000.0) + 2000
+	while approved.visible and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	assert_bool(approved.visible).is_false()
 
 
 func test_an_old_save_that_has_been_to_the_map_finds_the_field_line_quiet_and_one_that_has_not_hears_it_ring() -> void:

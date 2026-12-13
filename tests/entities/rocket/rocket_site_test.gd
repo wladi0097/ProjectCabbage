@@ -310,6 +310,42 @@ func test_the_countdown_starts_at_3_with_the_voice_and_its_lift_off_lands_4_and_
 	assert_str((site.get_node("Notice/Text") as Label).text).contains("T-MINUS 3")
 
 
+## The nearest the arm's box comes to the rocket's axis (sideways, m).
+func _arm_gap(arm: MeshInstance3D) -> float:
+	var box := arm.mesh.get_aabb()
+	var gap := INF
+	for k in 8:
+		var p := arm.transform * box.get_endpoint(k)
+		gap = minf(gap, Vector2(p.x, p.z).length())
+	return gap
+
+
+func test_the_launch_arms_swing_clear_when_the_countdown_says_three() -> void:
+	var site := _site(_save(_authorised(), RocketSite.PARTS))
+	var arms: Array[MeshInstance3D] = [site.get_node("Arms/ArmLow"), site.get_node("Arms/ArmHigh")]
+	var swing := (site.get_node("Arms/Swing") as AnimationPlayer).get_animation(&"swing")
+	# On the voice's "three" (before "two"), and swung clear well before the engine lights.
+	assert_float(RocketSite.ARMS_AT).is_between(0.5, site.countdown_step)
+	assert_float(RocketSite.ARMS_AT + swing.length).is_less((RocketSite.COUNT_FROM - RocketSite.IGNITION_AT) * site.countdown_step)
+	for arm in arms:  # At rest they reach in to the stack.
+		assert_float(_arm_gap(arm)).is_less(1.0)
+	site.press()
+	await await_millis(int(RocketSite.ARMS_AT * 1000) - 200)
+	for arm in arms:
+		assert_float(arm.rotation.y).is_equal(0.0)
+	await await_millis(int(swing.length * 1000) + 400)
+	for arm in arms:  # Swung aside, clear of the fins' reach.
+		assert_float(absf(arm.rotation.y)).is_greater(deg_to_rad(80))
+		assert_float(_arm_gap(arm)).is_greater(1.5)
+
+
+func test_after_the_launch_the_arms_stand_swung_clear_of_the_empty_pad() -> void:
+	var save := _save(_authorised(), RocketSite.PARTS)
+	save.rocket_launched = true
+	var site := _site(save)
+	assert_float(_arm_gap(site.get_node("Arms/ArmLow") as MeshInstance3D)).is_greater(1.5)
+
+
 func test_the_rocket_holds_on_the_pad_through_the_count_and_climbs_on_zero() -> void:
 	var site := _site(_save(_authorised(), RocketSite.PARTS))
 	site.countdown_step = 0.2  # Lift-off at 0.6 s.

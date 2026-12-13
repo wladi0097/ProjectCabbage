@@ -10,10 +10,10 @@ extends Node3D
 ## desk card LAUNCH AUTHORISATION stamped (UpgradeDesk.LAUNCH_CARD, dealt once the six are on), the
 ## red launch button rises out of the ground the next time the site is on screen; pressing it counts
 ## down from COUNT_FROM on a paper slip over the launch post (one count per countdown_step, the Voice
-## slot starting with the first), vents on the first count, lights the three lamps on the last three,
-## ignites at IGNITION_AT (exhaust, rumble, shake) and lifts off on zero: the camera jolts (LIFT_OFF_KICK,
-## easing off over KICK_TIME), shakes with the rumble and tips up after the slow first climb, then
-## `launched` is emitted (the telescope sets save.rocket_launched).
+## slot starting with the first), vents on the first count, swings the gantry's service arms clear
+## on the voice's "three" (ARMS_AT), lights the three lamps on the last three, ignites at IGNITION_AT
+## (exhaust, rumble, shake) and lifts off on zero: the camera jolts (LIFT_OFF_KICK, easing off over
+## KICK_TIME), shakes with the rumble and tips up after the slow first climb, then `launched` is emitted (the telescope sets save.rocket_launched).
 ## Front is +z: stencils and the launch post face that way.
 
 signal launched
@@ -92,6 +92,9 @@ const FOLLOW_TILT := 0.55
 ## KICK_TIME s as the rocket climbs away. None of it with camera shake off in the settings.
 const LIFT_OFF_KICK := 0.5
 const KICK_TIME := 1.5
+## The gantry's two service arms swing clear of the rocket (Arms/Swing "swing") this long after the
+## press: on the Voice's "three" (launch_countdown.wav), well before the engine lights.
+const ARMS_AT := 0.9
 ## The engine's rumble at full, once it is lit.
 const RUMBLE_DB := -6.0
 
@@ -136,6 +139,7 @@ var _sign_lit := false
 @onready var _smoke: CPUParticles3D = $Smoke
 @onready var _voice: AudioStreamPlayer = $Voice
 @onready var _rumble: AudioStreamPlayer = $Rumble
+@onready var _arms: AnimationPlayer = $Arms/Swing
 ## The notice is a paper slip in the game's own type (main theme), pinned over its spot on screen.
 @onready var _notice: Control = $Notice
 @onready var _notice_text: Label = $Notice/Text
@@ -244,6 +248,9 @@ func _rebuild() -> void:
 			_present[i] = true
 	_console.visible = can_launch(save) and not save.rocket_launched
 	_console.position.y = 0.0
+	if save.rocket_launched:  # The arms stay swung clear of the empty pad.
+		_arms.play(&"swing")
+		_arms.seek(_arms.current_animation_length, true)
 	_set_console_live(_console.visible)
 
 
@@ -648,6 +655,7 @@ func press() -> void:
 	cap.tween_property(_cap, "position:y", -0.04, 0.08)
 	cap.tween_property(_cap, "position:y", 0.0, 0.2)
 	_count(COUNT_FROM)
+	create_tween().tween_callback(_arms.play.bind(&"swing")).set_delay(ARMS_AT)
 	var tween := create_tween()
 	for left in range(COUNT_FROM - 1, -1, -1):
 		tween.tween_interval(countdown_step)
