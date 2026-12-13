@@ -12,6 +12,26 @@ func test_the_remote_arrives_with_the_family_farm_card() -> void:
 	assert_bool(FarmTv.bought(save)).is_true()
 
 
+func test_in_the_demo_the_remote_never_comes_even_with_the_farm_stamped_or_loaded() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("family_farm")
+	var real := SaveManager.save
+	SaveManager.save = save
+	ProjectSettings.set_setting("game/demo", true)
+	var bought := FarmTv.bought(save)
+	var camera := Camera3D.new()
+	add_child(auto_free(camera))
+	camera.make_current()
+	var tv_set: FarmTv = auto_free(load("res://entities/farm_tv/farm_tv.tscn").instantiate())
+	add_child(tv_set)
+	tv_set._process(0.1)
+	var remote := (tv_set.get_node("Remote") as Node3D).visible
+	ProjectSettings.set_setting("game/demo", false)
+	SaveManager.save = real
+	assert_bool(bought).is_false()
+	assert_bool(remote).override_failure_message("a loaded demo save past the farm shows no remote").is_false()
+
+
 func test_the_tv_view_looks_at_the_glass_nearly_from_the_front_left_of_the_desk() -> void:
 	assert_float(-tv.basis.z.y).is_between(-0.25, -0.1)
 	assert_float(tv.origin.x).is_less(desk.origin.x)

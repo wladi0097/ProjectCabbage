@@ -1,6 +1,7 @@
 class_name FarmTv
 extends Node3D
-## Stage 2's way to the farm: a TV remote drops onto the desk once card `family_farm` is stamped.
+## Stage 2's way to the farm: a TV remote drops onto the desk once card `family_farm` is stamped
+## (never in the demo, `bought`: it ends at that card, and LITTLE MORE, PLEASE plays on without the farm).
 ## Clicked, the camera glides left to an old CRT standing at 45 degrees in the back-left corner of the
 ## L desk (table.blend's left arm, left of the desk view) and frames its glass; the set powers on. The glass shows `ScreenViewport`, a 2D
 ## SubViewport (`screen_scene`), and mouse input over the glass is
@@ -25,6 +26,7 @@ extends Node3D
 ## go_to_tv() is the map's way here (its TO FARM button, in the same dip).
 
 const CARD := "family_farm"
+const Demo := preload("res://globalScripts/demo.gd")
 ## The camera's places and the one order every view switcher lists them in, top to bottom (this set's
 ## keys; the map table's buttons stand in it in its scene): the desk first, then the views as they open
 ## (the farm TV, the map table, the telescope). A switcher leaves out its own view and those not open yet.
@@ -573,8 +575,9 @@ static func hint_shown(back_hover: bool, report_up: bool) -> bool:
 	return back_hover and not report_up
 
 
+## Whether the remote and the set are on the desk: the farm card stamped, in the full game only.
 static func bought(save: SaveGame) -> bool:
-	return save.stamped.has(CARD)
+	return save.stamped.has(CARD) and not Demo.active()
 
 
 ## The camera on the glass (`screen`, as screen_frame) from VIEW_PITCH above, shifted VIEW_SHIFT
