@@ -206,6 +206,17 @@ const REFUSE_HZ := 12.5
 ## The next plot's hover glow: up in HOVER_IN s, down in HOVER_OUT s.
 const HOVER_IN := 0.1
 const HOVER_OUT := 0.14
+## A square turning ripe (seen on the screen): its frame glows a little toward PHOSPHOR (RIPE_FLASH of
+## the way) and fades back over RIPE_FLASH_TIME s; the cabbage settles from RIPE_FROM to full size
+## over RIPE_SETTLE s. Kept faint and short: ripening is frequent. Silent.
+const RIPE_FLASH := 0.35
+const RIPE_FLASH_TIME := 0.2
+const RIPE_FROM := 0.9
+const RIPE_SETTLE := 0.12
+## A square rotting (seen on the screen): its ripe cabbage drains toward DIM in ROT_STEPS hard steps
+## over ROT_TIME s, then the rotten sprite stands.
+const ROT_TIME := 0.4
+const ROT_STEPS := 3
 
 const GLASS := Color(0.05, 0.07, 0.06)
 const PHOSPHOR := Color(0.88, 0.94, 0.89)
@@ -344,6 +355,12 @@ var _seed_from := 0
 var _seed_left := 0.0
 ## The "$" figure at the top right: rolls while the TV is watched.
 var _money := RollingNumber.new()
+## Squares ripening and rotting on the screen now: square -> seconds since; and which squares were
+## ripe and rotten at the last frame (to see the change).
+var _ripening := {}
+var _rotting := {}
+var _was_ripe := PackedByteArray()
+var _was_rotten := PackedByteArray()
 
 ## Something was bought on the screen (a plot cleared, a seed pack): the set flashes its glass.
 signal purchased
@@ -390,6 +407,7 @@ func _process(delta: float) -> void:
 	_leave_left = maxf(_leave_left - delta, 0.0)
 	_arrow_time += delta
 	_step_reactions(delta)
+	_turns(save, delta, watched)
 	for bit: Array in _bits:
 		bit[0] += bit[1] * delta
 		bit[1].y += 900.0 * delta
@@ -419,6 +437,52 @@ func _process(delta: float) -> void:
 		_hover_key = ""  # Nor is anything still pointed at: no stale hint on the way back.
 		_hover_plot(false)
 		_hovering = false
+
+
+## Sees squares turn ripe or rotten since the last frame: while the screen is watched, each starts
+## its moment (_ripening, _rotting); a running moment ages by delta and ends when done.
+func _turns(save: SaveGame, delta: float, watched: bool) -> void:
+	for i: int in _ripening.keys():
+		_ripening[i] += delta
+		if _ripening[i] >= maxf(RIPE_FLASH_TIME, RIPE_SETTLE):
+			_ripening.erase(i)
+	for i: int in _rotting.keys():
+		_rotting[i] += delta
+		if _rotting[i] >= ROT_TIME:
+			_rotting.erase(i)
+	var squares := mini(save.farm_plots, save.farm_growth.size())
+	if _was_ripe.size() != squares:  # First frame, or a field bought: no moments for what stood there.
+		_was_ripe.resize(squares)
+		_was_rotten.resize(squares)
+		for i in squares:
+			_was_ripe[i] = int(is_ripe(save, i))
+			_was_rotten[i] = int(save.farm_growth[i] == ROTTEN)
+		return
+	for i in squares:
+		var ripe := int(is_ripe(save, i))
+		var rotten := int(save.farm_growth[i] == ROTTEN)
+		if watched and ripe > _was_ripe[i]:
+			_ripening[i] = 0.0
+		if watched and rotten > _was_rotten[i]:
+			_rotting[i] = 0.0
+		_was_ripe[i] = ripe
+		_was_rotten[i] = rotten
+
+
+## How far toward PHOSPHOR a ripening square's frame glows 	 s into its moment (0: not at all).
+static func ripe_flash(t: float) -> float:
+	return RIPE_FLASH * clampf(1.0 - t / RIPE_FLASH_TIME, 0.0, 1.0)
+
+
+## The size of a ripening cabbage 	 s into its moment: RIPE_FROM settling to 1 (cubic, no overshoot).
+static func ripe_scale(t: float) -> float:
+	var k := clampf(t / RIPE_SETTLE, 0.0, 1.0)
+	return lerpf(RIPE_FROM, 1.0, 1.0 - pow(1.0 - k, 3.0))
+
+
+## How far a rotting crop has drained toward DIM 	 s into its moment, in ROT_STEPS hard steps (1: all).
+static func rot_drain(t: float) -> float:
+	return floorf(clampf(t / ROT_TIME, 0.0, 1.0) * ROT_STEPS) / ROT_STEPS
 
 
 ## The screen's terminal font: a bold monospace (the scene's theme uses it too).
@@ -1588,9 +1652,12 @@ func _draw_square(save: SaveGame, i: int) -> void:
 	# Bare soil, brighter under a seed about to go in (an empty square, or a farm with a slot free).
 	var lit := _held and i == _hot and can_sow(save, i)
 	draw_rect(r, SOIL_HI if i == _hot and (_held or not open) else SOIL)
-	draw_rect(r, PHOSPHOR if lit else LINE, false, 2.0)
+	draw_rect(r, PHOSPHOR if lit else LINE.lerp(PHOSPHOR, ripe_flash(_ripening.get(i, RIPE_FLASH_TIME))), false, 2.0)
 	draw_texture_rect(soil_of(save, i), sprite_rect(r), false, Color(1.35, 1.35, 1.3) if lit else Color.WHITE)
 	if open:
+		return
+	if grown == ROTTEN and _rotting.has(i):  # Rotting: the ripe cabbage drains away in hard steps first.
+		draw_texture_rect(FARM_CABBAGE if is_farm(save, i) else CABBAGE_SPRITE, sprite_rect(r), false, Color.WHITE.lerp(DIM, rot_drain(_rotting[i])))
 		return
 	if grown == ROTTEN:
 		draw_texture_rect(crop_of(save, i), sprite_rect(r), false)
@@ -1705,6 +1772,7 @@ func _draw_cabbage(save: SaveGame, i: int) -> void:
 	var place := Transform2D(turn, r.get_center() + lean) * stretch * Transform2D(-turn, Vector2.ZERO)
 	draw_set_transform_matrix(place)
 	var sprite := sprite_rect(r)
+	sprite.size *= ripe_scale(_ripening.get(i, RIPE_SETTLE))  # Just ripe: it settles to full size.
 	var gold := is_golden(save, i)
 	draw_texture_rect(crop_of(save, i), Rect2(-sprite.size * 0.5, sprite.size), false)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

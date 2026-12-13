@@ -2449,3 +2449,49 @@ func test_the_money_on_the_tv_rolls_to_a_new_total_and_ends_exactly_on_it() -> v
 	assert_bool(screen._money.rolling()).is_true()  # Rolls, no jump.
 	screen._money._roll.custom_step(1.0)
 	assert_int(screen._money.value()).is_equal(1234)
+
+
+func test_ripening_flashes_faintly_and_briefly_and_the_cabbage_settles_to_full_size() -> void:
+	assert_float(FarmScreen.ripe_flash(0.0)).is_less_equal(0.5)  # Faint: never the full phosphor.
+	assert_float(FarmScreen.RIPE_FLASH_TIME).is_less_equal(0.25)  # Short.
+	assert_float(FarmScreen.ripe_flash(FarmScreen.RIPE_FLASH_TIME)).is_equal(0.0)
+	assert_float(FarmScreen.ripe_scale(0.0)).is_equal_approx(0.9, 0.0001)
+	assert_float(FarmScreen.ripe_scale(FarmScreen.RIPE_SETTLE)).is_equal(1.0)
+	assert_float(FarmScreen.ripe_scale(10.0)).is_equal(1.0)  # No overshoot, nothing left behind.
+
+
+func test_rot_drains_the_crop_in_three_hard_steps_and_ends_fully_drained() -> void:
+	var levels := {}
+	for k in 41:
+		levels[FarmScreen.rot_drain(FarmScreen.ROT_TIME * k / 40.0)] = true
+	assert_array(levels.keys()).contains_exactly([0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0])
+	assert_float(FarmScreen.rot_drain(FarmScreen.ROT_TIME)).is_equal(1.0)
+
+
+func test_a_square_seen_turning_ripe_or_rotten_plays_its_moment_once_and_then_rests() -> void:
+	var save := _farm()
+	save.overripe = true
+	FarmScreen.plant(save, 0, 1.0)
+	var screen := _screen(save)
+	screen._turns(save, 0.0, true)  # What stands now: no moments.
+	assert_bool(screen._ripening.is_empty() and screen._rotting.is_empty()).is_true()
+	FarmScreen.tick(save, FarmScreen.grow_time(save))
+	screen._turns(save, 0.0, true)
+	assert_bool(screen._ripening.has(0)).is_true()
+	screen._turns(save, 1.0, true)
+	assert_bool(screen._ripening.has(0)).is_false()  # Done: drawn at full size, plain frame.
+	save.farm_growth[0] = FarmScreen.ROTTEN
+	screen._turns(save, 0.0, true)
+	assert_bool(screen._rotting.has(0)).is_true()
+	screen._turns(save, FarmScreen.ROT_TIME, true)
+	assert_bool(screen._rotting.has(0)).is_false()  # Done: the rotten sprite stands.
+
+
+func test_a_square_turning_ripe_while_the_screen_is_not_watched_plays_no_moment() -> void:
+	var save := _farm()
+	FarmScreen.plant(save, 0, 1.0)
+	var screen := _screen(save)
+	screen._turns(save, 0.0, false)
+	FarmScreen.tick(save, FarmScreen.grow_time(save))
+	screen._turns(save, 0.0, false)
+	assert_bool(screen._ripening.is_empty()).is_true()

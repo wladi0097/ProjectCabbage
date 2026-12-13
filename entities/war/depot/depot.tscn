@@ -25,6 +25,22 @@ size = Vector2(0.03, 0.03)
 [sub_resource type="Gradient" id="DustFade"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
+[sub_resource type="StandardMaterial3D" id="GaugeTrackMat"]
+albedo_color = Color(0.11, 0.12, 0.115, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="GaugeTrack"]
+material = SubResource("GaugeTrackMat")
+size = Vector3(0.144, 0.002, 0.014)
+
+[sub_resource type="StandardMaterial3D" id="GaugeInkMat"]
+albedo_color = Color(0.66, 0.7, 0.68, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="GaugeInk"]
+material = SubResource("GaugeInkMat")
+size = Vector3(0.136, 0.002, 0.008)
+
 [sub_resource type="AudioStreamRandomizer" id="Rand_root_Drop"]
 random_pitch = 1.03
 random_volume_offset_db = 1.0
@@ -88,3 +104,23 @@ stream = SubResource("Rand_root_Rattle")
 bus = &"SFX"
 script = ExtResource("3_cue")
 min_interval = 0.3
+
+[node name="Gauge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018, 0.112, 0.108)
+visible = false
+
+[node name="Track" type="MeshInstance3D" parent="Gauge"]
+gi_mode = 0
+mesh = SubResource("GaugeTrack")
+
+[node name="Fill" type="Node3D" parent="Gauge"]
+transform = Transform3D(0.001, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, 0.0012, 0)
+
+[node name="Ink" type="MeshInstance3D" parent="Gauge/Fill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, 0, 0)
+gi_mode = 0
+mesh = SubResource("GaugeInk")
+
+[node name="Watch" type="Timer" parent="."]
+wait_time = 0.25
+autostart = true

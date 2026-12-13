@@ -13,6 +13,8 @@ uniform vec2 art_size = vec2(3200.0, 1800.0);
 // The spreading edge is this soft (px).
 uniform float soft = 24.0;
 uniform bool patchy = false;
+// `under`: the patches stay shown beyond the spreading edge (SOME turning ALL: the rest fills in round them).
+uniform bool under = false;
 // The patches: their size (px), how much of the land they cover (0..1) and how strongly they print.
 uniform float patch_size = 46.0;
 uniform float patch_cover = 0.42;
@@ -35,10 +37,11 @@ void fragment() {
 	vec2 away = px - from;
 	float edge = reach * (1.0 + 0.06 * sin(atan(away.y, away.x) * 7.0));
 	float shown = smoothstep(edge, edge - soft, length(away));
-	if (patchy) {
+	if (patchy || under) {
 		vec2 p = px / patch_size;
 		float n = 0.65 * noise(p) + 0.35 * noise(p * 2.7 + 17.0);
-		shown *= patch_ink * smoothstep(1.0 - patch_cover - 0.03, 1.0 - patch_cover + 0.03, n);
+		float patches = patch_ink * smoothstep(1.0 - patch_cover - 0.03, 1.0 - patch_cover + 0.03, n);
+		shown = patchy ? shown * patches : max(shown, patches);
 	}
 	COLOR = vec4(art.rgb, art.a * shown);
 }

@@ -76,6 +76,14 @@ const TOKEN := Rect2(-110, -110, 220, 220)
 const OWNED_ART := "res://assets/sprites/maps/world_owned/%s.svg"
 ## An owned country's overlay reaches FULL px from its holding point (all of the sheet).
 const FULL := 5000.0
+## A country whose share went up while the sheet was away spreads its pattern in from its holding
+## point once the sheet lies open: SPREAD_AFTER s after it lands, over SPREAD_SOME s (some farms) or
+## SPREAD_ALL s (all of them), with the farm register's SpreadShort / SpreadLong cue ($Flash).
+const SPREAD_AFTER := 0.25
+const SPREAD_SOME := 0.9
+const SPREAD_ALL := 1.6
+## The shader's soft edge (country_spread.gdshader `soft`, px): the reach goes that much past the land.
+const SPREAD_SOFT := 24.0
 
 ## The three looks of a country on the world sheet (share).
 enum Share { NONE, SOME, ALL }
@@ -89,8 +97,15 @@ var _shown := -1
 var _ink: Color
 ## The outline's own ink (the scene's), for a country that opens.
 var _open_ink: Color
+## Each country's share as last shown (none on the first refresh: a loaded save does not spread), the
+## countries waiting to spread in (shown up to reach 0) and the spread running.
+var _shares: Dictionary[StringName, Share] = {}
+var _to_spread: Array[StringName] = []
+var _spread: Tween
 
 @onready var _refuse_sound: SoundCue = $Flash/Refuse
+@onready var _spread_short: SoundCue = $Flash/SpreadShort
+@onready var _spread_long: SoundCue = $Flash/SpreadLong
 
 ## CHAPTER 4'S BANDIT CAMPS (BanditCamp): the camp standing is a red marker (`Camp`: a pin, no
 ## lettering; its UNREST LEVEL is on the paper, in the hint and on the fight) at a point inside its country's outline drawn from its seed (camp_pixel). The
@@ -151,6 +166,8 @@ func _process(delta: float) -> void:
 		refresh()
 	if save.bandit_camp != _shown_camp:
 		_show_camp()
+	if not _to_spread.is_empty() and open >= 1.0 and _spread == null:
+		_spread_in()
 	_spoils_wait -= delta
 	if _spoils_wait <= 0.0 or save.bandit_camp != _spoils_camp:
 		show_spoils()
@@ -303,9 +320,63 @@ func refresh() -> void:
 		if layer.visible and layer.texture == null:
 			layer.texture = load(OWNED_ART % country)
 		var ink := layer.material as ShaderMaterial
-		ink.set_shader_parameter(&"reach", FULL)
+		if _shares.has(country) and shown > _shares[country] and not _to_spread.has(country):
+			_to_spread.append(country)
+			ink.set_shader_parameter(&"under", _shares[country] == Share.SOME)  # Its patches stay while the rest fills in.
+		if not _to_spread.has(country):
+			ink.set_shader_parameter(&"reach", FULL)
+			ink.set_shader_parameter(&"under", false)
+		elif _spread == null:
+			ink.set_shader_parameter(&"reach", 0.0)
 		ink.set_shader_parameter(&"patchy", shown == Share.SOME)
+		_shares[country] = shown
 		_outline(country).visible = country == _hot
+	reprint()
+
+
+## How far (px) country's pattern must reach from its holding point to cover all of it: its
+## outline's farthest corner, plus the shader's wobble and soft edge.
+func spread_extent(country: StringName) -> float:
+	var ink := _layer(country).material as ShaderMaterial
+	var from: Vector2 = ink.get_shader_parameter(&"from")
+	var far := 0.0
+	for point in _outline(country).points:
+		far = maxf(far, from.distance_to(point))
+	return far * 1.07 + SPREAD_SOFT
+
+
+## How long country's pattern takes to spread in at shown (SPREAD_SOME, or SPREAD_ALL for the whole).
+static func spread_time(shown: Share) -> float:
+	return SPREAD_ALL if shown == Share.ALL else SPREAD_SOME
+
+
+## The countries waiting spread their pattern in, all together, from their holding points; the page
+## prints each step, and at the end their reach is the whole sheet.
+func _spread_in() -> void:
+	var save: SaveGame = SaveManager.save
+	_spread = create_tween().set_parallel()
+	for country in _to_spread:
+		var shown := share(save, country)
+		_spread.tween_method(_reach.bind(country), 0.0, spread_extent(country), spread_time(shown)).set_delay(SPREAD_AFTER) \
+				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var whole := _to_spread.any(func(country: StringName) -> bool: return share(save, country) == Share.ALL)
+	var first := _sites[_to_spread[0]].global_position
+	_spread.tween_callback((_spread_long if whole else _spread_short).cue.bind(first)).set_delay(SPREAD_AFTER)
+	_spread.chain().tween_callback(_spread_done)
+
+
+func _reach(px: float, country: StringName) -> void:
+	(_layer(country).material as ShaderMaterial).set_shader_parameter(&"reach", px)
+	reprint()
+
+
+func _spread_done() -> void:
+	for country in _to_spread:
+		var ink := _layer(country).material as ShaderMaterial
+		ink.set_shader_parameter(&"reach", FULL)
+		ink.set_shader_parameter(&"under", false)
+	_to_spread.clear()
+	_spread = null
 	reprint()
 
 
