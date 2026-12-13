@@ -639,9 +639,10 @@ static func stamp(times: Dictionary, id: String, now: int) -> bool:
 	return true
 
 
-## Signs boss report `id` into the FILES: listed in `reports`, its time kept (report_times).
+## Signs boss report `id` into the FILES: listed in `reports` once, its time kept (report_times).
 func file_report(id: String) -> void:
-	reports.append(id)
+	if not reports.has(id):
+		reports.append(id)
 	stamp(report_times, id, int(Time.get_unix_time_from_system()))
 
 

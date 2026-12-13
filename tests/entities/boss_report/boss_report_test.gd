@@ -465,14 +465,17 @@ func test_the_transfer_paper_offers_transfer_file_and_open_new_file_and_no_signa
 	Report.up = false
 
 
-func test_open_new_file_files_the_transfer_paper_and_it_is_never_asked_again() -> void:
+func test_open_new_file_files_and_saves_the_answer_at_once_so_quitting_during_the_fly_off_never_asks_again() -> void:
 	var real := SaveManager.save
 	var boss := _transfer_up()
 	var save := SaveManager.save
+	save.last_played = 0
 	(boss.get_node("Paper/Transfer/NewFile") as Button).pressed.emit()
+	assert_array(Array(save.reports)).contains(["transfer"])
+	assert_int(save.last_played).override_failure_message("written at once (write_save)").is_greater(0)
 	for i in 4:
 		boss._process(Report.FLY_TIME / 2.0)
-	assert_array(Array(save.reports)).contains(["transfer"])
+	assert_int(Array(save.reports).count("transfer")).is_equal(1)
 	assert_array(Report.due(save)).not_contains(["transfer"])
 	assert_array(Report.due(save)).contains(["welcome"])  # The new game goes on.
 	SaveManager.save = real

@@ -59,19 +59,23 @@ func test_the_running_build_saves_and_reports_its_own_files() -> void:
 	assert_str(SaveManager.log_prev_path).is_equal("user://" + files[2])
 
 
-func test_transfer_file_replaces_the_new_games_save_with_the_demos_and_never_changes_the_demo_files() -> void:
+func test_transfer_file_carries_on_with_the_demos_save_rotates_the_full_log_and_never_changes_the_demo_files() -> void:
 	var dir := _adopt_dir()
-	FileAccess.open(dir.path_join("savegame_demo.tres"), FileAccess.WRITE).store_string("demo save")
-	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log")
-	FileAccess.open(dir.path_join("savegame.tres"), FileAccess.WRITE).store_string("new full save")
-	FileAccess.open(dir.path_join("playtest_log.csv"), FileAccess.WRITE).store_string("new full log")
+	_save_at(dir.path_join("savegame_demo.tres"), 3)
+	_write(dir.path_join("playtest_log_demo.csv"), "demo log")
+	var flagged := _save_at(dir.path_join("savegame.tres"), 0)
+	flagged.demo_transfer = true
+	_write(dir.path_join("playtest_log.csv"), "new full log")
+	var demo_before := FileAccess.get_file_as_bytes(dir.path_join("savegame_demo.tres"))
 
-	SaveManagerScript.adopt_demo_files(dir)
+	assert_bool(SaveManagerScript.adopt_demo_files(dir)).is_true()
 
-	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame.tres"))).is_equal("demo save")
+	var loaded := SaveManagerScript.load_file(dir.path_join("savegame.tres"))
+	assert_int(loaded.sold).is_equal(3)
+	assert_array(BossReport.due(loaded)).not_contains(["transfer"])
 	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log.csv"))).is_equal("demo log")
 	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log_prev.csv"))).is_equal("new full log")
-	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame_demo.tres"))).is_equal("demo save")
+	assert_array(Array(FileAccess.get_file_as_bytes(dir.path_join("savegame_demo.tres")))).is_equal(Array(demo_before))
 	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log_demo.csv"))).is_equal("demo log")
 	_remove_dir(dir)
 
@@ -91,22 +95,37 @@ func test_a_new_full_game_asks_about_the_transfer_only_when_a_demo_save_is_there
 	_remove_dir(dir)
 
 
-func test_open_new_file_is_kept_in_the_save_so_the_next_launch_never_asks_again() -> void:
+func test_an_older_full_save_beside_a_demo_save_is_never_asked_about_the_transfer() -> void:
 	var dir := _adopt_dir()
-	var fresh := SaveGame.new()
-	fresh.demo_transfer = true
-	fresh.file_report("transfer")
-	assert_int(SaveManagerScript.write_resource(fresh, dir.path_join("savegame.tres"))).is_equal(OK)
-	var loaded := ResourceLoader.load(dir.path_join("savegame.tres"), "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-	assert_bool(loaded.demo_transfer).is_true()
-	assert_array(BossReport.due(loaded)).not_contains(["transfer"])
+	_save_at(dir.path_join("savegame_demo.tres"), 3)
+	_save_at(dir.path_join("savegame.tres"), 50)
+	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame.tres"))).not_contains("demo_transfer")
+	var older := SaveManagerScript.load_file(dir.path_join("savegame.tres"))
+	assert_bool(SaveManagerScript.transfer_asked(older, dir, false)).is_false()
+	assert_bool(SaveManagerScript.transfer_asked(null, dir, false)).override_failure_message("only a new save is flagged").is_true()
+	_remove_dir(dir)
+
+
+func test_a_flagged_save_whose_demo_save_has_vanished_starts_a_plain_new_game_and_never_asks_again() -> void:
+	var dir := _adopt_dir()
+	var flagged := _save_at(dir.path_join("savegame.tres"), 0)
+	flagged.demo_transfer = true
+	_write(dir.path_join("playtest_log.csv"), "new full log")
+	assert_bool(SaveManagerScript.transfer_asked(flagged, dir, false)).override_failure_message("a cloud save on a PC without the demo").is_false()
+	assert_bool(SaveManagerScript.adopt_demo_files(dir)).override_failure_message("TRANSFER FILE with the demo gone").is_false()
+	_write(dir.path_join("savegame_demo.tres"), "not a save")
+	assert_bool(SaveManagerScript.transfer_asked(null, dir, false)).is_true()
+	assert_bool(SaveManagerScript.adopt_demo_files(dir)).override_failure_message("a demo save that does not load").is_false()
+	assert_array(Array(DirAccess.get_files_at(dir))).contains_exactly_in_any_order(["savegame.tres", "playtest_log.csv", "savegame_demo.tres"])
+	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame_demo.tres"))).is_equal("not a save")
+	assert_int(SaveManagerScript.load_file(dir.path_join("savegame.tres")).sold).is_equal(0)
 	_remove_dir(dir)
 
 
 func test_without_a_demo_save_the_full_game_adopts_nothing() -> void:
 	var dir := _adopt_dir()
 	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log")
-	SaveManagerScript.adopt_demo_files(dir)
+	assert_bool(SaveManagerScript.adopt_demo_files(dir)).is_false()
 	assert_array(Array(DirAccess.get_files_at(dir))).contains_exactly(["playtest_log_demo.csv"])
 	_remove_dir(dir)
 
@@ -136,15 +155,16 @@ func test_the_farm_snapshot_is_written_once_at_the_farm_stamp_and_later_play_nev
 
 func test_the_full_game_takes_over_the_farm_snapshot_never_the_play_after_it() -> void:
 	var dir := _adopt_dir()
-	FileAccess.open(dir.path_join("savegame_demo.tres"), FileAccess.WRITE).store_string("demo played on")
-	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log played on")
-	FileAccess.open(dir.path_join("savegame_demo_farm.tres"), FileAccess.WRITE).store_string("farm stamped")
-	FileAccess.open(dir.path_join("playtest_log_demo_farm.csv"), FileAccess.WRITE).store_string("log to the farm")
+	_save_at(dir.path_join("savegame_demo.tres"), 900)
+	_write(dir.path_join("playtest_log_demo.csv"), "demo log played on")
+	_save_at(dir.path_join("savegame_demo_farm.tres"), 120)
+	_write(dir.path_join("playtest_log_demo_farm.csv"), "log to the farm")
 
-	SaveManagerScript.adopt_demo_files(dir)
+	assert_bool(SaveManagerScript.adopt_demo_files(dir)).is_true()
 
-	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame.tres"))).is_equal("farm stamped")
+	assert_int(SaveManagerScript.load_file(dir.path_join("savegame.tres")).sold).is_equal(120)
 	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log.csv"))).is_equal("log to the farm")
+	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log_demo.csv"))).is_equal("demo log played on")
 	_remove_dir(dir)
 
 
@@ -175,6 +195,18 @@ func _adopt_dir() -> String:
 		_remove_dir(dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	return dir
+
+
+## A save with `sold` cabbages (to tell saves apart) written to `path`, returned.
+func _save_at(path: String, sold: int) -> SaveGame:
+	var save := SaveGame.new()
+	save.sold = sold
+	assert_int(SaveManagerScript.write_resource(save, path)).is_equal(OK)
+	return save
+
+
+func _write(path: String, text: String) -> void:
+	FileAccess.open(path, FileAccess.WRITE).store_string(text)
 
 
 func _remove_dir(dir: String) -> void:

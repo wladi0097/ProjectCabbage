@@ -176,15 +176,31 @@ static func demo_transfer_offered(dir: String, demo: bool) -> bool:
 ## TRANSFER FILE on the transfer paper: the demo's save and log in `dir` replace the full game's (the
 ## full log moves to prev first), so the demo's progress carries on: the farm snapshot if there is
 ## one (DEMO_FARM_FILES: nothing played past the demo's end), else the demo save (from before the
-## snapshot). The demo's files are only read.
-static func adopt_demo_files(dir: String) -> void:
+## snapshot). The demo's files are only read. False, nothing changed: no demo save there, or it does
+## not load.
+static func adopt_demo_files(dir: String) -> bool:
 	var from := DEMO_FARM_FILES if FileAccess.file_exists(dir.path_join(DEMO_FARM_FILES[0])) else DEMO_FILES
-	if not FileAccess.file_exists(dir.path_join(from[0])):
-		return
+	if load_file(dir.path_join(from[0])) == null:
+		return false
 	rotate_log(dir.path_join(FULL_FILES[1]), dir.path_join(FULL_FILES[2]))
 	for i in 2:
 		if FileAccess.file_exists(dir.path_join(from[i])):
 			DirAccess.copy_absolute(dir.path_join(from[i]), dir.path_join(FULL_FILES[i]))
+	return true
+
+
+## Whether the save `loaded` from disk (null: none, so a new game) asks about the demo transfer
+## (SaveGame.demo_transfer): only a new save, and only while a demo save in `dir` can still be adopted
+## (gone since, e.g. a cloud save on a PC without the demo: it never asks).
+static func transfer_asked(loaded: SaveGame, dir: String, demo: bool) -> bool:
+	return (loaded == null or loaded.demo_transfer) and demo_transfer_offered(dir, demo)
+
+
+## The SaveGame at `path`, null if there is none or it does not load.
+static func load_file(path: String) -> SaveGame:
+	if not FileAccess.file_exists(path):
+		return null
+	return SafeResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 
 
 ## Test scenes and -s probe scripts never write the player's save, on any path (autosave, quit, reset).
@@ -213,16 +229,18 @@ func write_settings() -> void:
 
 
 func load_save() -> void:
-	if FileAccess.file_exists(save_path):
-		save = SafeResourceLoader.load(save_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-		saved_at = save.last_played if save != null else 0
+	save = load_file(save_path)
+	saved_at = save.last_played if save != null else 0
 	seconds_away = away_seconds(save.last_played, int(Time.get_unix_time_from_system())) if save != null else 0
 	_played_since_msec = Time.get_ticks_msec()
 	if save == null:
 		save = _new_save()
-		save.demo_transfer = writes_allowed() and demo_transfer_offered(OS.get_user_data_dir(), Demo.active())
+		save.demo_transfer = writes_allowed() and transfer_asked(null, OS.get_user_data_dir(), Demo.active())
 		write_save()
-	elif adopt_log(save, log_path, writes_allowed()):
+		return
+	if save.demo_transfer:  # Cleared once no demo save is left to adopt: the paper never comes.
+		save.demo_transfer = transfer_asked(save, OS.get_user_data_dir(), Demo.active())
+	if adopt_log(save, log_path, writes_allowed()):
 		write_save()
 
 
@@ -284,13 +302,17 @@ func replace_save(replacement: SaveGame) -> void:
 	get_tree().reload_current_scene()
 
 
-## TRANSFER FILE: the demo's progress replaces this new game (adopt_demo_files) and the world reloads on it.
+## TRANSFER FILE: the demo's progress replaces this new game (adopt_demo_files) and the world reloads on
+## it. No demo save left to adopt (or the copy fails to load): the new game goes on. The question is
+## answered either way, so it never comes again.
 func transfer_demo() -> void:
 	_log_file = null  # Closed, so it can be moved.
-	if writes_allowed():
-		adopt_demo_files(OS.get_user_data_dir())
-	save = null
-	load_save()
+	if writes_allowed() and adopt_demo_files(OS.get_user_data_dir()):
+		load_save()
+	if save.demo_transfer:
+		save.file_report("transfer")
+	write_save()
+	log_event("session", str(seconds_away))  # The adopted log lacks this launch's (it went to prev).
 	get_tree().reload_current_scene()
 
 

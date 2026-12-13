@@ -186,8 +186,6 @@ func _process(delta: float) -> void:
 	_paper.position = centre - SIZE * 0.5
 	if p >= 1.0:
 		SaveManager.save.file_report(_id)  # Filed only once signed: quit before, it comes again.
-		if _id == "transfer":
-			SaveManager.write_save()  # Answered for good, even if the game ends before the next autosave.
 		_id = ""
 		_paper.visible = false
 		_backdrop.visible = false
@@ -414,8 +412,11 @@ func _on_transfer_pressed() -> void:
 	SaveManager.transfer_demo()
 
 
-## OPEN NEW FILE: the paper is filed (never asked again) and the new game goes on with the welcome.
+## OPEN NEW FILE: the paper is filed and saved at once (never asked again, even if the game ends
+## during the fly-off) and the new game goes on with the welcome.
 func _on_new_file_pressed() -> void:
 	if _leaving >= 0.0:
 		return
+	SaveManager.save.file_report("transfer")
+	SaveManager.write_save()
 	_leaving = 0.0
