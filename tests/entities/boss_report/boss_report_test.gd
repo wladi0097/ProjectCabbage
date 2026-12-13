@@ -15,6 +15,7 @@ func before_test() -> void:
 func after_test() -> void:
 	TranslationServer.set_locale(_locale)
 	ProjectSettings.set_setting("game/demo", false)
+	Events.Demo.extra = false
 
 
 func test_a_new_game_opens_with_the_welcome_report_alone() -> void:
@@ -81,7 +82,7 @@ func test_one_stroke_across_the_signature_field_is_enough_ink_to_sign() -> void:
 
 func test_the_ok_and_wishlist_buttons_lie_clear_of_the_signature_field_and_each_other() -> void:
 	assert_bool(Report.OK_BOX.intersects(Report.SIGN_BOX)).is_false()
-	assert_bool(Report.OK_BOX.intersects(Report.WISH_BOX)).is_false()
+	assert_float(Report.OK_BOX.position.y).is_greater_equal(Report.BUTTONS_Y)
 	assert_bool(Rect2(Vector2.ZERO, Report.SIZE).encloses(Report.OK_BOX)).is_true()
 	assert_bool(Rect2(Vector2.ZERO, Report.SIZE).encloses(Report.SIGN_BOX)).is_true()
 
@@ -351,3 +352,80 @@ func test_signing_a_report_plays_the_pen_and_lifting_it_stops_the_sound() -> voi
 	boss._scratch(false)
 	assert_bool(pen.playing).is_false()
 	Report.up = false  # Static: a report left "up" would excuse misses in later suites.
+
+
+## The demo's end paper up (Demo.over, its memo shown), with no memo layer in the way.
+func _demo_end_up() -> Report:
+	var save := SaveGame.new()
+	save.reports = PackedStringArray(["welcome"])
+	save.stamped.append("family_farm")
+	save.milestones.append("demo_complete")
+	SaveManager.save = save
+	ProjectSettings.set_setting("game/demo", true)
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	add_child(boss)
+	boss._process(0.6)
+	return boss
+
+
+func test_the_end_papers_buttons_light_up_and_click_like_every_other_button() -> void:
+	var real := SaveManager.save
+	var boss := _demo_end_up()
+	await get_tree().process_frame
+	for id in ["Wish", "More", "Done"]:
+		var button := boss.get_node("Paper/Buttons/" + id) as Button
+		assert_bool(button.is_visible_in_tree()).override_failure_message(id + " shows").is_true()
+		assert_bool(UiFeel.hooked(button)).override_failure_message(id + " has the feel").is_true()
+		button.mouse_entered.emit()
+		UiFeel.finish(button)
+		assert_that(button.self_modulate).override_failure_message(id + " lit").is_equal(UiFeel.HOVER_LIGHT)
+		assert_object(button.get_theme_stylebox("hover")).override_failure_message(id + " hover style") \
+				.is_not_same(button.get_theme_stylebox("normal"))
+		button.mouse_exited.emit()
+	SaveManager.save = real
+	Report.up = false
+
+
+func test_little_more_please_files_the_end_paper_and_the_demo_plays_on() -> void:
+	var real := SaveManager.save
+	var boss := _demo_end_up()
+	var save := SaveManager.save
+	assert_bool(Report.up).is_true()
+	(boss.get_node("Paper/Buttons/More") as Button).pressed.emit()
+	assert_bool(Events.Demo.over(save)).is_false()
+	assert_array(Report.due(save)).not_contains(["demo_end"])
+	for i in 4:
+		boss._process(Report.FLY_TIME / 2.0)
+	assert_bool(Report.up).override_failure_message("filed, the desk free again").is_false()
+	boss._process(0.6)
+	assert_bool(Report.up).override_failure_message("never comes straight back").is_false()
+	SaveManager.save = real
+
+
+func test_little_more_please_is_offered_only_until_chapter_2s_last_card_then_the_demo_ends_for_good() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("family_farm")
+	ProjectSettings.set_setting("game/demo", true)
+	Events.Demo.extra = true
+	assert_bool(Events.Demo.over(save)).is_false()
+	save.stamped.append(Events.EVENTS.invest_in_growth.card)  # Chapter 3 starts there.
+	assert_bool(Events.Demo.over(save)).is_true()
+	assert_bool(Events.Demo.extra_allowed(save)).is_false()
+	assert_str(SaveGame.DESK_CARD).is_equal(UpgradeDesk.FARM_CARD)
+
+
+func test_the_end_papers_button_labels_fit_their_buttons_in_every_language() -> void:
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	add_child(boss)
+	for locale in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for id in ["Wish", "More", "Done"]:
+			var button := boss.get_node("Paper/Buttons/" + id) as Button
+			var font := button.get_theme_font("font")
+			var size := button.get_theme_font_size("font_size")
+			var text := TranslationServer.translate(button.text)
+			var box := button.size - Vector2(8, 4)
+			var used := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, box.x, size) \
+					if button.autowrap_mode != TextServer.AUTOWRAP_OFF else font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
+			assert_bool(used.x <= box.x and used.y <= box.y) \
+					.override_failure_message("%s %s: %s needs %s in %s" % [locale, id, text, used, box]).is_true()

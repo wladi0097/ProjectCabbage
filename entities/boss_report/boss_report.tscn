@@ -6,6 +6,51 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_hover_1.wav" id="4_rustle"]
 [ext_resource type="PackedScene" path="res://ui/sub/alpha_end.tscn" id="5_alpha"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/pen_scribble_1.wav" id="6_pen"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="7_font"]
+
+[sub_resource type="StyleBoxFlat" id="wish_normal"]
+bg_color = Color(0.4, 0.6, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="wish_hover"]
+bg_color = Color(0.47, 0.69, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="wish_pressed"]
+bg_color = Color(0.33, 0.5, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="done_normal"]
+bg_color = Color(0.13, 0.15, 0.14, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="done_hover"]
+bg_color = Color(0.24, 0.27, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="done_pressed"]
+bg_color = Color(0.08, 0.09, 0.09, 1)
+
+[sub_resource type="StyleBoxFlat" id="more_normal"]
+bg_color = Color(0.13, 0.15, 0.14, 0.06)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="more_hover"]
+bg_color = Color(0.13, 0.15, 0.14, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="more_pressed"]
+bg_color = Color(0.13, 0.15, 0.14, 0.26)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 1)
+
+[sub_resource type="StyleBoxEmpty" id="no_focus"]
 
 [node name="BossReport" type="CanvasLayer"]
 layer = 8
@@ -27,6 +72,72 @@ anchors_preset = 0
 offset_right = 640.0
 offset_bottom = 330.0
 
+[node name="Buttons" type="Control" parent="Paper"]
+visible = false
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 400.0
+mouse_filter = 2
+
+[node name="Wish" type="Button" parent="Paper/Buttons"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 312.0
+offset_right = 250.0
+offset_bottom = 374.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 0.66, 1)
+theme_override_colors/font_hover_color = Color(0.84, 0.94, 0.66, 1)
+theme_override_colors/font_pressed_color = Color(0.84, 0.94, 0.66, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/focus = SubResource("no_focus")
+theme_override_styles/hover = SubResource("wish_hover")
+theme_override_styles/pressed = SubResource("wish_pressed")
+theme_override_styles/normal = SubResource("wish_normal")
+text = "WISHLIST ON STEAM"
+autowrap_mode = 3
+
+[node name="More" type="Button" parent="Paper/Buttons"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 312.0
+offset_right = 450.0
+offset_bottom = 374.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/focus = SubResource("no_focus")
+theme_override_styles/hover = SubResource("more_hover")
+theme_override_styles/pressed = SubResource("more_pressed")
+theme_override_styles/normal = SubResource("more_normal")
+text = "LITTLE MORE, PLEASE"
+autowrap_mode = 3
+
+[node name="Done" type="Button" parent="Paper/Buttons"]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 312.0
+offset_right = 610.0
+offset_bottom = 374.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.72, 0.73, 0.69, 1)
+theme_override_colors/font_hover_color = Color(0.72, 0.73, 0.69, 1)
+theme_override_colors/font_pressed_color = Color(0.72, 0.73, 0.69, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/focus = SubResource("no_focus")
+theme_override_styles/hover = SubResource("done_hover")
+theme_override_styles/pressed = SubResource("done_pressed")
+theme_override_styles/normal = SubResource("done_normal")
+text = "DONE"
+
 [node name="AlphaEnd" parent="." instance=ExtResource("5_alpha")]
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
@@ -47,3 +158,7 @@ bus = &"SFX"
 stream = ExtResource("6_pen")
 volume_db = -6.0
 bus = &"SFX"
+
+[connection signal="pressed" from="Paper/Buttons/Wish" to="." method="_on_wish_pressed"]
+[connection signal="pressed" from="Paper/Buttons/More" to="." method="_on_more_pressed"]
+[connection signal="pressed" from="Paper/Buttons/Done" to="." method="_on_done_pressed"]
