@@ -41,6 +41,24 @@ func test_the_tally_and_findings_drum_ticks_wait_at_least_30_ms_between_plays() 
 		assert_float((machine.get_node("Tick") as SoundCue).min_interval).is_equal_approx(0.03, 0.0001)
 
 
+func test_a_stream_of_coins_into_the_tally_kicks_up_a_glint_no_more_often_than_its_interval() -> void:
+	var machine: Node3D = preload("res://entities/tally_machine/tally_machine.tscn").instantiate()
+	add_child(auto_free(machine))
+	machine.set_process(false)
+	var glint: ParticleCue = machine.get_node("Intake/Glint")
+	assert_float(glint.min_interval).is_greater_equal(0.1)
+	assert_int(glint.amount).is_less_equal(8)
+	var at := (machine.get_node("Intake") as Node3D).global_position
+	var gap := int(glint.min_interval * 1000.0)
+	for coin in 20:  # A flood of coins inside one interval: one small burst.
+		glint.cue(at, 1000 + int(coin * gap / 20.0))
+	assert_int(glint.bursts).is_equal(1)
+	assert_bool(glint.emitting).is_true()
+	assert_bool(glint.cue(at, 1000 + gap)).is_true()  # The next interval: one more.
+	assert_bool(glint.cue(at, 1000 + gap + 1)).is_false()
+	assert_int(glint.bursts).is_equal(2)
+
+
 func test_the_machine_is_lettered_with_the_most_it_holds_and_reads_full_at_the_limit() -> void:
 	assert_str(TallyMachine.limit_text("$", 40000)).is_equal("MAX $40K")
 	assert_str(TallyMachine.limit_text("¶", 8000)).is_equal("MAX ¶8K")

@@ -792,6 +792,7 @@ files_folder = NodePath("../MilestoneMemo/Folder")
 [connection signal="bounced" from="Coins" to="Coins/Bounce" method="cue"]
 [connection signal="collected" from="Coins" to="Coins/Collect" method="cue"]
 [connection signal="deposited" from="Coins" to="Coins/Deposit" method="cue"]
+[connection signal="deposited" from="Coins" to="TallyMachine/Intake/Glint" method="cue"]
 [connection signal="landed" from="Coins" to="Coins/Land" method="cue"]
 [connection signal="refused" from="Coins" to="Coins/Return" method="cue"]
 [connection signal="merging" from="Coins" to="Coins/Merge" method="cue"]

@@ -239,6 +239,28 @@ func test_holding_the_slates_arrow_keeps_stepping_the_price_and_each_step_tells_
 	assert_int(told[0]).is_equal(3)
 
 
+func test_rewriting_the_price_puffs_chalk_dust_once() -> void:
+	_slate_save().sale_price = 3
+	var slate := _slate()
+	var chalk: ParticleCue = slate.get_node("Chalk")
+	assert_int(chalk.bursts).is_equal(0)  # The first chalking on load stays clean.
+	(slate.get_node("Up/Interactable") as Interactable).grabbed.emit()
+	assert_int(chalk.bursts).is_equal(1)
+	assert_bool(chalk.emitting).is_true()
+
+
+func test_no_chalk_dust_when_the_price_stays_the_same() -> void:
+	var save := _slate_save()
+	save.sale_price = Slate.MIN_PRICE
+	var slate := _slate()
+	var chalk: ParticleCue = slate.get_node("Chalk")
+	(slate.get_node("Down/Interactable") as Interactable).grabbed.emit()  # Already at the floor.
+	slate._process(0.0)
+	slate.notification(Node.NOTIFICATION_TRANSLATION_CHANGED)
+	assert_int(chalk.bursts).is_equal(0)
+	assert_bool(chalk.emitting).is_false()
+
+
 func test_hovering_the_slate_explains_the_price_and_its_arrows() -> void:
 	_slate_save()
 	var slate := _slate()
