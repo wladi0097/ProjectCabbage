@@ -49,9 +49,28 @@ const SUCK_TIME := 0.45
 const SCAN_X0 := -0.04
 const SCAN_RUN := 0.38
 const RETURN_TIME := 0.8
+## The scan light warms up over SCAN_WARM, flares to SCAN_SPIKE times as the line crosses the middle
+## of the cabbage (for SCAN_SPIKE_TIME), and cools over SCAN_COOL as the head glides back.
+const SCAN_WARM := 0.06
+const SCAN_SPIKE := 1.6
+const SCAN_SPIKE_TIME := 0.04
+const SCAN_COOL := 0.18
+## Sucked in, the cabbage squeezes itself into the tube at the back (its Mesh only, never the body):
+## a quick squash (SQUASH, along the tube) as it gathers itself, stretched long and thin (STRETCH:
+## along, across) with a small overshoot as it slips in, then round again behind the wall. Seconds:
+## SQUISH_TIMES (gather, slip in, through, pop back). Together under SUCK_TIME.
+const SQUASH := Vector2(0.82, 1.12)
+const STRETCH := Vector2(1.6, 0.55)
+const SQUISH_TIMES: Array[float] = [0.07, 0.16, 0.08, 0.12]
 ## The console face's normal (bay and needle bone space): the needle turns about it.
 const NEEDLE_AXIS := Vector3(0.0, 0.7615, 0.6481)
 const LAMP_GLOW := 3.0
+## The dial has a needle per cabbage on a bench (at least one, at most MAX_BENCHES), each showing its
+## own cabbage's analysis; the more there are, the thinner (down to NEEDLE_THIN of full width). A
+## needle is grey at rest and eases (NEEDLE_TINT_TIME) to the busy lens's cold cyan while it moves.
+const NEEDLE_THIN := 0.45
+const NEEDLE_GREY := Color(0.22, 0.23, 0.24)
+const NEEDLE_TINT_TIME := 0.3
 ## A refused (rotten) unit is thrown back out of the mouth at this speed (bay space: out, up).
 const SPIT := Vector2(1.6, 1.4)
 ## It arrives from this far out in the street.
@@ -136,6 +155,8 @@ var _flap := 0.0
 var _open := false
 var _flapping: Tween
 var _scanning: Tween
+## The scan lamp's energy at full (the scene's), scaled by _scan_glow.
+@onready var _scan_energy: float = $Scan/Lamp.light_energy
 var _scan := 0.0:
 	set(at):
 		_scan = at
@@ -145,6 +166,7 @@ var _scan := 0.0:
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 @onready var _flap_bone := _skeleton.find_bone("Flap")
 @onready var _needle_bone := _skeleton.find_bone("Needle")
+@onready var _needles: Array[Node] = $Needles.find_children("Needle?", "Node3D", false)
 @onready var _head_bone := _skeleton.find_bone("ScanHead")
 @onready var _lamp: StandardMaterial3D = $BusyLamp.mesh.material
 @onready var _gauge_lamps: Array[Node] = $Gauge/Lamps.get_children()
@@ -159,6 +181,8 @@ func _ready() -> void:
 	SaveManager.pending_findings = unfiled
 	$Scan.visible = false
 	_scan = 0.0
+	# The model's own needle gives way to the Needles (one per cabbage).
+	_skeleton.set_bone_pose_scale(_needle_bone, Vector3.ONE * 0.001)
 	_lamp.emission_energy_multiplier = 0.0
 	_pose()
 	_show_load()
@@ -202,7 +226,7 @@ func _process(delta: float) -> void:
 		return
 	for i in _jobs.size():
 		_jobs[i] += delta
-	# The needle shows the oldest unit's analysis.
+	# The first needle shows the oldest unit's analysis (the others theirs, _pose).
 	_progress = minf(_jobs[0] / SaveManager.save.qa_time, 1.0)
 	_pose()
 	if _progress >= 1.0:
@@ -221,6 +245,35 @@ func _show_load() -> void:
 		var lamp := _gauge_lamps[i] as MeshInstance3D
 		lamp.visible = i < now.y
 		lamp.set_surface_override_material(0, lamp_busy if i < now.x else lamp_free)
+	var count := needle_count(now.x)
+	for i in _needles.size():
+		var needle := _needles[i] as Node3D
+		needle.visible = i < count
+		(needle.get_node("Bar") as Node3D).scale.x = needle_width(count)
+		_tint_needle(needle, i < now.x)
+
+
+## Needles on the dial for `jobs` cabbages on the benches: one each, at least one, at most MAX_BENCHES.
+static func needle_count(jobs: int) -> int:
+	return clampi(jobs, 1, MAX_BENCHES)
+
+
+## A needle's width (of full) with `count` on the dial: full alone, NEEDLE_THIN with all five.
+static func needle_width(count: int) -> float:
+	return lerpf(1.0, NEEDLE_THIN, (clampi(count, 1, MAX_BENCHES) - 1) / float(MAX_BENCHES - 1))
+
+
+## Eases a needle to cold cyan while its cabbage is analysed (`busy`), back to grey at rest.
+func _tint_needle(needle: Node3D, busy: bool) -> void:
+	if needle.get_meta(&"busy", false) == busy:
+		return
+	needle.set_meta(&"busy", busy)
+	var lit := lamp_busy as StandardMaterial3D
+	var bar := needle.get_node("Bar") as MeshInstance3D
+	var tween := create_tween().set_parallel()
+	tween.tween_property(bar.material_override, "albedo_color", lit.albedo_color if busy else NEEDLE_GREY, NEEDLE_TINT_TIME)
+	tween.tween_property(bar.material_override, "emission_energy_multiplier",
+			lit.emission_energy_multiplier if busy else 0.0, NEEDLE_TINT_TIME)
 
 
 ## A bench is free (and the bay is in): a unit flicked or lobbed in now is taken.
@@ -248,19 +301,57 @@ func _admit(cabbage: Cabbage) -> void:
 	_jobs.append(0.0)
 	_yields.append(_take(cabbage))
 	# Off the mat for good: the feeder rolls the next one in while this one is analysed.
-	cabbage.suck_out(to_global(SUCK_TO), SUCK_TIME)
+	var to := to_global(SUCK_TO)
+	squish(cabbage, to - cabbage.global_position)
+	cabbage.suck_out(to, SUCK_TIME)
 	$Out.cue(cabbage.global_position)
 	_follow_room()
 	_lamp.emission_energy_multiplier = LAMP_GLOW
 	$ScanSound.cue($Scan.global_position)
+	_scan_glow(0.0)
 	$Scan.visible = true
 	if _scanning != null:
 		_scanning.kill()
 	_scanning = create_tween()
 	var scan := _scanning
 	scan.tween_property(self, "_scan", 1.0, SUCK_TIME)
-	scan.tween_callback($Scan.hide)
+	scan.parallel().tween_method(_scan_glow, 0.0, 1.0, SCAN_WARM)
+	scan.parallel().tween_method(_scan_glow, SCAN_SPIKE, 1.0, SCAN_SPIKE_TIME).set_delay(SUCK_TIME * 0.5)
 	scan.tween_property(self, "_scan", 0.0, RETURN_TIME).set_trans(Tween.TRANS_SINE)
+	scan.parallel().tween_method(_scan_glow, 1.0, 0.0, SCAN_COOL).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	scan.parallel().tween_callback($Scan.hide).set_delay(SCAN_COOL)
+
+
+## The scan line and its lamp at `glow` of full (above 1: the flare as it crosses the cabbage).
+func _scan_glow(glow: float) -> void:
+	$Scan/Lamp.light_energy = _scan_energy * glow
+	$Scan.transparency = 1.0 - clampf(glow, 0.0, 1.0)
+
+
+## The cabbage's Mesh squeezes into the tube toward `toward` (world): squashed, stretched thin with
+## a small overshoot, held, round again. Shaped in the world's frame while the body tumbles; the
+## tween lives on the cabbage, so it ends with it. Its own shaping (_pose) is paused meanwhile.
+static func squish(cabbage: Cabbage, toward: Vector3) -> Tween:
+	var mesh := cabbage.get_node("Mesh") as MeshInstance3D
+	var rest := mesh.basis
+	var axis := toward.normalized()
+	cabbage.set_process(false)
+	var shape := func(s: Vector2) -> void:
+		var turn := cabbage.global_basis.orthonormalized()
+		mesh.basis = turn.inverse() * tube_squeeze(axis, s.x, s.y) * turn * rest
+	var tween := cabbage.create_tween()
+	tween.tween_method(shape, Vector2.ONE, SQUASH, SQUISH_TIMES[0]).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(shape, SQUASH, STRETCH, SQUISH_TIMES[1]).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(SQUISH_TIMES[2])
+	tween.tween_method(shape, STRETCH, Vector2.ONE, SQUISH_TIMES[3]).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return tween
+
+
+## A scale of `along` on `axis` (unit) and `across` on the plane across it.
+static func tube_squeeze(axis: Vector3, along: float, across: float) -> Basis:
+	var bulge := axis * (along - across)
+	return Basis(Vector3(across, 0, 0) + bulge * axis.x, Vector3(0, across, 0) + bulge * axis.y,
+			Vector3(0, 0, across) + bulge * axis.z)
 
 
 ## Findings one analysed unit is worth: a golden unit golden_lab times findings_per_cabbage, a research unit research_mult times findings_per_cabbage,
@@ -721,8 +812,10 @@ func _swing(swing: float) -> void:
 func _pose() -> void:
 	_skeleton.set_bone_pose_rotation(_flap_bone, Quaternion(Vector3.RIGHT, flap_angle(_flap))
 			* _skeleton.get_bone_rest(_flap_bone).basis.get_rotation_quaternion())
-	_skeleton.set_bone_pose_rotation(_needle_bone, Quaternion(NEEDLE_AXIS, PriceSlate.needle_angle(_progress))
-			* _skeleton.get_bone_rest(_needle_bone).basis.get_rotation_quaternion())
+	# Each needle shows its own cabbage; the first also eases home (_progress) once the last is done.
+	for i in _needles.size():
+		var p := minf(_jobs[i] / SaveManager.save.qa_time, 1.0) if i < _jobs.size() else _progress if i == 0 else 0.0
+		(_needles[i] as Node3D).rotation.z = PriceSlate.needle_angle(p)
 
 
 ## Where the hatch rests: swung in (1, open) while the lab takes a cabbage, hanging shut (0) when not.

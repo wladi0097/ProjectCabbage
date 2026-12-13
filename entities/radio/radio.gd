@@ -23,6 +23,12 @@ const DROP_TIME := 0.45
 const KEY_DEPTH := 0.024
 const AMBER := Color(1, 0.62, 0.18, 1)
 const AMBER_OFF := Color(0.5, 0.3, 0.09, 1)
+## Play: the window warms like a valve, a beat late (s). A skip rolls the digits over like a drum
+## (out, then in, s); a song ending on its own only dims the window for a moment.
+const WARM_DELAY := 0.1
+const ROLL_OUT := 0.06
+const ROLL_IN := 0.09
+const DIP := 0.06
 
 var _tracks: Array[AudioStream] = []
 ## The player the current song is on; the other one fades out the song before.
@@ -33,6 +39,10 @@ var _mix := 1.0
 var _level := 0.0
 ## The two keys' caps (BoneKey): sink a little hovered, bottom out pressed, spring back.
 var _keys := {}
+## The window's warm/cool fade (one at a time).
+var _glow: Tween
+## The track number's roll or dim (a new one takes over).
+var _flipping: Tween
 
 @onready var _players: Array[AudioStreamPlayer] = [$SongA, $SongB]
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
@@ -84,7 +94,7 @@ func _process(delta: float) -> void:
 		old.stop()
 	if on and song.stream != null and _mix >= 1.0 \
 			and (not song.playing or song.get_playback_position() >= song.stream.get_length() - CROSSFADE):
-		_change(next_track(save.radio_track, _tracks.size()))
+		_change(next_track(save.radio_track, _tracks.size()), false)
 	song.volume_db = linear_to_db(maxf(fade_gain(_mix) * _level, QUIET))
 	old.volume_db = linear_to_db(maxf(fade_gain(1.0 - _mix) * _level, QUIET))
 
@@ -133,10 +143,11 @@ func _start() -> void:
 	song.play()
 
 
-## Song `index` starts on the free player and the current one fades out under it.
-func _change(index: int) -> void:
+## Song `index` starts on the free player and the current one fades out under it. The window's
+## number rolls over (`tumble`, a skip) or just dims a moment (the song ended on its own).
+func _change(index: int, tumble: bool) -> void:
 	SaveManager.save.radio_track = index
-	_show_track()
+	_flip(tumble)
 	if _tracks.is_empty():
 		return
 	_cur = 1 - _cur
@@ -151,13 +162,13 @@ func _toggle() -> void:
 	var save := SaveManager.save
 	save.radio_on = not save.radio_on
 	$Click.cue($PlayKey.global_position)
-	_show_track()
+	_warm(save.radio_on)
 
 
 func _skip() -> void:
 	SaveManager.save.songs_skipped += 1
 	$Click.cue($SkipKey.global_position)
-	_change(next_track(SaveManager.save.radio_track, _tracks.size()))
+	_change(next_track(SaveManager.save.radio_track, _tracks.size()), true)
 
 
 ## Hovered, the key's cap sinks a little under the fingertip with a quiet metal tick.
@@ -168,8 +179,45 @@ func _hover_key(key: String, on: bool) -> void:
 
 
 func _show_track() -> void:
-	_window.text = "%02d" % (SaveManager.save.radio_track + 1)
+	_show_number()
 	_window.modulate = AMBER if SaveManager.save.radio_on else AMBER_OFF
+
+
+func _show_number() -> void:
+	_window.text = "%02d" % (SaveManager.save.radio_track + 1)
+
+
+## The window fades with the sound (FADE): on, it warms like a valve, a beat late; off, it drops
+## fast and glows faintly a while.
+func _warm(on: bool) -> void:
+	if _glow != null:
+		_glow.kill()
+	_glow = create_tween()
+	if on:
+		_glow.tween_property(_window, "modulate", AMBER, FADE - WARM_DELAY).set_delay(WARM_DELAY) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		_glow.tween_property(_window, "modulate", AMBER_OFF, FADE).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+
+## The track number changes: on a skip the digits roll over like a drum (squashed flat, swapped,
+## back up); on its own the window only dims for a moment as the number changes.
+func _flip(tumble: bool) -> void:
+	if _flipping != null:
+		_flipping.kill()
+		_window.scale.y = 1.0
+	_flipping = create_tween()
+	var tween := _flipping
+	if tumble:
+		# Never a zero scale: a flat basis can't be inverted.
+		tween.tween_property(_window, "scale:y", 0.02, ROLL_OUT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_callback(_show_number)
+		tween.tween_property(_window, "scale:y", 1.0, ROLL_IN).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		var lit := _window.modulate
+		tween.tween_property(_window, "modulate", lit.darkened(0.4), DIP)
+		tween.tween_callback(_show_number)
+		tween.tween_property(_window, "modulate", lit, DIP)
 
 
 func _enable_keys(on: bool) -> void:

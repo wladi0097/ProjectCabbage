@@ -191,6 +191,62 @@ streams_count = 2
 stream_0/stream = ExtResource("sfx_slip_filed_1")
 stream_1/stream = ExtResource("sfx_slip_filed_2")
 
+[sub_resource type="StandardMaterial3D" id="NeedleMat1"]
+resource_local_to_scene = true
+albedo_color = Color(0.22, 0.23, 0.24, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.35, 0.9, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="NeedleMat2"]
+resource_local_to_scene = true
+albedo_color = Color(0.22, 0.23, 0.24, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.35, 0.9, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="NeedleMat3"]
+resource_local_to_scene = true
+albedo_color = Color(0.22, 0.23, 0.24, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.35, 0.9, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="NeedleMat4"]
+resource_local_to_scene = true
+albedo_color = Color(0.22, 0.23, 0.24, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.35, 0.9, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="NeedleMat5"]
+resource_local_to_scene = true
+albedo_color = Color(0.22, 0.23, 0.24, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.35, 0.9, 1, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="BoxMesh" id="NeedleBar"]
+size = Vector3(0.008, 0.087, 0.004)
+
+[sub_resource type="StandardMaterial3D" id="HubChrome"]
+albedo_color = Color(0.62, 0.63, 0.65, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="Hub"]
+material = SubResource("HubChrome")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.01
+radial_segments = 16
+rings = 1
+
 [node name="QaBay" type="Node3D"]
 script = ExtResource("1_script")
 lamp_free = SubResource("JewelFree")
@@ -296,6 +352,65 @@ visible = false
 cast_shadow = 0
 mesh = SubResource("Jewel")
 surface_material_override/0 = SubResource("JewelFree")
+
+[node name="Needles" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6481, 0.7615, 0, -0.7615, 0.6481, -0.23, 0.2826, 0.0401)
+
+[node name="Needle1" type="Node3D" parent="Needles"]
+visible = true
+
+[node name="Bar" type="MeshInstance3D" parent="Needles/Needle1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0315, 0.0020)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("NeedleBar")
+material_override = SubResource("NeedleMat1")
+
+[node name="Needle2" type="Node3D" parent="Needles"]
+visible = false
+
+[node name="Bar" type="MeshInstance3D" parent="Needles/Needle2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0315, 0.0032)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("NeedleBar")
+material_override = SubResource("NeedleMat2")
+
+[node name="Needle3" type="Node3D" parent="Needles"]
+visible = false
+
+[node name="Bar" type="MeshInstance3D" parent="Needles/Needle3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0315, 0.0044)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("NeedleBar")
+material_override = SubResource("NeedleMat3")
+
+[node name="Needle4" type="Node3D" parent="Needles"]
+visible = false
+
+[node name="Bar" type="MeshInstance3D" parent="Needles/Needle4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0315, 0.0056)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("NeedleBar")
+material_override = SubResource("NeedleMat4")
+
+[node name="Needle5" type="Node3D" parent="Needles"]
+visible = false
+
+[node name="Bar" type="MeshInstance3D" parent="Needles/Needle5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0315, 0.0068)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("NeedleBar")
+material_override = SubResource("NeedleMat5")
+
+[node name="Hub" type="MeshInstance3D" parent="Needles"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.005)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("Hub")
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_drop")

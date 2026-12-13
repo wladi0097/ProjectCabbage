@@ -763,3 +763,103 @@ func test_the_lab_scan_hums_quietly_in_the_background_one_at_a_time() -> void:
 	assert_float(scan.volume_db).is_less_equal(-12.0)
 	assert_float(scan.min_interval).is_greater_equal(0.3)
 	assert_int(scan.max_instances).is_equal(1)
+
+
+func test_the_scan_light_warms_up_flares_once_as_the_line_crosses_the_cabbage_and_cools_to_dark() -> void:
+	var bay := _bay_in_tree()
+	var lamp := bay.get_node("Scan/Lamp") as OmniLight3D
+	var full := bay._scan_energy
+	bay._admit(_tube_mini())
+	var flares := 0
+	var flaring := false
+	var peak := 0.0
+	var step := 0.005
+	for i in int((QaBay.SUCK_TIME + QaBay.SCAN_COOL + 0.05) / step):
+		bay._scanning.custom_step(step)
+		var bright := lamp.light_energy > full * 1.05
+		flares += int(bright and not flaring)
+		flaring = bright
+		peak = maxf(peak, lamp.light_energy)
+		if i == 0:
+			assert_float(lamp.light_energy).is_less(full)  # Warming, not snapped on.
+	assert_int(flares).is_equal(1)
+	assert_float(peak).is_greater(full * 1.3)
+	assert_float(lamp.light_energy).is_equal(0.0)
+	assert_bool((bay.get_node("Scan") as Node3D).visible).is_false()
+
+
+func test_a_cabbage_sucked_in_squeezes_into_the_tube_on_its_mesh_only_and_ends_round_again() -> void:
+	var cabbage: Cabbage = auto_free(preload("res://entities/cabbage/cabbage.tscn").instantiate())
+	add_child(cabbage)
+	var mesh := cabbage.get_node("Mesh") as MeshInstance3D
+	var rest := mesh.basis
+	var body := cabbage.global_basis
+	var axis := Vector3(0.2, 0.1, -1.0).normalized()
+	var squish := QaBay.squish(cabbage, axis)
+	var longest := 0.0
+	var thinnest := INF
+	for i in 90:
+		squish.custom_step(0.005)
+		var world := cabbage.global_basis * mesh.basis * rest.inverse() * body.inverse()
+		longest = maxf(longest, (world * axis).length())
+		thinnest = minf(thinnest, (world * axis.cross(Vector3.UP).normalized()).length())
+		assert_object(cabbage.global_basis).is_equal(body)  # The body (physics) is never shaped.
+	assert_float(longest).is_greater(1.4)
+	assert_float(thinnest).is_less(0.7)
+	assert_bool(squish.is_running()).is_false()
+	for k in 3:
+		assert_vector(mesh.basis[k]).is_equal_approx(rest[k], Vector3.ONE * 0.0001)
+	var total := 0.0
+	for t: float in QaBay.SQUISH_TIMES:
+		total += t
+	assert_float(total).is_less(QaBay.SUCK_TIME)  # Round again before it is gone.
+
+
+func test_the_dial_shows_a_needle_per_cabbage_on_a_bench_up_to_five() -> void:
+	assert_int(QaBay.needle_count(0)).is_equal(1)
+	assert_int(QaBay.needle_count(3)).is_equal(3)
+	assert_int(QaBay.needle_count(9)).is_equal(QaBay.MAX_BENCHES)
+	_save.qa_slots = 5
+	var bay := _bay_in_tree()
+	for i in 3:
+		bay._admit(_tube_mini())
+	bay._show_load()
+	var shown := 0
+	for needle: Node3D in bay.get_node("Needles").find_children("Needle?", "Node3D", false):
+		shown += int(needle.visible)
+	assert_int(shown).is_equal(3)
+
+
+func test_the_more_needles_on_the_dial_the_thinner_they_are() -> void:
+	assert_float(QaBay.needle_width(1)).is_equal(1.0)
+	assert_float(QaBay.needle_width(3)).is_less(QaBay.needle_width(2))
+	assert_float(QaBay.needle_width(5)).is_equal_approx(QaBay.NEEDLE_THIN, 0.0001)
+
+
+func test_a_needle_is_grey_at_rest_and_turns_the_busy_lens_cyan_while_its_cabbage_is_analysed() -> void:
+	_save.qa_slots = 2
+	var bay := _bay_in_tree()
+	var bar := bay.get_node("Needles/Needle1/Bar") as MeshInstance3D
+	var paint := bar.material_override as StandardMaterial3D
+	assert_object(paint.albedo_color).is_equal(QaBay.NEEDLE_GREY)
+	bay._admit(_tube_mini())
+	bay._show_load()
+	await await_millis(int(QaBay.NEEDLE_TINT_TIME * 1000.0) + 150)
+	assert_object(paint.albedo_color).is_equal((bay.lamp_busy as StandardMaterial3D).albedo_color)
+	assert_float(paint.emission_energy_multiplier).is_greater(0.0)
+	bay._finish()
+	bay._show_load()
+	await await_millis(int(QaBay.NEEDLE_TINT_TIME * 1000.0) + 150)
+	assert_object(paint.albedo_color).is_equal(QaBay.NEEDLE_GREY)
+
+
+func test_each_needle_follows_its_own_cabbage() -> void:
+	_save.qa_slots = 2
+	var bay := _bay_in_tree()
+	bay._admit(_tube_mini())
+	bay._admit(_tube_mini())
+	bay._jobs[0] = _save.qa_time * 0.5
+	bay._pose()
+	var needles := bay.get_node("Needles")
+	assert_float((needles.get_node("Needle1") as Node3D).rotation.z).is_equal_approx(PriceSlate.needle_angle(0.5), 0.0001)
+	assert_float((needles.get_node("Needle2") as Node3D).rotation.z).is_equal_approx(PriceSlate.needle_angle(0.0), 0.0001)

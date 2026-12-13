@@ -38,3 +38,22 @@ func test_the_quota_bubble_hangs_top_right_and_never_runs_off_the_screen() -> vo
 		var x := ManagerBubble.centre_x(width)
 		assert_float(x).is_greater(width * 0.7)
 		assert_float(x + ManagerBubble.SIZE.x * ManagerBubble.SCALE / 2.0).is_less_equal(width - ManagerBubble.EDGE)
+
+
+func test_the_bubble_costs_nothing_while_he_is_away_and_draws_every_frame_while_he_is_there() -> void:
+	var manager: Manager = auto_free(Manager.new())
+	var bubble := auto_free(ManagerBubble.new()) as ManagerBubble
+	bubble.manager = manager
+	add_child(bubble)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(bubble.is_processing()).is_false()  # Away: cleared once, then idle.
+	manager.phase = Manager.Phase.QUOTA
+	bubble.pop()
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(bubble.is_processing()).is_true()  # There: the bar drains, the clock runs.
+	manager.phase = Manager.Phase.LEAVING
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(bubble.is_processing()).is_false()
