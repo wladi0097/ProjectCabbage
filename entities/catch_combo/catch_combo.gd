@@ -103,7 +103,7 @@ static func sting_pitch(count: int) -> float:
 
 ## A chute unit landed uncaught: the streak is gone, and the multiplier down to what miss_keep keeps.
 func missed() -> void:
-	if (steps == 0 and streak == 0) or not missed_counts(FarmTv.away, BossReport.up, at_the_desk(Hand.held)):
+	if (steps == 0 and streak == 0) or not missed_counts(LateGame.away, BossReport.up, at_the_desk(Hand.held)):
 		return
 	var save := SaveManager.save
 	if streak_lost(streak):

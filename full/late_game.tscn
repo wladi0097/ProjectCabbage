@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/farm_tv/farm_tv.tscn" id="farm_tv_1"]
+[ext_resource type="Script" uid="uid://dxyunm1sh0a2w" path="res://worlds/components/field_exchange.gd" id="field_exchange_1"]
+[ext_resource type="PackedScene" path="res://entities/field_line/field_line.tscn" id="field_line_1"]
+[ext_resource type="PackedScene" uid="uid://cbkjwrhjqpbe6" path="res://entities/map_table/map_table.tscn" id="map_table_1"]
+[ext_resource type="PackedScene" path="res://entities/ending/ending.tscn" id="ending_1"]
+[ext_resource type="PackedScene" path="res://entities/cabbage_gun/cabbage_gun.tscn" id="ending_gun"]
+[ext_resource type="PackedScene" path="res://entities/cabbage_gun/greening.tscn" id="ending_green"]
+[ext_resource type="PackedScene" path="res://ui/elements/boss_card/boss_card.tscn" id="ending_cards"]
+[ext_resource type="PackedScene" path="res://ui/sub/end_card.tscn" id="ending_end"]
+[ext_resource type="PackedScene" path="res://entities/telescope/telescope.tscn" id="telescope_1"]
+[ext_resource type="PackedScene" path="res://entities/telescope/final_directive.tscn" id="final_directive_1"]
+[ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
+[ext_resource type="PackedScene" path="res://full/late_shader_warmup.tscn" id="late_warmup_1"]
+
+[node name="LateGame" type="Node"]
+
+[node name="Desk" type="Node" parent="."]
+
+[node name="FarmTv" parent="Desk" unique_id=2045536916 node_paths=PackedStringArray("map", "telescope") instance=ExtResource("farm_tv_1")]
+map = NodePath("../MapTable")
+telescope = NodePath("../Telescope")
+
+[node name="MapTable" parent="Desk" unique_id=1203377451 node_paths=PackedStringArray("farm_tv", "telescope") instance=ExtResource("map_table_1")]
+farm_tv = NodePath("../FarmTv")
+telescope = NodePath("../Telescope")
+
+[node name="FieldLine" parent="Desk" unique_id=1069308587 instance=ExtResource("field_line_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.772, 1)
+
+[node name="FieldExchange" type="Node" parent="Desk" unique_id=1032232356 node_paths=PackedStringArray("line", "map")]
+script = ExtResource("field_exchange_1")
+line = NodePath("../FieldLine")
+map = NodePath("../MapTable")
+
+[node name="Telescope" parent="Desk" instance=ExtResource("telescope_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.07, -0.905)
+
+[node name="FinalDirective" parent="Desk" node_paths=PackedStringArray("telescope") instance=ExtResource("final_directive_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.5, -1.65)
+telescope = NodePath("../Telescope")
+
+[node name="LateShaderWarmup" parent="Desk" instance=ExtResource("late_warmup_1")]
+
+[node name="Camera" type="Node" parent="."]
+
+[node name="CabbageGun" parent="Camera" instance=ExtResource("ending_gun")]
+
+[node name="End" type="Node" parent="."]
+
+[node name="Greening" parent="End" instance=ExtResource("ending_green")]
+
+[node name="BossCard" parent="End" instance=ExtResource("ending_cards")]
+
+[node name="EndCard" parent="End" instance=ExtResource("ending_end")]
+
+[node name="Ending" parent="End" node_paths=PackedStringArray("gun", "cards", "end_card", "greening", "farm_tv", "map_table", "telescope") instance=ExtResource("ending_1")]
+gun = NodePath("../../Camera/CabbageGun")
+cards = NodePath("../BossCard")
+end_card = NodePath("../EndCard")
+greening = NodePath("../Greening")
+farm_tv = NodePath("../../Desk/FarmTv")
+map_table = NodePath("../../Desk/MapTable")
+telescope = NodePath("../../Desk/Telescope")
+
+[node name="Convertible" type="Node" parent="Desk/FarmTv/Corner/Tv" groups=["ending_tv"]]
+script = ExtResource("ending_conv")
+replace_static = true
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Tally" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/FieldLine" groups=["ending_desk"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/FarmTv/Remote" groups=["ending_desk"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Sheets/World" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Sheets/War" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Sheets/Depot" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Holder" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Depot" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Weights/TopLeft" groups=["ending_map_knobs"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Weights/TopRight" groups=["ending_map_knobs"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Weights/BottomLeft" groups=["ending_map_knobs"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/Weights/BottomRight" groups=["ending_map_knobs"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/Telescope" groups=["ending_desk"]]
+script = ExtResource("ending_conv")

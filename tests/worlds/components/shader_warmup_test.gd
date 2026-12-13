@@ -73,14 +73,25 @@ func test_the_sleeves_hand_keeps_the_associates_skin_when_the_editor_saves_the_w
 
 func test_the_warm_up_draws_the_field_lines_lamps_and_the_map_sheets_shader() -> void:
 	var warmup: Node3D = auto_free(SCENE.instantiate())
+	var late: Node3D = auto_free(load("res://full/late_shader_warmup.tscn").instantiate())  # The full game's part.
 	var used := []
 	var shaders := []
-	for pair: Array in _drawn(warmup):
+	for pair: Array in _drawn(warmup) + _drawn(late):
 		used.append(pair[1])
 		if pair[1] is ShaderMaterial:
 			shaders.append((pair[1] as ShaderMaterial).shader)
 	assert_bool(used.has(load("res://entities/field_line/field_line_lamps.tres"))).is_true()
 	assert_bool(shaders.has(load("res://assets/shaders/map_sheet.gdshader"))).is_true()
+
+
+func test_the_full_games_warm_up_keeps_the_field_line_and_army_looks_out_of_the_demos() -> void:
+	var late: Node3D = auto_free(load("res://full/late_shader_warmup.tscn").instantiate())
+	var looks := _drawn(late).map(func(pair: Array) -> String: return (pair[1] as Resource).resource_path)
+	assert_array(looks).contains(["res://entities/field_line/field_line_lamps.tres",
+			"res://assets/meshes/Army/army_plastic.tres", "res://assets/meshes/Army/army_plastic_grey.tres"])
+	var shared := _drawn(auto_free(SCENE.instantiate())).map(func(pair: Array) -> Resource: return pair[1])
+	for look: Resource in shared:
+		assert_bool(look != null and look.resource_path.begins_with("res://assets/meshes/Army/")).is_false()
 
 
 ## The scenes of the game that hold a particle emitter (the warm-up itself aside).

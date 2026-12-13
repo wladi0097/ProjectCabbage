@@ -7,7 +7,7 @@ extends Node3D
 ## catches the light; clicked, it opens the telescope's view (TelescopeView, still empty: chapter 4
 ## goes on from here later). The world scene places it on the rail.
 
-const CARD := "telescope"
+const CARD := UpgradeDesk.TELESCOPE_CARD
 const DROP_HEIGHT := 0.4
 const DROP_TIME := 0.4
 ## The barrel arrives pushed this far back out of the window (m, along its axis) and slides in.

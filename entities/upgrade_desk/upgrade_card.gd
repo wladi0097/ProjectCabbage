@@ -506,7 +506,7 @@ func show_share_wait(line: String, gate := {}, note := "") -> void:
 	_wait_box.visible = counted
 	_wait_icon.visible = counted
 	if counted:
-		_wait_box.texture = SurveyGate.box(gate.met)
+		_wait_box.texture = LateGame.gate_box(gate.met)
 		_wait_icon.texture = gate.icon
 	for price_part in _prices:
 		price_part.set(&"modulate", WAIT_INK if line != "" else INK)
@@ -516,7 +516,7 @@ func show_share_wait(line: String, gate := {}, note := "") -> void:
 ## Whether `card` (a CARDS entry) can lie in the tray short of what it needs (UpgradeDesk.share_wait):
 ## a survey count (SurveyGate), the rocket built (`assembled`) or forms to approve first (`waits`).
 static func gated(card: Dictionary) -> bool:
-	return SurveyGate.unit_of(card) != "" or card.has("assembled") or card.has("waits")
+	return LateGame.gate_unit(card) != "" or card.has("assembled") or card.has("waits")
 
 
 ## How a stacked card prints wait line `line` ("": none) under heading `title` (translated): {wait_size,

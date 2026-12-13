@@ -59,7 +59,7 @@ const THUMB_CARD := "green_thumb"
 const FARM_GOLD := "farm_gold"
 ## The CH2 nodes that let the workers onto farm squares (can_work): until bought, farm hands never
 ## sow one and tractors never harvest one (the player still can by hand).
-const PLANT_PERMIT := "estate_permit"
+const PLANT_PERMIT := UpgradeDesk.PLANT_PERMIT
 const HARVEST_LICENCE := "estate_licence"
 ## The CH2 node that lets farm hands clear a rotten square (and sow the seed they carry in it).
 const COMPOST := "compost_detail"

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://entities/war/fight/puff.gd" id="1_puff"]
+[ext_resource type="Script" path="res://entities/components/puff.gd" id="1_puff"]
 [ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
 [sub_resource type="QuadMesh" id="Blob"]

@@ -113,14 +113,14 @@ const WORTH: Dictionary[StringName, float] = {
 	&"K-8": 0.7,  # The furthest from the head office.
 }
 ## The desk card (UpgradeDesk) that allows war on a farm nobody sells.
-const WAR_CARD := "war_mode"
+const WAR_CARD := UpgradeDesk.WAR_CARD
 ## From the stamp on a war order until the sheet asks for the war sheet (s): the stamp lifts first.
 const WAR_AFTER := 0.5
 ## The card (UpgradeDesk) that must be stamped before the 1st .. 5th farm is sold; "" for none.
 ## Farms a save already owns stay owned whatever is stamped.
-const GATES: Array[String] = ["", "negotiation", "negotiation", "negotiation", "bribery"]
+const GATES: Array[String] = UpgradeDesk.FARM_GATES
 ## The gate whose farm is haggled over in coins (a bribe), not in cabbages.
-const BRIBE := "bribery"
+const BRIBE := UpgradeDesk.BRIBE_CARD
 ## The negotiation for the 1st .. 5th farm (none for the first): the owner's number for the first
 ## offer lies between `low` and `high` (cabbages; coins for the bribe), and an offer is made of
 ## bundles of `bundle` (a cabbage on the letter showing that count; a stack of coins), at most
@@ -178,7 +178,7 @@ const MOOD_STEP: Array[int] = [10, 8, 4, -12, -12]
 const PRICE_FLOOR := -40
 const PRICE_CEILING := 40
 ## The card that brings RECOVERED of a missed offer back.
-const RECOVER := "rejected_goods"
+const RECOVER := UpgradeDesk.RECOVER_CARD
 const RECOVERED := 0.5
 ## The spots of the negotiation letter (NegotiationLetter.BOXES): the crate a bundle is taken from,
 ## the offer it is laid on, SEND OFFER.

@@ -16,8 +16,6 @@ enum Mode { POP, MATERIAL }
 ## Physics layer 21, "ending_target" in the project's layer names. CabbageGun's ray looks only here.
 const LAYER := 1 << 20
 const CABBAGE := preload("res://entities/cabbage/cabbage.tscn")
-const LEAF_BURST := preload("res://entities/cabbage_gun/leaf_burst.tscn")
-const LEAF := preload("res://entities/cabbage_gun/cabbage_leaf.tres")
 ## A plain cabbage drawn on the desk is about this wide (0.18 m mesh at 1.5x).
 const CABBAGE_WIDTH := 0.27
 ## The dropped cabbage is this much of the object's biggest side, within SCALE_RANGE of a plain one.
@@ -148,7 +146,7 @@ func _pop() -> void:
 	var world: Node = drop_parent
 	if world == null:
 		world = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
-	var burst := LEAF_BURST.instantiate() as Node3D
+	var burst := (LateGame.rules(LateGame.LEAF_BURST) as PackedScene).instantiate() as Node3D  # The ending's: full game only.
 	burst.set(&"size", size)
 	world.add_child(burst)
 	burst.global_position = centre
@@ -189,7 +187,7 @@ func _stand_in(world: Node, spot: AABB) -> MeshInstance3D:
 
 func _ripple(point: Vector3, instant := false) -> void:
 	var parent := get_parent() as Node3D
-	var skin := LEAF.duplicate() as ShaderMaterial
+	var skin := (LateGame.rules(LateGame.LEAF) as ShaderMaterial).duplicate() as ShaderMaterial
 	skin.set_shader_parameter(&"origin", point)
 	skin.set_shader_parameter(&"radius", 0.0)
 	var box := parent.global_transform * bounds(parent)

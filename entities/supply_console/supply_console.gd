@@ -338,7 +338,7 @@ static func squeezing(save: SaveGame) -> bool:
 ## crates; the farm is the supply).
 static func bails_out(save: SaveGame) -> bool:
 	var retired_rescue := save.stamped.has("mini_cabbages") and save.sold >= BAILOUT_SOLD
-	return not retired_rescue and not FarmScreen.feeds(save) and not squeezing(save)
+	return not retired_rescue and not LateGame.farm_feeds(save) and not squeezing(save)
 
 
 ## Automatic buying: stock is down to the reserve and the tally can pay; while stock is left it

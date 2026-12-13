@@ -26,10 +26,11 @@ signal fought(fight: Fight)
 ## Drones went out (send): by hand, or by OVERFLOW (`fleet.hand` false).
 signal sent(fleet: Fleet)
 
+const Events := preload("res://globalScripts/game_events.gd")
 ## SYSTEM's Moon (index): the first open's lesson sends there (teaching).
 const MOON := 1
 const GREY := 0
-const OURS := 1
+const OURS := Events.SURVEY_OURS
 const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns it on in SYSTEM.
 
 ## Drones/s an owned body builds per point of its r0, and resistance a drone takes off per second.
@@ -145,7 +146,7 @@ const SUGGESTIONS: Array[String] = ["INSTALL A SECOND MOON FOR MORALE", "REPLACE
 		"A CABBAGE FOR EVERY STAR. THEN A SECOND ONE", "CASUAL FRIDAYS FOR THE OUTER ARM", "FEWER SUGGESTIONS"]
 
 ## Desk cards the sim reads (UpgradeDesk.CARDS, stamped).
-const CARD_DRONE := "survey_drone"
+const CARD_DRONE := UpgradeDesk.DRONE_CARD
 const CARD_REPLICATION := "replication_clause"
 const CARD_ORDERS := "standing_orders"
 const CARD_SUN := "rezone_sun"
@@ -1656,11 +1657,6 @@ func title_of(i: int) -> String:
 	return board_title[i] if i < board_title.size() else str(i)
 
 
-## `n` grouped in thousands the way `locale` writes them ("4,117"; German "4.117"), as the incident
-## numbers print.
+## `n` grouped in thousands the way `locale` writes them, as the incident numbers print (Num.grouped).
 static func grouped(n: int, locale := TranslationServer.get_locale()) -> String:
-	var mark := "." if Num.point(locale) == "," else ","  # Never the decimal mark: "4,000" would read as four.
-	var digits := str(n)
-	for k in range(digits.length() - 3, 0, -3):
-		digits = digits.insert(k, mark)
-	return digits
+	return Num.grouped(n, locale)

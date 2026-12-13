@@ -3,7 +3,7 @@ extends Node
 ## Chapter 5, the ending (research/chapter5-ending.md): once the cabbage gun card is stamped
 ## (GameEvents.chapter_5) the office is converted to cabbage, one STEPS entry after the other. Each
 ## step moves the camera to its `view`, shows its boss card, then waits until every shootable of its
-## `group` (Convertible nodes in MainStoryWorld.tscn, in that group) is converted. The last step has
+## `group` (Convertible nodes in MainStoryWorld.tscn and full/late_game.tscn, in that group) is converted. The last step has
 ## no shootables: the gun turns to the player, and the one click it then takes ends the game
 ## (the chapter select unlocks, EndCard, then a new game with the closing paper first, save.closing_paper).
 ## During the ending the Hand is locked: nothing

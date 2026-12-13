@@ -3,7 +3,7 @@ extends Control
 ## The street's answer to a refused unit: a paper slip hanging from the top screen edge over the
 ## window, its tail pointing up at the street. It shows the asked price in red, struck through.
 ## It pops in with a shake, holds, and fades. Never takes the mouse. Only over the desk: while the
-## camera is at the farm TV (FarmTv.away) no slip is hung, and one already up stays out of sight.
+## camera is at the farm TV (LateGame.away) no slip is hung, and one already up stays out of sight.
 
 const FONT := preload("res://assets/fonts/oswald_font.tres")
 const PAPER := ManagerBubble.PAPER
@@ -32,7 +32,7 @@ func _ready() -> void:
 
 ## The street refused a unit at `price`, out by the window at world point `at`.
 func say(price: int, at: Vector3) -> void:
-	if FarmTv.away:
+	if LateGame.away:
 		return
 	_price = price
 	var camera := get_viewport().get_camera_3d()
@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 
 ## A slip is up and the camera is on the desk.
 func showing() -> bool:
-	return _time <= POP_TIME + HOLD_TIME + FADE_TIME and not FarmTv.away
+	return _time <= POP_TIME + HOLD_TIME + FADE_TIME and not LateGame.away
 
 
 func _draw() -> void:

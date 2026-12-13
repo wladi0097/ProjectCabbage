@@ -358,7 +358,7 @@ const SHADOW_LIFTED := Vector3(12.0, 16.0, 26.0)
 const SHADOW_ALPHA := Vector2(0.4, 0.7)
 
 ## While its view (or a boss report) is open the paper waits: hidden, its clock stopped.
-@export var telescope: Telescope
+@export var telescope: Node3D
 ## A FILES card's paper and its drop shadow (bg and shadow set per card as it draws, see _draw_lifted).
 @export var card_shadow: StyleBoxFlat
 

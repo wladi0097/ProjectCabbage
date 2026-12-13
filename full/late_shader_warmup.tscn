@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://worlds/components/shader_warmup.gd" id="1_shader_warmup"]
+[ext_resource type="Material" path="res://entities/field_line/field_line_lamps.tres" id="51_field_line_lamps"]
+[ext_resource type="Material" path="res://assets/meshes/Army/army_plastic.tres" id="54_army_plastic"]
+[ext_resource type="Material" path="res://assets/meshes/Army/army_plastic_grey.tres" id="56_army_plastic_grey"]
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(0.12, 0.12, 0.12)
+
+[node name="LateShaderWarmup" type="Node3D"]
+script = ExtResource("1_shader_warmup")
+
+[node name="FieldLineLamps" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.1120, -0.0420, 0)
+gi_mode = 0
+mesh = SubResource("Box")
+material_override = ExtResource("51_field_line_lamps")
+
+[node name="ArmyPlastic" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.0840, -0.0980, 0)
+gi_mode = 0
+mesh = SubResource("Box")
+material_override = ExtResource("54_army_plastic")
+
+[node name="ArmyPlasticGrey" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.1400, -0.0980, 0)
+gi_mode = 0
+mesh = SubResource("Box")
+material_override = ExtResource("56_army_plastic_grey")

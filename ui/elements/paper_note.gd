@@ -166,7 +166,7 @@ func _draw() -> void:
 			UpgradeCard.WAIT_INK if _wait != "" else INK)
 	if not _gate.is_empty():
 		var top := price_line - WAIT_SIZE * 0.37 - WAIT_ICON * 0.5
-		draw_texture_rect(SurveyGate.box(_gate.met), Rect2(Vector2(x, top), Vector2.ONE * WAIT_ICON), false, INK)
+		draw_texture_rect(LateGame.gate_box(_gate.met), Rect2(Vector2(x, top), Vector2.ONE * WAIT_ICON), false, INK)
 		draw_texture_rect(_gate.icon, Rect2(Vector2(x + WAIT_ICON + 6.0, top), Vector2.ONE * WAIT_ICON), false, INK)
 		var after := WAIT_ICON * 2.0 + 16.0
 		draw_string(TITLE_FONT, Vector2(x + after, price_line), _gate.text, HORIZONTAL_ALIGNMENT_LEFT, box.position.x - x - after - PRICE_PAD.x, WAIT_SIZE, INK)

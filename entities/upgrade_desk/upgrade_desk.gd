@@ -1014,7 +1014,7 @@ static func retired(id: String, stamped: PackedStringArray) -> bool:
 ## `battles_lost`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
-	return card.has("event") or SurveyGate.unit_of(card) != "" or card.has("launch") \
+	return card.has("event") or LateGame.gate_unit(card) != "" or card.has("launch") \
 			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("battles_lost") \
 			or card.has("done") or card.has("finale")
 
@@ -1040,6 +1040,18 @@ const ROCKET_PARTS := ["rocket_engine", "rocket_fins", "rocket_tank_lower", "roc
 ## The launch's paperwork (RocketSite.can_launch) and the galaxy's (tier_turns).
 const LAUNCH_CARD := "launch_authorisation"
 const GALAXY_CARD := "acquire_galaxy"
+## Later chapters' card ids and unit types the desk's migrations file. They are kept here, and the
+## late scripts name them from here (Telescope.CARD, Survey.CARD_DRONE, FarmRegister.GATES, WAR_CARD,
+## BRIBE and RECOVER, FarmScreen.PLANT_PERMIT, WarRules.UNITS), so the desk needs none of those
+## scripts: the demo ships none of them (LateGame).
+const TELESCOPE_CARD := "telescope"
+const DRONE_CARD := "survey_drone"
+const FARM_GATES: Array[String] = ["", "negotiation", "negotiation", "negotiation", "bribery"]
+const WAR_CARD := "war_mode"
+const BRIBE_CARD := "bribery"
+const RECOVER_CARD := "rejected_goods"
+const PLANT_PERMIT := "estate_permit"
+const ARMY_UNITS: Array[String] = ["field_associate", "restructuring_charge", "senior_asset", "pult_crew", "courier"]
 ## Stamped, no more rotten cabbages come down the chute (CabbageFeeder.rotten_comes).
 const NO_ROT_CARD := "no_bad_cabbages"
 ## The cards that only deal with rotten cabbages: not dealt once NO_ROT_CARD is stamped (retired).
@@ -1091,7 +1103,7 @@ static func survey_waiting(save: SaveGame) -> bool:
 ## is stamped (a chapter's end dealt early); true for any card with none of these. Checked at the
 ## press, never spent.
 static func share_reached(card: Dictionary, save: SaveGame) -> bool:
-	return SurveyGate.met(card, save) \
+	return LateGame.gate_met(card, save) \
 			and (not card.has("assembled") or save.rocket_assembled.size() >= ROCKET_PARTS.size()) \
 			and waits_left(card, save).is_empty()
 
@@ -1114,7 +1126,7 @@ static func share_wait(card: Dictionary, save: SaveGame) -> String:
 	if not left.is_empty():
 		var line := TranslationServer.translate(WAITS_FOR) % TranslationServer.translate(card_data(left[0]).title)
 		return line + (" +%d" % (left.size() - 1) if left.size() > 1 else "")
-	return SurveyGate.text(card, save)
+	return LateGame.gate_text(card, save)
 
 
 ## The rocket is up (TelescopeView.rocket_launched): the survey opens with its payload, LAUNCH PAYLOAD
@@ -1127,10 +1139,10 @@ static func launch(save: SaveGame) -> void:
 ## Files the drone card stamped on a launched save that lacks it (a launch, or an old save whose
 ## free form still waited in the tray); never before the launch, never twice.
 static func launch_payload(save: SaveGame) -> void:
-	if not save.rocket_launched or save.stamped.has(Survey.CARD_DRONE):
+	if not save.rocket_launched or save.stamped.has(DRONE_CARD):
 		return
-	save.stamped.append(Survey.CARD_DRONE)
-	apply(Survey.CARD_DRONE, save)
+	save.stamped.append(DRONE_CARD)
+	apply(DRONE_CARD, save)
 
 
 ## Stage 2's step `id` begins (GameEvents "supply_warning" or "supply_shock"), logged. The overripe
@@ -1210,24 +1222,26 @@ static func migrate(save: SaveGame) -> void:
 	if save.survey_tier > 0 and not save.stamped.has(GALAXY_CARD):
 		save.stamped.append(GALAXY_CARD)  # Past SYSTEM before the galaxy took a signature: filed.
 	launch_payload(save)  # A save launched before the payload filed itself: its free drone form is stamped.
-	if save.stamped.has("stars") and not save.stamped.has(Telescope.CARD):
-		save.stamped.append(Telescope.CARD)  # Past the stars card while the telescope was a form of its own: it is at the window.
+	if save.stamped.has("stars") and not save.stamped.has(TELESCOPE_CARD):
+		save.stamped.append(TELESCOPE_CARD)  # Past the stars card while the telescope was a form of its own: it is at the window.
 	if save.migration < 5 and save.stamped.has("market_intelligence") and not save.stamped.has("map_readout"):
 		save.stamped.append("map_readout")  # At the map table while its tally still came with it: the tally stays.
-	for nth in mini(save.farms_owned.size(), FarmRegister.GATES.size()):  # Farms bought before their card gated them: the card is filed.
-		if FarmRegister.GATES[nth] != "" and not save.stamped.has(FarmRegister.GATES[nth]):
-			save.stamped.append(FarmRegister.GATES[nth])
-	if save.migration < 6 and (save.stamped.has("world_map") or save.farms_owned.size() > Events.HOME_SELLERS) and not save.stamped.has(FarmRegister.WAR_CARD):
-		save.stamped.append(FarmRegister.WAR_CARD)  # Past the war card before it existed (farms seized, countries annexed): filed; the farms stay.
-	if save.stamped.has(FarmRegister.BRIBE) and not save.stamped.has(FarmRegister.RECOVER):
-		save.stamped.append(FarmRegister.RECOVER)  # BRIBERY stamped before the card it now follows existed: filed.
+	for nth in mini(save.farms_owned.size(), FARM_GATES.size()):  # Farms bought before their card gated them: the card is filed.
+		if FARM_GATES[nth] != "" and not save.stamped.has(FARM_GATES[nth]):
+			save.stamped.append(FARM_GATES[nth])
+	if save.migration < 6 and (save.stamped.has("world_map") or save.farms_owned.size() > Events.HOME_SELLERS) and not save.stamped.has(WAR_CARD):
+		save.stamped.append(WAR_CARD)  # Past the war card before it existed (farms seized, countries annexed): filed; the farms stay.
+	if save.stamped.has(BRIBE_CARD) and not save.stamped.has(RECOVER_CARD):
+		save.stamped.append(RECOVER_CARD)  # BRIBERY stamped before the card it now follows existed: filed.
 	var review: String = Events.EVENTS.no_more_sellers.card
-	if (save.reports.has("no_more_sellers") or save.stamped.has(FarmRegister.WAR_CARD) or save.offered.has(FarmRegister.WAR_CARD)) \
+	if (save.reports.has("no_more_sellers") or save.stamped.has(WAR_CARD) or save.offered.has(WAR_CARD)) \
 			and not save.stamped.has(review):
 		save.stamped.append(review)  # Past the war's start from when the fifth farm started it: the review is filed.
-	WarRules.migrate_research(save)  # Depot research bought before its big steps were split in two.
-	if save.farm_bought.has("hand_route_2") and not save.farm_bought.has(FarmScreen.PLANT_PERMIT):
-		save.farm_bought.append(FarmScreen.PLANT_PERMIT)  # FARM ROUNDS bought before the permit became its parent: filed, its hands keep planting farms.
+	var war: Variant = LateGame.rules(LateGame.WAR_RULES)  # WarRules; none in the demo (no war, no research).
+	if war != null:
+		war.migrate_research(save)  # Depot research bought before its big steps were split in two.
+	if save.farm_bought.has("hand_route_2") and not save.farm_bought.has(PLANT_PERMIT):
+		save.farm_bought.append(PLANT_PERMIT)  # FARM ROUNDS bought before the permit became its parent: filed, its hands keep planting farms.
 	if save.migration < 7:
 		drop_retired_units(save)
 	if save.migration < 8:
@@ -1289,9 +1303,9 @@ static func migrate_gold_hands(save: SaveGame) -> void:
 static func drop_retired_units(save: SaveGame) -> void:
 	for counts: Dictionary in [save.army, save.war_pending]:
 		for unit: String in counts.keys():
-			if unit not in WarRules.UNITS:
+			if unit not in ARMY_UNITS:
 				counts.erase(unit)
-	save.army_training = save.army_training.filter(func(e: Dictionary) -> bool: return e.unit in WarRules.UNITS)
+	save.army_training = save.army_training.filter(func(e: Dictionary) -> bool: return e.unit in ARMY_UNITS)
 
 
 ## Stock a loaded save holds, at most what storage can hold now (a save from a build with more room,
@@ -1365,8 +1379,8 @@ static func apply(id: String, save: SaveGame) -> void:
 		"archive_capacity":
 			save.findings_limit *= LIMIT_RAISE
 		"stars":  # The telescope is clamped to the window at once (Telescope.bought: its stamp, no form of its own).
-			if not save.stamped.has(Telescope.CARD):
-				save.stamped.append(Telescope.CARD)
+			if not save.stamped.has(TELESCOPE_CARD):
+				save.stamped.append(TELESCOPE_CARD)
 		"print_numbers":  # The readouts print short sums, so the purse may hold more.
 			save.coin_limit = roundi(save.coin_limit * NUMBERS_RAISE)
 		"no_taxes":  # The street pays 19% more for the same cabbage, and the slate's price goes up with it.
@@ -1475,7 +1489,7 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 	card.lift(on)
 	if on:
 		var data := card_data(card.id)
-		$Note/Center/Paper.set_card(data, share_wait(data, SaveManager.save), SurveyGate.line(data, SaveManager.save),
+		$Note/Center/Paper.set_card(data, share_wait(data, SaveManager.save), LateGame.gate_line(data, SaveManager.save),
 				bill_now(card, SaveManager.save), fee_note(data, SaveManager.save))
 	_fade_note(on, instant, card.get_node("Look/Paper"))
 
@@ -1713,7 +1727,7 @@ func _record_offered() -> void:
 ## Every card on offer prints what it still waits for (share_wait) and its count line, ticked once met.
 func _show_share_waits(save: SaveGame) -> void:
 	for card in _offered:
-		card.show_share_wait(share_wait(card_data(card.id), save), SurveyGate.line(card_data(card.id), save), fee_line(card_data(card.id), save))
+		card.show_share_wait(share_wait(card_data(card.id), save), LateGame.gate_line(card_data(card.id), save), fee_line(card_data(card.id), save))
 
 
 ## Fills the free slots from the queue (new cards sail in one after another) and moves the cards

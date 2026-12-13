@@ -17,7 +17,6 @@ const GIFT := 100
 const MAP_KEY := KEY_4
 const FARM_KEY := KEY_5
 const Events := preload("res://globalScripts/game_events.gd")
-const WorldRegister := preload("res://entities/map_table/world_register.gd")
 
 
 func _ready() -> void:
@@ -45,8 +44,9 @@ static func press(keycode: Key, save: SaveGame) -> void:
 	if keycode == STOCK_KEY:
 		save.stock += GIFT * save.condense
 		print("debug: stock now %d" % save.stock)
-	if keycode == FARM_KEY and save.farms_owned.size() < Events.FARMS and WorldRegister.next_farm(save) != "":
+	var world: Variant = LateGame.rules(LateGame.WORLD_REGISTER)  # WorldRegister; no farms in the demo.
+	if keycode == FARM_KEY and world != null and save.farms_owned.size() < Events.FARMS and world.next_farm(save) != "":
 		# The home sites' real ids first (K-1..K-8, the ones not bought on the map yet), then the
 		# farms abroad, nearest country first ("veldmark-1").
-		save.farms_owned.append(WorldRegister.next_farm(save))
+		save.farms_owned.append(world.next_farm(save))
 		print("debug: farms owned %d" % save.farms_owned.size())

@@ -1280,10 +1280,10 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	_draw_cost(pos + Vector2(16, height - 16), cost, Color(flash, lit) if short else text)
 
 
-## Node `node`'s count line while it is not bought (SurveyGate.line: {text, icon, met}); {} for a
+## Node `node`'s count line while it is not bought (SurveyGate.line through LateGame: {text, icon, met}); {} for a
 ## node without one (every tree but the survey's) or once bought.
 func gate_line(node: Dictionary, save: SaveGame) -> Dictionary:
-	return {} if rules.is_bought(node.id, save) else SurveyGate.line(node, save)
+	return {} if rules.is_bought(node.id, save) else LateGame.gate_line(node, save)
 
 
 ## A count line from `at` (its baseline): the box (ticked once met) and the icon of what it counts,
@@ -1291,7 +1291,7 @@ func gate_line(node: Dictionary, save: SaveGame) -> Dictionary:
 func _draw_gate(at: Vector2, gate: Dictionary, lit: float) -> void:
 	var color := Color(beam, lit) if gate.met else Color(warn, lit)
 	var top := at.y - POPUP_BODY * 0.37 - GATE_ICON * 0.5
-	_top.draw_texture_rect(SurveyGate.box(gate.met), Rect2(Vector2(at.x, top), Vector2.ONE * GATE_ICON), false, color)
+	_top.draw_texture_rect(LateGame.gate_box(gate.met), Rect2(Vector2(at.x, top), Vector2.ONE * GATE_ICON), false, color)
 	_top.draw_texture_rect(gate.icon, Rect2(Vector2(at.x + GATE_ICON + 6.0, top), Vector2.ONE * GATE_ICON), false, color)
 	_top.draw_string(font, at + Vector2(GATE_TEXT, 0.0), gate.text, HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT - GATE_TEXT, POPUP_BODY, color)
 

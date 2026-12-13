@@ -126,8 +126,13 @@ const CURSORS := {
 }
 
 ## The camera is off the desk: on its way to the TV, there, or on its way back (away_at). The
-## projector's PULL tab hides meanwhile and only comes back once the camera is home.
-static var away := false
+## projector's PULL tab hides meanwhile and only comes back once the camera is home. Kept in LateGame
+## (LateGame.away), where the chapter-1 desk reads it.
+static var away: bool:
+	get:
+		return LateGame.away
+	set(value):
+		LateGame.away = value
 ## Whether the pixel gloves are the OS cursors now (use_gloves); Godot has no getter for them.
 static var gloves := false
 

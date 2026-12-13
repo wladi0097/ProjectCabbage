@@ -67,7 +67,7 @@ const DOCK_MARGIN := 28.0
 
 ## The memo layer: its FILES folder is where filed reports fly.
 @export var memo: CanvasLayer
-@export var telescope: Telescope
+@export var telescope: Node3D
 
 ## Whether a report is up (FarmTv lets the mouse through to it then).
 static var up := false
@@ -159,7 +159,7 @@ func _process(delta: float) -> void:
 	_pen_still += delta
 	_scratch(scratches(_pen_down, _pen_still))
 	var view := get_viewport().get_visible_rect().size
-	var docked := telescope != null and telescope.is_looking() and docks(_id)
+	var docked: bool = telescope != null and telescope.is_looking() and docks(_id)
 	blocks_mouse = not docked
 	var rest := rest_at(view, docked)
 	var zoom := DOCK_ZOOM if docked else ZOOM
@@ -295,7 +295,7 @@ static func pen_image() -> Image:
 ## Where a filed report flies: the FILES folder on screen, or the bottom-right corner without one.
 func _folder_at(view: Vector2) -> Vector2:
 	var folder: Node3D = memo.get_node("Folder") if memo != null else null
-	if folder == null or not folder.visible or FarmTv.away:
+	if folder == null or not folder.visible or LateGame.away:
 		return view - Vector2(120, 80)
 	return get_viewport().get_camera_3d().unproject_position(folder.global_position)
 

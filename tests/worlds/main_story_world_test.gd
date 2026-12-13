@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 
 const WORLD := "res://worlds/MainStoryWorld.tscn"
 ## Scenes are instantiated but never added to the tree: no _ready runs, only the saved properties count.
-const SCENE_DIRS: Array[String] = ["res://entities", "res://worlds"]
+const SCENE_DIRS: Array[String] = ["res://entities", "res://worlds", "res://full"]
 const BAKED: Array[String] = [
 	"Room/room_wall", "Room/facade", "Room/street", "Room/window", "Room/blinds", "Room/crates",
 	"Table/Table", "Table/cabbage_mat", "MiniDrop/TubeDesk/table_tube", "MiniDrop/TubeDesk/cabbage_mat_tube",
@@ -108,7 +108,7 @@ func test_only_the_three_room_lights_feed_the_bake() -> void:
 
 
 func test_a_cabbage_cannot_reach_the_telephone_corner() -> void:
-	var world := _world()
+	var world: Node = auto_free(preload("res://tests/worlds/full_world.gd").instance())  # The field line is full-game.
 	var area := world.get_node("PlayArea") as StaticBody3D
 	var corner := world.get_node("PlayArea/PhoneCorner") as CollisionShape3D
 	var cabbage := (load("res://entities/cabbage/cabbage.tscn") as PackedScene).instantiate() as RigidBody3D

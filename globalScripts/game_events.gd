@@ -118,6 +118,8 @@ const BIGGER_ARMIES := 10
 ## their ids start with ("K-1".."K-8"; a farm abroad has another prefix).
 const HOME_SITES := 8
 const HOME_PREFIX := "K-"
+## A body of ours in save.survey_owner (Survey.OURS).
+const SURVEY_OURS := 1
 ## Chapter 4's last card: it hands the player the cabbage gun, and chapter 5 (the ending) starts.
 const GUN_CARD := "cabbage_gun"
 ## Farm seconds after the golden_cabbage card until the overripe event starts.
@@ -163,7 +165,7 @@ static func due(id: String, save: SaveGame) -> bool:
 ## Whether SYSTEM body `index` (Survey's order: 1 THE MOON, 12 THE SUN) is ours in `save`. Every one
 ## counts as ours once the survey is past SYSTEM: the board then holds the next tier's bodies.
 static func survey_owns(save: SaveGame, index: int) -> bool:
-	return save.survey_tier > 0 or (index < save.survey_owner.size() and save.survey_owner[index] == Survey.OURS)
+	return save.survey_tier > 0 or (index < save.survey_owner.size() and save.survey_owner[index] == SURVEY_OURS)
 
 
 ## Whether chapter 3 has begun: chapter 2's last card is stamped (the "invest_in_growth" event).

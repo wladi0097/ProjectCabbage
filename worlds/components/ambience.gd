@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var quiet := SurveyTree.is_silent(SaveManager.save)
+	var quiet := SaveManager.save.silence_until > SaveManager.save.play_seconds  # SurveyTree.is_silent
 	var music := move_toward(_music, 0.0 if quiet else 1.0, delta / FADE)
 	if music != _music:
 		_music = music

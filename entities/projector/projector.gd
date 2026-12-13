@@ -1539,7 +1539,7 @@ static func pull_shown(reachable: bool, away: bool, save: SaveGame) -> bool:
 ## Shown only while the screen is not fully down (open, the overlay, X and Esc close it), and not
 ## while the camera is at the farm TV.
 func _move_pull(delta: float) -> void:
-	var shown := pull_shown(_drop < 1.0 or _dragging, FarmTv.away, SaveManager.save)
+	var shown := pull_shown(_drop < 1.0 or _dragging, LateGame.away, SaveManager.save)
 	_grip.visible = shown
 	_cord.visible = shown
 	_handle.enabled = shown

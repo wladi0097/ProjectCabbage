@@ -151,20 +151,12 @@ func test_the_handset_rings_until_the_line_is_first_answered_and_never_again_aft
 
 
 func test_the_world_scene_wires_the_field_line_and_the_map_table_to_the_exchange_on_the_consoles_spot() -> void:
-	var state := (load("res://worlds/MainStoryWorld.tscn") as PackedScene).get_state()
-	var at := {}
-	var wired := {}
-	for i in state.get_node_count():
-		var node := str(state.get_node_name(i))
-		for p in state.get_node_property_count(i):
-			if state.get_node_property_name(i, p) == &"transform":
-				at[node] = state.get_node_property_value(i, p)
-			if node == "FieldExchange":
-				wired[str(state.get_node_property_name(i, p))] = state.get_node_property_value(i, p)
-	assert_bool(at.has("FieldLine")).is_true()
-	assert_that((at["FieldLine"] as Transform3D).origin).is_equal((at["SupplyConsole"] as Transform3D).origin)
-	assert_that(wired.get("line")).is_equal(NodePath("../FieldLine"))
-	assert_that(wired.get("map")).is_equal(NodePath("../MapTable"))
+	var world: Node3D = auto_free(preload("res://tests/worlds/full_world.gd").instance())
+	var line := world.get_node("FieldLine") as Node3D
+	assert_that(line.transform.origin).is_equal((world.get_node("SupplyConsole") as Node3D).transform.origin)
+	var exchange := world.get_node("FieldExchange")
+	assert_object(exchange.get(&"line")).is_same(line)
+	assert_object(exchange.get(&"map")).is_same(world.get_node("MapTable"))
 
 
 func test_the_field_line_rings_on_no_clock_under_a_boss_report_the_menu_or_before_it_has_landed() -> void:

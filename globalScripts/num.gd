@@ -23,6 +23,16 @@ static func point(locale := TranslationServer.get_locale()) -> String:
 	return "," if locale.get_slice("_", 0) in COMMA_LOCALES else "."
 
 
+## `n` grouped in thousands the way `locale` writes them ("4,117"; German "4.117"): the survey's
+## incident numbers, "1 IN 4,117".
+static func grouped(n: int, locale := TranslationServer.get_locale()) -> String:
+	var mark := "." if point(locale) == "," else ","  # Never the decimal mark: "4,000" would read as four.
+	var digits := str(n)
+	for k in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(k, mark)
+	return digits
+
+
 ## `n` as the game prints it, in every language:
 ## - from a thousand on, short: whole thousands "40K", millions "3M" (billions B, trillions T,
 ##   then up the ladder, see SUFFIXES); anything not whole gets one decimal, cut not rounded
@@ -191,7 +201,7 @@ static func share(pct: float, locale := TranslationServer.get_locale()) -> Strin
 		return percent(pct, locale) + " %"
 	var n := 100.0 / pct * (1.0 + 1e-9)  # 1e-28 % is a hair under one nonillion in floats.
 	if n < 1e6:
-		return String(TranslationServer.translate("1 IN %s")) % Survey.grouped(int(n), locale)
+		return String(TranslationServer.translate("1 IN %s")) % grouped(int(n), locale)
 	var group := mini(floori(log(n) / log(10.0) / 3.0 + 1e-9), SCALE.size() + 1)
 	var m := n / pow(10.0, group * 3)
 	var tenths := floori(m * 10.0)

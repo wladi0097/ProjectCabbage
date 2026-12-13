@@ -8,7 +8,6 @@ extends Node3D
 ## stopped. Bought and stopped, the silence is counted (save.radio_silent). While a war is on it fades
 ## out and pauses (the fight has its own songs) and picks the song up again afterwards, only if it was on.
 
-const War := preload("res://entities/map_table/war_sheet.gd")
 
 const MUSIC_DIR := "res://assets/audio/music/radio/"
 const EXTENSIONS: PackedStringArray = ["ogg", "mp3", "wav"]
@@ -82,7 +81,7 @@ func _process(delta: float) -> void:
 			_drop()
 		return
 	save.radio_silent = silent_after(save.radio_silent, delta, bought(save), save.radio_on)
-	var on := playing(save.radio_on, War.at_war)
+	var on := playing(save.radio_on, LateGame.at_war)
 	_level = move_toward(_level, 1.0 if on else 0.0, delta / FADE)
 	_mix = move_toward(_mix, 1.0, delta / CROSSFADE)
 	# Faded out: pause, so play picks the song up where it stopped.

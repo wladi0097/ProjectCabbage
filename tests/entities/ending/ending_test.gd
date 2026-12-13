@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 const SCENE := preload("res://entities/ending/ending.tscn")
 const WORLD := "res://worlds/MainStoryWorld.tscn"
 const WarSheetScript := preload("res://entities/map_table/war_sheet.gd")
+const FullWorld := preload("res://tests/worlds/full_world.gd")
 
 var _locale: String
 
@@ -331,11 +332,12 @@ func test_a_hidden_object_is_not_a_target() -> void:
 
 
 func test_every_step_that_shoots_has_its_targets_in_the_main_world() -> void:
-	var state := (load(WORLD) as PackedScene).get_state()
+	var world := FullWorld.instance()
 	var groups := {}
-	for i in state.get_node_count():
-		for group in state.get_node_groups(i):
+	for node in world.find_children("*", "", true, true):
+		for group in node.get_groups():
 			groups[group] = groups.get(group, 0) + 1
+	world.free()
 	for data: Dictionary in Ending.STEPS:
 		if data.has("group"):
 			var count: int = groups.get(data.group, 0)
@@ -400,19 +402,14 @@ const STATIONS := {
 }
 
 
-## The world's Convertibles: {parent path: {group, mode}}.
+## The world's Convertibles, the later chapters' too (FullWorld): {parent path: {group, mode}}.
 func _world_convertibles() -> Dictionary:
-	var state := (load(WORLD) as PackedScene).get_state()
+	var world := FullWorld.instance()
 	var out := {}
-	for i in state.get_node_count():
-		if state.get_node_name(i) != &"Convertible":
-			continue
-		var mode := 0
-		for k in state.get_node_property_count(i):
-			if state.get_node_property_name(i, k) == &"mode":
-				mode = int(state.get_node_property_value(i, k))
-		var groups := state.get_node_groups(i)
-		out[str(state.get_node_path(i, true)).trim_prefix("./")] = {group = str(groups[0]) if groups.size() > 0 else "", mode = mode}
+	for node in world.find_children("Convertible", "", true, true):
+		var groups := node.get_groups()
+		out[str(world.get_path_to(node.get_parent()))] = {group = str(groups[0]) if groups.size() > 0 else "", mode = int(node.get(&"mode"))}
+	world.free()
 	return out
 
 
@@ -732,7 +729,7 @@ func test_the_walls_step_waits_for_its_shots_and_skins_the_real_table_and_walls(
 	var drops := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	var root_before := drops.get_children()
 	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/990_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-	var world := (load(WORLD) as PackedScene).instantiate() as Node3D
+	var world := FullWorld.instance()
 	var ending := world.get_node("Ending") as Ending
 	ending.new_game = func() -> void: pass
 	ending.hum_fade = 0.0
@@ -804,7 +801,7 @@ func test_every_step_can_be_cleared_with_the_real_gun_the_telescope_too() -> voi
 	var root_before := drops.get_children()
 	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/990_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
 	SaveManager.save.stamped.append(Telescope.CARD)  # Every real player at the end has the telescope.
-	var world := (load(WORLD) as PackedScene).instantiate() as Node3D
+	var world := FullWorld.instance()
 	var ending := world.get_node("Ending") as Ending
 	ending.new_game = func() -> void: pass
 	ending.hum_fade = 0.0
@@ -875,14 +872,9 @@ func test_the_walls_go_with_their_window_and_pictures_as_one_item() -> void:
 
 
 func test_the_tv_is_replaced_by_a_still_cabbage() -> void:
-	var state := (load(WORLD) as PackedScene).get_state()
-	var still := false
-	for i in state.get_node_count():
-		if str(state.get_node_path(i, true)).trim_prefix("./") == "FarmTv/Corner/Tv" and state.get_node_name(i) == &"Convertible":
-			for k in state.get_node_property_count(i):
-				if state.get_node_property_name(i, k) == &"replace_static":
-					still = state.get_node_property_value(i, k)
-	assert_bool(still).is_true()
+	var world := FullWorld.instance()
+	assert_bool(world.get_node("FarmTv/Corner/Tv/Convertible").get(&"replace_static")).is_true()
+	world.free()
 
 
 func test_a_partner_freed_since_is_no_longer_part_of_the_target() -> void:

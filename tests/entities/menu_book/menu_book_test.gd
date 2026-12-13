@@ -1,7 +1,6 @@
 extends GdUnitTestSuite
 
 const SCENE := "res://entities/menu_book/menu_book.tscn"
-const WORLD := "res://worlds/MainStoryWorld.tscn"
 
 
 func _book() -> MenuBook:
@@ -13,8 +12,9 @@ func _book() -> MenuBook:
 	return book
 
 
+## The full game's world: the farm TV's remote is one of the book's neighbours.
 func _world() -> Node3D:
-	return auto_free((load(WORLD) as PackedScene).instantiate())
+	return auto_free(preload("res://tests/worlds/full_world.gd").instance())
 
 
 ## `node`'s transform in `root`'s space, without a tree.

@@ -31,12 +31,8 @@
 [ext_resource type="PackedScene" path="res://entities/chute_lever/chute_lever.tscn" id="chute_lever_1"]
 [ext_resource type="PackedScene" path="res://worlds/components/coffee_mug.tscn" id="coffee_mug"]
 [ext_resource type="PackedScene" path="res://ui/sub/debug_starts.tscn" id="debug_starts_1"]
-[ext_resource type="PackedScene" path="res://entities/farm_tv/farm_tv.tscn" id="farm_tv_1"]
-[ext_resource type="Script" uid="uid://dxyunm1sh0a2w" path="res://worlds/components/field_exchange.gd" id="field_exchange_1"]
-[ext_resource type="PackedScene" path="res://entities/field_line/field_line.tscn" id="field_line_1"]
 [ext_resource type="PackedScene" path="res://entities/components/digital_readout.tscn" id="digital_readout_1"]
 [ext_resource type="PackedScene" path="res://entities/hand_schedule/hand_schedule.tscn" id="hand_schedule_1"]
-[ext_resource type="PackedScene" uid="uid://cbkjwrhjqpbe6" path="res://entities/map_table/map_table.tscn" id="map_table_1"]
 [ext_resource type="PackedScene" path="res://entities/consultant/consultant.tscn" id="mgr_consultant"]
 [ext_resource type="PackedScene" path="res://entities/manager/manager.tscn" id="mgr_manager"]
 [ext_resource type="PackedScene" path="res://entities/mini_drop/mini_drop.tscn" id="mini_drop_1"]
@@ -81,16 +77,10 @@
 [ext_resource type="PackedScene" path="res://worlds/components/shader_warmup.tscn" id="shader_warmup_1"]
 [ext_resource type="PackedScene" path="res://entities/vacuum/vacuum.tscn" id="supply_vacuums"]
 
-[ext_resource type="PackedScene" path="res://entities/ending/ending.tscn" id="ending_1"]
-[ext_resource type="PackedScene" path="res://entities/cabbage_gun/cabbage_gun.tscn" id="ending_gun"]
-[ext_resource type="PackedScene" path="res://entities/cabbage_gun/greening.tscn" id="ending_green"]
-[ext_resource type="PackedScene" path="res://ui/elements/boss_card/boss_card.tscn" id="ending_cards"]
-[ext_resource type="PackedScene" path="res://ui/sub/end_card.tscn" id="ending_end"]
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
-[ext_resource type="PackedScene" path="res://entities/telescope/telescope.tscn" id="telescope_1"]
-[ext_resource type="PackedScene" path="res://entities/telescope/final_directive.tscn" id="final_directive_1"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="plate_font"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="plate_fit"]
+[ext_resource type="Script" path="res://worlds/components/late_game.gd" id="late_game_1"]
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.45, 0.58, 0.75, 1)
 sky_horizon_color = Color(0.75, 0.72, 0.68, 1)
@@ -492,8 +482,7 @@ counter = NodePath("../FindingsCounter")
 
 [node name="Associate" parent="." unique_id=1970673942 instance=ExtResource("32_associate")]
 
-[node name="MilestoneMemo" parent="." unique_id=129412619 node_paths=PackedStringArray("telescope") instance=ExtResource("34_milestone")]
-telescope = NodePath("../Telescope")
+[node name="MilestoneMemo" parent="." unique_id=129412619 instance=ExtResource("34_milestone")]
 
 [node name="Projector" parent="." unique_id=1393187320 instance=ExtResource("33_projector")]
 
@@ -571,36 +560,21 @@ transform = Transform3D(1.1615535, 0, 1.6281255, 0, 2, 0, -1.6281255, 0, 1.16155
 bus = &"SFX"
 script = ExtResource("ambience_1")
 
-[node name="FarmTv" parent="." unique_id=2045536916 node_paths=PackedStringArray("map", "telescope") instance=ExtResource("farm_tv_1")]
-map = NodePath("../MapTable")
-telescope = NodePath("../Telescope")
-
-[node name="MapTable" parent="." unique_id=1203377451 node_paths=PackedStringArray("farm_tv", "telescope") instance=ExtResource("map_table_1")]
-farm_tv = NodePath("../FarmTv")
-telescope = NodePath("../Telescope")
-
-[node name="FieldLine" parent="." unique_id=1069308587 instance=ExtResource("field_line_1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.772, 1)
-
-[node name="FieldExchange" type="Node" parent="." unique_id=1032232356 node_paths=PackedStringArray("line", "map")]
-script = ExtResource("field_exchange_1")
-line = NodePath("../FieldLine")
-map = NodePath("../MapTable")
-
 [node name="ChuteLever" parent="." unique_id=1873302957 instance=ExtResource("chute_lever_1")]
 transform = Transform3D(0.9834, 0, -0.1815, 0, 1, 0, 0.1815, 0, 0.9834, 1.599, 0.964, 0.446)
 
-[node name="Telescope" parent="." instance=ExtResource("telescope_1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.07, -0.905)
-
-[node name="FinalDirective" parent="." node_paths=PackedStringArray("telescope", "environment") instance=ExtResource("final_directive_1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.5, -1.65)
-telescope = NodePath("../Telescope")
+[node name="LateGame" type="Node" parent="." node_paths=PackedStringArray("camera", "radio", "ambience", "environment", "files_folder", "memo", "report")]
+script = ExtResource("late_game_1")
+camera = NodePath("../Camera3D")
+radio = NodePath("../Radio")
+ambience = NodePath("../Ambience")
 environment = NodePath("../WorldEnvironment")
-
-[node name="BossReport" parent="." unique_id=1550714243 node_paths=PackedStringArray("memo", "telescope") instance=ExtResource("boss_report_1")]
+files_folder = NodePath("../MilestoneMemo/Folder")
 memo = NodePath("../MilestoneMemo")
-telescope = NodePath("../Telescope")
+report = NodePath("../BossReport")
+
+[node name="BossReport" parent="." unique_id=1550714243 node_paths=PackedStringArray("memo") instance=ExtResource("boss_report_1")]
+memo = NodePath("../MilestoneMemo")
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=1259288364]
 
@@ -626,13 +600,6 @@ layer = 10
 
 [node name="DebugKeys" type="Node" parent="." unique_id=1045444223]
 script = ExtResource("18_debug")
-
-[node name="Convertible" type="Node" parent="FarmTv/Corner/Tv" groups=["ending_tv"]]
-script = ExtResource("ending_conv")
-replace_static = true
-
-[node name="Convertible" type="Node" parent="MapTable/Tally" groups=["ending_map"]]
-script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="TallyMachine" groups=["ending_counters"]]
 script = ExtResource("ending_conv")
@@ -673,9 +640,6 @@ script = ExtResource("ending_conv")
 [node name="Convertible" type="Node" parent="RottenBin" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="FieldLine" groups=["ending_desk"]]
-script = ExtResource("ending_conv")
-
 [node name="Convertible" type="Node" parent="ChuteLever/Frame" groups=["ending_chute"]]
 script = ExtResource("ending_conv")
 
@@ -698,43 +662,10 @@ mode = 1
 [node name="Convertible" type="Node" parent="Radio" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="FarmTv/Remote" groups=["ending_desk"]]
-script = ExtResource("ending_conv")
-
 [node name="Convertible" type="Node" parent="CabbageFeeder/Model" groups=["ending_chute"]]
 script = ExtResource("ending_conv")
 
-[node name="Convertible" type="Node" parent="MapTable/Sheets/World" groups=["ending_map"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Sheets/War" groups=["ending_map"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Sheets/Depot" groups=["ending_map"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Holder" groups=["ending_map"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Depot" groups=["ending_map"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Weights/TopLeft" groups=["ending_map_knobs"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Weights/TopRight" groups=["ending_map_knobs"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Weights/BottomLeft" groups=["ending_map_knobs"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="MapTable/Weights/BottomRight" groups=["ending_map_knobs"]]
-script = ExtResource("ending_conv")
-
 [node name="Convertible" type="Node" parent="MiniDrop/Tube" groups=["ending_desk"]]
-script = ExtResource("ending_conv")
-
-[node name="Convertible" type="Node" parent="Telescope" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="UpgradeDesk/Spike" groups=["ending_cards"]]
@@ -779,26 +710,6 @@ mode = 1
 [node name="Convertible" type="Node" parent="Table" groups=["ending_table"]]
 script = ExtResource("ending_conv")
 mode = 1
-
-[node name="CabbageGun" parent="Camera3D" instance=ExtResource("ending_gun")]
-
-[node name="Greening" parent="." instance=ExtResource("ending_green")]
-
-[node name="BossCard" parent="." instance=ExtResource("ending_cards")]
-
-[node name="EndCard" parent="." instance=ExtResource("ending_end")]
-
-[node name="Ending" parent="." node_paths=PackedStringArray("gun", "cards", "end_card", "greening", "farm_tv", "map_table", "radio", "ambience", "telescope", "files_folder") instance=ExtResource("ending_1")]
-gun = NodePath("../Camera3D/CabbageGun")
-cards = NodePath("../BossCard")
-end_card = NodePath("../EndCard")
-greening = NodePath("../Greening")
-farm_tv = NodePath("../FarmTv")
-map_table = NodePath("../MapTable")
-radio = NodePath("../Radio")
-ambience = NodePath("../Ambience")
-telescope = NodePath("../Telescope")
-files_folder = NodePath("../MilestoneMemo/Folder")
 
 [connection signal="thrown_back" from="SaleWindow" to="PriceSlate" method="wiggle" unbinds=1]
 [connection signal="bounced" from="Coins" to="Coins/Bounce" method="cue"]

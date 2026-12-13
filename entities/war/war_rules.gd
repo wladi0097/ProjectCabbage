@@ -4,7 +4,7 @@ class_name WarRules
 ## unit's stats with its depot research applied. Pure static logic; WarFight runs the fight itself.
 
 ## Unit ids, in depot column order (research/war-units.md: the final roster).
-const UNITS: Array[String] = ["field_associate", "restructuring_charge", "senior_asset", "pult_crew", "courier"]
+const UNITS: Array[String] = UpgradeDesk.ARMY_UNITS
 ## The desk card (save.stamped) that hires each unit type. Every one also needs `war_mode`.
 const UNIT_CARD := {
 	field_associate = "war_mode",

@@ -131,8 +131,13 @@ var fight: WarFight:
 		fight = value
 		at_war = value != null
 ## A war is on: from the fight set up at begin until the sheet has left (or the scene goes). The one
-## check for "war is running" (the manager pauses on it).
-static var at_war := false
+## check for "war is running" (the manager pauses on it). Kept in LateGame (LateGame.at_war), where the
+## chapter-1 desk reads it.
+static var at_war: bool:
+	get:
+		return LateGame.at_war
+	set(value):
+		LateGame.at_war = value
 ## The end playing out (null: none): from the stamp until the sheet leaves.
 var _dealing: Tween
 var _hot := &""
