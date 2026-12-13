@@ -138,6 +138,53 @@ theme_override_styles/pressed = SubResource("done_pressed")
 theme_override_styles/normal = SubResource("done_normal")
 text = "DONE"
 
+[node name="Transfer" type="Control" parent="Paper"]
+visible = false
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 400.0
+mouse_filter = 2
+
+[node name="TransferFile" type="Button" parent="Paper/Transfer"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 312.0
+offset_right = 310.0
+offset_bottom = 374.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 0.66, 1)
+theme_override_colors/font_hover_color = Color(0.84, 0.94, 0.66, 1)
+theme_override_colors/font_pressed_color = Color(0.84, 0.94, 0.66, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/focus = SubResource("no_focus")
+theme_override_styles/hover = SubResource("wish_hover")
+theme_override_styles/pressed = SubResource("wish_pressed")
+theme_override_styles/normal = SubResource("wish_normal")
+text = "TRANSFER FILE"
+autowrap_mode = 3
+
+[node name="NewFile" type="Button" parent="Paper/Transfer"]
+layout_mode = 0
+offset_left = 330.0
+offset_top = 312.0
+offset_right = 610.0
+offset_bottom = 374.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/focus = SubResource("no_focus")
+theme_override_styles/hover = SubResource("more_hover")
+theme_override_styles/pressed = SubResource("more_pressed")
+theme_override_styles/normal = SubResource("more_normal")
+text = "OPEN NEW FILE"
+autowrap_mode = 3
+
 [node name="AlphaEnd" parent="." instance=ExtResource("5_alpha")]
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
@@ -162,3 +209,5 @@ bus = &"SFX"
 [connection signal="pressed" from="Paper/Buttons/Wish" to="." method="_on_wish_pressed"]
 [connection signal="pressed" from="Paper/Buttons/More" to="." method="_on_more_pressed"]
 [connection signal="pressed" from="Paper/Buttons/Done" to="." method="_on_done_pressed"]
+[connection signal="pressed" from="Paper/Transfer/TransferFile" to="." method="_on_transfer_pressed"]
+[connection signal="pressed" from="Paper/Transfer/NewFile" to="." method="_on_new_file_pressed"]

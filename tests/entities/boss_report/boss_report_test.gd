@@ -62,12 +62,13 @@ func test_every_event_has_a_report_with_a_headline_and_a_body() -> void:
 
 
 func test_no_report_carries_a_stamp() -> void:
-	for id: String in ["welcome", "demo_end"] + Events.EVENTS.keys():
+	for id: String in ["welcome", "demo_end", "transfer"] + Events.EVENTS.keys():
 		assert_bool(Report.report(id).has("stamp")).is_false()
 
 
 func test_the_demo_end_report_has_buttons_instead_of_a_signature() -> void:
 	assert_bool(Report.report("demo_end").get("buttons", false)).is_true()
+	assert_bool(Report.report("transfer").get("buttons", false)).is_true()
 	assert_bool(Report.report("welcome").get("buttons", false)).is_false()
 
 
@@ -88,7 +89,7 @@ func test_the_ok_and_wishlist_buttons_lie_clear_of_the_signature_field_and_each_
 
 
 func test_every_report_text_fits_its_paper_in_every_language() -> void:
-	var ids: Array = ["closing", "welcome", "demo_end"] + Events.EVENTS.keys()
+	var ids: Array = ["transfer", "closing", "welcome", "demo_end"] + Events.EVENTS.keys()
 	for lang in GameLocales.all():
 		TranslationServer.set_locale(lang)
 		for id: String in ids:
@@ -416,13 +417,13 @@ func test_little_more_please_is_offered_only_until_chapter_1s_last_form_then_the
 	assert_str(SaveGame.DESK_CARD).is_equal(UpgradeDesk.FARM_CARD)
 
 
-func test_the_end_papers_button_labels_fit_their_buttons_in_every_language() -> void:
+func test_the_end_and_transfer_papers_button_labels_fit_their_buttons_in_every_language() -> void:
 	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
 	add_child(boss)
 	for locale in GameLocales.all():
 		TranslationServer.set_locale(locale)
-		for id in ["Wish", "More", "Done"]:
-			var button := boss.get_node("Paper/Buttons/" + id) as Button
+		for id in ["Buttons/Wish", "Buttons/More", "Buttons/Done", "Transfer/TransferFile", "Transfer/NewFile"]:
+			var button := boss.get_node("Paper/" + id) as Button
 			var font := button.get_theme_font("font")
 			var size := button.get_theme_font_size("font_size")
 			var text := TranslationServer.translate(button.text)
@@ -431,3 +432,48 @@ func test_the_end_papers_button_labels_fit_their_buttons_in_every_language() -> 
 					if button.autowrap_mode != TextServer.AUTOWRAP_OFF else font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 			assert_bool(used.x <= box.x and used.y <= box.y) \
 					.override_failure_message("%s %s: %s needs %s in %s" % [locale, id, text, used, box]).is_true()
+
+
+func test_a_full_game_started_beside_a_demo_save_asks_about_the_transfer_before_anything_else() -> void:
+	var save := SaveGame.new()
+	assert_array(Report.due(save)).not_contains(["transfer"])
+	save.demo_transfer = true
+	save.closing_paper = true
+	assert_array(Report.due(save).slice(0, 3)).contains_exactly(["transfer", "closing", "welcome"])
+
+
+## The full game's transfer paper up (SaveGame.demo_transfer on a new save).
+func _transfer_up() -> Report:
+	var save := SaveGame.new()
+	save.demo_transfer = true
+	SaveManager.save = save
+	ProjectSettings.set_setting("game/demo", false)
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	add_child(boss)
+	boss._process(0.6)
+	return boss
+
+
+func test_the_transfer_paper_offers_transfer_file_and_open_new_file_and_no_signature() -> void:
+	var real := SaveManager.save
+	var boss := _transfer_up()
+	assert_bool(Report.up).is_true()
+	assert_bool((boss.get_node("Paper/Transfer/TransferFile") as Button).is_visible_in_tree()).is_true()
+	assert_bool((boss.get_node("Paper/Transfer/NewFile") as Button).is_visible_in_tree()).is_true()
+	assert_bool((boss.get_node("Paper/Buttons") as Control).visible).override_failure_message("no demo end buttons").is_false()
+	SaveManager.save = real
+	Report.up = false
+
+
+func test_open_new_file_files_the_transfer_paper_and_it_is_never_asked_again() -> void:
+	var real := SaveManager.save
+	var boss := _transfer_up()
+	var save := SaveManager.save
+	(boss.get_node("Paper/Transfer/NewFile") as Button).pressed.emit()
+	for i in 4:
+		boss._process(Report.FLY_TIME / 2.0)
+	assert_array(Array(save.reports)).contains(["transfer"])
+	assert_array(Report.due(save)).not_contains(["transfer"])
+	assert_array(Report.due(save)).contains(["welcome"])  # The new game goes on.
+	SaveManager.save = real
+	Report.up = false

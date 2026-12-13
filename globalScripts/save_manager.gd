@@ -49,8 +49,6 @@ var _minute_timer := 0.0
 func _init() -> void:
 	if writes_allowed():
 		adopt_old_files(OS.get_data_dir().path_join("Godot/app_userdata/ProjectCabbage"), OS.get_user_data_dir())
-		if not Demo.active():
-			adopt_demo_files(OS.get_user_data_dir())
 	load_settings()
 	load_save()
 
@@ -169,13 +167,19 @@ static func build_files(demo: bool) -> Array[String]:
 	return DEMO_FILES if demo else FULL_FILES
 
 
-## The full game with no save of its own in `dir` takes over the demo's save and log once, so the
-## demo's progress carries on (a stray full log moves to prev first): the farm snapshot if there is
+## Whether a new save of the full game (`demo` false) in `dir` asks to take the demo's progress over
+## (SaveGame.demo_transfer): a demo save is there. The demo never reads the full game's.
+static func demo_transfer_offered(dir: String, demo: bool) -> bool:
+	return not demo and (FileAccess.file_exists(dir.path_join(DEMO_FILES[0])) or FileAccess.file_exists(dir.path_join(DEMO_FARM_FILES[0])))
+
+
+## TRANSFER FILE on the transfer paper: the demo's save and log in `dir` replace the full game's (the
+## full log moves to prev first), so the demo's progress carries on: the farm snapshot if there is
 ## one (DEMO_FARM_FILES: nothing played past the demo's end), else the demo save (from before the
-## snapshot). The demo never reads the full game's.
+## snapshot). The demo's files are only read.
 static func adopt_demo_files(dir: String) -> void:
 	var from := DEMO_FARM_FILES if FileAccess.file_exists(dir.path_join(DEMO_FARM_FILES[0])) else DEMO_FILES
-	if FileAccess.file_exists(dir.path_join(FULL_FILES[0])) or not FileAccess.file_exists(dir.path_join(from[0])):
+	if not FileAccess.file_exists(dir.path_join(from[0])):
 		return
 	rotate_log(dir.path_join(FULL_FILES[1]), dir.path_join(FULL_FILES[2]))
 	for i in 2:
@@ -216,6 +220,7 @@ func load_save() -> void:
 	_played_since_msec = Time.get_ticks_msec()
 	if save == null:
 		save = _new_save()
+		save.demo_transfer = writes_allowed() and demo_transfer_offered(OS.get_user_data_dir(), Demo.active())
 		write_save()
 	elif adopt_log(save, log_path, writes_allowed()):
 		write_save()
@@ -276,6 +281,16 @@ func replace_save(replacement: SaveGame) -> void:
 	seconds_away = 0
 	_played_since_msec = Time.get_ticks_msec()
 	write_save()
+	get_tree().reload_current_scene()
+
+
+## TRANSFER FILE: the demo's progress replaces this new game (adopt_demo_files) and the world reloads on it.
+func transfer_demo() -> void:
+	_log_file = null  # Closed, so it can be moved.
+	if writes_allowed():
+		adopt_demo_files(OS.get_user_data_dir())
+	save = null
+	load_save()
 	get_tree().reload_current_scene()
 
 

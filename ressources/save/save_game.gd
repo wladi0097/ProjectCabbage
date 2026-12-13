@@ -392,6 +392,9 @@ extends Resource
 ## A new game started by the ending's credits (entities/ending/): its first boss paper is the
 ## closing one (BossReport.CLOSING, filed as "closing" once signed), then the welcome.
 @export var closing_paper := false
+## The full game's first save, started with a demo save on disk: its first boss paper asks whether
+## to take the demo's progress over (BossReport.TRANSFER, filed as "transfer" once answered).
+@export var demo_transfer := false
 # Playtest counters: running totals for tools/pace.py's calibration (research/numbers.md). Each is
 # counted where its event already happens; the *_seconds ones add up frame time.
 ## Seconds with the camera at (or panning to) the farm TV (FarmTv._process).

@@ -26,6 +26,11 @@ const CLOSING := {re = "YOUR JOURNEY IS COMPLETE",
 ## the save from the farm's stamp only, SaveManager.snapshot_farm).
 const DEMO_END := {re = "END OF THE TRIAL PERIOD", buttons = true,
 	body = "You have reached the end of the demo. Your performance has been noted. Go and wishlist the game on Steam now: the full version continues your career at Desk 4."}
+## The full game's first paper when a demo save was found (SaveGame.demo_transfer): no signature, two
+## buttons (Paper/Transfer). TRANSFER FILE takes the demo's progress over (SaveManager.transfer_demo),
+## OPEN NEW FILE files it and the new game goes on. Either way it is never asked again.
+const TRANSFER := {re = "TRANSFER OF RECORDS", buttons = true,
+	body = "Your progress can continue here. A previous file from your trial period was found. TRANSFER FILE resumes your career where the trial ended. OPEN NEW FILE starts Desk 4 from the beginning. The trial file stays on record either way. This decision is final."}
 ## The game's Steam store page (the app id goes here once the page exists).
 const STORE_URL := "https://store.steampowered.com/"
 ## The top of the end paper's buttons (Paper/Buttons in the scene): the text stops above it.
@@ -100,6 +105,8 @@ var _fit_key := ""
 ## The end paper's WISHLIST, LITTLE MORE, PLEASE and DONE.
 @onready var _buttons: Control = $Paper/Buttons
 @onready var _more: Button = $Paper/Buttons/More
+## The transfer paper's TRANSFER FILE and OPEN NEW FILE.
+@onready var _transfer: Control = $Paper/Transfer
 
 
 func _ready() -> void:
@@ -151,7 +158,8 @@ func _process(delta: float) -> void:
 		_pen_down = false
 		_paper.visible = true
 		_backdrop.visible = true
-		_buttons.visible = report(_id).get("buttons", false)
+		_buttons.visible = _id == "demo_end"
+		_transfer.visible = _id == "transfer"
 		_more.visible = Events.Demo.extra_allowed(SaveManager.save)
 		up = true
 		$Land.play()
@@ -178,6 +186,8 @@ func _process(delta: float) -> void:
 	_paper.position = centre - SIZE * 0.5
 	if p >= 1.0:
 		SaveManager.save.file_report(_id)  # Filed only once signed: quit before, it comes again.
+		if _id == "transfer":
+			SaveManager.write_save()  # Answered for good, even if the game ends before the next autosave.
 		_id = ""
 		_paper.visible = false
 		_backdrop.visible = false
@@ -186,7 +196,7 @@ func _process(delta: float) -> void:
 		$Rustle.play()
 
 
-## The reports due in `save` and not shown yet: the closing paper (a new game after the ending), the
+## The reports due in `save` and not shown yet: the demo transfer paper, the closing paper (a new game after the ending), the
 ## welcome, then started events in EVENTS order. Once the demo is over, only its end (demo_end), once
 ## its memo (DEMO_COMPLETE) is earned.
 static func due(save: SaveGame) -> Array[String]:
@@ -195,6 +205,8 @@ static func due(save: SaveGame) -> Array[String]:
 		if save.milestones.has(Memo.DEMO_COMPLETE.id):  # Its memo first: DONE quits.
 			out.append("demo_end")
 		return out
+	if save.demo_transfer and not save.reports.has("transfer"):
+		out.append("transfer")
 	if save.closing_paper and not save.reports.has("closing"):
 		out.append("closing")
 	if not save.reports.has("welcome"):
@@ -231,6 +243,8 @@ static func report(id: String) -> Dictionary:
 		return WELCOME
 	if id == "closing":
 		return CLOSING
+	if id == "transfer":
+		return TRANSFER
 	return DEMO_END if id == "demo_end" else Events.EVENTS[id].report
 
 
@@ -356,7 +370,7 @@ func _draw_paper() -> void:
 	var fit := _fit
 	_paper.draw_multiline_string(Memo.FONT, Vector2(30, TEXT_TOP + Memo.FONT.get_ascent(fit.re)), tr(r.re) + "!", HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.re, RE_LINES, ink)
 	_paper.draw_multiline_string(Memo.BODY_FONT, Vector2(30, fit.body_y + Memo.BODY_FONT.base_font.get_ascent(fit.body)), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.body, -1, Color(ink, 0.9))
-	if not r.get("buttons", false):  # The end paper's buttons are Paper/Buttons.
+	if not r.get("buttons", false):  # The buttons are Paper/Buttons and Paper/Transfer.
 		_draw_signature(ink)
 
 
@@ -388,4 +402,20 @@ func _on_more_pressed() -> void:
 	if _leaving >= 0.0:
 		return
 	Events.Demo.extra = true
+	_leaving = 0.0
+
+
+## TRANSFER FILE: the demo's save replaces this new game and the world reloads on it (asked once: the
+## demo save carries no demo_transfer).
+func _on_transfer_pressed() -> void:
+	if _leaving >= 0.0:
+		return
+	set_process(false)  # The paper stays up until the world reloads: nothing is filed in the new save.
+	SaveManager.transfer_demo()
+
+
+## OPEN NEW FILE: the paper is filed (never asked again) and the new game goes on with the welcome.
+func _on_new_file_pressed() -> void:
+	if _leaving >= 0.0:
+		return
 	_leaving = 0.0
