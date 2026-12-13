@@ -1,19 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/war/fight/puff.gd" id="1_puff"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
-[sub_resource type="StandardMaterial3D" id="Dust"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.78, 0.8, 0.76, 1)
-
-[sub_resource type="SphereMesh" id="Blob"]
-material = SubResource("Dust")
-radius = 0.012
-height = 0.024
-radial_segments = 8
-rings = 4
+[sub_resource type="QuadMesh" id="Blob"]
+material = ExtResource("p_dust_puff")
+size = Vector2(0.034, 0.034)
 
 [sub_resource type="Curve" id="Shrink"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
@@ -29,6 +21,7 @@ lifetime = 0.55
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("Blob")
+color = Color(0.78, 0.8, 0.76, 1)
 direction = Vector3(0, 1, 0)
 spread = 80.0
 gravity = Vector3(0, -0.15, 0)

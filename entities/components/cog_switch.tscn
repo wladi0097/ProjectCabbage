@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/gear_click_3.wav" id="7_click_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_drop.wav" id="8_drop"]
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="9_cue"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
 [sub_resource type="SphereMesh" id="LampBulb"]
 radius = 0.0045
@@ -48,18 +49,9 @@ random_volume_offset_db = 1.5
 streams_count = 1
 stream_0/stream = ExtResource("8_drop")
 
-[sub_resource type="StandardMaterial3D" id="DustMat"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.55, 0.53, 0.5, 0.5)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-
 [sub_resource type="QuadMesh" id="DustQuad"]
-material = SubResource("DustMat")
-size = Vector2(0.012, 0.012)
+material = ExtResource("p_dust_puff")
+size = Vector2(0.015, 0.015)
 
 [sub_resource type="Gradient" id="DustFade"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -120,6 +112,7 @@ lifetime = 1.0
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("DustQuad")
+color = Color(0.55, 0.53, 0.5, 0.5)
 emission_shape = 1
 emission_sphere_radius = 0.02
 direction = Vector3(1, 0, 0)

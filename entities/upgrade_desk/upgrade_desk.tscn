@@ -32,6 +32,8 @@
 [ext_resource type="AudioStream" uid="uid://b0mb32fxtafxh" path="res://assets/audio/effects/tray_drop.wav" id="sfx_tray_drop"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 [ext_resource type="PackedScene" path="res://entities/upgrade_desk/shortfall_tag.tscn" id="12_tag"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
+[ext_resource type="Material" path="res://assets/sprites/particles/ink_splat.tres" id="p_ink_splat"]
 
 [sub_resource type="StandardMaterial3D" id="SlipPaper"]
 cull_mode = 2
@@ -48,19 +50,9 @@ size = Vector2(0.27, 0.095)
 [sub_resource type="BoxShape3D" id="SlipShape"]
 size = Vector3(0.27, 0.006, 0.095)
 
-[sub_resource type="StandardMaterial3D" id="DustMat"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.55, 0.53, 0.5, 0.5)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
 [sub_resource type="QuadMesh" id="DustQuad"]
-material = SubResource("DustMat")
-size = Vector2(0.03, 0.03)
+material = ExtResource("p_dust_puff")
+size = Vector2(0.038, 0.038)
 
 [sub_resource type="Gradient" id="DustFade"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -68,19 +60,9 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 [sub_resource type="BoxShape3D" id="PressBase"]
 size = Vector3(0.42, 0.046, 0.28)
 
-[sub_resource type="StandardMaterial3D" id="SpeckMat"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.82, 0.8, 0.74, 0.7)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
 [sub_resource type="QuadMesh" id="SpeckQuad"]
-material = SubResource("SpeckMat")
-size = Vector2(0.013, 0.013)
+material = ExtResource("p_ink_splat")
+size = Vector2(0.035, 0.035)
 
 [sub_resource type="Gradient" id="InkOrFibre"]
 interpolation_mode = 1
@@ -257,6 +239,7 @@ lifetime = 1.4
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("DustQuad")
+color = Color(0.55, 0.53, 0.5, 0.5)
 emission_shape = 3
 emission_box_extents = Vector3(0.24, 0.01, 0.4)
 direction = Vector3(1, 0.2, 0)
@@ -297,6 +280,7 @@ lifetime = 0.4
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("DustQuad")
+color = Color(0.55, 0.53, 0.5, 0.5)
 emission_shape = 3
 emission_box_extents = Vector3(0.08, 0.002, 0.06)
 direction = Vector3(0, 1, 0)
@@ -318,6 +302,7 @@ lifetime = 0.28
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("SpeckQuad")
+color = Color(0.82, 0.8, 0.74, 0.7)
 direction = Vector3(1, 0, 0)
 spread = 180.0
 flatness = 1.0

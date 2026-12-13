@@ -16,7 +16,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_cannon_3.wav" id="12_shot3"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/gun_raise.wav" id="13_raise"]
 [ext_resource type="Script" path="res://entities/components/particle_cue.gd" id="15_cue"]
-[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="16_puff"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
 [sub_resource type="Gradient" id="FlashFade"]
 offsets = PackedFloat32Array(0, 0.35, 1)
@@ -78,8 +78,8 @@ cap_top = false
 cap_bottom = false
 
 [sub_resource type="QuadMesh" id="WispQuad"]
-material = ExtResource("16_puff")
-size = Vector2(0.012, 0.012)
+material = ExtResource("p_dust_puff")
+size = Vector2(0.015, 0.015)
 
 [sub_resource type="Curve" id="WispSize"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]

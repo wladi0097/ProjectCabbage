@@ -15,11 +15,14 @@ func test_the_grab_puff_reuses_its_few_slots_instead_of_making_one_per_cabbage()
 	assert_int(slots.size()).is_less_equal(4)
 
 
-func test_the_grab_puff_is_small_short_and_shares_one_look() -> void:
+func test_the_grab_puff_is_small_short_and_uses_the_shared_particle_sprites() -> void:
 	var puff: GrabPuff = auto_free(SCENE.instantiate())
-	var look := preload("res://entities/cabbage/grab_puff_material.tres")
+	var looks := {}
 	for particles: CPUParticles3D in puff.find_children("*", "CPUParticles3D", true, false):
 		assert_int(particles.amount).is_between(4, 16)
 		assert_float(particles.lifetime).is_less_equal(0.5)
 		assert_bool(particles.one_shot).is_true()
-		assert_object(particles.mesh.surface_get_material(0)).is_same(look)
+		var look := particles.mesh.surface_get_material(0)
+		assert_str(look.resource_path).starts_with("res://assets/sprites/particles/")
+		looks[look] = true
+	assert_int(looks.size()).is_equal(2)  # Leaf flecks and a dust puff.

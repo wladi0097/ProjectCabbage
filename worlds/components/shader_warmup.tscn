@@ -45,7 +45,11 @@
 [ext_resource type="Material" path="res://assets/materials/tv_chrome.tres" id="42_tv_chrome"]
 [ext_resource type="Material" path="res://assets/materials/tv_powder.tres" id="43_tv_powder"]
 [ext_resource type="Script" path="res://worlds/components/shader_warmup.gd" id="44_shader_warmup"]
-[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="g1_grab_puff"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="pk_dust_puff"]
+[ext_resource type="Material" path="res://assets/sprites/particles/debris_fleck.tres" id="pk_debris_fleck"]
+[ext_resource type="Material" path="res://assets/sprites/particles/ring.tres" id="pk_ring"]
+[ext_resource type="Material" path="res://assets/sprites/particles/glint.tres" id="pk_glint"]
+[ext_resource type="Material" path="res://assets/sprites/particles/ink_splat.tres" id="pk_ink_splat"]
 [ext_resource type="Material" path="res://entities/cabbage/returned_goods.tres" id="g2_returned_goods"]
 [ext_resource type="Mesh" path="res://assets/meshes/Tokens/findings_token_2.obj" id="45_findings_token_2"]
 [ext_resource type="Material" path="res://assets/materials/findings_token_500.tres" id="46_token_500"]
@@ -114,28 +118,126 @@ shader = ExtResource("52_map_sheet")
 [sub_resource type="ShaderMaterial" id="Static"]
 shader = ExtResource("14_tv_static")
 
-[sub_resource type="StandardMaterial3D" id="Dust"]
+[sub_resource type="StandardMaterial3D" id="Ring"]
 transparency = 1
 shading_mode = 0
+albedo_color = Color(0.85, 0.84, 0.78, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="FxWarCard"]
 vertex_color_use_as_albedo = true
-albedo_color = Color(0.55, 0.53, 0.5, 0.5)
+roughness = 0.9
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="FxWarDust"]
+transparency = 1
+vertex_color_use_as_albedo = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="FxInk"]
+shading_mode = 0
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="DustQuad"]
-material = SubResource("Dust")
-size = Vector2(0.004, 0.004)
-
-[sub_resource type="QuadMesh" id="GrabFleck"]
-material = ExtResource("g1_grab_puff")
-size = Vector2(0.004, 0.004)
-
-[sub_resource type="StandardMaterial3D" id="Ring"]
+[sub_resource type="StandardMaterial3D" id="FxRocketPuff"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.85, 0.84, 0.78, 0.5)
+vertex_color_use_as_albedo = true
+billboard_mode = 1
+billboard_keep_scale = true
+proximity_fade_enabled = true
+proximity_fade_distance = 1.2
+
+[sub_resource type="StandardMaterial3D" id="FxRocketFlame"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="StandardMaterial3D" id="FxMote"]
+transparency = 1
+vertex_color_use_as_albedo = true
+roughness = 1.0
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Curve" id="FxMoteCurve"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.8, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="FxMoteFade"]
+curve = SubResource("FxMoteCurve")
+
+[sub_resource type="ParticleProcessMaterial" id="FxMoteDrift"]
+emission_shape = 3
+emission_box_extents = Vector3(0.01, 0.01, 0.01)
+spread = 180.0
+initial_velocity_min = 0.005
+initial_velocity_max = 0.025
+gravity = Vector3(0, -0.002, 0)
+scale_min = 0.5
+scale_max = 1.1
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_scale = 3.0
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.01
+turbulence_influence_max = 0.03
+alpha_curve = SubResource("FxMoteFade")
+
+[sub_resource type="QuadMesh" id="Fx_dust_puff"]
+material = ExtResource("pk_dust_puff")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_debris_fleck"]
+material = ExtResource("pk_debris_fleck")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_ring"]
+material = ExtResource("pk_ring")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_glint"]
+material = ExtResource("pk_glint")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_ink_splat"]
+material = ExtResource("pk_ink_splat")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_war_card"]
+material = SubResource("FxWarCard")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_war_dust"]
+material = SubResource("FxWarDust")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_ink"]
+material = SubResource("FxInk")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_rocket_puff"]
+material = SubResource("FxRocketPuff")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_rocket_flame"]
+material = SubResource("FxRocketFlame")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_strip"]
+material = ExtResource("2_cabbage")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_mote"]
+material = SubResource("FxMote")
+size = Vector2(0.01, 0.01)
 
 [node name="ShaderWarmup" type="Node3D"]
 script = ExtResource("44_shader_warmup")
@@ -334,23 +436,113 @@ transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0.0840, 0.0140, 0)
 gi_mode = 0
 material_override = ExtResource("18_associate_hand")
 
-[node name="Dust" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0840, -0.0140, 0)
-amount = 4
+[node name="FxDustPuff" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0840, -0.0340, 0)
+cast_shadow = 0
+amount = 2
 lifetime = 0.5
-mesh = SubResource("DustQuad")
-emission_shape = 1
-emission_sphere_radius = 0.005
+explosiveness = 1.0
+mesh = SubResource("Fx_dust_puff")
 gravity = Vector3(0, 0, 0)
 
-[node name="GrabPuff" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0840, 0.0060, 0)
-amount = 4
+[node name="FxDebrisFleck" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0700, -0.0340, 0)
+cast_shadow = 0
+amount = 2
 lifetime = 0.5
-mesh = SubResource("GrabFleck")
-emission_shape = 1
-emission_sphere_radius = 0.005
+explosiveness = 1.0
+mesh = SubResource("Fx_debris_fleck")
 gravity = Vector3(0, 0, 0)
+
+[node name="FxRing" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0560, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_ring")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxGlint" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0420, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_glint")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxInkSplat" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0280, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_ink_splat")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxWarCard" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0140, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_war_card")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxWarDust" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0000, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_war_dust")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxInk" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0140, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_ink")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxRocketPuff" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0280, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_rocket_puff")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxRocketFlame" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0420, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_rocket_flame")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxStrip" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0560, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+mesh = SubResource("Fx_strip")
+gravity = Vector3(0, 0, 0)
+
+[node name="FxMotes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0700, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+process_material = SubResource("FxMoteDrift")
+draw_pass_1 = SubResource("Fx_mote")
 
 [node name="ReturnedGoods" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, -0.0840, 0.0260, 0)

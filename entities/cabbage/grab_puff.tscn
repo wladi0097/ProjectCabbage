@@ -1,18 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/cabbage/grab_puff.gd" id="1_script"]
-[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="2_material"]
+[ext_resource type="Material" path="res://assets/sprites/particles/debris_fleck.tres" id="p_debris_fleck"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
 [sub_resource type="QuadMesh" id="Fleck"]
-material = ExtResource("2_material")
-size = Vector2(0.026, 0.018)
+material = ExtResource("p_debris_fleck")
+size = Vector2(0.05, 0.05)
 
-[sub_resource type="SphereMesh" id="Mote"]
-material = ExtResource("2_material")
-radius = 0.016
-height = 0.032
-radial_segments = 8
-rings = 3
+[sub_resource type="QuadMesh" id="Mote"]
+material = ExtResource("p_dust_puff")
+size = Vector2(0.06, 0.06)
 
 [sub_resource type="Curve" id="FleckSize"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]

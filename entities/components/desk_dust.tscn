@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://entities/components/desk_dust.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/components/particle_cue.gd" id="2_cue"]
-[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="3_material"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
 [sub_resource type="QuadMesh" id="Fleck"]
-material = ExtResource("3_material")
-size = Vector2(0.026, 0.026)
+material = ExtResource("p_dust_puff")
+size = Vector2(0.045, 0.045)
 
 [sub_resource type="Curve" id="Grow"]
 _data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]

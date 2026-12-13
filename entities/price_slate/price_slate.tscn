@@ -16,20 +16,11 @@
 [ext_resource type="AudioStream" uid="uid://bbbo22sd4tyyy" path="res://assets/audio/effects/tally_tick_2.wav" id="press_2"]
 [ext_resource type="AudioStream" uid="uid://bgi2p7dr0c3b" path="res://assets/audio/effects/tally_tick_3.wav" id="press_3"]
 [ext_resource type="Script" path="res://entities/components/particle_cue.gd" id="particle_cue"]
-
-[sub_resource type="StandardMaterial3D" id="ChalkDustMat"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.88, 0.87, 0.82, 0.8)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
 [sub_resource type="QuadMesh" id="ChalkDustQuad"]
-material = SubResource("ChalkDustMat")
-size = Vector2(0.01, 0.01)
+material = ExtResource("p_dust_puff")
+size = Vector2(0.0125, 0.0125)
 
 [sub_resource type="Gradient" id="ChalkDustFade"]
 offsets = PackedFloat32Array(0, 0.2, 1)
@@ -53,19 +44,9 @@ size = Vector3(0.56, 0.3, 0.03)
 [sub_resource type="BoxShape3D" id="ArrowShape"]
 size = Vector3(0.15, 0.18, 0.05)
 
-[sub_resource type="StandardMaterial3D" id="DustMat"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.55, 0.53, 0.5, 0.5)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
 [sub_resource type="QuadMesh" id="DustQuad"]
-material = SubResource("DustMat")
-size = Vector2(0.03, 0.03)
+material = ExtResource("p_dust_puff")
+size = Vector2(0.038, 0.038)
 
 [sub_resource type="Gradient" id="DustFade"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -207,6 +188,7 @@ lifetime = 1.4
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("DustQuad")
+color = Color(0.55, 0.53, 0.5, 0.5)
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.01
@@ -234,6 +216,7 @@ lifetime = 1.0
 one_shot = true
 explosiveness = 0.8
 mesh = SubResource("ChalkDustQuad")
+color = Color(0.88, 0.87, 0.82, 0.8)
 emission_shape = 3
 emission_box_extents = Vector3(0.07, 0.025, 0.002)
 direction = Vector3(0, -0.3, 1)

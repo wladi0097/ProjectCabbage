@@ -14,20 +14,11 @@
 [ext_resource type="PackedScene" path="res://entities/components/digital_readout.tscn" id="6_readout"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
 [ext_resource type="Script" path="res://entities/components/particle_cue.gd" id="particle_cue"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_glint"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.78, 0.75, 0.64, 0.85)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
+[ext_resource type="Material" path="res://assets/sprites/particles/glint.tres" id="p_glint"]
 
 [sub_resource type="QuadMesh" id="Mesh_glint"]
-material = SubResource("Mat_glint")
-size = Vector2(0.008, 0.008)
+material = ExtResource("p_glint")
+size = Vector2(0.014, 0.014)
 
 [sub_resource type="Gradient" id="Glint_fade"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -89,6 +80,7 @@ lifetime = 0.35
 one_shot = true
 explosiveness = 0.9
 mesh = SubResource("Mesh_glint")
+color = Color(0.78, 0.75, 0.64, 0.85)
 emission_shape = 1
 emission_sphere_radius = 0.012
 direction = Vector3(0, 1, 0)

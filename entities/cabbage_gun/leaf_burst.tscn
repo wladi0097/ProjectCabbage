@@ -4,20 +4,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_hit_1.wav" id="2_hit1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_hit_2.wav" id="3_hit2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_hit_3.wav" id="4_hit3"]
+[ext_resource type="Material" path="res://assets/sprites/particles/debris_fleck.tres" id="p_debris_fleck"]
 
-[sub_resource type="StandardMaterial3D" id="Leaf"]
-transparency = 1
-vertex_color_use_as_albedo = true
-roughness = 0.6
-cull_mode = 2
-
-[sub_resource type="SphereMesh" id="Curl"]
-material = SubResource("Leaf")
-radius = 0.028
-height = 0.014
-radial_segments = 6
-rings = 2
-is_hemisphere = true
+[sub_resource type="QuadMesh" id="Curl"]
+material = ExtResource("p_debris_fleck")
+size = Vector2(0.06, 0.06)
 
 [sub_resource type="Curve" id="Shrink"]
 _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -46,6 +37,7 @@ lifetime = 0.9
 one_shot = true
 explosiveness = 1.0
 mesh = SubResource("Curl")
+color = Color(0.8, 0.8, 0.8, 1)
 emission_shape = 1
 emission_sphere_radius = 0.08
 direction = Vector3(0, 1, 0)
