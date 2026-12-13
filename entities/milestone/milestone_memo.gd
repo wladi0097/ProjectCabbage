@@ -349,9 +349,18 @@ const GLOW := Color(0.85, 0.86, 0.78)
 ## Seconds the folder glows after a memo is filed, and one pulse's seconds.
 const GLOW_TIME := 45.0
 const GLOW_PULSE := 1.8
+## A FILES card under the mouse lifts off the page over HOVER_TIME: it rises (px) and grows a little,
+## its shadow (card_shadow) growing from REST to LIFTED size, offset and darkness.
+const LIFT_RISE := 2.0
+const LIFT_GROW := 0.012
+const SHADOW_REST := Vector3(6.0, 6.0, 1.0)  # offset x, offset y, size (px)
+const SHADOW_LIFTED := Vector3(12.0, 16.0, 26.0)
+const SHADOW_ALPHA := Vector2(0.4, 0.7)
 
 ## While its view (or a boss report) is open the paper waits: hidden, its clock stopped.
 @export var telescope: Telescope
+## A FILES card's paper and its drop shadow (bg and shadow set per card as it draws, see _draw_lifted).
+@export var card_shadow: StyleBoxFlat
 
 var _queue: Array[Dictionary] = []
 var _memo := {}
@@ -522,13 +531,13 @@ func _open_files() -> void:
 	for id in reports_order(SaveManager.save):
 		var card := Control.new()
 		card.custom_minimum_size = REPORT_CARD
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_liftable(card)
 		card.draw.connect(_draw_report.bind(card, BossReport.report(id), id))
 		_reports.add_child(card)
 	for m in files_order(Profile.filed()):
 		var card := Control.new()
 		card.custom_minimum_size = CARD
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_liftable(card)
 		card.draw.connect(_draw_card.bind(card, m))
 		card.set_meta(&"steam", Achievements.is_steam(m))
 		_grid.add_child(card)
@@ -537,6 +546,44 @@ func _open_files() -> void:
 	_files.visible = true
 	UiFeel.panel_in(_shade)
 	$FilesOut.play()  # The filing drawer runs out.
+
+
+## A card lifts while the mouse is on it (PASS: wheel and clicks still reach the list and the shade).
+func _liftable(card: Control) -> void:
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.mouse_entered.connect(_lift.bind(card, 1.0))
+	card.mouse_exited.connect(_lift.bind(card, 0.0))
+
+
+## Eases `card`'s lift to `to` (1 up, 0 down). Only this card redraws, and only while it moves.
+func _lift(card: Control, to: float) -> void:
+	if card.has_meta(&"lifting"):
+		(card.get_meta(&"lifting") as Tween).kill()
+	card.z_index = 1 if to > 0.0 else card.z_index  # Over its neighbours while up, so they never cut its shadow.
+	var t := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_method(_set_lift.bind(card), card.get_meta(&"lift", 0.0), to, HOVER_TIME)
+	card.set_meta(&"lifting", t)
+
+
+func _set_lift(lift: float, card: Control) -> void:
+	card.set_meta(&"lift", lift)
+	if lift <= 0.0:
+		card.z_index = 0
+	card.queue_redraw()
+
+
+## A card's paper `paper` and drop shadow at its lift, the card risen and grown about its centre
+## (what it draws next follows).
+func _draw_lifted(card: Control, size: Vector2, paper: Color) -> void:
+	var lift: float = card.get_meta(&"lift", 0.0)
+	var grow := 1.0 + LIFT_GROW * lift
+	card.draw_set_transform(size / 2.0 * (1.0 - grow) + Vector2(0.0, -LIFT_RISE * lift), 0.0, Vector2(grow, grow))
+	var shadow := SHADOW_REST.lerp(SHADOW_LIFTED, lift)
+	card_shadow.bg_color = paper
+	card_shadow.shadow_offset = Vector2(shadow.x, shadow.y)
+	card_shadow.shadow_size = roundi(shadow.z)
+	card_shadow.shadow_color = Color(0, 0, 0, lerpf(SHADOW_ALPHA.x, SHADOW_ALPHA.y, lift))
+	card.draw_style_box(card_shadow, Rect2(Vector2.ZERO, size))
 
 
 ## The files go away: the drawer slides back in (UiFeel.panel_out, then hidden).
@@ -910,8 +957,7 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 	var filed := Profile.filed().has(m.id)
 	var secret := hidden(m, Profile.filed(), Profile.reached())
 	var ink := INK if filed else Color(INK, 0.75)
-	card.draw_rect(Rect2(Vector2(6, 6), CARD), Color(0, 0, 0, 0.4))
-	card.draw_rect(Rect2(Vector2.ZERO, CARD), PAPER if filed else PAPER.darkened(0.4))
+	_draw_lifted(card, CARD, PAPER if filed else PAPER.darkened(0.4))
 	var box := Rect2(16, 16, CARD.y - 32, CARD.y - 32)
 	card.draw_rect(box, Color(INK, 0.1))
 	var image := "" if secret else steam_image(m, not filed)
@@ -941,8 +987,7 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 
 ## A signed boss report `r` (id `id`) as a card in the FILES: when it was signed, its headline and its whole text.
 func _draw_report(card: Control, r: Dictionary, id: String) -> void:
-	card.draw_rect(Rect2(Vector2(6, 6), REPORT_CARD), Color(0, 0, 0, 0.4))
-	card.draw_rect(Rect2(Vector2.ZERO, REPORT_CARD), PAPER)
+	_draw_lifted(card, REPORT_CARD, PAPER)
 	var w := REPORT_CARD.x - 36.0
 	card.draw_string(FONT, Vector2(18, 30), tr("MEMORANDUM"), HORIZONTAL_ALIGNMENT_LEFT, w, 16, Color(INK, 0.6))
 	card.draw_string(FONT, Vector2(18, 30), filed_here(SaveManager.save.report_times.get(id, 0)), HORIZONTAL_ALIGNMENT_RIGHT, w, 14, Color(INK, 0.55))
