@@ -91,13 +91,21 @@ Button/styles/pressed = SubResource("TabOn")
 [sub_resource type="BoxShape3D" id="FolderShape"]
 size = Vector3(0.24, 0.05, 0.3)
 
+[sub_resource type="StyleBoxEmpty" id="ListRoom"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+
 [sub_resource type="Theme" id="ListTheme"]
+ScrollContainer/styles/panel = SubResource("ListRoom")
 VScrollBar/styles/grabber = SubResource("ScrollGrab")
 VScrollBar/styles/grabber_highlight = SubResource("ScrollGrabLit")
 VScrollBar/styles/grabber_pressed = SubResource("ScrollGrabLit")
 VScrollBar/styles/scroll = SubResource("ScrollTrack")
 VScrollBar/styles/scroll_focus = SubResource("ScrollTrack")
 
+
+[sub_resource type="StyleBoxFlat" id="CardShadow"]
+anti_aliasing = false
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_tab_flick"]
 random_pitch = 1.06
@@ -108,6 +116,7 @@ stream_1/stream = ExtResource("14_tab_2")
 [node name="MilestoneMemo" type="CanvasLayer"]
 layer = 2
 script = ExtResource("1_script")
+card_shadow = SubResource("CardShadow")
 
 [node name="Paper" type="Control" parent="."]
 visible = false
@@ -200,8 +209,8 @@ anchors_preset = 13
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -850.0
-offset_top = 190.0
+offset_left = -858.0
+offset_top = 182.0
 offset_right = 850.0
 offset_bottom = -40.0
 grow_horizontal = 2
