@@ -28,3 +28,51 @@ func test_real_21_9_monitors_get_no_black_bars() -> void:
 
 func test_a_32_9_monitor_is_barred_to_the_widest_supported_shape() -> void:
 	assert_that(FramedCamera.content_size(32.0 / 9.0)).is_equal(Vector2i(2592, 1080))
+
+
+## Plays the camera's own frames for `seconds` at 60 fps; the largest shake offset seen.
+func _run(camera: FramedCamera, seconds: float, rest := Vector2.ZERO) -> float:
+	var most := 0.0
+	for i in roundi(seconds * 60.0):
+		camera._process(1.0 / 60.0)
+		most = maxf(most, (Vector2(camera.h_offset, camera.v_offset) - rest).length())
+	return most
+
+
+func test_a_stamp_shake_moves_the_view_a_few_millimetres_and_ends_exactly_where_it_was() -> void:
+	var kept := SaveManager.settings
+	SaveManager.settings = SettingsResource.new()
+	var camera: FramedCamera = auto_free(FramedCamera.new())
+	camera.h_offset = 0.01  # Some other motion's offset: the shake adds to it.
+	var start := camera.h_offset  # As the camera stores it (single precision).
+	camera.shake()
+	var most := _run(camera, FramedCamera.SHAKE_TIME + 0.1, Vector2(0.01, 0.0))
+	assert_float(most).is_greater(0.001)
+	assert_float(most).is_less_equal(FramedCamera.SHAKE_AMOUNT * 1.5)
+	assert_float(camera.h_offset).is_equal(start)
+	assert_float(camera.v_offset).is_equal(0.0)
+	SaveManager.settings = kept
+
+
+func test_an_offset_set_by_something_else_during_a_shake_is_kept_once_it_ends() -> void:
+	var kept := SaveManager.settings
+	SaveManager.settings = SettingsResource.new()
+	var camera: FramedCamera = auto_free(FramedCamera.new())
+	camera.shake()
+	_run(camera, 0.05)
+	camera.h_offset = 0.3
+	var set_to := camera.h_offset
+	_run(camera, FramedCamera.SHAKE_TIME)
+	assert_float(camera.h_offset).is_equal(set_to)
+	assert_float(camera.v_offset).is_equal(0.0)
+	SaveManager.settings = kept
+
+
+func test_with_camera_shake_turned_off_a_stamp_never_moves_the_view() -> void:
+	var kept := SaveManager.settings
+	SaveManager.settings = SettingsResource.new()
+	SaveManager.settings.allow_camera_shake = false
+	var camera: FramedCamera = auto_free(FramedCamera.new())
+	camera.shake()
+	assert_float(_run(camera, FramedCamera.SHAKE_TIME)).is_equal(0.0)
+	SaveManager.settings = kept

@@ -5,7 +5,8 @@ extends Node3D
 ## into it. Drag one onto the approval press by the window, grab the press's red handle and crank
 ## it down: at the bottom the head comes down on the card. Paid from the tally, it is stamped
 ## approved and takes effect; once the head lifts it goes on the spike file and the next card is
-## dealt. Too poor, the head thuds and the card's price blinks red. Cards with currency "findings"
+## dealt (the view gives a tiny shake as the head lands). Too poor, the head thuds, the card's price
+## blinks red and red tags by the press say what is missing (shortfalls). Cards with currency "findings"
 ## are paid in Findings (¶) instead of coins, "stock" in units from stock. A card let go anywhere else
 ## flies back. A card with `needs` is only dealt once all the cards it lists are stamped. Further
 ## hands are hired in the projector tree, not here. Retired ids in old saves (bulk_procurement,
@@ -606,11 +607,13 @@ const OFFERED := 3
 ## The least a stage 2 card or farm node paid in Findings costs (user 2026-12-09: ¶25 was nothing).
 const STAGE_TWO_FINDINGS_MIN := 100
 ## The family farm's acquisition fee (farm_fee): FARM_FEE_SHARE of the Findings banked when it is
-## stamped, at least FARM_FEE_MIN (short of that it can't be stamped). Printed on the card (fee_line).
+## stamped, at least FARM_FEE_MIN (short of that it can't be stamped). The card prints it short
+## (FARM_FEE_LINE, fee_line), its hover paper in full with today's amount (FARM_FEE_NOTE, fee_note).
 const FARM_CARD := "family_farm"
 const FARM_FEE_SHARE := 0.5
 const FARM_FEE_MIN := 100
-const FARM_FEE_LINE := "ACQUISITION FEE: 50%% OF RESEARCH HOLDINGS (%s) +"
+const FARM_FEE_LINE := "¶50% +"
+const FARM_FEE_NOTE := "ACQUISITION FEE: 50%% OF RESEARCH HOLDINGS (%s)"
 const Events := preload("res://globalScripts/game_events.gd")
 const TRAY_COINS := 15
 ## The card slots in the tray and the card's spot on the press pad, in their own node's space.
@@ -681,6 +684,17 @@ const BOB := 0.08
 ## The ghost's outline draws on over GHOST_DRAW s as it appears, then flashes GHOST_FLASH brighter once.
 const GHOST_DRAW := 0.45
 const GHOST_FLASH := 1.2
+## A form on offer the bank covers for the first time taps once (_tap_affordable): a nudge this strong.
+const TAP_STRENGTH := 0.5
+## The approved list's first STAGGERED papers come in one after another, STAGGER s apart, each rising
+## PAPER_RISE px as it fades in; the rest are in place at once.
+const STAGGERED := 6
+const STAGGER := 0.035
+const PAPER_RISE := 12.0
+## A refused stamp's shortfall tags (_show_shortfalls) pop in TAG_STAGGER s apart, in a column centred
+## beside the pad on screen, its right edge TAG_LEFT px left of the pad's middle.
+const TAG_STAGGER := 0.06
+const TAG_LEFT := 150.0
 
 ## The cards on offer, in slot order (the one on the press included).
 var _offered: Array[UpgradeCard] = []
@@ -717,6 +731,8 @@ var _menu: CanvasItem
 ## Whether the first-stamp hint is still looked at (_hint): false for good once any form is stamped.
 var _hinting := true
 var _hint_beats := 0
+## The forms that have tapped once for being affordable (_tap_affordable): id -> true.
+var _tapped := {}
 
 @onready var _tray: Node3D = $Tray
 @onready var _press: Node3D = $Press
@@ -800,6 +816,8 @@ func _process(delta: float) -> void:
 		_pop_slip()
 	if _shock_in <= 0.0 and _hinting:
 		_hint(save, true)
+	if _shock_in <= 0.0:
+		_tap_affordable(save)
 	if _shock_in <= 0.0:
 		_show_share_waits(save)
 		_tick_progress(save, _since_check)
@@ -897,6 +915,23 @@ func _draw_ghost() -> void:
 	tween.tween_property(ink, "shader_parameter/draw", 1.0, GHOST_DRAW)
 	tween.tween_property(ink, "shader_parameter/flash", GHOST_FLASH, 0.08)
 	tween.tween_property(ink, "shader_parameter/flash", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Each form on offer taps once (UpgradeCard.nudge at TAP_STRENGTH, no slide) the first time it can be
+## stamped (affords, share_reached), as a draught would move it: lying at rest in its slot, unhovered.
+## One on the press, in the hand, hovered or nudged by the first-stamp hint counts as tapped already.
+func _tap_affordable(save: SaveGame) -> void:
+	var out := units_out(get_tree().get_nodes_in_group(&"cabbages"))
+	for i in _offered.size():
+		var card := _offered[i]
+		if _tapped.has(card.id) or not affords(save, bill_now(card, save), out) or not share_reached(card_data(card.id), save):
+			continue
+		var busy := _hinting or card == _on_press or card._held or (Hand.hovered != null and Hand.hovered.get_parent() == card)
+		if not busy and not card.position.is_equal_approx(_slot(i)):
+			continue  # Still flying in: it taps once it lies in the tray.
+		_tapped[card.id] = true
+		if not busy:
+			card.nudge(Vector3.ZERO, TAP_STRENGTH)
 
 
 ## Whether the reminder slip is on the tray: once head office's progress note has been signed and filed.
@@ -1359,12 +1394,18 @@ static func bill_now(card: UpgradeCard, save: SaveGame) -> Dictionary:
 	return costs(card_data(card.id), save) if card.id == FARM_CARD else card.costs
 
 
-## The family farm card's fee line, bottom left of its prices (UpgradeCard.show_share_wait `note`): the
-## rule and today's amount; "" for every other card.
-static func fee_line(card: Dictionary, save: SaveGame) -> String:
+## The family farm card's fee, bottom left of its prices (UpgradeCard.show_share_wait `note`): just the
+## share, "¶50% +" (the hover paper explains it: fee_note); "" for every other card.
+static func fee_line(card: Dictionary, _save: SaveGame) -> String:
+	return String(TranslationServer.translate(FARM_FEE_LINE)) if card.get("id") == FARM_CARD else ""
+
+
+## The family farm's fee explained on its hover paper (PaperNote.set_card `note`): the rule and today's
+## amount; "" for every other card.
+static func fee_note(card: Dictionary, save: SaveGame) -> String:
 	if card.get("id") != FARM_CARD:
 		return ""
-	return TranslationServer.translate(FARM_FEE_LINE) % UpgradeCard.price_text(farm_fee(save), "findings")
+	return TranslationServer.translate(FARM_FEE_NOTE) % UpgradeCard.price_text(farm_fee(save), "findings")
 
 
 ## Whether the save covers every currency of `bill` (costs), units only from the store (spendable).
@@ -1425,7 +1466,7 @@ func _on_card_hover(card: UpgradeCard, on: bool, instant: bool) -> void:
 	if on:
 		var data := card_data(card.id)
 		$Note/Center/Paper.set_card(data, share_wait(data, SaveManager.save), SurveyGate.line(data, SaveManager.save),
-				bill_now(card, SaveManager.save))
+				bill_now(card, SaveManager.save), fee_note(data, SaveManager.save))
 	_fade_note(on, instant, card.get_node("Look/Paper"))
 
 
@@ -1512,13 +1553,28 @@ func _open_approved() -> void:
 		_papers.add_child(paper)
 		paper.set_card(card_data(id))
 	$Approved.visible = true
+	UiFeel.panel_in($Approved/Shade)
+	_deal_papers.call_deferred()  # Once the list has laid them out.
 	$Pickup.cue(_spike.global_position)  # The papers lifted off the spike.
 
 
-## The approved list closes: the papers drop softly back onto the spike.
+## The list's first STAGGERED papers come in one by one, like a sheaf lifted off the spike.
+func _deal_papers() -> void:
+	var papers := _papers.get_children()
+	for i in mini(papers.size(), STAGGERED):
+		var paper := papers[i] as Control
+		var rest := paper.position
+		paper.modulate.a = 0.0
+		paper.position.y = rest.y + PAPER_RISE
+		var tween := paper.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(paper, "modulate:a", 1.0, UiFeel.PANEL_IN).set_delay(STAGGER * i)
+		tween.tween_property(paper, "position:y", rest.y, UiFeel.PANEL_IN).set_delay(STAGGER * i)
+
+
+## The approved list closes: it slides out and the papers drop softly back onto the spike.
 func _close_approved() -> void:
-	$Approved.visible = false
-	$Land.cue(_spike.global_position)
+	if UiFeel.panel_out($Approved/Shade, $Approved.hide):
+		$Land.cue(_spike.global_position)
 
 
 ## The stamped cards that still exist, the last stamped first.
@@ -1746,6 +1802,7 @@ func _bottom_out() -> void:
 		$Denied.cue(_pad())
 		if card != null:
 			card.blink()
+			_show_shortfalls(shortfalls(card_data(card.id), bill, save, out))
 		return
 	for paid_in: String in bill:  # All or nothing: affords covered every currency.
 		pay(save, paid_in, bill[paid_in], out)
@@ -1755,6 +1812,10 @@ func _bottom_out() -> void:
 		if paid_in not in ["farms", "home_farms"]:  # A requirement, not a payment.
 			SaveManager.log_event("card", card.id, bill[paid_in], paid_in)
 	$Stamp.cue(_pad())
+	var camera := get_viewport().get_camera_3d()
+	if camera != null and camera.has_method(&"shake"):  # The only camera shake on the desk (FramedCamera).
+		camera.call(&"shake")
+	_show_shortfalls([])
 	card.stamp()
 	$Press/Ink.restart()
 	_ring()
@@ -1767,6 +1828,36 @@ func _bottom_out() -> void:
 	var squash := create_tween()
 	squash.tween_property($Press/Model, "scale", Vector3(1.04, 0.94, 1.04), 0.05)
 	squash.tween_property($Press/Model, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## What `card` (a CARDS entry) on the pad is short of in `save`, one entry per missing thing, as the
+## shortfall tags print it (ShortfallTag.say): {paid_in, amount} for each item of `bill` (costs) the
+## save can't cover, amount being what is missing (units only from the store, `out` aside: spendable),
+## then {paid_in = "wait", text} while it still waits on its gate (share_reached, share_wait).
+static func shortfalls(card: Dictionary, bill: Dictionary, save: SaveGame, out := Vector2i.ZERO) -> Array[Dictionary]:
+	var short: Array[Dictionary] = []
+	for paid_in: String in bill:
+		var missing: int = bill[paid_in] - spendable(save, paid_in, out)
+		if missing > 0:
+			short.append({paid_in = paid_in, amount = missing})
+	if not share_reached(card, save):
+		short.append({paid_in = "wait", text = share_wait(card, save)})
+	return short
+
+
+## A refused stamp's tags, one per entry of `short` (shortfalls), stacked beside the pad on screen and
+## popping in TAG_STAGGER apart; any still up are replaced, never stacked. [] clears them.
+func _show_shortfalls(short: Array[Dictionary]) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera != null and not short.is_empty():
+		($Shortfall/At as Control).position = camera.unproject_position(to_global(_pad())) + Vector2.LEFT * TAG_LEFT
+	var tags := $Shortfall/At/Tags.get_children()
+	for i in tags.size():
+		var tag := tags[i] as ShortfallTag
+		if i < short.size():
+			tag.say(short[i], TAG_STAGGER * i)
+		else:
+			tag.clear()
 
 
 ## Esc closes the approved list, in _input so it gets Esc before the in-game menu (as the ledger does).
