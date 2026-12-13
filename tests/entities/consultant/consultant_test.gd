@@ -410,3 +410,15 @@ func test_the_consultant_withdraws_for_good_once_the_gun_is_bought() -> void:
 	assert_int(consultant._phase).is_equal(Consultant.Phase.AWAY)
 	_run(consultant, 120.0)
 	assert_int(consultant._phase).is_equal(Consultant.Phase.AWAY)
+
+
+func test_stamped_the_consultants_switch_falls_onto_the_slate_like_every_desk_object() -> void:
+	var consultant := _desk()
+	SaveManager.save.stamped.clear()
+	consultant._process(STEP)
+	var spot := consultant._switch.global_position
+	SaveManager.save.stamped.append(Consultant.CARD)
+	consultant._process(STEP)
+	assert_vector(consultant._switch.global_position - spot).is_equal_approx(Vector3.UP * DropIn.HEIGHT, Vector3.ONE * 0.001)
+	await await_millis(roundi(DropIn.TIME * 1000.0) + 150)
+	assert_vector(consultant._switch.global_position).is_equal_approx(spot, Vector3.ONE * 0.0001)

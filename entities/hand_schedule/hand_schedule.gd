@@ -41,6 +41,8 @@ func _process(_delta: float) -> void:
 	var save := SaveManager.save
 	if _switch.visible != save.stamped.has(CARD):
 		_show_switch(false)
+		if _switch.visible:  # Stamped just now: it falls onto the desk (shown at once on a load).
+			_switch.drop_in()
 	elif _shown_on != any_struck(save):
 		_show_switch()
 

@@ -277,3 +277,24 @@ func test_the_schedule_switch_clicks_with_the_gears_own_sound_only_not_a_second_
 	var schedule: Node = auto_free(SCHEDULE.instantiate())
 	assert_array(schedule.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer)).is_empty()
 	assert_object(schedule.get_node("Switch/Click")).is_not_null()
+
+
+func test_stamped_the_schedule_switch_falls_onto_the_desk_like_every_desk_object() -> void:
+	var schedule: HandSchedule = auto_free(SCHEDULE.instantiate())
+	add_child(schedule)
+	var switch: CogSwitch = schedule.get_node("Switch")
+	var spot := switch.global_position
+	SaveManager.save.stamped.append(HandSchedule.CARD)
+	schedule._process(0.0)
+	assert_vector(switch.global_position - spot).is_equal_approx(Vector3.UP * DropIn.HEIGHT, Vector3.ONE * 0.001)
+	await await_millis(roundi(DropIn.TIME * 1000.0) + 150)
+	assert_vector(switch.global_position).is_equal_approx(spot, Vector3.ONE * 0.0001)
+
+
+func test_a_schedule_already_stamped_on_load_is_simply_there() -> void:
+	SaveManager.save.stamped.append(HandSchedule.CARD)
+	var schedule: HandSchedule = auto_free(SCHEDULE.instantiate())
+	var spot := (schedule.get_node("Switch") as Node3D).position
+	add_child(schedule)
+	schedule._process(0.0)
+	assert_vector((schedule.get_node("Switch") as Node3D).position).is_equal(spot)

@@ -91,5 +91,29 @@ func _on_credits_clicked() -> void:
 	credits_ui.enable()
 
 
+## Opens the quit dialog with when the game was last saved, worked out once now (no live count).
+func _on_quit_clicked() -> void:
+	$QuitConfirm/Panel.set_note(saved_ago(SaveManager.saved_at, int(Time.get_unix_time_from_system())))
+	quit_confirm.show()
+
+
+## The quit dialog's note for a save written at `saved_at` (Unix s, 0 never) seen at `now`: whole
+## seconds under a minute, then whole minutes under an hour, then whole hours.
+static func saved_ago(saved_at: int, now: int) -> String:
+	if saved_at <= 0:
+		return TranslationServer.translate("menu.neverSaved")
+	var seconds := maxi(now - saved_at, 0)
+	var amount := seconds
+	var unit := "second"
+	if seconds >= 3600:
+		amount = floori(seconds / 3600.0)
+		unit = "hour"
+	elif seconds >= 60:
+		amount = floori(seconds / 60.0)
+		unit = "minute"
+	var key := "menu.%s%s" % [unit, "" if amount == 1 else "s"]
+	return TranslationServer.translate("menu.savedAgo") % (TranslationServer.translate(key) % amount)
+
+
 func _on_quit_confirmed() -> void:
 	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)

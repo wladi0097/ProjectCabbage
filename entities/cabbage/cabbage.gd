@@ -57,6 +57,10 @@ const RESEARCH_MATERIAL := preload("res://assets/materials/cabbage_research.tres
 const RESEARCH_LIGHT := Color(0.45, 0.9, 1.0)
 ## A golden unit (desk card golden_cabbage): cold metallic gold, the one exception to the palette.
 const GOLD_MATERIAL := preload("res://assets/materials/cabbage_gold.tres")
+## A mini: the plain look (PLAIN_MATERIAL, the scene's) 20% less saturated, so the full cabbage
+## stays the greenest thing on the desk.
+const MINI_MATERIAL := preload("res://assets/materials/cabbage_mini.tres")
+const PLAIN_MATERIAL := preload("res://assets/materials/cabbage.tres")
 ## A condensed cabbage (`units` over 1) is denser, never bigger (decision 2026-11-14: one holding 16
 ## is the size of a plain one; only its count tells): its mass is units times, and it drags behind
 ## the hand: its carry acceleration is divided by units ^ CONDENSED_WEIGHT (2: ×0.8, 4: ×0.63).
@@ -228,6 +232,8 @@ func _ready() -> void:
 		glow.light_energy = 0.5
 		glow.omni_range = 0.35
 		add_child(glow)
+	elif mini:
+		$Mesh.material_override = MINI_MATERIAL
 	$Mesh.basis = _look
 	var ball := $Shape.shape.duplicate() as SphereShape3D
 	ball.radius *= size
@@ -353,6 +359,8 @@ func grow() -> void:
 		return
 	mini = false
 	grown = true
+	if $Mesh.material_override == MINI_MATERIAL:
+		$Mesh.material_override = PLAIN_MATERIAL
 	resize(1.0 / MINI_SCALE)
 
 

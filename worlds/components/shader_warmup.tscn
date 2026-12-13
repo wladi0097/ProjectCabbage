@@ -7,6 +7,7 @@
 [ext_resource type="Material" path="res://assets/materials/cabbage_rotten.tres" id="5_cabbage_rotten"]
 [ext_resource type="Material" path="res://assets/materials/cabbage_gold.tres" id="6_cabbage_gold"]
 [ext_resource type="Material" path="res://assets/materials/cabbage_research.tres" id="7_cabbage_research"]
+[ext_resource type="Material" path="res://assets/materials/cabbage_mini.tres" id="7_cabbage_mini"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Props/coin.res" id="8_coin"]
 [ext_resource type="Mesh" path="res://assets/meshes/Tokens/findings_token.obj" id="9_findings_token"]
 [ext_resource type="Texture2D" path="res://assets/textures/findings_token/findings_token_albedo.png" id="10_findings_token_albedo"]
@@ -214,7 +215,7 @@ material_override = ExtResource("7_cabbage_research")
 transform = Transform3D(0.107, 0, 0, 0, 0.107, 0, 0, 0, 0.107, 0.0560, 0.0420, 0)
 gi_mode = 0
 mesh = ExtResource("1_cabbage_a")
-material_override = ExtResource("2_cabbage")
+material_override = ExtResource("7_cabbage_mini")
 
 [node name="Coin" type="MultiMeshInstance3D" parent="."]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0840, 0.0420, 0)

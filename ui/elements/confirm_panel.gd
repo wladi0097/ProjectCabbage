@@ -10,6 +10,11 @@ func _ready() -> void:
 	%Message.text = message
 	%Confirm.text = confirm_text
 
+## A quieter line under the message (hidden while empty).
+func set_note(text: String) -> void:
+	%Note.text = text
+	%Note.visible = not text.is_empty()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() && event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
