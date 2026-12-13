@@ -82,3 +82,10 @@ func test_the_warm_up_draws_the_field_lines_lamps_and_the_map_sheets_shader() ->
 	assert_bool(used.has(load("res://entities/field_line/field_line_lamps.tres"))).is_true()
 	assert_bool(shaders.has(load("res://assets/shaders/map_sheet.gdshader"))).is_true()
 
+
+func test_the_warm_up_draws_the_grab_puffs_particle_look() -> void:
+	var warmup: Node3D = auto_free(SCENE.instantiate())
+	var looks := []
+	for particles: CPUParticles3D in warmup.find_children("*", "CPUParticles3D", true, false):
+		looks.append(particles.mesh.surface_get_material(0))
+	assert_bool(looks.has(load("res://entities/cabbage/grab_puff_material.tres"))).is_true()

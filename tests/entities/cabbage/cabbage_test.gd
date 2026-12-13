@@ -47,8 +47,8 @@ func test_a_grab_squeezes_in_quickly_but_not_instantly() -> void:
 	assert_float(CabbageScript.grip_at(CabbageScript.GRIP_IN)).is_equal_approx(CabbageScript.GRIP, 0.0001)
 
 
-func test_a_grab_squeezes_about_a_fifth_narrower() -> void:
-	assert_float(CabbageScript.GRIP).is_between(0.20, 0.24)
+func test_a_grab_squeezes_a_third_narrower() -> void:
+	assert_float(CabbageScript.GRIP).is_equal_approx(0.33, 0.0001)
 
 
 func test_a_grab_squeeze_lets_go_without_ever_passing_round() -> void:
@@ -326,6 +326,38 @@ func test_a_cabbage_caught_mid_air_and_put_down_rolls_like_any_other() -> void:
 		cabbage.global_basis = roll
 		cabbage._pose()
 		assert_bool(mesh.basis.is_equal_approx(cabbage._look)).is_true()
+
+
+## The slots of the world's grab puff that are puffing now.
+func puffing(puff: GrabPuff) -> Array:
+	return puff.get_children().filter(func(slot: Node) -> bool: return (slot.get_node("Flecks") as CPUParticles3D).emitting)
+
+
+func test_picking_a_cabbage_up_puffs_leaf_flecks_once() -> void:
+	var puff: GrabPuff = auto_free(preload("res://entities/cabbage/grab_puff.tscn").instantiate())
+	add_child(puff)
+	var cabbage := spawn()
+	cabbage.set_physics_process(false)
+	(cabbage.get_node("Interactable") as Interactable).grabbed.emit()
+
+	var slots := puffing(puff)
+	assert_int(slots.size()).is_equal(1)
+	assert_bool((slots[0] as Node3D).global_position.is_equal_approx(cabbage.global_position)).is_true()
+
+
+func test_a_mid_air_catch_puffs_once_and_throws_the_flecks_harder_than_a_pick_up() -> void:
+	var puff: GrabPuff = auto_free(preload("res://entities/cabbage/grab_puff.tscn").instantiate())
+	add_child(puff)
+	var plain := (puff.get_node("Slot0/Flecks") as CPUParticles3D).initial_velocity_max
+	var cabbage := spawn()
+	cabbage.set_physics_process(false)
+	cabbage.in_flight = true
+	(cabbage.get_node("Interactable") as Interactable).grabbed.emit()
+
+	var slots := puffing(puff)
+	assert_int(slots.size()).is_equal(1)
+	var flecks := (slots[0] as Node).get_node("Flecks") as CPUParticles3D
+	assert_float(flecks.initial_velocity_max).is_equal_approx(plain * GrabPuff.CATCH_KICK, 0.0001)
 
 
 func test_grabbing_a_cabbage_that_is_not_flying_is_no_catch() -> void:
