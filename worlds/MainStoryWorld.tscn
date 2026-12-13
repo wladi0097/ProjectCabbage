@@ -47,6 +47,7 @@
 [ext_resource type="PackedScene" path="res://entities/radio/radio.tscn" id="radio_1"]
 [ext_resource type="PackedScene" path="res://entities/rotten_bin/rotten_bin.tscn" id="sales_bin"]
 [ext_resource type="PackedScene" uid="uid://h1fle8wtkkts" path="res://entities/catch_combo/catch_combo.tscn" id="sales_combo"]
+[ext_resource type="PackedScene" path="res://entities/cabbage/grab_puff.tscn" id="grab_puff_1"]
 [ext_resource type="PackedScene" path="res://entities/golden_lamp/golden_lamp.tscn" id="sales_lamp"]
 [ext_resource type="PackedScene" path="res://entities/golden_lamp/research_light.tscn" id="research_light"]
 [ext_resource type="PackedScene" path="res://entities/window_targets/window_targets.tscn" id="sales_targets"]
@@ -518,6 +519,8 @@ desk_light = NodePath("../DeskLamp")
 
 [node name="CatchCombo" parent="." unique_id=1336101039 instance=ExtResource("sales_combo")]
 transform = Transform3D(0.8955, 0.1815, -0.4064, 0.4133, 0, 0.9106, 0.1653, -0.9835, -0.075, 1.673, 1.003, 0.46)
+
+[node name="GrabPuff" parent="." unique_id=1907316427 instance=ExtResource("grab_puff_1")]
 
 [node name="RottenBin" parent="." unique_id=1814032041 node_paths=PackedStringArray("coins") instance=ExtResource("sales_bin")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.76, 1.04)

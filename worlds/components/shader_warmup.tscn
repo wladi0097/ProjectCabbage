@@ -44,6 +44,7 @@
 [ext_resource type="Material" path="res://assets/materials/tv_chrome.tres" id="42_tv_chrome"]
 [ext_resource type="Material" path="res://assets/materials/tv_powder.tres" id="43_tv_powder"]
 [ext_resource type="Script" path="res://worlds/components/shader_warmup.gd" id="44_shader_warmup"]
+[ext_resource type="Material" path="res://entities/cabbage/grab_puff_material.tres" id="g1_grab_puff"]
 [ext_resource type="Mesh" path="res://assets/meshes/Tokens/findings_token_2.obj" id="45_findings_token_2"]
 [ext_resource type="Material" path="res://assets/materials/findings_token_500.tres" id="46_token_500"]
 [ext_resource type="Material" path="res://assets/materials/findings_token_1K.tres" id="47_token_1k"]
@@ -123,6 +124,10 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="DustQuad"]
 material = SubResource("Dust")
+size = Vector2(0.004, 0.004)
+
+[sub_resource type="QuadMesh" id="GrabFleck"]
+material = ExtResource("g1_grab_puff")
 size = Vector2(0.004, 0.004)
 
 [sub_resource type="StandardMaterial3D" id="Ring"]
@@ -332,6 +337,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0840, -0.0140, 0)
 amount = 4
 lifetime = 0.5
 mesh = SubResource("DustQuad")
+emission_shape = 1
+emission_sphere_radius = 0.005
+gravity = Vector3(0, 0, 0)
+
+[node name="GrabPuff" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0840, 0.0060, 0)
+amount = 4
+lifetime = 0.5
+mesh = SubResource("GrabFleck")
 emission_shape = 1
 emission_sphere_radius = 0.005
 gravity = Vector3(0, 0, 0)
