@@ -1,7 +1,7 @@
 extends RefCounted
 ## The demo build, in one place. The demo is the full game's chapter 1 with the full game's pacing,
 ## prices and upgrades (no numbers of its own): it ends when the family farm card is stamped (`over`,
-## BossReport's demo_end paper; DONE there quits).
+## BossReport's demo_end paper; DONE there quits, LITTLE MORE, PLEASE plays on: extra).
 ## The demo is the "demo" export preset (feature tag `demo`, export_presets.cfg); in the editor the
 ## project setting game/demo turns it on. The demo export also leaves out every file matching
 ## FULL_ONLY (exclude_filter), so full-game content can't be pulled out of the demo's .pck.
@@ -30,6 +30,17 @@ static func active() -> bool:
 	return OS.has_feature("demo") or ProjectSettings.get_setting("game/demo", false)
 
 
-## Whether the demo is over in `save`: the demo build, and the family farm bought.
+## LITTLE MORE, PLEASE was chosen on the end paper: the demo goes on past the farm this session (the
+## paper asks again on the next launch). Stamping the farm card clears it.
+static var extra := false
+
+
+## Whether the demo is over in `save`: the demo build, the family farm (SaveGame.DESK_CARD) bought and no extra play on.
 static func over(save: SaveGame) -> bool:
-	return active() and save.stamped.has("family_farm")
+	return active() and save.stamped.has(SaveGame.DESK_CARD) and not (extra and extra_allowed(save))
+
+
+## Whether the end paper still offers LITTLE MORE, PLEASE in `save`: not once chapter 2's last card
+## is stamped (GameEvents invest_in_growth: chapter 3, whose files the demo leaves out).
+static func extra_allowed(save: SaveGame) -> bool:
+	return not save.stamped.has("consolidation")

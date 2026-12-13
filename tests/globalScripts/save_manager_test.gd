@@ -97,6 +97,64 @@ func test_without_a_demo_save_the_full_game_adopts_nothing() -> void:
 	_remove_dir(dir)
 
 
+func test_the_farm_snapshot_is_written_once_at_the_farm_stamp_and_later_play_never_reaches_it() -> void:
+	var dir := _adopt_dir()
+	var save := SaveManager.save
+	save.stamped.append("family_farm")
+	save.coins = 120
+	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("log to the farm")
+	assert_int(SaveManager.snapshot_farm(dir)).is_equal(OK)
+	# LITTLE MORE, PLEASE: more play, written to the demo save only.
+	save.stamped.append("projector_node")
+	save.coins = 900
+	assert_int(SaveManagerScript.write_resource(save, dir.path_join("savegame_demo.tres"))).is_equal(OK)
+	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("log with more")
+	assert_int(SaveManager.snapshot_farm(dir)).is_equal(ERR_ALREADY_EXISTS)
+
+	var farm := ResourceLoader.load(dir.path_join("savegame_demo_farm.tres"), "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	assert_array(Array(farm.stamped)).contains_exactly(["family_farm"])
+	assert_int(farm.coins).is_equal(120)
+	var demo := ResourceLoader.load(dir.path_join("savegame_demo.tres"), "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	assert_int(demo.coins).is_equal(900)
+	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log_demo_farm.csv"))).is_equal("log to the farm")
+	_remove_dir(dir)
+
+
+func test_the_full_game_takes_over_the_farm_snapshot_never_the_play_after_it() -> void:
+	var dir := _adopt_dir()
+	FileAccess.open(dir.path_join("savegame_demo.tres"), FileAccess.WRITE).store_string("demo played on")
+	FileAccess.open(dir.path_join("playtest_log_demo.csv"), FileAccess.WRITE).store_string("demo log played on")
+	FileAccess.open(dir.path_join("savegame_demo_farm.tres"), FileAccess.WRITE).store_string("farm stamped")
+	FileAccess.open(dir.path_join("playtest_log_demo_farm.csv"), FileAccess.WRITE).store_string("log to the farm")
+
+	SaveManagerScript.adopt_demo_files(dir)
+
+	assert_str(FileAccess.get_file_as_string(dir.path_join("savegame.tres"))).is_equal("farm stamped")
+	assert_str(FileAccess.get_file_as_string(dir.path_join("playtest_log.csv"))).is_equal("log to the farm")
+	_remove_dir(dir)
+
+
+func test_a_new_demo_game_clears_the_old_runs_farm_snapshot() -> void:
+	var dir := _adopt_dir()
+	for file in SaveManagerScript.DEMO_FARM_FILES:
+		FileAccess.open(dir.path_join(file), FileAccess.WRITE).store_string("old run")
+	FileAccess.open(dir.path_join("savegame_demo.tres"), FileAccess.WRITE).store_string("demo save")
+	SaveManagerScript.clear_farm_snapshot(dir)
+	assert_array(Array(DirAccess.get_files_at(dir))).contains_exactly(["savegame_demo.tres"])
+	_remove_dir(dir)
+
+
+func test_stamping_the_farm_in_the_demo_brings_the_end_paper_back_after_little_more() -> void:
+	ProjectSettings.set_setting("game/demo", true)
+	SaveManagerScript.Demo.extra = true
+	SaveManager.save.stamped.append("family_farm")
+	SaveManager.log_event("card", "family_farm", 1600, "coins")
+	var over := SaveManagerScript.Demo.over(SaveManager.save)
+	ProjectSettings.set_setting("game/demo", false)
+	assert_bool(SaveManagerScript.Demo.extra).is_false()
+	assert_bool(over).is_true()
+
+
 func _adopt_dir() -> String:
 	var dir := OS.get_user_data_dir().path_join("adopt_demo_test")
 	if DirAccess.dir_exists_absolute(dir):

@@ -20,15 +20,16 @@ const WELCOME := {re = "WELCOME TO DESK 4",
 const CLOSING := {re = "YOUR JOURNEY IS COMPLETE",
 	body = "Head office confirms that your journey is complete. Your achievements are not. Steam keeps the list, and the list has gaps. As a courtesy, CHAPTERS is now unlocked in the main menu. Loading a chapter overwrites your current save. Desk 4 has been reassigned to you, effective immediately. Sign below to start again."}
 ## The demo's last report, once the family farm is bought (Demo.over): from then on it is the only
-## paper due, every time the demo starts. No signature (`buttons`): WISHLIST opens the store page
-## (STORE_URL), DONE saves and quits (the demo ends here, chapter 2 is the full game's).
+## paper due, every time the demo starts. No signature (`buttons`, real Buttons in the scene so UiFeel
+## gives them its hover and press): WISHLIST opens the store page (STORE_URL), DONE saves and quits,
+## LITTLE MORE, PLEASE files the paper and lets the demo go on (Demo.extra; the full game takes over
+## the save from the farm's stamp only, SaveManager.snapshot_farm).
 const DEMO_END := {re = "END OF THE TRIAL PERIOD", buttons = true,
 	body = "You have reached the end of the demo. Your performance has been noted. Go and wishlist the game on Steam now: the full version continues your career at Desk 4."}
 ## The game's Steam store page (the app id goes here once the page exists).
 const STORE_URL := "https://store.steampowered.com/"
-const WISH_BOX := Rect2(30, 318, 260, 50)
-const STEAM_GREEN := Color(0.4, 0.6, 0.1)
-const STEAM_TEXT := Color(0.84, 0.94, 0.66)
+## The top of the end paper's buttons (Paper/Buttons in the scene): the text stops above it.
+const BUTTONS_Y := 312.0
 const SIZE := Vector2(640, 400)
 ## The signature field and the OK button (paper px), and how much ink (px of stroke) counts as signed.
 const SIGN_BOX := Rect2(30, 300, 330, 74)
@@ -96,6 +97,9 @@ var _fit_key := ""
 ## Behind the paper, over the whole screen: nothing in the game takes the mouse while a report is up.
 @onready var _backdrop: ColorRect = $Backdrop
 @onready var _alpha_end: AlphaEnd = $AlphaEnd
+## The end paper's WISHLIST, LITTLE MORE, PLEASE and DONE.
+@onready var _buttons: Control = $Paper/Buttons
+@onready var _more: Button = $Paper/Buttons/More
 
 
 func _ready() -> void:
@@ -147,6 +151,8 @@ func _process(delta: float) -> void:
 		_pen_down = false
 		_paper.visible = true
 		_backdrop.visible = true
+		_buttons.visible = report(_id).get("buttons", false)
+		_more.visible = Events.Demo.extra_allowed(SaveManager.save)
 		up = true
 		$Land.play()
 	_t += delta
@@ -238,7 +244,7 @@ static func layout(r: Dictionary) -> Dictionary:
 	while re_size > BODY_SIZE and _height(Memo.FONT, re, width, re_size) > RE_LINES * Memo.FONT.get_height(re_size) + 0.5:
 		re_size -= 1
 	var body_y := TEXT_TOP + _height(Memo.FONT, re, width, re_size) + 6.0
-	var room := (WISH_BOX if r.get("buttons", false) else SIGN_BOX).position.y - TEXT_GAP - body_y
+	var room := (BUTTONS_Y if r.get("buttons", false) else SIGN_BOX.position.y) - TEXT_GAP - body_y
 	var body_size := BODY_SIZE
 	while body_size > BODY_MIN and _height(Memo.BODY_FONT, body, width, body_size) > room:
 		body_size -= 1
@@ -295,8 +301,6 @@ func _folder_at(view: Vector2) -> Vector2:
 
 
 func _signed() -> bool:
-	if report(_id).get("buttons", false):
-		return true  # Nothing to sign: DONE shows at once.
 	return _strokes.reduce(func(ink: float, stroke: PackedVector2Array) -> float: return ink + ink_of(stroke), 0.0) >= SIGN_INK
 
 
@@ -309,19 +313,13 @@ func _on_paper_input(event: InputEvent) -> void:
 	var at := mouse.position
 	var buttons: bool = report(_id).get("buttons", false)
 	var in_box := not buttons and SIGN_BOX.grow(-4.0).has_point(at)
-	var on_ok := _signed() and OK_BOX.has_point(at)
-	var on_wish := buttons and WISH_BOX.has_point(at)
-	_paper.mouse_default_cursor_shape = Control.CURSOR_CROSS if in_box else (Control.CURSOR_POINTING_HAND if on_ok or on_wish else Control.CURSOR_ARROW)
+	var on_ok := not buttons and _signed() and OK_BOX.has_point(at)
+	_paper.mouse_default_cursor_shape = Control.CURSOR_CROSS if in_box else (Control.CURSOR_POINTING_HAND if on_ok else Control.CURSOR_ARROW)
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		if button.pressed and on_wish:
-			OS.shell_open(STORE_URL)
-		if button.pressed and on_ok and _id == "demo_end":
-			get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)  # SaveManager saves and quits.
-		elif button.pressed and on_ok:
+		if button.pressed and on_ok:
 			_leaving = 0.0
-			if not buttons:
-				Signatures.save(_id, _strokes)  # Kept for the end card's credits.
+			Signatures.save(_id, _strokes)  # Kept for the end card's credits.
 			$Stamp.play()
 		_pen_down = button.pressed and in_box
 		if _pen_down:
@@ -358,15 +356,7 @@ func _draw_paper() -> void:
 	var fit := _fit
 	_paper.draw_multiline_string(Memo.FONT, Vector2(30, TEXT_TOP + Memo.FONT.get_ascent(fit.re)), tr(r.re) + "!", HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.re, RE_LINES, ink)
 	_paper.draw_multiline_string(Memo.BODY_FONT, Vector2(30, fit.body_y + Memo.BODY_FONT.base_font.get_ascent(fit.body)), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.body, -1, Color(ink, 0.9))
-	if r.get("buttons", false):
-		# WISHLIST and DONE instead of a signature.
-		# Steam's own green button (the one deliberate break from the palette: it is Steam's, not ours).
-		_paper.draw_rect(WISH_BOX, STEAM_GREEN)
-		_paper.draw_rect(Rect2(WISH_BOX.position, Vector2(WISH_BOX.size.x, WISH_BOX.size.y * 0.5)), Color(1, 1, 1, 0.08))
-		_paper.draw_string(Memo.FONT, Vector2(WISH_BOX.position.x, WISH_BOX.position.y + 35), tr("WISHLIST ON STEAM"), HORIZONTAL_ALIGNMENT_CENTER, WISH_BOX.size.x, 24, STEAM_TEXT)
-		_paper.draw_rect(OK_BOX, Color(ink, 0.9))
-		_paper.draw_string(Memo.FONT, Vector2(OK_BOX.position.x, OK_BOX.position.y + 35), tr("DONE"), HORIZONTAL_ALIGNMENT_CENTER, OK_BOX.size.x, 28, Memo.PAPER)
-	else:
+	if not r.get("buttons", false):  # The end paper's buttons are Paper/Buttons.
 		_draw_signature(ink)
 
 
@@ -383,3 +373,19 @@ func _draw_signature(ink: Color) -> void:
 	if _signed():
 		_paper.draw_rect(OK_BOX, Color(ink, 0.9))
 		_paper.draw_string(Memo.FONT, Vector2(OK_BOX.position.x, OK_BOX.position.y + 35), "OK", HORIZONTAL_ALIGNMENT_CENTER, OK_BOX.size.x, 28, Memo.PAPER)
+
+
+func _on_wish_pressed() -> void:
+	OS.shell_open(STORE_URL)
+
+
+func _on_done_pressed() -> void:
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)  # SaveManager saves and quits.
+
+
+## LITTLE MORE, PLEASE: the paper is filed and the demo goes on (Demo.over is false from here).
+func _on_more_pressed() -> void:
+	if _leaving >= 0.0:
+		return
+	Events.Demo.extra = true
+	_leaving = 0.0

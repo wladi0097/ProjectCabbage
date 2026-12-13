@@ -6,6 +6,9 @@ const SETTINGS_PATH := "user://settings.tres"
 ## knows. Settings, Profile and Signatures stay shared.
 const FULL_FILES: Array[String] = ["savegame.tres", "playtest_log.csv", "playtest_log_prev.csv"]
 const DEMO_FILES: Array[String] = ["savegame_demo.tres", "playtest_log_demo.csv", "playtest_log_demo_prev.csv"]
+## The demo's save and log as they were when the family farm card was stamped (snapshot_farm): what
+## the full game takes over, so play past the demo's end (LITTLE MORE, PLEASE) stays in the demo.
+const DEMO_FARM_FILES: Array[String] = ["savegame_demo_farm.tres", "playtest_log_demo_farm.csv"]
 ## Seconds between autosaves.
 const SAVE_EVERY := 30.0
 ## Play seconds between the log's "minute" rows.
@@ -71,11 +74,37 @@ func _process(delta: float) -> void:
 ## Writes the save with the coins not banked and the Findings not filed yet in it (pending_coins,
 ## pending_findings: what fits under the limits), save.coins and save.findings left as they are.
 func autosave() -> void:
+	_with_pending(write_save)
+
+
+## Calls `write` with the coins and Findings still on the desk in the save, then takes them out again.
+func _with_pending(write: Callable) -> Variant:
 	var unbanked := save.earn(&"coins", pending_coins.call() if pending_coins.is_valid() else 0)
 	var unfiled := save.earn(&"findings", pending_findings.call() if pending_findings.is_valid() else 0)
-	write_save()
+	var out: Variant = write.call()
 	save.coins -= unbanked
 	save.findings -= unfiled
+	return out
+
+
+## The demo's family farm card was just stamped: the save and log as they stand go to DEMO_FARM_FILES
+## in `dir`, once (a new game clears them, clear_farm_snapshot). The demo save is written too. The
+## error, ERR_ALREADY_EXISTS if a snapshot is there already.
+func snapshot_farm(dir: String) -> Error:
+	var path := dir.path_join(DEMO_FARM_FILES[0])
+	if FileAccess.file_exists(path):
+		return ERR_ALREADY_EXISTS
+	autosave()  # Also brings play_seconds up to now.
+	var error: Error = _with_pending(write_resource.bind(save, path))
+	if error == OK and FileAccess.file_exists(dir.path_join(DEMO_FILES[1])):
+		DirAccess.copy_absolute(dir.path_join(DEMO_FILES[1]), dir.path_join(DEMO_FARM_FILES[1]))
+	return error
+
+
+## A new demo game: the old run's farm snapshot in `dir` goes.
+static func clear_farm_snapshot(dir: String) -> void:
+	for file in DEMO_FARM_FILES:
+		DirAccess.remove_absolute(dir.path_join(file))
 
 
 ## Adds a playtest log line (see SaveGame.LOG_COLUMNS): a "card" or "node" purchase, a "session" start
@@ -83,6 +112,9 @@ func autosave() -> void:
 func log_event(kind: String, id := "", price := 0, currency := "") -> void:
 	var entry := save.log_entry(played_now(), kind, id, price, currency)
 	save.playtest_log.append(entry)
+	var farm := kind == "card" and id == SaveGame.DESK_CARD and Demo.active()
+	if farm:
+		Demo.extra = false  # A farm stamped anew (a new game) ends the paper again.
 	if not writes_allowed():
 		return
 	if _log_file == null:
@@ -90,6 +122,8 @@ func log_event(kind: String, id := "", price := 0, currency := "") -> void:
 	if _log_file != null:
 		_log_file.store_line(SaveGame.log_line(entry))
 		_log_file.flush()
+	if farm:
+		snapshot_farm(OS.get_user_data_dir())  # After the line, so the snapshot's log holds the farm.
 
 
 ## The log of the save just loaded, from `path`: an old save's in-save log is written to the file
@@ -133,14 +167,17 @@ static func build_files(demo: bool) -> Array[String]:
 
 
 ## The full game with no save of its own in `dir` takes over the demo's save and log once, so the
-## demo's progress carries on (a stray full log moves to prev first). The demo never reads the full game's.
+## demo's progress carries on (a stray full log moves to prev first): the farm snapshot if there is
+## one (DEMO_FARM_FILES: nothing played past the demo's end), else the demo save (from before the
+## snapshot). The demo never reads the full game's.
 static func adopt_demo_files(dir: String) -> void:
-	if FileAccess.file_exists(dir.path_join(FULL_FILES[0])) or not FileAccess.file_exists(dir.path_join(DEMO_FILES[0])):
+	var from := DEMO_FARM_FILES if FileAccess.file_exists(dir.path_join(DEMO_FARM_FILES[0])) else DEMO_FILES
+	if FileAccess.file_exists(dir.path_join(FULL_FILES[0])) or not FileAccess.file_exists(dir.path_join(from[0])):
 		return
 	rotate_log(dir.path_join(FULL_FILES[1]), dir.path_join(FULL_FILES[2]))
 	for i in 2:
-		if FileAccess.file_exists(dir.path_join(DEMO_FILES[i])):
-			DirAccess.copy_absolute(dir.path_join(DEMO_FILES[i]), dir.path_join(FULL_FILES[i]))
+		if FileAccess.file_exists(dir.path_join(from[i])):
+			DirAccess.copy_absolute(dir.path_join(from[i]), dir.path_join(FULL_FILES[i]))
 
 
 ## Test scenes and -s probe scripts never write the player's save, on any path (autosave, quit, reset).
@@ -210,6 +247,8 @@ func reset_save() -> void:
 	if writes_allowed():
 		rotate_log(log_path, log_prev_path)
 		Signatures.clear()  # A new run: the old run's signatures don't reach its credits.
+		if Demo.active():
+			clear_farm_snapshot(OS.get_user_data_dir())
 	save = _new_save()
 	seconds_away = 0
 	_played_since_msec = Time.get_ticks_msec()
@@ -225,6 +264,8 @@ func replace_save(replacement: SaveGame) -> void:
 	if writes_allowed():
 		rotate_log(log_path, log_prev_path)
 		Signatures.clear()  # A new run: the old run's signatures don't reach its credits.
+		if Demo.active():
+			clear_farm_snapshot(OS.get_user_data_dir())
 	save = replacement
 	seconds_away = 0
 	_played_since_msec = Time.get_ticks_msec()
