@@ -15,6 +15,25 @@
 [ext_resource type="AudioStream" uid="uid://dc4ljvl6l0dq2" path="res://assets/audio/effects/tally_tick_1.wav" id="press_1"]
 [ext_resource type="AudioStream" uid="uid://bbbo22sd4tyyy" path="res://assets/audio/effects/tally_tick_2.wav" id="press_2"]
 [ext_resource type="AudioStream" uid="uid://bgi2p7dr0c3b" path="res://assets/audio/effects/tally_tick_3.wav" id="press_3"]
+[ext_resource type="Script" path="res://entities/components/particle_cue.gd" id="particle_cue"]
+
+[sub_resource type="StandardMaterial3D" id="ChalkDustMat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.88, 0.87, 0.82, 0.8)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="ChalkDustQuad"]
+material = SubResource("ChalkDustMat")
+size = Vector2(0.01, 0.01)
+
+[sub_resource type="Gradient" id="ChalkDustFade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_press"]
 random_pitch = 1.04
@@ -205,6 +224,29 @@ damping_max = 1.0
 scale_amount_min = 0.6
 scale_amount_max = 1.6
 color_ramp = SubResource("DustFade")
+
+[node name="Chalk" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.485, 0.875, 0, -0.875, 0.485, 0, 0.1015, 0.005)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.8
+mesh = SubResource("ChalkDustQuad")
+emission_shape = 3
+emission_box_extents = Vector3(0.07, 0.025, 0.002)
+direction = Vector3(0, -0.3, 1)
+spread = 35.0
+gravity = Vector3(0, -0.22, 0)
+initial_velocity_min = 0.03
+initial_velocity_max = 0.1
+damping_min = 0.05
+damping_max = 0.15
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+color_ramp = SubResource("ChalkDustFade")
+script = ExtResource("particle_cue")
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="." unique_id=815609324]
 stream = SubResource("Rand_thud")
