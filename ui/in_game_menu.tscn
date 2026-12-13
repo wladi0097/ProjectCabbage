@@ -139,7 +139,7 @@ confirm_text = "menu.quit"
 
 [connection signal="clicked" from="Page/Card/Nav/Continue" to="." method="_on_continue_clicked"]
 [connection signal="clicked" from="Page/Card/Nav/Settings" to="." method="_on_settings_clicked"]
-[connection signal="clicked" from="Page/Card/Nav/Quit" to="QuitConfirm" method="show"]
+[connection signal="clicked" from="Page/Card/Nav/Quit" to="." method="_on_quit_clicked"]
 [connection signal="exited" from="SettingsUi" to="Page" method="show"]
 [connection signal="clicked" from="Page/Card/Nav/Credits" to="." method="_on_credits_clicked"]
 [connection signal="exited" from="CreditsUi" to="Page" method="show"]

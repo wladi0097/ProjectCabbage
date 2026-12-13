@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const SCENE := preload("res://ui/in_game_menu.tscn")
+const Menu := preload("res://ui/in_game_menu.gd")
 
 
 # Pushed through the viewport like a real key press. gdUnit's scene_runner also
@@ -116,3 +117,33 @@ func test_a_click_beside_the_settings_goes_back_to_the_menu_page_like_esc() -> v
 	assert_bool(menu.settings_ui.visible).is_false()
 	assert_bool(menu.page.visible).is_true()
 	assert_bool(menu.visible).is_true()
+
+
+func test_the_quit_dialog_says_how_long_ago_the_game_was_saved_in_whole_units() -> void:
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	assert_str(Menu.saved_ago(1000, 1004)).is_equal("Last saved 4 seconds ago.")
+	assert_str(Menu.saved_ago(1000, 1001)).is_equal("Last saved 1 second ago.")
+	assert_str(Menu.saved_ago(1000, 1060)).is_equal("Last saved 1 minute ago.")
+	assert_str(Menu.saved_ago(1000, 1000 + 7200)).is_equal("Last saved 2 hours ago.")
+	assert_str(Menu.saved_ago(1000, 1000 + 3599)).is_equal("Last saved 59 minutes ago.")
+	assert_str(Menu.saved_ago(0, 1004)).is_equal("Your game hasn't been saved yet.")
+	TranslationServer.set_locale(locale)
+
+
+func test_the_quit_dialog_works_out_the_time_once_when_it_opens() -> void:
+	var was := SaveManager.saved_at
+	SaveManager.saved_at = int(Time.get_unix_time_from_system()) - 4
+	var menu: Control = auto_free(SCENE.instantiate())
+	add_child(menu)
+	menu.show()
+	menu.call(&"_on_quit_clicked")
+	var note: Label = menu.get_node("QuitConfirm/Panel/Stack/Note")
+	var shown := note.text
+	assert_bool(menu.quit_confirm.visible).is_true()
+	assert_bool(note.visible).is_true()
+	assert_str(shown).is_equal(Menu.saved_ago(SaveManager.saved_at, int(Time.get_unix_time_from_system())))
+	SaveManager.saved_at -= 3600
+	await await_millis(50)
+	assert_str(note.text).is_equal(shown)
+	SaveManager.saved_at = was

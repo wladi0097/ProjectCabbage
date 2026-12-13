@@ -25,6 +25,13 @@ layout_mode = 2
 theme_type_variation = &"StrongLabel"
 autowrap_mode = 2
 
+[node name="Note" type="Label" parent="Stack"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"NoteLabel"
+autowrap_mode = 2
+
 [node name="Buttons" type="HBoxContainer" parent="Stack" unique_id=1470209398]
 layout_mode = 2
 alignment = 2

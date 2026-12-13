@@ -19,6 +19,9 @@ signal closing
 var settings: SettingsResource
 var save: SaveGame
 var seconds_away := 0
+## When the save last reached the disk (Unix time, s): a write that succeeded, or the file loaded at
+## start. 0: never (a fresh game before its first write, or a run that may not write).
+var saved_at := 0
 ## Returns the coins not banked yet (CoinPile.pending_value): the autosave writes them into the file
 ## without adding them to save.coins, so a crash loses nothing and nothing is counted twice.
 var pending_coins := Callable()
@@ -171,6 +174,7 @@ func write_settings() -> void:
 func load_save() -> void:
 	if FileAccess.file_exists(save_path):
 		save = SafeResourceLoader.load(save_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+		saved_at = save.last_played if save != null else 0
 	seconds_away = away_seconds(save.last_played, int(Time.get_unix_time_from_system())) if save != null else 0
 	_played_since_msec = Time.get_ticks_msec()
 	if save == null:
@@ -188,7 +192,9 @@ func write_save() -> void:
 	if not writes_allowed():
 		return
 	var error := write_resource(save, save_path)
-	if error != OK:
+	if error == OK:
+		saved_at = save.last_played
+	else:
 		push_error("Saving %s failed: %s (%d)" % [save_path, error_string(error), error])
 
 

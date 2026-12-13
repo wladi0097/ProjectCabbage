@@ -966,3 +966,40 @@ func test_a_gentle_let_go_is_silent_and_a_fast_flick_swishes() -> void:
 	cabbage.linear_velocity = Vector3(9.0, 0.0, 0.0)
 	cabbage._on_released()
 	assert_bool(throw.playing).override_failure_message("flicked").is_true()
+
+
+## The mean HSV saturation of `texture`'s pixels (sampled at 64x64).
+func _saturation(texture: Texture2D) -> float:
+	var image := texture.get_image()
+	image.decompress()
+	image.resize(64, 64)
+	var total := 0.0
+	for y in 64:
+		for x in 64:
+			total += image.get_pixel(x, y).s
+	return total / (64 * 64)
+
+
+func test_a_mini_is_twenty_percent_less_saturated_than_a_full_cabbage_which_stays_as_green_as_ever() -> void:
+	var plain := Cabbage.PLAIN_MATERIAL as StandardMaterial3D
+	var mini_look := Cabbage.MINI_MATERIAL as StandardMaterial3D
+	var ratio := _saturation(mini_look.albedo_texture) / _saturation(plain.albedo_texture)
+	assert_float(ratio).is_between(0.77, 0.83)
+	assert_float(mini_look.backlight.s).is_equal_approx(plain.backlight.s * 0.8, 0.01)
+	assert_object(spawn(func(c: Cabbage) -> void: c.mini = true).get_node("Mesh").material_override).is_same(Cabbage.MINI_MATERIAL)
+	assert_object(spawn().get_node("Mesh").material_override).is_same(Cabbage.PLAIN_MATERIAL)
+
+
+func test_a_grown_mini_takes_the_full_cabbages_green_back() -> void:
+	var small := spawn(func(c: Cabbage) -> void: c.mini = true)
+	small.grow()
+	assert_object(small.get_node("Mesh").material_override).is_same(Cabbage.PLAIN_MATERIAL)
+
+
+func test_a_rotten_cabbage_is_tinted_browner_than_before_but_stays_grim_and_never_orange() -> void:
+	var was := Color(0.66, 0.67, 0.62)
+	var tint := Cabbage.ROTTEN_MATERIAL.albedo_color
+	assert_float(tint.h * 360.0).override_failure_message("brown, not the old olive").is_between(25.0, 45.0)
+	assert_float(tint.h).is_less(was.h)
+	assert_float(tint.r - tint.b).is_greater(was.r - was.b)
+	assert_float(tint.s).override_failure_message("still desaturated").is_less(0.25)

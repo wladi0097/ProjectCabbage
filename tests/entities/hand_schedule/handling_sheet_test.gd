@@ -57,6 +57,7 @@ func test_a_click_on_a_picture_stamps_it_not_to_be_handled_and_a_second_click_cl
 	assert_bool((_cell(sheet, "Lab", "regular").get_node("Stamp") as Control).visible).override_failure_message("the other half").is_false()
 
 	cell.pressed.emit()
+	await await_millis(roundi(ScheduleCell.FADE_TIME * 1000.0) + 100)  # The stamp fades off the paper.
 	assert_bool(stamp.visible).override_failure_message("cleared").is_false()
 	assert_array(SaveManager.save.hands_forbidden).is_empty()
 

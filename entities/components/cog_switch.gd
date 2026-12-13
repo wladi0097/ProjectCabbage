@@ -41,6 +41,8 @@ var _kicking: Tween
 @onready var _lamp: StandardMaterial3D = _lamp_node.material_override
 @onready var _pivot_rest := _pivot.position
 @onready var _lamp_rest := _lamp_node.position
+## Where it lies (its parent's space): drop_in lands it here.
+@onready var _rest := position
 
 
 func _ready() -> void:
@@ -97,6 +99,14 @@ func show_on(on: bool, _animate := true) -> void:
 ## The lamp's emission for a switch that is `on` or off.
 static func lamp_glow(on: bool) -> float:
 	return LAMP_ON if on else 0.0
+
+
+## Unlocked: shows and falls onto its spot like every desk object (DropIn), a thud and dust on landing.
+func drop_in() -> Tween:
+	visible = true
+	return DropIn.fall(self, _rest, func() -> void:
+		$Dust.restart()
+		$Thud.cue(global_position))
 
 
 ## Clickable or not (hidden switches must not catch the hand).
