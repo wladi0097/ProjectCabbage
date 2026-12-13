@@ -39,6 +39,9 @@ Robert G.
 ambientCG
 https://ambientcg.com/
 
+Particle Pack by Kenney Vleugels
+https://kenney.nl/
+
 # ---- Fonts
 Oswald by Vernon Adams, Kalapi Gajjar, Cyreal (its raised digits adapted for the survey)
 Nunito Sans by Vernon Adams, Jacques Le Bailly
