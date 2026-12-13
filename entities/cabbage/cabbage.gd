@@ -120,6 +120,15 @@ const SHAKE := Vector2(0.002, 0.008)
 const QUIVER := 0.012
 const SHAKE_SPEED := Vector2(14.0, 60.0)
 const ROT_PUFF := preload("res://entities/cabbage/rot_puff.tscn")
+## Pulled out through the window gap it stretches up to PULL_STRETCH longer along the pull (a refused
+## one PULL_STRETCH_REFUSED), as if drawn through a pneumatic tube; on the drawn mesh only.
+const PULL_STRETCH := 0.08
+const PULL_STRETCH_REFUSED := 0.04
+## Thrown back by the street, it looks "returned goods" (RETURNED, an overlay toward the mat's grey)
+## for RETURNED_HOLD s, easing back over RETURNED_FADE s.
+const RETURNED := preload("res://entities/cabbage/returned_goods.tres")
+const RETURNED_HOLD := 1.2
+const RETURNED_FADE := 0.6
 
 ## How hard it is pulled toward the hand per metre of lag.
 @export var follow := 18.0
@@ -179,6 +188,9 @@ var _pinch := Vector3.RIGHT
 var _throw_dir := Vector3.FORWARD
 var _throw_power := 0.0
 var _bump := 0.0
+## The pull through the gap: its direction (world) and how far it is stretched along it now.
+var _pull_dir := Vector3.FORWARD
+var _pull_stretch := 0.0
 ## The held lean (axis * angle, world) and the hover lift (m), both eased.
 var _tilt := Vector3.ZERO
 var _lift := 0.0
@@ -570,7 +582,7 @@ func suck_out(to: Vector3, time: float) -> void:
 ## Refused: pulled out of the window like a sale, but kept (`away`) for throw_in to bring back.
 func send_away(to: Vector3, time: float) -> void:
 	away = true
-	_pull_out(to, time)
+	_pull_out(to, time, -INF, PULL_STRETCH_REFUSED)
 
 
 ## Thrown back in by the street from `from` at `velocity`. It passes through the window wall for
@@ -578,6 +590,8 @@ func send_away(to: Vector3, time: float) -> void:
 func throw_in(from: Vector3, velocity: Vector3, clear: float, landed: float) -> void:
 	global_position = from
 	visible = true
+	_pull_stretch = 0.0
+	_pose()
 	freeze = false
 	gravity_scale = 1.0
 	collision_layer = _layer
@@ -594,7 +608,7 @@ func throw_in(from: Vector3, velocity: Vector3, clear: float, landed: float) -> 
 ## then dropped straight down to `to` (hop_at).
 func drop_into(to: Vector3, over_y: float, time: float) -> void:
 	sold = true
-	_pull_out(to, time, over_y).chain().tween_callback(queue_free)
+	_pull_out(to, time, over_y, 0.0).chain().tween_callback(queue_free)
 
 
 ## The hop from `from` over `over_y` down into `to`, `t` (0..1) of the way: it rises first and
@@ -607,9 +621,32 @@ static func hop_at(from: Vector3, to: Vector3, over_y: float, t: float) -> Vecto
 	return flat
 
 
+## Thrown back in by the street after a refusal: "returned goods" for a moment (returned_at), then
+## its own look again (the overlay is only there meanwhile).
+func mark_returned() -> void:
+	$Mesh.material_overlay = RETURNED
+	var mesh: GeometryInstance3D = $Mesh
+	var fading := create_tween()
+	fading.tween_method(func(t: float) -> void: mesh.set_instance_shader_parameter(&"returned", returned_at(t)),
+			0.0, RETURNED_HOLD + RETURNED_FADE, RETURNED_HOLD + RETURNED_FADE)
+	fading.tween_callback(func() -> void: mesh.material_overlay = null)
+
+
+## How "returned" a thrown-back cabbage looks `t` s after it comes back: fully for RETURNED_HOLD,
+## then easing back to its own look over RETURNED_FADE.
+static func returned_at(t: float) -> float:
+	return 1.0 - clampf((t - RETURNED_HOLD) / RETURNED_FADE, 0.0, 1.0)
+
+
+## How much longer a unit pulled through the gap is drawn `t` (0..1) of the way out, at most `peak`:
+## easing in with the pull's own QUAD-in.
+static func pull_stretch_at(t: float, peak: float) -> float:
+	return peak * clampf(t, 0.0, 1.0) * clampf(t, 0.0, 1.0)
+
+
 ## Torn from the hand, out of reach and out of the physics, pulled to `to` over `time` (hopped over
-## `over_y` when given).
-func _pull_out(to: Vector3, time: float, over_y := -INF) -> Tween:
+## `over_y` when given), stretching up to `stretch` along the pull.
+func _pull_out(to: Vector3, time: float, over_y := -INF, stretch := PULL_STRETCH) -> Tween:
 	_held = false
 	$Interactable.enabled = false
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -623,6 +660,11 @@ func _pull_out(to: Vector3, time: float, over_y := -INF) -> Tween:
 	else:
 		tween.tween_property(self, "global_position", to, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(self, "rotation", rotation + Vector3(-TAU, randf_range(-1, 1), 0), time)
+	if stretch > 0.0 and from.distance_to(to) > 0.001:
+		_pull_dir = from.direction_to(to)
+		tween.tween_method(func(t: float) -> void:
+			_pull_stretch = pull_stretch_at(t, stretch)
+			_pose(), 0.0, 1.0, time)
 	return tween
 
 
@@ -632,7 +674,7 @@ func _pull_out(to: Vector3, time: float, over_y := -INF) -> Tween:
 func _pose() -> void:
 	var turn := global_basis.orthonormalized()
 	var lean := Basis() if _tilt.is_zero_approx() else Basis(_tilt.normalized(), _tilt.length())
-	var shape := lean * squeeze(_pinch, grip_at(_grip_t)) * squeeze(_throw_dir, -stretch_at(_throw_t) * _throw_power) \
+	var shape := lean * squeeze(_pinch, grip_at(_grip_t)) * squeeze(_throw_dir, -stretch_at(_throw_t) * _throw_power) * squeeze(_pull_dir, -_pull_stretch) \
 			* squeeze(Vector3.UP, bump_at(_bump_t, _bump)) * Basis(Vector3.UP, _spin) * Basis.from_scale(Vector3.ONE * _swell)
 	$Mesh.basis = turn.inverse() * shape * turn * _look
 	$Mesh.position = turn.inverse() * (_shake + Vector3.UP * _lift)
@@ -696,10 +738,23 @@ func _on_released() -> void:
 		_throw_power = clampf(linear_velocity.length() / STRETCH_FULL, 0.0, 1.0)
 		_throw_t = 0.0
 		_wake()
-	# Only let go near the bin: one dropped elsewhere that later rolls in is popped back out.
+	# Only let go near the bin (or, rotten, flicked at it): one dropped elsewhere that later rolls in is popped back out.
 	var bin := get_tree().get_first_node_in_group(&"rotten_bin") as RottenBin
-	if bin != null and bin.visible and RottenBin.let_go_over(bin.global_position, global_position, bin.mouth_reach()):
-		aim_for_bin(BIN_GRACE)
+	if bin != null and bin.visible:
+		var grace := bin_grace(rotten, bin.global_position, global_position, linear_velocity, bin.mouth_reach())
+		if grace > 0.0:
+			aim_for_bin(grace)
+
+
+## How long the bin standing at `bin` (mouth `reach` wide) may take a unit let go at `at` moving at
+## `velocity`, or -1 if it was not aimed at it: BIN_GRACE when let go over the mouth; a `rotten` one
+## may also be flicked at it from across the mat (RottenBin.flick_eta: its flight, then BIN_GRACE).
+## Any other kind must be let go over the mouth, on purpose.
+static func bin_grace(is_rotten: bool, bin: Vector3, at: Vector3, velocity: Vector3, reach: float) -> float:
+	if RottenBin.let_go_over(bin, at, reach):
+		return BIN_GRACE
+	var eta := RottenBin.flick_eta(bin, at, velocity, reach) if is_rotten else -1.0
+	return eta + BIN_GRACE if eta >= 0.0 else -1.0
 
 
 ## Let go by the player or thrown by a hired hand: the RottenBin takes it for `seconds` from now.

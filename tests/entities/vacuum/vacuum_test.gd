@@ -296,3 +296,30 @@ func test_picking_a_robot_up_clatters_and_setting_it_down_thunks_and_restarts_it
 
 	_grip(unit).released.emit()
 	assert_bool(set_down.playing).is_true()
+
+
+func test_a_coin_robot_gulps_a_full_stack_coin_by_coin_but_at_most_every_80_ms() -> void:
+	assert_bool(CoinVacuums.may_gulp(1000, 0)).is_true()
+	assert_bool(CoinVacuums.may_gulp(1079, 1000)).is_false()
+	assert_bool(CoinVacuums.may_gulp(1080, 1000)).is_true()
+
+
+func test_a_falling_robot_rolls_onto_its_back_instead_of_teleporting() -> void:
+	var from := Vector3(0.3, 0.76, 0.1)
+	var start := CoinVacuums.tip_pose(0.0, from, 0.0)
+	var half := CoinVacuums.tip_pose(0.0, from, 0.5)
+	var end := CoinVacuums.tip_pose(0.0, from, 1.0)
+	assert_vector(start.origin).is_equal_approx(from, Vector3.ONE * 0.0001)
+	assert_float(start.basis.y.y).is_equal_approx(1.0, 0.0001)  # Upright.
+	assert_float(half.basis.y.y).is_between(-0.99, 0.99)  # Mid-roll.
+	assert_float(end.basis.y.y).is_equal_approx(-1.0, 0.0001)  # On its back...
+	assert_float(end.origin.y - from.y).is_equal_approx(CoinVacuums.HEIGHT, 0.0001)  # ...lying where the old snap put it.
+
+
+func test_the_dock_lamp_fills_as_a_gauge_while_charging_then_blinks_twice_at_ready() -> void:
+	assert_float(CoinVacuums.dock_glow(10.0, 10.0, 0.0)).is_equal_approx(CoinVacuums.DOCK_LOW, 0.0001)
+	assert_float(CoinVacuums.dock_glow(5.0, 10.0, 0.0)).is_equal_approx(lerpf(CoinVacuums.DOCK_LOW, 1.0, 0.5), 0.0001)
+	var blink := CoinVacuums.DOCK_BLINK
+	var pattern := [0.5, 1.5, 2.5, 3.5].map(func(k: float) -> float: return CoinVacuums.dock_glow(0.0, 10.0, blink * k))
+	assert_array(pattern).is_equal([1.0, 0.0, 1.0, 0.0])
+	assert_float(CoinVacuums.dock_glow(0.0, 10.0, INF)).is_equal(0.0)

@@ -20,16 +20,41 @@ const COMBO_PITCH_MAX := 1.3
 ## A miss that ends a streak of at least LOST_AT catches clunks the counter back ($Lost); a lone
 ## catch lost is not worth a sound (misses are frequent).
 const LOST_AT := 2
+## A miss rolls the ×multiplier down over ROLL_TIME (CUBIC out, like the money roll-up) instead of
+## snapping, the ink dipping to RUST for RUST_TIME. Each milestone re-sprays the stencil: full ink for
+## SPRAY_TIME. At the cap the ink is the harder MAX_INK, breathing (MAX_BREATH of its alpha) every
+## BREATH_TIME s until the next miss. The chute's flap slamming jolts the stencil JOLT (m) along z.
+const ROLL_TIME := 0.35
+const RUST := Color(0.45, 0.33, 0.3)
+const RUST_TIME := 0.3
+const SPRAY_TIME := 0.035
+const MAX_INK := Color(0.93, 0.92, 0.88, 0.42)
+const MAX_BREATH := 0.15
+const BREATH_TIME := 2.4
+const JOLT := 0.002
 
 var steps := 0
 var streak := 0
 var _pop := 0.0
+## The factor shown while a miss rolls it down (null: the real one), the seconds since the miss and
+## since the last milestone, and the breathing clock.
+var _shown_factor: Variant = null
+var _rolling: Tween
+var _since_miss := INF
+var _since_spray := INF
+var _clock := 0.0
+
+## The stencil's own ink and resting z (from the scene, read in _ready).
+var _ink := Color.WHITE
+var _label_z := 0.0
 
 @onready var _label: Label3D = $Label
 
 
 func _ready() -> void:
 	add_to_group(&"catch_combo")
+	_ink = _label.modulate
+	_label_z = _label.position.z
 	_label.visible = false
 	_show(SaveManager.save)
 
@@ -38,6 +63,9 @@ func _process(delta: float) -> void:
 	var save := SaveManager.save
 	_label.visible = save.stamped.has(CARD)
 	_pop = maxf(0.0, _pop - delta * 4.0)
+	_since_miss += delta
+	_since_spray += delta
+	_clock += delta
 	# Every frame, so a combo_step/combo_cap bought mid-combo or a language switch shows at once.
 	if _label.visible:
 		_show(save)
@@ -58,6 +86,7 @@ func caught(_at: Vector3) -> void:
 	if milestone(streak):
 		$Combo.pitch_scale = sting_pitch(streak)
 		$Combo.play()
+		_since_spray = 0.0
 	_show(save)
 
 
@@ -79,7 +108,16 @@ func missed() -> void:
 	var save := SaveManager.save
 	if streak_lost(streak):
 		$Lost.play()
+	var before := multiplier(steps, save.combo_step, save.combo_cap)
 	steps = kept_steps(steps, save.miss_keep)
+	var after := multiplier(steps, save.combo_step, save.combo_cap)
+	if after < before:
+		_since_miss = 0.0
+		if _rolling != null:
+			_rolling.kill()
+		_rolling = create_tween()
+		_rolling.tween_method(func(t: float) -> void: _shown_factor = rolled_factor(before, after, t), 0.0, 1.0, ROLL_TIME)
+		_rolling.tween_callback(func() -> void: _shown_factor = null)
 	streak = 0
 	_pop = 0.0
 	_show(save)
@@ -107,6 +145,35 @@ static func at_the_desk(held: Variant) -> bool:
 	return is_instance_valid(held) and not (held as Node).get_parent() is Cabbage
 
 
+## The factor shown `t` (0..1) through a miss's roll from `from` down to `to`: fast first, settling (CUBIC out).
+static func rolled_factor(from: float, to: float, t: float) -> float:
+	return lerpf(from, to, 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0))
+
+
+## The stencil's ink: `base` normally, MAX_INK breathing at the cap (`clock` s), full alpha for a
+## milestone's re-spray (`since_spray` s ago under SPRAY_TIME), dipped to RUST for RUST_TIME after a
+## miss (`since_miss` s ago), easing back.
+static func ink(base: Color, capped: bool, since_miss: float, since_spray: float, clock: float) -> Color:
+	var out := base
+	if capped:
+		out = MAX_INK
+		out.a *= 1.0 - MAX_BREATH * (0.5 + 0.5 * cos(clock * TAU / BREATH_TIME))
+	if since_spray < SPRAY_TIME:
+		out.a = 1.0
+	if since_miss < RUST_TIME:
+		var rust := RUST
+		rust.a = out.a
+		out = rust.lerp(out, since_miss / RUST_TIME)
+	return out
+
+
+## The chute's flap slammed shut: the stencil on the chute bed jolts and settles.
+func jolt() -> void:
+	var tween := create_tween()
+	tween.tween_property(_label, "position:z", _label_z + JOLT, 0.04)
+	tween.tween_property(_label, "position:z", _label_z, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 ## The sale multiplier at `count` steps of `step` each, capped at `cap`.
 static func multiplier(count: int, step: float, cap: float) -> float:
 	return minf(1.0 + count * step, maxf(cap, 1.0))
@@ -121,5 +188,7 @@ func _show(save: SaveGame) -> void:
 		else:
 			window.boosts.erase("combo")
 	var capped := steps > 0 and factor >= save.combo_cap
-	_label.text = "×%s%s\n" % [Num.fixed(factor, 2), "  MAX" if capped else ""] + tr("INTERCEPTS %d") % streak
+	var shown: float = factor if _shown_factor == null else _shown_factor
+	_label.text = "×%s%s\n" % [Num.fixed(shown, 2), "  MAX" if capped else ""] + tr("INTERCEPTS %d") % streak
+	_label.modulate = ink(_ink, capped, _since_miss, _since_spray, _clock)
 	_label.scale = Vector3.ONE * (1.0 + (POP - 1.0) * _pop)

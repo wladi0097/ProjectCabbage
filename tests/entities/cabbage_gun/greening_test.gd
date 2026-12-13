@@ -32,3 +32,9 @@ func test_greening_never_goes_past_full() -> void:
 	var greening := spawn()
 	greening.set_amount(3.0)
 	assert_float(greening.amount).is_equal(1.0)
+
+
+func test_the_greening_seeps_out_from_the_mat_and_reaches_the_edges_last() -> void:
+	assert_float(Greening.local_amount(0.3, 0.0)).is_equal_approx(0.3, 0.0001)  # At the mat: green already.
+	assert_float(Greening.local_amount(0.3, 0.9)).is_equal(0.0)  # A far corner: not yet.
+	assert_float(Greening.local_amount(1.0, 1.0)).is_equal_approx(1.0, 0.0001)  # At 1 it is everywhere, as before.

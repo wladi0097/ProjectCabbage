@@ -75,6 +75,7 @@ var _lent_frame := -2
 
 func _ready() -> void:
 	_model = MODEL.instantiate()
+	_model.fidgets = true
 	add_child(_model)
 	var layer := CanvasLayer.new()
 	layer.layer = 20

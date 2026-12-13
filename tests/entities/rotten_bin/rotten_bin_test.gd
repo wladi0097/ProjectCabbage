@@ -176,3 +176,97 @@ func test_the_fine_notice_says_when_a_rotten_cabbage_burst_on_the_sales_desk() -
 	# The untranslated lines (the notice draws them through tr).
 	assert_str(FineNotice.notice_line(true)).is_equal("A rotten cabbage burst on the sales desk.")
 	assert_str(FineNotice.notice_line(false)).is_equal("A rotten cabbage was offered to the public.")
+
+
+## A bin with the world's desk dust, and a unit of `kind` ("rotten", "fresh", "mini", "golden") let go
+## at `from` (relative to the bin) moving at `velocity`, its bin mark set as the hand's let-go sets it
+## (Cabbage.bin_grace); then one look over the mouth. [cabbage, bin, dust].
+func _flicked(kind: String, from: Vector3, velocity: Vector3) -> Array:
+	var save := SaveGame.new()
+	save.rotten_unlocked = true
+	save.stock = 5
+	SaveManager.save = save
+	var dust: DeskDust = auto_free(preload("res://entities/components/desk_dust.tscn").instantiate())
+	add_child(dust)
+	var bin: RottenBin = auto_free(BIN_SCENE.instantiate())
+	add_child(bin)
+	var cabbage := preload("res://entities/cabbage/cabbage.tscn").instantiate() as Cabbage
+	cabbage.rotten = kind == "rotten"
+	cabbage.mini = kind == "mini"
+	cabbage.golden = kind == "golden"
+	add_child(auto_free(cabbage))
+	cabbage.global_position = bin.global_position + from
+	cabbage.linear_velocity = velocity
+	var grace := Cabbage.bin_grace(cabbage.rotten, bin.global_position, cabbage.global_position, velocity, bin.mouth_reach())
+	if grace > 0.0:
+		cabbage.aim_for_bin(grace)
+	bin._physics_process(1.0)
+	return [cabbage, bin, dust]
+
+
+func test_a_rotten_cabbage_flicked_down_the_mat_at_the_bin_lands_in_it() -> void:
+	var got := _flicked("rotten", Vector3(0.0, 0.12, -0.45), Vector3(0.0, 0.0, 3.5))
+	assert_bool((got[0] as Cabbage).sold).is_true()
+
+
+func test_a_flick_from_across_the_mat_counts_for_a_rotten_cabbage_only() -> void:
+	var bin := Vector3(0.95, 0.76, 1.04)
+	var at := Vector3(0.6, 0.9, 0.0)
+	var at_bin := (bin - at) * Vector3(1, 0, 1) * 3.0
+	assert_float(Cabbage.bin_grace(true, bin, at, at_bin, 0.24)).is_greater(Cabbage.BIN_GRACE)
+	for kind: String in ["fresh", "mini", "golden"]:
+		assert_float(Cabbage.bin_grace(false, bin, at, at_bin, 0.24)).override_failure_message(kind).is_less(0.0)
+
+
+func test_a_fresh_mini_or_golden_cabbage_flicked_at_the_bin_is_not_binned() -> void:
+	for kind: String in ["fresh", "mini", "golden"]:
+		var got := _flicked(kind, Vector3(0.0, 0.12, -0.45), Vector3(0.0, 0.0, 3.5))
+		assert_bool((got[0] as Cabbage).sold).override_failure_message(kind).is_false()
+
+
+func test_a_rotten_cabbage_flicked_past_the_bin_or_away_from_it_is_not_aimed_at_it() -> void:
+	var bin := Vector3.ZERO
+	assert_float(Bin.flick_eta(bin, Vector3(0, 0, -1), Vector3(0, 0, -3), 0.24)).is_less(0.0)  # away
+	assert_float(Bin.flick_eta(bin, Vector3(0, 0, -1), Vector3(3, 0, 1), 0.24)).is_less(0.0)  # wide
+	assert_float(Bin.flick_eta(bin, Vector3(0, 0, -1), Vector3(0, 0, 0.5), 0.24)).is_less(0.0)  # a nudge, no flick
+	assert_float(Bin.flick_eta(bin, Vector3(0, 0, -1), Vector3(0, 0, 2), 0.24)).is_equal_approx(0.5, 0.0001)
+
+
+## A unit of `kind` let go over the mouth, once it has dropped in: [exhale, dust puffs fired].
+func _binned(kind: String) -> Array:
+	var got := _flicked(kind, Vector3(0.03, 0.1, 0.0), Vector3.ZERO)
+	await get_tree().create_timer(Bin.FALL_TIME).timeout
+	var puffs := (got[2] as Node).get_children().filter(func(c: Node) -> bool: return c is ParticleCue and c.bursts > 0)
+	return [(got[1] as Node).get_node("Exhale"), puffs.size()]
+
+
+func test_binning_a_rotten_cabbage_puffs_desk_dust_and_exhales_spores_from_the_mouth() -> void:
+	var got: Array = await _binned("rotten")
+	assert_int((got[0] as ParticleCue).bursts).is_equal(1)
+	assert_that((got[0] as ParticleCue).color).is_equal(Bin.EXHALE_ROTTEN)
+	assert_int(got[1]).is_equal(1)
+
+
+func test_binning_a_fresh_cabbage_puffs_too_with_a_paler_dry_breath() -> void:
+	var got: Array = await _binned("fresh")
+	assert_int((got[0] as ParticleCue).bursts).is_equal(1)
+	assert_that((got[0] as ParticleCue).color).is_equal(Bin.EXHALE_FRESH)
+	assert_int(got[1]).is_equal(1)
+
+
+func test_a_flicked_rotten_cabbage_gets_the_bin_puff_too() -> void:
+	var got := _flicked("rotten", Vector3(0.0, 0.12, -0.45), Vector3(0.0, 0.0, 3.5))
+	await get_tree().create_timer(Bin.FALL_TIME).timeout
+	assert_int(((got[1] as Node).get_node("Exhale") as ParticleCue).bursts).is_equal(1)
+
+
+func test_rotten_cabbages_seep_spores_in_their_last_ten_seconds_twice_as_often_in_the_quiver() -> void:
+	assert_int(Bin.spore_weight(Bin.SPORE_FROM + 1.0)).is_equal(0)
+	assert_int(Bin.spore_weight(Bin.SPORE_FROM - 1.0)).is_equal(1)
+	assert_int(Bin.spore_weight(Cabbage.QUIVER_FROM - 0.5)).is_equal(2)
+
+
+func test_the_fine_notice_strikes_a_red_deducted_box_a_moment_after_it_lands() -> void:
+	assert_float(FineNotice.deduct_at(FineNotice.IN_TIME)).is_equal(0.0)
+	assert_float(FineNotice.deduct_at(FineNotice.IN_TIME + FineNotice.DEDUCT_AFTER + FineNotice.DEDUCT_TIME / 2.0)).is_equal_approx(0.5, 0.001)
+	assert_float(FineNotice.deduct_at(FineNotice.HOLD)).is_equal(1.0)

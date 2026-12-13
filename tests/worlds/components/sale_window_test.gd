@@ -335,3 +335,15 @@ func test_a_rotten_cabbage_bursting_on_the_desk_is_fined_the_same_as_selling_it(
 		assert_int(save.stock).is_equal(4)
 	assert_array(sold[1]).is_equal([[40, false]])
 	assert_array(burst[1]).is_equal([[40, true]])
+
+
+func test_a_sale_draws_the_rooms_air_toward_the_gap_and_lets_it_go_again() -> void:
+	assert_float(SaleWindow.draft_at(0.0, SaleWindow.DRAFT)).is_equal_approx(0.0, 0.0001)
+	assert_float(SaleWindow.draft_at(SaleWindow.DRAFT_TIME / 2.0, SaleWindow.DRAFT)).is_equal_approx(SaleWindow.DRAFT, 0.0001)
+	assert_float(SaleWindow.draft_at(SaleWindow.DRAFT_TIME, SaleWindow.DRAFT)).is_equal_approx(0.0, 0.0001)
+	assert_float(SaleWindow.draft_at(SaleWindow.DRAFT_TIME / 2.0, SaleWindow.REFUSE_DRAFT)).is_less(0.0)  # Thrown back: pushed.
+
+
+func test_the_street_crates_dip_once_per_thud_when_a_sale_lands_in_them() -> void:
+	assert_array(SaleWindow.dip_times(1)).is_equal([SaleWindow.SUCK_TIME])
+	assert_array(SaleWindow.dip_times(4)).is_equal([SaleWindow.SUCK_TIME, SaleWindow.SUCK_TIME + SaleWindow.SECOND_THUD])

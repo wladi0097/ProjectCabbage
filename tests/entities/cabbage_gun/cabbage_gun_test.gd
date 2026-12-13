@@ -289,3 +289,17 @@ func test_the_gun_rises_into_the_hand_with_a_slosh_and_a_mechanical_clack() -> v
 	gun.raise()
 	assert_bool(raise_sound.playing).is_true()
 	assert_float(raise_sound.stream.get_length()).is_less_equal(CabbageGun.RAISE_TIME + 0.3)
+
+
+func test_a_missed_shot_scorches_the_surface_it_meets_flat_against_it() -> void:
+	var normal := Vector3(0.2, 1.0, 0.1).normalized()
+	var pose := CabbageGun.scorch_pose(Vector3(1, 2, 3), normal)
+	assert_vector(pose.basis.y.normalized()).is_equal_approx(normal, Vector3.ONE * 0.0001)
+	assert_vector(pose.origin).is_equal(Vector3(1, 2, 3))
+	assert_float(pose.basis.determinant()).is_greater(0.0)
+
+
+func test_the_gun_keeps_a_pool_of_four_scorches_and_a_muzzle_wisp() -> void:
+	var gun: Node = auto_free(SCENE.instantiate())
+	assert_int(gun.get_node("Scorches").get_child_count()).is_equal(4)
+	assert_object(gun.get_node("Rig/Pivot/Kick/Muzzle/Wisp") as ParticleCue).is_not_null()

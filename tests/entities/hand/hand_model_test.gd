@@ -197,3 +197,19 @@ func test_a_finger_is_clearly_longer_than_it_is_wide() -> void:
 
 	# Knuckle spacing is the widest a finger can be; the last segment adds length past `last`.
 	assert_float(knuckle.distance_to(last)).is_greater(absf(knuckle.x - neighbour.x) * 1.4)
+
+
+func test_an_idle_glove_taps_its_index_twice_then_rests() -> void:
+	var t := HandModel.TAP_TIME
+	assert_float(HandModel.tap_curl(0.0)).is_equal_approx(0.0, 0.0001)
+	assert_float(HandModel.tap_curl(t)).is_equal_approx(HandModel.TAP_CURL, 0.0001)  # First tap down.
+	assert_float(HandModel.tap_curl(t * 2.0)).is_equal_approx(0.0, 0.0001)
+	assert_float(HandModel.tap_curl(t * 3.0)).is_equal_approx(HandModel.TAP_CURL, 0.0001)  # Second.
+	assert_float(HandModel.tap_curl(t * 4.0)).is_equal(0.0)
+	assert_float(HandModel.IDLE_AFTER).is_equal(8.0)
+
+
+func test_only_the_players_glove_fidgets() -> void:
+	var glove: HandModel = auto_free(SCENE.instantiate())
+	assert_bool(glove.fidgets).is_false()
+	assert_bool((Hand._model as HandModel).fidgets).is_true()

@@ -67,3 +67,73 @@ func test_a_synergy_needs_a_golden_age_and_the_catch_combo_at_its_cap() -> void:
 	assert_bool(WindowTargets.synergy({lamp = 5.0, combo = 1.5}, 1.5)).is_true()
 	assert_bool(WindowTargets.synergy({lamp = 5.0, combo = 1.4}, 1.5)).is_false()
 	assert_bool(WindowTargets.synergy({combo = 1.5}, 1.5)).is_false()
+
+
+## The targets with `save`, hooked to a bare window (no world). Waits a frame so its own hook is done.
+func _targets(save: SaveGame) -> WindowTargets:
+	SaveManager.save = save
+	var targets: WindowTargets = auto_free(preload("res://entities/window_targets/window_targets.tscn").instantiate())
+	add_child(targets)
+	await await_idle_frame()
+	targets._window = auto_free(SaleWindow.new())
+	return targets
+
+
+func test_the_first_street_target_lights_at_once_when_its_card_is_stamped() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	var targets: WindowTargets = await _targets(save)
+	targets._process(0.016)
+	save.stamped.append(Targets.CARD)
+	targets._process(0.016)
+	SaveManager.save = real
+	assert_bool(targets.lit).is_true()
+
+
+func test_a_save_loaded_with_targets_already_on_waits_for_its_first_one() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	save.stamped.append(Targets.CARD)
+	var targets: WindowTargets = await _targets(save)
+	targets._process(0.016)
+	SaveManager.save = real
+	assert_bool(targets.lit).is_false()
+
+
+func test_the_lamp_strikes_with_an_uneven_flicker_before_it_burns_steady() -> void:
+	assert_float(Targets.strike_at(0.0)).is_less(1.0)
+	var levels := []
+	var t := 0.0
+	while t < Targets.strike_time():
+		levels.append(Targets.strike_at(t))
+		t += 0.01
+	assert_float(levels.min()).is_less(0.2)  # It dies back mid-strike...
+	assert_float(Targets.strike_at(Targets.strike_time() + 0.01)).is_equal(1.0)  # ...and ends lit.
+	assert_float(Targets.strike_time()).is_equal_approx(0.35, 0.001)
+
+
+func test_a_hit_uses_the_lamp_up_while_a_miss_only_fades_it() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	save.stamped.append(Targets.CARD)
+	var hit: WindowTargets = await _targets(save)
+	var missed: WindowTargets = await _targets(save)
+	for targets in [hit, missed]:
+		targets._light_up(save)
+	hit._go_out(save, true)
+	missed._go_out(save)
+	await get_tree().create_timer(Targets.SURGE_TIME * 0.8).timeout
+	SaveManager.save = real
+	assert_float(hit._light.light_energy).is_greater(Targets.GLOW_ENERGY)  # The surge.
+	assert_float(missed._light.light_energy).is_less(Targets.GLOW_ENERGY)
+	await get_tree().create_timer(Targets.SURGE_TIME + Targets.DIE_TIME + 0.1).timeout
+	assert_bool(hit._glow.visible).is_false()
+	assert_bool(missed._glow.visible).is_false()
+	assert_float(hit._light.light_color.r - hit._light.light_color.b).is_greater(0.3)  # Died warm.
+
+
+func test_the_lit_lamp_sways_a_little_on_its_cable_and_more_after_a_sale() -> void:
+	var quarter := Targets.SWAY_PERIOD / 4.0
+	assert_float(Targets.sway_at(quarter, 0.0)).is_equal_approx(Targets.SWAY, 0.0001)
+	assert_float(Targets.sway_at(quarter, 1.0)).is_equal_approx(Targets.SWAY * 2.0, 0.0001)
+	assert_float(rad_to_deg(Targets.SWAY)).is_less(1.51)

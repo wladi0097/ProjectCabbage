@@ -375,3 +375,24 @@ func test_a_mini_dropping_into_the_chute_plays_its_own_soft_chute_takes_not_the_
 	assert_int(takes.streams_count).is_equal(3)
 	for i in takes.streams_count:
 		assert_str(takes.get_stream(i).resource_path).contains("mini_chute_drop_")
+
+
+func test_a_new_notch_label_catches_like_a_relay_lamp() -> void:
+	assert_that(MiniDrop.relay_colour(0.0)).is_equal(MiniDrop.LABEL_DIM)
+	var kick := MiniDrop.relay_colour(MiniDrop.RELAY_TIME / 2.0)
+	assert_float(kick.r).is_greater(MiniDrop.LABEL_LIT.r)  # Brighter than lit for a moment...
+	assert_that(MiniDrop.relay_colour(MiniDrop.RELAY_TIME)).is_equal(MiniDrop.LABEL_LIT)  # ...then lit.
+
+
+func test_taking_a_notch_eases_the_old_label_dim_instead_of_snapping() -> void:
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.stamped = PackedStringArray(["mini_tube", "tube_lever"])
+	SaveManager.save.tube_split = 0.5
+	var drop: MiniDrop = auto_free(SCENE.instantiate())
+	add_child(drop)
+	drop._angle = MiniDrop.lever_angle(1.0)
+	drop._pose_lever()
+	assert_that(drop._labels[1].modulate).is_equal(MiniDrop.LABEL_LIT)  # Not snapped off...
+	await get_tree().create_timer(MiniDrop.RELAY_FADE + 0.1).timeout
+	assert_that(drop._labels[1].modulate).is_equal(MiniDrop.LABEL_DIM)  # ...faded.
+	assert_that(drop._labels[2].modulate).is_equal(MiniDrop.LABEL_LIT)

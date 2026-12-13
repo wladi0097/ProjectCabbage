@@ -32,6 +32,19 @@ const TOP_Y := 1.15
 const FALL_TIME := 0.4
 const DROP_HEIGHT := 1.0
 const DROP_TIME := 0.35
+## A rotten unit (only a rotten one) flicked from the mat at the bin counts as aimed at it: its flat
+## path passes over the mouth (give or take AIM_SLACK), the bin is at most FLICK_RANGE (m) ahead and it
+## leaves the hand at FLICK_SPEED (m/s) or more (flick_eta). Everything else still has to be let go
+## over the mouth.
+const FLICK_RANGE := 2.2
+const FLICK_SPEED := 1.0
+## Binned, a breath out of the mouth: grey-green spores for a rotten unit, a paler dry breath for a
+## fresh one (a fresh one wasted still reads as going in).
+const EXHALE_ROTTEN := Color(0.42, 0.5, 0.33)
+const EXHALE_FRESH := Color(0.66, 0.67, 0.62)
+## A rotten unit's last SPORE_FROM seconds of fuse seep spores (one shared emitter in the bin, moved
+## between the units it serves; one in its quiver counts twice).
+const SPORE_FROM := 10.0
 ## Hired hands lob rotten units at this height over the mouth.
 const HAND_AIM_Y := 0.3
 ## Seconds between looks over the mouth for rotten units.
@@ -47,6 +60,12 @@ var _rest := Vector3.ZERO
 ## The stamped count rotten_due was last checked at (it only changes with a stamp).
 var _due_checked := -1
 var _check := 0.0
+## The units seeping spores now (spore_weight; a quivering one listed twice) and the next one served.
+var _sporing: Array[Cabbage] = []
+var _spore_turn := 0
+
+@onready var _exhale: ParticleCue = $Exhale
+@onready var _spores: CPUParticles3D = $Spores
 
 
 func _ready() -> void:
@@ -81,6 +100,27 @@ func _process(delta: float) -> void:
 	var mouth := Vector3.ONE * MODEL_SCALE * save.bin_mouth
 	if not $Model.scale.is_equal_approx(mouth):
 		_size($Model.scale.move_toward(mouth, delta))
+	_seep()
+
+
+## One shared spore emitter for every rotten unit near its burst: hopped to the next one each frame,
+## so the spores leave from all of them while only one emitter runs.
+func _seep() -> void:
+	while not _sporing.is_empty() and not is_instance_valid(_sporing[_spore_turn % _sporing.size()]):
+		_sporing.remove_at(_spore_turn % _sporing.size())
+	_spores.emitting = not _sporing.is_empty()
+	if _sporing.is_empty():
+		return
+	_spore_turn = (_spore_turn + 1) % _sporing.size()
+	_spores.global_position = _sporing[_spore_turn].global_position
+
+
+## How often a rotten unit with `fuse` seconds left seeps spores, in shares of the emitter: none
+## before SPORE_FROM, one share, two in its last QUIVER_FROM seconds.
+static func spore_weight(fuse: float) -> int:
+	if fuse >= SPORE_FROM:
+		return 0
+	return 2 if fuse <= Cabbage.QUIVER_FROM else 1
 
 
 func _physics_process(delta: float) -> void:
@@ -89,14 +129,21 @@ func _physics_process(delta: float) -> void:
 		return
 	_check = CHECK_EVERY
 	var reach := mouth_reach()
+	_sporing.clear()
 	for cabbage: Cabbage in get_tree().get_nodes_in_group(&"cabbages"):
-		if not cabbage.sold and not cabbage.away and not cabbage.freeze \
-				and (Hand.held == null or Hand.held.get_parent() != cabbage) \
-				and in_mouth(global_position, cabbage.global_position, reach):
+		if cabbage.rotten and cabbage.burning():
+			for i in spore_weight(cabbage.fuse):
+				_sporing.append(cabbage)
+		if cabbage.sold or cabbage.away or cabbage.freeze or (Hand.held != null and Hand.held.get_parent() == cabbage):
+			continue
+		var at := cabbage.global_position
+		if in_mouth(global_position, at, reach):
 			if cabbage.meant_for_bin():
 				_take(cabbage)
 			else:
-				cabbage.linear_velocity = reject_velocity(global_position, cabbage.global_position)
+				cabbage.linear_velocity = reject_velocity(global_position, at)
+		elif cabbage.meant_for_bin() and passes_mouth(global_position, at, cabbage.linear_velocity * CHECK_EVERY, reach):
+			_take(cabbage)  # A fast flick would cross the mouth between two looks.
 
 
 ## Rolled or bumped into the mouth, not put there: the rim pops the unit back out onto the desk,
@@ -129,6 +176,30 @@ static func let_go_over(bin: Vector3, at: Vector3, reach: float) -> bool:
 	return Vector2(at.x - bin.x, at.z - bin.z).length() < reach + AIM_SLACK
 
 
+## A flick: a unit let go at `at` moving at `velocity` heads for the bin standing at `bin` (mouth
+## `reach` wide): seconds until it is over the mouth, or -1 when it is too slow, the bin is behind it
+## or past FLICK_RANGE, or its flat path passes wider than the mouth plus AIM_SLACK.
+static func flick_eta(bin: Vector3, at: Vector3, velocity: Vector3, reach: float) -> float:
+	var flat := Vector2(velocity.x, velocity.z)
+	var speed := flat.length()
+	if speed < FLICK_SPEED:
+		return -1.0
+	var way := flat / speed
+	var to := Vector2(bin.x - at.x, bin.z - at.z)
+	var along := to.dot(way)
+	if along <= 0.0 or along > FLICK_RANGE or absf(to.cross(way)) > reach + AIM_SLACK:
+		return -1.0
+	return along / speed
+
+
+## A unit at `at` moving `step` (m) before the next look passes over the mouth on the way, low enough.
+static func passes_mouth(bin: Vector3, at: Vector3, step: Vector3, reach: float) -> bool:
+	var flat := Vector2(step.x, step.z)
+	var to := Vector2(bin.x - at.x, bin.z - at.z)
+	var t := clampf(to.dot(flat) / flat.length_squared(), 0.0, 1.0) if flat.length_squared() > 0.000001 else 0.0
+	return in_mouth(bin, at + step * t, reach)
+
+
 ## A cabbage at `at` is over the bin standing at `bin` (mouth `reach` wide) and low enough to fall in.
 static func in_mouth(bin: Vector3, at: Vector3, reach: float) -> bool:
 	return at.y < TOP_Y and Vector2(at.x - bin.x, at.z - bin.z).length() < reach
@@ -150,11 +221,16 @@ func _take(cabbage: Cabbage) -> void:
 	if cabbage.rotten:
 		save.binned += 1
 		if save.bin_coins > 0 and coins != null:
-			var mouth := global_position + Vector3.UP * RIM * (1.0 - SINK)
+			var mouth: Vector3 = global_position + Vector3.UP * RIM * (1.0 - SINK)
 			var spot := global_position + Vector3(randf_range(-0.3, 0.0), 0.0, randf_range(-0.32, -0.22))
 			coins.pop_out_after(FALL_TIME, mouth, spot, save.bin_coins)
+	var breath := EXHALE_ROTTEN if cabbage.rotten else EXHALE_FRESH
 	get_tree().create_timer(FALL_TIME * 0.9).timeout.connect(func() -> void:
+		var mouth: Vector3 = global_position + Vector3.UP * RIM * (1.0 - SINK) * $Model.scale.y
 		$Drop.cue(global_position)
+		DeskDust.puff(self, mouth, 2.2)  # Round the rim, wider than the bin.
+		_exhale.color = breath
+		_exhale.cue(mouth)
 		var wobble := create_tween()
 		wobble.tween_property($Model, "rotation:x", 0.08, 0.06)
 		wobble.tween_property($Model, "rotation:x", 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
@@ -166,3 +242,4 @@ func _arrive() -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "position", _rest, DROP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback($Thud.play)
+	tween.tween_callback(func() -> void: DeskDust.puff(self, global_position, 1.8))

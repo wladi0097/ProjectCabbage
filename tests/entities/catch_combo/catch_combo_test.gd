@@ -263,3 +263,36 @@ func test_losing_a_streak_clunks_the_counter_back_but_a_lone_catch_lost_is_silen
 	catch_times(combo, 3)
 	combo.missed()
 	assert_bool(lost.playing).override_failure_message("a streak of 3 lost").is_true()
+
+
+func test_a_miss_rolls_the_multiplier_down_rather_than_snapping_it() -> void:
+	assert_float(Combo.rolled_factor(1.4, 1.0, 0.0)).is_equal(1.4)
+	var early := Combo.rolled_factor(1.4, 1.0, 0.2)
+	assert_float(early).is_between(1.0, 1.4)
+	assert_float(1.4 - early).is_greater(0.4 * 0.2)  # Fast first (cubic out).
+	assert_float(Combo.rolled_factor(1.4, 1.0, 1.0)).is_equal(1.0)
+
+
+func test_the_stencil_dips_to_rust_on_a_miss_resprays_on_a_milestone_and_breathes_at_max() -> void:
+	var base := Color(0.86, 0.84, 0.74, 0.29)
+	assert_that(Combo.ink(base, false, INF, INF, 0.0)).is_equal(base)
+	assert_float(Combo.ink(base, false, 0.0, INF, 0.0).r).is_equal_approx(Combo.RUST.r, 0.001)
+	assert_float(Combo.ink(base, false, INF, 0.0, 0.0).a).is_equal(1.0)
+	var at_max := Combo.ink(base, true, INF, INF, 0.0)
+	var breathed := Combo.ink(base, true, INF, INF, Combo.BREATH_TIME / 2.0)
+	assert_float(at_max.r).is_greater(base.r)
+	assert_float(breathed.a).is_greater(at_max.a)
+
+
+func test_the_flap_slamming_shut_jolts_the_combo_stencil_on_the_chute() -> void:
+	var combo: CatchCombo = auto_free(SCENE.instantiate())
+	add_child(combo)
+	var label: Label3D = combo.get_node("Label")
+	var rest := label.position.z
+	var lever: ChuteLever = auto_free(preload("res://entities/chute_lever/chute_lever.tscn").instantiate())
+	add_child(lever)
+	lever._slammed()
+	await get_tree().create_timer(0.04).timeout
+	assert_float(absf(label.position.z - rest)).is_greater(0.0005)
+	await get_tree().create_timer(0.2).timeout
+	assert_float(label.position.z).is_equal_approx(rest, 0.00001)
