@@ -83,9 +83,81 @@ func test_the_warm_up_draws_the_field_lines_lamps_and_the_map_sheets_shader() ->
 	assert_bool(shaders.has(load("res://assets/shaders/map_sheet.gdshader"))).is_true()
 
 
-func test_the_warm_up_draws_the_grab_puffs_particle_look() -> void:
+## The scenes of the game that hold a particle emitter (the warm-up itself aside).
+static func _effect_scenes(dir: String, found: Array[String]) -> void:
+	for sub in DirAccess.get_directories_at(dir):
+		if not sub.begins_with(".") and sub not in ["addons", "tests", "tools", "reports", "research"]:
+			_effect_scenes(dir.path_join(sub), found)
+	for file in DirAccess.get_files_at(dir):
+		var path := dir.path_join(file)
+		if file.ends_with(".tscn") and path != SCENE.resource_path and FileAccess.get_file_as_string(path).contains("Particles3D\""):
+			found.append(path)
+
+
+## What compiles for an emitter: its node kind (CPU particles draw as a MultiMesh, GPU ones as
+## particles) and the shape of its look's shader, plus a GPU emitter's process shader.
+static func _keys(emitter: GeometryInstance3D) -> Array[String]:
+	var out: Array[String] = []
+	var look: Material = emitter.material_override
+	if emitter is CPUParticles3D:
+		if look == null:
+			look = (emitter as CPUParticles3D).mesh.surface_get_material(0)
+		out.append("CPU " + _shape(look))
+	else:
+		var gpu := emitter as GPUParticles3D
+		if look == null:
+			look = gpu.draw_pass_1.surface_get_material(0)
+		out.append("GPU " + _shape(look))
+		out.append("GPU process " + _shape(gpu.process_material))
+	return out
+
+
+## The shader a material compiles to: a ShaderMaterial's own shader; a BaseMaterial3D or
+## ParticleProcessMaterial builds one per set of switches (its bool and enum settings and which
+## optional textures it has), while its colours, numbers and albedo texture are only uniforms.
+static func _shape(material: Material) -> String:
+	if material is ShaderMaterial:
+		return "shader %d" % (material as ShaderMaterial).shader.get_instance_id()
+	var parts: Array[String] = [material.get_class()]
+	for property: Dictionary in material.get_property_list():
+		var key: String = property.name
+		if not (property.usage & PROPERTY_USAGE_STORAGE) or key.begins_with("resource_") or key.begins_with("particles_anim") \
+				or key in ["render_priority", "albedo_texture"]:
+			continue
+		if property.type == TYPE_BOOL or property.type == TYPE_INT:
+			parts.append("%s=%s" % [key, material.get(key)])
+		elif property.type == TYPE_OBJECT:
+			parts.append("%s=%s" % [key, material.get(key) != null])
+	return ",".join(parts)
+
+
+static func _emitters(root: Node) -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	for node: Node in [root] + root.find_children("*", "", true, false):
+		if node is CPUParticles3D or node is GPUParticles3D:
+			out.append(node)
+	return out
+
+
+func test_every_particle_effect_in_the_game_is_drawn_once_by_the_warm_up() -> void:
 	var warmup: Node3D = auto_free(SCENE.instantiate())
-	var looks := []
-	for particles: CPUParticles3D in warmup.find_children("*", "CPUParticles3D", true, false):
-		looks.append(particles.mesh.surface_get_material(0))
-	assert_bool(looks.has(load("res://entities/cabbage/grab_puff_material.tres"))).is_true()
+	var covered := {}
+	for emitter in _emitters(warmup):
+		for key in _keys(emitter):
+			covered[key] = true
+	var scenes: Array[String] = []
+	_effect_scenes("res://", scenes)
+	assert_int(scenes.size()).is_greater(10)
+	for path in scenes:
+		var scene: Node = load(path).instantiate()
+		for emitter in _emitters(scene):
+			for key in _keys(emitter):
+				assert_bool(covered.has(key)).override_failure_message("%s %s: %s not in the warm-up" % [path, scene.get_path_to(emitter), key]).is_true()
+		scene.free()
+
+
+func test_the_warm_ups_emitters_burst_on_their_first_frame() -> void:
+	var warmup: Node3D = auto_free(SCENE.instantiate())
+	for emitter in _emitters(warmup):
+		assert_bool(emitter.get("emitting")).override_failure_message(emitter.name).is_true()
+		assert_float(emitter.get("explosiveness")).override_failure_message(emitter.name).is_equal(1.0)

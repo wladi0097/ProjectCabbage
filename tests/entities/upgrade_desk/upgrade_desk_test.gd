@@ -3447,3 +3447,35 @@ func test_only_a_successful_stamp_shakes_the_view_never_a_refusal() -> void:
 	desk._bottom_out()  # Stamped.
 	assert_int(camera.get(&"shaken")).is_equal(1)
 	assert_array(_tags_up(desk)).is_empty()
+
+
+## Every chapter-1 form plus the family farm stamped: the farm's own cards are open now.
+func _farm_stamped() -> SaveGame:
+	var save := SaveGame.new()
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if not UpgradeDesk.needs_farm(card):
+			save.stamped.append(card.id)
+	return save
+
+
+func test_the_demo_never_deals_a_card_that_needs_the_family_farm_even_after_little_more_please() -> void:
+	var save := _farm_stamped()
+	ProjectSettings.set_setting("game/demo", true)
+	var dealt := UpgradeDesk.next_cards(save.stamped, UpgradeDesk.CARDS.size(), save)
+	ProjectSettings.set_setting("game/demo", false)
+	assert_array(dealt).is_empty()
+	save.stamped.remove_at(save.stamped.find("golden_lamp"))  # A chapter-1 form left over still comes.
+	ProjectSettings.set_setting("game/demo", true)
+	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["golden_lamp"])
+
+
+func test_the_full_game_deals_the_family_farms_cards_once_it_is_stamped() -> void:
+	var save := _farm_stamped()
+	assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["chute_control", "farm_terminal", "farm_readout"])
+
+
+func test_only_the_family_farm_and_what_follows_it_count_as_needing_the_farm() -> void:
+	assert_bool(UpgradeDesk.needs_farm(UpgradeDesk.card_data("family_farm"))).is_false()
+	assert_bool(UpgradeDesk.needs_farm(UpgradeDesk.card_data("golden_lamp"))).is_false()
+	for id: String in CHAPTER_2.slice(1) + ["consolidation", "market_intelligence"] + CHAPTER_3:
+		assert_bool(UpgradeDesk.needs_farm(UpgradeDesk.card_data(id))).override_failure_message(id).is_true()

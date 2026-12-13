@@ -615,6 +615,7 @@ const FARM_FEE_MIN := 100
 const FARM_FEE_LINE := "¶50% +"
 const FARM_FEE_NOTE := "ACQUISITION FEE: 50%% OF RESEARCH HOLDINGS (%s)"
 const Events := preload("res://globalScripts/game_events.gd")
+const Demo := preload("res://globalScripts/demo.gd")
 const TRAY_COINS := 15
 ## The card slots in the tray and the card's spot on the press pad, in their own node's space.
 const SLOTS: Array[Vector3] = [Vector3(0.0, 0.02, -0.24), Vector3(0.0, 0.02, 0.0), Vector3(0.0, 0.02, 0.24)]
@@ -968,6 +969,7 @@ static func any_affordable(save: SaveGame, bills: Array, out := Vector2i.ZERO) -
 static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = null) -> Array[String]:
 	var out: Array[String] = []
 	var waiting_taken := false  # A survey card short of its count is on offer or out.
+	var demo := Demo.active()  # The demo deals chapter 1 only, even after the farm (needs_farm).
 	if save != null:
 		for id: String in save.offered:
 			var offered := card_data(id)
@@ -977,6 +979,8 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 		var events_first := pass_no < 2
 		for card: Dictionary in CARDS:
 			if timed(card) != events_first or out.size() >= count or stamped.has(card.id) or retired(card.id, stamped):
+				continue
+			if demo and needs_farm(card):
 				continue
 			if events_first and finale_paper(card) != (pass_no == 0):
 				continue
@@ -990,6 +994,12 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 				if survey and not share_reached(card, save):
 					waiting_taken = true
 	return out
+
+
+## Whether `card` needs the family farm (SaveGame.DESK_CARD), directly or through its needs: chapter 2
+## on, never dealt in the demo (next_cards).
+static func needs_farm(card: Dictionary) -> bool:
+	return card.get("needs", []).any(func(need: String) -> bool: return need == SaveGame.DESK_CARD or needs_farm(card_data(need)))
 
 
 ## Whether card `id` is no longer dealt: it only deals with rotten cabbages (ROT_ONLY) and

@@ -3,19 +3,11 @@
 [ext_resource type="Script" path="res://entities/war/fight/puff.gd" id="1_puff"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/rot_pop_1.wav" id="2_pop_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/rot_pop_2.wav" id="3_pop_2"]
+[ext_resource type="Material" path="res://assets/sprites/particles/dust_puff.tres" id="p_dust_puff"]
 
-[sub_resource type="StandardMaterial3D" id="Rot"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.62, 0.66, 0.55, 1)
-
-[sub_resource type="SphereMesh" id="Blob"]
-material = SubResource("Rot")
-radius = 0.035
-height = 0.07
-radial_segments = 8
-rings = 4
+[sub_resource type="QuadMesh" id="Blob"]
+material = ExtResource("p_dust_puff")
+size = Vector2(0.1, 0.1)
 
 [sub_resource type="Curve" id="Grow"]
 _data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
@@ -37,6 +29,7 @@ lifetime = 1.4
 one_shot = true
 explosiveness = 0.95
 mesh = SubResource("Blob")
+color = Color(0.5, 0.6, 0.4, 1)
 emission_shape = 1
 emission_sphere_radius = 0.06
 direction = Vector3(0, 1, 0)

@@ -20,6 +20,8 @@ const MOUTH := 0.132
 const MODEL_SCALE := 0.935
 ## The built model's rim height; a binned cabbage's centre clears it by CLEAR on its way in.
 const RIM := 0.262
+## Landing in it, a ring of desk dust this many times the base ring (DeskDust.puff) hugs its rim.
+const RIM_DUST := 1.5
 ## The bin is sunk this share of its height into the desk (the node stays at desk level); a black
 ## disc at desk level inside the mouth hides the desk top, so it reads as going on down.
 const SINK := 0.5
@@ -228,7 +230,7 @@ func _take(cabbage: Cabbage) -> void:
 	get_tree().create_timer(FALL_TIME * 0.9).timeout.connect(func() -> void:
 		var mouth: Vector3 = global_position + Vector3.UP * RIM * (1.0 - SINK) * $Model.scale.y
 		$Drop.cue(global_position)
-		DeskDust.puff(self, mouth, 2.2)  # Round the rim, wider than the bin.
+		DeskDust.puff(self, mouth, RIM_DUST)  # Hugging the rim.
 		_exhale.color = breath
 		_exhale.cue(mouth)
 		var wobble := create_tween()

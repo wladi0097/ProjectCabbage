@@ -7,16 +7,18 @@ the rest 128 px, all VRAM compressed with mipmaps.
 
 ## Ready materials
 
-All are `StandardMaterial3D`: unshaded, particle billboard (keeps scale), vertex colour as albedo.
-Put one on the draw pass mesh (a `QuadMesh`) of a `GPUParticles3D` / `CPUParticles3D`.
+All are `StandardMaterial3D`: unshaded, particle billboard (keeps scale), vertex colour as albedo,
+albedo white. Put one on the draw pass mesh (a `QuadMesh`) of a `GPUParticles3D` / `CPUParticles3D`
+and tint it with the emitter's `color` and colour ramp, so every effect shares these few materials.
+Every emitter's look must also be drawn by `worlds/components/shader_warmup.tscn` (a test checks it).
 
 | Material | Texture | Blend | Suits |
 | --- | --- | --- | --- |
-| `dust_puff.tres` | smoke_04 | alpha, soft grey-sage | dust off a landing crate, a stamp hitting paper, a puff from the cabbage gun |
-| `debris_fleck.tres` | dirt_01 | alpha, dull grey-brown | soil and leaf bits off a squashed or chopped cabbage |
-| `ring.tres` | circle_02 | alpha, pale grey | an impact or "sold" shockwave flat on the desk |
-| `glint.tres` | light_01 | additive, cold white | a coin's glint, a glass or metal catching the lamp |
-| `ink_splat.tres` | scorch_02 | alpha, near black | ink splats, stamp marks, burn or soot marks |
+| `dust_puff.tres` | smoke_04 | alpha | dust off a landing crate, a stamp hitting paper, a puff from the cabbage gun |
+| `debris_fleck.tres` | dirt_01 | alpha | soil and leaf bits off a squashed or chopped cabbage |
+| `ring.tres` | circle_02 | alpha | an impact or "sold" shockwave flat on the desk |
+| `glint.tres` | light_01 | additive | a coin's glint, a glass or metal catching the lamp |
+| `ink_splat.tres` | scorch_02 | alpha | ink splats, stamp marks, burn or soot marks |
 
 ## Textures
 
