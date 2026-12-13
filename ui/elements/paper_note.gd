@@ -62,6 +62,8 @@ var _paper: Texture2D = PAPER
 var _wait := ""
 ## Its survey count line (SurveyGate.line), {} for none: printed in place of _wait, kept once met.
 var _gate := {}
+## The line ending the body (set_card `note`), "" for none.
+var _note := ""
 var _body := TextParagraph.new()
 ## Characters of _body that are the flavour line.
 var _flavour_len := 0
@@ -71,10 +73,12 @@ static var _italics := {}
 ## Shows card `card` (an UpgradeDesk.CARDS entry); `wait` (UpgradeDesk.share_wait) stands left of
 ## its price, which then prints faded like the card's (UpgradeCard.WAIT_INK). A survey count (`gate`:
 ## SurveyGate.line) stands there instead, after its box (ticked once met) and icon. `bill` replaces
-## the printed price (UpgradeDesk.costs) when given: the family farm's with today's fee.
-func set_card(card: Dictionary, wait := "", gate := {}, bill := {}) -> void:
+## the printed price (UpgradeDesk.costs) when given: the family farm's with today's fee. `note`, when given,
+## ends the body on a line of its own (UpgradeDesk.fee_note: the farm's fee explained).
+func set_card(card: Dictionary, wait := "", gate := {}, bill := {}, note := "") -> void:
 	_wait = wait
 	_gate = gate
+	_note = note
 	_form = tr(UpgradeCard.form_of(card))
 	_tint = UpgradeCard.paper_tint(card)
 	_paper = PAPER
@@ -89,6 +93,8 @@ func set_card(card: Dictionary, wait := "", gate := {}, bill := {}) -> void:
 	if parts[0] != "":
 		_body.add_string(parts[0] + ("\n" if parts[1] != "" else ""), italic(BODY_FONT), BODY_SIZE)
 	_body.add_string(parts[1], BODY_FONT, BODY_SIZE)
+	if note != "":
+		_body.add_string("\n" + note, BODY_FONT, BODY_SIZE)
 	var strips := 1 if _bill.is_empty() else 2  # The price, and the legend under it.
 	custom_minimum_size = Vector2(HEAD.size.x, HEAD.size.y + ROW.size.y * _body.get_line_count() + BLANK.size.y * strips + FOOT.size.y) * SCALE
 	queue_redraw()

@@ -361,15 +361,16 @@ func lift(on: bool) -> void:
 
 ## Asks to be picked up (UpgradeDesk's first-stamp hint): lifts NUDGE_LIFT and slides NUDGE_SLIDE
 ## toward `toward` (a direction in the parent's space: the pad), rocks NUDGE_ROCK either way like paper
-## pushed by a finger, and settles back. Silent; hovering or a grab cuts it (lift).
-func nudge(toward := Vector3.ZERO) -> void:
+## pushed by a finger, and settles back, all `strength` times as far (a form turned affordable: half).
+## Silent; hovering or a grab cuts it (lift).
+func nudge(toward := Vector3.ZERO, strength := 1.0) -> void:
 	if _lifting != null:
 		_lifting.kill()
-	var slide := basis.inverse() * Vector3(toward.x, 0.0, toward.z).normalized() * NUDGE_SLIDE
+	var slide := basis.inverse() * Vector3(toward.x, 0.0, toward.z).normalized() * NUDGE_SLIDE * strength
 	_lifting = create_tween().set_trans(Tween.TRANS_SINE)
-	_lifting.tween_property(_look, "position", Vector3(slide.x, NUDGE_LIFT, slide.z), NUDGE_OUT)
+	_lifting.tween_property(_look, "position", Vector3(slide.x, NUDGE_LIFT * strength, slide.z), NUDGE_OUT)
 	for z in [NUDGE_ROCK, -NUDGE_ROCK, NUDGE_ROCK * 0.5, 0.0]:
-		_lifting.tween_property(_look, "rotation:z", z, NUDGE_STEP)
+		_lifting.tween_property(_look, "rotation:z", z * strength, NUDGE_STEP)
 	_lifting.tween_property(_look, "position", Vector3.ZERO, NUDGE_OUT)
 
 

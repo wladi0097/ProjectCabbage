@@ -235,12 +235,36 @@ func test_no_card_but_the_family_farm_charges_a_fee() -> void:
 			assert_str(UpgradeDesk.fee_line(card, save)).override_failure_message(card.id).is_empty()
 
 
-func test_the_farm_card_prints_its_fee_with_todays_amount() -> void:
+func test_the_farm_card_prints_its_fee_short_as_half_the_findings_and_its_paper_explains_it_with_todays_amount() -> void:
 	var save := SaveGame.new()
 	save.findings = 904
-	var line := UpgradeDesk.fee_line(UpgradeDesk.card_data(UpgradeDesk.FARM_CARD), save)
-	assert_str(line).contains("50").contains("%").contains("¶452")  # In any language.
-	assert_bool(line.contains("%%")).is_false()
+	var farm := UpgradeDesk.card_data(UpgradeDesk.FARM_CARD)
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		var line := UpgradeDesk.fee_line(farm, save)
+		assert_str(line).override_failure_message(locale).contains("¶").contains("50").contains("%")
+		assert_bool(line.contains("452") or line.contains("%%") or line.length() > 10).override_failure_message(locale + ": " + line).is_false()
+		var note := UpgradeDesk.fee_note(farm, save)
+		assert_str(note).override_failure_message(locale).contains("50").contains("%").contains("¶452")
+		assert_bool(note.contains("%%") or note == UpgradeDesk.FARM_FEE_NOTE).override_failure_message(locale + ": " + note).is_false()
+		assert_str(UpgradeDesk.fee_note(UpgradeDesk.card_data("radio"), save)).is_empty()
+	TranslationServer.set_locale("en")
+
+
+func test_hovering_the_farm_card_ends_its_paper_with_the_fee_explained() -> void:
+	var save := _all_stamped_but(["family_farm", "golden_lamp"])
+	save.supply_warning = true
+	save.tray_unlocked = true
+	save.findings = 904
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var farm: UpgradeCard = desk._offered.filter(func(card: UpgradeCard) -> bool: return card.id == UpgradeDesk.FARM_CARD).front()
+	desk._on_card_hover(farm, true, false)
+	assert_str(desk.get_node("Note/Center/Paper")._note).is_equal(UpgradeDesk.fee_note(UpgradeDesk.card_data(UpgradeDesk.FARM_CARD), save))
+	var other: UpgradeCard = desk._offered.filter(func(card: UpgradeCard) -> bool: return card.id != UpgradeDesk.FARM_CARD).front()
+	desk._on_card_hover(other, true, false)
+	assert_str(desk.get_node("Note/Center/Paper")._note).is_empty()
 
 
 func test_chapter_ones_full_archive_after_the_farms_fee_pays_for_at_most_three_of_the_findings_cards_the_farm_deals() -> void:
@@ -2247,6 +2271,7 @@ func test_esc_closes_the_approved_list_before_the_pause_menu_can_take_it() -> vo
 	esc.pressed = true
 	desk._input(esc)  # _input runs before any _unhandled_input, so the menu never sees this Esc.
 	assert_bool(get_viewport().is_input_handled()).is_true()
+	await await_millis(roundi(UiFeel.PANEL_OUT * 1000.0) + 100)  # It slides out, then hides.
 	assert_bool(desk.get_node("Approved").visible).is_false()
 
 
@@ -3145,8 +3170,9 @@ func test_the_approved_list_lifts_its_papers_off_the_spike_and_drops_them_back_o
 	esc.action = "ui_cancel"
 	esc.pressed = true
 	desk._input(esc)
-	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).is_false()
 	assert_bool(drop.playing).is_true()
+	await await_millis(roundi(UiFeel.PANEL_OUT * 1000.0) + 100)
+	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).is_false()
 
 
 func test_hovering_the_reminder_slip_rustles_like_a_form_in_the_tray() -> void:
@@ -3278,3 +3304,146 @@ func test_a_stamps_impact_creates_no_nodes_and_every_effect_is_short() -> void:
 	for path: String in ["Press/Ink", "Press/Puff"]:
 		assert_float((desk.get_node(path) as CPUParticles3D).lifetime).is_less_equal(0.4)
 	assert_float(UpgradeDesk.RING_TIME).is_less_equal(0.4)
+
+
+func test_a_form_taps_once_the_first_time_the_bank_covers_it_and_never_again() -> void:
+	var desk := _progress_desk()
+	var save := SaveManager.save
+	save.coins = 0
+	desk._tap_affordable(save)
+	for card in desk._offered:
+		assert_object(card._lifting).override_failure_message(card.id + " tapped while too dear").is_null()
+	save.coins = 1000000
+	desk._tap_affordable(save)
+	for card in desk._offered:
+		assert_bool(card._lifting.is_running()).override_failure_message(card.id + " did not tap").is_true()
+		card._lifting.kill()
+	save.coins = 0  # Dipping under the price and climbing back over it taps no more.
+	desk._tap_affordable(save)
+	save.coins = 1000000
+	desk._tap_affordable(save)
+	for card in desk._offered:
+		assert_bool(card._lifting.is_valid()).override_failure_message(card.id + " tapped twice").is_false()
+
+
+func test_the_affordable_tap_is_half_the_first_stamp_nudge() -> void:
+	SaveManager.save = SaveGame.new()
+	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("radio")))
+	add_child(card)
+	card.nudge(Vector3.ZERO, UpgradeDesk.TAP_STRENGTH)
+	await await_millis(roundi(UpgradeCard.NUDGE_OUT * 1000.0) + 20)
+	assert_float(card._look.position.y).is_equal_approx(UpgradeCard.NUDGE_LIFT * 0.5, 0.004)
+
+
+func test_the_approved_list_slides_in_with_its_first_papers_dealt_one_by_one_and_slides_out() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(THROUGH_MINI_TUBE)
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var shade := desk.get_node("Approved/Shade") as Control
+	var rest := shade.position
+	desk._open_approved()
+	assert_float(shade.modulate.a).is_less(1.0)
+	await await_millis(20)
+	var papers := desk._papers.get_children()
+	assert_float((papers[0] as Control).modulate.a).is_less(1.0)
+	assert_float((papers[UpgradeDesk.STAGGERED - 1] as Control).modulate.a).is_equal(0.0)
+	assert_float((papers[UpgradeDesk.STAGGERED] as Control).modulate.a).is_equal(1.0)
+	await await_millis(roundi((UiFeel.PANEL_IN + UpgradeDesk.STAGGER * UpgradeDesk.STAGGERED) * 1000.0) + 100)
+	assert_float(shade.modulate.a).is_equal(1.0)
+	for paper: Control in papers:
+		assert_float(paper.modulate.a).is_equal(1.0)
+	desk._close_approved()
+	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).override_failure_message("cut, not slid out").is_true()
+	await await_millis(roundi(UiFeel.PANEL_OUT * 1000.0) + 100)
+	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).is_false()
+	assert_vector(shade.position).is_equal(rest)
+	assert_float(shade.modulate.a).is_equal(1.0)
+
+
+## The shortfall tags showing, top to bottom: what each prints ({text, icon}).
+func _tags_up(desk: UpgradeDesk) -> Array:
+	return desk.get_node("Shortfall/At/Tags").get_children().filter(func(tag: ShortfallTag) -> bool: return tag.visible) \
+			.map(func(tag: ShortfallTag) -> Dictionary: return tag.printed())
+
+
+func test_a_refused_stamp_tags_each_missing_thing_with_its_amount_and_icon_as_the_card_prints_them() -> void:
+	var save := _all_stamped_but(["consolidation"])
+	save.tray_unlocked = true
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	save.storage_cap = Projector.cap_at("stock_2000")
+	save.stock = 1800  # 100 cabbages short.
+	save.findings = 4100  # Covered: no tag.
+	save.coins = 18800  # $1,200 short.
+	var card := desk._offered[0]
+	desk._on_press = card
+
+	desk._bottom_out()
+
+	assert_array(_tags_up(desk)).is_equal([
+		{text = "−" + UpgradeCard.price_text(1200, "coins"), icon = null},
+		{text = "−" + UpgradeCard.price_text(100, "stock"), icon = UpgradeCard.ICON}])
+	save.coins = 20000  # Refused again, only the cabbages short now: the tags are replaced, never stacked.
+	desk._bottom_out()
+	assert_array(_tags_up(desk)).is_equal([{text = "−" + UpgradeCard.price_text(100, "stock"), icon = UpgradeCard.ICON}])
+
+
+func test_a_form_short_of_farms_or_still_waiting_on_forms_says_so_and_nothing_it_has() -> void:
+	var save := _all_stamped_but(["consolidation", "farm_readout"])
+	save.stock = 5000
+	save.findings = 5000
+	save.coins = 50000
+	var card := UpgradeDesk.card_data("consolidation")
+	assert_array(UpgradeDesk.shortfalls(card, UpgradeDesk.costs(card), save)).is_equal([
+		{paid_in = "wait", text = UpgradeDesk.share_wait(card, save)}])
+	var condense := UpgradeDesk.card_data("condense")
+	save.coins = 0
+	assert_array(UpgradeDesk.shortfalls(condense, UpgradeDesk.costs(condense), save)).is_equal([
+		{paid_in = "farms", amount = 1}, {paid_in = "coins", amount = 30000}])
+	save.coins = 30000
+	save.farms_owned = PackedStringArray(["K-1"])
+	assert_array(UpgradeDesk.shortfalls(condense, UpgradeDesk.costs(condense), save)).is_empty()
+
+
+func test_a_shortfall_tag_prints_farms_with_the_farm_icon_after_the_count() -> void:
+	var tag: ShortfallTag = auto_free(load("res://entities/upgrade_desk/shortfall_tag.tscn").instantiate())
+	add_child(tag)
+	tag.say({paid_in = "farms", amount = 2})
+	assert_dict(tag.printed()).is_equal({text = "−2", icon = UpgradeCard.FARM_ICON})
+	assert_bool(tag.get_node("Row/After").visible).is_true()
+	assert_bool(tag.get_node("Row/Before").visible).is_false()
+
+
+## A current camera that counts its shakes, standing in for the world's FramedCamera.
+func _shake_counter() -> Camera3D:
+	var counter := GDScript.new()
+	counter.source_code = "extends Camera3D\nvar shaken := 0\nfunc shake() -> void:\n\tshaken += 1\n"
+	counter.reload()
+	var camera: Camera3D = auto_free(Camera3D.new())
+	camera.set_script(counter)
+	add_child(camera)
+	camera.make_current()
+	return camera
+
+
+func test_only_a_successful_stamp_shakes_the_view_never_a_refusal() -> void:
+	var save := _all_stamped_but(["consolidation"])
+	save.tray_unlocked = true
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	var camera := _shake_counter()
+	save.storage_cap = Projector.cap_at("stock_2000")
+	save.stock = 1950
+	save.findings = 4100
+	save.coins = 19999
+	desk._on_press = desk._offered[0]
+	desk._bottom_out()  # Refused.
+	assert_int(camera.get(&"shaken")).is_equal(0)
+	save.coins = 20100
+	desk._bottom_out()  # Stamped.
+	assert_int(camera.get(&"shaken")).is_equal(1)
+	assert_array(_tags_up(desk)).is_empty()

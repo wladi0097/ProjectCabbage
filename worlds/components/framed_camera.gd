@@ -7,13 +7,58 @@ const SAFE_ASPECT := 16.0 / 9.0
 ## 2.4); a 2.33 cap gave them thin black bars that cut into edge UI (the SURVEY tab). 32:9 still bars.
 const MAX_ASPECT := 12.0 / 5.0
 const BASE_SIZE := Vector2i(1920, 1080)
+## A shake (shake) swings the view this far (h_offset/v_offset, m: about 3 px on the desk at 1080p)
+## for SHAKE_TIME s, dying out; SHAKE_HZ swings a second.
+const SHAKE_AMOUNT := 0.004
+const SHAKE_TIME := 0.15
+const SHAKE_HZ := 28.0
 
 @onready var _vertical_fov := fov
+## Seconds into the running shake (INF: none), the offset it adds now, the offsets under it (rest) and
+## the offsets it left last frame: changed since, something else set them and they are the new rest.
+var _shake_t := INF
+var _shook := Vector2.ZERO
+var _under := Vector2.ZERO
+var _left := Vector2(NAN, NAN)
 
 
 func _ready() -> void:
 	get_window().size_changed.connect(_reframe)
 	_reframe()
+	process_priority = 1000  # After anything else that moves the offsets this frame.
+
+
+## A tiny decaying shake of the view (a stamp's contact), unless the player turned camera shake off.
+## It only adds to the offsets and ends exactly where it began.
+func shake() -> void:
+	if SettingsResource.camera_shake_allowed():
+		_shake_t = 0.0
+
+
+## The shake's offset `t` s in: swinging both ways, dying out, exactly zero from SHAKE_TIME on.
+static func shake_at(t: float) -> Vector2:
+	if t < 0.0 or t >= SHAKE_TIME:
+		return Vector2.ZERO
+	var fade := pow(1.0 - t / SHAKE_TIME, 2.0)
+	return Vector2(sin(TAU * SHAKE_HZ * t), sin(TAU * SHAKE_HZ * 0.7 * t + 1.0)) * SHAKE_AMOUNT * fade
+
+
+func _process(delta: float) -> void:
+	if _shake_t == INF and _shook == Vector2.ZERO:
+		return
+	# Rest is what the offsets were under the shake: ours taken off, unless something else has set them
+	# since (then its value is the rest).
+	var rest := Vector2(h_offset, v_offset)
+	if rest.x == _left.x:
+		rest.x = _under.x
+	if rest.y == _left.y:
+		rest.y = _under.y
+	_shook = shake_at(_shake_t)
+	_shake_t = INF if _shook == Vector2.ZERO else _shake_t + delta
+	_under = rest
+	h_offset = rest.x + _shook.x
+	v_offset = rest.y + _shook.y
+	_left = Vector2(h_offset, v_offset)
 
 
 static func horizontal_fov(vertical_fov: float, aspect: float) -> float:
