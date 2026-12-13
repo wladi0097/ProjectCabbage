@@ -693,11 +693,15 @@ func test_merging_findings_tokens_wobble_in_place_before_they_fly_together() -> 
 	var far := tokens[0]  # the spot is the newest token's (tokens[4])
 	var rest := far.global_position
 	assert_bool(bay.merge_once(100)).is_true()
-	await await_millis(int(CoinPile.MERGE_SHAKE * 600.0))
+	# The merge's clock is stepped by hand, so a busy machine can't run it past the moment sampled.
+	var merge: Tween = bay._merges[-1]
+	merge.pause()
+	merge.custom_step(CoinPile.MERGE_SHAKE * 0.6)
 	# Mid-wobble: no further than the wobble from where it lay (the flight would have taken it centimetres).
 	assert_float(far.global_position.distance_to(rest)).is_less_equal(CoinPile.MERGE_SHAKE_SIZE + 0.0005)
-	await await_millis(int((CoinPile.MERGE_SHAKE + CoinPile.MERGE_TIME * 0.5) * 1000.0))
+	merge.custom_step(CoinPile.MERGE_SHAKE * 0.4 + CoinPile.MERGE_TIME * 0.5)
 	assert_float(far.global_position.distance_to(rest)).is_greater(0.05)  # Then off together.
+	assert_bool(is_instance_valid(far)).is_true()  # Mid-flight: not merged away yet.
 
 
 func test_a_running_research_light_multiplies_the_findings_of_a_cabbage_taken_into_the_lab() -> void:
