@@ -551,7 +551,7 @@ when the consultant's target is at least $10 away."},
 	# A rotten cabbage landing uncaught is no miss (no number: Cabbage reads tree_bought, Cabbage.ROT_EXEMPT).
 	{id = "combo_rot_exempt", parent = "combo_step", at = Vector2(4.14, 0.22), icon = "hand", price = 9000,
 		title = "ACCEPTABLE LOSSES",
-		body = "Spoilage is excluded from performance figures.\nLetting a rotten cabbage drop no longer breaks your combo."},
+		body = "Spoilage is excluded from performance figures.\nA rotten cabbage dropped uncaught no longer counts as a missed catch."},
 	{id = "bin_mouth", parent = "dept_manual", at = Vector2(2.41, -0.08), icon = "lens", price = 120,
 		needs = ["catch_combo"], mul = {bin_mouth = 1.35}, title = "WIDER RECEPTACLE",
 		body = "The bin's opening is 35% wider: cabbages dropped near it fall in from further away."},
@@ -582,10 +582,10 @@ when the consultant's target is at least $10 away."},
 	{id = "target_shower", parent = "target_every", at = Vector2(3.51, 0.94), icon = "crate", price = 5500,
 		mul = {target_shower = 2}, title = "PRIZE CRATES",
 		body = "The crates are lined with coin.\nA hit adds 20× the sale's coins instead of 10×."},
-	# No number: WindowTargets.counts reads tree_bought (until then only the player's throws hit).
+	# No number: WindowTargets.counts reads tree_bought (until then only the player's throws hit; after, the hands' and the tube's too).
 	{id = "target_hands", parent = "target_shower", at = Vector2(3.98, 1.38), icon = "hand", price = 12000,
 		title = "DELEGATED AIM",
-		body = "Aiming has been delegated to staff.\nThe hands' throws hit the lit crates too, not only yours."},
+		body = "Missing is now a shared responsibility.\nThe hands' throws and the tube's minis hit the lit crates too, not only yours."},
 	# Minis and the tube (right, between procurement and sales events): entities/mini_drop/.
 	{id = "mini_rate_1", parent = "dept_manual", at = Vector2(1.41, -0.85), icon = "clock", price = 90,
 		needs = ["mini_cabbages"], mul = {mini_every = 0.7}, title = "MINIATURISATION I",
