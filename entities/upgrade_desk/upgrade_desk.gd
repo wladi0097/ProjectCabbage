@@ -639,6 +639,9 @@ const CRANK_SPEED := 5.0
 const BOTTOM := 0.97
 ## The head must come back up past this before the stamped card leaves for the spike.
 const CLEAR := 0.3
+## How hard a successful stamp shakes the view (FramedCamera.shake strength: 1 is the plain shake).
+## Heavier than any other contact so the approval lands with weight; a refused thud never shakes.
+const STAMP_SHAKE := 2.2
 ## How long the stamp's ink ring takes to spread out and fade (_ring).
 const RING_TIME := 0.3
 ## The hovered paper lifts out of its 3D card (from the card's place on screen to mid-screen) in
@@ -1837,10 +1840,11 @@ func _bottom_out() -> void:
 	$Stamp.cue(_pad())
 	var camera := get_viewport().get_camera_3d()
 	if camera != null and camera.has_method(&"shake"):  # The only camera shake on the desk (FramedCamera).
-		camera.call(&"shake")
+		camera.call(&"shake", STAMP_SHAKE)
 	_show_shortfalls([])
 	card.stamp()
 	$Press/Ink.restart()
+	$Press/Burst.restart()  # The success's own ring of dust; Puff alone is the refused thud's.
 	_ring()
 	_on_press = null
 	_offered.erase(card)

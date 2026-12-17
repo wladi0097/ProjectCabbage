@@ -3278,15 +3278,18 @@ func _count_nodes(node: Node) -> int:
 	return node.find_children("*", "", true, false).size()
 
 
-func test_a_stamp_bursts_ink_once_on_the_heads_contact_and_a_refused_thud_does_not() -> void:
+func test_a_stamp_bursts_ink_and_a_dust_ring_once_on_the_heads_contact_and_a_refused_thud_does_not() -> void:
 	var desk := _progress_desk()
-	var ink: CPUParticles3D = desk.get_node("Press/Ink")
-	assert_bool(ink.one_shot and not ink.emitting).is_true()
+	for path: String in ["Press/Ink", "Press/Burst"]:
+		var burst: CPUParticles3D = desk.get_node(path)
+		assert_bool(burst.one_shot and not burst.emitting).is_true()
 	desk._bottom_out()  # Nothing on the pad: a dry thud.
-	assert_bool(ink.emitting).is_false()
+	for path: String in ["Press/Ink", "Press/Burst"]:
+		assert_bool((desk.get_node(path) as CPUParticles3D).emitting).override_failure_message(path).is_false()
 	desk._on_press = desk._offered[0]
 	desk._bottom_out()
-	assert_bool(ink.emitting).is_true()
+	for path: String in ["Press/Ink", "Press/Burst"]:
+		assert_bool((desk.get_node(path) as CPUParticles3D).emitting).override_failure_message(path).is_true()
 
 
 func test_the_stamps_ink_ring_ends_hidden_and_fully_faded() -> void:
@@ -3306,7 +3309,7 @@ func test_a_stamps_impact_creates_no_nodes_and_every_effect_is_short() -> void:
 	desk._bottom_out()
 	assert_bool(SaveManager.save.stamped.has(desk._leaving.id)).is_true()
 	assert_int(_count_nodes(desk)).is_equal(nodes)
-	for path: String in ["Press/Ink", "Press/Puff"]:
+	for path: String in ["Press/Ink", "Press/Puff", "Press/Burst"]:
 		assert_float((desk.get_node(path) as CPUParticles3D).lifetime).is_less_equal(0.4)
 	assert_float(UpgradeDesk.RING_TIME).is_less_equal(0.4)
 
@@ -3422,10 +3425,10 @@ func test_a_shortfall_tag_prints_farms_with_the_farm_icon_after_the_count() -> v
 	assert_bool(tag.get_node("Row/Before").visible).is_false()
 
 
-## A current camera that counts its shakes, standing in for the world's FramedCamera.
+## A current camera that counts its shakes and keeps the last strength, standing in for the world's FramedCamera.
 func _shake_counter() -> Camera3D:
 	var counter := GDScript.new()
-	counter.source_code = "extends Camera3D\nvar shaken := 0\nfunc shake() -> void:\n\tshaken += 1\n"
+	counter.source_code = "extends Camera3D\nvar shaken := 0\nvar strength := 0.0\nfunc shake(how_hard := 1.0) -> void:\n\tshaken += 1\n\tstrength = how_hard\n"
 	counter.reload()
 	var camera: Camera3D = auto_free(Camera3D.new())
 	camera.set_script(counter)
@@ -3451,6 +3454,7 @@ func test_only_a_successful_stamp_shakes_the_view_never_a_refusal() -> void:
 	save.coins = 20100
 	desk._bottom_out()  # Stamped.
 	assert_int(camera.get(&"shaken")).is_equal(1)
+	assert_float(camera.get(&"strength")).is_equal(UpgradeDesk.STAMP_SHAKE)
 	assert_array(_tags_up(desk)).is_empty()
 
 

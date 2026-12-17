@@ -76,3 +76,40 @@ func test_with_camera_shake_turned_off_a_stamp_never_moves_the_view() -> void:
 	camera.shake()
 	assert_float(_run(camera, FramedCamera.SHAKE_TIME)).is_equal(0.0)
 	SaveManager.settings = kept
+
+func test_a_plain_shake_swings_exactly_as_it_always_did() -> void:
+	for i in 16:
+		var t := FramedCamera.SHAKE_TIME * i / 16.0
+		var fade := pow(1.0 - t / 0.15, 2.0)
+		var was := Vector2(sin(TAU * 28.0 * t), sin(TAU * 28.0 * 0.7 * t + 1.0)) * 0.004 * fade
+		assert_vector(FramedCamera.shake_at(t)).is_equal_approx(was, Vector2.ONE * 0.000001)
+		assert_vector(FramedCamera.shake_at(t, 1.0)).is_equal(FramedCamera.shake_at(t))
+	assert_float(FramedCamera.shake_time()).is_equal(FramedCamera.SHAKE_TIME)
+
+
+## The largest offset a shake of `strength` reaches, sampled finely.
+func _peak(strength: float) -> float:
+	var most := 0.0
+	for i in 600:
+		most = maxf(most, FramedCamera.shake_at(FramedCamera.shake_time(strength) * i / 600.0, strength).length())
+	return most
+
+
+func test_a_stronger_shake_swings_further_and_longer_and_still_ends_exactly_at_zero() -> void:
+	assert_float(_peak(2.0)).is_greater(_peak(1.0) * 1.6)
+	assert_float(_peak(2.0)).is_less_equal(FramedCamera.SHAKE_AMOUNT * 2.0 * 1.5)
+	assert_float(FramedCamera.shake_time(2.0)).is_greater(FramedCamera.SHAKE_TIME)
+	assert_vector(FramedCamera.shake_at(FramedCamera.shake_time(2.0), 2.0)).is_equal(Vector2.ZERO)
+	assert_vector(FramedCamera.shake_at(FramedCamera.shake_time(2.0) + 0.1, 2.0)).is_equal(Vector2.ZERO)
+
+
+func test_a_strong_shake_on_the_camera_ends_exactly_where_the_view_was() -> void:
+	var kept := SaveManager.settings
+	SaveManager.settings = SettingsResource.new()
+	var camera: FramedCamera = auto_free(FramedCamera.new())
+	camera.shake(1.8)
+	var most := _run(camera, FramedCamera.shake_time(1.8) + 0.1)
+	assert_float(most).is_greater(FramedCamera.SHAKE_AMOUNT)
+	assert_float(camera.h_offset).is_equal(0.0)
+	assert_float(camera.v_offset).is_equal(0.0)
+	SaveManager.settings = kept

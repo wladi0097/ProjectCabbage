@@ -8,7 +8,9 @@ const SAFE_ASPECT := 16.0 / 9.0
 const MAX_ASPECT := 12.0 / 5.0
 const BASE_SIZE := Vector2i(1920, 1080)
 ## A shake (shake) swings the view this far (h_offset/v_offset, m: about 3 px on the desk at 1080p)
-## for SHAKE_TIME s, dying out; SHAKE_HZ swings a second.
+## for SHAKE_TIME s, dying out; SHAKE_HZ swings a second. A stronger shake (strength > 1) swings
+## `strength` times as far and, to read as weight rather than jitter, lasts sqrt(strength) times as
+## long at 1/sqrt(strength) the swings.
 const SHAKE_AMOUNT := 0.004
 const SHAKE_TIME := 0.15
 const SHAKE_HZ := 28.0
@@ -17,6 +19,7 @@ const SHAKE_HZ := 28.0
 ## Seconds into the running shake (INF: none), the offset it adds now, the offsets under it (rest) and
 ## the offsets it left last frame: changed since, something else set them and they are the new rest.
 var _shake_t := INF
+var _strength := 1.0
 var _shook := Vector2.ZERO
 var _under := Vector2.ZERO
 var _left := Vector2(NAN, NAN)
@@ -29,18 +32,26 @@ func _ready() -> void:
 
 
 ## A tiny decaying shake of the view (a stamp's contact), unless the player turned camera shake off.
-## It only adds to the offsets and ends exactly where it began.
-func shake() -> void:
+## It only adds to the offsets and ends exactly where it began. `strength`: see SHAKE_AMOUNT.
+func shake(strength := 1.0) -> void:
 	if SettingsResource.camera_shake_allowed():
 		_shake_t = 0.0
+		_strength = strength
 
 
-## The shake's offset `t` s in: swinging both ways, dying out, exactly zero from SHAKE_TIME on.
-static func shake_at(t: float) -> Vector2:
-	if t < 0.0 or t >= SHAKE_TIME:
+## How long a shake of `strength` runs (s).
+static func shake_time(strength := 1.0) -> float:
+	return SHAKE_TIME * sqrt(strength)
+
+
+## The shake's offset `t` s in: swinging both ways, dying out, exactly zero from shake_time on.
+static func shake_at(t: float, strength := 1.0) -> Vector2:
+	var time := shake_time(strength)
+	if t < 0.0 or t >= time:
 		return Vector2.ZERO
-	var fade := pow(1.0 - t / SHAKE_TIME, 2.0)
-	return Vector2(sin(TAU * SHAKE_HZ * t), sin(TAU * SHAKE_HZ * 0.7 * t + 1.0)) * SHAKE_AMOUNT * fade
+	var hz := SHAKE_HZ / sqrt(strength)
+	var fade := pow(1.0 - t / time, 2.0)
+	return Vector2(sin(TAU * hz * t), sin(TAU * hz * 0.7 * t + 1.0)) * SHAKE_AMOUNT * strength * fade
 
 
 func _process(delta: float) -> void:
@@ -53,7 +64,7 @@ func _process(delta: float) -> void:
 		rest.x = _under.x
 	if rest.y == _left.y:
 		rest.y = _under.y
-	_shook = shake_at(_shake_t)
+	_shook = shake_at(_shake_t, _strength)
 	_shake_t = INF if _shook == Vector2.ZERO else _shake_t + delta
 	_under = rest
 	h_offset = rest.x + _shook.x
