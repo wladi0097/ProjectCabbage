@@ -40,7 +40,7 @@ const DEPTS := [
 ## its later steps wait for the rebel camps' UNREST LEVEL (WarRules.UNREST_LEVEL).
 const GENERAL := [
 	{id = "dept_general", parent = "", at = Vector2(0.000, -0.289), icon = "chair", dept = true, unit = "", title = "GENERAL",
-		body = "Standing orders for the whole depot.\nFight time, training, headcount and retreats, paid in coins."},
+		body = "Fight time, training, headcount and retreats, paid in coins."},
 	{id = "war_time_1", parent = "dept_general", at = Vector2(-0.365, -0.512), icon = "clock", price = 500000,
 		title = "EXTENDED MANDATE",
 		body = "The war has been granted an extension.\nEvery fight lasts 105 s, not 90 s."},

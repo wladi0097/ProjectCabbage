@@ -34,22 +34,7 @@ Una radio sulla scrivania. Tasto in alto: avvia o ferma. Tasto in basso: brano s
 Rádio na stole. Horní tlačítko: přehrát nebo zastavit. Dolní tlačítko: další skladba. Nic dalšího.","Бойовий дух — теж показник роботи.
 Радіо на столі. Верхня клавіша: грати або стоп. Нижня: наступна пісня. Більше нічого."
 DESK SPACE REALLOCATION,DESK SPACE REALLOCATION,NEUZUWEISUNG DER TISCHFLÄCHE,ПЕРЕРАСПРЕДЕЛЕНИЕ ПЛОЩАДИ СТОЛА,桌面空间重新分配,REASIGNACIÓN DE ESPACIO,デスク用地の再配分,REALOCAÇÃO DE ESPAÇO DE MESA,NOWY PODZIAŁ BIURKA,RÉAFFECTATION DE L'ESPACE DE BUREAU,책상 공간 재배정,MASA ALANI YENİDEN TAHSİSİ,RIASSEGNAZIONE SPAZI SCRIVANIA,REORGANIZACE PLOCHY STOLU,ПЕРЕРОЗПОДІЛ ПЛОЩІ СТОЛУ
-"The mat has been re-zoned.
-The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws.","The mat has been re-zoned.
-The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws.","Die Matte wurde umgewidmet.
-Die Rutsche hält 2 Kohlköpfe auf der Matte bereit statt 1: weniger Wartezeit zwischen den Würfen.","Коврик переведён в другую зону.
-Жёлоб держит на коврике 2 кочана вместо 1: меньше ожидания между бросками.","桌垫已重新划区。
-滑槽在桌垫上备好 2 颗卷心菜，而不是 1 颗：两次投掷之间等待更短。","Se ha recalificado el tapete.
-La rampa deja 2 coles listas en el tapete en vez de 1: menos espera entre lanzamientos.","マットの用途地域が変更されました。
-シュートがマット上に常備するキャベツが1個から2個に。投げる間の待ち時間が減ります。","O tapete foi rezoneado.
-A calha deixa 2 repolhos prontos no tapete em vez de 1: menos espera entre arremessos.","Podkładka otrzymała nowy plan zagospodarowania.
-Zsyp trzyma na podkładce 2 gotowe kapusty zamiast 1: mniej czekania między rzutami.","Le tapis a fait l'objet d'un nouveau zonage.
-La goulotte garde 2 choux prêts sur le tapis au lieu de 1 : moins d'attente entre les lancers.","매트의 용도 지역이 변경되었습니다.
-슈트가 매트에 양배추를 1통이 아닌 2통씩 대기시킵니다. 던지는 사이 기다림이 줄어듭니다.","Altlığın imar durumu değişmiştir.
-Oluk altlıkta 1 yerine 2 lahana hazır tutar: atışlar arasında daha az bekleme.","Il sottomano è stato lottizzato.
-Lo scivolo tiene pronti 2 cavoli sul sottomano invece di 1: meno attesa tra un lancio e l'altro.","Podložka prošla změnou územního plánu.
-Skluz drží na podložce připravené 2 hlávky místo 1: méně čekání mezi hody.","Килимок переведено в іншу зону.
-Жолоб тримає на килимку 2 качани замість 1: менше чекати між кидками."
+The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws.,The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws.,Die Rutsche hält 2 Kohlköpfe auf der Matte bereit statt 1: weniger Wartezeit zwischen den Würfen.,Жёлоб держит на коврике 2 кочана вместо 1: меньше ожидания между бросками.,滑槽在桌垫上备好 2 颗卷心菜，而不是 1 颗：两次投掷之间等待更短。,La rampa deja 2 coles listas en el tapete en vez de 1: menos espera entre lanzamientos.,シュートがマット上に常備するキャベツが1個から2個に。投げる間の待ち時間が減ります。,A calha deixa 2 repolhos prontos no tapete em vez de 1: menos espera entre arremessos.,Zsyp trzyma na podkładce 2 gotowe kapusty zamiast 1: mniej czekania między rzutami.,La goulotte garde 2 choux prêts sur le tapis au lieu de 1 : moins d'attente entre les lancers.,슈트가 매트에 양배추를 1통이 아닌 2통씩 대기시킵니다. 던지는 사이 기다림이 줄어듭니다.,Oluk altlıkta 1 yerine 2 lahana hazır tutar: atışlar arasında daha az bekleme.,Lo scivolo tiene pronti 2 cavoli sul sottomano invece di 1: meno attesa tra un lancio e l'altro.,Skluz drží na podložce připravené 2 hlávky místo 1: méně čekání mezi hody.,Жолоб тримає на килимку 2 качани замість 1: менше чекати між кидками.
 HIRE A JUNIOR ASSOCIATE,HIRE A JUNIOR ASSOCIATE,HILFSKRAFT EINSTELLEN,НАНЯТЬ МЛАДШЕГО СОТРУДНИКА,招聘一名初级专员,CONTRATAR A UN AUXILIAR JÚNIOR,新人社員の採用,CONTRATAR UM ASSOCIADO JÚNIOR,NABÓR MŁODSZEGO REFERENTA,EMBAUCHE D'UN COLLABORATEUR JUNIOR,신입 사원 채용,KIDEMSİZ YARDIMCI İŞE AL,ASSUNZIONE DI UN COLLABORATORE JUNIOR,NÁBOR MLADŠÍHO REFERENTA,НАЙМ МОЛОДШОГО СПІВРОБІТНИКА
 "Unpaid. Grateful.
 A hired hand sells for you: every 8 s it throws a cabbage from the mat out of the window, at your price.","Unpaid. Grateful.
@@ -119,22 +104,7 @@ Circa ogni 20 s un cavolo mini gratuito cade sul sottomano (al massimo 6). Non c
 Zhruba každých 20 s spadne na podložku zdarma minihlávka (nejvýš 6). Nečerpá zásobu a prodá se za 1/4 vaší ceny.","Качани менші. Паперів стільки ж.
 Приблизно кожні 20 с на килимок падає безплатний міні-качан (не більше 6). Він не витрачає запасу й продається за 1/4 вашої ціни."
 STREET POSTER CAMPAIGN,STREET POSTER CAMPAIGN,PLAKATKAMPAGNE,РАСКЛЕЙКА ПЛАКАТОВ,街头海报宣传,CAMPAÑA DE CARTELES EN LA CALLE,街頭ポスター施策,CAMPANHA DE CARTAZES DE RUA,KAMPANIA PLAKATOWA,CAMPAGNE D'AFFICHAGE,거리 포스터 캠페인,SOKAK AFİŞİ KAMPANYASI,CAMPAGNA DI AFFISSIONI STRADALI,PLAKÁTOVÁ KAMPAŇ V ULICÍCH,ВУЛИЧНА ПЛАКАТНА КАМПАНІЯ
-"Findings show the street wants cabbage.
-The street accepts prices 50% higher. Raise your price to collect it.","Findings show the street wants cabbage.
-The street accepts prices 50% higher. Raise your price to collect it.","Befunde belegen: Die Straße will Kohl.
-Die Straße akzeptiert 50% höhere Preise. Erhöhen Sie dafür Ihren Preis.","Результаты подтверждают: улица хочет капусты.
-Улица принимает цены на 50% выше. Поднимите цену и заберите разницу.","成果显示，街上需要卷心菜。
-街上能接受高 50% 的价格。提高售价即可兑现。","Los Hallazgos confirman que la calle quiere col.
-La calle acepta precios un 50% más altos. Suba su precio para cobrarlo.","所見によれば、街頭はキャベツを欲しています。
-街頭が50%高い価格を受け入れます。価格を上げて回収してください。","Os Laudos mostram que a rua quer repolho.
-A rua aceita preços 50% mais altos. Suba seu preço para aproveitar.","Wyniki dowodzą, że ulica chce kapusty.
-Ulica akceptuje ceny o 50% wyższe. Podnieść cenę, aby to wykorzystać.","Les Constats le prouvent : la rue veut du chou.
-La rue accepte des prix 50 % plus élevés. Augmentez votre prix pour en profiter.","소견에 따르면 거리는 양배추를 원합니다.
-거리가 50% 더 높은 가격을 받아들입니다. 가격을 올려 차익을 챙기십시오.","Bulgular sokağın lahana istediğini gösteriyor.
-Sokak %50 daha yüksek fiyatları kabul eder. Bundan yararlanmak için fiyatınızı artırın.","I Referti indicano che la strada vuole cavoli.
-La strada accetta prezzi più alti del 50%. Alzi il prezzo per approfittarne.","Nálezy prokazují, že ulice chce zelí.
-Ulice přijme o 50% vyšší ceny. Zvyšte cenu a vyberte rozdíl.","Висновки свідчать: вулиця хоче капусти.
-Вулиця погоджується на ціни на 50% вищі. Підвищте ціну й заробіть більше."
+The street accepts prices 50% higher. Raise your price to collect it.,The street accepts prices 50% higher. Raise your price to collect it.,Die Straße akzeptiert 50% höhere Preise. Erhöhen Sie dafür Ihren Preis.,Улица принимает цены на 50% выше. Поднимите цену и заберите разницу.,街上能接受高 50% 的价格。提高售价即可兑现。,La calle acepta precios un 50% más altos. Suba su precio para cobrarlo.,街頭が50%高い価格を受け入れます。価格を上げて回収してください。,A rua aceita preços 50% mais altos. Suba seu preço para aproveitar.,"Ulica akceptuje ceny o 50% wyższe. Podnieść cenę, aby to wykorzystać.",La rue accepte des prix 50 % plus élevés. Augmentez votre prix pour en profiter.,거리가 50% 더 높은 가격을 받아들입니다. 가격을 올려 차익을 챙기십시오.,Sokak %50 daha yüksek fiyatları kabul eder. Bundan yararlanmak için fiyatınızı artırın.,La strada accetta prezzi più alti del 50%. Alzi il prezzo per approfittarne.,Ulice přijme o 50% vyšší ceny. Zvyšte cenu a vyberte rozdíl.,Вулиця погоджується на ціни на 50% вищі. Підвищте ціну й заробіть більше.
 REQUISITION A PROJECTOR,REQUISITION A PROJECTOR,PROJEKTOR BEANTRAGEN,ОФОРМИТЬ ПРОЕКТОР,申领一台投影仪,SOLICITAR UN PROYECTOR,プロジェクター申請,REQUISIÇÃO DE PROJETOR,WNIOSEK O RZUTNIK,DEMANDE DE PROJECTEUR,프로젝터 지급 요청,PROJEKSİYON TALEP ET,RICHIESTA DI UN PROIETTORE,PŘIDĚLENÍ PROJEKTORU,ЗАПИТ НА ПРОЕКТОР
 "Attendance is mandatory.
 A PULL tab hangs from the top of the screen: drag it down to open the upgrade tree. Hold the mouse on an upgrade to buy it with coins.","Attendance is mandatory.
@@ -204,56 +174,11 @@ Ogni vendita rende +10% per ogni cavolo preso al volo, fino a +50% dopo 5 prese.
 Každý prodej vynese +10% za každou hlávku chycenou ve vzduchu, až +50% po 5 chycených. Hlávka, kterou necháte dopadnout, bonus ukončí.","Ініціатива винагороджується.
 Кожен продаж дає +10% за кожен качан, зловлений у повітрі, до +50% після 5 зловлених. Качан, що впав, скасовує бонус."
 REQUISITION RESEARCH CABBAGES,REQUISITION RESEARCH CABBAGES,FORSCHUNGSKOHL BEANTRAGEN,ВЫДЕЛИТЬ КОЧАНЫ ДЛЯ ИССЛЕДОВАНИЙ,申领研究用卷心菜,SOLICITAR COLES DE INVESTIGACIÓN,研究用キャベツの申請,REQUISIÇÃO DE REPOLHOS DE PESQUISA,PRZYDZIAŁ KAPUST BADAWCZYCH,DEMANDE DE CHOUX D'ÉTUDE,연구용 양배추 지급 요청,ARAŞTIRMA LAHANASI TALEP ET,RICHIESTA DI CAVOLI DA RICERCA,PŘIDĚLENÍ VÝZKUMNÝCH HLÁVEK,ЗАПИТ НА ДОСЛІДНІ КАЧАНИ
-"Some cabbages are set aside for study.
-1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage.","Some cabbages are set aside for study.
-1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage.","Einige Kohlköpfe werden zur Untersuchung abgezweigt.
-1 von 10 Kohlköpfen aus der Rutsche ist blau. Im Forschungslabor bringt er 3× so viele Befunde. Verkauft bringt er den normalen Preis.","Часть кочанов отводится на изучение.
-1 из 10 кочанов из жёлоба синий. В лаборатории он даёт 3× Результатов. При продаже стоит как обычный.","部分卷心菜留作研究。
-滑槽出来的卷心菜每 10 颗有 1 颗是蓝色的。放进研究实验室可得 3× 成果。卖掉则与普通卷心菜同价。","Algunas coles se reservan para estudio.
-1 de cada 10 coles de la rampa es azul. En el laboratorio da 3× Hallazgos. Vendida, paga como cualquier col.","一部のキャベツは研究用に確保されます。
-シュートのキャベツ10個に1個が青になります。研究室では所見3倍。販売すれば通常のキャベツと同額です。","Alguns repolhos são reservados para estudo.
-1 em cada 10 repolhos da calha é azul. No laboratório de pesquisa ele rende 3× os Laudos. Vendido, paga como qualquer repolho.","Część kapust odkłada się do badań.
-1 na 10 kapust ze zsypu jest niebieska. W laboratorium daje 3× więcej Wyników. Sprzedana daje tyle, co każda kapusta.","Certains choux sont réservés à l'étude.
-1 chou sur 10 sortant de la goulotte est bleu. Au labo, il donne 3× les Constats. Vendu, il rapporte comme n'importe quel chou.","일부 양배추는 연구용으로 따로 둡니다.
-슈트에서 나오는 양배추 10통 중 1통이 파란색입니다. 연구실에서는 소견을 3배 줍니다. 팔면 일반 양배추와 같은 값입니다.","Bazı lahanalar inceleme için ayrılır.
-Oluktan gelen her 10 lahanadan 1'i mavidir. Araştırma laboratuvarında 3× Bulgu verir. Satılırsa her lahana gibi para getirir.","Alcuni cavoli sono destinati allo studio.
-1 cavolo su 10 dallo scivolo è blu. Nel laboratorio di ricerca dà il triplo dei Referti. Venduto, rende come qualsiasi cavolo.","Některé hlávky jsou vyčleněny ke studiu.
-1 z 10 hlávek ze skluzu je modrá. Ve výzkumné laboratoři dá 3× víc Nálezů. Prodaná vynese jako každá jiná.","Частину качанів відкладено для вивчення.
-1 з 10 качанів із жолоба синій. У лабораторії він дає втричі більше Висновків. Якщо продати, приносить як звичайний."
+"1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage.","1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage.",1 von 10 Kohlköpfen aus der Rutsche ist blau. Im Forschungslabor bringt er 3× so viele Befunde. Verkauft bringt er den normalen Preis.,1 из 10 кочанов из жёлоба синий. В лаборатории он даёт 3× Результатов. При продаже стоит как обычный.,滑槽出来的卷心菜每 10 颗有 1 颗是蓝色的。放进研究实验室可得 3× 成果。卖掉则与普通卷心菜同价。,"1 de cada 10 coles de la rampa es azul. En el laboratorio da 3× Hallazgos. Vendida, paga como cualquier col.",シュートのキャベツ10個に1個が青になります。研究室では所見3倍。販売すれば通常のキャベツと同額です。,"1 em cada 10 repolhos da calha é azul. No laboratório de pesquisa ele rende 3× os Laudos. Vendido, paga como qualquer repolho.","1 na 10 kapust ze zsypu jest niebieska. W laboratorium daje 3× więcej Wyników. Sprzedana daje tyle, co każda kapusta.","1 chou sur 10 sortant de la goulotte est bleu. Au labo, il donne 3× les Constats. Vendu, il rapporte comme n'importe quel chou.",슈트에서 나오는 양배추 10통 중 1통이 파란색입니다. 연구실에서는 소견을 3배 줍니다. 팔면 일반 양배추와 같은 값입니다.,Oluktan gelen her 10 lahanadan 1'i mavidir. Araştırma laboratuvarında 3× Bulgu verir. Satılırsa her lahana gibi para getirir.,"1 cavolo su 10 dallo scivolo è blu. Nel laboratorio di ricerca dà il triplo dei Referti. Venduto, rende come qualsiasi cavolo.",1 z 10 hlávek ze skluzu je modrá. Ve výzkumné laboratoři dá 3× víc Nálezů. Prodaná vynese jako každá jiná.,"1 з 10 качанів із жолоба синій. У лабораторії він дає втричі більше Висновків. Якщо продати, приносить як звичайний."
 PNEUMATIC DELIVERY TUBE,PNEUMATIC DELIVERY TUBE,ROHRPOSTANLAGE,ПНЕВМАТИЧЕСКАЯ ТРУБА,气动输送管,TUBO NEUMÁTICO DE ENTREGA,気送管,TUBO PNEUMÁTICO DE ENTREGA,PNEUMATYCZNA RURA DOSTAWCZA,TUBE PNEUMATIQUE,공압 배송 튜브,PNÖMATİK TESLİMAT BORUSU,TUBO DI CONSEGNA PNEUMATICO,POTRUBNÍ POŠTA,ПНЕВМАТИЧНА ТРУБА ДОСТАВКИ
-"Minis no longer touch the desk.
-Minis fall into a tube instead and roll out of the window by themselves. Refused ones still land on the mat.","Minis no longer touch the desk.
-Minis sell themselves: they fall into a tube and roll out of the window on their own. Refused ones still land on the mat.","Minis berühren den Tisch nicht mehr.
-Minis verkaufen sich selbst: Sie fallen in ein Rohr und rollen von allein aus dem Fenster. Abgelehnte landen weiterhin auf der Matte.","Мини больше не касаются стола.
-Мини продаются сами: падают в трубу и сами выкатываются в окно. Отвергнутые всё так же падают на коврик.","迷你菜不再接触办公桌。
-迷你菜自行销售：它们落进输送管，自己滚出窗外。被拒收的仍落回桌垫。","Las minicoles ya no tocan el escritorio.
-Las minicoles se venden solas: caen en un tubo y salen rodando por la ventana. Las rechazadas siguen cayendo en el tapete.","ミニはもうデスクに触れません。
-ミニが自動で販売されます：気送管に落ち、自ら窓の外へ転がり出ます。拒否されたものは引き続きマットに落ちます。","Os minis não tocam mais a mesa.
-Os minis se vendem sozinhos: caem num tubo e rolam pela janela por conta própria. Os recusados ainda caem no tapete.","Mini kapusty nie dotykają już biurka.
-Mini sprzedają się same: wpadają do rury i same wytaczają się przez okno. Odrzucone nadal lądują na podkładce.","Les minis ne touchent plus le bureau.
-Les minis se vendent seuls : ils tombent dans un tube et sortent d'eux-mêmes par la fenêtre. Ceux qui sont refusés atterrissent toujours sur le tapis.","미니는 더 이상 책상에 닿지 않습니다.
-미니가 튜브로 떨어져 스스로 창밖으로 굴러 나갑니다. 거절된 미니는 여전히 매트에 떨어집니다.","Miniler artık masaya değmez.
-Miniler kendi kendini satar: bir boruya düşüp pencereden kendiliğinden yuvarlanır. Reddedilenler yine altlığa düşer.","I mini non toccano più la scrivania.
-I mini si vendono da soli: cadono in un tubo ed escono dalla finestra rotolando. Quelli rifiutati atterrano comunque sul sottomano.","Minihlávky se už stolu nedotknou.
-Minihlávky se prodají samy: padají do potrubí a samy vyjedou z okna. Odmítnuté dál dopadají na podložku.","Міні більше не торкаються столу.
-Міні продаються самі: падають у трубу й викочуються у вікно. Ті, від яких відмовились, усе одно падають на килимок."
+Minis fall into a tube instead and roll out of the window by themselves. Refused ones still land on the mat.,Minis sell themselves: they fall into a tube and roll out of the window on their own. Refused ones still land on the mat.,Minis verkaufen sich selbst: Sie fallen in ein Rohr und rollen von allein aus dem Fenster. Abgelehnte landen weiterhin auf der Matte.,Мини продаются сами: падают в трубу и сами выкатываются в окно. Отвергнутые всё так же падают на коврик.,迷你菜自行销售：它们落进输送管，自己滚出窗外。被拒收的仍落回桌垫。,Las minicoles se venden solas: caen en un tubo y salen rodando por la ventana. Las rechazadas siguen cayendo en el tapete.,ミニが自動で販売されます：気送管に落ち、自ら窓の外へ転がり出ます。拒否されたものは引き続きマットに落ちます。,Os minis se vendem sozinhos: caem num tubo e rolam pela janela por conta própria. Os recusados ainda caem no tapete.,Mini sprzedają się same: wpadają do rury i same wytaczają się przez okno. Odrzucone nadal lądują na podkładce.,Les minis se vendent seuls : ils tombent dans un tube et sortent d'eux-mêmes par la fenêtre. Ceux qui sont refusés atterrissent toujours sur le tapis.,미니가 튜브로 떨어져 스스로 창밖으로 굴러 나갑니다. 거절된 미니는 여전히 매트에 떨어집니다.,Miniler kendi kendini satar: bir boruya düşüp pencereden kendiliğinden yuvarlanır. Reddedilenler yine altlığa düşer.,I mini si vendono da soli: cadono in un tubo ed escono dalla finestra rotolando. Quelli rifiutati atterrano comunque sul sottomano.,Minihlávky se prodají samy: padají do potrubí a samy vyjedou z okna. Odmítnuté dál dopadají na podložku.,"Міні продаються самі: падають у трубу й викочуються у вікно. Ті, від яких відмовились, усе одно падають на килимок."
 RESEARCH: TIME-AND-MOTION STUDY,RESEARCH: TIME-AND-MOTION STUDY,FORSCHUNG: ZEITSTUDIE,ИССЛЕДОВАНИЕ: ХРОНОМЕТРАЖ,研究：工时与动作研究,INVESTIGACIÓN: ESTUDIO DE TIEMPOS,研究：時間動作研究,PESQUISA: ESTUDO DE TEMPOS E MOVIMENTOS,BADANIE: CHRONOMETRAŻ PRACY,RECHERCHE : ÉTUDE DES TEMPS ET MOUVEMENTS,연구: 동작 시간 연구,ARAŞTIRMA: ZAMAN VE HAREKET ETÜDÜ,RICERCA: STUDIO TEMPI E METODI,VÝZKUM: STUDIE PRACOVNÍCH ÚKONŮ,ДОСЛІДЖЕННЯ: ХРОНОМЕТРАЖ РУХІВ
-"Every motion is timed.
-Hired hands and lab hands set off every 4 s instead of 8 s. Unlocks Hire Associate V and Brisk Walk II on the projector.","Every motion is timed.
-Hired hands and lab hands work twice as fast: every 4 s instead of 8 s. Also unlocks Hire Associate V and Brisk Walk II on the projector.","Jeder Handgriff wird gestoppt.
-Hilfs- und Laborkräfte arbeiten doppelt so schnell: alle 4 s statt alle 8 s. Schaltet außerdem HILFSKRAFT V und ZÜGIGER GANG II am Projektor frei.","Каждое движение хронометрируется.
-Работники и лаборанты трудятся вдвое быстрее: каждые 4 с вместо 8 с. Также открывает на проекторе НАНЯТЬ СОТРУДНИКА V и БОДРЫЙ ШАГ II.","每个动作都要计时。
-雇工和实验助手效率翻倍：每 4 秒一次，而不是 8 秒。同时在投影仪上解锁「招聘专员 V」和「快步走 II」。","Se cronometra cada movimiento.
-Auxiliares y laborantes trabajan el doble de rápido: cada 4 s en vez de 8 s. Desbloquea también CONTRATAR AUXILIAR V y PASO LIGERO II en el proyector.","すべての動作が計時されます。
-作業員と研究助手の作業速度が2倍：8秒ごとから4秒ごとに。プロジェクターの「社員採用V」「早歩きII」も解放します。","Todo movimento é cronometrado.
-Ajudantes e ajudantes de laboratório trabalham duas vezes mais rápido: a cada 4 s em vez de 8 s. Também libera Contratar Associado V e Passo Apressado II no projetor.","Każdy ruch jest mierzony.
-Pomocnicy i laboranci pracują dwa razy szybciej: co 4 s zamiast co 8 s. Odblokowuje też na rzutniku Zatrudnienie V i Żwawy Krok II.","Chaque geste est chronométré.
-Les commis et les laborantins travaillent deux fois plus vite : toutes les 4 s au lieu de 8 s. Débloque aussi Embauche commis V et Pas pressé II sur le projecteur.","모든 동작에 시간을 잽니다.
-일손과 연구 일손이 8초가 아닌 4초마다 출발합니다. 프로젝터에서 사원 채용 V와 빠른 걸음 II가 열립니다.","Her hareketin süresi tutulur.
-Yardımcılar ve laborantlar iki kat hızlı çalışır: 8 sn yerine her 4 sn'de. Projeksiyonda Yardımcı Al V ve Seri Adım II'nin de kilidini açar.","Ogni movimento è cronometrato.
-Addetti e laboranti lavorano al doppio della velocità: ogni 4 s invece di 8 s. Sblocca anche ASSUMI COLLABORATORE V e PASSO SVELTO II sul proiettore.","Každý pohyb se stopuje.
-Pomocné síly a laboranti pracují dvakrát rychleji: každé 4 s místo 8 s. Navíc odemkne na projektoru NÁBOR REFERENTA V a SVIŽNÁ CHŮZE II.","Кожен рух засікається.
-Працівники й лаборанти працюють удвічі швидше: кожні 4 с замість 8 с. Також відкриває на проекторі НАЙМ ПРАЦІВНИКА V і БАДЬОРИЙ КРОК II."
+Hired hands and lab hands set off every 4 s instead of 8 s. Unlocks Hire Associate V and Brisk Walk II on the projector.,Hired hands and lab hands work twice as fast: every 4 s instead of 8 s. Also unlocks Hire Associate V and Brisk Walk II on the projector.,Hilfs- und Laborkräfte arbeiten doppelt so schnell: alle 4 s statt alle 8 s. Schaltet außerdem HILFSKRAFT V und ZÜGIGER GANG II am Projektor frei.,Работники и лаборанты трудятся вдвое быстрее: каждые 4 с вместо 8 с. Также открывает на проекторе НАНЯТЬ СОТРУДНИКА V и БОДРЫЙ ШАГ II.,雇工和实验助手效率翻倍：每 4 秒一次，而不是 8 秒。同时在投影仪上解锁「招聘专员 V」和「快步走 II」。,Auxiliares y laborantes trabajan el doble de rápido: cada 4 s en vez de 8 s. Desbloquea también CONTRATAR AUXILIAR V y PASO LIGERO II en el proyector.,作業員と研究助手の作業速度が2倍：8秒ごとから4秒ごとに。プロジェクターの「社員採用V」「早歩きII」も解放します。,Ajudantes e ajudantes de laboratório trabalham duas vezes mais rápido: a cada 4 s em vez de 8 s. Também libera Contratar Associado V e Passo Apressado II no projetor.,Pomocnicy i laboranci pracują dwa razy szybciej: co 4 s zamiast co 8 s. Odblokowuje też na rzutniku Zatrudnienie V i Żwawy Krok II.,Les commis et les laborantins travaillent deux fois plus vite : toutes les 4 s au lieu de 8 s. Débloque aussi Embauche commis V et Pas pressé II sur le projecteur.,일손과 연구 일손이 8초가 아닌 4초마다 출발합니다. 프로젝터에서 사원 채용 V와 빠른 걸음 II가 열립니다.,Yardımcılar ve laborantlar iki kat hızlı çalışır: 8 sn yerine her 4 sn'de. Projeksiyonda Yardımcı Al V ve Seri Adım II'nin de kilidini açar.,Addetti e laboranti lavorano al doppio della velocità: ogni 4 s invece di 8 s. Sblocca anche ASSUMI COLLABORATORE V e PASSO SVELTO II sul proiettore.,Pomocné síly a laboranti pracují dvakrát rychleji: každé 4 s místo 8 s. Navíc odemkne na projektoru NÁBOR REFERENTA V a SVIŽNÁ CHŮZE II.,Працівники й лаборанти працюють удвічі швидше: кожні 4 с замість 8 с. Також відкриває на проекторі НАЙМ ПРАЦІВНИКА V і БАДЬОРИЙ КРОК II.
 MEMO: DO NOT HANDLE SPOILED CABBAGES,MEMO: DO NOT HANDLE SPOILED CABBAGES,AKTENNOTIZ: FAULES LIEGEN LASSEN,ЗАПИСКА: ГНИЛЫЕ КОЧАНЫ НЕ ТРОГАТЬ,备忘录：请勿处理变质卷心菜,CIRCULAR: NO MANIPULAR COLES PODRIDAS,通達：腐ったキャベツの取扱い禁止,MEMORANDO: NÃO MANUSEAR REPOLHOS ESTRAGADOS,OKÓLNIK: NIE DOTYKAĆ ZEPSUTYCH KAPUST,NOTE : NE PAS MANIPULER LES CHOUX AVARIÉS,메모: 상한 양배추 취급 금지,GENELGE: ÇÜRÜK LAHANALARA DOKUNULMAYACAKTIR,CIRCOLARE: NON MANEGGIARE CAVOLI GUASTI,OBĚŽNÍK: SHNILÝCH HLÁVEK SE NEDOTÝKAT,ЗАПИСКА: НЕ ТОРКАТИСЯ ЗІПСОВАНИХ КАЧАНІВ
 "Spoilage is not your concern.
 Hired hands stop throwing rotten (grey) cabbages out of the window, so they cause no fines: they leave them on the mat. A rotten one you throw out still costs a fine of 10× your price.","Spoilage is not your concern.
@@ -306,22 +231,7 @@ Trasformi i mini in Referti: la leva del tubo manda i mini del tubo al laborator
 Měňte minihlávky na Nálezy: páka potrubí posílá minihlávky z potrubí do výzkumné laboratoře (VÝZKUM), každou druhou (DĚLENÍ) nebo všechny z okna (PRODEJ). Plná laboratoř je shodí na podložku.","Деякі качани цінніші як дані.
 Міні стають Висновками: важіль труби спрямовує міні з труби в лабораторію (ДОСЛІДЖЕННЯ), кожен другий (НАВПІЛ) або всі у вікно (ПРОДАЖ). Повна лабораторія скидає їх на килимок."
 MEMO: LAB PRIORITY,MEMO: LAB PRIORITY,AKTENNOTIZ: LABOR ZUERST,ЗАПИСКА: ПРИОРИТЕТ ЛАБОРАТОРИИ,备忘录：实验室优先,CIRCULAR: LABORATORIO PRIMERO,通達：研究室優先,MEMORANDO: PRIORIDADE DO LAB,OKÓLNIK: PRIORYTET LABORATORIUM,NOTE : PRIORITÉ AU LABO,메모: 연구실 우선,GENELGE: LAB ÖNCELİĞİ,CIRCOLARE: PRIORITÀ LAB,OBĚŽNÍK: PŘEDNOST LABORATOŘE,ЗАПИСКА: ПРІОРИТЕТ ЛАБОРАТОРІЇ
-"Research cabbages are not for sale.
-More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them.","Research cabbages are not for sale.
-More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them.","Forschungskohl ist unverkäuflich.
-Mehr Befunde aus blauen Kohlköpfen: Laborkräfte nehmen sie zuerst, und Hilfskräfte verkaufen sie nicht mehr.","Исследовательские кочаны не продаются.
-Больше Результатов от синих кочанов: лаборанты берут их первыми, а работники перестают их продавать.","研究用卷心菜不予出售。
-蓝色卷心菜带来更多成果：实验助手优先取用，雇工不再出售它们。","Las coles de investigación no están a la venta.
-Más Hallazgos de las coles azules: los laborantes las cogen primero y los auxiliares dejan de venderlas.","研究用キャベツは非売品です。
-青いキャベツから所見を増やす：研究助手が優先して取り、作業員は販売しなくなります。","Repolhos de pesquisa não estão à venda.
-Mais Laudos dos repolhos azuis: os ajudantes de laboratório os pegam primeiro e os ajudantes param de vendê-los.","Kapusty badawcze nie są na sprzedaż.
-Więcej Wyników z niebieskich kapust: laboranci biorą je jako pierwsze, a pomocnicy przestają je sprzedawać.","Les choux d'étude ne sont pas à vendre.
-Plus de Constats grâce aux choux bleus : les laborantins les prennent en premier et les commis cessent de les vendre.","연구용 양배추는 판매용이 아닙니다.
-파란 양배추에서 소견이 더 나옵니다. 연구 일손이 먼저 가져가고, 일손은 더 이상 팔지 않습니다.","Araştırma lahanaları satılık değildir.
-Mavi lahanalardan daha çok Bulgu: laborantlar önce onları alır, yardımcılar onları satmayı bırakır.","I cavoli da ricerca non sono in vendita.
-Più Referti dai cavoli blu: i laboranti li prendono per primi e gli addetti smettono di venderli.","Výzkumné hlávky nejsou na prodej.
-Víc Nálezů z modrých hlávek: laboranti je berou přednostně a pomocné síly je přestanou prodávat.","Дослідні качани не продаються.
-Більше Висновків із синіх качанів: лаборанти беруть їх першими, а працівники більше їх не продають."
+"More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them.","More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them.","Mehr Befunde aus blauen Kohlköpfen: Laborkräfte nehmen sie zuerst, und Hilfskräfte verkaufen sie nicht mehr.","Больше Результатов от синих кочанов: лаборанты берут их первыми, а работники перестают их продавать.",蓝色卷心菜带来更多成果：实验助手优先取用，雇工不再出售它们。,Más Hallazgos de las coles azules: los laborantes las cogen primero y los auxiliares dejan de venderlas.,青いキャベツから所見を増やす：研究助手が優先して取り、作業員は販売しなくなります。,Mais Laudos dos repolhos azuis: os ajudantes de laboratório os pegam primeiro e os ajudantes param de vendê-los.,"Więcej Wyników z niebieskich kapust: laboranci biorą je jako pierwsze, a pomocnicy przestają je sprzedawać.",Plus de Constats grâce aux choux bleus : les laborantins les prennent en premier et les commis cessent de les vendre.,"파란 양배추에서 소견이 더 나옵니다. 연구 일손이 먼저 가져가고, 일손은 더 이상 팔지 않습니다.","Mavi lahanalardan daha çok Bulgu: laborantlar önce onları alır, yardımcılar onları satmayı bırakır.",Più Referti dai cavoli blu: i laboranti li prendono per primi e gli addetti smettono di venderli.,Víc Nálezů z modrých hlávek: laboranti je berou přednostně a pomocné síly je přestanou prodávat.,"Більше Висновків із синіх качанів: лаборанти беруть їх першими, а працівники більше їх не продають."
 REQUEST MANAGERIAL OVERSIGHT,REQUEST MANAGERIAL OVERSIGHT,AUFSICHT BEANTRAGEN,ЗАПРОСИТЬ НАДЗОР РУКОВОДСТВА,申请管理层监督,SOLICITAR SUPERVISIÓN DIRECTIVA,管理監督の要請,SOLICITAR SUPERVISÃO GERENCIAL,WNIOSEK O NADZÓR KIEROWNICZY,DEMANDE DE SUPERVISION HIÉRARCHIQUE,관리자 감독 요청,YÖNETİCİ DENETİMİ TALEP ET,RICHIESTA DI SUPERVISIONE DIRIGENZIALE,ŽÁDOST O MANAŽERSKÝ DOHLED,ЗАПИТ НА УПРАВЛІНСЬКИЙ НАГЛЯД
 "Someone will be checking.
 Every few minutes a manager sets a cabbage quota. Meet it in time for bonus coins.","Someone will be checking.
@@ -340,22 +250,7 @@ A intervalli di qualche minuto un dirigente fissa una quota di cavoli. La raggiu
 Každých pár minut stanoví manažer normu hlávek. Splňte ji včas a dostanete bonusové mince.","Хтось перевірятиме.
 Кожні кілька хвилин менеджер встановлює норму качанів. Виконайте її вчасно й отримайте бонусні монети."
 STREET TARGET PRACTICE,STREET TARGET PRACTICE,ZIELÜBUNG AUF DER STRASSE,УЛИЧНЫЙ ТИР,街头靶场练习,TIRO AL BLANCO EN LA CALLE,街頭射撃訓練,TIRO AO ALVO NA RUA,STRZELNICA ULICZNA,TIR SUR CIBLE DANS LA RUE,거리 표적 훈련,SOKAKTA HEDEF TALİMİ,TIRO A SEGNO STRADALE,CVIČNÁ STŘELBA DO ULICE,ВУЛИЧНА ПРАКТИКА ВЛУЧАННЯ
-"The street is given a target.
-About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","The street is given a target.
-About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.","Die Straße bekommt eine Zielscheibe.
-Etwa alle 60 s beleuchtet eine Lampe 15 s lang eine Kiste auf der Straße. Werfen Sie einen Kohlkopf in ihrer Richtung aus dem Fenster: Dieser Verkauf bringt zusätzlich 10× seine Münzen.","Улице назначена мишень.
-Примерно каждые 60 с фонарь на 15 с подсвечивает ящик на улице. Кочан, брошенный в окно по линии с ним, приносит сверху 10× своих монет.","街上分到了一个靶子。
-约每 60 秒，一盏灯会照亮街上的一只木箱，持续 15 秒。对准它扔出窗外的卷心菜，额外获得 10× 硬币。","La calle recibe un objetivo.
-Cada 60 s aprox. una lámpara ilumina una caja de la calle durante 15 s. Una col lanzada por la ventana en línea con ella paga además 10× sus monedas.","街頭に標的が与えられます。
-約60秒ごとに、ランプが街頭の木箱を15秒間照らします。その線上に窓から投げたキャベツは、コイン10倍を上乗せ。","A rua recebe uma meta.
-Mais ou menos a cada 60 s uma lâmpada ilumina um caixote na rua por 15 s. Um repolho jogado pela janela alinhado com ele paga 10× suas moedas a mais.","Ulica otrzymuje cel.
-Mniej więcej co 60 s lampa oświetla skrzynkę na ulicy na 15 s. Kapusta wyrzucona przez okno na jej linii daje dodatkowo 10× swoich monet.","La rue reçoit une cible.
-Environ toutes les 60 s, une lampe éclaire une caisse dans la rue pendant 15 s. Un chou lancé par la fenêtre dans son axe rapporte 10× ses pièces en plus.","거리에 표적이 주어집니다.
-약 60초마다 램프가 거리의 상자 하나를 15초간 비춥니다. 그 방향으로 창밖에 던진 양배추는 동전을 10배 추가로 받습니다.","Sokağa bir hedef verilir.
-Yaklaşık her 60 sn'de bir lamba sokaktaki bir kasayı 15 sn aydınlatır. Hizasında pencereden atılan lahana, parasının 10 katını ek olarak öder.","Alla strada viene assegnato un bersaglio.
-Circa ogni 60 s una lampada illumina una cassa in strada per 15 s. Un cavolo lanciato dalla finestra verso di essa rende 10× le monete in più.","Ulice dostává cíl.
-Zhruba každých 60 s osvítí lampa na 15 s jednu bednu v ulici. Hlávka vyhozená z okna v její ose vynese navíc 10× svých mincí.","Вулиці призначено мішень.
-Приблизно кожні 60 с ліхтар освітлює ящик на вулиці на 15 с. Качан, кинутий у вікно на одній лінії з ним, додатково приносить 10× своїх монет."
+About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.,About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top.,Etwa alle 60 s beleuchtet eine Lampe 15 s lang eine Kiste auf der Straße. Werfen Sie einen Kohlkopf in ihrer Richtung aus dem Fenster: Dieser Verkauf bringt zusätzlich 10× seine Münzen.,"Примерно каждые 60 с фонарь на 15 с подсвечивает ящик на улице. Кочан, брошенный в окно по линии с ним, приносит сверху 10× своих монет.",约每 60 秒，一盏灯会照亮街上的一只木箱，持续 15 秒。对准它扔出窗外的卷心菜，额外获得 10× 硬币。,Cada 60 s aprox. una lámpara ilumina una caja de la calle durante 15 s. Una col lanzada por la ventana en línea con ella paga además 10× sus monedas.,約60秒ごとに、ランプが街頭の木箱を15秒間照らします。その線上に窓から投げたキャベツは、コイン10倍を上乗せ。,Mais ou menos a cada 60 s uma lâmpada ilumina um caixote na rua por 15 s. Um repolho jogado pela janela alinhado com ele paga 10× suas moedas a mais.,Mniej więcej co 60 s lampa oświetla skrzynkę na ulicy na 15 s. Kapusta wyrzucona przez okno na jej linii daje dodatkowo 10× swoich monet.,"Environ toutes les 60 s, une lampe éclaire une caisse dans la rue pendant 15 s. Un chou lancé par la fenêtre dans son axe rapporte 10× ses pièces en plus.",약 60초마다 램프가 거리의 상자 하나를 15초간 비춥니다. 그 방향으로 창밖에 던진 양배추는 동전을 10배 추가로 받습니다.,"Yaklaşık her 60 sn'de bir lamba sokaktaki bir kasayı 15 sn aydınlatır. Hizasında pencereden atılan lahana, parasının 10 katını ek olarak öder.",Circa ogni 60 s una lampada illumina una cassa in strada per 15 s. Un cavolo lanciato dalla finestra verso di essa rende 10× le monete in più.,Zhruba každých 60 s osvítí lampa na 15 s jednu bednu v ulici. Hlávka vyhozená z okna v její ose vynese navíc 10× svých mincí.,"Приблизно кожні 60 с ліхтар освітлює ящик на вулиці на 15 с. Качан, кинутий у вікно на одній лінії з ним, додатково приносить 10× своїх монет."
 RESEARCH: MATERIALS HANDLING,RESEARCH: MATERIALS HANDLING,FORSCHUNG: MATERIALFLUSS,ИССЛЕДОВАНИЕ: ПОГРУЗОЧНЫЕ РАБОТЫ,研究：物料搬运,INVESTIGACIÓN: MANIPULACIÓN DE MATERIALES,研究：資材運搬,PESQUISA: MANUSEIO DE MATERIAIS,BADANIE: TRANSPORT WEWNĘTRZNY,RECHERCHE : MANUTENTION,연구: 자재 취급,ARAŞTIRMA: MALZEME TAŞIMA,RICERCA: MOVIMENTAZIONE MATERIALI,VÝZKUM: MANIPULACE S MATERIÁLEM,ДОСЛІДЖЕННЯ: ПОВОДЖЕННЯ З ВАНТАЖАМИ
 "Cabbages are found to be heavy.
 Faster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s).","Cabbages are found to be heavy.
@@ -442,22 +337,7 @@ Un raccoglitore a sinistra della scrivania. Lo clicchi per vedere vendite, incas
 Šanon vlevo na stole. Kliknutím uvidíte prodeje, výdělek za odpracovanou minutu, personál a schválení. Nic dalšího.","Може, хтось його прочитає.
 Папка ліворуч на столі. Клацніть її, щоб побачити продажі, заробіток за хвилину роботи, персонал і затвердження. Більше нічого."
 RESEARCH: CONSUMER SENTIMENT,RESEARCH: CONSUMER SENTIMENT,FORSCHUNG: VERBRAUCHERSTIMMUNG,ИССЛЕДОВАНИЕ: ПОТРЕБИТЕЛЬСКИЕ НАСТРОЕНИЯ,研究：消费者情绪,INVESTIGACIÓN: OPINIÓN DEL CONSUMIDOR,研究：消費者心理,PESQUISA: SENTIMENTO DO CONSUMIDOR,BADANIE: NASTROJE KONSUMENCKIE,RECHERCHE : MORAL DES CONSOMMATEURS,연구: 소비자 심리,ARAŞTIRMA: TÜKETİCİ EĞİLİMİ,RICERCA: SENTIMENT DEI CONSUMATORI,VÝZKUM: SPOTŘEBITELSKÁ NÁLADA,ДОСЛІДЖЕННЯ: НАСТРОЇ СПОЖИВАЧІВ
-"The street is asked how it feels.
-Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher).","The street is asked how it feels.
-Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher).","Die Straße wird nach ihrem Befinden gefragt.
-Schaltet SLOGAN IV und BRASSICA FÜR DIE MASSEN am Projektor frei (je: Die Straße akzeptiert 25% höhere Preise).","Улицу спрашивают, как она себя чувствует.
-Открывает на проекторе СЛОГАН IV и КАПУСТУ В МАССЫ (каждый: улица принимает цены на 25% выше).","已征询街上的感受。
-在投影仪上解锁「标语 IV」和「芸薹属，人民的选择」（各自：街上能接受高 25% 的价格）。","Se le pregunta a la calle cómo se siente.
-Desbloquea ESLOGAN IV y BRÁSICA PARA LAS MASAS en el proyector (cada uno: la calle acepta precios un 25% más altos).","街頭に気分を尋ねます。
-プロジェクターの「スローガンIV」「大衆のためのアブラナ」を解放（各：街頭が25%高い価格を受け入れます）。","Perguntaram à rua como ela se sente.
-Libera Slogan IV e Brassica para as Massas no projetor (cada um: a rua aceita preços 25% mais altos).","Ulicę pyta się o samopoczucie.
-Odblokowuje na rzutniku ulepszenia Slogan IV i Kapusta dla Mas (każde: ulica akceptuje ceny o 25% wyższe).","On demande à la rue comment elle va.
-Débloque Slogan IV et Le chou pour tous sur le projecteur (chacun : la rue accepte des prix 25 % plus élevés).","거리에 기분을 묻습니다.
-프로젝터에서 슬로건 IV와 만인을 위한 브라시카가 열립니다(각각 거리가 25% 더 높은 가격을 받아들임).","Sokağa nasıl hissettiği sorulur.
-Projeksiyonda Slogan IV ve Halk İçin Brassica'nın kilidini açar (her biri: sokak %25 daha yüksek fiyatları kabul eder).","Si chiede alla strada come si sente.
-Sblocca SLOGAN IV e BRASSICA PER LE MASSE sul proiettore (ciascuno: la strada accetta prezzi più alti del 25%).","Ulice je dotázána, jak se cítí.
-Odemkne na projektoru SLOGAN IV a BRUKEV PRO MASY (každé: ulice přijme o 25% vyšší ceny).","Вулицю спитали, як вона почувається.
-Відкриває на проекторі ГАСЛО IV і КАПУСТУ В МАСИ (кожне: вулиця погоджується на ціни на 25% вищі)."
+Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher).,Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher).,Schaltet SLOGAN IV und BRASSICA FÜR DIE MASSEN am Projektor frei (je: Die Straße akzeptiert 25% höhere Preise).,Открывает на проекторе СЛОГАН IV и КАПУСТУ В МАССЫ (каждый: улица принимает цены на 25% выше).,在投影仪上解锁「标语 IV」和「芸薹属，人民的选择」（各自：街上能接受高 25% 的价格）。,Desbloquea ESLOGAN IV y BRÁSICA PARA LAS MASAS en el proyector (cada uno: la calle acepta precios un 25% más altos).,プロジェクターの「スローガンIV」「大衆のためのアブラナ」を解放（各：街頭が25%高い価格を受け入れます）。,Libera Slogan IV e Brassica para as Massas no projetor (cada um: a rua aceita preços 25% mais altos).,Odblokowuje na rzutniku ulepszenia Slogan IV i Kapusta dla Mas (każde: ulica akceptuje ceny o 25% wyższe).,Débloque Slogan IV et Le chou pour tous sur le projecteur (chacun : la rue accepte des prix 25 % plus élevés).,프로젝터에서 슬로건 IV와 만인을 위한 브라시카가 열립니다(각각 거리가 25% 더 높은 가격을 받아들임).,Projeksiyonda Slogan IV ve Halk İçin Brassica'nın kilidini açar (her biri: sokak %25 daha yüksek fiyatları kabul eder).,Sblocca SLOGAN IV e BRASSICA PER LE MASSE sul proiettore (ciascuno: la strada accetta prezzi più alti del 25%).,Odemkne na projektoru SLOGAN IV a BRUKEV PRO MASY (každé: ulice přijme o 25% vyšší ceny).,Відкриває на проекторі ГАСЛО IV і КАПУСТУ В МАСИ (кожне: вулиця погоджується на ціни на 25% вищі).
 DECLARE A GOLDEN AGE,DECLARE A GOLDEN AGE,GOLDENES ZEITALTER AUSRUFEN,ОБЪЯВИТЬ ЗОЛОТОЙ ВЕК,宣布黄金时代,DECLARAR UNA EDAD DE ORO,黄金期の宣言,DECRETAR UMA ERA DE OURO,OGŁOSZENIE ZŁOTEJ ERY,DÉCRÉTER UN ÂGE D'OR,황금기 선포,ALTIN ÇAĞ İLAN ET,PROCLAMAZIONE DI UN'ETÀ DELL'ORO,VYHLÁŠENÍ ZLATÉHO VĚKU,ОГОЛОСИТИ ЗОЛОТУ ДОБУ
 "Nobody knows why.
 Every sale pays 2.5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s.","Nobody knows why.
@@ -509,37 +389,7 @@ víc, než ulice začne odmítat.","Вулиці пояснюють, чого в
 Гасла й кампанії: кожне дає змогу брати
 більше, перш ніж вулиця відмовить."
 MANUAL HANDLING,MANUAL HANDLING,HANDARBEIT,РУЧНОЙ ТРУД,人工搬运,MANIPULACIÓN MANUAL,手作業,TRABALHO MANUAL,PRACA RĘCZNA,MANUTENTION MANUELLE,수작업,EL İŞÇİLİĞİ,LAVORO MANUALE,RUČNÍ MANIPULACE,РУЧНА ПРАЦЯ
-"Work you still do yourself.
-Gets more out of your own hands: bigger packs,
-more room, minis, catches, the bin and quotas.","Work you still do yourself.
-Gets more out of your own hands: bigger packs,
-more room, minis, catches, the bin and quotas.","Arbeit, die Sie noch selbst erledigen.
-Holt mehr aus Ihren Händen heraus: größere Lieferungen,
-mehr Platz, Minis, Fänge, Eimer und Vorgaben.","Работа, которую вы ещё делаете сами.
-Больше отдачи от ваших рук: крупнее партии,
-больше места, мини, перехваты, урна и план.","仍需您亲手完成的工作。
-让您的双手发挥更大作用：更大的货包、
-更多空间、迷你菜、接菜、废料桶和指标。","El trabajo que aún hace usted.
-Saca más de sus propias manos: lotes mayores,
-más sitio, minicoles, capturas, el cubo y cuotas.","まだご自身で行う作業。
-ご自身の手の効率を上げます：大きなパック、
-広い場所、ミニ、キャッチ、ゴミ箱、ノルマ。","O trabalho que você ainda faz.
-Tira mais das suas próprias mãos: pacotes maiores,
-mais espaço, minis, capturas, a lixeira e cotas.","Praca, którą wciąż wykonuje się samemu.
-Więcej z własnych rąk: większe dostawy,
-więcej miejsca, mini, złapania, kosz i normy.","Le travail que vous faites encore vous-même.
-Vos mains rapportent plus : lots plus gros,
-plus de place, minis, prises, bac et quotas.","아직 직접 하는 일.
-손으로 하는 일의 효율을 높입니다: 더 큰 팩,
-공간, 미니, 받기, 수거통, 할당량.","Hâlâ kendiniz yaptığınız işler.
-Kendi ellerinizden daha çok verim: daha büyük paketler,
-daha çok yer, miniler, yakalamalar, kova ve kotalar.","Lavoro che svolge ancora Lei.
-Rende di più con le Sue mani: pacchi più grandi,
-più spazio, mini, prese, cestino e quote.","Práce, kterou stále děláte sami.
-Víc z vlastních rukou: větší dodávky,
-víc místa, minihlávky, chycení, koš a normy.","Робота, яку ви досі робите самі.
-Більше користі з ваших рук: більші партії,
-більше місця, міні, лови, смітник і норми."
+"Gets more out of your own hands: bigger packs, more room, minis, catches, the bin and quotas.","Gets more out of your own hands: bigger packs, more room, minis, catches, the bin and quotas.","Holt mehr aus Ihren Händen heraus: größere Lieferungen, mehr Platz, Minis, Fänge, Eimer und Vorgaben.","Больше отдачи от ваших рук: крупнее партии, больше места, мини, перехваты, урна и план.",让您的双手发挥更大作用：更大的货包、更多空间、迷你菜、接菜、废料桶和指标。,"Saca más de sus propias manos: lotes mayores, más sitio, minicoles, capturas, el cubo y cuotas.",ご自身の手の効率を上げます：大きなパック、広い場所、ミニ、キャッチ、ゴミ箱、ノルマ。,"Tira mais das suas próprias mãos: pacotes maiores, mais espaço, minis, capturas, a lixeira e cotas.","Więcej z własnych rąk: większe dostawy, więcej miejsca, mini, złapania, kosz i normy.","Vos mains rapportent plus : lots plus gros, plus de place, minis, prises, bac et quotas.","손으로 하는 일의 효율을 높입니다: 더 큰 팩, 공간, 미니, 받기, 수거통, 할당량.","Kendi ellerinizden daha çok verim: daha büyük paketler, daha çok yer, miniler, yakalamalar, kova ve kotalar.","Rende di più con le Sue mani: pacchi più grandi, più spazio, mini, prese, cestino e quote.","Víc z vlastních rukou: větší dodávky, víc místa, minihlávky, chycení, koš a normy.","Більше користі з ваших рук: більші партії, більше місця, міні, лови, смітник і норми."
 RESEARCH LAB,RESEARCH LAB,FORSCHUNGSLABOR,ЛАБОРАТОРИЯ,研究实验室,LABORATORIO,研究室,LABORATÓRIO DE PESQUISA,LABORATORIUM BADAWCZE,LABO DE RECHERCHE,연구실,ARAŞTIRMA LABORATUVARI,LABORATORIO DI RICERCA,VÝZKUMNÁ LABORATOŘ,ЛАБОРАТОРІЯ
 "Every cabbage is a lesson.
 More Findings (¶) from the lab: faster analysis,
@@ -1172,37 +1022,7 @@ Pomocné síly a laboranti se pohybují znovu o 50% rychleji
 Працівники й лаборанти рухаються ще на 50% швидше
 (2,25× початкової швидкості)."
 HIRE ASSOCIATE II,HIRE ASSOCIATE II,HILFSKRAFT II,НАНЯТЬ СОТРУДНИКА II,招聘专员 II,CONTRATAR AUXILIAR II,社員採用II,CONTRATAR ASSOCIADO II,ZATRUDNIENIE II,EMBAUCHE COMMIS II,사원 채용 II,YARDIMCI AL II,ASSUMI COLLABORATORE II,NÁBOR REFERENTA II,НАЙМ ПРАЦІВНИКА II
-"Headcount approved.
-One more hired hand throws cabbages out of the
-window: 2 instead of 1.","Headcount approved.
-One more hired hand throws cabbages out of the
-window: 2 instead of 1.","Stellenplan genehmigt.
-Eine Hilfskraft mehr wirft Kohlköpfe aus dem
-Fenster: 2 statt 1.","Штатная единица утверждена.
-Ещё один работник бросает кочаны в
-окно: 2 вместо 1.","编制已获批。
-多一名雇工把卷心菜扔出
-窗外：2 名，而不是 1 名。","Plantilla aprobada.
-Un auxiliar más lanza coles por la
-ventana: 2 en vez de 1.","増員が承認されました。
-窓からキャベツを投げる作業員が1人増えます：
-1人から2人に。","Quadro de pessoal aprovado.
-Mais um ajudante joga repolhos pela
-janela: 2 em vez de 1.","Etat zatwierdzony.
-Jeszcze jeden pomocnik wyrzuca kapusty przez
-okno: 2 zamiast 1.","Effectif approuvé.
-Un commis de plus lance des choux par la
-fenêtre : 2 au lieu de 1.","정원 승인.
-창밖으로 양배추를 던지는 일손이 1명 늘어납니다:
-1명 대신 2명.","Kadro onaylanmıştır.
-Bir yardımcı daha pencereden lahana
-atar: 1 yerine 2.","Organico approvato.
-Un altro addetto lancia cavoli fuori dalla
-finestra: 2 invece di 1.","Stav schválen.
-Další pomocná síla hází hlávky
-z okna: 2 místo 1.","Штатну одиницю затверджено.
-Ще один працівник жбурляє качани у
-вікно: 2 замість 1."
+One more hired hand throws cabbages out of the window: 2 instead of 1.,One more hired hand throws cabbages out of the window: 2 instead of 1.,Eine Hilfskraft mehr wirft Kohlköpfe aus dem Fenster: 2 statt 1.,Ещё один работник бросает кочаны в окно: 2 вместо 1.,多一名雇工把卷心菜扔出窗外：2 名，而不是 1 名。,Un auxiliar más lanza coles por la ventana: 2 en vez de 1.,窓からキャベツを投げる作業員が1人増えます：1人から2人に。,Mais um ajudante joga repolhos pela janela: 2 em vez de 1.,Jeszcze jeden pomocnik wyrzuca kapusty przez okno: 2 zamiast 1.,Un commis de plus lance des choux par la fenêtre : 2 au lieu de 1.,창밖으로 양배추를 던지는 일손이 1명 늘어납니다: 1명 대신 2명.,Bir yardımcı daha pencereden lahana atar: 1 yerine 2.,Un altro addetto lancia cavoli fuori dalla finestra: 2 invece di 1.,Další pomocná síla hází hlávky z okna: 2 místo 1.,Ще один працівник жбурляє качани у вікно: 2 замість 1.
 HIRE ASSOCIATE III,HIRE ASSOCIATE III,HILFSKRAFT III,НАНЯТЬ СОТРУДНИКА III,招聘专员 III,CONTRATAR AUXILIAR III,社員採用III,CONTRATAR ASSOCIADO III,ZATRUDNIENIE III,EMBAUCHE COMMIS III,사원 채용 III,YARDIMCI AL III,ASSUMI COLLABORATORE III,NÁBOR REFERENTA III,НАЙМ ПРАЦІВНИКА III
 "Another sleeve, same grey.
 One more hired hand throws cabbages out of the
@@ -1396,54 +1216,9 @@ z okna: 8 místo 7.","Штат укомплектовано. Бойовий ду
 Ще один працівник жбурляє качани у
 вікно: 8 замість 7."
 FASTER ANALYSIS,FASTER ANALYSIS,SCHNELLERE PRÜFUNG,УСКОРЕННЫЙ АНАЛИЗ,加速分析,ANÁLISIS MÁS RÁPIDO,分析の高速化,ANÁLISE MAIS RÁPIDA,SZYBSZA ANALIZA,ANALYSE ACCÉLÉRÉE,분석 가속,DAHA HIZLI ANALİZ,ANALISI PIÙ RAPIDA,RYCHLEJŠÍ ANALÝZA,ШВИДШИЙ АНАЛІЗ
-"The scan line is told to hurry.
-The research lab analyses a cabbage in 3.75 s, not 5 s.","The scan line is told to hurry.
-The research lab analyses a cabbage in 3.75 s, not 5 s.","Die Scanlinie wird zur Eile angehalten.
-Das Forschungslabor prüft einen Kohlkopf in 3,75 s statt 5 s.","Линии сканирования велено поторопиться.
-Лаборатория анализирует кочан за 3,75 с, а не за 5 с.","扫描线被要求加快。
-研究实验室分析一颗卷心菜只需 3.75 秒，而不是 5 秒。","Se le pide a la línea de escaneo que se dé prisa.
-El laboratorio analiza una col en 3,75 s, no en 5 s.","スキャン線に急ぐよう指示しました。
-研究室のキャベツ分析が5秒から3.75秒に。","Mandaram a linha de varredura se apressar.
-O laboratório analisa um repolho em 3,75 s, não 5 s.","Linii skanującej kazano się pospieszyć.
-Laboratorium analizuje kapustę w 3,75 s, nie 5 s.","La ligne de scan est priée de se dépêcher.
-Le labo analyse un chou en 3,75 s au lieu de 5 s.","스캔 라인에 서두르라고 지시했습니다.
-연구실이 양배추 1통을 5초가 아닌 3.75초에 분석합니다.","Tarama hattına acele etmesi söylenmiştir.
-Araştırma laboratuvarı bir lahanayı 5 sn değil 3,75 sn'de analiz eder.","Alla linea di scansione si chiede di sbrigarsi.
-Il laboratorio di ricerca analizza un cavolo in 3,75 s, non 5 s.","Skenovací linka dostala pokyn pospíšit si.
-Výzkumná laboratoř zanalyzuje hlávku za 3,75 s, ne za 5 s.","Лінії сканування велено поспішати.
-Лабораторія аналізує качан за 3,75 с, а не за 5 с."
+"The research lab analyses a cabbage in 3.75 s, not 5 s.","The research lab analyses a cabbage in 3.75 s, not 5 s.","Das Forschungslabor prüft einen Kohlkopf in 3,75 s statt 5 s.","Лаборатория анализирует кочан за 3,75 с, а не за 5 с.",研究实验室分析一颗卷心菜只需 3.75 秒，而不是 5 秒。,"El laboratorio analiza una col en 3,75 s, no en 5 s.",研究室のキャベツ分析が5秒から3.75秒に。,"O laboratório analisa um repolho em 3,75 s, não 5 s.","Laboratorium analizuje kapustę w 3,75 s, nie 5 s.","Le labo analyse un chou en 3,75 s au lieu de 5 s.",연구실이 양배추 1통을 5초가 아닌 3.75초에 분석합니다.,"Araştırma laboratuvarı bir lahanayı 5 sn değil 3,75 sn'de analiz eder.","Il laboratorio di ricerca analizza un cavolo in 3,75 s, non 5 s.","Výzkumná laboratoř zanalyzuje hlávku za 3,75 s, ne za 5 s.","Лабораторія аналізує качан за 3,75 с, а не за 5 с."
 MORE FINDINGS,MORE FINDINGS,MEHR BEFUNDE,БОЛЬШЕ РЕЗУЛЬТАТОВ,更多成果,MÁS HALLAZGOS,所見の増量,MAIS LAUDOS,WIĘCEJ WYNIKÓW,PLUS DE CONSTATS,소견 추가,DAHA ÇOK BULGU,PIÙ REFERTI,VÍC NÁLEZŮ,БІЛЬШЕ ВИСНОВКІВ
-"Standards are revised.
-Each analysed cabbage gives 1 more Finding:
-3 instead of 2.","Standards are revised.
-Each analysed cabbage gives 1 more Finding:
-3 instead of 2.","Die Standards werden überarbeitet.
-Jeder geprüfte Kohlkopf bringt 1 Befund mehr:
-3 statt 2.","Нормативы пересмотрены.
-Каждый проанализированный кочан даёт на 1 Результат
-больше: 3 вместо 2.","标准已修订。
-每颗分析过的卷心菜多给 1 份成果：
-3 份，而不是 2 份。","Se revisan los estándares.
-Cada col analizada da 1 Hallazgo más:
-3 en vez de 2.","基準が改定されました。
-分析したキャベツ1個の所見が1増えます：
-2から3に。","Os padrões foram revistos.
-Cada repolho analisado rende 1 Laudo a mais:
-3 em vez de 2.","Standardy zrewidowano.
-Każda zbadana kapusta daje 1 Wynik więcej:
-3 zamiast 2.","Les normes sont révisées.
-Chaque chou analysé donne 1 Constat de plus :
-3 au lieu de 2.","기준이 개정되었습니다.
-분석한 양배추마다 소견이 1개 더 나옵니다:
-2개 대신 3개.","Standartlar revize edilmiştir.
-Analiz edilen her lahana 1 Bulgu fazla verir:
-2 yerine 3.","Gli standard sono stati rivisti.
-Ogni cavolo analizzato dà 1 Referto in più:
-3 invece di 2.","Normy byly revidovány.
-Každá analyzovaná hlávka dá o 1 Nález víc:
-3 místo 2.","Стандарти переглянуто.
-Кожен проаналізований качан дає на 1 Висновок більше:
-3 замість 2."
+Each analysed cabbage gives 1 more Finding: 3 instead of 2.,Each analysed cabbage gives 1 more Finding: 3 instead of 2.,Jeder geprüfte Kohlkopf bringt 1 Befund mehr: 3 statt 2.,Каждый проанализированный кочан даёт на 1 Результат больше: 3 вместо 2.,每颗分析过的卷心菜多给 1 份成果：3 份，而不是 2 份。,Cada col analizada da 1 Hallazgo más: 3 en vez de 2.,分析したキャベツ1個の所見が1増えます：2から3に。,Cada repolho analisado rende 1 Laudo a mais: 3 em vez de 2.,Każda zbadana kapusta daje 1 Wynik więcej: 3 zamiast 2.,Chaque chou analysé donne 1 Constat de plus : 3 au lieu de 2.,분석한 양배추마다 소견이 1개 더 나옵니다: 2개 대신 3개.,Analiz edilen her lahana 1 Bulgu fazla verir: 2 yerine 3.,Ogni cavolo analizzato dà 1 Referto in più: 3 invece di 2.,Každá analyzovaná hlávka dá o 1 Nález víc: 3 místo 2.,Кожен проаналізований качан дає на 1 Висновок більше: 3 замість 2.
 LAB FAST TRACK,LAB FAST TRACK,LABOR-SCHNELLVERFAHREN,УСКОРЕННАЯ ПРОЦЕДУРА,实验室快速通道,LABORATORIO EXPRÉS,研究室の優先処理,VIA RÁPIDA DO LABORATÓRIO,LABORATORIUM EKSPRESOWE,LABO EXPRESS,연구실 신속 처리,HIZLI LAB,CORSIA RAPIDA LAB,ZRYCHLENÉ ŘÍZENÍ,ПРИСКОРЕНИЙ АНАЛІЗ
 "Analysis is now a formality.
 The research lab analyses a cabbage in 1.9 s, not 3.75 s.","Analysis is now a formality.
@@ -1480,54 +1255,9 @@ Každá analyzovaná hlávka dá dvojnásobek Nálezů.","Кожен висно�
 Кожен проаналізований качан дає вдвічі більше Висновків."
 SUPPLIER REVIEW,SUPPLIER REVIEW,LIEFERANTENPRÜFUNG,ПРОВЕРКА ПОСТАВЩИКА,供应商审查,REVISIÓN DE PROVEEDORES,仕入先の見直し,AVALIAÇÃO DE FORNECEDORES,PRZEGLĄD DOSTAWCÓW,AUDIT FOURNISSEURS,공급업체 심사,TEDARİKÇİ DENETİMİ,REVISIONE FORNITORI,PROVĚRKA DODAVATELE,ПЕРЕВІРКА ПОСТАЧАЛЬНИКА
 SAFETY STOCK,SAFETY STOCK,SICHERHEITSBESTAND,СТРАХОВОЙ ЗАПАС,安全库存,STOCK DE SEGURIDAD,安全在庫,ESTOQUE DE SEGURANÇA,ZAPAS BEZPIECZEŃSTWA,STOCK DE SÉCURITÉ,안전 재고,EMNİYET STOKU,SCORTA DI SICUREZZA,BEZPEČNOSTNÍ ZÁSOBA,СТРАХОВИЙ ЗАПАС
-"The order is placed earlier.
-Auto-buy orders a pack at 10 cabbages left, not 3.","The order is placed earlier.
-Auto-buy orders a pack at 10 cabbages left, not 3.","Die Bestellung erfolgt früher.
-Autokauf bestellt bei 10 Kohlköpfen Rest, nicht bei 3.","Заказ размещается раньше.
-Автозакупка заказывает партию, когда остаётся 10 кочанов, а не 3.","订单提前下达。
-自动购买在剩 10 颗卷心菜时下单，而不是 3 颗。","El pedido se hace antes.
-La compra automática pide un lote al quedar 10 coles, no 3.","発注が前倒しされます。
-自動購入が残り3個ではなく10個でパックを発注します。","O pedido sai mais cedo.
-A compra automática pede um pacote quando restam 10 repolhos, não 3.","Zamawia się wcześniej.
-Autozakup zamawia dostawę przy 10 pozostałych kapustach, nie przy 3.","La commande est passée plus tôt.
-L'achat auto commande un lot quand il reste 10 choux, pas 3.","발주가 더 일찍 나갑니다.
-자동 구매가 양배추가 3통이 아닌 10통 남았을 때 팩을 주문합니다.","Sipariş daha erken verilir.
-Otomatik alım 3 değil, 10 lahana kalınca paket sipariş eder.","L'ordine viene emesso prima.
-L'acquisto automatico ordina un pacco quando restano 10 cavoli, non 3.","Objednává se dřív.
-Autonákup objedná dodávku už při 10 zbývajících hlávkách, ne při 3.","Замовлення подається раніше.
-Автозакупівля замовляє партію, коли лишається 10 качанів, а не 3."
+"Auto-buy orders a pack at 10 cabbages left, not 3.","Auto-buy orders a pack at 10 cabbages left, not 3.","Autokauf bestellt bei 10 Kohlköpfen Rest, nicht bei 3.","Автозакупка заказывает партию, когда остаётся 10 кочанов, а не 3.",自动购买在剩 10 颗卷心菜时下单，而不是 3 颗。,"La compra automática pide un lote al quedar 10 coles, no 3.",自動購入が残り3個ではなく10個でパックを発注します。,"A compra automática pede um pacote quando restam 10 repolhos, não 3.","Autozakup zamawia dostawę przy 10 pozostałych kapustach, nie przy 3.","L'achat auto commande un lot quand il reste 10 choux, pas 3.",자동 구매가 양배추가 3통이 아닌 10통 남았을 때 팩을 주문합니다.,"Otomatik alım 3 değil, 10 lahana kalınca paket sipariş eder.","L'acquisto automatico ordina un pacco quando restano 10 cavoli, non 3.","Autonákup objedná dodávku už při 10 zbývajících hlávkách, ne při 3.","Автозакупівля замовляє партію, коли лишається 10 качанів, а не 3."
 PRICE DISCIPLINE,PRICE DISCIPLINE,PREISDISZIPLIN,ЦЕНОВАЯ ДИСЦИПЛИНА,价格纪律,DISCIPLINA DE PRECIOS,価格規律,DISCIPLINA DE PREÇO,DYSCYPLINA CENOWA,DISCIPLINE TARIFAIRE,가격 규율,FİYAT DİSİPLİNİ,DISCIPLINA DEI PREZZI,CENOVÁ KÁZEŇ,ЦІНОВА ДИСЦИПЛІНА
-"The order waits for a fair price.
-Auto-buy pays less: it waits for the base pack
-price or lower (not up to 150%), unless stock runs out.","The order waits for a fair price.
-Auto-buy pays less: it waits for the base pack
-price or lower (not up to 150%), unless stock runs out.","Die Bestellung wartet auf einen fairen Preis.
-Autokauf zahlt weniger: Er wartet auf den Grundpreis
-oder weniger (nicht bis 150%), außer der Bestand geht aus.","Заказ ждёт справедливой цены.
-Автозакупка платит меньше: ждёт базовой цены партии
-или ниже (а не до 150%), если запас не кончился.","订单会等一个公道价。
-自动购买花费更少：它等到货包基础价
-或更低时才买（不再接受最高 150%），除非库存耗尽。","El pedido espera a un precio justo.
-La compra automática paga menos: espera al precio
-base del lote o menos (no hasta el 150%), salvo si se agotan las existencias.","発注は適正価格を待ちます。
-自動購入の支払いが減ります：在庫切れでない限り、パック
-基本価格以下になるまで待ちます（150%までではなく）。","O pedido espera um preço justo.
-A compra automática paga menos: espera o preço base
-do pacote ou menos (não até 150%), a não ser que o estoque acabe.","Zamówienie czeka na uczciwą cenę.
-Autozakup płaci mniej: czeka na bazową cenę
-dostawy lub niższą (nie do 150%), chyba że skończy się zapas.","La commande attend un prix correct.
-L'achat auto paie moins : il attend le prix de base
-du lot ou moins (pas jusqu'à 150 %), sauf rupture de stock.","발주는 적정가를 기다립니다.
-자동 구매가 덜 씁니다: 재고가 바닥나지 않는 한
-기본 팩 가격 이하가 될 때까지 기다립니다(150%까지 아님).","Sipariş makul bir fiyatı bekler.
-Otomatik alım daha az öder: stok bitmedikçe temel paket
-fiyatını veya altını bekler (%150'ye kadar değil).","L'ordine attende un prezzo equo.
-L'acquisto automatico paga meno: attende il prezzo base
-del pacco o inferiore (non fino al 150%), salvo esaurimento scorte.","Objednávka počká na férovou cenu.
-Autonákup platí méně: čeká na základní cenu
-dodávky nebo nižší (ne až 150%), pokud nedojde zásoba.","Замовлення чекає на справедливу ціну.
-Автозакупівля платить менше: чекає базової ціни
-партії чи нижчої (не до 150%), хіба що запас скінчиться."
+"Auto-buy pays less: it waits for the base pack price or lower (not up to 150%), unless stock runs out.","Auto-buy pays less: it waits for the base pack price or lower (not up to 150%), unless stock runs out.","Autokauf zahlt weniger: Er wartet auf den Grundpreis oder weniger (nicht bis 150%), außer der Bestand geht aus.","Автозакупка платит меньше: ждёт базовой цены партии или ниже (а не до 150%), если запас не кончился.",自动购买花费更少：它等到货包基础价或更低时才买（不再接受最高 150%），除非库存耗尽。,"La compra automática paga menos: espera al precio base del lote o menos (no hasta el 150%), salvo si se agotan las existencias.",自動購入の支払いが減ります：在庫切れでない限り、パック基本価格以下になるまで待ちます（150%までではなく）。,"A compra automática paga menos: espera o preço base do pacote ou menos (não até 150%), a não ser que o estoque acabe.","Autozakup płaci mniej: czeka na bazową cenę dostawy lub niższą (nie do 150%), chyba że skończy się zapas.","L'achat auto paie moins : il attend le prix de base du lot ou moins (pas jusqu'à 150 %), sauf rupture de stock.",자동 구매가 덜 씁니다: 재고가 바닥나지 않는 한 기본 팩 가격 이하가 될 때까지 기다립니다(150%까지 아님).,Otomatik alım daha az öder: stok bitmedikçe temel paket fiyatını veya altını bekler (%150'ye kadar değil).,"L'acquisto automatico paga meno: attende il prezzo base del pacco o inferiore (non fino al 150%), salvo esaurimento scorte.","Autonákup platí méně: čeká na základní cenu dodávky nebo nižší (ne až 150%), pokud nedojde zásoba.","Автозакупівля платить менше: чекає базової ціни партії чи нижчої (не до 150%), хіба що запас скінчиться."
 HIRE ASSOCIATE IX,HIRE ASSOCIATE IX,HILFSKRAFT IX,НАНЯТЬ СОТРУДНИКА IX,招聘专员 IX,CONTRATAR AUXILIAR IX,社員採用IX,CONTRATAR ASSOCIADO IX,ZATRUDNIENIE IX,EMBAUCHE COMMIS IX,사원 채용 IX,YARDIMCI AL IX,ASSUMI COLLABORATORE IX,NÁBOR REFERENTA IX,НАЙМ ПРАЦІВНИКА IX
 "Desks are now shared in shifts.
 One more hired hand throws cabbages out of the
@@ -1849,54 +1579,9 @@ Zvyšte cenu a vyberte rozdíl.","Інші овочі на розгляді.
 Вулиця погоджується на ціни на 25% вищі.
 Підвищте ціну й заробіть більше."
 FIRMWARE UPDATE,FIRMWARE UPDATE,FIRMWARE-UPDATE,ОБНОВЛЕНИЕ ПРОШИВКИ,固件更新,ACTUALIZACIÓN DE FIRMWARE,ファームウェア更新,ATUALIZAÇÃO DE FIRMWARE,AKTUALIZACJA OPROGRAMOWANIA,MISE À JOUR DU FIRMWARE,펌웨어 업데이트,YAZILIM GÜNCELLEMESİ,AGGIORNAMENTO FIRMWARE,AKTUALIZACE FIRMWARU,ОНОВЛЕННЯ ПРОШИВКИ
-"The unit is told to hurry.
-Coin robots drive 50% faster.","The unit is told to hurry.
-Coin robots drive 50% faster.","Das Gerät wird zur Eile angehalten.
-Münzroboter fahren 50% schneller.","Аппарату велено поторопиться.
-Роботы ездят на 50% быстрее.","设备被要求加快速度。
-硬币机器人行驶速度提高 50%。","Se le pide a la unidad que se dé prisa.
-Los robots recaudadores van un 50% más rápido.","装置に急ぐよう指示しました。
-コインロボットの走行が50%速くなります。","Mandaram a unidade se apressar.
-Os robôs de moedas andam 50% mais rápido.","Jednostce kazano się pospieszyć.
-Roboty na monety jeżdżą o 50% szybciej.","L'unité est priée de se dépêcher.
-Les robots collecteurs roulent 50 % plus vite.","장치에 서두르라고 지시했습니다.
-동전 로봇이 50% 빨리 달립니다.","Üniteye acele etmesi söylenir.
-Para robotları %50 daha hızlı gider.","All'unità si chiede di sbrigarsi.
-I robot vanno il 50% più veloci.","Jednotka dostala pokyn pospíšit si.
-Sběrní roboti jezdí o 50% rychleji.","Пристрою велено поспішати.
-Роботи-збирачі їздять на 50% швидше."
+Coin robots drive 50% faster.,Coin robots drive 50% faster.,Münzroboter fahren 50% schneller.,Роботы ездят на 50% быстрее.,硬币机器人行驶速度提高 50%。,Los robots recaudadores van un 50% más rápido.,コインロボットの走行が50%速くなります。,Os robôs de moedas andam 50% mais rápido.,Roboty na monety jeżdżą o 50% szybciej.,Les robots collecteurs roulent 50 % plus vite.,동전 로봇이 50% 빨리 달립니다.,Para robotları %50 daha hızlı gider.,I robot vanno il 50% più veloci.,Sběrní roboti jezdí o 50% rychleji.,Роботи-збирачі їздять на 50% швидше.
 SECOND UNIT,SECOND UNIT,ZWEITES GERÄT,ВТОРОЙ АППАРАТ,第二台设备,SEGUNDA UNIDAD,2号機,SEGUNDA UNIDADE,DRUGA JEDNOSTKA,DEUXIÈME UNITÉ,2호기,İKİNCİ ÜNİTE,SECONDA UNITÀ,DRUHÁ JEDNOTKA,ДРУГИЙ ПРИСТРІЙ
-"A second unit is unboxed, with a bigger bag.
-A second coin robot docks on the mat.
-Each robot carries 24 coins per trip, not 12.","A second unit is unboxed, with a bigger bag.
-A second coin robot docks on the mat.
-Each robot carries 24 coins per trip, not 12.","Ein zweites Gerät wird ausgepackt, mit größerem Beutel.
-Ein zweiter Münzroboter dockt an der Matte an.
-Jeder Roboter trägt 24 Münzen pro Fahrt, nicht 12.","Распакован второй аппарат, с мешком побольше.
-На коврике встаёт второй робот.
-Каждый робот везёт 24 монеты за рейс, а не 12.","第二台设备已开箱，配了更大的袋子。
-第二台硬币机器人停靠在桌垫上。
-每台机器人每趟运 24 枚硬币，而不是 12 枚。","Se desembala una segunda unidad, con una bolsa mayor.
-Un segundo robot recaudador atraca en el tapete.
-Cada robot lleva 24 monedas por viaje, no 12.","袋の大きい2号機が開梱されます。
-マットに2台目のコインロボットが配備されます。
-各ロボットの運搬量が1往復12枚から24枚に。","Uma segunda unidade sai da caixa, com um saco maior.
-Um segundo robô de moedas atraca no tapete.
-Cada robô leva 24 moedas por viagem, não 12.","Rozpakowano drugą jednostkę, z większym workiem.
-Na podkładce dokuje drugi robot na monety.
-Każdy robot zabiera 24 monety na kurs, nie 12.","Une deuxième unité est déballée, avec un sac plus grand.
-Un deuxième robot collecteur s'amarre au tapis.
-Chaque robot emporte 24 pièces par tournée, pas 12.","더 큰 주머니를 단 2호기를 개봉했습니다.
-두 번째 동전 로봇이 매트에 배치됩니다.
-로봇마다 한 번에 12개가 아닌 24개를 나릅니다.","Daha büyük torbalı ikinci bir ünite kutudan çıkarılır.
-Altlığa ikinci bir para robotu yanaşır.
-Her robot seferde 12 değil, 24 para taşır.","Si disimballa una seconda unità, con un sacco più grande.
-Un secondo robot attracca al sottomano.
-Ogni robot porta 24 monete per giro, non 12.","Vybalena druhá jednotka s větším pytlem.
-Na podložce kotví druhý sběrný robot.
-Každý robot unese 24 mincí na cestu, ne 12.","Розпаковано другий пристрій, із більшою сумкою.
-На килимку стає другий робот-збирач.
-Кожен робот везе 24 монети за рейс, а не 12."
+"A second coin robot docks on the mat. Each robot carries 24 coins per trip, not 12.","A second coin robot docks on the mat. Each robot carries 24 coins per trip, not 12.","Ein zweiter Münzroboter dockt an der Matte an. Jeder Roboter trägt 24 Münzen pro Fahrt, nicht 12.","На коврике встаёт второй робот. Каждый робот везёт 24 монеты за рейс, а не 12.",第二台硬币机器人停靠在桌垫上。每台机器人每趟运 24 枚硬币，而不是 12 枚。,"Un segundo robot recaudador atraca en el tapete. Cada robot lleva 24 monedas por viaje, no 12.",マットに2台目のコインロボットが配備されます。各ロボットの運搬量が1往復12枚から24枚に。,"Um segundo robô de moedas atraca no tapete. Cada robô leva 24 moedas por viagem, não 12.","Na podkładce dokuje drugi robot na monety. Każdy robot zabiera 24 monety na kurs, nie 12.","Un deuxième robot collecteur s'amarre au tapis. Chaque robot emporte 24 pièces par tournée, pas 12.",두 번째 동전 로봇이 매트에 배치됩니다. 로봇마다 한 번에 12개가 아닌 24개를 나릅니다.,"Altlığa ikinci bir para robotu yanaşır. Her robot seferde 12 değil, 24 para taşır.","Un secondo robot attracca al sottomano. Ogni robot porta 24 monete per giro, non 12.","Na podložce kotví druhý sběrný robot. Každý robot unese 24 mincí na cestu, ne 12.","На килимку стає другий робот-збирач. Кожен робот везе 24 монети за рейс, а не 12."
 FIRMWARE UPDATE II,FIRMWARE UPDATE II,FIRMWARE-UPDATE II,ОБНОВЛЕНИЕ ПРОШИВКИ II,固件更新 II,ACTUALIZACIÓN DE FIRMWARE II,ファームウェア更新II,ATUALIZAÇÃO DE FIRMWARE II,AKTUALIZACJA II,MISE À JOUR DU FIRMWARE II,펌웨어 업데이트 II,YAZILIM GÜNCELLEMESİ II,AGGIORNAMENTO FIRMWARE II,AKTUALIZACE FIRMWARU II,ОНОВЛЕННЯ ПРОШИВКИ II
 "Obstacle detection is disabled. The unit is louder.
 Coin robots drive 50% faster again and suck up
@@ -2222,37 +1907,7 @@ I robot vanno il 50% più veloci.","Brzdění je nově volitelné a zaznamenáv�
 Sběrní roboti jezdí o 50% rychleji.","Гальмування тепер необов'язкове й заноситься в журнал.
 Роботи-збирачі їздять на 50% швидше."
 BAG CONSOLIDATION,BAG CONSOLIDATION,BEUTEL-KONSOLIDIERUNG,ОБЪЕДИНЕНИЕ МЕШКОВ,袋子合并,CONSOLIDACIÓN DE SACOS,袋の統合,CONSOLIDAÇÃO DE SACAS,KONSOLIDACJA WORKÓW,FUSION DES SACS,자루 통합,TORBA BİRLEŞTİRMESİ,ACCORPAMENTO SACCHI,SLOUČENÍ PYTLŮ,КОНСОЛІДАЦІЯ МІШКІВ
-"Two sacks are merged into one larger sack.
-Each coin robot carries 150 coins per trip
-before it drives home, not 100.","Two sacks are merged into one larger sack.
-Each coin robot carries 150 coins per trip
-before it drives home, not 100.","Zwei Säcke werden zu einem größeren zusammengelegt.
-Jeder Münzroboter trägt 150 Münzen pro Fahrt,
-bevor er heimfährt, nicht 100.","Два куля объединены в один, побольше.
-Каждый робот везёт 150 монет за рейс,
-прежде чем вернуться, а не 100.","两个麻袋合并成一个更大的麻袋。
-每台硬币机器人每趟回程前
-可运 150 枚硬币，而不是 100 枚。","Dos sacos se fusionan en un saco mayor.
-Cada robot lleva 150 monedas por viaje
-antes de volver a la base, no 100.","大袋2つを、より大きな大袋1つに統合しました。
-各コインロボットが帰還前に運ぶコインが
-1往復100枚から150枚に。","Duas sacas foram fundidas numa saca maior.
-Cada robô leva 150 moedas por viagem
-antes de voltar para a base, não 100.","Dwa wory połączono w jeden większy wór.
-Każdy robot zabiera 150 monet na kurs
-przed powrotem do bazy, nie 100.","Deux sacs de jute sont fusionnés en un plus grand.
-Chaque robot collecteur emporte 150 pièces par tournée
-avant de rentrer, pas 100.","자루 두 개를 더 큰 자루 하나로 합쳤습니다.
-동전 로봇이 복귀 전 한 번에 100개가 아닌
-150개를 나릅니다.","İki çuval daha büyük tek bir çuvalda birleştirilir.
-Her para robotu eve dönmeden önce seferde
-100 değil, 150 para taşır.","Due balle vengono accorpate in una balla più grande.
-Ogni robot porta 150 monete per giro
-prima di tornare alla base, non 100.","Dva žoky byly sloučeny do jednoho většího.
-Každý sběrný robot unese 150 mincí na cestu,
-než odjede domů, ne 100.","Два мішки об'єднано в один більший.
-Кожен робот-збирач везе 150 монет за рейс,
-перш ніж їхати на базу, а не 100."
+"Each coin robot carries 150 coins per trip before it drives home, not 100.","Each coin robot carries 150 coins per trip before it drives home, not 100.","Jeder Münzroboter trägt 150 Münzen pro Fahrt, bevor er heimfährt, nicht 100.","Каждый робот везёт 150 монет за рейс, прежде чем вернуться, а не 100.",每台硬币机器人每趟回程前可运 150 枚硬币，而不是 100 枚。,"Cada robot lleva 150 monedas por viaje antes de volver a la base, no 100.",各コインロボットが帰還前に運ぶコインが1往復100枚から150枚に。,"Cada robô leva 150 moedas por viagem antes de voltar para a base, não 100.","Każdy robot zabiera 150 monet na kurs przed powrotem do bazy, nie 100.","Chaque robot collecteur emporte 150 pièces par tournée avant de rentrer, pas 100.",동전 로봇이 복귀 전 한 번에 100개가 아닌 150개를 나릅니다.,"Her para robotu eve dönmeden önce seferde 100 değil, 150 para taşır.","Ogni robot porta 150 monete per giro prima di tornare alla base, non 100.","Každý sběrný robot unese 150 mincí na cestu, než odjede domů, ne 100.","Кожен робот-збирач везе 150 монет за рейс, перш ніж їхати на базу, а не 100."
 FIFTH UNIT,FIFTH UNIT,FÜNFTES GERÄT,ПЯТЫЙ АППАРАТ,第五台设备,QUINTA UNIDAD,5号機,QUINTA UNIDADE,PIĄTA JEDNOSTKA,CINQUIÈME UNITÉ,5호기,BEŞİNCİ ÜNİTE,QUINTA UNITÀ,PÁTÁ JEDNOTKA,П'ЯТИЙ ПРИСТРІЙ
 "The fifth unit reports to the fourth.
 A fifth coin robot docks on the mat:
@@ -2303,22 +1958,7 @@ I robot aspirano monete da una distanza maggiore del 50%.","Vypůjčeno od úkli
 Sběrní roboti nasávají mince z o 50% větší vzdálenosti.","Позичено в прибиральників вулиць. Не повернуто.
 Роботи-збирачі всмоктують монети з 50% більшої відстані."
 SECOND BENCH,SECOND BENCH,ZWEITER PRÜFTISCH,ВТОРОЙ СТЕНД,第二个工作台,SEGUNDO BANCO,作業台増設,SEGUNDA BANCADA,DRUGIE STANOWISKO,DEUXIÈME PAILLASSE,작업대 2호,İKİNCİ TEZGÂH,SECONDO BANCO,DRUHÉ PRACOVNÍ MÍSTO,ДРУГИЙ СТЕНД
-"A second bench in the lab.
-The research lab analyses 2 cabbages at once, not 1.","A second bench in the lab.
-The research lab analyses 2 cabbages at once, not 1.","Ein zweiter Prüftisch im Labor.
-Das Forschungslabor prüft 2 Kohlköpfe zugleich, nicht 1.","Второй стенд в лаборатории.
-Лаборатория анализирует 2 кочана сразу, а не 1.","实验室里多了一个工作台。
-研究实验室同时分析 2 颗卷心菜，而不是 1 颗。","Un segundo banco de análisis en el laboratorio.
-El laboratorio analiza 2 coles a la vez, no 1.","研究室に2台目の作業台。
-研究室が一度に分析するキャベツが1個から2個に。","Uma segunda bancada no laboratório.
-O laboratório analisa 2 repolhos de uma vez, não 1.","Drugie stanowisko w laboratorium.
-Laboratorium analizuje 2 kapusty naraz, nie 1.","Une deuxième paillasse au labo.
-Le labo analyse 2 choux à la fois, pas 1.","연구실에 작업대가 하나 더 놓입니다.
-연구실이 양배추를 1통이 아닌 2통씩 동시에 분석합니다.","Laboratuvarda ikinci bir tezgâh.
-Araştırma laboratuvarı aynı anda 1 değil, 2 lahana analiz eder.","Un secondo banco in laboratorio.
-Il laboratorio di ricerca analizza 2 cavoli alla volta, non 1.","Druhé pracovní místo v laboratoři.
-Výzkumná laboratoř analyzuje 2 hlávky naráz, ne 1.","Другий стенд у лабораторії.
-Лабораторія аналізує 2 качани одночасно, а не 1."
+"The research lab analyses 2 cabbages at once, not 1.","The research lab analyses 2 cabbages at once, not 1.","Das Forschungslabor prüft 2 Kohlköpfe zugleich, nicht 1.","Лаборатория анализирует 2 кочана сразу, а не 1.",研究实验室同时分析 2 颗卷心菜，而不是 1 颗。,"El laboratorio analiza 2 coles a la vez, no 1.",研究室が一度に分析するキャベツが1個から2個に。,"O laboratório analisa 2 repolhos de uma vez, não 1.","Laboratorium analizuje 2 kapusty naraz, nie 1.","Le labo analyse 2 choux à la fois, pas 1.",연구실이 양배추를 1통이 아닌 2통씩 동시에 분석합니다.,"Araştırma laboratuvarı aynı anda 1 değil, 2 lahana analiz eder.","Il laboratorio di ricerca analizza 2 cavoli alla volta, non 1.","Výzkumná laboratoř analyzuje 2 hlávky naráz, ne 1.","Лабораторія аналізує 2 качани одночасно, а не 1."
 THIRD BENCH,THIRD BENCH,DRITTER PRÜFTISCH,ТРЕТИЙ СТЕНД,第三个工作台,TERCER BANCO,作業台増設II,TERCEIRA BANCADA,TRZECIE STANOWISKO,TROISIÈME PAILLASSE,작업대 3호,ÜÇÜNCÜ TEZGÂH,TERZO BANCO,TŘETÍ PRACOVNÍ MÍSTO,ТРЕТІЙ СТЕНД
 "The lab is now an institute.
 The research lab analyses 3 cabbages at once, not 2.","The lab is now an institute.
@@ -2537,22 +2177,7 @@ upravuje cenu každých 0,5 s, ne 1 s.","Консультант тепер ви�
 Його рука перетинає стіл удвічі швидше й
 коригує ціну кожні 0,5 с, а не 1 с."
 GOLD STANDARD,GOLD STANDARD,GOLDSTANDARD,ЗОЛОТОЙ СТАНДАРТ,金本位,PATRÓN ORO,金本位制,PADRÃO-OURO,STANDARD ZŁOTA,ÉTALON-OR,금본위제,ALTIN STANDART,GOLD STANDARD,ZLATÝ STANDARD,ЗОЛОТИЙ СТАНДАРТ
-"The Golden Age is revalued upwards.
-During a Golden Age, sales pay 6× instead of 2.5×.","The Golden Age is revalued upwards.
-During a Golden Age, sales pay 6× instead of 2.5×.","Das Goldene Zeitalter wird aufgewertet.
-Im Goldenen Zeitalter bringen Verkäufe 6× statt 2,5×.","Золотой век переоценён в сторону повышения.
-В Золотой век продажи приносят 6× вместо 2,5×.","黄金时代已向上重估。
-黄金时代期间，销售收入 6×，而不是 2.5×。","La Edad de Oro se revaloriza.
-Durante una Edad de Oro, las ventas pagan 6× en vez de 2,5×.","黄金期が上方修正されました。
-黄金期中の販売が2.5倍から6倍に。","A Era de Ouro foi reavaliada para cima.
-Durante uma Era de Ouro, as vendas pagam 6× em vez de 2,5×.","Złotą Erę przeszacowano w górę.
-W Złotej Erze sprzedaż daje 6× zamiast 2,5×.","L'âge d'or est réévalué à la hausse.
-Pendant un âge d'or, les ventes rapportent 6× au lieu de 2,5×.","황금기의 가치가 상향 재평가되었습니다.
-황금기 동안 판매가 2.5배가 아닌 6배를 받습니다.","Altın Çağ yukarı yönlü yeniden değerlenmiştir.
-Altın Çağ'da satışlar 2,5× yerine 6× öder.","L'Età dell'Oro viene rivalutata al rialzo.
-Durante un'Età dell'Oro le vendite rendono 6× invece di 2,5×.","Zlatý věk byl přeceněn směrem nahoru.
-Během Zlatého věku vynesou prodeje 6× místo 2,5×.","Золоту добу переоцінено в бік збільшення.
-Під час Золотої доби продажі дають 6× замість 2,5×."
+"During a Golden Age, sales pay 6× instead of 2.5×.","During a Golden Age, sales pay 6× instead of 2.5×.","Im Goldenen Zeitalter bringen Verkäufe 6× statt 2,5×.","В Золотой век продажи приносят 6× вместо 2,5×.",黄金时代期间，销售收入 6×，而不是 2.5×。,"Durante una Edad de Oro, las ventas pagan 6× en vez de 2,5×.",黄金期中の販売が2.5倍から6倍に。,"Durante uma Era de Ouro, as vendas pagam 6× em vez de 2,5×.","W Złotej Erze sprzedaż daje 6× zamiast 2,5×.","Pendant un âge d'or, les ventes rapportent 6× au lieu de 2,5×.",황금기 동안 판매가 2.5배가 아닌 6배를 받습니다.,"Altın Çağ'da satışlar 2,5× yerine 6× öder.","Durante un'Età dell'Oro le vendite rendono 6× invece di 2,5×.","Během Zlatého věku vynesou prodeje 6× místo 2,5×.","Під час Золотої доби продажі дають 6× замість 2,5×."
 PROLONGED PROSPERITY,PROLONGED PROSPERITY,VERLÄNGERTE BLÜTEZEIT,ЗАТЯЖНОЕ ПРОЦВЕТАНИЕ,持久繁荣,PROSPERIDAD PROLONGADA,繁栄の延長,PROSPERIDADE PROLONGADA,PRZEDŁUŻONY DOBROBYT,PROSPÉRITÉ PROLONGÉE,장기 호황,UZUN SÜRELİ REFAH,PROSPERITÀ PROLUNGATA,PRODLOUŽENÁ PROSPERITA,ЗАТЯЖНЕ ПРОЦВІТАННЯ
 "The Golden Age is extended by memo.
 It lasts 30 s instead of 20 s.","The Golden Age is extended by memo.
@@ -2605,22 +2230,7 @@ Una presa mancata dimezza il bonus prese invece di azzerarlo.","Zachycení se po
 Nechycená hlávka bonus za chycení sníží na polovinu, místo aby ho ukončila.","Перехоплення зараховують щедро.
 Пропущений лов зменшує бонус удвічі, а не скасовує."
 UNCAPPED ENTHUSIASM,UNCAPPED ENTHUSIASM,UNBEGRENZTER EIFER,БЕЗГРАНИЧНЫЙ ЭНТУЗИАЗМ,热情不设上限,ENTUSIASMO SIN TECHO,熱意の上限撤廃,ENTUSIASMO SEM TETO,ENTUZJAZM BEZ LIMITU,ENTHOUSIASME DÉPLAFONNÉ,무한 열정,TAVANSIZ ŞEVK,ENTUSIASMO SENZA LIMITI,NEOMEZENÉ NADŠENÍ,НЕОБМЕЖЕНИЙ ЕНТУЗІАЗМ
-"The ceiling is raised by memo.
-The combo tops out at +100% instead of +50%.","The ceiling is raised by memo.
-The catch bonus goes up to +100% instead of +50%.","Die Obergrenze wird per Aktennotiz angehoben.
-Der Fangbonus reicht bis +100% statt +50%.","Потолок поднят служебной запиской.
-Бонус за перехваты растёт до +100% вместо +50%.","上限已由备忘录提高。
-接菜奖励最高可达 +100%，而不是 +50%。","El techo se eleva por circular.
-La prima por captura llega hasta +100% en vez de +50%.","天井は通達により引き上げられました。
-キャッチボーナスの上限が+50%から+100%に。","O teto foi elevado por memorando.
-O bônus de capturas vai até +100% em vez de +50%.","Sufit podniesiono okólnikiem.
-Premia za złapania rośnie do +100% zamiast +50%.","Le plafond est relevé par note de service.
-Le bonus de prise monte jusqu'à +100 % au lieu de +50 %.","천장을 메모로 높였습니다.
-받기 보너스가 +50%가 아닌 최대 +100%까지 오릅니다.","Tavan iç yazıyla yükseltilmiştir.
-Yakalama primi +%50 yerine +%100'e kadar çıkar.","Il tetto è alzato per circolare.
-Il bonus prese arriva a +100% invece di +50%.","Strop byl zvýšen oběžníkem.
-Bonus za chycení jde až na +100% místo +50%.","Стелю піднято запискою.
-Бонус за лови сягає +100% замість +50%."
+The combo tops out at +100% instead of +50%.,The catch bonus goes up to +100% instead of +50%.,Der Fangbonus reicht bis +100% statt +50%.,Бонус за перехваты растёт до +100% вместо +50%.,接菜奖励最高可达 +100%，而不是 +50%。,La prima por captura llega hasta +100% en vez de +50%.,キャッチボーナスの上限が+50%から+100%に。,O bônus de capturas vai até +100% em vez de +50%.,Premia za złapania rośnie do +100% zamiast +50%.,Le bonus de prise monte jusqu'à +100 % au lieu de +50 %.,받기 보너스가 +50%가 아닌 최대 +100%까지 오릅니다.,Yakalama primi +%50 yerine +%100'e kadar çıkar.,Il bonus prese arriva a +100% invece di +50%.,Bonus za chycení jde až na +100% místo +50%.,Бонус за лови сягає +100% замість +50%.
 REFLEX TRAINING,REFLEX TRAINING,REFLEXSCHULUNG,ТРЕНИРОВКА РЕФЛЕКСОВ,反射训练,ENTRENAMIENTO DE REFLEJOS,反射神経研修,TREINO DE REFLEXOS,TRENING REFLEKSU,FORMATION AUX RÉFLEXES,반사 신경 훈련,REFLEKS EĞİTİMİ,ADDESTRAMENTO RIFLESSI,TRÉNINK REFLEXŮ,ТРЕНУВАННЯ РЕФЛЕКСІВ
 "A mandatory seminar on catching things.
 Each catch adds +20% to sales instead of +10%.","A mandatory seminar on catching things.
@@ -2639,37 +2249,7 @@ Ogni presa aggiunge +20% alle vendite invece di +10%.","Povinný seminář o chy
 Každé chycení přidá k prodejům +20% místo +10%.","Обов'язковий семінар із ловіння предметів.
 Кожен лов додає до продажів +20% замість +10%."
 WIDER RECEPTACLE,WIDER RECEPTACLE,BREITERER EIMER,УВЕЛИЧЕННАЯ ЁМКОСТЬ,加宽容器,RECEPTÁCULO AMPLIO,大型受け口,RECEPTÁCULO MAIS LARGO,SZERSZY POJEMNIK,RÉCEPTACLE ÉLARGI,수거구 확장,GENİŞ HAZNE,RECIPIENTE PIÙ AMPIO,ŠIRŠÍ NÁDOBA,ШИРШИЙ ПРИЙМАЧ
-"A larger bin is requisitioned.
-The bin's opening is 35% wider: cabbages dropped
-near it fall in from further away.","A larger bin is requisitioned.
-The bin's opening is 35% wider: cabbages dropped
-near it fall in from further away.","Ein größerer Eimer wird angefordert.
-Die Öffnung ist 35% breiter: Kohlköpfe in der Nähe
-fallen auch aus größerem Abstand hinein.","Выделена урна побольше.
-Отверстие урны на 35% шире: кочаны, упавшие
-рядом, попадают в неё с большего расстояния.","已申领一个更大的废料桶。
-废料桶开口加宽 35%：落在附近的
-卷心菜从更远处也能掉进去。","Se solicita un cubo más grande.
-La boca del cubo es un 35% más ancha: las coles
-soltadas cerca caen dentro desde más lejos.","大きなゴミ箱が申請されました。
-ゴミ箱の口が35%広がります：近くに落とした
-キャベツが、より遠くからでも入ります。","Foi requisitada uma lixeira maior.
-A boca da lixeira fica 35% mais larga: repolhos soltos
-perto dela caem dentro de mais longe.","Zamówiono większy kosz.
-Otwór kosza jest o 35% szerszy: kapusty upuszczone
-obok wpadają z większej odległości.","Un bac plus grand est réquisitionné.
-L'ouverture du bac est 35 % plus large : les choux lâchés
-à proximité y tombent de plus loin.","더 큰 수거통을 지급 요청했습니다.
-수거통 입구가 35% 넓어집니다: 근처에 떨어진
-양배추가 더 멀리서도 들어갑니다.","Daha büyük bir kova talep edilmiştir.
-Kovanın ağzı %35 daha geniş: yakınına düşen
-lahanalar daha uzaktan içine girer.","Si requisisce un cestino più grande.
-L'apertura del cestino è più larga del 35%: i cavoli lasciati
-cadere vicino ci finiscono dentro da più lontano.","Byl vyžádán větší koš.
-Otvor koše je o 35% širší: hlávky upuštěné
-poblíž do něj spadnou z větší dálky.","Затребувано більший смітник.
-Отвір смітника на 35% ширший: качани, впущені
-поруч, падають у нього з більшої відстані."
+The bin's opening is 35% wider: cabbages dropped near it fall in from further away.,The bin's opening is 35% wider: cabbages dropped near it fall in from further away.,Die Öffnung ist 35% breiter: Kohlköpfe in der Nähe fallen auch aus größerem Abstand hinein.,"Отверстие урны на 35% шире: кочаны, упавшие рядом, попадают в неё с большего расстояния.",废料桶开口加宽 35%：落在附近的卷心菜从更远处也能掉进去。,La boca del cubo es un 35% más ancha: las coles soltadas cerca caen dentro desde más lejos.,ゴミ箱の口が35%広がります：近くに落としたキャベツが、より遠くからでも入ります。,A boca da lixeira fica 35% mais larga: repolhos soltos perto dela caem dentro de mais longe.,Otwór kosza jest o 35% szerszy: kapusty upuszczone obok wpadają z większej odległości.,L'ouverture du bac est 35 % plus large : les choux lâchés à proximité y tombent de plus loin.,수거통 입구가 35% 넓어집니다: 근처에 떨어진 양배추가 더 멀리서도 들어갑니다.,Kovanın ağzı %35 daha geniş: yakınına düşen lahanalar daha uzaktan içine girer.,L'apertura del cestino è più larga del 35%: i cavoli lasciati cadere vicino ci finiscono dentro da più lontano.,Otvor koše je o 35% širší: hlávky upuštěné poblíž do něj spadnou z větší dálky.,"Отвір смітника на 35% ширший: качани, впущені поруч, падають у нього з більшої відстані."
 DISPOSAL REBATE,DISPOSAL REBATE,ENTSORGUNGSRABATT,ВОЗВРАТ ЗА УТИЛИЗАЦИЮ,处置返利,BONIFICACIÓN POR RESIDUOS,廃棄物還付金,RESTITUIÇÃO POR DESCARTE,ZWROT ZA UTYLIZACJĘ,RISTOURNE D'ÉLIMINATION,폐기 환급금,ATIK İADESİ,RIMBORSO SMALTIMENTO,REFUNDACE ZA LIKVIDACI,ЗНИЖКА ЗА УТИЛІЗАЦІЮ
 "Waste is now a revenue stream.
 A rotten cabbage in the bin pops out $2 in coins
@@ -2995,22 +2575,7 @@ Minihlávky padají o 43% častěji
 Міні падають на 43% частіше
 (напр. кожні 6,9 с, а не 9,8 с)."
 PORTION REVIEW,PORTION REVIEW,PORTIONSPRÜFUNG,ПЕРЕСМОТР ПОРЦИЙ,份量审查,REVISIÓN DE RACIONES,分量の見直し,REVISÃO DE PORÇÕES,PRZEGLĄD PORCJI,RÉVISION DES PORTIONS,분량 재검토,PORSİYON REVİZYONU,REVISIONE PORZIONI,REVIZE PORCÍ,ПЕРЕГЛЯД ПОРЦІЙ
-"A mini is reclassified as a third.
-Minis sell for 1/3 of your price, not 1/4.","A mini is reclassified as a third.
-Minis sell for 1/3 of your price, not 1/4.","Ein Mini gilt jetzt als ein Drittel.
-Minis bringen 1/3 Ihres Preises, nicht 1/4.","Мини переквалифицирован в треть.
-Мини продаются за 1/3 вашей цены, а не за 1/4.","一颗迷你菜被重新归类为三分之一颗。
-迷你菜售价为您定价的 1/3，而不是 1/4。","Una minicol se reclasifica como un tercio.
-Las minicoles se venden por 1/3 de su precio, no 1/4.","ミニは「3分の1」に再分類されました。
-ミニの販売額が価格の1/4から1/3に。","Um mini foi reclassificado como um terço.
-Os minis vendem por 1/3 do seu preço, não 1/4.","Mini przeklasyfikowano na jedną trzecią.
-Mini sprzedają się za 1/3 ceny, nie 1/4.","Un mini est reclassé en tiers.
-Les minis se vendent au 1/3 de votre prix, pas au 1/4.","미니를 3분의 1통으로 재분류했습니다.
-미니가 가격의 1/4이 아닌 1/3에 팔립니다.","Mini, üçte bir olarak yeniden sınıflandırılmıştır.
-Miniler fiyatınızın 1/4'üne değil, 1/3'üne satılır.","Un mini è riclassificato come un terzo.
-I mini si vendono a 1/3 del Suo prezzo, non 1/4.","Minihlávka je překlasifikována na třetinu.
-Minihlávky se prodají za 1/3 vaší ceny, ne za 1/4.","Міні перекваліфіковано на третину.
-Міні продаються за 1/3 вашої ціни, а не 1/4."
+"Minis sell for 1/3 of your price, not 1/4.","Minis sell for 1/3 of your price, not 1/4.","Minis bringen 1/3 Ihres Preises, nicht 1/4.","Мини продаются за 1/3 вашей цены, а не за 1/4.",迷你菜售价为您定价的 1/3，而不是 1/4。,"Las minicoles se venden por 1/3 de su precio, no 1/4.",ミニの販売額が価格の1/4から1/3に。,"Os minis vendem por 1/3 do seu preço, não 1/4.","Mini sprzedają się za 1/3 ceny, nie 1/4.","Les minis se vendent au 1/3 de votre prix, pas au 1/4.",미니가 가격의 1/4이 아닌 1/3에 팔립니다.,"Miniler fiyatınızın 1/4'üne değil, 1/3'üne satılır.","I mini si vendono a 1/3 del Suo prezzo, non 1/4.","Minihlávky se prodají za 1/3 vaší ceny, ne za 1/4.","Міні продаються за 1/3 вашої ціни, а не 1/4."
 HALF-CABBAGE STANDARD,HALF-CABBAGE STANDARD,HALBKOHL-NORM,СТАНДАРТ ПОЛУКОЧАНА,半颗卷心菜标准,ESTÁNDAR DE MEDIA COL,キャベツ半玉基準,PADRÃO MEIO-REPOLHO,NORMA PÓŁ KAPUSTY,NORME DU DEMI-CHOU,반 통 기준,YARIM LAHANA STANDARDI,STANDARD MEZZO CAVOLO,NORMA PŮLHLÁVKY,СТАНДАРТ ПІВКАЧАНА
 "The street is told it is half a cabbage.
 Minis sell for 1/2 of your price, not 1/3.","The street is told it is half a cabbage.
@@ -3129,22 +2694,7 @@ I cavoli blu da ricerca danno 20× i Referti, non 12×.","Nálezy jsou zveřejn�
 Modré výzkumné hlávky dají 20× víc Nálezů, ne 12×.","Висновки опубліковано для внутрішнього користування.
 Сині дослідні качани дають 20× Висновків, а не 12×."
 SAMPLING QUOTA,SAMPLING QUOTA,STICHPROBENQUOTE,ВЫБОРОЧНЫЙ ПЛАН,抽样配额,CUOTA DE MUESTREO,抽出ノルマ,COTA DE AMOSTRAGEM,NORMA PRÓBKOWANIA,QUOTA D'ÉCHANTILLONNAGE,표본 할당,ÖRNEKLEM KOTASI,QUOTA DI CAMPIONAMENTO,VÝBĚROVÁ NORMA,КВОТА ВИБІРКИ
-"More cabbages are selected at random.
-1 cabbage in ~7 off the chute is blue, not 1 in 10.","More cabbages are selected at random.
-1 cabbage in ~7 off the chute is blue, not 1 in 10.","Mehr Kohlköpfe werden zufällig ausgewählt.
-1 von ~7 Kohlköpfen aus der Rutsche ist blau, nicht 1 von 10.","Случайный отбор расширен.
-Из жёлоба синий 1 кочан из ~7, а не из 10.","随机抽取的卷心菜更多了。
-滑槽出来的卷心菜约每 7 颗有 1 颗是蓝色，而不是每 10 颗。","Se seleccionan más coles al azar.
-1 de cada ~7 coles de la rampa es azul, no 1 de cada 10.","無作為に選ばれるキャベツが増えます。
-シュートのキャベツの青の割合が10個に1個から約7個に1個に。","Mais repolhos são sorteados.
-1 em cada ~7 repolhos da calha é azul, não 1 em 10.","Więcej kapust wybiera się losowo.
-1 kapusta na ~7 ze zsypu jest niebieska, nie 1 na 10.","Davantage de choux sont tirés au sort.
-1 chou sur ~7 sortant de la goulotte est bleu, pas 1 sur 10.","더 많은 양배추를 무작위로 고릅니다.
-슈트의 양배추 10통 중 1통이 아닌 약 7통 중 1통이 파랗습니다.","Rastgele daha çok lahana seçilir.
-Oluktan çıkan ~7 lahanadan 1'i mavidir, 10'da 1 değil.","Si selezionano a caso più cavoli.
-1 cavolo su ~7 dallo scivolo è blu, non 1 su 10.","Náhodně se vybírá víc hlávek.
-Modrá je 1 hlávka z ~7 ze skluzu, ne 1 z 10.","Більше качанів обирають навмання.
-1 качан із ~7 із жолоба синій, а не 1 з 10."
+"1 cabbage in ~7 off the chute is blue, not 1 in 10.","1 cabbage in ~7 off the chute is blue, not 1 in 10.","1 von ~7 Kohlköpfen aus der Rutsche ist blau, nicht 1 von 10.","Из жёлоба синий 1 кочан из ~7, а не из 10.",滑槽出来的卷心菜约每 7 颗有 1 颗是蓝色，而不是每 10 颗。,"1 de cada ~7 coles de la rampa es azul, no 1 de cada 10.",シュートのキャベツの青の割合が10個に1個から約7個に1個に。,"1 em cada ~7 repolhos da calha é azul, não 1 em 10.","1 kapusta na ~7 ze zsypu jest niebieska, nie 1 na 10.","1 chou sur ~7 sortant de la goulotte est bleu, pas 1 sur 10.",슈트의 양배추 10통 중 1통이 아닌 약 7통 중 1통이 파랗습니다.,"Oluktan çıkan ~7 lahanadan 1'i mavidir, 10'da 1 değil.","1 cavolo su ~7 dallo scivolo è blu, non 1 su 10.","Modrá je 1 hlávka z ~7 ze skluzu, ne 1 z 10.","1 качан із ~7 із жолоба синій, а не 1 з 10."
 SAMPLING QUOTA II,SAMPLING QUOTA II,STICHPROBENQUOTE II,ВЫБОРОЧНЫЙ ПЛАН II,抽样配额 II,CUOTA DE MUESTREO II,抽出ノルマII,COTA DE AMOSTRAGEM II,NORMA PRÓBKOWANIA II,QUOTA D'ÉCHANTILLONNAGE II,표본 할당 II,ÖRNEKLEM KOTASI II,QUOTA DI CAMPIONAMENTO II,VÝBĚROVÁ NORMA II,КВОТА ВИБІРКИ II
 "Random is redefined.
 1 cabbage in 5 off the chute is blue, not 1 in ~7.","Random is redefined.
@@ -3894,53 +3444,8 @@ I robot non si ribaltano più sulla schiena.","Pád je nově kázeňský přestu
 Sběrní roboti se už nepřevracejí na záda.","Падіння тепер — дисциплінарне порушення.
 Роботи-збирачі більше не перекидаються на спину."
 "Coin robot: it collects the coins resting on the mat. If it falls over, pick it up and set it down.","Coin robot: collects the coins lying on the mat. If it falls over, pick it up and set it back down.","Münzroboter: sammelt die Münzen auf der Matte ein. Fällt er um, heben Sie ihn auf und stellen Sie ihn wieder hin.","Робот: собирает монеты, лежащие на коврике. Если он упал, поднимите его и поставьте обратно.",硬币机器人：收集桌垫上的硬币。如果它翻倒了，把它扶起来放回去。,"Robot recaudador: recoge las monedas que hay en el tapete. Si se cae, levántelo y vuelva a ponerlo de pie.",コインロボット：マット上のコインを回収します。転倒したら持ち上げて置き直してください。,"Robô de moedas: recolhe as moedas do tapete. Se ele cair, levante-o e coloque-o de volta.","Robot na monety: zbiera monety leżące na podkładce. Jeśli się przewróci, podnieść go i postawić z powrotem.","Robot collecteur : ramasse les pièces sur le tapis. S'il tombe, relevez-le et reposez-le.",동전 로봇: 매트 위에 놓인 동전을 모읍니다. 넘어지면 집어서 다시 세워 두십시오.,Para robotu: altlıktaki paraları toplar. Devrilirse alıp yeniden yere koyun.,"Robot raccoglimonete: raccoglie le monete sparse sul sottomano. Se cade, lo raccolga e lo rimetta giù.","Sběrný robot: sbírá mince ležící na podložce. Pokud spadne, zvedněte ho a postavte zpět.","Робот-збирач: збирає монети, що лежать на килимку. Якщо він упаде, підніміть його й поставте назад."
-"The ramp is motorised.
-The chute rolls out a cabbage every 0.5 s, not every 1 s.","The ramp is motorised.
-The chute rolls out a cabbage every 0.5 s, not every 1 s.","Die Rampe ist motorisiert.
-Die Rutsche schickt alle 0,5 s einen Kohlkopf statt jede Sekunde.","Пандус моторизован.
-Жёлоб выдаёт кочан каждые 0,5 с, а не каждую 1 с.","坡道已电动化。
-滑槽每 0.5 秒送出一颗卷心菜，而不是每 1 秒。","La rampa se motoriza.
-La rampa suelta una col cada 0,5 s, no cada 1 s.","傾斜路は電動化されました。
-シュートからキャベツが出る間隔が1秒から0.5秒に。","A rampa foi motorizada.
-A calha solta um repolho a cada 0,5 s, não a cada 1 s.","Rampa jest teraz zmotoryzowana.
-Zsyp wytacza kapustę co 0,5 s, nie co 1 s.","La rampe est motorisée.
-La goulotte livre un chou toutes les 0,5 s, pas chaque seconde.","경사로에 모터를 달았습니다.
-슈트가 1초가 아닌 0.5초마다 양배추를 내보냅니다.","Rampa motorlu hale getirilmiştir.
-Oluk her 1 sn değil, her 0,5 sn'de bir lahana indirir.","La rampa è motorizzata.
-Lo scivolo fa uscire un cavolo ogni 0,5 s, non ogni 1 s.","Rampa je motorizovaná.
-Skluz vydá hlávku každých 0,5 s, ne každou 1 s.","Рампу моторизовано.
-Жолоб видає качан кожні 0,5 с, а не щосекунди."
-"A second motor, same belt.
-The chute rolls out a cabbage every 0.33 s, not every 0.5 s,
-and waits half as long after a cabbage leaves the mat.","A second motor, same belt.
-The chute rolls out a cabbage every 0.33 s, not every 0.5 s,
-and waits half as long after a cabbage leaves the mat.","Ein zweiter Motor, dasselbe Band.
-Die Rutsche schickt alle 0,33 s einen Kohlkopf statt alle 0,5 s
-und wartet nur halb so lange, wenn ein Kohlkopf die Matte verlässt.","Второй мотор, та же лента.
-Жёлоб выдаёт кочан каждые 0,33 с, а не 0,5 с,
-и ждёт вдвое меньше, когда кочан уходит с коврика.","第二台电机，同一条皮带。
-滑槽每 0.33 秒送出一颗卷心菜，而不是每 0.5 秒，
-卷心菜离开桌垫后的等待时间减半。","Un segundo motor, la misma cinta.
-La rampa suelta una col cada 0,33 s, no cada 0,5 s,
-y espera la mitad cuando una col sale del tapete.","2台目のモーター、ベルトは同じ。
-シュートからキャベツが出る間隔が0.5秒から0.33秒に。
-キャベツがマットを離れた後の待ち時間も半分に。","Um segundo motor, a mesma correia.
-A calha solta um repolho a cada 0,33 s, não a cada 0,5 s,
-e espera metade do tempo depois que um repolho sai do tapete.","Drugi silnik, ta sama taśma.
-Zsyp wytacza kapustę co 0,33 s, nie co 0,5 s,
-i czeka o połowę krócej, gdy kapusta opuści podkładkę.","Un second moteur, la même courroie.
-La goulotte livre un chou toutes les 0,33 s, pas toutes les 0,5 s,
-et attend deux fois moins après qu'un chou a quitté le tapis.","모터 하나 추가, 벨트는 그대로.
-슈트가 0.5초가 아닌 0.33초마다 양배추를 내보내고,
-양배추가 매트를 떠난 뒤 절반만 기다립니다.","İkinci bir motor, aynı bant.
-Oluk her 0,5 sn değil, her 0,33 sn'de bir lahana indirir
-ve bir lahana altlıktan ayrılınca yarı süre bekler.","Un secondo motore, stesso nastro.
-Lo scivolo fa uscire un cavolo ogni 0,33 s, non ogni 0,5 s,
-e aspetta la metà dopo che un cavolo lascia il sottomano.","Druhý motor, stejný pás.
-Skluz vydá hlávku každých 0,33 s, ne každých 0,5 s,
-a po odebrání hlávky z podložky čeká o polovinu kratší dobu.","Другий мотор, та сама стрічка.
-Жолоб видає качан кожні 0,33 с, а не 0,5 с,
-і чекає вдвічі менше, коли качан залишає килимок."
+"The chute rolls out a cabbage every 0.5 s, not every 1 s.","The chute rolls out a cabbage every 0.5 s, not every 1 s.","Die Rutsche schickt alle 0,5 s einen Kohlkopf statt jede Sekunde.","Жёлоб выдаёт кочан каждые 0,5 с, а не каждую 1 с.",滑槽每 0.5 秒送出一颗卷心菜，而不是每 1 秒。,"La rampa suelta una col cada 0,5 s, no cada 1 s.",シュートからキャベツが出る間隔が1秒から0.5秒に。,"A calha solta um repolho a cada 0,5 s, não a cada 1 s.","Zsyp wytacza kapustę co 0,5 s, nie co 1 s.","La goulotte livre un chou toutes les 0,5 s, pas chaque seconde.",슈트가 1초가 아닌 0.5초마다 양배추를 내보냅니다.,"Oluk her 1 sn değil, her 0,5 sn'de bir lahana indirir.","Lo scivolo fa uscire un cavolo ogni 0,5 s, non ogni 1 s.","Skluz vydá hlávku každých 0,5 s, ne každou 1 s.","Жолоб видає качан кожні 0,5 с, а не щосекунди."
+"The chute rolls out a cabbage every 0.33 s, not every 0.5 s, and waits half as long after a cabbage leaves the mat.","The chute rolls out a cabbage every 0.33 s, not every 0.5 s, and waits half as long after a cabbage leaves the mat.","Die Rutsche schickt alle 0,33 s einen Kohlkopf statt alle 0,5 s und wartet nur halb so lange, wenn ein Kohlkopf die Matte verlässt.","Жёлоб выдаёт кочан каждые 0,33 с, а не 0,5 с, и ждёт вдвое меньше, когда кочан уходит с коврика.",滑槽每 0.33 秒送出一颗卷心菜，而不是每 0.5 秒，卷心菜离开桌垫后的等待时间减半。,"La rampa suelta una col cada 0,33 s, no cada 0,5 s, y espera la mitad cuando una col sale del tapete.",シュートからキャベツが出る間隔が0.5秒から0.33秒に。キャベツがマットを離れた後の待ち時間も半分に。,"A calha solta um repolho a cada 0,33 s, não a cada 0,5 s, e espera metade do tempo depois que um repolho sai do tapete.","Zsyp wytacza kapustę co 0,33 s, nie co 0,5 s, i czeka o połowę krócej, gdy kapusta opuści podkładkę.","La goulotte livre un chou toutes les 0,33 s, pas toutes les 0,5 s, et attend deux fois moins après qu'un chou a quitté le tapis.","슈트가 0.5초가 아닌 0.33초마다 양배추를 내보내고, 양배추가 매트를 떠난 뒤 절반만 기다립니다.","Oluk her 0,5 sn değil, her 0,33 sn'de bir lahana indirir ve bir lahana altlıktan ayrılınca yarı süre bekler.","Lo scivolo fa uscire un cavolo ogni 0,33 s, non ogni 0,5 s, e aspetta la metà dopo che un cavolo lascia il sottomano.","Skluz vydá hlávku každých 0,33 s, ne každých 0,5 s, a po odebrání hlávky z podložky čeká o polovinu kratší dobu.","Жолоб видає качан кожні 0,33 с, а не 0,5 с, і чекає вдвічі менше, коли качан залишає килимок."
 "Safety guards removed.
 The chute rolls out a cabbage every 0.22 s, not every 0.33 s,
 and waits half as long after a cabbage leaves the mat.","Safety guards removed.
@@ -4902,37 +4407,7 @@ Satılan altın lahana fiyatınızın 15 katı değil, 20 katını öder.","Alla
 Un cavolo d'oro venduto rende 20× il Suo prezzo, non 15×.","Ulici bylo sděleno, že si je nemůže dovolit.
 Prodaná zlatá hlávka vynese 20× vaší ceny, ne 15×.","Вулиці сказали, що вона не може їх собі дозволити.
 Проданий золотий качан дає 20× вашої ціни, а не 15×."
-"The Golden Age is extended to the premium range.
-In a Golden Age, golden cabbages get its bonus too.
-Until now they paid only their own premium.","The Golden Age is extended to the premium range.
-In a Golden Age, golden cabbages get its bonus too.
-Until now they paid only their own premium.","Das Goldene Zeitalter wird auf das Premiumsortiment ausgeweitet.
-Im Goldenen Zeitalter erhalten auch goldene Kohlköpfe seinen Bonus.
-Bisher brachten sie nur ihren eigenen Aufschlag.","Золотой век распространён на премиальный сегмент.
-В Золотой век золотые кочаны тоже получают его бонус.
-До сих пор они приносили только свою надбавку.","黄金时代已延伸至高端产品线。
-黄金时代期间，金卷心菜也享受其加成。
-此前它们只有自身的溢价。","La Edad de Oro se amplía a la gama premium.
-En una Edad de Oro, las coles doradas también reciben su prima.
-Hasta ahora solo pagaban su propio sobreprecio.","黄金期は高級品にも適用されます。
-黄金期中、黄金キャベツにもそのボーナスが付きます。
-これまでは自身の割増分のみでした。","A Era de Ouro foi estendida à linha premium.
-Numa Era de Ouro, os repolhos dourados também ganham o bônus.
-Até agora pagavam só o próprio ágio.","Złotą Erę rozszerzono na segment premium.
-W Złotej Erze złote kapusty też dostają jej premię.
-Dotąd dawały tylko własną premię.","L'âge d'or est étendu à la gamme premium.
-Pendant un âge d'or, les choux dorés touchent aussi son bonus.
-Jusqu'ici, ils ne rapportaient que leur propre prime.","황금기가 프리미엄 제품군까지 확대되었습니다.
-황금기에는 황금 양배추도 그 보너스를 받습니다.
-지금까지는 자체 프리미엄만 받았습니다.","Altın Çağ premium seriye genişletilmiştir.
-Altın Çağ'da altın lahanalar da primini alır.
-Şimdiye dek yalnızca kendi primlerini öderlerdi.","L'Età dell'Oro è estesa alla gamma premium.
-In un'Età dell'Oro anche i cavoli d'oro ricevono il bonus.
-Finora rendevano solo il proprio premio.","Zlatý věk se rozšiřuje na prémiový sortiment.
-Během Zlatého věku dostanou jeho bonus i zlaté hlávky.
-Dosud vynášely jen vlastní prémii.","Золоту добу поширено на преміальний сегмент.
-У Золоту добу золоті качани теж отримують її бонус.
-Досі вони приносили лише власну надбавку."
+"In a Golden Age, golden cabbages get its bonus too. Until now they paid only their own premium.","In a Golden Age, golden cabbages get its bonus too. Until now they paid only their own premium.",Im Goldenen Zeitalter erhalten auch goldene Kohlköpfe seinen Bonus. Bisher brachten sie nur ihren eigenen Aufschlag.,В Золотой век золотые кочаны тоже получают его бонус. До сих пор они приносили только свою надбавку.,黄金时代期间，金卷心菜也享受其加成。此前它们只有自身的溢价。,"En una Edad de Oro, las coles doradas también reciben su prima. Hasta ahora solo pagaban su propio sobreprecio.",黄金期中、黄金キャベツにもそのボーナスが付きます。これまでは自身の割増分のみでした。,"Numa Era de Ouro, os repolhos dourados também ganham o bônus. Até agora pagavam só o próprio ágio.",W Złotej Erze złote kapusty też dostają jej premię. Dotąd dawały tylko własną premię.,"Pendant un âge d'or, les choux dorés touchent aussi son bonus. Jusqu'ici, ils ne rapportaient que leur propre prime.",황금기에는 황금 양배추도 그 보너스를 받습니다. 지금까지는 자체 프리미엄만 받았습니다.,Altın Çağ'da altın lahanalar da primini alır. Şimdiye dek yalnızca kendi primlerini öderlerdi.,In un'Età dell'Oro anche i cavoli d'oro ricevono il bonus. Finora rendevano solo il proprio premio.,Během Zlatého věku dostanou jeho bonus i zlaté hlávky. Dosud vynášely jen vlastní prémii.,У Золоту добу золоті качани теж отримують її бонус. Досі вони приносили лише власну надбавку.
 ASSAY OFFICE,ASSAY OFFICE,PROBIERAMT,ПРОБИРНАЯ ПАЛАТА,化验所,OFICINA DE ENSAYOS,試金所,CASA DE ENSAIO,URZĄD PRÓB,BUREAU DE GARANTIE,분석 감정소,AYAR BÜROSU,UFFICIO DEL SAGGIO,ZKUŠEBNA DRAHÝCH KOVŮ,ПРОБІРНА ПАЛАТА
 "Gold is tested. The test is gold.
 A golden cabbage in the research lab gives 15× the
@@ -5372,22 +4847,7 @@ PROGRESS IS REQUIRED,PROGRESS IS REQUIRED,FORTSCHRITT IST ERFORDERLICH,ТРЕБ�
 "Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is optional. Progress is not.","Management notes that a form on your desk could have been approved five minutes ago and was not. Forms are orders. Approving them is how the company advances, and with it your position. The projector is optional. Progress is not.","Die Geschäftsleitung stellt fest, dass ein Formular auf Ihrem Schreibtisch seit fünf Minuten genehmigt werden könnte und nicht genehmigt wurde. Formulare sind Anweisungen. Wer sie genehmigt, bringt das Unternehmen voran und mit ihm die eigene Position. Der Projektor ist freiwillig. Fortschritt nicht.","Руководство отмечает, что бланк на вашем столе можно было утвердить пять минут назад, но он до сих пор не утверждён. Бланки имеют силу приказа. Их утверждение двигает вперёд компанию, а с ней и вашу должность. Проектор необязателен. Прогресс обязателен.",管理层注意到，您办公桌上的一张申请单五分钟前就可以批准，但您没有批准。申请单就是命令。公司靠批准申请单前进，您的职位也一样。投影仪可选。进展必选。,"La dirección constata que un formulario de su escritorio pudo aprobarse hace cinco minutos y no se aprobó. Los formularios son órdenes. Aprobarlos es como avanza la empresa, y con ella su puesto. El proyector es opcional. El progreso, no.",経営陣は、デスク上の申請書が5分前に承認可能だったにもかかわらず承認されていない点を指摘しております。申請書は命令です。承認こそが会社の前進であり、あなたの地位の前進でもあります。プロジェクターは任意です。進捗は任意ではありません。,"A gerência registra que um formulário na sua mesa poderia ter sido aprovado há cinco minutos e não foi. Formulários são ordens. Aprová-los é como a empresa avança, e com ela o seu cargo. O projetor é opcional. O progresso, não.","Kierownictwo odnotowuje, że formularz na biurku mógł zostać zatwierdzony pięć minut temu, a nie został. Formularze to polecenia. Ich zatwierdzanie to droga rozwoju firmy, a wraz z nią stanowiska. Rzutnik jest opcjonalny. Postęp nie.","La direction constate qu'un formulaire sur votre bureau aurait pu être approuvé il y a cinq minutes et ne l'a pas été. Les formulaires sont des ordres. C'est en les approuvant que l'entreprise avance, et votre poste avec elle. Le projecteur est facultatif. Le progrès ne l'est pas.","경영진은 귀하 책상의 서식 하나가 5분 전에 결재될 수 있었으나 결재되지 않았음을 확인했습니다. 서식은 지시입니다. 서식을 결재해야 회사가 나아가고, 귀하의 직위도 올라갑니다. 프로젝터는 선택 사항입니다. 진척은 필수입니다.","Yönetim, masanızdaki bir formun beş dakika önce onaylanabileceği halde onaylanmadığını not etmiştir. Formlar talimattır. Şirket onları onaylayarak ilerler, sizin konumunuz da onunla birlikte. Projeksiyon isteğe bağlıdır. İlerleme değildir.","La direzione rileva che un modulo sulla Sua scrivania poteva essere approvato cinque minuti fa e non lo è stato. I moduli sono ordini. Approvarli è il modo in cui l'azienda avanza, e con essa la Sua posizione. Il proiettore è facoltativo. Il progresso no.","Vedení konstatuje, že formulář na vašem stole mohl být schválen před pěti minutami a nebyl. Formuláře jsou příkazy. Jejich schvalováním firma postupuje vpřed, a s ní i vaše pozice. Projektor je nepovinný. Pokrok ne.","Керівництво зауважує, що бланк на вашому столі можна було затвердити п'ять хвилин тому, але цього не зроблено. Бланки — це накази. Затверджуючи їх, ви просуваєте компанію, а з нею і свою посаду. Проектор необов'язковий. Прогрес обов'язковий."
 NOTICE,NOTICE,HINWEIS,УВЕДОМЛЕНИЕ,通知,AVISO,通知,AVISO,OGŁOSZENIE,AVIS,공지,DUYURU,AVVISO,OZNÁMENÍ,ОГОЛОШЕННЯ
 MEMO 0-0  STANDING NOTICE,MEMO 0-0  STANDING NOTICE,MEMO 0-0  STÄNDIGER HINWEIS,ЗАПИСКА 0-0  ПОСТОЯННОЕ УВЕДОМЛЕНИЕ,备忘录 0-0  常设通知,CIRCULAR 0-0  AVISO PERMANENTE,通達 0-0  常設通知,MEMORANDO 0-0  AVISO PERMANENTE,OKÓLNIK 0-0  OGŁOSZENIE STAŁE,NOTE 0-0  AVIS PERMANENT,메모 0-0  상시 공지,GENELGE 0-0  SÜREKLİ DUYURU,CIRCOLARE 0-0  AVVISO PERMANENTE,OBĚŽNÍK 0-0  TRVALÉ OZNÁMENÍ,ЗАПИСКА 0-0  ПОСТІЙНЕ ПОВІДОМЛЕННЯ
-"Head office reminds you.
-Every form on this desk must be approved for you to progress. The projector is optional.","Head office reminds you.
-Every form on this desk must be approved for you to progress. The projector is optional.","Die Zentrale erinnert Sie.
-Jedes Formular auf diesem Schreibtisch muss genehmigt werden, damit Sie vorankommen. Der Projektor ist freiwillig.","Головной офис напоминает.
-Чтобы продвигаться, нужно утвердить каждый бланк на этом столе. Проектор необязателен.","总部提醒您。
-本桌每张申请单都必须批准，您才能继续推进。投影仪可选。","Recordatorio de la central.
-Para progresar debe aprobar todos los formularios de este escritorio. El proyector es opcional.","本社より再通知いたします。
-進むには、このデスクの申請書をすべて承認する必要があります。プロジェクターは任意です。","A matriz lembra.
-Todo formulário desta mesa precisa ser aprovado para você avançar. O projetor é opcional.","Centrala przypomina.
-Każdy formularz na tym biurku trzeba zatwierdzić, aby iść naprzód. Rzutnik jest opcjonalny.","Rappel du siège.
-Chaque formulaire de ce bureau doit être approuvé pour que vous progressiez. Le projecteur est facultatif.","본사에서 다시 알려 드립니다.
-다음으로 나아가려면 이 책상의 모든 서식을 결재해야 합니다. 프로젝터는 선택 사항입니다.","Genel müdürlük hatırlatır.
-İlerlemeniz için bu masadaki her formun onaylanması gerekir. Projeksiyon isteğe bağlıdır.","La sede centrale Le ricorda che
-ogni modulo su questa scrivania va approvato per poter avanzare. Il proiettore è facoltativo.","Ústředí připomíná.
-Abyste postoupili dál, musíte schválit každý formulář na tomto stole. Projektor je nepovinný.","Головний офіс нагадує.
-Щоб просуватися, треба затвердити кожен бланк на цьому столі. Проектор необов'язковий."
+Every form on this desk must be approved for you to progress. The projector is optional.,Every form on this desk must be approved for you to progress. The projector is optional.,"Jedes Formular auf diesem Schreibtisch muss genehmigt werden, damit Sie vorankommen. Der Projektor ist freiwillig.","Чтобы продвигаться, нужно утвердить каждый бланк на этом столе. Проектор необязателен.",本桌每张申请单都必须批准，您才能继续推进。投影仪可选。,Para progresar debe aprobar todos los formularios de este escritorio. El proyector es opcional.,進むには、このデスクの申請書をすべて承認する必要があります。プロジェクターは任意です。,Todo formulário desta mesa precisa ser aprovado para você avançar. O projetor é opcional.,"Każdy formularz na tym biurku trzeba zatwierdzić, aby iść naprzód. Rzutnik jest opcjonalny.",Chaque formulaire de ce bureau doit être approuvé pour que vous progressiez. Le projecteur est facultatif.,다음으로 나아가려면 이 책상의 모든 서식을 결재해야 합니다. 프로젝터는 선택 사항입니다.,İlerlemeniz için bu masadaki her formun onaylanması gerekir. Projeksiyon isteğe bağlıdır.,ogni modulo su questa scrivania va approvato per poter avanzare. Il proiettore è facoltativo.,"Abyste postoupili dál, musíte schválit každý formulář na tomto stole. Projektor je nepovinný.","Щоб просуватися, треба затвердити кожен бланк на цьому столі. Проектор необов'язковий."
 PLACE FORM HERE,PLACE FORM HERE,FORMULAR HIER ABLEGEN,ПОЛОЖИТЕ БЛАНК СЮДА,申请单放这里,COLOQUE AQUÍ EL FORMULARIO,申請書をここに,COLOQUE O FORMULÁRIO AQUI,TU POŁOŻYĆ FORMULARZ,PLACER LE FORMULAIRE ICI,서식을 여기에,FORMU BURAYA KOYUN,INSERIRE QUI IL MODULO,SEM VLOŽTE FORMULÁŘ,ПОКЛАДІТЬ БЛАНК СЮДИ
 PULL TO STAMP,PULL TO STAMP,ZUM STEMPELN ZIEHEN,"ПОТЯНИТЕ, ЧТОБЫ ПОСТАВИТЬ ШТАМП",拉下盖章,TIRE PARA SELLAR,引いて押印,PUXE PARA CARIMBAR,"POCIĄGNĄĆ, BY OSTEMPLOWAĆ",TIRER POUR TAMPONNER,당겨서 날인,DAMGALAMAK İÇİN ÇEKİN,TIRARE PER TIMBRARE,TAHEM ORAZÍTKOVAT,"ТЯГНІТЬ, ЩОБ ПРОШТАМПУВАТИ"
 River Grau (regulated),River Grau (regulated),Fluss Grau (reguliert),Река Грау (зарегулирована),格劳河（已管制）,Río Grau (canalizado),グラウ川（管理河川）,Rio Grau (canalizado),Rzeka Grau (uregulowana),Rivière Grau (canalisée),그라우강(관리 하천),Grau Nehri (ıslah edilmiş),Fiume Grau (regimato),Řeka Grau (regulovaná),Річка Грау (зарегульована)
@@ -5896,21 +5356,21 @@ bere 4 ze zásoby a počítá se za 4.","Качан тепер здебільш�
 WORLD,WORLD,WELT,МИР,世界,MUNDO,世界,MUNDO,ŚWIAT,MONDE,세계,DÜNYA,MONDO,SVĚT,СВІТ
 NEGOTIATION,NEGOTIATION,VERHANDLUNG,ПЕРЕГОВОРЫ,谈判,NEGOCIACIÓN,交渉,NEGOCIAÇÃO,NEGOCJACJE,NÉGOCIATION,협상,MÜZAKERE,TRATTATIVA,VYJEDNÁVÁNÍ,ПЕРЕГОВОРИ
 "The owners said no. No is an opening position.
-The next three farms on the country map are for sale again. Their deeds take offers of cabbages: enough and the price drops, too few and it rises. Cabbages offered are gone either way.","The owners said no. No is an opening position.
-The next three farms on the country map are for sale again. Their deeds take offers of cabbages: enough and the price drops, too few and it rises. Cabbages offered are gone either way.","Die Eigentümer haben Nein gesagt. Nein ist eine Verhandlungsposition.
-Die nächsten drei Höfe auf der Landeskarte stehen wieder zum Verkauf. Ihre Urkunden nehmen Angebote in Kohlköpfen an: Genug, und der Preis sinkt; zu wenig, und er steigt. Gebotene Kohlköpfe sind in jedem Fall weg.","Владельцы сказали «нет». С «нет» переговоры только начинаются.
-Следующие три фермы на карте страны снова продаются. Их купчие принимают предложения в кочанах: если хватает, цена падает, если мало, растёт. Предложенные кочаны пропадают в любом случае.","农场主说了不。「不」只是谈判的起点。
-国家地图上接下来三座农场重新开放出售。它们的地契接受卷心菜报价：给够了就降价，给少了就涨价。报出的卷心菜无论如何都收不回来。","Los propietarios dijeron que no. Un no es una posición de partida.
-Las tres granjas siguientes del mapa nacional vuelven a estar en venta. Sus escrituras admiten ofertas en coles: con suficientes, el precio baja; con pocas, sube. Las coles ofrecidas se pierden en cualquier caso.","所有者は断りました。断りは交渉の出発点です。
-国内地図の次の3農場が再び売りに出ます。権利書はキャベツによる申し出を受け付けます：十分なら値下がり、少なすぎれば値上がり。申し出たキャベツはいずれにせよ戻りません。","Os proprietários disseram não. ""Não"" é só a proposta inicial.
-As próximas três fazendas do mapa do país voltam à venda. As escrituras aceitam ofertas em repolhos: o suficiente e o preço cai, pouco demais e ele sobe. Os repolhos oferecidos se vão de qualquer jeito.","Właściciele odmówili. Odmowa to pozycja wyjściowa.
-Kolejne trzy farmy na mapie kraju znów są na sprzedaż. Ich akty własności przyjmują oferty w kapustach: wystarczająco dużo i cena spada, za mało i rośnie. Zaoferowane kapusty przepadają tak czy inaczej.","Les propriétaires ont dit non. « Non » n'est qu'une position de départ.
-Les trois fermes suivantes sur la carte du pays sont de nouveau à vendre. Leurs actes acceptent des offres en choux : assez, et le prix baisse ; trop peu, et il monte. Les choux offerts sont perdus dans tous les cas.","소유주들은 거절했습니다. 거절은 협상의 출발점입니다.
-국가 지도의 다음 농장 세 곳이 다시 매물로 나옵니다. 권리증은 양배추 제안을 받습니다: 충분하면 가격이 내려가고, 모자라면 올라갑니다. 제안한 양배추는 어느 쪽이든 돌려받지 못합니다.","Sahipler hayır dedi. Hayır bir açılış pozisyonudur.
-Ülke haritasındaki sonraki üç çiftlik yeniden satışta. Tapuları lahana teklifi kabul eder: yeterliyse fiyat düşer, azsa yükselir. Teklif edilen lahanalar her durumda gider.","I proprietari hanno detto no. No è una posizione di partenza.
-Le prossime tre fattorie sulla carta nazionale tornano in vendita. I loro atti accettano offerte in cavoli: se bastano il prezzo scende, se sono troppo poche sale. I cavoli offerti sono persi in ogni caso.","Majitelé řekli ne. „Ne“ je jen výchozí pozice.
-Další tři farmy na mapě země jsou znovu na prodej. Jejich listiny přijímají nabídky hlávek: dost a cena klesne, málo a stoupne. Nabídnuté hlávky jsou pryč tak či tak.","Власники сказали «ні». «Ні» — це стартова позиція.
-Наступні три ферми на мапі країни знову продаються. Їхні купчі приймають пропозиції в качанах: запропонуєте досить — ціна впаде, замало — зросте. Запропоновані качани пропадають у будь-якому разі."
+Three more farms are for sale. Offer cabbages on their deeds to bring the price down.","The owners said no. No is an opening position.
+Three more farms are for sale. Offer cabbages on their deeds to bring the price down.","Die Eigentümer haben Nein gesagt. Nein ist eine Verhandlungsposition.
+Drei weitere Höfe stehen zum Verkauf. Bieten Sie Kohlköpfe auf ihre Urkunden, um den Preis zu senken.","Владельцы сказали «нет». С «нет» переговоры только начинаются.
+Продаются ещё три фермы. Предложите кочаны по их купчим, чтобы сбить цену.","农场主说了不。「不」只是谈判的起点。
+又有三座农场出售。在它们的地契上报出卷心菜，就能压低价格。","Los propietarios dijeron que no. Un no es una posición de partida.
+Tres granjas más están en venta. Ofrezca coles en sus escrituras para bajar el precio.","所有者は断りました。断りは交渉の出発点です。
+さらに3つの農場が売りに出ます。権利書にキャベツを申し出れば、価格を下げられます。","Os proprietários disseram não. ""Não"" é só a proposta inicial.
+Mais três fazendas estão à venda. Ofereça repolhos nas escrituras para baixar o preço.","Właściciele odmówili. Odmowa to pozycja wyjściowa.
+Kolejne trzy farmy są na sprzedaż. Zaoferuj kapusty na ich aktach własności, by obniżyć cenę.","Les propriétaires ont dit non. « Non » n'est qu'une position de départ.
+Trois fermes de plus sont à vendre. Offrez des choux sur leurs actes pour faire baisser le prix.","소유주들은 거절했습니다. 거절은 협상의 출발점입니다.
+농장 세 곳이 더 매물로 나옵니다. 권리증에 양배추를 제안하면 가격이 내려갑니다.","Sahipler hayır dedi. Hayır bir açılış pozisyonudur.
+Üç çiftlik daha satışta. Fiyatı düşürmek için tapularına lahana teklif edin.","I proprietari hanno detto no. No è una posizione di partenza.
+Altre tre fattorie sono in vendita. Offra cavoli sui loro atti per far scendere il prezzo.","Majitelé řekli ne. „Ne“ je jen výchozí pozice.
+Na prodej jsou další tři farmy. Nabídněte na jejich listiny hlávky a srazte cenu.","Власники сказали «ні». «Ні» — це стартова позиція.
+Продаються ще три ферми. Запропонуйте качани на їхніх купчих, щоб збити ціну."
 RECOVER REJECTED GOODS,RECOVER REJECTED GOODS,ABGELEHNTE WARE ZURÜCKHOLEN,ВОЗВРАТ ОТКЛОНЁННОГО,追回被拒的卷心菜,RECUPERAR MERCANCÍA RECHAZADA,拒否品の回収,RECUPERAR MERCADORIA RECUSADA,ODZYSK ODRZUCONYCH OFERT,RÉCUPÉRATION DES MARCHANDISES REFUSÉES,거절 물품 회수,REDDEDİLEN MALI GERİ AL,RECUPERO MERCE RESPINTA,VYMÁHÁNÍ ODMÍTNUTÝCH HLÁVEK,ПОВЕРНЕННЯ ВІДХИЛЕНОГО ТОВАРУ
 "A refused offer was never accepted. Legal concurs.
 Half of every offer an owner refuses comes back to you. Offers he accepts stay spent.","A refused offer was never accepted. Legal concurs.
@@ -6063,22 +5523,7 @@ This schedule only withholds. Clearances for golden cabbages and the handling of
 RAISE THE AUTHORISED CASH HOLDING,RAISE THE AUTHORISED CASH HOLDING,GENEHMIGTEN KASSENBESTAND ERHÖHEN,ПОВЫСИТЬ ЛИМИТ НАЛИЧНЫХ,提高核准现金持有额,AMPLIAR EL EFECTIVO AUTORIZADO,現金保有限度額の引き上げ,ELEVAR O LIMITE AUTORIZADO DE CAIXA,PODNIESIENIE LIMITU GOTÓWKI,RELEVER LE PLAFOND D'ENCAISSE AUTORISÉ,현금 보유 한도 상향,İZİN VERİLEN NAKİT TUTARINI ARTIR,AUMENTO DEL CONTANTE AUTORIZZATO,NAVÝŠENÍ POVOLENÉ HOTOVOSTI,ПІДВИЩИТИ ДОЗВОЛЕНИЙ ЗАЛИШОК ГОТІВКИ
 You can hold up to $200K instead of $40K. Coins that do not fit are not paid in. More on the projector.,You can hold up to $200K instead of $40K. Coins that do not fit are not paid in. More on the projector.,"Sie können bis zu $200K halten statt $40K. Münzen, die nicht mehr hineinpassen, werden nicht eingezahlt. Mehr am Projektor.",Вы можете держать до $200K вместо $40K. Монеты сверх лимита не зачисляются. Продолжение на проекторе.,您最多可持有 $200K，而不是 $40K。装不下的硬币不会入账。更多内容见投影仪。,Puede tener hasta $200K en vez de $40K. Las monedas que no caben no se ingresan. Más en el proyector.,保有上限が$40Kから$200Kに。入りきらないコインは入金されません。続きはプロジェクターで。,Você pode ter até $200K em vez de $40K. Moedas que não cabem não entram. Mais no projetor.,"Można trzymać do $200K zamiast $40K. Monety, które się nie mieszczą, nie są wpłacane. Więcej na rzutniku.",Vous pouvez détenir jusqu'à $200K au lieu de $40K. Les pièces en excédent ne sont pas encaissées. Plus d'options au projecteur.,$40K가 아닌 최대 $200K까지 보유할 수 있습니다. 들어가지 않는 동전은 입금되지 않습니다. 자세한 내용은 프로젝터에서.,$40K yerine $200K'ya kadar tutabilirsiniz. Sığmayan paralar kasaya girmez. Fazlası projeksiyonda.,Può detenere fino a $200K invece di $40K. Le monete che non ci stanno non vengono versate. Altro sul proiettore.,"Můžete držet až $200K místo $40K. Mince, které se nevejdou, se nepřipíší. Víc na projektoru.","Ви можете тримати до $200K замість $40K. Монети, що не вміщуються, не зараховуються. Більше на проекторі."
 EXTEND THE ARCHIVE,EXTEND THE ARCHIVE,DAS ARCHIV ERWEITERN,РАСШИРИТЬ АРХИВ,扩充档案库,AMPLIAR EL ARCHIVO,書庫の拡張,AMPLIAR O ARQUIVO,ROZBUDOWA ARCHIWUM,AGRANDIR LES ARCHIVES,기록 보관소 확장,ARŞİVİ GENİŞLET,AMPLIAMENTO DELL'ARCHIVIO,ROZŠÍŘENÍ ARCHIVU,РОЗШИРИТИ АРХІВ
-"Findings are filed. The cabinet was full.
-You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed. More on channel 2.","Findings are filed. The cabinet was full.
-You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed. More on channel 2.","Befunde werden abgelegt. Der Schrank war voll.
-Sie können bis zu ¶40K halten statt ¶8K. Befunde, die nicht mehr hineinpassen, werden nicht abgelegt. Mehr auf Kanal 2.","Результаты подшиваются. Шкаф был полон.
-Вы можете хранить до ¶40K вместо ¶8K. Результаты сверх лимита не подшиваются. Продолжение на канале 2.","成果已归档。柜子满了。
-您最多可持有 ¶40K，而不是 ¶8K。装不下的成果不会归档。更多内容见频道 2。","Los Hallazgos se archivan. El archivador estaba lleno.
-Puede tener hasta ¶40K en vez de ¶8K. Los Hallazgos que no caben no se archivan. Más en el canal 2.","所見は綴じられます。キャビネットは満杯でした。
-保有上限が¶8Kから¶40Kに。入りきらない所見は綴じられません。続きはチャンネル2で。","Laudos são arquivados. O arquivo estava cheio.
-Você pode ter até ¶40K em vez de ¶8K. Laudos que não cabem não são arquivados. Mais no canal 2.","Wyniki się archiwizuje. Szafa była pełna.
-Można trzymać do ¶40K zamiast ¶8K. Wyniki, które się nie mieszczą, nie są archiwizowane. Więcej na kanale 2.","Les Constats sont classés. L'armoire était pleine.
-Vous pouvez détenir jusqu'à ¶40K au lieu de ¶8K. Les Constats en excédent ne sont pas classés. Plus d'options sur la chaîne 2.","소견은 철해 둡니다. 캐비닛이 가득 찼습니다.
-¶8K가 아닌 최대 ¶40K까지 보유할 수 있습니다. 들어가지 않는 소견은 철하지 않습니다. 자세한 내용은 2번 채널에서.","Bulgular dosyalanır. Dolap doluydu.
-¶8K yerine ¶40K'ya kadar tutabilirsiniz. Sığmayan Bulgular dosyalanmaz. Fazlası kanal 2'de.","I Referti vengono archiviati. L'armadio era pieno.
-Può detenere fino a ¶40K invece di ¶8K. I Referti che non ci stanno non vengono archiviati. Altro sul canale 2.","Nálezy se zakládají. Skříň byla plná.
-Můžete držet až ¶40K místo ¶8K. Nálezy, které se nevejdou, se nezaloží. Víc na kanálu 2.","Висновки підшивають. Шафа була повна.
-Ви можете тримати до ¶40K замість ¶8K. Висновки, що не вміщуються, не підшиваються. Більше на каналі 2."
+You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed. More on channel 2.,You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed. More on channel 2.,"Sie können bis zu ¶40K halten statt ¶8K. Befunde, die nicht mehr hineinpassen, werden nicht abgelegt. Mehr auf Kanal 2.",Вы можете хранить до ¶40K вместо ¶8K. Результаты сверх лимита не подшиваются. Продолжение на канале 2.,您最多可持有 ¶40K，而不是 ¶8K。装不下的成果不会归档。更多内容见频道 2。,Puede tener hasta ¶40K en vez de ¶8K. Los Hallazgos que no caben no se archivan. Más en el canal 2.,保有上限が¶8Kから¶40Kに。入りきらない所見は綴じられません。続きはチャンネル2で。,Você pode ter até ¶40K em vez de ¶8K. Laudos que não cabem não são arquivados. Mais no canal 2.,"Można trzymać do ¶40K zamiast ¶8K. Wyniki, które się nie mieszczą, nie są archiwizowane. Więcej na kanale 2.",Vous pouvez détenir jusqu'à ¶40K au lieu de ¶8K. Les Constats en excédent ne sont pas classés. Plus d'options sur la chaîne 2.,¶8K가 아닌 최대 ¶40K까지 보유할 수 있습니다. 들어가지 않는 소견은 철하지 않습니다. 자세한 내용은 2번 채널에서.,¶8K yerine ¶40K'ya kadar tutabilirsiniz. Sığmayan Bulgular dosyalanmaz. Fazlası kanal 2'de.,Può detenere fino a ¶40K invece di ¶8K. I Referti che non ci stanno non vengono archiviati. Altro sul canale 2.,"Můžete držet až ¶40K místo ¶8K. Nálezy, které se nevejdou, se nezaloží. Víc na kanálu 2.","Ви можете тримати до ¶40K замість ¶8K. Висновки, що не вміщуються, не підшиваються. Більше на каналі 2."
 PETTY CASH TIN,PETTY CASH TIN,HANDKASSE,ЖЕСТЯНКА ДЛЯ МЕЛОЧИ,零用钱铁盒,LATA DE CAJA CHICA,小口現金缶,LATA DA CAIXINHA,PUSZKA NA DROBNE,BOÎTE DE LA PETITE CAISSE,소액 현금함,KÜÇÜK KASA KUTUSU,CASSETTA SPICCIOLI,PLECHOVKA NA DROBNÉ,БЛЯШАНКА ДРІБНОЇ КАСИ
 "The tin is larger than the petty cash.
 You can hold up to $500K instead of $200K.","The tin is larger than the petty cash.
@@ -7582,22 +7027,7 @@ SEVERE,SEVERE,SCHWERWIEGEND,ТЯЖЁЛОЕ,极严重,GRAVE,重大,GRAVE,CIĘŻKI
 CATASTROPHIC,CATASTROPHIC,KATASTROPHAL,КАТАСТРОФИЧЕСКОЕ,灾难性,CATASTRÓFICA,壊滅的,CATASTRÓFICA,KATASTROFALNY,CATASTROPHIQUE,파국적,FELAKET,CATASTROFICA,KATASTROFÁLNÍ,КАТАСТРОФІЧНИЙ
 Estimated staff required: %d field associates.,Estimated staff required: %d field associates.,Geschätzter Personalbedarf: %d Außendienstmitarbeiter.,Нужно полевых сотрудников (оценка): %d.,预计所需人员：%d 名一线专员。,Personal estimado necesario: %d auxiliares de campo.,推定必要人員：現場社員%d名。,Pessoal estimado necessário: %d associados de campo.,Szacowany wymagany personel (pracownicy terenowi): %d.,Effectif estimé nécessaire : %d collaborateurs de terrain.,예상 필요 인력: 현장 사원 %d명.,Tahmini gereken personel: %d saha elemanı.,Personale stimato necessario: %d collaboratori sul campo.,Odhadovaný potřebný personál (polní referenti): %d.,Орієнтовно потрібно польових співробітників: %d.
 GENERAL,GENERAL,ALLGEMEIN,ОБЩЕЕ,综合,GENERAL,総務,GERAL,OGÓLNE,GÉNÉRAL,일반,GENEL,GENERALE,OBECNÉ,ЗАГАЛЬНЕ
-"Standing orders for the whole depot.
-Fight time, training, headcount and retreats, paid in coins.","Standing orders for the whole depot.
-Fight time, training, headcount and retreats, paid in coins.","Daueranweisungen für das ganze Depot.
-Kampfzeit, Ausbildung, Personalstand und Rückzug, bezahlt in Münzen.","Постоянные приказы для всего склада.
-Время боя, обучение, численность и отступления, оплата монетами.","适用于整个补给站的常设命令。
-战斗时长、训练、编制和撤退，用硬币支付。","Órdenes permanentes para todo el depósito.
-Duración del combate, formación, plantilla y retiradas, todo pagado en monedas.","補給所全体への常設命令。
-戦闘時間、訓練、人員数、撤退。コインで支払い。","Ordens permanentes para todo o depósito.
-Tempo de combate, treinamento, efetivo e retiradas, pagos em moedas.","Stałe polecenia dla całego składu.
-Czas walki, szkolenie, etaty i odwroty, płatne monetami.","Instructions permanentes pour tout le dépôt.
-Durée des combats, formation, effectifs et retraites, payés en pièces.","보급소 전체에 대한 상시 명령.
-전투 시간, 훈련, 인원, 후퇴. 동전으로 지불.","Tüm depo için sürekli talimatlar.
-Çarpışma süresi, eğitim, kadro ve geri çekilmeler, parayla ödenir.","Ordini permanenti per tutto il deposito.
-Durata degli scontri, addestramento, organico e ritirate, pagati in monete.","Trvalé pokyny pro celé depo.
-Doba boje, výcvik, stav a ústupy, placeno mincemi.","Постійні накази для всього депо.
-Тривалість боїв, навчання, штат і відступи, оплата монетами."
+"Fight time, training, headcount and retreats, paid in coins.","Fight time, training, headcount and retreats, paid in coins.","Kampfzeit, Ausbildung, Personalstand und Rückzug, bezahlt in Münzen.","Время боя, обучение, численность и отступления, оплата монетами.",战斗时长、训练、编制和撤退，用硬币支付。,"Duración del combate, formación, plantilla y retiradas, todo pagado en monedas.",戦闘時間、訓練、人員数、撤退。コインで支払い。,"Tempo de combate, treinamento, efetivo e retiradas, pagos em moedas.","Czas walki, szkolenie, etaty i odwroty, płatne monetami.","Durée des combats, formation, effectifs et retraites, payés en pièces.","전투 시간, 훈련, 인원, 후퇴. 동전으로 지불.","Çarpışma süresi, eğitim, kadro ve geri çekilmeler, parayla ödenir.","Durata degli scontri, addestramento, organico e ritirate, pagati in monete.","Doba boje, výcvik, stav a ústupy, placeno mincemi.","Тривалість боїв, навчання, штат і відступи, оплата монетами."
 "The backbone of every hostile acquisition.
 Field associate research, paid in Findings.","The backbone of every hostile acquisition.
 Field associate research, paid in Findings.","Das Rückgrat jeder feindlichen Übernahme.
@@ -7804,22 +7234,7 @@ NOT YET REACHABLE. Pending the full acquisition of Kaalheim.,NOT YET REACHABLE. 
 Visitors are logged once visible. They are visible on arrival.,Visitors are logged once visible. They are visible on arrival.,"Besucher werden erfasst, sobald sichtbar. Sichtbar ab Ankunft.","Посетители регистрируются, как только видны. Видны они по прибытии.",访客可见即登记。到达即可见。,Las visitas se registran al ser visibles. Son visibles al llegar.,来訪者は見えた時点で記録。到着時点で見えています。,Visitantes são registrados quando ficam visíveis. Ficam visíveis ao chegar.,"Gości rejestruje się, gdy są widoczni. Widoczni są od przybycia.",Les visiteurs sont enregistrés dès qu'ils sont visibles. Ils sont visibles dès leur arrivée.,방문객은 보이면 기록됩니다. 도착하면 보입니다.,Ziyaretçiler göründükleri an kayda alınır. Geldikleri an görünürler.,I visitatori vengono registrati appena visibili. Sono visibili all'arrivo.,"Návštěvníci se evidují, jakmile jsou vidět. Vidět jsou při příchodu.","Відвідувачів реєструють, щойно їх видно. Видно їх одразу після прибуття."
 You have the Findings for at least one upgrade below.,You have the Findings for at least one upgrade below.,Ihre Befunde reichen für mindestens ein Upgrade unten.,У вас хватает Результатов хотя бы на одно улучшение ниже.,您的成果足够购买下方至少一项升级。,Tiene Hallazgos para al menos una mejora de abajo.,下の強化項目のうち、少なくとも1つを買える所見があります。,Você tem Laudos para pelo menos uma melhoria abaixo.,Wyników wystarczy na co najmniej jedno ulepszenie poniżej.,Vous avez les Constats pour au moins une amélioration ci-dessous.,아래 업그레이드 중 최소 하나를 살 소견이 있습니다.,Aşağıdaki en az bir geliştirme için yeterli Bulgunuz var.,Ha i Referti per almeno una miglioria qui sotto.,Na aspoň jedno vylepšení níže máte dost Nálezů.,Вам вистачає Висновків принаймні на одне вдосконалення нижче.
 ISSUE PROJECTED ROUTE OVERLAYS,ISSUE PROJECTED ROUTE OVERLAYS,ROUTENFOLIEN AUSGEBEN,ВЫДАТЬ ПРОГНОЗНЫЕ МАРШРУТЫ,配发预计路线叠加图,EMITIR TRAZADOS DE RUTA PREVISTA,予定経路図の発行,EMITIR SOBREPOSIÇÕES DE ROTA PREVISTA,WYDANIE NAKŁADEK Z TRASAMI,DIFFUSION DES TRACÉS D'ITINÉRAIRE PRÉVUS,예상 경로 오버레이 지급,TAHMİNİ ROTA KATMANLARI DAĞIT,EMISSIONE DI PERCORSI PREVISTI IN SOVRAIMPRESSIONE,VYDÁNÍ PŘEDPOKLÁDANÝCH TRAS,ВИДАТИ НАКЛАДКИ З МАРШРУТАМИ
-"Staff routes are pencilled on the site plan before deployment. Deviations are noted.
-While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target.","Staff routes are pencilled on the site plan before deployment. Deviations are noted.
-While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target.","Die Wege des Personals werden vor dem Einsatz auf dem Lageplan vorgezeichnet. Abweichungen werden vermerkt.
-Halten Sie eine Personalfigur über eine schraffierte Zone, zeigt eine Bleistiftlinie auf der Kriegskarte den Weg zu ihrem ersten Ziel.","Маршруты личного состава наносятся на план карандашом до развёртывания. Отклонения фиксируются.
-Пока вы держите фигуру над заштрихованной зоной, карандашная линия на военном листе показывает её путь к первой цели.","部署前，人员路线会用铅笔画在场地平面图上。偏离将被记录。
-手持人员悬停在斜线区域上方时，战况图上会有一条铅笔线，显示它走向第一个目标的路线。","Las rutas del personal se trazan a lápiz en el plano antes del despliegue. Las desviaciones constan.
-Mientras sostiene una figura de personal sobre una zona rayada, una línea a lápiz en la hoja de guerra muestra el camino hasta su primer objetivo.","人員の経路は、投入前に配置図へ鉛筆で記入されます。逸脱は記録されます。
-人員を斜線区域の上で持っている間、最初の目標までの経路が戦況図に鉛筆線で表示されます。","As rotas do pessoal são traçadas a lápis na planta antes do envio. Desvios são anotados.
-Enquanto você segura uma figura de pessoal sobre uma zona hachurada, uma linha a lápis na folha de guerra mostra o caminho até o primeiro alvo.","Trasy personelu zaznacza się ołówkiem na planie terenu przed rozmieszczeniem. Odstępstwa są odnotowywane.
-Podczas trzymania figury nad zakreskowaną strefą linia ołówkiem na arkuszu wojennym pokazuje jej drogę do pierwszego celu.","Les itinéraires du personnel sont crayonnés sur le plan de site avant le déploiement. Les écarts sont notés.
-Tant que vous tenez une figurine au-dessus d'une zone hachurée, un trait de crayon sur la feuille de guerre montre le chemin qu'elle suivra jusqu'à sa première cible.","배치 전 인력의 경로를 배치도에 연필로 그어 둡니다. 이탈은 기록됩니다.
-인원을 빗금 구역 위에 들고 있으면, 전쟁 상황판에 첫 목표까지 걸어갈 길이 연필 선으로 표시됩니다.","Personel rotaları konuşlanmadan önce vaziyet planına kurşun kalemle çizilir. Sapmalar not edilir.
-Bir personel figürünü taralı bölgenin üstünde tutarken savaş paftasındaki bir kurşun kalem çizgisi ilk hedefine giden yolu gösterir.","I percorsi del personale vengono tracciati a matita sulla planimetria prima dello schieramento. Le deviazioni vengono annotate.
-Mentre tiene una figura del personale sopra una zona tratteggiata, una linea a matita sul foglio di guerra mostra il percorso che farà verso il primo bersaglio.","Trasy personálu se před nasazením zakreslí tužkou do situačního plánu. Odchylky se zaznamenávají.
-Dokud držíte postavu personálu nad šrafovanou zónou, tužková čára na válečném listu ukazuje, kudy půjde k prvnímu cíli.","Маршрути персоналу наносять олівцем на план об'єкта до розгортання. Відхилення фіксуються.
-Поки ви тримаєте фігуру над заштрихованою зоною, лінія олівцем на бойовому аркуші показує, як вона піде до першої цілі."
+"While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target.","While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target.","Halten Sie eine Personalfigur über eine schraffierte Zone, zeigt eine Bleistiftlinie auf der Kriegskarte den Weg zu ihrem ersten Ziel.","Пока вы держите фигуру над заштрихованной зоной, карандашная линия на военном листе показывает её путь к первой цели.",手持人员悬停在斜线区域上方时，战况图上会有一条铅笔线，显示它走向第一个目标的路线。,"Mientras sostiene una figura de personal sobre una zona rayada, una línea a lápiz en la hoja de guerra muestra el camino hasta su primer objetivo.",人員を斜線区域の上で持っている間、最初の目標までの経路が戦況図に鉛筆線で表示されます。,"Enquanto você segura uma figura de pessoal sobre uma zona hachurada, uma linha a lápis na folha de guerra mostra o caminho até o primeiro alvo.",Podczas trzymania figury nad zakreskowaną strefą linia ołówkiem na arkuszu wojennym pokazuje jej drogę do pierwszego celu.,"Tant que vous tenez une figurine au-dessus d'une zone hachurée, un trait de crayon sur la feuille de guerre montre le chemin qu'elle suivra jusqu'à sa première cible.","인원을 빗금 구역 위에 들고 있으면, 전쟁 상황판에 첫 목표까지 걸어갈 길이 연필 선으로 표시됩니다.",Bir personel figürünü taralı bölgenin üstünde tutarken savaş paftasındaki bir kurşun kalem çizgisi ilk hedefine giden yolu gösterir.,"Mentre tiene una figura del personale sopra una zona tratteggiata, una linea a matita sul foglio di guerra mostra il percorso che farà verso il primo bersaglio.","Dokud držíte postavu personálu nad šrafovanou zónou, tužková čára na válečném listu ukazuje, kudy půjde k prvnímu cíli.","Поки ви тримаєте фігуру над заштрихованою зоною, лінія олівцем на бойовому аркуші показує, як вона піде до першої цілі."
 IN TRAINING. Available for deployment in %d s.,IN TRAINING. Available for deployment in %d s.,IN AUSBILDUNG. Einsatzbereit in %d s.,НА ОБУЧЕНИИ. Будет готов к развёртыванию через %d с.,训练中。%d 秒后可部署。,EN FORMACIÓN. Disponible para despliegue en %d s.,訓練中。%d秒後に投入可能。,EM TREINAMENTO. Disponível para envio em %d s.,W SZKOLENIU. Gotowy do rozmieszczenia za %d s.,EN FORMATION. Disponible pour déploiement dans %d s.,훈련 중. %d초 후 배치 가능.,EĞİTİMDE. %d sn sonra konuşlanmaya hazır.,IN ADDESTRAMENTO. Disponibile allo schieramento tra %d s.,VE VÝCVIKU. K nasazení za %d s.,НА НАВЧАННІ. Буде готовий до розгортання через %d с.
 %d more awaiting induction.,%d more awaiting induction.,%d weitere warten auf die Einarbeitung.,Ещё в очереди на инструктаж: %d.,另有 %d 名等待入职。,%d más pendientes de incorporación.,あと%d名が入社手続き待ち。,Mais %d aguardando integração.,Czeka na wdrożenie: jeszcze %d.,%d de plus en attente d'intégration.,%d명 더 입사 대기 중.,%d kişi daha oryantasyon bekliyor.,Altri %d in attesa di inserimento.,Na zaškolení dále čeká: %d.,Ще чекають на вступний інструктаж: %d.
 Hold to dismiss one %s. No refund.,Hold to dismiss one %s. No refund.,Halten zum Entlassen: 1 × %s. Keine Erstattung.,"Зажмите, чтобы уволить: %s. Без возврата.",按住以遣散一名%s。概不退款。,Mantenga pulsado para despedir a un %s. Sin reembolso.,長押しで%sを1名解雇。返金なし。,Segure para dispensar 1 %s. Sem reembolso.,"Przytrzymać, aby zwolnić: %s. Bez zwrotu.",Maintenez pour renvoyer 1 %s. Aucun remboursement.,길게 눌러 %s 1명 해고. 환불 없음.,Basılı tutun: bir %s işten çıkarılır. İade yok.,Tenga premuto per congedare: %s. Nessun rimborso.,Podržením propustíte: %s. Bez náhrady.,"Утримуйте, щоб звільнити: %s. Без компенсації."
@@ -8752,37 +8167,7 @@ Zhruba každých 150 s se kruhové světlo vlevo na stole na 20 s rozzáří azu
 Research light. About every %d s it glows cyan for %d s: cabbages taken into the research lab then give %s× the Findings.,Research light. About every %d s it glows cyan for %d s: cabbages taken into the research lab then give %s× the Findings.,Forschungslicht. Etwa alle %d s leuchtet es %d s lang cyan: Kohlköpfe im Forschungslabor bringen dann %s× Befunde.,Исследовательская лампа. Примерно раз в %d с загорается голубым на %d с: кочаны в лаборатории тогда дают %s× Результатов.,研究灯。约每 %d 秒发出青色光，持续 %d 秒：期间送进研究实验室的卷心菜产出 %s× 成果。,Luz de investigación. Cada %d s aprox. brilla cian durante %d s: las coles que entran entonces en el laboratorio dan %s× Hallazgos.,研究ライト。約%d秒ごとに%d秒間シアンに光ります：その間、研究室に入ったキャベツの所見が%s倍。,Luz de pesquisa. Mais ou menos a cada %d s ela brilha ciano por %d s: repolhos levados ao laboratório nesse período rendem %s× os Laudos.,Lampa badawcza. Mniej więcej co %d s świeci cyjanem przez %d s: kapusty trafiające wtedy do laboratorium dają %s× więcej Wyników.,"Lampe de recherche. Environ toutes les %d s, elle brille en cyan pendant %d s : les choux envoyés au labo donnent alors %s× les Constats.",연구 조명. 약 %d초마다 %d초간 청록색으로 빛납니다: 그동안 연구실에 들어간 양배추가 소견을 %s배 줍니다.,Araştırma ışığı. Yaklaşık her %d sn'de %d sn camgöbeği yanar: o sırada araştırma laboratuvarına alınan lahanalar %s× Bulgu verir.,Luce di ricerca. Circa ogni %d s brilla ciano per %d s: i cavoli portati allora nel laboratorio di ricerca danno %s× i Referti.,Výzkumné světlo. Zhruba jednou za %d s se na %d s rozzáří azurově: hlávky vzaté do výzkumné laboratoře pak dají %s× víc Nálezů.,Дослідницька лампа. Приблизно раз на %d с світиться блакитним %d с: качани в лабораторії тоді дають %s× Висновків.
 REVALUATION,REVALUATION,AUFWERTUNG,ПЕРЕОЦЕНКА,重新估值,REVALORIZACIÓN,再評価,REAVALIAÇÃO,PRZESZACOWANIE,RÉÉVALUATION,재평가,YENİDEN DEĞERLEME,RIVALUTAZIONE,PŘECENĚNÍ,ПЕРЕОЦІНКА
 CALIBRATED ILLUMINATION,CALIBRATED ILLUMINATION,GEEICHTE BELEUCHTUNG,КАЛИБРОВАННОЕ ОСВЕЩЕНИЕ,校准照明,ILUMINACIÓN CALIBRADA,校正済み照明,ILUMINAÇÃO CALIBRADA,OŚWIETLENIE SKALIBROWANE,ÉCLAIRAGE CALIBRÉ,조명 보정,KALİBRELİ AYDINLATMA,ILLUMINAZIONE CALIBRATA,KALIBROVANÉ OSVĚTLENÍ,КАЛІБРОВАНЕ ОСВІТЛЕННЯ
-"The light is calibrated to a higher standard.
-While the research light glows, cabbages in the
-lab give 6× the Findings, not 2.5×.","The light is calibrated to a higher standard.
-While the research light glows, cabbages in the
-lab give 6× the Findings, not 2.5×.","Das Licht wird auf einen höheren Standard geeicht.
-Solange das Forschungslicht leuchtet, bringen Kohlköpfe
-im Labor das 6-Fache an Befunden statt das 2,5-Fache.","Лампа откалибрована по более высокому стандарту.
-Пока горит исследовательская лампа, кочаны в
-лаборатории дают 6× Результатов, а не 2,5×.","灯光已按更高标准校准。
-研究灯亮起期间，实验室里的卷心菜
-产出 6× 成果，而不是 2.5×。","La luz se calibra con un estándar más alto.
-Mientras brilla la luz de investigación, las coles del
-laboratorio dan 6× Hallazgos, no 2,5×.","ライトはより高い基準に校正されました。
-研究ライトが光る間、研究室のキャベツの
-所見が2.5倍から6倍に。","A luz foi calibrada num padrão mais alto.
-Enquanto a luz de pesquisa brilha, repolhos no
-laboratório rendem 6× os Laudos, não 2,5×.","Lampę skalibrowano według wyższego standardu.
-Gdy lampa badawcza świeci, kapusty w
-laboratorium dają 6× więcej Wyników, nie 2,5×.","La lampe est calibrée selon une norme plus exigeante.
-Pendant que la lampe de recherche brille, les choux au
-labo donnent 6× les Constats, pas 2,5×.","조명을 더 높은 기준으로 보정했습니다.
-연구 조명이 빛나는 동안 연구실의 양배추가
-소견을 2.5배가 아닌 6배 줍니다.","Işık daha yüksek bir standarda kalibre edilmiştir.
-Araştırma ışığı yanarken laboratuvardaki
-lahanalar 2,5× değil, 6× Bulgu verir.","La luce è calibrata su uno standard più alto.
-Mentre la luce di ricerca brilla, i cavoli in
-laboratorio danno 6× i Referti, non 2,5×.","Světlo je kalibrováno na vyšší standard.
-Zatímco výzkumné světlo svítí, hlávky v
-laboratoři dají 6× víc Nálezů, ne 2,5×.","Лампу відкалібровано за вищим стандартом.
-Поки світиться дослідницька лампа, качани в
-лабораторії дають 6× Висновків, а не 2,5×."
+"While the research light glows, cabbages in the lab give 6× the Findings, not 2.5×.","While the research light glows, cabbages in the lab give 6× the Findings, not 2.5×.","Solange das Forschungslicht leuchtet, bringen Kohlköpfe im Labor das 6-Fache an Befunden statt das 2,5-Fache.","Пока горит исследовательская лампа, кочаны в лаборатории дают 6× Результатов, а не 2,5×.",研究灯亮起期间，实验室里的卷心菜产出 6× 成果，而不是 2.5×。,"Mientras brilla la luz de investigación, las coles del laboratorio dan 6× Hallazgos, no 2,5×.",研究ライトが光る間、研究室のキャベツの所見が2.5倍から6倍に。,"Enquanto a luz de pesquisa brilha, repolhos no laboratório rendem 6× os Laudos, não 2,5×.","Gdy lampa badawcza świeci, kapusty w laboratorium dają 6× więcej Wyników, nie 2,5×.","Pendant que la lampe de recherche brille, les choux au labo donnent 6× les Constats, pas 2,5×.",연구 조명이 빛나는 동안 연구실의 양배추가 소견을 2.5배가 아닌 6배 줍니다.,"Araştırma ışığı yanarken laboratuvardaki lahanalar 2,5× değil, 6× Bulgu verir.","Mentre la luce di ricerca brilla, i cavoli in laboratorio danno 6× i Referti, non 2,5×.","Zatímco výzkumné světlo svítí, hlávky v laboratoři dají 6× víc Nálezů, ne 2,5×.","Поки світиться дослідницька лампа, качани в лабораторії дають 6× Висновків, а не 2,5×."
 LONG EXPOSURE STUDY,LONG EXPOSURE STUDY,LANGZEITBELICHTUNG,ДЛИТЕЛЬНАЯ ЭКСПОЗИЦИЯ,长时间曝光研究,ESTUDIO DE EXPOSICIÓN PROLONGADA,長時間露光研究,ESTUDO DE LONGA EXPOSIÇÃO,BADANIE Z DŁUGĄ EKSPOZYCJĄ,ÉTUDE EN POSE LONGUE,장시간 노출 연구,UZUN POZLAMA ÇALIŞMASI,STUDIO A LUNGA ESPOSIZIONE,STUDIE DLOUHÉ EXPOZICE,ДОСЛІДЖЕННЯ З ДОВГОЮ ВИТРИМКОЮ
 "The bulb is left on for the record.
 The research light glows for 30 s, not 20 s.","The bulb is left on for the record.
@@ -13105,22 +12490,7 @@ Políčka dozrají za 6,3 s místo 7,3 s.","Пори року тепер пла�
 ACCELERATED RIPENING VII,ACCELERATED RIPENING VII,SCHNELLREIFE VII,УСКОРЕННОЕ СОЗРЕВАНИЕ VII,加速成熟 VII,MADURACIÓN ACELERADA VII,促成栽培VII,MATURAÇÃO ACELERADA VII,PRZYSPIESZONE DOJRZEWANIE VII,MATURATION ACCÉLÉRÉE VII,숙성 가속 VII,HIZLANDIRILMIŞ OLGUNLAŞMA VII,MATURAZIONE ACCELERATA VII,ZRYCHLENÉ ZRÁNÍ VII,ПРИСКОРЕНЕ ДОЗРІВАННЯ VII
 Squares ripen in 5.5 s instead of 6.3 s.,Squares ripen in 5.5 s instead of 6.3 s.,"Felder reifen in 5,5 s statt 6,3 s.","Клетки созревают за 5,5 с вместо 6,3 с.",地块成熟只需 5.5 秒，而不是 6.3 秒。,"Las parcelas maduran en 5,5 s en vez de 6,3 s.",区画が6.3秒ではなく5.5秒で熟します。,"Os talhões amadurecem em 5,5 s em vez de 6,3 s.","Poletka dojrzewają w 5,5 s zamiast 6,3 s.","Les parcelles mûrissent en 5,5 s au lieu de 6,3 s.",칸이 6.3초가 아닌 5.5초 만에 익습니다.,"Parseller 6,3 sn yerine 5,5 sn'de olgunlaşır.","I riquadri maturano in 5,5 s invece di 6,3 s.","Políčka dozrají za 5,5 s místo 6,3 s.","Ділянки дозрівають за 5,5 с замість 6,3 с."
 ACCELERATED RIPENING VIII,ACCELERATED RIPENING VIII,SCHNELLREIFE VIII,УСКОРЕННОЕ СОЗРЕВАНИЕ VIII,加速成熟 VIII,MADURACIÓN ACELERADA VIII,促成栽培VIII,MATURAÇÃO ACELERADA VIII,PRZYSPIESZONE DOJRZEWANIE VIII,MATURATION ACCÉLÉRÉE VIII,숙성 가속 VIII,HIZLANDIRILMIŞ OLGUNLAŞMA VIII,MATURAZIONE ACCELERATA VIII,ZRYCHLENÉ ZRÁNÍ VIII,ПРИСКОРЕНЕ ДОЗРІВАННЯ VIII
-"Ripening has been moved to a faster process.
-Squares ripen in 4.7 s instead of 5.5 s.","Ripening has been moved to a faster process.
-Squares ripen in 4.7 s instead of 5.5 s.","Das Reifen wurde in einen schnelleren Prozess verlegt.
-Felder reifen in 4,7 s statt 5,5 s.","Созревание переведено на более быстрый процесс.
-Клетки созревают за 4,7 с вместо 5,5 с.","成熟已转入更快的流程。
-地块成熟只需 4.7 秒，而不是 5.5 秒。","La maduración se ha trasladado a un proceso más rápido.
-Las parcelas maduran en 4,7 s en vez de 5,5 s.","成熟はより速い工程へ移管されました。
-区画が5.5秒ではなく4.7秒で熟します。","A maturação foi transferida para um processo mais rápido.
-Os talhões amadurecem em 4,7 s em vez de 5,5 s.","Dojrzewanie przeniesiono do szybszego procesu.
-Poletka dojrzewają w 4,7 s zamiast 5,5 s.","La maturation a été confiée à un processus plus rapide.
-Les parcelles mûrissent en 4,7 s au lieu de 5,5 s.","숙성 공정을 더 빠른 공정으로 이관했습니다.
-칸이 5.5초가 아닌 4.7초 만에 익습니다.","Olgunlaşma daha hızlı bir sürece aktarılmıştır.
-Parseller 5,5 sn yerine 4,7 sn'de olgunlaşır.","La maturazione è stata spostata su un processo più rapido.
-I riquadri maturano in 4,7 s invece di 5,5 s.","Zrání bylo převedeno na rychlejší proces.
-Políčka dozrají za 4,7 s místo 5,5 s.","Дозрівання переведено на швидший процес.
-Ділянки дозрівають за 4,7 с замість 5,5 с."
+Squares ripen in 4.7 s instead of 5.5 s.,Squares ripen in 4.7 s instead of 5.5 s.,"Felder reifen in 4,7 s statt 5,5 s.","Клетки созревают за 4,7 с вместо 5,5 с.",地块成熟只需 4.7 秒，而不是 5.5 秒。,"Las parcelas maduran en 4,7 s en vez de 5,5 s.",区画が5.5秒ではなく4.7秒で熟します。,"Os talhões amadurecem em 4,7 s em vez de 5,5 s.","Poletka dojrzewają w 4,7 s zamiast 5,5 s.","Les parcelles mûrissent en 4,7 s au lieu de 5,5 s.",칸이 5.5초가 아닌 4.7초 만에 익습니다.,"Parseller 5,5 sn yerine 4,7 sn'de olgunlaşır.","I riquadri maturano in 4,7 s invece di 5,5 s.","Políčka dozrají za 4,7 s místo 5,5 s.","Ділянки дозрівають за 4,7 с замість 5,5 с."
 ACCELERATED RIPENING IX,ACCELERATED RIPENING IX,SCHNELLREIFE IX,УСКОРЕННОЕ СОЗРЕВАНИЕ IX,加速成熟 IX,MADURACIÓN ACELERADA IX,促成栽培IX,MATURAÇÃO ACELERADA IX,PRZYSPIESZONE DOJRZEWANIE IX,MATURATION ACCÉLÉRÉE IX,숙성 가속 IX,HIZLANDIRILMIŞ OLGUNLAŞMA IX,MATURAZIONE ACCELERATA IX,ZRYCHLENÉ ZRÁNÍ IX,ПРИСКОРЕНЕ ДОЗРІВАННЯ IX
 Squares ripen in 4.1 s instead of 4.7 s.,Squares ripen in 4.1 s instead of 4.7 s.,"Felder reifen in 4,1 s statt 4,7 s.","Клетки созревают за 4,1 с вместо 4,7 с.",地块成熟只需 4.1 秒，而不是 4.7 秒。,"Las parcelas maduran en 4,1 s en vez de 4,7 s.",区画が4.7秒ではなく4.1秒で熟します。,"Os talhões amadurecem em 4,1 s em vez de 4,7 s.","Poletka dojrzewają w 4,1 s zamiast 4,7 s.","Les parcelles mûrissent en 4,1 s au lieu de 4,7 s.",칸이 4.7초가 아닌 4.1초 만에 익습니다.,"Parseller 4,7 sn yerine 4,1 sn'de olgunlaşır.","I riquadri maturano in 4,1 s invece di 4,7 s.","Políčka dozrají za 4,1 s místo 4,7 s.","Ділянки дозрівають за 4,1 с замість 4,7 с."
 ACCELERATED RIPENING X,ACCELERATED RIPENING X,SCHNELLREIFE X,УСКОРЕННОЕ СОЗРЕВАНИЕ X,加速成熟 X,MADURACIÓN ACELERADA X,促成栽培X,MATURAÇÃO ACELERADA X,PRZYSPIESZONE DOJRZEWANIE X,MATURATION ACCÉLÉRÉE X,숙성 가속 X,HIZLANDIRILMIŞ OLGUNLAŞMA X,MATURAZIONE ACCELERATA X,ZRYCHLENÉ ZRÁNÍ X,ПРИСКОРЕНЕ ДОЗРІВАННЯ X
@@ -14019,8 +13389,7 @@ Každých 5 s pošle naše nečinné těleso polovinu svých praktikantů k nejb
 EXTENDED SURVEY,EXTENDED SURVEY,ERWEITERTE VERMESSUNG,РАСШИРЕННАЯ ОПИСЬ,扩展勘测,PROSPECCIÓN AMPLIADA,調査範囲の拡大,LEVANTAMENTO AMPLIADO,ROZSZERZONY PRZEGLĄD,CADASTRE ÉTENDU,조사 범위 확장,GENİŞLETİLMİŞ TARAMA,RILEVAMENTO ESTESO,ROZŠÍŘENÉ ZAMĚŘENÍ,РОЗШИРЕНИЙ ОГЛЯД
 "Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them.","Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them.","Uranus, Neptun und Pluto können jetzt zu Kohl werden. Das Teleskop zoomt heraus und zeigt sie.","Уран, Нептун и Плутон теперь можно превратить в капусту. Телескоп отдаляется, чтобы их показать.",天王星、海王星和冥王星现在可以变成卷心菜。望远镜会拉远显示它们。,"Urano, Neptuno y Plutón ya pueden convertirse en col. El telescopio se aleja para mostrarlos.",天王星、海王星、冥王星をキャベツにできるようになります。望遠鏡の視野が広がります。,"Urano, Netuno e Plutão agora podem virar repolho. O telescópio se afasta para mostrá-los.","Uran, Neptun i Pluton można teraz zamienić w kapustę. Teleskop oddala widok, by je pokazać.","Uranus, Neptune et Pluton peuvent désormais être transformés en chou. Le télescope recule pour les montrer.","이제 천왕성, 해왕성, 명왕성도 양배추로 바꿀 수 있습니다. 망원경이 뒤로 물러나 보여 줍니다.","Uranüs, Neptün ve Plüton artık lahanaya dönüştürülebilir. Teleskop uzaklaşıp onları da gösterir.","Ora anche Urano, Nettuno e Plutone possono diventare cavolo. Il telescopio arretra per mostrarli.","Uran, Neptun a Pluto lze nyní převést na zelí. Teleskop se oddálí a ukáže je.","Уран, Нептун і Плутон тепер можна перетворити на капусту. Телескоп віддаляється, щоб їх показати."
 ORBITAL ALLOTMENTS,ORBITAL ALLOTMENTS,ORBITALE PARZELLEN,ОРБИТАЛЬНЫЕ НАДЕЛЫ,轨道自留地,HUERTOS ORBITALES,軌道上の市民農園,LOTEAMENTOS ORBITAIS,DZIAŁKI ORBITALNE,LOTISSEMENTS ORBITAUX,궤도 텃밭,YÖRÜNGE TAHSİS ARAZİLERİ,LOTTI ORBITALI,ORBITÁLNÍ PŘÍDĚLY,ОРБІТАЛЬНІ НАДІЛИ
-"Every converted body is now a company allotment.
-The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet.",The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet.,Der Hof erntet 1% mehr Kohl für jeden umgewandelten Himmelskörper. NACHSCHUBLINIE öffnet sich auf dem VERMESSUNGS-Blatt.,Ферма выращивает на 1% больше кочанов за каждое обращённое тело. В листе «ОПИСЬ» открывается ЛИНИЯ СНАБЖЕНИЯ.,每转化一个天体，农场多产 1% 卷心菜。勘测表上开放「供应线」。,La granja cultiva un 1% más de coles por cada cuerpo convertido. LÍNEA DE SUMINISTRO se abre en la hoja de PROSPECCIÓN.,天体を1つ変換するごとに、農場のキャベツが1%増えます。調査シートで「補給線」が開放。,A fazenda produz 1% mais repolhos para cada astro convertido. LINHA DE SUPRIMENTO se abre na folha de LEVANTAMENTO.,Farma daje o 1% więcej kapust za każde przejęte ciało. Na arkuszu PRZEGLĄD otwiera się LINIA ZAOPATRZENIA.,La ferme produit 1 % de choux en plus pour chaque astre converti. LIGNE D'APPROVISIONNEMENT s'ouvre sur la feuille du CADASTRE.,천체를 하나 전환할 때마다 농장이 양배추를 1% 더 기릅니다. 조사 시트에 보급선이 열립니다.,"Çiftlik, dönüştürülen her gök cismi için %1 daha fazla lahana yetiştirir. TARAMA sayfasında İKMAL HATTI açılır.",La fattoria produce l'1% di cavoli in più per ogni corpo convertito. LINEA DI RIFORNIMENTO si apre sul foglio RILEVAMENTO.,Farma vypěstuje o 1% víc hlávek za každé převedené těleso. Na listu ZAMĚŘENÍ se otevře ZÁSOBOVACÍ LINKA.,Ферма вирощує на 1% більше качанів за кожне перетворене тіло. На аркуші ОГЛЯД відкривається ЛІНІЯ ПОСТАЧАННЯ.
+The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet.,The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet.,Der Hof erntet 1% mehr Kohl für jeden umgewandelten Himmelskörper. NACHSCHUBLINIE öffnet sich auf dem VERMESSUNGS-Blatt.,Ферма выращивает на 1% больше кочанов за каждое обращённое тело. В листе «ОПИСЬ» открывается ЛИНИЯ СНАБЖЕНИЯ.,每转化一个天体，农场多产 1% 卷心菜。勘测表上开放「供应线」。,La granja cultiva un 1% más de coles por cada cuerpo convertido. LÍNEA DE SUMINISTRO se abre en la hoja de PROSPECCIÓN.,天体を1つ変換するごとに、農場のキャベツが1%増えます。調査シートで「補給線」が開放。,A fazenda produz 1% mais repolhos para cada astro convertido. LINHA DE SUPRIMENTO se abre na folha de LEVANTAMENTO.,Farma daje o 1% więcej kapust za każde przejęte ciało. Na arkuszu PRZEGLĄD otwiera się LINIA ZAOPATRZENIA.,La ferme produit 1 % de choux en plus pour chaque astre converti. LIGNE D'APPROVISIONNEMENT s'ouvre sur la feuille du CADASTRE.,천체를 하나 전환할 때마다 농장이 양배추를 1% 더 기릅니다. 조사 시트에 보급선이 열립니다.,"Çiftlik, dönüştürülen her gök cismi için %1 daha fazla lahana yetiştirir. TARAMA sayfasında İKMAL HATTI açılır.",La fattoria produce l'1% di cavoli in più per ogni corpo convertito. LINEA DI RIFORNIMENTO si apre sul foglio RILEVAMENTO.,Farma vypěstuje o 1% víc hlávek za každé převedené těleso. Na listu ZAMĚŘENÍ se otevře ZÁSOBOVACÍ LINKA.,Ферма вирощує на 1% більше качанів за кожне перетворене тіло. На аркуші ОГЛЯД відкривається ЛІНІЯ ПОСТАЧАННЯ.
 REZONE THE SUN,REZONE THE SUN,DIE SONNE UMWIDMEN,ПЕРЕПРОФИЛИРОВАТЬ СОЛНЦЕ,太阳用地变更,RECALIFICAR EL SOL,太陽の用途変更,REZONEAR O SOL,PRZEKWALIFIKOWANIE SŁOŃCA,SOLEIL CONSTRUCTIBLE,태양 용도 변경,GÜNEŞİ İMARA AÇ,CAMBIO D'USO DEL SOLE,PŘEŘAZENÍ SLUNCE,ПЕРЕЗОНУВАТИ СОНЦЕ
 "The Sun can now be turned into cabbage, twice as fast as anything else.","The Sun can now be turned into cabbage, twice as fast as anything else.","Die Sonne kann jetzt in Kohl verwandelt werden, doppelt so schnell wie alles andere.","Солнце теперь можно превратить в капусту, вдвое быстрее всего остального.",太阳现在可以变成卷心菜，速度是其他任何天体的两倍。,"El Sol ya puede convertirse en col, el doble de rápido que cualquier otra cosa.",太陽もキャベツにできるようになります。速度は他の天体の2倍です。,"O Sol agora pode virar repolho, duas vezes mais rápido que qualquer outra coisa.","Słońce można teraz zamienić w kapustę, dwa razy szybciej niż cokolwiek innego.","Le Soleil peut désormais être transformé en chou, deux fois plus vite que tout le reste.",이제 태양도 양배추로 바꿀 수 있습니다. 속도는 다른 천체의 두 배입니다.,"Güneş artık lahanaya dönüştürülebilir, diğerlerinden iki kat hızlı.","Ora anche il Sole può diventare cavolo, due volte più in fretta di qualsiasi altro corpo.","Slunce lze nyní převést na zelí, dvakrát rychleji než cokoli jiného.","Сонце тепер можна перетворити на капусту, удвічі швидше за будь-що інше."
 ACQUISITION: THE MILKY WAY,ACQUISITION: THE MILKY WAY,ÜBERNAHME: DIE MILCHSTRASSE,ПОГЛОЩЕНИЕ: МЛЕЧНЫЙ ПУТЬ,收购：银河系,ADQUISICIÓN: LA VÍA LÁCTEA,買収：天の川銀河,AQUISIÇÃO: A VIA LÁCTEA,PRZEJĘCIE: DROGA MLECZNA,ACQUISITION : LA VOIE LACTÉE,인수: 우리은하,DEVRALMA: SAMANYOLU,ACQUISIZIONE: LA VIA LATTEA,AKVIZICE: MLÉČNÁ DRÁHA,ПРИДБАННЯ: ЧУМАЦЬКИЙ ШЛЯХ
@@ -14756,22 +14125,7 @@ Her çiftlik hasadı boruya ücretsiz bir mini lahana da gönderir (aynı anda e
 Ogni raccolto della fattoria manda anche un cavolo mini gratuito giù per il tubo (massimo 6 alla volta).","Pole produkuje odpad. Odpad je produkt.
 Každá sklizeň farmy pošle do potrubí i minihlávku zdarma (venku naráz až 6).","Поле виробляє відходи. Відходи — це продукція.
 Кожен урожай ферми також відправляє в трубу безплатний міні-качан (не більше 6 одночасно)."
-"The farm is now managed remotely.
-Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it.","The farm is now managed remotely.
-Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it.","Der Hof wird jetzt aus der Ferne verwaltet.
-Schaltet die Hof-Upgrades auf Kanal 2 am Fernseher frei, bezahlt in Befunden (¶). Maustaste auf einem halten, um es zu kaufen.","Фермой теперь управляют удалённо.
-Открывает улучшения фермы на канале 2, оплата Результатами (¶). Зажмите мышь на улучшении, чтобы купить его.","农场现在远程管理。
-在电视频道 2 上解锁农场升级，用成果（¶）支付。在升级项上按住鼠标即可购买。","La granja se gestiona ya a distancia.
-Desbloquea las mejoras de la granja en el canal 2 de la tele, pagadas en Hallazgos (¶). Mantenga pulsado el ratón sobre una para comprarla.","農場は遠隔管理になりました。
-テレビのチャンネル2で農場の強化項目を解放、支払いは所見 (¶)。マウス長押しで購入。","A fazenda agora é gerida à distância.
-Libera as melhorias da fazenda no canal 2 da TV, pagas em Laudos (¶). Segure o mouse sobre uma para comprá-la.","Farmą zarządza się teraz zdalnie.
-Odblokowuje ulepszenia farmy na kanale 2 telewizora, płatne Wynikami (¶). Przytrzymać mysz na ulepszeniu, aby je kupić.","La ferme est désormais gérée à distance.
-Débloque les améliorations de la ferme sur la chaîne 2 du téléviseur, payées en Constats (¶). Maintenez la souris sur l'une d'elles pour l'acheter.","농장은 이제 원격으로 관리합니다.
-TV 2번 채널에서 소견(¶)으로 사는 농장 업그레이드가 열립니다. 항목 위에서 마우스를 누르고 있으면 구매합니다.","Çiftlik artık uzaktan yönetiliyor.
-TV kanal 2'de çiftlik geliştirmelerinin kilidini açar, Bulguyla (¶) ödenir. Satın almak için birinin üzerinde fareyi basılı tutun.","La fattoria è ora gestita a distanza.
-Sblocca le migliorie della fattoria sul canale 2 del televisore, pagate in Referti (¶). Tenga premuto il mouse su una per acquistarla.","Farma se nyní řídí na dálku.
-Odemkne vylepšení farmy na televizním kanálu 2, placená Nálezy (¶). Podržením myši na vylepšení ho koupíte.","Фермою тепер керують дистанційно.
-Відкриває вдосконалення ферми на каналі 2 телевізора, оплата Висновками (¶). Утримуйте мишу на вдосконаленні, щоб купити."
+"Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it.","Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it.","Schaltet die Hof-Upgrades auf Kanal 2 am Fernseher frei, bezahlt in Befunden (¶). Maustaste auf einem halten, um es zu kaufen.","Открывает улучшения фермы на канале 2, оплата Результатами (¶). Зажмите мышь на улучшении, чтобы купить его.",在电视频道 2 上解锁农场升级，用成果（¶）支付。在升级项上按住鼠标即可购买。,"Desbloquea las mejoras de la granja en el canal 2 de la tele, pagadas en Hallazgos (¶). Mantenga pulsado el ratón sobre una para comprarla.",テレビのチャンネル2で農場の強化項目を解放、支払いは所見 (¶)。マウス長押しで購入。,"Libera as melhorias da fazenda no canal 2 da TV, pagas em Laudos (¶). Segure o mouse sobre uma para comprá-la.","Odblokowuje ulepszenia farmy na kanale 2 telewizora, płatne Wynikami (¶). Przytrzymać mysz na ulepszeniu, aby je kupić.","Débloque les améliorations de la ferme sur la chaîne 2 du téléviseur, payées en Constats (¶). Maintenez la souris sur l'une d'elles pour l'acheter.",TV 2번 채널에서 소견(¶)으로 사는 농장 업그레이드가 열립니다. 항목 위에서 마우스를 누르고 있으면 구매합니다.,"TV kanal 2'de çiftlik geliştirmelerinin kilidini açar, Bulguyla (¶) ödenir. Satın almak için birinin üzerinde fareyi basılı tutun.","Sblocca le migliorie della fattoria sul canale 2 del televisore, pagate in Referti (¶). Tenga premuto il mouse su una per acquistarla.","Odemkne vylepšení farmy na televizním kanálu 2, placená Nálezy (¶). Podržením myši na vylepšení ho koupíte.","Відкриває вдосконалення ферми на каналі 2 телевізора, оплата Висновками (¶). Утримуйте мишу на вдосконаленні, щоб купити."
 "Seasonal. Indefinitely.
 A farm hand plants empty squares for you, using your seeds. More hands on channel 2.","Seasonal. Indefinitely.
 A farm hand plants empty squares for you, using your seeds. More hands on channel 2.","Saisonal. Auf unbestimmte Zeit.

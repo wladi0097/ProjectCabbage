@@ -26,7 +26,7 @@ const CARDS := [
 	{id = "radio", price = 6, title = "REQUISITION A DESK RADIO", needs = ["price_slate"],
 		body = "Morale is a deliverable.\nA radio on the desk. Top key: play or stop. Bottom key: next song. No other effect."},
 	{id = "desk_space", price = 20, title = "DESK SPACE REALLOCATION", needs = ["radio"],
-		body = "The mat has been re-zoned.\nThe chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws."},
+		body = "The chute keeps 2 cabbages ready on the mat instead of 1: less waiting between throws."},
 	{id = "junior_associate", price = 35, title = "HIRE A JUNIOR ASSOCIATE", needs = ["radio"],
 		body = "Unpaid. Grateful.\nA hired hand sells for you: every 8 s it throws a cabbage from the mat out of the window, at your price."},
 	{id = "acceptance_meter", price = 40, title = "ACCEPTANCE METER", needs = ["radio"],
@@ -38,7 +38,7 @@ const CARDS := [
 	{id = "mini_cabbages", price = 45, title = "PILOT SCHEME: MINI CABBAGES", needs = ["junior_associate"],
 		body = "Smaller cabbages. Same paperwork.\nAbout every 20 s a free mini cabbage drops onto the mat (6 at most). It uses no stock and sells for 1/4 of your price."},
 	{id = "street_posters", price = 10, currency = "findings", title = "STREET POSTER CAMPAIGN",
-		needs = ["quality_assurance"], body = "Findings show the street wants cabbage.\nThe street accepts prices 50% higher. Raise your price to collect it."},
+		needs = ["quality_assurance"], body = "The street accepts prices 50% higher. Raise your price to collect it."},
 	{id = "projector", price = 75, title = "REQUISITION A PROJECTOR", needs = ["quality_assurance"],
 		body = "Attendance is mandatory.\nA PULL tab hangs from the top of the screen: drag it down to open the upgrade tree. Hold the mouse on an upgrade to buy it with coins."},
 	# Research directives (`research`): a projector node naming one in its own `research` is shown
@@ -57,11 +57,11 @@ const CARDS := [
 	# Research units (Cabbage.research, worlds/components/cabbage_feeder.gd) and the hands that lob
 	# them into the bay (entities/associate/, save.research_hands).
 	{id = "research_cabbage", price = 20, currency = "findings", title = "REQUISITION RESEARCH CABBAGES",
-		needs = ["quality_assurance", "projector"], body = "Some cabbages are set aside for study.\n1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage."},
+		needs = ["quality_assurance", "projector"], body = "1 in 10 cabbages from the chute is blue. In the research lab it gives 3× the Findings. Sold, it pays like any cabbage."},
 	{id = "mini_tube", price = 160, title = "PNEUMATIC DELIVERY TUBE", needs = ["mini_cabbages"],
-		body = "Minis no longer touch the desk.\nMinis fall into a tube instead and roll out of the window by themselves. Refused ones still land on the mat."},
+		body = "Minis fall into a tube instead and roll out of the window by themselves. Refused ones still land on the mat."},
 	{id = "performance_review", price = 25, currency = "findings", research = true, title = "RESEARCH: TIME-AND-MOTION STUDY",
-		needs = ["research_inspection", "pricing_consultant"], body = "Every motion is timed.\nHired hands and lab hands set off every 4 s instead of 8 s. Unlocks Hire Associate V and Brisk Walk II on the projector."},
+		needs = ["research_inspection", "pricing_consultant"], body = "Hired hands and lab hands set off every 4 s instead of 8 s. Unlocks Hire Associate V and Brisk Walk II on the projector."},
 	# Hired hands sell rotten units (fined) until this memo, then leave them on the mat until
 	# WASTE HANDLING PROTOCOL (projector) has them bin them: entities/associate/ (pick_target).
 	{id = "spoilage_memo", price = 40, title = "MEMO: DO NOT HANDLE SPOILED CABBAGES",
@@ -79,7 +79,7 @@ const CARDS := [
 		body = "Spoilage is to be isolated, not relocated.
 Rotten (grey) cabbages no longer collide with other cabbages."},
 	{id = "lab_priority", price = 40, currency = "findings", title = "MEMO: LAB PRIORITY", needs = ["research_assistant"],
-		body = "Research cabbages are not for sale.\nMore Findings from blue cabbages: lab hands take them first, and hired hands stop selling them."},
+		body = "More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: entities/hand_schedule/
 	# puts its switch on the desk between the hands' two parking piles once it is stamped; the paper it
 	# opens strikes cabbage kinds for lab hands or hired hands (save.hands_forbidden,
@@ -92,7 +92,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	{id = "managerial_oversight", price = 30, currency = "findings", title = "REQUEST MANAGERIAL OVERSIGHT",
 		needs = ["performance_review"], body = "Someone will be checking.\nEvery few minutes a manager sets a cabbage quota. Meet it in time for bonus coins."},
 	{id = "window_targets", price = 40, currency = "findings", title = "STREET TARGET PRACTICE",
-		needs = ["catch_combo"], body = "The street is given a target.\nAbout every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
+		needs = ["catch_combo"], body = "About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
 	{id = "research_materials", price = 50, currency = "findings", research = true, title = "RESEARCH: MATERIALS HANDLING",
 		needs = ["managerial_oversight"], body = "Cabbages are found to be heavy.\nFaster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s)."},
 	# Supply + automation: the console reorders packs on its own (entities/supply_console/), a coin
@@ -108,7 +108,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	{id = "stats_ledger", price = 120, currency = "findings", title = "REQUISITION A LEDGER",
 		needs = ["managerial_oversight"], body = "Someone may read it.\nA binder on the left of the desk: click it to read your sales, earnings per minute worked, staff and approvals. No other effect."},
 	{id = "research_sentiment", price = 400, currency = "findings", research = true, title = "RESEARCH: CONSUMER SENTIMENT",
-		needs = ["research_materials"], body = "The street is asked how it feels.\nUnlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher)."},
+		needs = ["research_materials"], body = "Unlocks Slogan IV and Brassica for the Masses on the projector (each: the street accepts prices 25% higher)."},
 	{id = "golden_lamp", price = 1000, currency = "findings", title = "DECLARE A GOLDEN AGE",
 		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 2.5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s."},
 	# One more unit on the mat now (apply), and the projector's mat chain (Projector.MAT_FIRST..MAT_MAX) for the rest.
@@ -134,7 +134,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	# chapter 1's ¶ pays it at once (tools/pace.py). Stage 2's cards are paid in Findings
 	# (¶) or cabbages, the farm aside: coins stay for the projector.
 	{id = "farm_terminal", price = 150, currency = "findings", title = "FARM ADMINISTRATION TERMINAL", needs = ["family_farm"],
-		body = "The farm is now managed remotely.\nUnlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it."},
+		body = "Unlocks the farm's upgrades on TV channel 2, paid in Findings (¶). Hold the mouse on one to buy it."},
 	# Dealt after the chute lever (which comes with the farm), with no projector node to wait for, so
 	# chapter 2 never stalls on an empty tray (user 2026-12-10). Listed after the terminal, so the
 	# terminal is never stuck behind this card's coins in a tray with one free slot (tools/pace.py).
@@ -251,8 +251,7 @@ Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whe
 		body = "The screen was too small for the thinking.
 The projector gets a much wider screen, with new and dearer upgrades around its edge. Pull it down to see."},
 	{id = "archive_capacity", price = 2000, currency = "findings", title = "EXTEND THE ARCHIVE", needs = ["market_intelligence"],
-		body = "Findings are filed. The cabinet was full.
-You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed. More on channel 2."},
+		body = "You can hold up to ¶40K instead of ¶8K. Findings that do not fit are not filed. More on channel 2."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: entities/map_table/ sets
 	# its tally machine (props/map_tally) on the chart table once it is stamped. Dealt once the map
 	# table is there (market_intelligence), after the three cards above in the queue: it takes the
@@ -284,7 +283,7 @@ Every plain cabbage from the chute now counts as 2 wherever it goes (sold, paid,
 The farm tree on channel 2 opens up, with new and dearer upgrades around its edge: more seeds in a farm square, and farm hands who keep up with them."},
 	{id = "negotiation", price = 90000, farms = 1, title = "NEGOTIATION", needs = ["condense"],
 		body = "The owners said no. No is an opening position.
-The next three farms on the country map are for sale again. Their deeds take offers of cabbages: enough and the price drops, too few and it rises. Cabbages offered are gone either way."},
+Three more farms are for sale. Offer cabbages on their deeds to bring the price down."},
 	{id = "rejected_goods", price = 120000, also = {stock = 2500}, farms = 2, title = "RECOVER REJECTED GOODS", needs = ["negotiation"],
 		body = "A refused offer was never accepted. Legal concurs.
 Half of every offer an owner refuses comes back to you. Offers he accepts stay spent."},
@@ -367,8 +366,7 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	# farms' harvest; it needs COMMANDEERED RAILWAY's 30,000 store). TACTICAL ADJUSTMENTS and STRATEGIC
 	# WITHDRAWAL take 15,000 and 20,000 cabbages on top of their coins the same way.
 	{id = "route_planning", price = 350000, also = {findings = 5000, stock = 10000}, farms = 6, title = "ISSUE PROJECTED ROUTE OVERLAYS", needs = ["world_map"],
-		body = "Staff routes are pencilled on the site plan before deployment. Deviations are noted.
-While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
+		body = "While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 1200000, also = {findings = 10000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
 		body = "Every wall is a regulatory matter. Some are settled on contact.
 Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two charges."},
@@ -491,8 +489,7 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 	{id = "extended_survey", price = 2000000, planets = 3, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them."},
 	{id = "allotments", price = 3000000, also = {findings = 50000}, planets = 9, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
-		body = "Every converted body is now a company allotment.
-The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet."},
+		body = "The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet."},
 	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, planets = 11, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
 		body = "The Sun can now be turned into cabbage, twice as fast as anything else."},
 	# GALAXY (section 7). Besides the count, save gates, checked and never spent (due): `tier` (the
@@ -674,7 +671,7 @@ const SLIP_BOX := Vector2(0.25, 0.08)
 const SLIP_SLIDE := 0.08
 ## The reminder slip's paper, hovered: shown like a form's (PaperNote), with no bill.
 const NOTICE := {id = "progress_notice", form = "MEMO 0-0  STANDING NOTICE", title = "NOTICE",
-	body = "Head office reminds you.\nEvery form on this desk must be approved for you to progress. The projector is optional."}
+	body = "Every form on this desk must be approved for you to progress. The projector is optional."}
 ## Debug builds only: a double click within this many seconds of dropping a card stamps it free.
 const DEBUG_DOUBLE := 0.6
 ## The first-stamp hint (first_stamp_hint), until a save has ever stamped a form: none; the ghost form
