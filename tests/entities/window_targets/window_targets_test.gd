@@ -69,6 +69,29 @@ func test_a_synergy_needs_a_golden_age_and_the_catch_combo_at_its_cap() -> void:
 	assert_bool(WindowTargets.synergy({combo = 1.5}, 1.5)).is_false()
 
 
+func test_a_hands_throw_does_not_hit_a_target_before_delegated_aim() -> void:
+	var hand := Cabbage.new()
+	hand.lobbed = true
+	assert_bool(Targets.counts(hand.by_player(), SaveGame.new())).is_false()
+	hand.free()
+
+
+func test_a_players_throw_hits_a_target_without_delegated_aim() -> void:
+	var own := Cabbage.new()
+	assert_bool(Targets.counts(own.by_player(), SaveGame.new())).is_true()
+	own.free()
+
+
+func test_a_hands_throw_hits_a_target_once_delegated_aim_is_bought() -> void:
+	var save := SaveGame.new()
+	save.tree_bought.append(Targets.HANDS_NODE)
+	assert_bool(Targets.counts(false, save)).is_true()
+
+
+func test_delegated_aim_comes_right_after_the_last_target_node() -> void:
+	assert_str(Projector.node_data(Targets.HANDS_NODE).parent).is_equal("target_shower")
+
+
 ## The targets with `save`, hooked to a bare window (no world). Waits a frame so its own hook is done.
 func _targets(save: SaveGame) -> WindowTargets:
 	SaveManager.save = save
