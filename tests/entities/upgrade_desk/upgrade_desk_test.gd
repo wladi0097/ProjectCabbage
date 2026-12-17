@@ -1591,9 +1591,10 @@ func test_the_press_refuses_the_stars_card_one_farm_short_and_stamping_it_takes_
 	assert_int(save.farms_owned.size()).is_equal(UpgradeDesk.Events.FARMS)
 
 
-func test_the_stars_card_costs_the_full_vault_and_two_thirds_of_the_full_archive_so_it_comes_after_everything_else() -> void:
-	# Chapter 3 ends with everything bought (designer 2026-11-19): only the top TREASURY and ARCHIVE
-	# steps hold the price, and saving the whole vault is the last lap (tools/pace.py ch3).
+func test_the_stars_card_needs_the_top_vault_step_and_under_half_the_full_archive_so_it_comes_after_everything_else() -> void:
+	# Chapter 3 ends with everything bought (designer 2026-11-19): only the top TREASURY step holds the
+	# coins, and saving most of the vault is the last lap. The Findings stay under half the archive:
+	# the war line's last research empties it just before (tools/pace.py ch3, 2026-12-17).
 	var top := SaveGame.new()
 	UpgradeDesk.apply("cash_holding", top)
 	UpgradeDesk.apply("archive_capacity", top)
@@ -1601,8 +1602,9 @@ func test_the_stars_card_costs_the_full_vault_and_two_thirds_of_the_full_archive
 		if (node.get("add", {}).has("coin_limit") or node.get("add", {}).has("findings_limit")) and not _nuclear_node(node.id):
 			UpgradeTree.apply_effect(node, top)
 	var card := UpgradeDesk.card_data("stars")
-	assert_int(int(card.price)).is_equal(top.coin_limit)
-	assert_int(int(card.also.findings)).is_equal(roundi(top.findings_limit * 2.0 / 3.0))  # ¶600K of ¶900K (tools/pace.py ch4).
+	var below_top: int = top.coin_limit - int(Projector.node_data("coin_limit_5").add.coin_limit)
+	assert_int(int(card.price)).is_greater(below_top).is_less_equal(top.coin_limit)  # $14M of $16M.
+	assert_int(int(card.also.findings)).is_less_equal(roundi(top.findings_limit * 0.5))  # ¶400K of ¶900K.
 
 
 

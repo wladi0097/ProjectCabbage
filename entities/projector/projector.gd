@@ -207,23 +207,23 @@ Storage holds 15K cabbages instead of 9.9K."},
 		needs = ["cash_holding"], add = {storage_cap = 15000}, title = "COMMANDEERED RAILWAY",
 		body = "The trains now carry only cabbages. Passengers walk.
 Storage holds 30K cabbages instead of 15K."},
-	{id = "stock_60000", parent = "stock_30000", at = Vector2(4.42, -4.85), icon = "crate", price = 350000,
+	{id = "stock_60000", parent = "stock_30000", at = Vector2(4.42, -4.85), icon = "crate", price = 220000,
 		add = {storage_cap = 30000}, title = "OCEAN-GOING FREIGHTER",
 		body = "Moored offshore. Its flag is a matter of convenience.
 Storage holds 60K cabbages instead of 30K."},
-	{id = "stock_120000", parent = "stock_60000", at = Vector2(4.02, -4.85), icon = "crate", price = 1200000,
+	{id = "stock_120000", parent = "stock_60000", at = Vector2(4.02, -4.85), icon = "crate", price = 750000,
 		add = {storage_cap = 60000}, title = "DRAINED RESERVOIR",
 		body = "The town drinks less. The town was not asked.
 Storage holds 120K cabbages instead of 60K."},
-	{id = "stock_250000", parent = "stock_120000", at = Vector2(3.66, -4.81), icon = "crate", price = 3500000,
+	{id = "stock_250000", parent = "stock_120000", at = Vector2(3.66, -4.81), icon = "crate", price = 2200000,
 		add = {storage_cap = 130000}, title = "RECLASSIFIED CAPITAL",
 		body = "The capital has been rezoned as a warehouse.
 Storage holds 250K cabbages instead of 120K."},
-	{id = "stock_500000", parent = "stock_250000", at = Vector2(3.66, -4.19), icon = "crate", price = 7000000,
+	{id = "stock_500000", parent = "stock_250000", at = Vector2(3.66, -4.19), icon = "crate", price = 4500000,
 		add = {storage_cap = 250000}, title = "CONTINENTAL DEPOT",
 		body = "A continent is a shelf with weather.
 Storage holds 500K cabbages instead of 250K."},
-	{id = "stock_999999", parent = "stock_500000", at = Vector2(3.66, -3.56), icon = "crate", price = 12000000,
+	{id = "stock_999999", parent = "stock_500000", at = Vector2(3.66, -3.56), icon = "crate", price = 8000000,
 		add = {storage_cap = 499999}, title = "PLANETARY RESERVE",
 		body = "The planet's cabbages are filed in one place.
 Storage holds 999.9K cabbages instead of 500K."},
@@ -415,12 +415,12 @@ Coin robots drive 50% faster."},
 	{id = "vacuum_hopper_4", parent = "vacuum_4", at = Vector2(-4.55, 1.10), icon = "puck", price = 150000,
 		add = {vacuum_capacity = 50}, title = "BAG CONSOLIDATION",
 		body = "Each coin robot carries 150 coins per trip before it drives home, not 100."},
-	{id = "vacuum_5", parent = "vacuum_hopper_4", at = Vector2(-4.76, 1.58), icon = "puck", price = 300000,
+	{id = "vacuum_5", parent = "vacuum_hopper_4", at = Vector2(-4.76, 1.58), icon = "puck", price = 180000,
 		add = {vacuums = 1}, title = "FIFTH UNIT",
 		body = "The fifth unit reports to the fourth.
 A fifth coin robot docks on the mat:
 5 instead of 4."},
-	{id = "vacuum_nozzle_2", parent = "vacuum_5", at = Vector2(-4.84, 2.10), icon = "puck", price = 900000,
+	{id = "vacuum_nozzle_2", parent = "vacuum_5", at = Vector2(-4.84, 2.10), icon = "puck", price = 550000,
 		mul = {vacuum_reach = 1.5}, title = "INDUSTRIAL NOZZLE",
 		body = "Borrowed from street cleaning. Not returned.
 Coin robots suck up coins from 50% further away."},
@@ -653,7 +653,7 @@ when the consultant's target is at least $10 away."},
 	{id = "lamp_time", parent = "lamp_mult", at = Vector2(2.49, 5.22), icon = "clock", price = 120000,
 		mul = {lamp_time = 1.5}, title = "PROLONGED PROSPERITY",
 		body = "The Golden Age is extended by memo.\nIt lasts 30 s instead of 20 s."},
-	{id = "lamp_every", parent = "lamp_time", at = Vector2(2.73, 5.89), icon = "clock", price = 250000,
+	{id = "lamp_every", parent = "lamp_time", at = Vector2(2.73, 5.89), icon = "clock", price = 150000,
 		mul = {lamp_every = 0.6}, title = "BOOM CYCLE",
 		body = "History is told to repeat itself.\nA Golden Age dawns about every 90 s instead of 150 s."},
 	# Until this, the golden lamp's Golden Age skips golden units (SaleWindow.boosts_for, GOLD_AGE). No
@@ -717,26 +717,26 @@ when the consultant's target is at least $10 away."},
 		needs = ["big_ideas"], add = {own_lab = 0.15}, title = "PRINCIPAL INVESTIGATOR",
 		body = "Your name goes first on every paper. Then nobody's.\nCabbages you flick into the research lab yourself\ngive 60% more Findings, not 45%."},
 	# ---- Chapter 3: the wide sheet's own nodes (desk card big_ideas). Prices paced in tools/pace.py
-	# (`python tools/pace.py ch3`): the desk earns about $50k a minute when the sheet widens and about
-	# $1.5M when the fifth farm is bought, some 50 min later.
+	# (`python tools/pace.py ch3`): the desk earns about $20K a minute when the sheet widens and about
+	# $210K when the fifth farm is bought, some 90 min later (2026-12-17).
 	# Spots by hand, checked by tools/projector_layout/layout.py ("fixed" sectors) and the suite. ----
 	# MARKETING II, past SLOGAN VI: two more slogans, then the street's bad moods stop counting. No
 	# number for the last: the slate reads tree_bought (PriceSlate.MANDATORY, street_mood).
-	{id = "slogan_7", parent = "slogan_6", at = Vector2(0.12, -3.61), icon = "megaphone", price = 300000,
+	{id = "slogan_7", parent = "slogan_6", at = Vector2(0.12, -3.61), icon = "megaphone", price = 180000,
 		needs = ["big_ideas"], mul = {marketing = 1.25}, title = "BOARD-APPROVED SLOGAN",
 		body = "\"Cabbage. Approved by the board.\"\nThe street accepts prices 25% higher.\nRaise your price to collect it."},
-	{id = "slogan_8", parent = "slogan_7", at = Vector2(0.12, -4.04), icon = "megaphone", price = 1200000,
+	{id = "slogan_8", parent = "slogan_7", at = Vector2(0.12, -4.04), icon = "megaphone", price = 750000,
 		mul = {marketing = 1.25}, title = "NATIONAL CAMPAIGN",
 		body = "Every wall, every wireless, every hour.\nThe street accepts prices 25% higher.\nRaise your price to collect it."},
-	{id = "mandatory_consumption", parent = "slogan_8", at = Vector2(0.12, -4.47), icon = "megaphone", price = 3000000,
+	{id = "mandatory_consumption", parent = "slogan_8", at = Vector2(0.12, -4.47), icon = "megaphone", price = 2000000,
 		title = "MANDATORY CONSUMPTION",
 		body = "Demand is no longer a matter of opinion.\nBad street moods no longer cut its price: it pays\nat least its normal price, more in a good mood."},
 	# HEADCOUNT II, off HIRE ASSOCIATE VII: two hands at once (past Associate.MAX_VISIBLE the visible
 	# ones work faster), then every money hand throws save.hand_trip cabbages a trip (Associate.throws_again).
-	{id = "headcount_2", parent = "hire_associate_7", at = Vector2(-1.09, 4.05), icon = "hand", price = 600000,
+	{id = "headcount_2", parent = "hire_associate_7", at = Vector2(-1.09, 4.05), icon = "hand", price = 360000,
 		needs = ["big_ideas", "cash_holding"], add = {hands = 2}, title = "DEPARTMENTAL HEADCOUNT",
 		body = "A second department is opened to manage the first.\nTwo more hired hands throw cabbages out of the\nwindow."},
-	{id = "two_handed", parent = "headcount_2", at = Vector2(-0.72, 4.60), icon = "hand", price = 2000000,
+	{id = "two_handed", parent = "headcount_2", at = Vector2(-0.72, 4.60), icon = "hand", price = 1200000,
 		add = {hand_trip = 1}, title = "TWO-HANDED POLICY",
 		body = "The other hand was idle. This has been corrected.\nEvery hired hand throws two cabbages out of the\nwindow per trip before it goes back, not one."},
 	# CONDENSATION (desk card condense): how many cabbages from stock a condensed one holds, one chain
@@ -771,22 +771,22 @@ not 4: it takes 6 from stock and counts as 6."},
 		body = "Every other sample is measured against this one.
 A condensed research cabbage holds 8 cabbages,
 not 6: it takes 8 from stock and counts as 8."},
-	{id = "condense_gold", parent = "dept_manual", at = Vector2(3.40, 4.11), icon = "crate", price = 250000,
+	{id = "condense_gold", parent = "dept_manual", at = Vector2(3.40, 4.11), icon = "crate", price = 150000,
 		needs = ["big_ideas", "condense"], add = {golden_condense = 1}, title = "CONDENSED BULLION",
 		body = "Gold is compressed. It does not complain.
 Golden cabbages are condensed too: each holds 2
 and takes 2 from your golden stock."},
-	{id = "condense_gold_3", parent = "condense_gold", at = Vector2(3.14, 4.66), icon = "crate", price = 600000,
+	{id = "condense_gold_3", parent = "condense_gold", at = Vector2(3.14, 4.66), icon = "crate", price = 360000,
 		add = {golden_condense = 1}, title = "COMPACTED BULLION",
 		body = "The vault was found to contain air. It was billed.
 A condensed golden cabbage holds 3 cabbages,
 not 2: it takes 3 from your golden stock."},
-	{id = "condense_gold_4", parent = "condense_gold_3", at = Vector2(3.11, 5.35), icon = "crate", price = 1500000,
+	{id = "condense_gold_4", parent = "condense_gold_3", at = Vector2(3.11, 5.35), icon = "crate", price = 900000,
 		add = {golden_condense = 1}, title = "PRESSED BULLION",
 		body = "Heavier than the safe. The safe was replaced.
 A condensed golden cabbage holds 4 cabbages,
 not 3: it takes 4 from your golden stock."},
-	{id = "condense_gold_6", parent = "condense_gold_4", at = Vector2(3.32, 5.95), icon = "crate", price = 4000000,
+	{id = "condense_gold_6", parent = "condense_gold_4", at = Vector2(3.32, 5.95), icon = "crate", price = 2500000,
 		add = {golden_condense = 2}, title = "INGOT STANDARD",
 		body = "The cabbage is now legal tender in three districts.
 A condensed golden cabbage holds 6 cabbages,
@@ -801,49 +801,52 @@ not 4: it takes 6 from your golden stock."},
 	{id = "condense_2", parent = "dept_manual", at = Vector2(3.84, 4.16), icon = "crate", price = 100000,
 		needs = ["big_ideas", "condense"], add = {condense = 1}, title = "CONDENSE II",
 		body = "Three cabbages agree to share.\nA condensed cabbage holds 3 cabbages, not 2:\nit takes 3 from stock and counts as 3."},
-	{id = "condense_3", parent = "condense_2", at = Vector2(3.62, 4.56), icon = "crate", price = 300000,
+	{id = "condense_3", parent = "condense_2", at = Vector2(3.62, 4.56), icon = "crate", price = 180000,
 		add = {condense = 1}, title = "CONDENSE III",
 		body = "The cabbage is now mostly cabbage.\nA condensed cabbage holds 4 cabbages, not 3:\nit takes 4 from stock and counts as 4."},
-	{id = "condense_4", parent = "condense_3", at = Vector2(3.59, 5.08), icon = "crate", price = 700000,
+	{id = "condense_4", parent = "condense_3", at = Vector2(3.59, 5.08), icon = "crate", price = 420000,
 		add = {condense = 2}, title = "CONDENSE IV",
 		body = "Six to a cabbage. Nobody asked the cabbages.\nA condensed cabbage holds 6 cabbages, not 4:\nit takes 6 from stock and counts as 6."},
-	{id = "condense_5", parent = "condense_4", at = Vector2(3.78, 5.51), icon = "crate", price = 1500000,
+	{id = "condense_5", parent = "condense_4", at = Vector2(3.78, 5.51), icon = "crate", price = 900000,
 		add = {condense = 2}, title = "CONDENSE V",
 		body = "It is heavier than it looks. So is the paperwork.\nA condensed cabbage holds 8 cabbages, not 6:\nit takes 8 from stock and counts as 8."},
-	{id = "condense_7", parent = "condense_5", at = Vector2(4.08, 5.74), icon = "crate", price = 5000000,
+	{id = "condense_7", parent = "condense_5", at = Vector2(4.08, 5.74), icon = "crate", price = 3200000,
 		needs = ["annexed_grid"], add = {condense = 4}, title = "CONDENSE VII",
 		body = "The cabbage has been asked not to expand.
 A condensed cabbage holds 16 cabbages, not 12:
 it takes 16 from stock and counts as 16."},
-	{id = "condense_8", parent = "condense_7", at = Vector2(4.41, 5.79), icon = "crate", price = 10000000,
+	{id = "condense_8", parent = "condense_7", at = Vector2(4.41, 5.79), icon = "crate", price = 6500000,
 		add = {condense = 8}, title = "CONDENSE VIII",
 		body = "Scales are no longer issued. They kept breaking.\nA condensed cabbage holds 24 cabbages, not 16:\nit takes 24 from stock and counts as 24."},
-	{id = "condense_9", parent = "condense_8", at = Vector2(4.74, 5.66), icon = "crate", price = 14000000,
+	{id = "condense_9", parent = "condense_8", at = Vector2(4.74, 5.66), icon = "crate", price = 9000000,
 		add = {condense = 8}, title = "CONDENSE IX",
 		body = "It is a crate. It has the shape of a cabbage.\nA condensed cabbage holds 32 cabbages, not 24:\nit takes 32 from stock and counts as 32."},
 	# TREASURY: the most coins the save holds (save.coin_limit, SaveGame.earn), $200,000 from the desk
 	# card cash_holding (stamped before big_ideas), up to $16M. Each step costs less than the limit
 	# before it and at least doubles it, so the ladder stays ahead of what chapter 3 charges (the farms
-	# to $5M, BRIBERY $2.5M, NO MORE TAXES $10M). Paced in tools/pace.py (`ch3`). The three limits
+	# to $750K, BRIBERY $600K, NO MORE TAXES $2.5M, the stars card $14M). Paced in tools/pace.py (`ch3`).
+	# Since the street memo pays +25%, not x2 (2026-12-17), chapter 3's coin nodes from minute ~80 cost
+	# about 0.6x what they did (the depot's GENERAL programme too), so the archive never sits full while
+	# coins are short. The three limits
 	# (STORAGE, TREASURY, ARCHIVE) stand side by side: TREASURY and ARCHIVE off the storage chain's
 	# chapter 2 steps (bought long before), in columns right of it (by hand, checked by
 	# tools/projector_layout/layout.py and the suite). The first step needs the card too, so its x5
 	# always comes before a step's sum. The top two wait on the war line (`lock`: the world map form,
 	# the pult crews' form), so the purse holds $4M at most when the war card opens the depot's
-	# programme ($1M card, the rest well short of the programme's open steps).
+	# programme ($500K card, the rest well short of the programme's open steps).
 	{id = "coin_limit_1", parent = "storage_4", at = Vector2(7.06, -2.28), icon = "crate", price = 45000,
 		needs = ["cash_holding", "big_ideas"], add = {coin_limit = 300000}, title = "PETTY CASH TIN",
 		body = "The tin is larger than the petty cash.\nYou can hold up to $500K instead of $200K."},
 	{id = "coin_limit_2", parent = "coin_limit_1", at = Vector2(7.06, -2.65), icon = "crate", price = 100000,
 		add = {coin_limit = 1000000}, title = "WALL SAFE",
 		body = "Behind the founder's portrait. Everyone knows.\nYou can hold up to $1.5M instead of $500K."},
-	{id = "coin_limit_3", parent = "coin_limit_2", at = Vector2(7.49, -2.65), icon = "crate", price = 300000,
+	{id = "coin_limit_3", parent = "coin_limit_2", at = Vector2(7.49, -2.65), icon = "crate", price = 200000,
 		add = {coin_limit = 2500000}, title = "STRONGROOM",
 		body = "The door weighs more than the staff.\nYou can hold up to $4M instead of $1.5M."},
-	{id = "coin_limit_4", parent = "coin_limit_3", at = Vector2(7.91, -2.65), icon = "crate", price = 800000,
+	{id = "coin_limit_4", parent = "coin_limit_3", at = Vector2(7.91, -2.65), icon = "crate", price = 500000,
 		lock = "world_map", add = {coin_limit = 4000000}, title = "BASEMENT VAULT",
 		body = "Two keys are required. You hold both.\nYou can hold up to $8M instead of $4M."},
-	{id = "coin_limit_5", parent = "coin_limit_4", at = Vector2(8.34, -2.65), icon = "crate", price = 2000000,
+	{id = "coin_limit_5", parent = "coin_limit_4", at = Vector2(8.34, -2.65), icon = "crate", price = 1200000,
 		lock = "unit_pult", add = {coin_limit = 8000000}, title = "CENTRAL RESERVE",
 		body = "The desk is now a bank. The banks were not asked.\nYou can hold up to $16M instead of $8M."},
 	# ARCHIVE: the most Findings the save holds (save.findings_limit, SaveGame.earn), ¶40,000 from the
@@ -973,16 +976,16 @@ You can hold up to ¶900K instead of ¶600K."},
 	{id = "lead_lining_4", parent = "lead_lining_3", at = Vector2(4.12, -1.71), icon = "crate", price = 39000000,
 		add = {storage_cap = 1000000}, title = "DECOMMISSIONED REACTOR HALL",
 		body = "The reactor was removed. The hall was kept for its walls.\nStorage holds 4M cabbages instead of 3M."},
-	{id = "lead_lining_5", parent = "lead_lining_4", at = Vector2(4.57, -1.71), icon = "crate", price = 46000000,
+	{id = "lead_lining_5", parent = "lead_lining_4", at = Vector2(4.57, -1.71), icon = "crate", price = 42000000,
 		add = {storage_cap = 1500000}, title = "COOLING TOWER",
 		body = "Hollow, tall and full of cabbages to the brim.\nStorage holds 5.5M cabbages instead of 4M."},
-	{id = "lead_lining_6", parent = "lead_lining_5", at = Vector2(5.02, -1.71), icon = "crate", price = 56000000,
+	{id = "lead_lining_6", parent = "lead_lining_5", at = Vector2(5.02, -1.71), icon = "crate", price = 46000000,
 		add = {storage_cap = 1500000}, title = "SPENT-FUEL POOL",
 		body = "Drained, scrubbed and restocked with cabbages.\nStorage holds 7M cabbages instead of 5.5M."},
-	{id = "lead_lining_7", parent = "lead_lining_6", at = Vector2(5.25, -2.07), icon = "crate", price = 64000000,
+	{id = "lead_lining_7", parent = "lead_lining_6", at = Vector2(5.25, -2.07), icon = "crate", price = 50000000,
 		add = {storage_cap = 1500000}, title = "BURIAL TRENCH",
 		body = "The cabbages are stored, not buried. The paperwork disagrees.\nStorage holds 8.5M cabbages instead of 7M."},
-	{id = "lead_lining_8", parent = "lead_lining_7", at = Vector2(5.25, -2.79), icon = "crate", price = 77000000,
+	{id = "lead_lining_8", parent = "lead_lining_7", at = Vector2(5.25, -2.79), icon = "crate", price = 55000000,
 		add = {storage_cap = 1500000}, title = "EXCLUSION ZONE",
 		body = "Nobody lives within thirty kilometres. The cabbages do.\nStorage holds 10M cabbages instead of 8.5M."},
 	# CONDENSE X to XII (desk card enrichment_cascade): 32 to 48, 64, 96 to a cabbage.
@@ -1167,10 +1170,10 @@ You can hold up to ¶900K instead of ¶600K."},
 	{id = "decay_sale_4", parent = "decay_sale_3", at = Vector2(8.88, 6.00), icon = "crate", price = 39000000,
 		add = {golden_sale = 5.0}, title = "DECAY PREMIUM: SALE IV",
 		body = "The street is told the glow is the gold.\nA golden cabbage sold pays 36× your price, not 31×."},
-	{id = "decay_sale_5", parent = "decay_sale_4", at = Vector2(9.40, 5.96), icon = "crate", price = 46000000,
+	{id = "decay_sale_5", parent = "decay_sale_4", at = Vector2(9.40, 5.96), icon = "crate", price = 42000000,
 		add = {golden_sale = 6.0}, title = "DECAY PREMIUM: SALE V",
 		body = "A golden cabbage sold pays 42× your price, not 36×."},
-	{id = "decay_sale_6", parent = "decay_sale_5", at = Vector2(9.90, 5.77), icon = "crate", price = 56000000,
+	{id = "decay_sale_6", parent = "decay_sale_5", at = Vector2(9.90, 5.77), icon = "crate", price = 46000000,
 		add = {golden_sale = 8.0}, title = "DECAY PREMIUM: SALE VI",
 		body = "Each golden cabbage comes with a certificate of decay.\nA golden cabbage sold pays 50× your price, not 42×."},
 	{id = "decay_lab_1", parent = "fission_1", at = Vector2(8.50, 3.57), icon = "pilcrow", price = 14000000,

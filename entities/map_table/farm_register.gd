@@ -87,9 +87,9 @@ const World := preload("res://entities/map_table/world_register.gd")
 
 ## What the 1st .. 5th farm costs, in coins only (round 2 point 10: a farm is bought with money,
 ## haggled over with cabbages). Paced in tools/pace.py (`python tools/pace.py ch3`) against the
-## farms-first player of the 2026-11-15 playtest (~$50K a minute at farm 4, ~$150K once the street
-## pays double): the fourth and fifth fit the WALL SAFE limit ($1.5M). The fourth $600,000 and the
-## fifth $750,000 since the street memo pays +25%, not x2 (2026-12-17; tools/pace.py ch3).
+## farms-first player of the 2026-11-15 playtest: the fourth and fifth fit the WALL SAFE limit ($1.5M).
+## The fourth $600,000 and the fifth $750,000 since the street memo pays +25%, not x2 (2026-12-17;
+## tools/pace.py ch3: ~$180K a minute at the fourth (91 min), ~$210K at the fifth (96 min)).
 const PRICES: Array[Dictionary] = [
 	{coins = 60000},
 	{coins = 200000},
@@ -126,7 +126,7 @@ const BRIBE := UpgradeDesk.BRIBE_CARD
 ## NegotiationLetter.MOST of them: a typical offer is 3 to 10 bundles.
 ## Paced in tools/pace.py haggle: a share of what one step off the coin price is worth in cabbages
 ## at the slate's price then, wider with every farm; a middling player ends about a fifth under the
-## asking price (the bribe: a third, for about $320K of envelopes).
+## asking price (the bribe: over a third, for about $160K of envelopes; tools/pace.py haggle 2026-12-17).
 const HAGGLES: Array[Dictionary] = [
 	{},
 	{low = 70, high = 120, bundle = 25},
