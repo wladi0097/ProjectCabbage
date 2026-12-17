@@ -189,22 +189,22 @@ autowrap_mode = 3
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_land")
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="Stamp" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_stamp")
 volume_db = -2.0
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_rustle")
 volume_db = -2.0
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="Pen" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_pen")
 volume_db = -3.0
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [connection signal="pressed" from="Paper/Buttons/Wish" to="." method="_on_wish_pressed"]
 [connection signal="pressed" from="Paper/Buttons/More" to="." method="_on_more_pressed"]

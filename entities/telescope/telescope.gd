@@ -62,12 +62,13 @@ static func bought(save: SaveGame) -> bool:
 
 
 ## Opens the telescope's view: only once the card is stamped.
-func look() -> void:
+## `at_once`: from another table's shortcut (TelescopeView.open).
+func look(at_once := false) -> void:
 	if not bought(SaveManager.save):
 		return
 	$Click.play()
 	_hovered(false)
-	_view.open()
+	_view.open(at_once)
 
 
 func is_looking() -> bool:

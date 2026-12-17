@@ -245,24 +245,24 @@ columns = 3
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_land")
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_rustle")
 volume_db = -2.0
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="FilesOut" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("11_drawer_out")
 volume_db = -8.0
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="FilesBack" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("12_drawer_back")
 volume_db = -5.5
-bus = &"SfxDesk"
+bus = &"SfxUi"
 
 [node name="TabFlick" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_tab_flick")
 volume_db = 3.5
-bus = &"SfxDesk"
+bus = &"SfxUi"

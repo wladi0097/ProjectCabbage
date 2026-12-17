@@ -55,6 +55,43 @@ func test_every_table_bus_sends_into_the_sfx_slider_and_the_war_bus_is_gone() ->
 	assert_int(AudioServer.get_bus_index("War")).is_equal(-1)
 
 
+func test_the_boss_report_and_the_milestone_memo_play_on_the_ui_bus_as_they_show_at_every_table() -> void:
+	for path: String in ["res://entities/boss_report/boss_report.tscn", "res://entities/milestone/milestone_memo.tscn"]:
+		var players := players_in(path)
+		assert_dict(players).override_failure_message(path).is_not_empty()
+		for player: String in players:
+			assert_str(players[player].bus).override_failure_message("%s:%s" % [path, player]).is_equal("SfxUi")
+
+
+func test_the_farm_remote_and_the_map_lamp_play_on_the_desk_bus_while_on_the_desk() -> void:
+	var tv := players_in("res://entities/farm_tv/farm_tv.tscn")
+	for desk: String in ["Thud", "DeskClick", "DeskHover"]:
+		assert_str(tv[desk].bus).override_failure_message(desk).is_equal("SfxDesk")
+	for at_tv: String in ["Click", "RemoteHover"]:
+		assert_str(tv[at_tv].bus).override_failure_message(at_tv).is_equal("SfxFarm")
+	# The desk's twins sound the same as the set's own.
+	for twin: Array in [["DeskClick", "Click"], ["DeskHover", "RemoteHover"]]:
+		assert_str(tv[twin[0]].stream).is_equal(tv[twin[1]].stream)
+		assert_str(tv[twin[0]].volume).is_equal(tv[twin[1]].volume)
+	assert_str(players_in("res://entities/map_table/map_table.tscn")["ViewIn"].bus).is_equal("SfxDesk")
+
+
+## Player name -> {bus, stream, volume} as written in scene `path`.
+static func players_in(path: String) -> Dictionary:
+	var header := RegEx.create_from_string(PLAYER)
+	var out := {}
+	for section in FileAccess.get_file_as_string(path).split("\n["):
+		var m := header.search(section)
+		if m == null:
+			continue
+		var found := {}
+		for key: String in ["bus", "stream", "volume_db"]:
+			var line := RegEx.create_from_string("(?m)^%s = (.+)$" % key).search(section)
+			found[key] = line.get_string(1) if line != null else ""
+		out[m.get_string(1)] = {bus = found.bus.trim_prefix("&\"").trim_suffix("\""), stream = found.stream, volume = found.volume_db}
+	return out
+
+
 ## A scene player pushed past +6 dB is a quiet file being shouted into the SFX compressor and the
 ## limiter: the file needs replacing instead (the loudness pass, tools/loudness.py, stops at +6).
 func test_no_audio_player_in_a_scene_is_boosted_past_six_db() -> void:

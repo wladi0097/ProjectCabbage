@@ -7,7 +7,7 @@ extends Node
 ## away depth and its holds, so two reasons to be quiet never add up and releasing one never un-ducks
 ## another. Writes only each bus's Duck (Amplify) and HighShelfFilter, never a bus's volume: the
 ## settings sliders own those. The room tone (SfxRoom) never moves with the focus, only under a hold;
-## SfxUi is never ducked. Reset on every scene load.
+## SfxUi is never ducked. Reset as each scene leaves (a load, a reload), before the next one's _ready.
 
 enum Table { DESK, MAP, FARM, SPACE }
 
@@ -29,7 +29,8 @@ var _holds := {}
 
 
 func _ready() -> void:
-	get_tree().scene_changed.connect(reset)
+	get_tree().scene_changed.connect(_watch_scene)
+	_watch_scene.call_deferred()  # The first scene is not in yet.
 	_apply()
 
 
@@ -50,6 +51,17 @@ func hold(who: StringName, depths: Dictionary) -> void:
 
 func release(who: StringName) -> void:
 	hold(who, {})
+
+
+## Resets the mix as `scene` leaves the tree. The leaving scene goes at once on a load and the next
+## one's _ready runs at the end of the frame, so what that sets (a hold, a focus) stays.
+func watch(scene: Node) -> void:
+	if scene != null and not scene.tree_exiting.is_connected(reset):
+		scene.tree_exiting.connect(reset, CONNECT_ONE_SHOT)
+
+
+func _watch_scene() -> void:
+	watch(get_tree().current_scene)
 
 
 ## Every view back at the desk, every hold off (a scene load).
