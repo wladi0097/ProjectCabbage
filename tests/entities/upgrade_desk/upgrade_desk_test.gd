@@ -1726,7 +1726,7 @@ func test_the_holdings_indicator_is_requisitioned_after_the_map_arrives() -> voi
 	save.stamped.append("market_intelligence")
 	assert_bool(MapTable.unlocked(save)).is_true()
 	# Open with the three cards, behind them in the queue: it takes the first slot one of them frees.
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["cash_holding", "big_ideas", "archive_capacity", "map_readout"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["cash_holding", "big_ideas", "archive_capacity", "map_readout", "farm_shortcut"])
 	save.stamped.append("big_ideas")
 	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["cash_holding", "archive_capacity", "map_readout"])
 	# A comfort: coins only, no farm, and within the purse the desk starts with.
@@ -2138,18 +2138,21 @@ func test_structured_farm_is_affordable_under_the_findings_limit_the_archive_car
 	assert_int(UpgradeDesk.card_data("structured_farm").price).is_less_equal(save.findings_limit)
 
 
-func test_faster_to_our_farms_is_dealt_with_negotiation_as_a_comfort_paid_in_cabbages() -> void:
+func test_faster_to_our_farms_is_dealt_once_the_map_table_and_the_farm_tv_both_exist_as_a_comfort_paid_in_coins() -> void:
 	var card := UpgradeDesk.card_data("farm_shortcut")
 	assert_str(card.title).is_equal("FASTER TO OUR FARMS")
-	assert_array(card.needs).is_equal(["negotiation"])  # Farms are bought with cabbages: map and farm in turn.
-	assert_dict(UpgradeDesk.costs(card)).is_equal({stock = int(card.price)})
+	assert_array(card.needs).is_equal(["market_intelligence"])  # The field line: the way to the map table.
+	assert_bool(UpgradeDesk.needs_farm(card)).is_true()  # The farm TV is there too.
+	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = int(card.price)})
+	assert_int(card.price).is_less_equal(SaveGame.new().coin_limit)  # Within the purse chapter 3 starts with.
+	assert_int(card.get("farms", 0)).is_equal(0)
 	assert_str(MapTable.SHORTCUT_CARD).is_equal("farm_shortcut")
 	var save := _all_stamped_but(CHAPTER_3)
-	save.stamped.append_array(["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm"])
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["farm_shortcut"])
-	save.stamped.append("negotiation")
-	# Dealt beside the chain: a comfort left waiting from BIG MINDS (CONSOLIDATE LOOSE CHANGE) may share the tray.
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["rejected_goods", "farm_shortcut"])
+	save.stamped.append("market_intelligence")
+	# Behind the three cards dealt together and the holdings indicator: it takes the next free slot.
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["cash_holding", "big_ideas", "archive_capacity", "map_readout", "farm_shortcut"])
+	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["cash_holding", "big_ideas", "archive_capacity"])
 	var stamped := SaveGame.new()
 	UpgradeDesk.apply("farm_shortcut", stamped)  # No number changes: the map table and the TV read the stamp.
 	assert_int(stamped.coin_limit).is_equal(SaveGame.new().coin_limit)

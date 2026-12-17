@@ -581,11 +581,12 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: the map table puts TO
 	# FARM over TO DESK and the farm TV splits its back key into TO DESK / TO MAP
-	# (MapTable.SHORTCUT_CARD). Dealt with NEGOTIATION, when farms are bought with cabbages and the
-	# player shuttles between the map and the farm. Last in the queue, after the chain's end, so left
-	# in the tray with the other two optional cards it never holds back a chain card. 1,000 cabbages
-	# from stock: a comfort, under a minute of the farms' harvest then (tools/pace.py `ch3`).
-	{id = "farm_shortcut", price = 1000, currency = "stock", title = "FASTER TO OUR FARMS", needs = ["negotiation"],
+	# (MapTable.SHORTCUT_CARD). Dealt as soon as both ends exist: the farm TV (chapter 2) and the map
+	# table's way in, the field line (market_intelligence), like the holdings indicator (user
+	# 2026-12-17: at NEGOTIATION it came too late). Late in the queue, so it takes a slot only after
+	# the chain cards dealt with it. $8,000 like the indicator: a comfort, and coins, since a
+	# player who sells everything has few cabbages in stock (tools/pace.py `ch3`).
+	{id = "farm_shortcut", price = 8000, title = "FASTER TO OUR FARMS", needs = ["market_intelligence"],
 		body = "Time spent in corridors is not billable. The corridors have been shortened.
 Go between map and farm without passing the desk: a TO FARM button below TO DESK at the map table, and a TO MAP half on the TV's back key."},
 	# Merging (optional, GameEvents.DRY_LEFT; chapter 3, where the coins pile up): no effect here,
