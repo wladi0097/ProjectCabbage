@@ -490,6 +490,7 @@ func _light_buttons() -> void:
 
 func _exit_tree() -> void:
 	use_gloves(false)
+	Mix.set_focus(Mix.Table.FARM, 0.0)
 
 
 ## The pixel gloves (CURSORS) as the OS cursors, or (off) the system's own shapes back.
@@ -673,6 +674,7 @@ func _light_corner() -> void:
 
 func _set_view(t: float) -> void:
 	_view = t
+	Mix.set_focus(Mix.Table.FARM, t)  # The tables' sounds fade with the camera.
 	away = away_at(_at_tv, t)
 	var view := get_viewport().get_visible_rect().size
 	_camera.transform = view_at(_desk_view, tv_view(screen_frame(), view.x / maxf(view.y, 1.0)), t)

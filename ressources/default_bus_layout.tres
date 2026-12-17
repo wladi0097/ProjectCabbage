@@ -11,19 +11,6 @@ resource_name = "Duck"
 resource_name = "HighShelfFilter"
 cutoff_hz = 800.0
 
-[sub_resource type="AudioEffectCompressor" id="SfxGlue"]
-resource_name = "Compressor"
-threshold = -12.0
-attack_us = 2000.0
-release_ms = 150.0
-
-[sub_resource type="AudioEffectAmplify" id="SfxDuck"]
-resource_name = "Duck"
-
-[sub_resource type="AudioEffectHighShelfFilter" id="SfxMuffle"]
-resource_name = "HighShelfFilter"
-cutoff_hz = 800.0
-
 [sub_resource type="AudioEffectHighPassFilter" id="RadioLowCut"]
 resource_name = "HighPassFilter"
 cutoff_hz = 300.0
@@ -44,11 +31,45 @@ resource_name = "Compressor"
 threshold = -16.0
 ratio = 3.0
 
-[sub_resource type="AudioEffectCompressor" id="WarGlue"]
+[sub_resource type="AudioEffectAmplify" id="RadioDuck"]
+resource_name = "Duck"
+
+[sub_resource type="AudioEffectCompressor" id="SfxGlue"]
 resource_name = "Compressor"
 threshold = -12.0
 attack_us = 2000.0
 release_ms = 150.0
+
+[sub_resource type="AudioEffectAmplify" id="SfxDeskDuck"]
+resource_name = "Duck"
+
+[sub_resource type="AudioEffectHighShelfFilter" id="SfxDeskMuffle"]
+resource_name = "HighShelfFilter"
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectAmplify" id="SfxMapDuck"]
+resource_name = "Duck"
+
+[sub_resource type="AudioEffectHighShelfFilter" id="SfxMapMuffle"]
+resource_name = "HighShelfFilter"
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectAmplify" id="SfxFarmDuck"]
+resource_name = "Duck"
+
+[sub_resource type="AudioEffectHighShelfFilter" id="SfxFarmMuffle"]
+resource_name = "HighShelfFilter"
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectAmplify" id="SfxSpaceDuck"]
+resource_name = "Duck"
+
+[sub_resource type="AudioEffectHighShelfFilter" id="SfxSpaceMuffle"]
+resource_name = "HighShelfFilter"
+cutoff_hz = 800.0
+
+[sub_resource type="AudioEffectAmplify" id="SfxRoomDuck"]
+resource_name = "Duck"
 
 [resource]
 bus/0/effect/0/effect = SubResource("MasterLimit")
@@ -63,43 +84,87 @@ bus/1/effect/0/effect = SubResource("MusicDuck")
 bus/1/effect/0/enabled = false
 bus/1/effect/1/effect = SubResource("MusicMuffle")
 bus/1/effect/1/enabled = false
-bus/2/name = &"SFX"
+bus/2/name = &"Radio"
 bus/2/solo = false
 bus/2/mute = false
 bus/2/bypass_fx = false
 bus/2/volume_db = 0.0
-bus/2/send = &"Master"
-bus/2/effect/0/effect = SubResource("SfxGlue")
+bus/2/send = &"Music"
+bus/2/effect/0/effect = SubResource("RadioLowCut")
 bus/2/effect/0/enabled = true
-bus/2/effect/1/effect = SubResource("SfxDuck")
-bus/2/effect/1/enabled = false
-bus/2/effect/2/effect = SubResource("SfxMuffle")
-bus/2/effect/2/enabled = false
-bus/3/name = &"Radio"
+bus/2/effect/1/effect = SubResource("RadioHighCut")
+bus/2/effect/1/enabled = true
+bus/2/effect/2/effect = SubResource("RadioCrackle")
+bus/2/effect/2/enabled = true
+bus/2/effect/3/effect = SubResource("RadioSquash")
+bus/2/effect/3/enabled = true
+bus/2/effect/4/effect = SubResource("RadioDuck")
+bus/2/effect/4/enabled = false
+bus/3/name = &"WarMusic"
 bus/3/solo = false
 bus/3/mute = false
 bus/3/bypass_fx = false
 bus/3/volume_db = 0.0
-bus/3/send = &"Music"
-bus/3/effect/0/effect = SubResource("RadioLowCut")
-bus/3/effect/0/enabled = true
-bus/3/effect/1/effect = SubResource("RadioHighCut")
-bus/3/effect/1/enabled = true
-bus/3/effect/2/effect = SubResource("RadioCrackle")
-bus/3/effect/2/enabled = true
-bus/3/effect/3/effect = SubResource("RadioSquash")
-bus/3/effect/3/enabled = true
-bus/4/name = &"War"
+bus/3/send = &"Master"
+bus/4/name = &"SFX"
 bus/4/solo = false
 bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = 0.0
 bus/4/send = &"Master"
-bus/4/effect/0/effect = SubResource("WarGlue")
+bus/4/effect/0/effect = SubResource("SfxGlue")
 bus/4/effect/0/enabled = true
-bus/5/name = &"WarMusic"
+bus/5/name = &"SfxDesk"
 bus/5/solo = false
 bus/5/mute = false
 bus/5/bypass_fx = false
 bus/5/volume_db = 0.0
-bus/5/send = &"Master"
+bus/5/send = &"SFX"
+bus/5/effect/0/effect = SubResource("SfxDeskDuck")
+bus/5/effect/0/enabled = false
+bus/5/effect/1/effect = SubResource("SfxDeskMuffle")
+bus/5/effect/1/enabled = false
+bus/6/name = &"SfxMap"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"SFX"
+bus/6/effect/0/effect = SubResource("SfxMapDuck")
+bus/6/effect/0/enabled = false
+bus/6/effect/1/effect = SubResource("SfxMapMuffle")
+bus/6/effect/1/enabled = false
+bus/7/name = &"SfxFarm"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"SFX"
+bus/7/effect/0/effect = SubResource("SfxFarmDuck")
+bus/7/effect/0/enabled = false
+bus/7/effect/1/effect = SubResource("SfxFarmMuffle")
+bus/7/effect/1/enabled = false
+bus/8/name = &"SfxSpace"
+bus/8/solo = false
+bus/8/mute = false
+bus/8/bypass_fx = false
+bus/8/volume_db = 0.0
+bus/8/send = &"SFX"
+bus/8/effect/0/effect = SubResource("SfxSpaceDuck")
+bus/8/effect/0/enabled = false
+bus/8/effect/1/effect = SubResource("SfxSpaceMuffle")
+bus/8/effect/1/enabled = false
+bus/9/name = &"SfxRoom"
+bus/9/solo = false
+bus/9/mute = false
+bus/9/bypass_fx = false
+bus/9/volume_db = 0.0
+bus/9/send = &"SFX"
+bus/9/effect/0/effect = SubResource("SfxRoomDuck")
+bus/9/effect/0/enabled = false
+bus/10/name = &"SfxUi"
+bus/10/solo = false
+bus/10/mute = false
+bus/10/bypass_fx = false
+bus/10/volume_db = 0.0
+bus/10/send = &"SFX"

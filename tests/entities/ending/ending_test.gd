@@ -11,9 +11,11 @@ var _locale: String
 func before_test() -> void:
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
+	Mix.reset()
 
 
 func after_test() -> void:
+	Mix.reset()
 	TranslationServer.set_locale(_locale)
 
 
@@ -911,16 +913,19 @@ func _playing(bus: StringName) -> AudioStreamPlayer:
 
 
 func test_the_ending_silences_the_desk_sounds_at_once() -> void:
-	var desk := _playing(&"SFX")
-	var own := _playing(&"War")
+	var desk := _playing(&"SfxDesk")
+	var farm := _playing(&"SfxFarm")
+	var own := _playing(&"SfxUi")
 	_target(&"ending_tv")
 	var ending := _ending(_gun_save())
 	await _frames()
 	assert_bool(desk.playing).is_false()  # Stopped on the spot,
-	assert_float(_duck_on("SFX").x).is_less_equal(-80.0)  # and the desk stays silent.
+	assert_bool(farm.playing).is_false()  # every table's,
+	for bus_name: String in ["SfxDesk", "SfxMap", "SfxFarm", "SfxSpace", "SfxRoom"]:
+		assert_float(_duck_on(bus_name).x).override_failure_message(bus_name).is_less_equal(-80.0)  # and they stay silent.
 	assert_bool(own.playing).is_true()  # The ending's own sounds play on.
 	remove_child(ending)
-	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)  # Left (a load, the menu): back at once.
+	assert_vector(_duck_on("SfxDesk")).is_equal(Vector2.ZERO)  # Left (a load, the menu): back at once.
 
 
 func test_the_ending_halves_the_music() -> void:
@@ -942,15 +947,15 @@ func test_after_the_end_card_the_desk_and_the_music_come_back() -> void:
 	_gun.shoot()
 	await _frames()
 	assert_int(_new_games).is_equal(1)
-	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+	assert_vector(_duck_on("SfxDesk")).is_equal(Vector2.ZERO)
 	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
 
 
 func test_the_boss_voice_stays_clear_over_the_music() -> void:
 	var cards: Node = auto_free((load("res://ui/elements/boss_card/boss_card.tscn") as PackedScene).instantiate())
 	for player: AudioStreamPlayer in cards.find_children("*", "AudioStreamPlayer", true, false):
-		assert_str(player.bus).override_failure_message(player.name).is_equal("War")  # Never silenced nor halved.
-	assert_bool(WarSheetScript.DUCKED.has(&"War")).is_false()
+		assert_str(player.bus).override_failure_message(player.name).is_equal("SfxUi")  # Never silenced nor halved.
+	assert_bool(Ending.QUIET.has(&"SfxUi") or WarSheetScript.DUCKED.has(&"SfxUi")).is_false()
 	var voices: Array = cards.get(&"voices")
 	var gains: Array = cards.get(&"voice_db")
 	assert_int(gains.size()).is_equal(voices.size())
@@ -964,9 +969,9 @@ func test_the_ending_sounds_play_on_the_clear_bus() -> void:
 		var node: Node = auto_free((load(path) as PackedScene).instantiate())
 		for player: AudioStreamPlayer in node.find_children("*", "AudioStreamPlayer", true, false):
 			if player.bus != &"Music":  # The credits' song is music: halved with the rest.
-				assert_str(player.bus).override_failure_message("%s %s" % [path, player.name]).is_equal("War")
+				assert_str(player.bus).override_failure_message("%s %s" % [path, player.name]).is_equal("SfxUi")
 		for player: AudioStreamPlayer3D in node.find_children("*", "AudioStreamPlayer3D", true, false):
-			assert_str(player.bus).override_failure_message("%s %s" % [path, player.name]).is_equal("War")
+			assert_str(player.bus).override_failure_message("%s %s" % [path, player.name]).is_equal("SfxUi")
 
 
 func test_shooting_the_radio_lets_the_room_tone_through_the_silenced_desk() -> void:
@@ -979,7 +984,7 @@ func test_shooting_the_radio_lets_the_room_tone_through_the_silenced_desk() -> v
 	ending.ambience = ambience
 	await _frames()
 	_gun.shoot(target)
-	assert_str(ambience.bus).is_equal("War")
+	assert_str(ambience.bus).is_equal("SfxUi")
 
 
 func test_the_telescope_is_a_target_in_the_ending() -> void:

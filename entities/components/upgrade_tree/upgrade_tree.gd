@@ -195,8 +195,8 @@ static var _plate_style: StyleBoxFlat
 ## A counter notch at each quarter of a hold; a relay as the ink line reaches an upgrade it opened.
 @onready var _notch_tick: AudioStreamPlayer = $HoldNotch
 @onready var _reveal_relay: AudioStreamPlayer = $Reveal
-## The bus the tree's own tick and wind play on: the survey sheet's lies on the telescope's clear War bus.
-@export var sound_bus: StringName = &"SFX"
+## The bus the tree's own tick and wind play on: its table's (tools/assign_buses.py sets it per scene).
+@export var sound_bus: StringName = &"SfxDesk"
 
 
 func _ready() -> void:

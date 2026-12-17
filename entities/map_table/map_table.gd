@@ -1056,8 +1056,14 @@ func light_up(t: float) -> void:
 		_lamps[i].visible = t > 0.0
 
 
+## The scene left (a load, the menu, a test freeing it): the desk is in front again.
+func _exit_tree() -> void:
+	Mix.set_focus(Mix.Table.MAP, 0.0)
+
+
 func _set_view(t: float) -> void:
 	_view = t
+	Mix.set_focus(Mix.Table.MAP, t)  # The tables' sounds fade with the camera.
 	if _at_map or t > 0.0 or _pan_tween != null:
 		FarmTv.away = FarmTv.away_at(_at_map, t)
 	light_up(t)

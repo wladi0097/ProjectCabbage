@@ -448,7 +448,7 @@ func _play(stream: AudioStream) -> void:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
-	player.bus = &"SFX"
+	player.bus = &"SfxDesk"
 	player.finished.connect(player.queue_free)
 	add_child(player)
 	player.play()

@@ -17,6 +17,7 @@ func test_a_minute_of_silence_bought_on_the_survey_sheet_fades_the_music_out_and
 	var real := SaveManager.save
 	var bus := AudioServer.get_bus_index(Ambience.MUSIC_BUS)
 	var was := AudioServer.get_bus_volume_db(bus)
+	Mix.reset()
 	var save := SaveGame.new()
 	save.stamped.append(SurveyTree.SILENCE_CARD)
 	save.findings = SurveyTree.silence_price(save)
@@ -25,9 +26,9 @@ func test_a_minute_of_silence_bought_on_the_survey_sheet_fades_the_music_out_and
 	var ambience: AudioStreamPlayer = auto_free(Ambience.new())
 	assert_bool(SurveyTree.observe_silence(save)).is_true()
 	ambience._process(Ambience.FADE)
-	assert_float(AudioServer.get_bus_volume_db(bus)).is_less_equal(linear_to_db(Ambience.QUIET))
+	assert_float(Mix.depth(Ambience.MUSIC_BUS).x).is_less_equal(linear_to_db(Ambience.QUIET))
+	assert_float(AudioServer.get_bus_volume_db(bus)).is_equal(was)  # A Mix hold, never the bus's volume.
 	save.play_seconds += SurveyTree.SILENCE_SECONDS  # The minute is over: the music returns.
 	ambience._process(Ambience.FADE)
-	assert_float(AudioServer.get_bus_volume_db(bus)).is_equal_approx(0.0, 1e-4)
-	AudioServer.set_bus_volume_db(bus, was)
+	assert_vector(Mix.depth(Ambience.MUSIC_BUS)).is_equal(Vector2.ZERO)
 	SaveManager.save = real

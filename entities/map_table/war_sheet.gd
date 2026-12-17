@@ -42,8 +42,8 @@ extends MapSheet
 ## hands the box's parts to the table's hint slip (MapTable.hover_spot, hint).
 ## Sounds: a figure picked up (PickUp) and set down (SetDown), START (Start), the clock's last
 ## seconds (Tick, TICK_FROM), RETREAT (Retreat), the end's stamp (Won, Lost), a refusal (Denied); the report has its own.
-## Every war sound plays on the War bus; while a war is on (fight set) every other sound sits in the
-## background (duck: Music and SFX go down and muffled), eased in over DUCK_IN s and out over DUCK_OUT s.
+## Every war sound plays on the map's bus (SfxMap); while a war is on (fight set) every other sound sits in the
+## background (Mix hold `war`: Music and the other tables go down and muffled), eased in over DUCK_IN s and out over DUCK_OUT s.
 ## The desk's glove (`Glove`) is the cursor while the sheet takes the mouse: open over the
 ## paper, closed on a figure held, the pointing finger tapping on START and ABORT. Once the
 ## after-action report is in, the map table's own cursor is back (the pointing hand on FILE REPORT).
@@ -106,14 +106,12 @@ const ROUTE_CARD := "route_planning"
 ## The farmhouse of the last war drops from this high (m) in BEAT_TIME s, with a stamp's beat.
 const BEAT_FROM := 0.3
 const BEAT_TIME := 0.24
-## The duck at its full depth: Music and SFX this much quieter (dB), and above DUCK_HZ muffled
-## MUFFLE_DB more, through each bus's Duck (AudioEffectAmplify) and HighShelfFilter in
-## default_bus_layout.tres. Both are switched off at rest. A shelf, not a low-pass: the low-pass at
-## 800 Hz took a coin's clink 41 dB down (gone); the shelf takes it about 20 dB (damped, still heard).
+## The duck at its full depth: the DUCKED buses this much quieter (dB), and above Mix.SHELF_HZ muffled
+## MUFFLE_DB more (a Mix hold). A shelf, not a low-pass: the low-pass at 800 Hz took a coin's clink
+## 41 dB down (gone); the shelf takes it about 20 dB (damped, still heard). The war's own SfxMap stays clear.
 const DUCK_DB := -12.0
-const DUCK_HZ := 800.0
 const MUFFLE_DB := -8.0
-const DUCKED: Array[StringName] = [&"Music", &"SFX"]
+const DUCKED: Array[StringName] = [&"Music", &"SfxDesk", &"SfxFarm", &"SfxSpace"]
 const DUCK_IN := 0.6
 const DUCK_OUT := 1.0
 ## The empty glove floats this high over the paper (m, under the mouse on screen); pointing, its
@@ -874,45 +872,13 @@ func _hover_point(up: Vector3) -> Vector3:
 	return hit if hit != null else global_transform * _local(_mouse_pixel) + up * HOVER
 
 
-## Each duck asked for (who -> {bus -> Vector2(dB down, dB more above DUCK_HZ)}): the war's, the
-## telescope's (TelescopeView), the ending's (Ending). A bus goes as deep as the deepest one on it, so
-## two at once never undo each other.
-static var _ducks := {}
-
-
-## `buses` (of DUCKED; default both) `k` of the way into the background for duck `who` (0: as they are,
-## 1: DUCK_DB down, MUFFLE_DB more above DUCK_HZ). Never touches a bus's volume: the sliders own those.
-static func duck(k: float, buses: Array[StringName] = DUCKED, who := &"war") -> void:
+## Every DUCKED bus `k` of the way into the background (0: as they are, 1: DUCK_DB down, MUFFLE_DB more
+## above the shelf), as Mix hold `war`. Never touches a bus's volume: the sliders own those.
+static func duck(k: float) -> void:
 	var depths := {}
-	for bus_name in buses:
+	for bus_name in DUCKED if k > 0.0 else []:
 		depths[bus_name] = Vector2(DUCK_DB, MUFFLE_DB) * k
-	hold(depths, who)
-
-
-## Sets duck `who` to `depths` (bus of DUCKED -> Vector2(dB down, dB more above DUCK_HZ); {}: off) and
-## puts each bus as deep as its deepest duck, through its Duck (Amplify, at most 80 dB down) and shelf.
-static func hold(depths: Dictionary, who: StringName) -> void:
-	_ducks[who] = depths
-	for bus_name in DUCKED:
-		var deepest := Vector2.ZERO
-		for asked: Dictionary in _ducks.values():
-			var asked_here: Vector2 = asked.get(bus_name, Vector2.ZERO)
-			deepest = deepest.min(asked_here)
-		var bus := AudioServer.get_bus_index(bus_name)
-		for i in AudioServer.get_bus_effect_count(bus) if bus >= 0 else 0:
-			var effect := AudioServer.get_bus_effect(bus, i)
-			var depth := 0.0
-			if effect is AudioEffectAmplify:
-				depth = maxf(deepest.x, -80.0)
-				(effect as AudioEffectAmplify).volume_db = depth
-			elif effect is AudioEffectHighShelfFilter:
-				depth = deepest.y
-				var shelf := effect as AudioEffectHighShelfFilter
-				shelf.cutoff_hz = DUCK_HZ
-				shelf.gain = db_to_linear(depth / 2.0)  # The shelf's gain counts twice in dB (measured).
-			else:
-				continue
-			AudioServer.set_bus_effect_enabled(bus, i, depth < 0.0)
+	Mix.hold(&"war", depths)
 
 
 ## While a figure is held every zone glows, the one it would land in the most.

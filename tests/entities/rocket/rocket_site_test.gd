@@ -304,7 +304,7 @@ func test_the_countdown_starts_at_3_with_the_voice_and_its_lift_off_lands_4_and_
 	assert_float(site.lift_off_time()).is_equal(4.5)  # The recording's contract: "start" at 4.5 s, a count every 1.5 s.
 	var voice := site.get_node("Voice") as AudioStreamPlayer
 	assert_object(voice.stream).is_not_null()
-	assert_str(String(voice.bus)).is_equal("War")
+	assert_str(String(voice.bus)).is_equal("SfxSpace")
 	site.press()
 	assert_bool(voice.playing).is_true()
 	assert_str((site.get_node("Notice/Text") as Label).text).contains("T-MINUS 3")

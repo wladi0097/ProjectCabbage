@@ -781,6 +781,11 @@ custom
 disc
 Music
 SFX
+SfxDesk
+SfxMap
+SfxFarm
+SfxSpace
+SfxRoom
 help_opened
 outnumbered_holds
 routes_cleared
