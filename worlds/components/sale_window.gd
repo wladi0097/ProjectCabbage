@@ -6,7 +6,7 @@ extends Area3D
 ## it: minis are no stock). Otherwise it is pulled out all the
 ## same, and after AWAY_TIME the street throws it back onto the mat. Checked every physics tick, so
 ## one pushed out by another or left in the gap is judged too; and one off the mat (fallen, or
-## hidden behind the press and ramp) for STRAY_TIME is thrown back in, so no cabbage is ever lost.
+## hidden under the feeder ramp) for STRAY_TIME is thrown back in, so no cabbage is ever lost.
 
 ## `coins`: what the street throws back for it, every boost included.
 signal sold(cabbage: Cabbage, coins: int)
@@ -45,12 +45,15 @@ const REFUSE_FROM := Vector2(0.92, -1.1)
 const REFUSE_TO := AABB(Vector3(0.0, 0.9, -0.2), Vector3(1.2, 0.0, 0.6))
 const REFUSE_TIME := 0.7
 const CLEAR_TIME := 0.25
-## Past OUTSIDE_Z a cabbage is out of the window. Where it may be (x, z): over the mat, minus the
-## corner behind the press and the ramp; anywhere else for STRAY_TIME it is thrown back in. MAT reaches
-## past the PlayArea's LeftBar (x -0.564) and ScreenBottom (z 1.22), so one resting against a bar stays.
+## Past OUTSIDE_Z a cabbage is out of the window. Where it may be (x, z): over the mat, minus HIDDEN;
+## anywhere else for STRAY_TIME it is thrown back in. MAT reaches past the PlayArea's LeftBar
+## (x -0.564) and ScreenBottom (z 1.22), so one resting against a bar stays. HIDDEN is only the strip
+## under the feeder ramp's lip, where under a quarter of a cabbage shows from the camera at
+## 1920x1080 (measured on a grid, plus ~0.01 margin); one lying under the press stays visible and
+## grabbable, so it is left alone.
 const OUTSIDE_Z := -0.95
 const MAT := Rect2(-0.6, -0.6, 2.45, 1.85)
-const HIDDEN := Rect2(1.45, -0.8, 1.0, 1.45)
+const HIDDEN: Array[Rect2] = [Rect2(1.61, 0.11, 0.24, 0.32), Rect2(1.59, 0.43, 0.26, 0.17)]
 const STRAY_TIME := 1.5
 ## Every unit pulled out draws the room's air after it: the Draft attractor at the gap pulls the
 ## dust motes at up to DRAFT strength and lets go over DRAFT_TIME (draft_at). A refused one thrown
@@ -213,10 +216,10 @@ func _physics_process(delta: float) -> void:
 			_send_back(cabbage, 0.0)
 
 
-## Off the mat at `at`, or hidden behind the press and ramp.
+## Off the mat at `at`, or hidden under the feeder ramp.
 static func is_stray(at: Vector3) -> bool:
 	var flat := Vector2(at.x, at.z)
-	return not MAT.has_point(flat) or HIDDEN.has_point(flat)
+	return not MAT.has_point(flat) or HIDDEN.any(func(r: Rect2) -> bool: return r.has_point(flat))
 
 
 ## How many crate thuds a cabbage holding `units` makes going out: a condensed one sounds as more
