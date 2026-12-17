@@ -427,8 +427,7 @@ Coin robots suck up coins from 50% further away."},
 	# No number: entities/vacuum/ reads tree_bought (CoinVacuums.STABILISER).
 	{id = "vacuum_gyro", parent = "vacuum_speed_1", at = Vector2(-1.78, -0.48), icon = "puck", price = 400,
 		title = "GYROSCOPIC STABILISER",
-		body = "A lead plate is bolted underneath. Falling over
-is now a disciplinary matter.
+		body = "Falling over is now a disciplinary matter.
 Coin robots no longer tip onto their backs."},
 	# MERGING (desk card coin_merge, and token_merge for the Findings tokens): how often the coins and
 	# tokens on the desk merge (save.merge_every, 2 s from the card) and the highest coin a merge makes

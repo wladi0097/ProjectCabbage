@@ -92,7 +92,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 	{id = "managerial_oversight", price = 30, currency = "findings", title = "REQUEST MANAGERIAL OVERSIGHT",
 		needs = ["performance_review"], body = "Someone will be checking.\nEvery few minutes a manager sets a cabbage quota. Meet it in time for bonus coins."},
 	{id = "window_targets", price = 40, currency = "findings", title = "STREET TARGET PRACTICE",
-		needs = ["catch_combo"], body = "About every 60 s a lamp lights a crate in the street for 15 s. A cabbage thrown out of the window in line with it pays 10× its coins on top."},
+		needs = ["catch_combo"], body = "About every 60 s a lamp lights a crate in the street for 15 s. A cabbage you throw out of the window in line with it pays 10× its coins on top."},
 	{id = "research_materials", price = 50, currency = "findings", research = true, title = "RESEARCH: MATERIALS HANDLING",
 		needs = ["managerial_oversight"], body = "Cabbages are found to be heavy.\nFaster supply: unlocks Conveyor Retrofit on the projector (a cabbage down the chute every 0.5 s)."},
 	# Supply + automation: the console reorders packs on its own (entities/supply_console/), a coin
