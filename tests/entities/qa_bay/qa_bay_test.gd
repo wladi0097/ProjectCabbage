@@ -819,8 +819,8 @@ func test_a_cabbage_sucked_in_squeezes_into_the_tube_on_its_mesh_only_and_ends_r
 	assert_float(total).is_less(QaBay.SUCK_TIME)  # Round again before it is gone.
 
 
-func test_the_dial_shows_a_needle_per_cabbage_on_a_bench_up_to_five() -> void:
-	assert_int(QaBay.needle_count(0)).is_equal(1)
+func test_the_dial_shows_a_needle_per_cabbage_on_a_bench_up_to_five_and_none_while_idle() -> void:
+	assert_int(QaBay.needle_count(0)).is_equal(0)
 	assert_int(QaBay.needle_count(3)).is_equal(3)
 	assert_int(QaBay.needle_count(9)).is_equal(QaBay.MAX_BENCHES)
 	_save.qa_slots = 5
@@ -867,3 +867,61 @@ func test_each_needle_follows_its_own_cabbage() -> void:
 	var needles := bay.get_node("Needles")
 	assert_float((needles.get_node("Needle1") as Node3D).rotation.z).is_equal_approx(PriceSlate.needle_angle(0.5), 0.0001)
 	assert_float((needles.get_node("Needle2") as Node3D).rotation.z).is_equal_approx(PriceSlate.needle_angle(0.0), 0.0001)
+
+
+## How many of the bay's needles show on the dial.
+func _needles_shown(bay: QaBay) -> int:
+	var shown := 0
+	for needle: Node3D in bay.get_node("Needles").find_children("Needle?", "Node3D", false):
+		shown += int(needle.visible)
+	return shown
+
+
+func test_an_idle_lab_shows_no_needle_on_the_dial() -> void:
+	assert_int(_needles_shown(_bay_in_tree())).is_equal(0)
+
+
+func test_a_finished_cabbages_needle_fades_out_where_it_stands_and_never_sweeps_back() -> void:
+	var bay := _bay_in_tree()
+	bay._admit(_tube_mini())
+	var needle := bay.get_node("Needles/Needle1") as Node3D
+	bay._jobs[0] = _save.qa_time
+	bay._pose()
+	bay._finish()
+	var full := PriceSlate.needle_angle(1.0)
+	await await_millis(int(QaBay.NEEDLE_FADE * 500.0))
+	assert_float(needle.rotation.z).override_failure_message("halfway through the fade").is_equal_approx(full, 0.0001)
+	await await_millis(int(QaBay.NEEDLE_FADE * 500.0) + 150)
+	assert_float(needle.rotation.z).is_equal_approx(full, 0.0001)
+	assert_bool(needle.visible).is_false()
+	assert_float((needle.get_node("Bar") as GeometryInstance3D).transparency).is_equal(1.0)
+
+
+func test_the_next_cabbage_fades_its_needle_in_at_zero() -> void:
+	var bay := _bay_in_tree()
+	bay._admit(_tube_mini())
+	bay._jobs[0] = _save.qa_time
+	bay._pose()
+	bay._finish()
+	await await_millis(int(QaBay.NEEDLE_FADE * 1000.0) + 150)
+	bay._admit(_tube_mini())
+	var needle := bay.get_node("Needles/Needle1") as Node3D
+	assert_bool(needle.visible).is_true()
+	assert_float(needle.rotation.z).is_equal_approx(PriceSlate.needle_angle(0.0), 0.0001)
+	await await_millis(int(QaBay.NEEDLE_FADE * 1000.0) + 150)
+	assert_float((needle.get_node("Bar") as GeometryInstance3D).transparency).is_equal(0.0)
+
+
+func test_when_the_oldest_cabbage_finishes_the_other_needles_keep_showing_their_own() -> void:
+	_save.qa_slots = 2
+	var bay := _bay_in_tree()
+	bay._admit(_tube_mini())
+	bay._admit(_tube_mini())
+	bay._jobs[0] = _save.qa_time
+	bay._jobs[1] = _save.qa_time * 0.5
+	bay._pose()  # As _process does each frame before the oldest finishes.
+	bay._finish()
+	bay._pose()
+	var needles := bay.get_node("Needles")
+	assert_float((needles.get_node("Needle2") as Node3D).rotation.z).is_equal_approx(PriceSlate.needle_angle(0.5), 0.0001)
+	assert_float((needles.get_node("Needle1") as Node3D).rotation.z).override_failure_message("fading where it stopped").is_equal_approx(PriceSlate.needle_angle(1.0), 0.0001)

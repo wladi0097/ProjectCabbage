@@ -84,7 +84,7 @@ Rotten (grey) cabbages no longer collide with other cabbages."},
 	# puts its switch on the desk between the hands' two parking piles once it is stamped; the paper it
 	# opens strikes cabbage kinds for lab hands or hired hands (save.hands_forbidden,
 	# lab_hands_forbidden). Plain cabbages and minis are listed, blue ones with lab_priority (which strikes
-	# blue for hired hands: apply), golden ones with the projector's schedule_golden. Dealt with the lab
+	# blue for hired hands: apply), golden ones with either golden clearance. Dealt with the lab
 	# assistant (both kinds of hand exist). $150: a comfort, paced in tools/pace.py (chapter 1's tray).
 	{id = "hand_schedule", price = 150, title = "HANDLING ASSIGNMENT SCHEDULE", needs = ["research_assistant"],
 		body = "Every cabbage has a rightful hand. This is now on file.
@@ -242,8 +242,7 @@ Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whe
 	# the wide sheet dearer than the starting purse), its archive_1..5 (in Findings). Paced in tools/pace.py (`ch3`):
 	# $10,000 is about 10 s of income (the first thing chapter 3 buys) and ¶2,000 is what chapter 2's last cards leave.
 	{id = "cash_holding", price = 10000, title = "RAISE THE AUTHORISED CASH HOLDING", needs = ["market_intelligence"],
-		body = "Cash on the desk was capped at $40K. The cap has been reviewed.
-You can hold up to $200K instead of $40K. Coins that do not fit are not paid in. More on the projector."},
+		body = "You can hold up to $200K instead of $40K. Coins that do not fit are not paid in. More on the projector."},
 	# The projector's sheet grows (Projector.screen_for, save.projector_wide) and its late-game and
 	# chapter 3 nodes show (`needs = ["big_ideas"]` there). No effect here. 800 cabbages from
 	# stock (chapter 3's cabbage drains start here: from the farm on, cabbages pile up): a minute or two
@@ -1257,6 +1256,8 @@ static func migrate(save: SaveGame) -> void:
 	if save.migration < 11:  # Both lamps once started at ×5 and REVALUATION / CALIBRATED ILLUMINATION took them to ×8.
 		save.lamp_mult = LAMP_MULTS_WERE.get(save.lamp_mult, save.lamp_mult)
 		save.lab_lamp_mult = LAMP_MULTS_WERE.get(save.lab_lamp_mult, save.lab_lamp_mult)
+	if save.migration < 12 and save.tree_bought.erase(GOLD_ANNEX):
+		save.coins += GOLD_ANNEX_PRICE  # Bought at its later price: back, past the limit like the others.
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
@@ -1264,23 +1265,21 @@ static func migrate(save: SaveGame) -> void:
 ## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).
 const LAMP_MULTS_WERE := {5.0: 2.5, 8.0: 6.0}
 ## The handling schedule's retired projector annexes and what each cost (migrate_schedule).
-const RETIRED_ANNEXES := {schedule_research = 15000, schedule_mini = 25000}
-## What the golden annex (HandSchedule.GOLD_NODE) cost before it dropped to its price today.
-const GOLD_ANNEX_WAS := 40000
+const RETIRED_ANNEXES := {schedule_research = 15000, schedule_mini = 25000, schedule_golden = 40000}
+## The golden annex, kept at GOLD_ANNEX_PRICE from migration 9 until either golden clearance listed
+## golden by itself (HandSchedule.GOLD_CARDS): refunded and dropped (migration 12).
+const GOLD_ANNEX := "schedule_golden"
+const GOLD_ANNEX_PRICE := 5000
 
 
-## The handling schedule's blue and mini annexes (projector, $15,000 and $25,000) are gone: refunded
-## and dropped. The golden annex, bought at GOLD_ANNEX_WAS, stays bought and the difference to its
-## price today comes back (even without GOLD HANDS, its parent now: it shows under that unbought
-## node, nothing more). Refunds are paid past the coin limit (as Projector.migrate_mat), never lost
+## The handling schedule's projector annexes (blue $15,000, mini $25,000, gold $40,000) are gone:
+## refunded and dropped. Refunds are paid past the coin limit (as Projector.migrate_mat), never lost
 ## at the cap. Blue is listed by MEMO: LAB PRIORITY now, whose stamp strikes it for hired hands (once
 ## here for a save that had it); without the memo blue comes off the paper again.
 static func migrate_schedule(save: SaveGame) -> void:
 	for id: String in RETIRED_ANNEXES:
 		if save.tree_bought.erase(id):
 			save.coins += RETIRED_ANNEXES[id]
-	if save.tree_bought.has(HandSchedule.GOLD_NODE):
-		save.coins += GOLD_ANNEX_WAS - int(Projector.node_data(HandSchedule.GOLD_NODE).price)
 	if save.stamped.has(HandSchedule.LAB_CARD):
 		HandSchedule.strike_blue(save)
 	else:

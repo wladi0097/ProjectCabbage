@@ -161,12 +161,6 @@ Findings, not 10×."},
 		body = "Nobody is sure which metal.
 A golden cabbage in the research lab gives 25× the
 Findings, not 15×."},
-	# The handling schedule (desk card hand_schedule, HandSchedule.GOLD_NODE) lists golden cabbages once
-	# this is bought: it waits for the desk card BULLION HANDLING CLEARANCE (Associate.GOLD_SALE), as
-	# before it no hand takes gold. No number: it reads tree_bought.
-	{id = "schedule_golden", parent = "gold_sale_1", at = Vector2(6.50, 1.22), icon = "hand", price = 5000,
-		needs = ["golden_cabbage", "hand_schedule", "gold_hands"], title = "ANNEX: GOLD",
-		body = "Clearance was the easy part.\nGolden cabbages join the handling schedule: strike\nthem there to keep hands off them."},
 	# The steps to chapter 2's last card (UpgradeDesk consolidation, 1,900 cabbages + $20,000): it
 	# waits on AIRCRAFT HANGAR's 2,000 cap, so the chain from the annex to it is chapter 2's, spaced to
 	# fill the wait between the other cards and the stamp (tools/pace.py storage); SALT MINE and up

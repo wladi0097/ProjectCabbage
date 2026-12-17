@@ -9,7 +9,7 @@ extends Node3D
 ## A kind is on the paper once the player has met it (`seen`: its card SEEN stamped; never before, no
 ## spoilers) and can be struck once it is `listed`: plain cabbages and minis with their cards, blue
 ## ones with MEMO: LAB PRIORITY (LAB_CARD; its stamp strikes blue for hired hands), golden ones with
-## their projector node (GOLD_NODE). Met but not listed: padlocked.
+## either golden clearance (GOLD_CARDS). Met but not listed: padlocked.
 ## The schedule only withholds: what a hand may not take anyway (a golden cabbage without its
 ## clearance, a rotten one under the spoilage memo) stays untouched whatever the paper says. Rotten
 ## cabbages are no kind here (kind_of ""): the memo and the waste protocol govern them.
@@ -22,8 +22,9 @@ const KINDS: Array[String] = ["regular", "research", "mini", "golden"]
 const SEEN := {research = "research_cabbage", mini = "mini_cabbages", golden = "golden_cabbage"}
 ## MEMO: LAB PRIORITY: lists blue, and its stamp strikes blue for hired hands (UpgradeDesk.apply).
 const LAB_CARD := "lab_priority"
-## The projector node (after the desk card BULLION HANDLING CLEARANCE) that lists golden cabbages.
-const GOLD_NODE := "schedule_golden"
+## The desk cards that let hands take golden cabbages (BULLION HANDLING CLEARANCE, PRECIOUS SAMPLE
+## PROTOCOL): either one lists golden, so the hands just cleared for it can be kept off it.
+const GOLD_CARDS: Array[String] = [Associate.GOLD_SALE, Associate.GOLD_LAB]
 
 ## What the switch's toggle and lamp show (anything struck).
 var _shown_on := false
@@ -64,7 +65,7 @@ static func seen(save: SaveGame, kind: String) -> bool:
 
 
 ## Whether the schedule lists `kind` (its picture can be struck): plain and mini cabbages once met,
-## blue ones with LAB_CARD, golden ones with GOLD_NODE.
+## blue ones with LAB_CARD, golden ones with either of GOLD_CARDS.
 static func listed(save: SaveGame, kind: String) -> bool:
 	if not save.stamped.has(CARD) or not seen(save, kind):
 		return false
@@ -72,7 +73,7 @@ static func listed(save: SaveGame, kind: String) -> bool:
 		"research":
 			return save.stamped.has(LAB_CARD)
 		"golden":
-			return save.tree_bought.has(GOLD_NODE)
+			return GOLD_CARDS.any(func(card: String) -> bool: return save.stamped.has(card))
 	return true
 
 

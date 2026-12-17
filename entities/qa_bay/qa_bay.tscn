@@ -357,7 +357,7 @@ surface_material_override/0 = SubResource("JewelFree")
 transform = Transform3D(1, 0, 0, 0, 0.6481, 0.7615, 0, -0.7615, 0.6481, -0.23, 0.2826, 0.0401)
 
 [node name="Needle1" type="Node3D" parent="Needles"]
-visible = true
+visible = false
 
 [node name="Bar" type="MeshInstance3D" parent="Needles/Needle1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0315, 0.0020)
@@ -365,6 +365,7 @@ gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("NeedleBar")
 material_override = SubResource("NeedleMat1")
+transparency = 1.0
 
 [node name="Needle2" type="Node3D" parent="Needles"]
 visible = false
@@ -375,6 +376,7 @@ gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("NeedleBar")
 material_override = SubResource("NeedleMat2")
+transparency = 1.0
 
 [node name="Needle3" type="Node3D" parent="Needles"]
 visible = false
@@ -385,6 +387,7 @@ gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("NeedleBar")
 material_override = SubResource("NeedleMat3")
+transparency = 1.0
 
 [node name="Needle4" type="Node3D" parent="Needles"]
 visible = false
@@ -395,6 +398,7 @@ gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("NeedleBar")
 material_override = SubResource("NeedleMat4")
+transparency = 1.0
 
 [node name="Needle5" type="Node3D" parent="Needles"]
 visible = false
@@ -405,6 +409,7 @@ gi_mode = 0
 cast_shadow = 0
 mesh = SubResource("NeedleBar")
 material_override = SubResource("NeedleMat5")
+transparency = 1.0
 
 [node name="Hub" type="MeshInstance3D" parent="Needles"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.005)

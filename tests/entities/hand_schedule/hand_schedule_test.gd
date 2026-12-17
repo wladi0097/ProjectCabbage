@@ -61,15 +61,26 @@ func test_blue_is_listed_once_lab_priority_is_stamped() -> void:
 	assert_bool(HandSchedule.listed(save, "research")).is_true()
 
 
-func test_gold_is_listed_once_its_node_under_the_bullion_clearance_is_bought() -> void:
+func test_buying_the_precious_sample_protocol_puts_golden_cabbages_on_the_handling_schedule() -> void:
 	var save := _stamped(["golden_cabbage"])
-	assert_bool(HandSchedule.listed(save, "golden")).override_failure_message("met, no node: padlocked").is_false()
-	save.tree_bought.append(HandSchedule.GOLD_NODE)
+	assert_bool(HandSchedule.listed(save, "golden")).override_failure_message("met, no clearance: padlocked").is_false()
+	save.stamped.append(Associate.GOLD_LAB)
+	assert_bool(HandSchedule.listed(save, "golden")).is_true()
+	assert_bool(HandSchedule.toggle(save, true, "golden")).is_true()
+	assert_array(HandSchedule.forbidden(save, true)).contains_exactly(["golden"])
+
+
+func test_the_bullion_handling_clearance_alone_also_puts_golden_cabbages_on_the_handling_schedule() -> void:
+	var save := _stamped(["golden_cabbage", Associate.GOLD_SALE])
 	assert_bool(HandSchedule.listed(save, "golden")).is_true()
 
 
+func test_the_gold_annex_on_the_projector_is_gone() -> void:
+	assert_dict(Projector.node_data(UpgradeDesk.GOLD_ANNEX)).is_empty()
+
+
 func test_a_kind_counts_as_met_once_its_card_is_stamped_and_an_unmet_one_is_never_listed() -> void:
-	var save := _stamped([HandSchedule.LAB_CARD], [HandSchedule.GOLD_NODE])
+	var save := _stamped([HandSchedule.LAB_CARD, Associate.GOLD_LAB])
 	assert_bool(HandSchedule.seen(save, "regular")).is_true()
 	for kind: String in ["research", "mini", "golden"]:
 		assert_bool(HandSchedule.seen(save, kind)).override_failure_message(kind).is_false()
@@ -80,8 +91,7 @@ func test_a_kind_counts_as_met_once_its_card_is_stamped_and_an_unmet_one_is_neve
 
 func test_without_the_schedule_card_no_kind_is_listed_whatever_else_is_stamped() -> void:
 	var save := SaveGame.new()
-	save.stamped = PackedStringArray(HandSchedule.SEEN.values() + [HandSchedule.LAB_CARD])
-	save.tree_bought = PackedStringArray([HandSchedule.GOLD_NODE])
+	save.stamped = PackedStringArray(HandSchedule.SEEN.values() + [HandSchedule.LAB_CARD] + HandSchedule.GOLD_CARDS)
 	for kind: String in HandSchedule.KINDS:
 		assert_bool(HandSchedule.listed(save, kind)).override_failure_message(kind).is_false()
 
@@ -171,33 +181,16 @@ func test_the_handling_schedule_is_an_optional_chapter_1_card_dealt_with_the_lab
 	assert_array(UpgradeDesk.Events.DRY_LEFT).contains([HandSchedule.CARD])
 
 
-func test_nothing_waits_on_the_handling_schedule_but_the_gold_annex() -> void:
+func test_nothing_waits_on_the_handling_schedule() -> void:
 	for other: Dictionary in UpgradeDesk.CARDS:
 		assert_bool(other.get("needs", []).has(HandSchedule.CARD)).override_failure_message(other.id + " waits for it").is_false()
 	for node: Dictionary in Projector.NODES:
-		if node.get("needs", []).has(HandSchedule.CARD):
-			assert_str(node.id).is_equal(HandSchedule.GOLD_NODE)
+		assert_bool(node.get("needs", []).has(HandSchedule.CARD)).override_failure_message(node.id + " waits for it").is_false()
 
 
-func test_the_blue_and_mini_annexes_are_gone_and_the_gold_one_waits_for_the_bullion_clearance() -> void:
+func test_every_annex_of_the_schedule_is_gone_from_the_projector() -> void:
 	for id: String in UpgradeDesk.RETIRED_ANNEXES:
 		assert_dict(Projector.node_data(id)).override_failure_message(id).is_empty()
-	var node := Projector.node_data(HandSchedule.GOLD_NODE)
-	assert_str(node.parent).is_equal("gold_sale_1")
-	assert_array(node.needs).contains(["golden_cabbage", HandSchedule.CARD, Associate.GOLD_SALE])
-	assert_int(int(node.price)).is_between(3000, 7000)
-
-
-func test_the_gold_annex_is_not_on_show_before_the_schedule_is_stamped() -> void:
-	var save := SaveGame.new()
-	save.stamped = PackedStringArray(UpgradeDesk.CARDS.map(func(each: Dictionary) -> String: return each.id))
-	save.stamped.remove_at(save.stamped.find(HandSchedule.CARD))
-	save.tree_bought = PackedStringArray(["storage_2", "gold_sale_1"])
-	save.coins = 100000
-	assert_bool(Projector.is_shown(HandSchedule.GOLD_NODE, save)).is_false()
-	save.stamped.append(HandSchedule.CARD)
-	assert_bool(Projector.is_shown(HandSchedule.GOLD_NODE, save)).is_true()
-	assert_bool(Projector.buy(HandSchedule.GOLD_NODE, save)).is_true()
 
 
 func test_an_old_save_with_lab_priority_gets_blue_struck_once_and_keeps_its_chapter_3_schedule() -> void:
@@ -212,17 +205,17 @@ func test_an_old_save_with_lab_priority_gets_blue_struck_once_and_keeps_its_chap
 	assert_array(HandSchedule.forbidden(save, false)).is_empty()
 
 
-func test_an_old_save_with_the_blue_and_mini_annexes_gets_their_price_back_and_drops_them() -> void:
+func test_an_old_save_with_the_blue_mini_and_gold_annexes_gets_their_price_back_and_drops_them() -> void:
 	var save := SaveGame.new()
 	save.migration = 8
 	save.coins = 1000
 	save.coin_limit = 1000000
 	save.stamped = PackedStringArray(["research_cabbage", HandSchedule.CARD])
-	save.tree_bought = PackedStringArray(["schedule_research", "schedule_mini", HandSchedule.GOLD_NODE])
+	save.tree_bought = PackedStringArray(["schedule_research", "schedule_mini", UpgradeDesk.GOLD_ANNEX])
 	save.lab_hands_forbidden = PackedStringArray(["research", "regular"])  # Blue struck through the annex, no memo.
 	UpgradeDesk.migrate(save)
-	assert_array(save.tree_bought).contains_exactly([HandSchedule.GOLD_NODE])
-	assert_int(save.coins).is_equal(1000 + 15000 + 25000 + 35000)  # Gold: bought at $40,000, now $5,000.
+	assert_array(save.tree_bought).is_empty()
+	assert_int(save.coins).is_equal(1000 + 15000 + 25000 + 40000)
 	assert_array(save.lab_hands_forbidden).contains_exactly(["regular"])
 
 
@@ -231,19 +224,22 @@ func test_an_old_saves_annex_refunds_are_paid_past_a_full_coin_limit() -> void:
 	save.migration = 8
 	save.coin_limit = 40000
 	save.coins = 40000
-	save.tree_bought = PackedStringArray(["schedule_research", "schedule_mini", HandSchedule.GOLD_NODE])
+	save.tree_bought = PackedStringArray(["schedule_research", "schedule_mini", UpgradeDesk.GOLD_ANNEX])
 	UpgradeDesk.migrate(save)
-	assert_int(save.coins).is_equal(40000 + 15000 + 25000 + 35000)
+	assert_int(save.coins).is_equal(40000 + 15000 + 25000 + 40000)
 
 
-func test_an_old_saves_golden_annex_without_its_clearance_stays_bought_and_only_the_price_difference_comes_back() -> void:
-	var save := SaveGame.new()
-	save.migration = 8
-	save.tree_bought = PackedStringArray([HandSchedule.GOLD_NODE])
+func test_a_save_that_bought_the_gold_annex_at_its_later_price_gets_it_back_and_keeps_golden_listed() -> void:
+	var save := _stamped(["golden_cabbage", Associate.GOLD_SALE], [UpgradeDesk.GOLD_ANNEX])
+	save.migration = 11
+	save.coins = 40000
+	save.coin_limit = 40000
+	save.hands_forbidden = PackedStringArray(["golden"])
 	UpgradeDesk.migrate(save)
-	assert_array(save.tree_bought).contains_exactly([HandSchedule.GOLD_NODE])
-	assert_bool(save.tree_bought.has("gold_hands")).is_false()
-	assert_int(save.coins).is_equal(SaveGame.new().coins + 35000)
+	assert_array(save.tree_bought).is_empty()
+	assert_int(save.coins).is_equal(40000 + UpgradeDesk.GOLD_ANNEX_PRICE)
+	assert_bool(HandSchedule.listed(save, "golden")).is_true()
+	assert_array(HandSchedule.forbidden(save, false)).contains_exactly(["golden"])
 
 
 func test_the_switch_is_on_the_desk_only_once_the_schedule_is_stamped_and_its_lamp_is_lit_while_anything_is_struck() -> void:

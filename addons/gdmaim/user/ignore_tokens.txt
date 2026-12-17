@@ -549,6 +549,7 @@ research_condense
 golden_condense
 schedule_mini
 schedule_research
+schedule_golden
 up
 fa_hp_0
 rc_hp_0

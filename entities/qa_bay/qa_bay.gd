@@ -65,12 +65,15 @@ const SQUISH_TIMES: Array[float] = [0.07, 0.16, 0.08, 0.12]
 ## The console face's normal (bay and needle bone space): the needle turns about it.
 const NEEDLE_AXIS := Vector3(0.0, 0.7615, 0.6481)
 const LAMP_GLOW := 3.0
-## The dial has a needle per cabbage on a bench (at least one, at most MAX_BENCHES), each showing its
-## own cabbage's analysis; the more there are, the thinner (down to NEEDLE_THIN of full width). A
-## needle is grey at rest and eases (NEEDLE_TINT_TIME) to the busy lens's cold cyan while it moves.
+## The dial has a needle per cabbage on a bench (none while the benches are empty, at most
+## MAX_BENCHES), each showing its own cabbage's analysis; the more there are, the thinner (down to
+## NEEDLE_THIN of full width). A cabbage taken in fades its needle in at zero (NEEDLE_FADE), tinting
+## from grey to the busy lens's cold cyan (NEEDLE_TINT_TIME); finished, the needle never sweeps back:
+## it fades out where it stands, easing to grey.
 const NEEDLE_THIN := 0.45
 const NEEDLE_GREY := Color(0.22, 0.23, 0.24)
 const NEEDLE_TINT_TIME := 0.3
+const NEEDLE_FADE := 0.35
 ## A refused (rotten) unit is thrown back out of the mouth at this speed (bay space: out, up).
 const SPIT := Vector2(1.6, 1.4)
 ## It arrives from this far out in the street.
@@ -129,6 +132,8 @@ var boosts := {}
 var _jobs: Array[float] = []
 ## Findings each unit on a bench will yield (findings_for), same order as _jobs.
 var _yields: Array[int] = []
+## The needle (index in _needles) showing each unit on a bench, same order as _jobs.
+var _dials: Array[int] = []
 ## Fractions of a Finding not yielded yet (minis are worth a share, tally).
 var _owed := 0.0
 ## Slips out of the bay and not filed yet (on their way out, on the desk or homing); value in meta.
@@ -149,7 +154,6 @@ var _landed := false
 var _merge_in := 0.0
 ## What the load gauge shows: (cabbages on the benches, benches).
 var _shown := Vector2i(-1, -1)
-var _progress := 0.0
 var _flap := 0.0
 ## Whether the hatch stands open (has_room when last followed).
 var _open := false
@@ -226,10 +230,8 @@ func _process(delta: float) -> void:
 		return
 	for i in _jobs.size():
 		_jobs[i] += delta
-	# The first needle shows the oldest unit's analysis (the others theirs, _pose).
-	_progress = minf(_jobs[0] / SaveManager.save.qa_time, 1.0)
 	_pose()
-	if _progress >= 1.0:
+	if _jobs[0] >= SaveManager.save.qa_time:
 		_finish()
 
 
@@ -245,17 +247,41 @@ func _show_load() -> void:
 		var lamp := _gauge_lamps[i] as MeshInstance3D
 		lamp.visible = i < now.y
 		lamp.set_surface_override_material(0, lamp_busy if i < now.x else lamp_free)
-	var count := needle_count(now.x)
-	for i in _needles.size():
-		var needle := _needles[i] as Node3D
-		needle.visible = i < count
-		(needle.get_node("Bar") as Node3D).scale.x = needle_width(count)
-		_tint_needle(needle, i < now.x)
+	for needle in _needles:
+		(needle.get_node("Bar") as Node3D).scale.x = needle_width(needle_count(now.x))
 
 
-## Needles on the dial for `jobs` cabbages on the benches: one each, at least one, at most MAX_BENCHES.
+## Needles on the dial for `jobs` cabbages on the benches: one each, none while idle, at most MAX_BENCHES.
 static func needle_count(jobs: int) -> int:
-	return clampi(jobs, 1, MAX_BENCHES)
+	return clampi(jobs, 0, MAX_BENCHES)
+
+
+## Fades needle `at` in at zero (`on`: its cabbage was taken in) or out where it stands (finished).
+## A needle not fully gone yet is taken over by a new cabbage only when no other is free (_free_needle).
+func _fade_needle(at: int, on: bool) -> void:
+	var needle := _needles[at] as Node3D
+	var bar := needle.get_node("Bar") as GeometryInstance3D
+	var running: Tween = needle.get_meta(&"fade", null)
+	if running != null:
+		running.kill()
+	if on:
+		needle.rotation.z = PriceSlate.needle_angle(0.0)
+		needle.visible = true
+	_tint_needle(needle, on)
+	var tween := create_tween()
+	needle.set_meta(&"fade", tween)
+	tween.tween_property(bar, "transparency", 0.0 if on else 1.0, NEEDLE_FADE)
+	if not on:
+		tween.tween_callback(needle.hide)
+
+
+## A needle for a new cabbage: the first not showing one, best one already faded out.
+func _free_needle() -> int:
+	var free := range(_needles.size()).filter(func(i: int) -> bool: return not _dials.has(i))
+	for i: int in free:
+		if not (_needles[i] as Node3D).visible:
+			return i
+	return free[0]
 
 
 ## A needle's width (of full) with `count` on the dial: full alone, NEEDLE_THIN with all five.
@@ -300,6 +326,9 @@ func _on_entered(body: Node3D) -> void:
 func _admit(cabbage: Cabbage) -> void:
 	_jobs.append(0.0)
 	_yields.append(_take(cabbage))
+	if not _needles.is_empty():
+		_dials.append(_free_needle())
+		_fade_needle(_dials[-1], true)
 	# Off the mat for good: the feeder rolls the next one in while this one is analysed.
 	var to := to_global(SUCK_TO)
 	squish(cabbage, to - cabbage.global_position)
@@ -424,13 +453,10 @@ func _finish() -> void:
 	_eject(_yields.pop_front())
 	$Done.cue($Done.global_position)
 	_follow_room()
-	if not _jobs.is_empty():
-		return  # A bench came free: the hatch opens, the lamp stays on.
-	_lamp.emission_energy_multiplier = 0.0
-	var reset := create_tween()
-	reset.tween_method(func(p: float) -> void:
-		_progress = p
-		_pose(), 1.0, 0.0, 0.36)
+	if not _dials.is_empty():
+		_fade_needle(_dials.pop_front(), false)
+	if _jobs.is_empty():
+		_lamp.emission_energy_multiplier = 0.0  # A bench came free and others still busy: the lamp stays on.
 
 
 ## Quitting: the units on the benches and the slips not filed yet yield their Findings now (what
@@ -440,6 +466,7 @@ func _file_pending() -> void:
 	_backlog = 0
 	_jobs.clear()
 	_yields.clear()
+	_dials.clear()
 	for slip in _slips:
 		slip.queue_free()
 	_slips.clear()
@@ -812,10 +839,9 @@ func _swing(swing: float) -> void:
 func _pose() -> void:
 	_skeleton.set_bone_pose_rotation(_flap_bone, Quaternion(Vector3.RIGHT, flap_angle(_flap))
 			* _skeleton.get_bone_rest(_flap_bone).basis.get_rotation_quaternion())
-	# Each needle shows its own cabbage; the first also eases home (_progress) once the last is done.
-	for i in _needles.size():
-		var p := minf(_jobs[i] / SaveManager.save.qa_time, 1.0) if i < _jobs.size() else _progress if i == 0 else 0.0
-		(_needles[i] as Node3D).rotation.z = PriceSlate.needle_angle(p)
+	# Each needle shows its own cabbage; one fading out stays where it stopped.
+	for i in mini(_jobs.size(), _dials.size()):
+		(_needles[_dials[i]] as Node3D).rotation.z = PriceSlate.needle_angle(minf(_jobs[i] / SaveManager.save.qa_time, 1.0))
 
 
 ## Where the hatch rests: swung in (1, open) while the lab takes a cabbage, hanging shut (0) when not.
