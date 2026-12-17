@@ -506,6 +506,34 @@ func test_a_mini_falling_from_upstairs_never_breaks_the_streak() -> void:
 	assert_int(tally.misses).is_equal(0)
 
 
+func test_a_rotten_cabbage_dropped_uncaught_breaks_the_combo_before_acceptable_losses() -> void:
+	var tally := miss_log()
+	flying_at(0.85, func(c: Cabbage) -> void: c.rotten = true).body_entered.emit(desk())
+
+	assert_int(tally.misses).is_equal(1)
+
+
+func test_after_acceptable_losses_a_rotten_cabbage_dropped_uncaught_keeps_the_combo() -> void:
+	SaveManager.save.tree_bought.append(Cabbage.ROT_EXEMPT)
+	var tally := miss_log()
+	flying_at(0.85, func(c: Cabbage) -> void: c.rotten = true).body_entered.emit(desk())
+
+	assert_int(tally.misses).is_equal(0)
+
+
+func test_after_acceptable_losses_a_good_cabbage_dropped_uncaught_still_breaks_the_combo() -> void:
+	SaveManager.save.tree_bought.append(Cabbage.ROT_EXEMPT)
+	var tally := miss_log()
+	flying_at(0.85).body_entered.emit(desk())
+	flying_at(0.85, func(c: Cabbage) -> void: c.golden = true).body_entered.emit(desk())
+
+	assert_int(tally.misses).is_equal(2)
+
+
+func test_acceptable_losses_is_a_projector_node_after_reflex_training() -> void:
+	assert_str(Projector.node_data(Cabbage.ROT_EXEMPT).parent).is_equal("combo_step")
+
+
 func test_a_held_cabbage_floats_and_falls_again_once_let_go() -> void:
 	var cabbage := spawn()
 	var interactable := cabbage.get_node("Interactable") as Interactable
