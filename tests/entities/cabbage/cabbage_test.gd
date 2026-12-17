@@ -1038,3 +1038,20 @@ func test_a_refused_cabbage_comes_back_looking_like_returned_goods_then_its_own_
 	assert_object(mesh.material_overlay).is_same(Cabbage.RETURNED)
 	await get_tree().create_timer(Cabbage.RETURNED_HOLD + Cabbage.RETURNED_FADE + 0.1).timeout
 	assert_object(mesh.material_overlay).is_null()
+
+
+static func _stinks(cabbage: Cabbage) -> int:
+	return cabbage.get_children().filter(func(n: Node) -> bool: return n.is_in_group(&"stink_lines")).size()
+
+
+func test_a_rotten_cabbage_gives_off_stink_lines_and_a_fresh_one_does_not() -> void:
+	assert_int(_stinks(spawn(func(c: Cabbage) -> void: c.rotten = true))).is_equal(1)
+	assert_int(_stinks(spawn())).is_equal(0)
+	assert_int(_stinks(spawn(func(c: Cabbage) -> void: c.golden = true))).is_equal(0)
+
+
+func test_past_the_stink_cap_more_rotten_cabbages_on_the_desk_give_off_no_more_stink_lines() -> void:
+	var already := get_tree().get_nodes_in_group(&"stink_lines").size()
+	for i in Cabbage.STINK_CAP + 3:
+		spawn(func(c: Cabbage) -> void: c.rotten = true)
+	assert_int(get_tree().get_nodes_in_group(&"stink_lines").size()).is_equal(maxi(already, Cabbage.STINK_CAP))

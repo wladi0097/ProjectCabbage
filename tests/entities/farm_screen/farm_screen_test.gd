@@ -2495,3 +2495,43 @@ func test_a_square_turning_ripe_while_the_screen_is_not_watched_plays_no_moment(
 	FarmScreen.tick(save, FarmScreen.grow_time(save))
 	screen._turns(save, 0.0, false)
 	assert_bool(screen._ripening.is_empty()).is_true()
+
+
+func _stink_screen(growth: Array) -> FarmScreen:
+	var save := SaveGame.new()
+	save.stamped.append("family_farm")
+	save.farm_plots = growth.size()
+	save.farm_growth = PackedFloat32Array(growth)
+	SaveManager.save = save
+	var screen: FarmScreen = auto_free(load("res://entities/farm_screen/farm_screen.tscn").instantiate())
+	add_child(screen)
+	screen._process(0.0)
+	return screen
+
+
+static func _lit_stinks(screen: FarmScreen) -> Array:
+	return screen._stinks.filter(func(s: CPUParticles2D) -> bool: return s.visible and s.emitting)
+
+
+func test_a_rotten_square_gives_off_stink_lines_and_a_growing_ripe_or_empty_one_does_not() -> void:
+	var screen := _stink_screen([FarmScreen.EMPTY, 5.0, FarmScreen.ROTTEN, 30.0])
+	var lit := _lit_stinks(screen)
+	assert_int(lit.size()).is_equal(1)
+	assert_bool(FarmScreen.square(2).has_point((lit[0] as CPUParticles2D).position + Vector2(0, FarmScreen.STINK_RISE))).is_true()
+	assert_array(FarmScreen.stink_squares(SaveManager.save)).is_equal([2])
+
+
+func test_cleared_rot_stops_its_stink_lines() -> void:
+	var screen := _stink_screen([FarmScreen.ROTTEN, 30.0])
+	FarmScreen.clear_rot(SaveManager.save, 0)
+	screen._process(0.0)
+	assert_array(_lit_stinks(screen)).is_empty()
+
+
+func test_a_farm_full_of_rot_gives_off_stink_lines_from_no_more_than_max_stinks_squares() -> void:
+	var growth := []
+	growth.resize(FarmScreen.MAX_PLOTS)
+	growth.fill(FarmScreen.ROTTEN)
+	var screen := _stink_screen(growth)
+	assert_int(_lit_stinks(screen).size()).is_equal(FarmScreen.MAX_STINKS)
+	assert_int(screen._stinks.size()).is_equal(FarmScreen.MAX_STINKS)

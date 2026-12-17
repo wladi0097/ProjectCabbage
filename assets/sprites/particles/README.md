@@ -19,6 +19,7 @@ Every emitter's look must also be drawn by `worlds/components/shader_warmup.tscn
 | `ring.tres` | circle_02 | alpha | an impact or "sold" shockwave flat on the desk |
 | `glint.tres` | light_01 | additive | a coin's glint, a glass or metal catching the lamp |
 | `ink_splat.tres` | scorch_02 | alpha | ink splats, stamp marks, burn or soot marks |
+| `stink_wisp.tres` | trace_03 | alpha | stink lines rising off a rotten cabbage (`entities/components/stink_lines.tscn`) |
 
 ## Textures
 
