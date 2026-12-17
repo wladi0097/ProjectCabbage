@@ -15,8 +15,8 @@ extends Control
 ## (is_shown), a theme's heading with its first node. Then the whole branch shows, the part not yet
 ## reachable (parent not bought, department closed) greyed with dashed edges, its popup naming what it
 ## waits for, so the path ahead can be seen. One that becomes reachable for the first time is marked
-## NEW (a pulsing ring) until the screen is rolled up (save.tree_seen); on the very first open
-## everything showing counts as seen already (mark_first_open), so the first look doesn't all blink. A node with `research` (a
+## NEW (UpgradeTree: a tag, an edge marker while panned off view) for that showing of the screen
+## (save.tree_seen); on the very first open everything showing counts as seen already. A node with `research` (a
 ## research card on the desk), `lock` (any other desk card) or `after` (another node) is reachable but
 ## locked until that card is stamped or that node bought: a padlock, and a hold is refused. Like a phone map, a held
 ## press dragged across the slide pans the tree (kept on the slide) and the wheel zooms it; a
@@ -1463,10 +1463,6 @@ func _ready() -> void:
 	_wide = 1.0 if SaveManager.save.projector_wide else 0.0
 	if unlocked(SaveManager.save):
 		_show(false)
-	# A save from before nodes were marked NEW: everything showing now counts as seen.
-	var save: SaveGame = SaveManager.save
-	if save.tree_seen.is_empty() and not save.tree_bought.is_empty():
-		save.tree_seen = PackedStringArray(fresh(save))
 
 
 func _process(delta: float) -> void:
@@ -1635,21 +1631,8 @@ static func screen_for(widened: float) -> Rect2:
 	return Rect2(SCREEN.position.lerp(SCREEN_WIDE.position, widened), SCREEN.size.lerp(SCREEN_WIDE.size, widened))
 
 
-## The nodes reachable in `save` that it has not seen reachable yet (save.tree_seen), in NODES order.
-static func fresh(save: SaveGame) -> Array[String]:
-	var out: Array[String] = []
-	for node: Dictionary in NODES:
-		if not save.tree_seen.has(node.id) and is_reachable(node.id, save):
-			out.append(node.id)
-	return out
-
-
-## The first time the screen comes down, everything reachable counts as seen: nothing blinks NEW.
-## Only what turns up after that is marked NEW.
-static func mark_first_open(save: SaveGame) -> void:
-	if not save.projector_opened:
-		save.tree_seen.append_array(fresh(save))
-	save.projector_opened = true
+## The save list of this tree's nodes seen reachable (UpgradeTree.unseen marks the rest NEW).
+const SEEN := &"tree_seen"
 
 
 ## Which THEMES have a heading showing: one shows with the first of its first nodes (its roots).
@@ -2100,7 +2083,7 @@ func _settle(down: bool) -> void:
 		_settling.kill()
 	_settling = create_tween()
 	if down:
-		mark_first_open(SaveManager.save)
+		SaveManager.save.projector_opened = true
 		_tug_left = 0.0
 		_play(roll_down_sound)
 		_settling.tween_property(self, "_drop", 1.0, 0.35 * (1.0 - _drop) + 0.05).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
@@ -2121,8 +2104,7 @@ func _settle(down: bool) -> void:
 
 
 func _lamp_off() -> void:
-	# Rolled up: what was marked NEW has been seen.
-	SaveManager.save.tree_seen.append_array(_tree.close())
+	_tree.close()
 	_lamp = 0.0
 	_close_hot = false
 

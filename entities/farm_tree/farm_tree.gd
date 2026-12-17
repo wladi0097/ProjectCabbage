@@ -579,9 +579,8 @@ static func requirement(id: String, save: SaveGame) -> Array:
 	return []
 
 
-## Nothing is marked NEW on the farm tree. ponytail: needs a farm_seen save list to add.
-static func fresh(_save: SaveGame) -> Array[String]:
-	return []
+## The save list of this tree's nodes seen reachable (UpgradeTree.unseen marks the rest NEW).
+const SEEN := &"farm_tree_seen"
 
 
 static func themes_shown(save: SaveGame) -> Array[bool]:

@@ -4,8 +4,10 @@ extends Control
 ## (entities/farm_tree/). Its host sets the rect, `rules` and `light`; the palette and font are set
 ## in the host's scene. `rules` is the script that holds the tree: its NODES and THEMES and these
 ## static rules on a save: node_data, is_shown, is_reachable, is_open, is_dept, locked_by, is_bought,
-## price_of, can_hold, can_buy, buy, requirement, fresh (reachable, never seen: marked NEW),
-## themes_shown and drawn_key (whatever else changes the drawing).
+## price_of, can_hold, can_buy, buy, requirement, themes_shown, drawn_key (whatever else changes the
+## drawing) and SEEN, the save list of its nodes seen reachable (unseen ones are marked NEW for the
+## showing they turn up in: a tag on the node, and while it is panned off view a marker on the
+## view's edge pointing its way).
 ## Round the hub sit the departments (`dept`, if any): info only, never bought, so drawn as rounded
 ## label plates in the hub's green rather than circles. Each node: a circle with a glyph and its name
 ## above; hovered, a block with name, description and cost (coins, or `currency` "findings", "stock"
@@ -34,8 +36,14 @@ const CLICK_PX := 8.0
 ## WASD / arrows (pan_* actions), held with the mouse on the tree, move the view this many view
 ## heights per second.
 const KEY_PAN := 1.1
-## Seconds per beat of a NEW node's pulsing ring.
-const NEW_PULSE := 1.4
+## Seconds a showing must last (or the mouse touch the tree) before what it marks NEW counts as seen:
+## still marked for the rest of that showing, gone the next.
+const SEEN_TIME := 1.5
+## Kept in a tree's SEEN list once it has been shown: an empty list is a tree never opened (or a save
+## from before NEW), whose first showing counts everything reachable as seen.
+const FIRST_LOOK := "-opened-"
+## An off-view NEW node's edge marker sits this far (px) inside the view's border.
+const EDGE_INSET := 26.0
 ## A node's popup: its width, the body's font size and line step (px), and the room for a line.
 const POPUP_WIDTH := 430.0
 const POPUP_BODY := 21
@@ -142,8 +150,13 @@ var _layer_key := []
 var _drawn_unit := Vector2.ZERO
 var _last_unit := Vector2.ZERO
 var _still := 0.0
-## Nodes showing for the first time since the tree lit up (marked NEW until close).
+## Nodes marked NEW this showing (unseen when it began, or turned up during it), until it ends.
 var _fresh: Array[String] = []
+## The tree is on show (lit, visible, its viewport drawing), for how long (s), and the mouse has
+## touched it (a hover, a pan, the wheel): then what is NEW counts as seen.
+var _showing := false
+var _shown_for := 0.0
+var _touched := false
 ## THEMES that have a node showing (headings drawn), by index, and the ids showing (is_shown),
 ## both worked out when the layer is.
 var _themes_shown: Array[bool] = []
@@ -173,8 +186,6 @@ var _afford_at := {}
 ## Seconds of a refused hold's shake left.
 var _shake := 0.0
 static var _plate_style: StyleBoxFlat
-## The unit circle ring() scales and moves.
-static var _ring := PackedVector2Array()
 
 @onready var _layer: Node2D = $Layer
 @onready var _top: Control = $Top
@@ -228,6 +239,9 @@ func _process(delta: float) -> void:
 		_wind.play()
 	elif not winding and _wind.playing:
 		_wind.stop()
+	var vp := get_viewport() as SubViewport
+	_showing_now(light > 0.0 and is_visible_in_tree() and (vp == null or vp.render_target_update_mode != SubViewport.UPDATE_DISABLED),
+			delta, save)
 	if not is_visible_in_tree():
 		return
 	var keys := Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
@@ -252,14 +266,95 @@ func _process(delta: float) -> void:
 		for node: Dictionary in rules.NODES:
 			if rules.is_shown(node.id, save):
 				_shown[node.id] = true
-		if light > 0.0:
-			for id: String in rules.fresh(save):
+		if _showing:
+			for id: String in unseen(rules, save):
 				if not _fresh.has(id):
 					_fresh.append(id)
 		_light_up(save)
 		_layer.queue_redraw()
 	_layer.scale = stretch(_drawn_unit, unit)
 	_top.queue_redraw()
+
+
+## The showing starts (`on`, it was off: first_look, and what is unseen is marked NEW) or ends (NEW
+## dropped); while on, once SEEN_TIME has passed or the mouse touched the tree, NEW counts as seen.
+func _showing_now(on: bool, delta: float, save: SaveGame) -> void:
+	if on and not _showing:
+		first_look(rules, save)
+		_fresh = unseen(rules, save)
+		_shown_for = 0.0
+		_touched = false
+	elif not on and _showing:
+		_fresh.clear()
+	_showing = on
+	if not on:
+		return
+	_shown_for += delta
+	if _shown_for >= SEEN_TIME or _touched:
+		mark_seen(rules, _fresh, save)
+
+
+## The nodes of tree `tree` showing, reachable and not bought in `save` that are not in its SEEN list,
+## in NODES order.
+static func unseen(tree: Variant, save: SaveGame) -> Array[String]:
+	var seen: PackedStringArray = save.get(tree.SEEN)
+	var out: Array[String] = []
+	for node: Dictionary in tree.NODES:
+		if not seen.has(node.id) and tree.is_shown(node.id, save) and tree.is_reachable(node.id, save) \
+				and not tree.is_bought(node.id, save):
+			out.append(node.id)
+	return out
+
+
+## Tree `tree` comes on show in `save`: shown before (its SEEN list holds anything), nothing happens;
+## never (a new tree, or a save from before NEW), everything reachable counts as seen already, so a
+## first look doesn't light up all over.
+static func first_look(tree: Variant, save: SaveGame) -> void:
+	if (save.get(tree.SEEN) as PackedStringArray).is_empty():
+		mark_seen(tree, [FIRST_LOOK] + unseen(tree, save), save)
+
+
+## `ids` join tree `tree`'s SEEN list in `save` (those not in it yet).
+static func mark_seen(tree: Variant, ids: Array, save: SaveGame) -> void:
+	var seen: PackedStringArray = save.get(tree.SEEN)
+	var grew := false
+	for id: String in ids:
+		if not seen.has(id):
+			seen.append(id)
+			grew = true
+	if grew:
+		save.set(tree.SEEN, seen)
+
+
+## The nodes drawn with a NEW tag now (marked NEW, its ink line from a purchase already arrived).
+func new_tags() -> Array[String]:
+	return _fresh.filter(func(id: String) -> bool: return not _flows.has(id))
+
+
+## A NEW node panned or zoomed out of view gets a marker on the view's edge: [id, where (EDGE_INSET
+## inside the border, on the line from the view's middle to the node), the way to the node (unit)].
+func edge_marks() -> Array:
+	var wheel := _wheel()
+	var out := []
+	for id in new_tags():
+		var at: Vector2 = wheel[0] + rules.node_data(id).at * wheel[1]
+		var mark := edge_point(Rect2(Vector2.ZERO, size), at, EDGE_INSET)
+		if mark != at:
+			out.append([id, mark, (size / 2.0).direction_to(at)])
+	return out
+
+
+## Where point `at` off rect `view` is marked: on the line from the view's middle toward it, `inset`
+## px inside the border. `at` itself when it lies within that inset border (on view: no marker).
+static func edge_point(view: Rect2, at: Vector2, inset: float) -> Vector2:
+	var inner := view.grow(-inset)
+	if inner.has_point(at):
+		return at
+	var middle := view.get_center()
+	var d := at - middle
+	var half := inner.size / 2.0
+	var t := minf(half.x / absf(d.x) if d.x != 0.0 else INF, half.y / absf(d.y) if d.y != 0.0 else INF)
+	return middle + d * t
 
 
 ## Moves the purchase feel on by `delta` s: the hover glow, a let-go gauge draining, the stamp, the
@@ -393,9 +488,9 @@ static func notch_pitch(notch: int) -> float:
 	return minf(1.0 + notch * NOTCH_PITCH_STEP, NOTCH_PITCH_MAX)
 
 
-## The view goes dark: hover and hold drop, and the ids marked NEW are handed back (seen now).
-func close() -> PackedStringArray:
-	var seen := PackedStringArray(_fresh)
+## The view goes dark: hover and hold drop, and this showing ends (what it marked NEW is not next time).
+func close() -> void:
+	_showing = false
 	_fresh.clear()
 	_flows.clear()
 	_lights.clear()
@@ -409,7 +504,6 @@ func close() -> PackedStringArray:
 	_hovered = ""
 	_hovered_theme = -1
 	_holding = ""
-	return seen
 
 
 ## How far a picture drawn at wheel scale `drawn` is stretched to show at scale `now` (1, 1: sharp).
@@ -481,6 +575,7 @@ func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var save: SaveGame = SaveManager.save
 	var lit := light > 0.9
+	_touched = _touched or lit
 	if button != null and button.pressed and lit and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		_zoom_at(button.position, ZOOM_STEP if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / ZOOM_STEP)
 		_hover(button.position)
@@ -811,26 +906,21 @@ func _draw_top() -> void:
 	elif _gauge > 0.0 and _gauge_id != "":
 		_draw_gauge(wheel[0] + rules.node_data(_gauge_id).at * wheel[1], r)
 	_draw_purchase(wheel, r)
-	# NEW: a ring pulsing out from each node showing for the first time.
-	# The circles' rings go out in one call: a ring each (an antialiased arc) cost a whole frame
-	# once a new ring of the tree had a hundred nodes marked NEW.
-	var beat := fmod(Time.get_ticks_msec() / 1000.0, NEW_PULSE) / NEW_PULSE
-	var fade := Color(ink, light * 0.7 * (1.0 - beat))
-	var rings := PackedVector2Array()
-	for id in _fresh:
-		if _flows.has(id):
-			continue  # Marked NEW once its ink line gets there.
+	# NEW: a small stamped tag on each node marked NEW, and one on the view's edge for each panned off it.
+	var tag_size := int(clampf(r * 0.6, 17.0, 24.0))
+	for id in new_tags():
 		var at: Vector2 = wheel[0] + rules.node_data(id).at * wheel[1]
-		var corner := Vector2(r * 0.8, r * 1.05)
-		if rules.is_dept(id):
-			var box := _plate(id, at, r)
-			_draw_plate(_top, box.grow(r * 0.35 * beat), Color.TRANSPARENT, fade, 3.0)
-			corner = box.end - at + Vector2(4.0, 0.0)
-		else:
-			rings.append_array(ring(at, r * (1.15 + 0.35 * beat)))
-		_top.draw_string(font, at + corner, tr("NEW"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(clampf(r * 0.6, 14.0, 28.0)), Color(ink, light))
-	if not rings.is_empty():
-		_top.draw_multiline(rings, fade, 3.0, true)
+		var corner := _plate(id, at, r).end - Vector2(0.0, r * 0.3) if rules.is_dept(id) else at + Vector2(r * 0.8, r * 0.35)
+		_draw_new_tag(Rect2(corner, new_tag_size(tag_size)), tag_size)
+	for mark: Array in edge_marks():
+		var dir: Vector2 = mark[2]
+		var tip: Vector2 = mark[1] + dir * 11.0
+		var side := dir.orthogonal() * 8.0
+		_top.draw_colored_polygon(PackedVector2Array([tip, mark[1] - dir * 4.0 + side, mark[1] - dir * 4.0 - side]), Color(ink, light * 0.85))
+		var box_size := new_tag_size(tag_size)
+		var box := Rect2(mark[1] - dir * (box_size.length() * 0.5 + 6.0) - box_size / 2.0, box_size)
+		box.position = box.position.clamp(Vector2.ONE * 4.0, size - box_size - Vector2.ONE * 4.0)
+		_draw_new_tag(box, tag_size)
 	# The hover glow eases in and out (on the node the mouse just left too); the popup shows at once.
 	if _glow > 0.0 and _glow_id != "" and _shown.has(_glow_id):
 		var eased := 1.0 - (1.0 - _glow) * (1.0 - _glow)
@@ -860,6 +950,19 @@ func _draw_top() -> void:
 		_draw_plate(_top, box, Color(glow, glow.a * light), Color.TRANSPARENT, 0.0)
 		_draw_category(heading[0], heading[3], theme_members(rules, _hovered_theme), box.get_center(), box.size.x / 2.0,
 				save, light, area)
+
+
+## A NEW tag's box for type size `font_size`: the word and a little air round it.
+func new_tag_size(font_size: int) -> Vector2:
+	return Vector2(font.get_string_size(tr("NEW"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + font_size * 0.7, font_size * 1.3)
+
+
+## A NEW tag in `box`: a thin rule round the word on the tree's own ground, like a rubber stamp.
+func _draw_new_tag(box: Rect2, font_size: int) -> void:
+	_top.draw_rect(box, Color(ground, light * 0.9))
+	_top.draw_rect(box, Color(ink, light * 0.8), false, 2.0)
+	_top.draw_string(font, Vector2(box.position.x, box.get_center().y + font_size * 0.36), tr("NEW"), HORIZONTAL_ALIGNMENT_CENTER,
+			box.size.x, font_size, Color(ink, light * 0.9))
 
 
 ## A hold filling node at `at` (radius `r`): ink soaks up from the bottom of the circle like a stamp
@@ -938,15 +1041,6 @@ func _draw_purchase(wheel: Array, r: float) -> void:
 			_top.draw_arc(at, r * (1.0 + 0.15 * blend), 0.0, TAU, 40, Color(ink, light * 0.3 * (1.0 - t)), 2.0, true)
 		_draw_upgrade(_top, node, at, r, save, _lights[id][0], light * (1.0 - blend))
 		_draw_upgrade(_top, node, at, r, save, _look(node, save), light * blend)
-
-
-## A circle of `radius` round `at` as line segments (pairs of points), to batch into one draw_multiline.
-static func ring(at: Vector2, radius: float) -> PackedVector2Array:
-	if _ring.is_empty():
-		for i in 40:
-			_ring.append(Vector2.from_angle(TAU * i / 40.0))
-			_ring.append(Vector2.from_angle(TAU * (i + 1) / 40.0))
-	return Transform2D(0.0, Vector2(radius, radius), 0.0, at) * _ring
 
 
 ## Where an edge stops short of node `id`: its circle's rim, or (under a department's plate) nowhere.

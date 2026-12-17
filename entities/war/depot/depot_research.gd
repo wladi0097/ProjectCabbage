@@ -377,8 +377,8 @@ static func requirement(id: String, save: SaveGame) -> Array:
 	return []
 
 
-static func fresh(_save: SaveGame) -> Array[String]:
-	return []
+## The save list of this tree's nodes seen reachable (UpgradeTree.unseen marks the rest NEW).
+const SEEN := &"depot_tree_seen"
 
 
 static func themes_shown(_save: SaveGame) -> Array[bool]:

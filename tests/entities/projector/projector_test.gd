@@ -887,15 +887,15 @@ func test_an_upgrade_needing_two_cards_shows_only_once_both_are_stamped() -> voi
 
 func test_only_newly_reachable_nodes_are_marked_new() -> void:
 	var save := _save(["projector", "street_posters"])
-	assert_array(Projector.fresh(save)).contains("slogan_1")
-	assert_array(Projector.fresh(save)).not_contains("slogan_2")
+	assert_array(UpgradeTree.unseen(Projector, save)).contains("slogan_1")
+	assert_array(UpgradeTree.unseen(Projector, save)).not_contains("slogan_2")
 
 
 func test_buying_a_node_marks_its_child_new_and_seen_nodes_are_not() -> void:
 	var save := _save(["projector", "street_posters"])
-	save.tree_seen = PackedStringArray(Projector.fresh(save))
+	save.tree_seen = PackedStringArray(UpgradeTree.unseen(Projector, save))
 	save.tree_bought.append("slogan_1")
-	assert_array(Projector.fresh(save)).is_equal(["slogan_2"])
+	assert_array(UpgradeTree.unseen(Projector, save)).is_equal(["slogan_2"])
 
 
 func test_theme_headings_show_with_their_first_node() -> void:
@@ -933,18 +933,17 @@ func test_a_department_is_an_info_only_plate_that_is_never_held_and_fits_its_nam
 
 func test_the_first_open_counts_everything_showing_as_seen_so_nothing_blinks_new() -> void:
 	var save := _save(["projector", "street_posters"])
-	assert_array(Projector.fresh(save)).is_not_empty()
-	Projector.mark_first_open(save)
-	assert_bool(save.projector_opened).is_true()
-	assert_array(Projector.fresh(save)).is_empty()
+	assert_array(UpgradeTree.unseen(Projector, save)).is_not_empty()
+	UpgradeTree.first_look(Projector, save)
+	assert_array(UpgradeTree.unseen(Projector, save)).is_empty()
 
 
 func test_after_the_first_open_a_newly_reachable_node_is_still_marked_new() -> void:
 	var save := _save(["projector", "street_posters"])
-	Projector.mark_first_open(save)
+	UpgradeTree.first_look(Projector, save)
 	save.tree_bought.append("slogan_1")
-	Projector.mark_first_open(save)
-	assert_array(Projector.fresh(save)).is_equal(["slogan_2"])
+	UpgradeTree.first_look(Projector, save)
+	assert_array(UpgradeTree.unseen(Projector, save)).is_equal(["slogan_2"])
 
 
 ## Every edge of the tree as [from, to, id, theme] at wheel scale `unit`, as drawn: an edge to a
