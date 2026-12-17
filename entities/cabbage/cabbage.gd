@@ -101,9 +101,12 @@ const REST_SPEED := 0.3
 const REST_TIME := 0.3
 ## Once SHIELD_CARD is stamped rotten cabbages are quarantined: a rotten one and a regular one (any
 ## kind that is not rotten) pass through each other (a collision exception both ways, quarantine), so
-## no throw or roll knocks a rotten one out of the window. Everything else (desk, walls, the hands,
-## the player, other rotten ones) it still meets as before; its layers and mass never change.
+## no throw or roll knocks a rotten one out of the window; a rotten one and the coin robots pass through
+## each other too. Everything else (desk, walls, the hands, the player, other rotten ones) it still
+## meets as before; its layers and mass never change.
 const SHIELD_CARD := "rotten_shield"
+## The coin robots' bodies (CoinVacuums), which a quarantined rotten one passes through.
+const VACUUM_GROUP := &"vacuum_units"
 ## A rotten one left on the desk bursts after FUSE seconds (held by any hand the count pauses; binned
 ## or sold it never bursts): a grey-green puff (ROT_PUFF) and the same fine as selling it
 ## (SaleWindow.fine). Its last SWELL_FROM seconds it swells up to SWELL bigger and shakes harder
@@ -491,13 +494,18 @@ func burst() -> void:
 
 
 ## Rotten and regular cabbages stop colliding: this one and every cabbage of the other kind out now
-## (a cabbage coming later does the same in its _ready).
+## (a cabbage coming later does the same in its _ready). A rotten one also passes through the coin
+## robots' bodies (group VACUUM_GROUP; a robot bought later does the same, CoinVacuums._add_unit).
 func quarantine() -> void:
 	_quarantined = true
 	for other: Cabbage in get_tree().get_nodes_in_group(&"cabbages"):
 		if other != self and other.rotten != rotten:
 			add_collision_exception_with(other)
 			other.add_collision_exception_with(self)
+	if rotten:
+		for robot: PhysicsBody3D in get_tree().get_nodes_in_group(VACUUM_GROUP):
+			add_collision_exception_with(robot)
+			robot.add_collision_exception_with(self)
 
 
 ## How much narrower the grip squeezes it `time` seconds after the grab: eased in to GRIP by

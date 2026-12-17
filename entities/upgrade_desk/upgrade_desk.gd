@@ -77,7 +77,7 @@ const CARDS := [
 	# and the tube lever is in (earlier it held back the calibrated tube lever in the tray).
 	{id = "rotten_shield", price = 60, title = "QUARANTINE PROTOCOL", needs = ["catch_combo", "tube_lever"],
 		body = "Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages no longer collide with other cabbages."},
+Rotten (grey) cabbages no longer collide with other cabbages or the coin robots."},
 	{id = "lab_priority", price = 40, currency = "findings", title = "MEMO: LAB PRIORITY", needs = ["research_assistant"],
 		body = "More Findings from blue cabbages: lab hands take them first, and hired hands stop selling them."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: entities/hand_schedule/

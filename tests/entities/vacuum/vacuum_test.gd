@@ -323,3 +323,79 @@ func test_the_dock_lamp_fills_as_a_gauge_while_charging_then_blinks_twice_at_rea
 	var pattern := [0.5, 1.5, 2.5, 3.5].map(func(k: float) -> float: return CoinVacuums.dock_glow(0.0, 10.0, blink * k))
 	assert_array(pattern).is_equal([1.0, 0.0, 1.0, 0.0])
 	assert_float(CoinVacuums.dock_glow(0.0, 10.0, INF)).is_equal(0.0)
+
+
+func _with_save(stamped: Array[String]) -> void:
+	_real_save = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.stamped.append_array(stamped)
+
+
+var _real_save: SaveGame
+
+
+func after_test() -> void:
+	if _real_save != null:
+		SaveManager.save = _real_save
+		_real_save = null
+
+
+func _cabbage(rotten: bool) -> Cabbage:
+	var cabbage: Cabbage = preload("res://entities/cabbage/cabbage.tscn").instantiate()
+	cabbage.rotten = rotten
+	add_child(auto_free(cabbage))
+	return cabbage
+
+
+func test_after_the_quarantine_card_a_rotten_cabbage_passes_through_the_coin_robots() -> void:
+	_with_save([Cabbage.SHIELD_CARD])
+	var vacuums := _fleet()
+	var early := vacuums._units[0].body
+	var rotten := _cabbage(true)
+	vacuums._add_unit()  # A robot bought after the rotten one came out.
+	var late := vacuums._units[1].body
+	for body: AnimatableBody3D in [early, late]:
+		assert_array(rotten.get_collision_exceptions()).contains([body])
+		assert_array(body.get_collision_exceptions()).contains([rotten])
+
+
+func test_a_rotten_cabbage_out_when_the_card_is_stamped_passes_through_the_robots_from_its_next_step() -> void:
+	_with_save([])
+	var unit := _fleet()._units[0]
+	var rotten := _cabbage(true)
+	SaveManager.save.stamped.append(Cabbage.SHIELD_CARD)
+	rotten._physics_process(0.016)
+	assert_array(unit.body.get_collision_exceptions()).contains([rotten])
+
+
+func test_without_the_quarantine_card_a_rotten_cabbage_bumps_into_the_coin_robots() -> void:
+	_with_save([])
+	var vacuums := _fleet()
+	var rotten := _cabbage(true)
+	vacuums._add_unit()
+	assert_array(rotten.get_collision_exceptions()).is_empty()
+	for unit in vacuums._units:
+		assert_array(unit.body.get_collision_exceptions()).is_empty()
+
+
+func test_after_the_quarantine_card_a_regular_cabbage_still_bumps_into_the_coin_robots() -> void:
+	_with_save([Cabbage.SHIELD_CARD])
+	var vacuums := _fleet()
+	var plain := _cabbage(false)
+	vacuums._add_unit()
+	assert_array(plain.get_collision_exceptions()).is_empty()
+	for unit in vacuums._units:
+		assert_array(unit.body.get_collision_exceptions()).is_empty()
+
+
+func test_a_robot_set_down_on_a_quarantined_rotten_cabbage_is_solid_at_once() -> void:
+	_with_save([Cabbage.SHIELD_CARD])
+	var unit := _fleet()._units[0]
+	var rotten := _cabbage(true)
+	rotten.freeze = true
+	rotten.global_position = unit.body.global_position + Vector3.UP * 0.05
+	await get_tree().physics_frame
+	_grip(unit).grabbed.emit()
+	_grip(unit).released.emit()
+
+	assert_int(unit.body.collision_layer).is_equal(CoinVacuums.SOLID_LAYER)
