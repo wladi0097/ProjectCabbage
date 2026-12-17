@@ -1940,6 +1940,22 @@ func test_an_old_save_keeps_its_lamp_upgrades_on_the_new_scale_of_two_and_a_half
 	assert_float(fresh.lab_lamp_mult).is_equal(2.5)
 
 
+func test_an_old_save_with_the_single_revaluation_keeps_its_golden_age_at_six_times_with_both_steps_bought() -> void:
+	var bought := SaveGame.new()
+	bought.migration = 11
+	bought.tree_bought = PackedStringArray(["lamp_mult"])
+	bought.lamp_mult = 6.0
+	UpgradeDesk.migrate(bought)
+	UpgradeDesk.migrate(bought)
+	assert_float(bought.lamp_mult).is_equal(6.0)
+	assert_int(bought.tree_bought.count("lamp_mult_2")).is_equal(1)
+	var none := SaveGame.new()
+	none.migration = 11
+	UpgradeDesk.migrate(none)
+	assert_bool(none.tree_bought.has("lamp_mult_2")).is_false()
+	assert_float(none.lamp_mult).is_equal(2.5)
+
+
 func test_an_old_save_past_the_war_card_before_it_existed_has_it_filed_and_keeps_its_farms() -> void:
 	for owned: Array in [["world_map"], []]:
 		var old := SaveGame.new()

@@ -2537,22 +2537,9 @@ upravuje cenu každých 0,5 s, ne 1 s.","Консультант тепер ви�
 Його рука перетинає стіл удвічі швидше й
 коригує ціну кожні 0,5 с, а не 1 с."
 GOLD STANDARD,GOLD STANDARD,GOLDSTANDARD,ЗОЛОТОЙ СТАНДАРТ,金本位,PATRÓN ORO,金本位制,PADRÃO-OURO,STANDARD ZŁOTA,ÉTALON-OR,금본위제,ALTIN STANDART,GOLD STANDARD,ZLATÝ STANDARD,ЗОЛОТИЙ СТАНДАРТ
-"The Golden Age is revalued upwards.
-During a Golden Age, sales pay 6× instead of 2.5×.","The Golden Age is revalued upwards.
-During a Golden Age, sales pay 6× instead of 2.5×.","Das Goldene Zeitalter wird aufgewertet.
-Im Goldenen Zeitalter bringen Verkäufe 6× statt 2,5×.","Золотой век переоценён в сторону повышения.
-В Золотой век продажи приносят 6× вместо 2,5×.","黄金时代已向上重估。
-黄金时代期间，销售收入 6×，而不是 2.5×。","La Edad de Oro se revaloriza.
-Durante una Edad de Oro, las ventas pagan 6× en vez de 2,5×.","黄金期が上方修正されました。
-黄金期中の販売が2.5倍から6倍に。","A Era de Ouro foi reavaliada para cima.
-Durante uma Era de Ouro, as vendas pagam 6× em vez de 2,5×.","Złotą Erę przeszacowano w górę.
-W Złotej Erze sprzedaż daje 6× zamiast 2,5×.","L'âge d'or est réévalué à la hausse.
-Pendant un âge d'or, les ventes rapportent 6× au lieu de 2,5×.","황금기의 가치가 상향 재평가되었습니다.
-황금기 동안 판매가 2.5배가 아닌 6배를 받습니다.","Altın Çağ yukarı yönlü yeniden değerlenmiştir.
-Altın Çağ'da satışlar 2,5× yerine 6× öder.","L'Età dell'Oro viene rivalutata al rialzo.
-Durante un'Età dell'Oro le vendite rendono 6× invece di 2,5×.","Zlatý věk byl přeceněn směrem nahoru.
-Během Zlatého věku vynesou prodeje 6× místo 2,5×.","Золоту добу переоцінено в бік збільшення.
-Під час Золотої доби продажі дають 6× замість 2,5×."
+"During a Golden Age, sales pay 4× instead of 2.5×.","During a Golden Age, sales pay 4× instead of 2.5×.","Im Goldenen Zeitalter bringen Verkäufe 4× statt 2,5×.","В Золотой век продажи приносят 4× вместо 2,5×.",黄金时代期间，销售收入 4×，而不是 2.5×。,"Durante una Edad de Oro, las ventas pagan 4× en vez de 2,5×.",黄金期中の販売が2.5倍から4倍に。,"Durante uma Era de Ouro, as vendas pagam 4× em vez de 2,5×.","W Złotej Erze sprzedaż daje 4× zamiast 2,5×.","Pendant un âge d'or, les ventes rapportent 4× au lieu de 2,5×.",황금기 동안 판매가 2.5배가 아닌 4배를 받습니다.,"Altın Çağ'da satışlar 2,5× yerine 4× öder.","Durante un'Età dell'Oro le vendite rendono 4× invece di 2,5×.","Během Zlatého věku vynesou prodeje 4× místo 2,5×.","Під час Золотої доби продажі дають 4× замість 2,5×."
+REVISED REVALUATION,REVISED REVALUATION,REVIDIERTE AUFWERTUNG,ПЕРЕСМОТРЕННАЯ ПЕРЕОЦЕНКА,修订版重新估值,REVALORIZACIÓN REVISADA,再評価（改訂版）,REAVALIAÇÃO REVISTA,SKORYGOWANE PRZESZACOWANIE,RÉÉVALUATION RÉVISÉE,재평가 (개정판),REVİZE YENİDEN DEĞERLEME,RIVALUTAZIONE RIVEDUTA,REVIDOVANÉ PŘECENĚNÍ,ПЕРЕГЛЯНУТА ПЕРЕОЦІНКА
+"During a Golden Age, sales pay 6× instead of 4×.","During a Golden Age, sales pay 6× instead of 4×.",Im Goldenen Zeitalter bringen Verkäufe 6× statt 4×.,В Золотой век продажи приносят 6× вместо 4×.,黄金时代期间，销售收入 6×，而不是 4×。,"Durante una Edad de Oro, las ventas pagan 6× en vez de 4×.",黄金期中の販売が4倍から6倍に。,"Durante uma Era de Ouro, as vendas pagam 6× em vez de 4×.",W Złotej Erze sprzedaż daje 6× zamiast 4×.,"Pendant un âge d'or, les ventes rapportent 6× au lieu de 4×.",황금기 동안 판매가 4배가 아닌 6배를 받습니다.,Altın Çağ'da satışlar 4× yerine 6× öder.,Durante un'Età dell'Oro le vendite rendono 6× invece di 4×.,Během Zlatého věku vynesou prodeje 6× místo 4×.,Під час Золотої доби продажі дають 6× замість 4×.
 PROLONGED PROSPERITY,PROLONGED PROSPERITY,VERLÄNGERTE BLÜTEZEIT,ЗАТЯЖНОЕ ПРОЦВЕТАНИЕ,持久繁荣,PROSPERIDAD PROLONGADA,繁栄の延長,PROSPERIDADE PROLONGADA,PRZEDŁUŻONY DOBROBYT,PROSPÉRITÉ PROLONGÉE,장기 호황,UZUN SÜRELİ REFAH,PROSPERITÀ PROLUNGATA,PRODLOUŽENÁ PROSPERITA,ЗАТЯЖНЕ ПРОЦВІТАННЯ
 "The Golden Age is extended by memo.
 It lasts 30 s instead of 20 s.","The Golden Age is extended by memo.

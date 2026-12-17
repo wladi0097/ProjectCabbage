@@ -417,7 +417,7 @@ before it drives home, not 66."},
 		body = "The department has requested a subcommittee.
 A fourth coin robot docks on the mat:
 4 instead of 3."},
-	{id = "vacuum_speed_4", parent = "vacuum_4", at = Vector2(-4.59, 0.20), icon = "puck", price = 90000,
+	{id = "vacuum_speed_4", parent = "vacuum_4", at = Vector2(-4.59, 0.20), icon = "puck", price = 70000,
 		mul = {vacuum_speed = 1.5}, title = "FIRMWARE UPDATE IV",
 		body = "Braking is now optional and logged.
 Coin robots drive 50% faster."},
@@ -643,14 +643,17 @@ when the consultant's target is at least $10 away."},
 	# too hidden" under FRICTIONLESS HANDLING and PUBLISH OR PERISH). Each branch shows with its card;
 	# the old ids are kept, so a save keeps what it bought.
 	# The Golden Age (desk card golden_lamp; save.lamp_mult, lamp_time, lamp_every), forking right. Each
-	# lifts the lamp's average sale boost by 15% or more (1.18 -> 1.59 -> 1.83 -> 2.25 times, the time
-	# it glows weighted; ×2.5 at the start, ×6 after REVALUATION, a user decision); paced in
-	# tools/pace.py (`ch3`): a few minutes of income each in the wait for
-	# BRIBERY. REVALUATION still waits for BIG MINDS and the cash card: the lamp is stamped about an hour
-	# earlier (2:06 in the sim, $1,900/min, a $40,000 purse), when $60,000 could not even be held.
-	{id = "lamp_mult", parent = "", at = Vector2(2.25, 4.55), icon = "crate", price = 60000,
-		needs = ["golden_lamp", "big_ideas", "cash_holding"], add = {lamp_mult = 3.5}, title = "REVALUATION",
-		body = "The Golden Age is revalued upwards.\nDuring a Golden Age, sales pay 6× instead of 2.5×."},
+	# lifts the lamp's average sale boost by 15% or more (1.18 -> 1.35 -> 1.59 -> 1.83 -> 2.25 times, the
+	# time it glows weighted; ×2.5 at the start, ×4 after REVALUATION, ×6 after REVISED REVALUATION, a
+	# user decision); paced in tools/pace.py (`ch3`): a minute or two of income each (REVALUATION about
+	# 31 min into chapter 3, the revision about 69 min) in the wait for BRIBERY. REVALUATION still waits
+	# for BIG MINDS and the cash card: the lamp is stamped about an hour earlier.
+	{id = "lamp_mult", parent = "", at = Vector2(2.25, 4.55), icon = "crate", price = 30000,
+		needs = ["golden_lamp", "big_ideas", "cash_holding"], add = {lamp_mult = 1.5}, title = "REVALUATION",
+		body = "During a Golden Age, sales pay 4× instead of 2.5×."},
+	{id = "lamp_mult_2", parent = "lamp_mult", at = Vector2(2.75, 4.95), icon = "crate", price = 90000,
+		add = {lamp_mult = 2.0}, title = "REVISED REVALUATION",
+		body = "During a Golden Age, sales pay 6× instead of 4×."},
 	{id = "lamp_time", parent = "lamp_mult", at = Vector2(2.49, 5.22), icon = "clock", price = 120000,
 		mul = {lamp_time = 1.5}, title = "PROLONGED PROSPERITY",
 		body = "The Golden Age is extended by memo.\nIt lasts 30 s instead of 20 s."},

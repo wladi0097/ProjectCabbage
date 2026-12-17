@@ -1161,7 +1161,7 @@ func test_both_lamps_have_their_own_category_on_a_spoke_of_its_own_off_the_hub()
 	var heading := UpgradeTree.theme_of(Projector.THEMES, "lamp_mult")
 	assert_str(Projector.THEMES[heading][0]).is_equal("LIGHTING SCHEDULE")
 	assert_int(UpgradeTree.theme_of(Projector.THEMES, "lab_lamp_mult")).is_equal(heading)
-	assert_array(UpgradeTree.theme_members(Projector, heading)).contains_exactly_in_any_order(["lamp_mult", "lamp_time", "lamp_every",
+	assert_array(UpgradeTree.theme_members(Projector, heading)).contains_exactly_in_any_order(["lamp_mult", "lamp_mult_2", "lamp_time", "lamp_every",
 			SaleWindow.GOLD_AGE, "lab_lamp_mult", "lab_lamp_time", "lab_lamp_every", QaBay.LAB_GOLD])
 	for id: String in ["lamp_mult", "lab_lamp_mult"]:
 		assert_str(Projector.node_data(id).parent).override_failure_message(id).is_empty()
@@ -1858,10 +1858,10 @@ func _cycle(mult: float, time: float, every: float) -> float:
 func test_the_golden_lamps_trio_is_back_each_step_lifting_its_average_boost_by_at_least_15_percent() -> void:
 	var save := SaveGame.new()
 	var last := _cycle(save.lamp_mult, save.lamp_time, save.lamp_every)
-	for id: String in ["lamp_mult", "lamp_time", "lamp_every"]:
+	for id: String in ["lamp_mult", "lamp_mult_2", "lamp_time", "lamp_every"]:
 		Projector.apply(id, save)
 		var now := _cycle(save.lamp_mult, save.lamp_time, save.lamp_every)
-		assert_float(now / last).override_failure_message(id).is_greater_equal(1.15)
+		assert_float(now / last).override_failure_message(id).is_greater_equal(1.15 - 0.0001)  # REVALUATION is exactly +15%.
 		last = now
 	assert_float(save.lamp_mult).is_equal(6.0)
 	assert_float(save.lamp_time).is_equal(30.0)
@@ -1882,10 +1882,18 @@ func test_the_research_lights_trio_mirrors_the_lamps_and_waits_for_its_card() ->
 	assert_bool(Projector.is_shown("lab_lamp_mult", SaveGame.new())).is_false()
 
 
-func test_the_golden_age_starts_at_two_and_a_half_times_and_tops_out_at_six() -> void:
+func test_the_first_revaluation_lifts_the_golden_age_from_two_and_a_half_to_four_times() -> void:
 	var save := SaveGame.new()
 	assert_float(save.lamp_mult).is_equal(2.5)
 	Projector.apply("lamp_mult", save)
+	assert_float(save.lamp_mult).is_equal(4.0)
+
+
+func test_the_second_revaluation_follows_the_first_and_lifts_the_golden_age_to_six_times() -> void:
+	assert_str(Projector.node_data("lamp_mult_2").parent).is_equal("lamp_mult")
+	var save := SaveGame.new()
+	Projector.apply("lamp_mult", save)
+	Projector.apply("lamp_mult_2", save)
 	assert_float(save.lamp_mult).is_equal(6.0)
 
 

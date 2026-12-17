@@ -1257,6 +1257,8 @@ static func migrate(save: SaveGame) -> void:
 	if save.migration < 11:  # Both lamps once started at ×5 and REVALUATION / CALIBRATED ILLUMINATION took them to ×8.
 		save.lamp_mult = LAMP_MULTS_WERE.get(save.lamp_mult, save.lamp_mult)
 		save.lab_lamp_mult = LAMP_MULTS_WERE.get(save.lab_lamp_mult, save.lab_lamp_mult)
+	if save.migration < 13 and save.tree_bought.has("lamp_mult") and not save.tree_bought.has("lamp_mult_2"):
+		save.tree_bought.append("lamp_mult_2")  # REVALUATION once went to ×6 in one step: the save keeps ×6, both steps bought.
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
