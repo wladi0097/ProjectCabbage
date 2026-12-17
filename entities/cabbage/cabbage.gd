@@ -107,6 +107,8 @@ const REST_TIME := 0.3
 const SHIELD_CARD := "rotten_shield"
 ## The coin robots' bodies (CoinVacuums), which a quarantined rotten one passes through.
 const VACUUM_GROUP := &"vacuum_units"
+## Once projector node ROT_EXEMPT is bought a rotten one landing uncaught is no miss (_land).
+const ROT_EXEMPT := "combo_rot_exempt"
 ## A rotten one left on the desk bursts after FUSE seconds (held by any hand the count pauses; binned
 ## or sold it never bursts): a grey-green puff (ROT_PUFF) and the same fine as selling it
 ## (SaleWindow.fine). Its last SWELL_FROM seconds it swells up to SWELL bigger and shakes harder
@@ -398,10 +400,11 @@ func resize(factor: float) -> void:
 	mass *= factor * factor * factor
 
 
-## A flight ends when it lands (lands_on, or settles off the desk): a miss unless it is a mini.
+## A flight ends when it lands (lands_on, or settles off the desk): a miss unless it is a mini, or
+## a rotten one once ROT_EXEMPT is bought.
 func _land() -> void:
 	in_flight = false
-	if not mini:
+	if not mini and not (rotten and SaveManager.save.tree_bought.has(ROT_EXEMPT)):
 		for combo: CatchCombo in get_tree().get_nodes_in_group(&"catch_combo"):
 			combo.missed()
 
