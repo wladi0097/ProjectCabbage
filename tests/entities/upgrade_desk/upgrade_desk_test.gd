@@ -2096,10 +2096,10 @@ func test_bribery_follows_negotiation_and_needs_four_farms() -> void:
 
 func test_recover_rejected_goods_is_gone_and_negotiation_deals_bribery_the_research_light_and_the_review_together() -> void:
 	assert_bool(UpgradeDesk.card_data("rejected_goods").is_empty()).is_true()
-	var save := _all_stamped_but(["negotiation", "research_light", "bribery", "home_review", "farm_shortcut", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])
+	var save := _all_stamped_but(["negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])  # FASTER TO OUR FARMS comes with the map card.
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["negotiation"])
 	save.stamped.append("negotiation")
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["research_light", "bribery", "home_review", "farm_shortcut"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["research_light", "bribery", "home_review"])
 	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["research_light", "bribery", "home_review", "farm_shortcut"].slice(0, UpgradeDesk.OFFERED))
 
 
