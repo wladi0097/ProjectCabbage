@@ -1251,6 +1251,8 @@ static func migrate(save: SaveGame) -> void:
 		save.lab_lamp_mult = LAMP_MULTS_WERE.get(save.lab_lamp_mult, save.lab_lamp_mult)
 	if save.migration < 12 and save.tree_bought.erase(GOLD_ANNEX):
 		save.coins += GOLD_ANNEX_PRICE  # Bought at its later price: back, past the limit like the others.
+	if save.migration < 13 and save.tree_bought.has("lamp_mult") and not save.tree_bought.has("lamp_mult_2"):
+		save.tree_bought.append("lamp_mult_2")  # REVALUATION once went to ×6 in one step: the save keeps ×6, both steps bought.
 	if save.migration < 14:
 		refund_rejected_goods(save)
 	save.migration = SaveGame.MIGRATION
