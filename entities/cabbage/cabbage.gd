@@ -120,6 +120,12 @@ const SHAKE := Vector2(0.002, 0.008)
 const QUIVER := 0.012
 const SHAKE_SPEED := Vector2(14.0, 60.0)
 const ROT_PUFF := preload("res://entities/cabbage/rot_puff.tscn")
+## A rotten one gives off faint stink lines (STINK_LINES), so it reads as rotten from above; at most
+## STINK_CAP on the desk at once (later ones go without, the frame time stays flat). The lines face
+## the camera and drift along the desk camera's up (their gravity), so on screen they rise straight up
+## from the head whichever way it lies.
+const STINK_LINES := preload("res://entities/components/stink_lines.tscn")
+const STINK_CAP := 12
 ## Pulled out through the window gap it stretches up to PULL_STRETCH longer along the pull (a refused
 ## one PULL_STRETCH_REFUSED), as if drawn through a pneumatic tube; on the drawn mesh only.
 const PULL_STRETCH := 0.08
@@ -235,6 +241,8 @@ func _ready() -> void:
 	if rotten:
 		$Mesh.material_override = ROTTEN_MATERIAL
 		_look = Basis.from_scale(SLUMP) * _look
+		if get_tree().get_nodes_in_group(&"stink_lines").size() < STINK_CAP:
+			add_child(STINK_LINES.instantiate())
 	elif golden:
 		$Mesh.material_override = GOLD_MATERIAL
 	elif research:

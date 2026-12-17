@@ -255,6 +255,12 @@ const CABBAGE := Color(0.48, 0.75, 0.26)
 ## Golden squares: a cold metallic gold (the one exception, like the desk lamp); rotten ones a dead brown.
 const GOLD := Color(0.86, 0.76, 0.45)
 const ROT := Color(0.42, 0.38, 0.3)
+## A rotten square gives off stink lines (STINK_LINES) over its crop, so it reads at a glance: one
+## emitter each for the first MAX_STINKS rotten squares (stink_squares), from a pool that only grows.
+const STINK_LINES := preload("res://entities/components/stink_lines_2d.tscn")
+const MAX_STINKS := 8
+## How far above the square's centre the lines start (px; below it when negative, low on the crop).
+const STINK_RISE := -14.0
 ## Kept ~36 px off the edges: the CRT glass warps the corners (FarmTv.WARP). The field is the left
 ## ~2/3 (just wide enough for its squares), the yard the rest: the workers' huts and bays in its top,
 ## the seed box centred at its bottom with the seed pack buttons (the scene's Packs) under it.
@@ -361,6 +367,8 @@ var _ripening := {}
 var _rotting := {}
 var _was_ripe := PackedByteArray()
 var _was_rotten := PackedByteArray()
+## The stink line emitters (STINK_LINES), placed over stink_squares every watched frame.
+var _stinks: Array[CPUParticles2D] = []
 
 ## Something was bought on the screen (a plot cleared, a seed pack): the set flashes its glass.
 signal purchased
@@ -429,6 +437,7 @@ func _process(delta: float) -> void:
 		if choosing(save) and not _was_choosing:
 			_say(tr("A farm is waiting for its field: click a square under a green arrow."))
 		_was_choosing = choosing(save)
+		_place_stinks(save)
 		_refresh(save)
 		queue_redraw()
 	else:
@@ -467,6 +476,30 @@ func _turns(save: SaveGame, delta: float, watched: bool) -> void:
 			_rotting[i] = 0.0
 		_was_ripe[i] = ripe
 		_was_rotten[i] = rotten
+
+
+## The squares that give off stink lines: the rotten open ones, the first MAX_STINKS of them.
+static func stink_squares(save: SaveGame) -> Array[int]:
+	var out: Array[int] = []
+	for i in mini(save.farm_plots, save.farm_growth.size()):
+		if save.farm_growth[i] == ROTTEN and out.size() < MAX_STINKS:
+			out.append(i)
+	return out
+
+
+## One emitter over each of stink_squares (made as needed), the rest stopped.
+func _place_stinks(save: SaveGame) -> void:
+	var squares := stink_squares(save)
+	while _stinks.size() < squares.size():
+		_stinks.append(STINK_LINES.instantiate())
+		add_child(_stinks[-1])
+	for k in _stinks.size():
+		var on := k < squares.size()
+		if on:
+			_stinks[k].position = square(squares[k]).get_center() - Vector2(0, STINK_RISE)
+		if _stinks[k].emitting != on:
+			_stinks[k].emitting = on
+		_stinks[k].visible = on
 
 
 ## How far toward PHOSPHOR a ripening square's frame glows 	 s into its moment (0: not at all).

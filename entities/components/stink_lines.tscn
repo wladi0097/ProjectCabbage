@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/sprites/particles/stink_wisp.tres" id="p_stink_wisp"]
+
+[sub_resource type="QuadMesh" id="Wisp"]
+material = ExtResource("p_stink_wisp")
+size = Vector2(0.15, 0.24)
+center_offset = Vector3(0, 0.12, 0)
+
+[sub_resource type="Curve" id="Wide"]
+_data = [Vector2(0, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Tall"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0, 0.12, 0.4, 1)
+colors = PackedColorArray(0.66, 0.69, 0.58, 0, 0.66, 0.69, 0.58, 1, 0.62, 0.65, 0.54, 0.55, 0.56, 0.58, 0.48, 0)
+
+[node name="StinkLines" type="CPUParticles3D" groups=["stink_lines"]]
+cast_shadow = 0
+amount = 6
+lifetime = 1.5
+preprocess = 1.5
+mesh = SubResource("Wisp")
+emission_shape = 1
+emission_sphere_radius = 0.03
+spread = 180.0
+gravity = Vector3(0, 0.04, -0.072)
+angle_min = -8.0
+angle_max = 8.0
+angular_velocity_min = -14.0
+angular_velocity_max = 14.0
+initial_velocity_min = 0.02
+initial_velocity_max = 0.04
+split_scale = true
+scale_curve_x = SubResource("Wide")
+scale_curve_y = SubResource("Tall")
+scale_curve_z = SubResource("Wide")
+color_ramp = SubResource("Fade")
