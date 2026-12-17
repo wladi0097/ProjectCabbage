@@ -220,7 +220,7 @@ Seeds buy themselves: with the AUTO SEED switch on, a 10-seed pack is bought whe
 	# deals them but the first), loose enough that the tray mostly holds two or three: the cash card,
 	# BIG MINDS and the archive card once the first is stamped (any order), then CONDENSE and
 	# STRUCTURED FARM once all three are, NEGOTIATION with STRUCTURED FARM once CONDENSE is, and
-	# RECOVER REJECTED GOODS, BRIBERY and the research light together once NEGOTIATION is. Two optional cards lie beside the chain (nothing needs them,
+	# BRIBERY and the research light together once NEGOTIATION is. Two optional cards lie beside the chain (nothing needs them,
 	# GameEvents.DRY_LEFT): map_readout. What holds a card back is its price, and
 	# farms are part of it (`farms`: that many farms owned; `home_farms`: that many of the home
 	# country's; printed with the farm icon, "5 [farm] +", checked at the press, never spent). The tray
@@ -271,9 +271,8 @@ Every plain cabbage from the chute now counts as 2 wherever it goes (sold, paid,
 	# The home farms past the first are NOT FOR SALE until these two are stamped (FarmRegister.GATES):
 	# NEGOTIATION opens the 2nd to 4th, BRIBERY the 5th. No effect here: the country sheet reads
 	# save.stamped, and each farm behind them is haggled over on its deed before it is stamped
-	# (FarmRegister: cabbages for the 2nd to 4th, coins for the 5th). Between them RECOVER REJECTED
-	# GOODS (2 farms; FarmRegister.RECOVER): half of an offer that missed comes back. No effect here
-	# either. Prices paced in tools/pace.py (`python tools/pace.py ch3`, `haggle`); PROVISIONAL.
+	# (FarmRegister: cabbages for the 2nd to 4th, coins for the 5th). What is offered is spent either
+	# way (RECOVER REJECTED GOODS, which gave half of a refused offer back, is gone: migration 14). Prices paced in tools/pace.py (`python tools/pace.py ch3`, `haggle`); PROVISIONAL.
 	# CH2's farm tree opens up (FarmTree.wide, save.farm_tree_wide) and its outer ring shows (`needs =
 	# ["structured_farm"]` there: SEED BEDS, the farm hands' rounds and satchels, FARM OUTPUT from x20,
 	# ARCHIVE from the third step), as BIG MINDS does for the projector. No effect here. Paid in
@@ -284,9 +283,6 @@ The farm tree on channel 2 opens up, with new and dearer upgrades around its edg
 	{id = "negotiation", price = 90000, farms = 1, title = "NEGOTIATION", needs = ["condense"],
 		body = "The owners said no. No is an opening position.
 Three more farms are for sale. Offer cabbages on their deeds to bring the price down."},
-	{id = "rejected_goods", price = 120000, also = {stock = 2500}, farms = 2, title = "RECOVER REJECTED GOODS", needs = ["negotiation"],
-		body = "A refused offer was never accepted. Legal concurs.
-Half of every offer an owner refuses comes back to you. Offers he accepts stay spent."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): the golden lamp's research twin, dealt
 	# with BRIBERY (both once NEGOTIATION is stamped) into the wait for its coins, while the Findings sit idle (feedback round 2, point 3
 	# and 19). No effect here: entities/golden_lamp/research_light.tscn (the GoldenLamp script) drops in
@@ -1041,14 +1037,13 @@ const LAUNCH_CARD := "launch_authorisation"
 const GALAXY_CARD := "acquire_galaxy"
 ## Later chapters' card ids and unit types the desk's migrations file. They are kept here, and the
 ## late scripts name them from here (Telescope.CARD, Survey.CARD_DRONE, FarmRegister.GATES, WAR_CARD,
-## BRIBE and RECOVER, FarmScreen.PLANT_PERMIT, WarRules.UNITS), so the desk needs none of those
+## BRIBE, FarmScreen.PLANT_PERMIT, WarRules.UNITS), so the desk needs none of those
 ## scripts: the demo ships none of them (LateGame).
 const TELESCOPE_CARD := "telescope"
 const DRONE_CARD := "survey_drone"
 const FARM_GATES: Array[String] = ["", "negotiation", "negotiation", "negotiation", "bribery"]
 const WAR_CARD := "war_mode"
 const BRIBE_CARD := "bribery"
-const RECOVER_CARD := "rejected_goods"
 const PLANT_PERMIT := "estate_permit"
 const ARMY_UNITS: Array[String] = ["field_associate", "restructuring_charge", "senior_asset", "pult_crew", "courier"]
 ## Stamped, no more rotten cabbages come down the chute (CabbageFeeder.rotten_comes).
@@ -1230,8 +1225,6 @@ static func migrate(save: SaveGame) -> void:
 			save.stamped.append(FARM_GATES[nth])
 	if save.migration < 6 and (save.stamped.has("world_map") or save.farms_owned.size() > Events.HOME_SELLERS) and not save.stamped.has(WAR_CARD):
 		save.stamped.append(WAR_CARD)  # Past the war card before it existed (farms seized, countries annexed): filed; the farms stay.
-	if save.stamped.has(BRIBE_CARD) and not save.stamped.has(RECOVER_CARD):
-		save.stamped.append(RECOVER_CARD)  # BRIBERY stamped before the card it now follows existed: filed.
 	var review: String = Events.EVENTS.no_more_sellers.card
 	if (save.reports.has("no_more_sellers") or save.stamped.has(WAR_CARD) or save.offered.has(WAR_CARD)) \
 			and not save.stamped.has(review):
@@ -1258,8 +1251,24 @@ static func migrate(save: SaveGame) -> void:
 		save.lab_lamp_mult = LAMP_MULTS_WERE.get(save.lab_lamp_mult, save.lab_lamp_mult)
 	if save.migration < 12 and save.tree_bought.erase(GOLD_ANNEX):
 		save.coins += GOLD_ANNEX_PRICE  # Bought at its later price: back, past the limit like the others.
+	if save.migration < 14:
+		refund_rejected_goods(save)
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
+
+
+## RECOVER REJECTED GOODS (half of a refused offer came back) is gone: a save that holds it loses it
+## and gets its price back: the coins past the limit like the others, the cabbages as far as the
+## store holds them (every load clamps stock to storage_cap: clamp_stock) (migration 14).
+const RETIRED_RECOVER := "rejected_goods"
+const RETIRED_RECOVER_PRICE := {coins = 120000, stock = 2500}
+
+
+static func refund_rejected_goods(save: SaveGame) -> void:
+	if save.stamped.has(RETIRED_RECOVER):
+		save.stamped.remove_at(save.stamped.find(RETIRED_RECOVER))
+		save.coins += RETIRED_RECOVER_PRICE.coins
+		save.stock = clamp_stock(save.stock + RETIRED_RECOVER_PRICE.stock, save.storage_cap)
 
 
 ## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).

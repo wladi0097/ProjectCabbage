@@ -160,9 +160,9 @@ func test_a_card_in_several_currencies_prints_its_units_in_the_box_and_the_other
 
 
 func test_units_stand_in_the_box_with_their_icon_even_on_a_card_priced_in_coins() -> void:
-	var bill := UpgradeDesk.costs(UpgradeDesk.card_data("rejected_goods"))
+	var bill := UpgradeDesk.costs(UpgradeDesk.card_data("bribery"))
 	assert_str(UpgradeCard.boxed_in(bill, "coins")).is_equal("stock")
-	assert_str(UpgradeCard.also_text(bill, "stock")).is_equal("+ $120K +")
+	assert_str(UpgradeCard.also_text(bill, "stock")).is_equal("+ $1.5M +")
 	assert_str(UpgradeCard.boxed_in({coins = 75}, "coins")).is_equal("coins")
 	assert_str(UpgradeCard.boxed_in({farms = 1, coins = 30000}, "coins")).is_equal("coins")
 
@@ -171,7 +171,7 @@ func test_a_card_with_more_than_two_price_items_is_printed_on_the_wide_paper() -
 	assert_bool(UpgradeCard.wide({coins = 75})).is_false()
 	assert_bool(UpgradeCard.wide({farms = 1, coins = 30000})).is_false()  # Farms count as one item.
 	assert_bool(UpgradeCard.wide({farms = 2, coins = 120000, stock = 2500})).is_true()
-	for id: String in ["projector", "condense", "rejected_goods", "structured_farm"]:
+	for id: String in ["projector", "condense", "bribery", "structured_farm"]:
 		var data := UpgradeDesk.card_data(id)
 		var card: UpgradeCard = auto_free(UpgradeCard.create(data))
 		var paper := (card.get_node("Look/Paper") as MeshInstance3D).material_override as StandardMaterial3D

@@ -332,7 +332,7 @@ func test_everything_the_negotiation_prints_fits_in_every_language_and_says_cabb
 				["Haggle/Page/Form/Opening", "Drag cabbages from the crate onto your offer, then send it. Too few raise the price. Enough lower it."],
 				["Haggle/Page/Form/Opening", "Put coins from the purse in the envelope, then pass it. Too little raises the price. Enough lowers it."],
 				["Haggle/Page/Form/Note", "Cabbages offered are not returned."], ["Haggle/Page/Form/Note", "Envelopes are not returned."],
-				["Haggle/Page/Form/Note", "Half of a refused offer is returned."], ["Haggle/Page/Form/Pile/Closed", "NO FURTHER OFFERS"]]:
+				["Haggle/Page/Form/Pile/Closed", "NO FURTHER OFFERS"]]:
 			if locale == "de":
 				assert_str(tr(line[1])).override_failure_message(line[1]).is_not_equal(line[1])
 			lines_fit.call(deed.get_node(line[0]) as Label, tr(line[1]))

@@ -1499,11 +1499,11 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 	TranslationServer.set_locale(was)
 
 
-const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "rejected_goods", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
 ## Chapter 3's main line as it is dealt: stamping each entry's first list (in that order) leaves its second on offer.
 const CHAPTER_3_DEALS := [[[], ["market_intelligence"]], [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"]],
 		[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]], [["condense"], ["structured_farm", "negotiation"]],
-		[["structured_farm", "negotiation"], ["rejected_goods", "bribery", "home_review"]], [["rejected_goods", "bribery", "home_review"], ["war_mode"]],
+		[["structured_farm", "negotiation"], ["bribery", "home_review"]], [["bribery", "home_review"], ["war_mode"]],
 		[["war_mode"], ["world_map"]], [["world_map"], ["no_taxes"]], [["no_taxes"], ["sea_lanes", "stars"]], [["sea_lanes", "stars"], []]]
 ## Its optional cards, beside the chain: nothing waits for them.
 const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
@@ -1901,7 +1901,7 @@ func test_an_old_save_whose_war_already_started_has_the_home_portfolio_review_fi
 	for past: String in ["report", "offered", "stamped"]:
 		var old := SaveGame.new()
 		old.migration = 9
-		old.stamped = PackedStringArray(["negotiation", "rejected_goods", "bribery"])
+		old.stamped = PackedStringArray(["negotiation", "bribery"])
 		old.farms_owned = _home_farms(UpgradeDesk.Events.HOME_SELLERS)
 		match past:
 			"report":  # The boss's paper read under the old rule (the fifth farm started it).
@@ -1916,7 +1916,7 @@ func test_an_old_save_whose_war_already_started_has_the_home_portfolio_review_fi
 		assert_array(_next(old.stamped, UpgradeDesk.CARDS.size(), old)).override_failure_message(past).not_contains(["home_review"])
 	var due := SaveGame.new()  # Five farms and the war not started: the review comes like for anyone.
 	due.migration = 9
-	due.stamped = PackedStringArray(["negotiation", "rejected_goods", "bribery"])
+	due.stamped = PackedStringArray(["negotiation", "bribery"])
 	due.farms_owned = _home_farms(UpgradeDesk.Events.HOME_SELLERS)
 	UpgradeDesk.migrate(due)
 	assert_bool(due.stamped.has("home_review")).is_false()
@@ -2015,7 +2015,7 @@ func test_with_no_taxes_the_chalked_price_never_goes_past_the_slates_top_price()
 
 func test_condense_cabbages_and_structured_farm_are_dealt_together_once_the_three_cards_before_them_are_stamped() -> void:
 	var trio := ["cash_holding", "big_ideas", "archive_capacity"]
-	var save := _all_stamped_but(trio + ["condense", "structured_farm", "negotiation", "rejected_goods", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])
+	var save := _all_stamped_but(trio + ["condense", "structured_farm", "negotiation", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])
 	for last: String in trio:  # Whichever of the three is still missing holds both back.
 		var two := save.duplicate(true) as SaveGame
 		two.stamped.append_array(trio.filter(func(id: String) -> bool: return id != last))
@@ -2028,7 +2028,7 @@ func test_condense_cabbages_and_structured_farm_are_dealt_together_once_the_thre
 
 
 func test_negotiation_follows_condense_cabbages_beside_structured_farm_and_needs_the_first_farm() -> void:
-	var save := _all_stamped_but(["condense", "structured_farm", "negotiation", "rejected_goods", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "stars"])
+	var save := _all_stamped_but(["condense", "structured_farm", "negotiation", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "stars"])
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["condense", "structured_farm"])
 	var farm_first := save.duplicate(true) as SaveGame
 	farm_first.stamped.append("structured_farm")  # STRUCTURED FARM alone deals nothing.
@@ -2055,31 +2055,50 @@ func test_bribery_follows_negotiation_and_needs_four_farms() -> void:
 	assert_bool(UpgradeDesk.affords(save, bill)).is_true()
 
 
-func test_recover_rejected_goods_is_dealt_with_bribery_once_negotiation_is_stamped_needs_two_farms_and_takes_cabbages_too() -> void:
-	var save := _all_stamped_but(["rejected_goods", "bribery", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["rejected_goods", "bribery"])
-	var card := UpgradeDesk.card_data("rejected_goods")
-	assert_dict(UpgradeDesk.costs(card)).is_equal({farms = 2, coins = int(card.price), stock = 2500})
-	assert_int(card.price).is_less_equal(SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE)  # The purse the cash card gives holds it.
-	save.coins = int(card.price)
-	save.storage_cap = 15000
-	save.stock = 2500
-	save.farms_owned = _home_farms(1)
-	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card))).is_false()
-	save.farms_owned = _home_farms(2)
-	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card))).is_true()
-	# A save that stamped BRIBERY before this card existed has it filed.
+func test_recover_rejected_goods_is_gone_and_negotiation_deals_bribery_the_research_light_and_the_review_together() -> void:
+	assert_bool(UpgradeDesk.card_data("rejected_goods").is_empty()).is_true()
+	var save := _all_stamped_but(["negotiation", "research_light", "bribery", "home_review", "farm_shortcut", "war_mode", "world_map", "no_taxes", "sea_lanes", "stars"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["negotiation"])
+	save.stamped.append("negotiation")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["research_light", "bribery", "home_review", "farm_shortcut"])
+	assert_array(_next(save.stamped, UpgradeDesk.OFFERED, save)).is_equal(["research_light", "bribery", "home_review", "farm_shortcut"].slice(0, UpgradeDesk.OFFERED))
+
+
+func test_an_old_save_that_bought_recover_rejected_goods_gets_its_coins_back_past_the_limit_and_its_cabbages_as_far_as_the_store_holds() -> void:
 	var old := SaveGame.new()
-	old.stamped = PackedStringArray(["negotiation", "bribery"])
+	old.migration = 13
+	old.stamped = PackedStringArray(["negotiation", "rejected_goods", "bribery"])
+	old.coins = old.coin_limit
+	old.storage_cap = 10000
+	old.stock = 1000
 	UpgradeDesk.migrate(old)
-	UpgradeDesk.migrate(old)
-	assert_int(Array(old.stamped).count("rejected_goods")).is_equal(1)
+	UpgradeDesk.migrate(old)  # Once only.
+	assert_bool(old.stamped.has("rejected_goods")).is_false()
+	assert_bool(old.stamped.has("bribery")).is_true()
+	assert_int(old.coins).is_equal(old.coin_limit + 120000)
+	assert_int(old.stock).is_equal(1000 + 2500)
+	assert_int(old.migration).is_equal(SaveGame.MIGRATION)
+	var full := SaveGame.new()  # A full store keeps what it holds: the rest of the cabbages are not filed.
+	full.migration = 13
+	full.stamped = PackedStringArray(["rejected_goods"])
+	full.storage_cap = 2000
+	full.stock = 1000
+	UpgradeDesk.migrate(full)
+	assert_int(full.stock).is_equal(2000)
+	assert_int(full.coins).is_equal(SaveGame.new().coins + 120000)
+	var never := SaveGame.new()  # A save that never had it gets nothing.
+	never.migration = 13
+	never.stamped = PackedStringArray(["negotiation", "bribery"])
+	UpgradeDesk.migrate(never)
+	assert_int(never.coins).is_equal(SaveGame.new().coins)
+	assert_int(never.stock).is_equal(SaveGame.new().stock)
+	assert_bool(never.stamped.has("rejected_goods")).is_false()
 
 
 func test_the_war_card_comes_after_bribery_and_the_world_map_after_the_war_card() -> void:
-	var save := _all_stamped_but(["negotiation", "rejected_goods", "bribery", "war_mode", "world_map", "no_taxes", "stars"])
+	var save := _all_stamped_but(["negotiation", "bribery", "war_mode", "world_map", "no_taxes", "stars"])
 	save.farms_owned = _home_farms(5)  # Even with the five farms owned.
-	for deal: Array in [[["negotiation"], "negotiation"], [["rejected_goods", "bribery"], "rejected_goods"], [["bribery"], "bribery"], [["war_mode"], "war_mode"], [["world_map"], "world_map"]]:
+	for deal: Array in [[["negotiation"], "negotiation"], [["bribery"], "bribery"], [["war_mode"], "war_mode"], [["world_map"], "world_map"]]:
 		assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(deal[0])
 		save.stamped.append(deal[1])
 
@@ -2149,7 +2168,7 @@ func test_faster_to_our_farms_is_dealt_with_negotiation_as_a_comfort_paid_in_cab
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["farm_shortcut"])
 	save.stamped.append("negotiation")
 	# Dealt beside the chain: a comfort left waiting from BIG MINDS (CONSOLIDATE LOOSE CHANGE) may share the tray.
-	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["rejected_goods", "farm_shortcut"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["bribery", "farm_shortcut"])
 	var stamped := SaveGame.new()
 	UpgradeDesk.apply("farm_shortcut", stamped)  # No number changes: the map table and the TV read the stamp.
 	assert_int(stamped.coin_limit).is_equal(SaveGame.new().coin_limit)
@@ -2335,7 +2354,7 @@ func test_stamping_a_card_paid_in_cabbages_takes_them_from_the_store_and_its_coi
 	save.stock = 3500
 	save.coins = 200000
 	save.farms_owned.append_array(["K-1", "K-2"])
-	var bill := UpgradeDesk.costs(UpgradeDesk.card_data("rejected_goods"))
+	var bill := UpgradeDesk.costs({id = "x", price = 120000, also = {stock = 2500}, farms = 2})
 	assert_dict(bill).is_equal({farms = 2, coins = 120000, stock = 2500})
 	var on_mat := Vector2i(1500, 0)  # Out of the chute: those can't pay.
 	assert_bool(UpgradeDesk.affords(save, bill, on_mat)).is_false()
