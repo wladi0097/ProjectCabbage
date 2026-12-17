@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 const MANAGER := preload("res://entities/manager/manager.tscn")
 const STEP := 0.1
 const WarSheet := preload("res://entities/map_table/war_sheet.gd")
+const Feeder := preload("res://worlds/components/cabbage_feeder.gd")
 const FAKE_COINS := "extends CoinPile\nvar paid := 0\nvar late := 0\nfunc _ready() -> void:\n\tpass\nfunc _process(_delta: float) -> void:\n\tpass\nfunc throw_in(_origin: Vector3, amount: int) -> void:\n\tpaid += amount\nfunc throw_in_after(_delay: float, _origin: Vector3, amount: int) -> void:\n\tlate += amount\n"
 const FAKE_MEMO := "extends Node\nvar posted: Array[Dictionary] = []\nfunc post(m: Dictionary) -> void:\n\tposted.append(m)\n"
 
@@ -428,6 +429,73 @@ func test_condensed_drops_let_head_office_ask_for_twice_as_many_cabbages() -> vo
 	UpgradeDesk.apply("condense", save)
 	# Each drop now holds two; the rotten share is floored after doubling.
 	assert_int(Manager.deliverable(save, 0)).is_between(single * 2, single * 2 + 1)
+
+
+## Chapter 3 at CONDENSE II: a fifth of the drops research ones, a tenth of the stock golden, both
+## chains not yet bought (each still holds one).
+func _mixed(condense: int) -> SaveGame:
+	var save := _stocked(10)
+	save.stamped.append("research_cabbage")
+	save.research_chance = 0.2
+	save.golden_stock = 100
+	save.condense = condense
+	return save
+
+
+## What a fresh drop really holds on average, rolled the chute's way (Feeder.condensed).
+func _chute_holds(save: SaveGame) -> float:
+	var golden := float(save.golden_stock) / save.stock
+	var research := (1.0 - golden) * save.research_chance
+	return golden * Feeder.condensed(save, false, true, false, 1000) \
+			+ research * Feeder.condensed(save, false, false, true, 1000) \
+			+ (1.0 - golden - research) * Feeder.condensed(save, false, false, false, 1000)
+
+
+func test_a_quota_is_no_harder_to_meet_with_condensed_cabbages_than_without() -> void:
+	# The cap is the share of what the chute brings: it grows with condensing exactly as much as
+	# the drops really do, so the margin left to the player is the same at x1 as at x3 and x24.
+	var plain := _mixed(1)
+	var share := Manager.deliverable(plain, 0) / (_chute_holds(plain) * 1000.0)
+	for condense: int in [3, 8, 24]:
+		var save := _mixed(condense)
+		assert_float(Manager.deliverable(save, 0) / (_chute_holds(save) * 1000.0)).is_equal_approx(share, share * 0.01)
+
+
+func test_research_and_golden_drops_count_as_what_they_hold_not_as_the_plain_condense() -> void:
+	# 10% golden and 18% research hold 1 each, 72% plain hold 4: 3.16 a drop, not 4.
+	assert_float(Manager.drop_holds(_mixed(4))).is_equal_approx(3.16, 0.001)
+	var save := _mixed(4)
+	save.research_condense = 4
+	save.golden_condense = 4
+	assert_float(Manager.drop_holds(save)).is_equal_approx(4.0, 0.001)
+
+
+func test_without_condensing_every_drop_counts_as_one_whatever_its_kind() -> void:
+	assert_float(Manager.drop_holds(_mixed(1))).is_equal_approx(1.0, 0.001)
+
+
+func test_a_capped_quota_never_asks_for_part_of_one_more_condensed_cabbage() -> void:
+	# 100 can arrive: 90 plain, but with cabbages of 8 that is 11 of them, 88; the floor stays.
+	assert_int(Manager.capped(500, 100)).is_equal(90)
+	assert_int(Manager.capped(500, 100, 8)).is_equal(88)
+	assert_int(Manager.capped(500, 5, 8)).is_equal(Manager.MIN_QUOTA)
+	assert_int(Manager.capped(40, 100, 8)).is_equal(40)  # Under the cap the pace's quota stands.
+
+
+func test_a_condensed_cabbage_on_the_mat_counts_as_what_it_holds_toward_the_quota() -> void:
+	var cabbages := []
+	for units: int in [4, 4, 1]:
+		var c := auto_free(Cabbage.new()) as Cabbage
+		c.units = units
+		cabbages.append(c)
+	var rotten := auto_free(Cabbage.new()) as Cabbage
+	rotten.rotten = true
+	var sold := auto_free(Cabbage.new()) as Cabbage
+	sold.units = 4
+	sold.sold = true
+	cabbages.append_array([rotten, sold])
+
+	assert_int(Manager.mat_units(cabbages)).is_equal(9)
 
 
 func test_after_two_quotas_missed_in_a_row_head_office_asks_a_fifth_less() -> void:

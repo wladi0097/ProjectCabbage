@@ -160,22 +160,44 @@ static func quota_for(samples: PackedInt32Array, sold: int, time: float, raise: 
 	return maxi(MIN_QUOTA, ceili(recent / span * time * raise))
 
 
-## The quota `asked` held to what `can` arrive (deliverable): at most MARGIN of it, and the MIN_QUOTA
-## floor only as far as that many can.
-static func capped(asked: int, can: int) -> int:
-	return maxi(mini(asked, floori(can * MARGIN)), mini(MIN_QUOTA, can))
+## The quota `asked` held to what `can` arrive (deliverable): at most MARGIN of it, in whole cabbages
+## off the chute that each hold `whole` (save.condense: a condensed one can't be sold in part, so the
+## cap never asks for a sliver of one more), and the MIN_QUOTA floor only as far as that many can.
+static func capped(asked: int, can: int, whole := 1) -> int:
+	return maxi(mini(asked, floori(can * MARGIN / whole) * whole), mini(MIN_QUOTA, can))
 
 
 ## The most full cabbages that can reach the street in a quota (the walk-in included) with `on_mat`
-## fresh ones already out: the chute at its best gap with a quick flick (each drop a condensed
-## cabbage holding save.condense, once that card is stamped), no more than the supply has, less the
+## cabbages already out on the mat (fresh ones, a condensed one as what it holds): the chute at its
+## best gap with a quick flick, each drop holding drop_holds, no more than the supply has, less the
 ## rotten share. The price, the chute lever and buying packs are the player's to fix inside
 ## the time, so the refusals, a shut chute and coins left unspent don't lower it.
 static func deliverable(save: SaveGame, on_mat: int) -> int:
 	var gap := Feeder.best_gap(save.dispense_interval, save.restock_delay, save.desk_capacity, QUICK_FLICK)
 	var drops := (save.manager_time + ARRIVE_TIME - QUICK_FLICK) / gap
 	var fresh := 1.0 - 1.0 / Feeder.ROTTEN_EVERY if Feeder.rotten_comes(save) else 1.0
-	return on_mat + floori(minf(drops * save.condense, maxf(supply(save) - on_mat, 0.0)) * fresh)
+	return on_mat + floori(minf(drops * drop_holds(save), maxf(supply(save) - on_mat, 0.0)) * fresh)
+
+
+## The cabbages a fresh drop off the chute holds on average (CabbageFeeder.condensed): golden ones
+## (their share of the stock) save.golden_condense, research ones (research_share of the rest)
+## save.research_condense, plain ones save.condense. Their chains lag the plain one, so counting
+## every drop as save.condense asked for more than the chute brings once condensing starts.
+static func drop_holds(save: SaveGame) -> float:
+	var golden := clampf(float(save.golden_stock) / save.stock, 0.0, 1.0) if save.stock > 0 else 0.0
+	var research := (1.0 - golden) * Feeder.research_share(save)
+	return golden * maxi(save.golden_condense, 1) + research * maxi(save.research_condense, 1) \
+			+ (1.0 - golden - research) * maxi(save.condense, 1)
+
+
+## What the fresh `cabbages` out (not sold, mini or rotten) will count toward a quota: a condensed
+## one as what it holds, the way the sale window counts it.
+static func mat_units(cabbages: Array) -> int:
+	var units := 0
+	for c: Cabbage in cabbages:
+		if not c.sold and not c.mini and not c.rotten:
+			units += c.units
+	return units
 
 
 ## Full cabbages there are to sell in a quota: the stock (the mat's included), the farm's harvests in
@@ -236,10 +258,8 @@ static func bonus_for(units: int, price: int, reward: float) -> int:
 
 
 func _arrive(save: SaveGame) -> void:
-	var fresh := get_tree().get_nodes_in_group(&"cabbages").filter(func(c: Cabbage) -> bool:
-		return not c.sold and not c.mini and not c.rotten).size()
 	quota = capped(quota_for(_samples, save.sold, save.manager_time, save.manager_raise, _sample_clock),
-			deliverable(save, fresh))
+			deliverable(save, mat_units(get_tree().get_nodes_in_group(&"cabbages"))), maxi(save.condense, 1))
 	revised = save.quota_misses_row >= EASE_AFTER
 	quota = eased(quota, save.quota_misses_row)
 	if quota <= 0:
