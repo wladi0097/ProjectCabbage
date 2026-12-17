@@ -218,81 +218,81 @@ script = ExtResource("1_script")
 [node name="Plant" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_Plant")
 volume_db = -6.5
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="SeedTick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("st1")
 volume_db = 4.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Batch" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_Batch")
 volume_db = -5.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Place" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("pl1")
 volume_db = -4.5
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Harvest" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_Harvest")
 volume_db = -5.5
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="GoldHarvest" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_GoldHarvest")
 volume_db = -4.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Rot" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_Rot")
 volume_db = -7.5
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Clear" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_Clear")
 volume_db = -9.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Buy" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_buy")
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Denied" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_denied")
 volume_db = -6.5
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Grip" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7_grip")
 volume_db = 1.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="SeedPick" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_SeedPick")
 volume_db = 6.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="SeedBack" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sb1")
 volume_db = 6.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="SoilThump" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_SoilThump")
 volume_db = 3.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="PlotHover" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_PlotHover")
 volume_db = -14.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="PowerOn" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_PowerOn")
 volume_db = -1.5
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="AutoSeed" type="Button" parent="."]
 visible = false

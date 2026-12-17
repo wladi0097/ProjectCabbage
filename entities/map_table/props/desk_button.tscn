@@ -43,6 +43,6 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.007, 0)
 
 [node name="Press" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_press")
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 min_interval = 0.08

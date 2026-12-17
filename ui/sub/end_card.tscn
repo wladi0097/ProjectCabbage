@@ -85,13 +85,13 @@ horizontal_alignment = 1
 
 [node name="Thud" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_thud")
-bus = &"War"
+bus = &"SfxUi"
 
 [node name="LogoSwell" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_swell")
 volume_db = -4.5
 pitch_scale = 0.8
-bus = &"War"
+bus = &"SfxUi"
 
 [node name="Song" type="AudioStreamPlayer" parent="."]
 bus = &"Music"

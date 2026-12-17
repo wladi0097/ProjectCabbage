@@ -138,6 +138,6 @@ text = "TO SPACE"
 stream = SubResource("Rand_tick")
 volume_db = -10.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 min_interval = 0.1

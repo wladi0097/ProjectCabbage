@@ -526,53 +526,53 @@ autowrap_mode = 3
 [node name="Thump" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("13_thump")
 volume_db = -10.5
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Snap" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("14_snap")
 volume_db = -8.5
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Refuse" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("15_refuse")
 volume_db = -5.5
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Lift" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("20_lift")
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Rise" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("16_rise")
 volume_db = -2.0
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Press" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("17_press")
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("18_tick")
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Ignite" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("19_ignite")
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="LiftOff" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("25_lift_off")
 pitch_scale = 0.55
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Rumble" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("24_rumble")
 volume_db = -30.0
 pitch_scale = 0.6
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Voice" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("23_voice")
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="DeskSign" type="StaticBody3D" parent="."]
 transform = Transform3D(0.921, 0, -0.389, 0, 1, 0, 0.389, 0, 0.921, 5, 0.05, 8)

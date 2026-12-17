@@ -107,12 +107,12 @@ bus = &"Radio"
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_thud")
 volume_db = -16.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 
 [node name="Click" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_click")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 min_interval = 0.05
 

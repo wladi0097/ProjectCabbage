@@ -35,12 +35,12 @@ script = ExtResource("4_conv")
 [node name="Grab" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_grab")
 volume_db = -3.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 min_interval = 0.1
 
 [node name="Flinch" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_flinch")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 min_interval = 0.2

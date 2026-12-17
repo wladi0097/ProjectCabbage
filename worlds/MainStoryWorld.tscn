@@ -354,7 +354,7 @@ shape = SubResource("RampShape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.15, 0.12)
 stream = SubResource("Rand_roll_cabbage_roll")
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.1
 
@@ -363,7 +363,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.186, -0.113, 0.323)
 stream = SubResource("Rand_tick_tally_tick")
 pitch_scale = 0.75
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.03
 
@@ -409,12 +409,12 @@ shape = SubResource("SaleZone")
 [node name="Suck" type="AudioStreamPlayer3D" parent="SaleWindow" unique_id=203316276]
 stream = SubResource("Rand_cabbage_suck")
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 
 [node name="Refuse" type="AudioStreamPlayer3D" parent="SaleWindow" unique_id=1054297661]
 stream = SubResource("Rand_cabbage_refused")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.1
 
@@ -427,7 +427,7 @@ deposit = NodePath("../TallyMachine/Intake")
 [node name="Bounce" type="AudioStreamPlayer3D" parent="Coins" unique_id=1514279270]
 stream = SubResource("Rand_coin_bounce")
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.05
 
@@ -435,7 +435,7 @@ min_interval = 0.05
 stream = SubResource("Rand_coin_land")
 volume_db = -4.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.05
 
@@ -443,21 +443,21 @@ min_interval = 0.05
 stream = SubResource("Rand_coin_collect")
 volume_db = -6.0
 max_polyphony = 3
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 
 [node name="Deposit" type="AudioStreamPlayer3D" parent="Coins" unique_id=2122116395]
 stream = SubResource("Rand_coin_deposit")
 volume_db = -12.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.06
 max_instances = 2
 
 [node name="Return" type="AudioStreamPlayer3D" parent="Coins" unique_id=64562979]
 stream = SubResource("Rand_coin_return")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.8
 
@@ -465,7 +465,7 @@ min_interval = 0.8
 stream = ExtResource("sfx_coin_merge")
 volume_db = -4.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("13_cue")
 min_interval = 0.1
 
@@ -557,7 +557,7 @@ transform = Transform3D(1.9765658, 0, 0.30526626, 0, 2, 0, -0.30526626, 0, 1.976
 transform = Transform3D(1.1615535, 0, 1.6281255, 0, 2, 0, -1.6281255, 0, 1.1615535, -2.805025, 0.75, -0.20302236)
 
 [node name="Ambience" type="AudioStreamPlayer" parent="." unique_id=1389740117]
-bus = &"SFX"
+bus = &"SfxRoom"
 script = ExtResource("ambience_1")
 
 [node name="ChuteLever" parent="." unique_id=1873302957 instance=ExtResource("chute_lever_1")]

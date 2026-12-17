@@ -42,20 +42,20 @@ script = ExtResource("1_script")
 stream = SubResource("Rand_hover")
 volume_db = -16.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="Press" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_press")
 volume_db = -12.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="Slider" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_slide")
 volume_db = -18.0
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="Denied" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_denied")
 volume_db = -10.0
-bus = &"SFX"
+bus = &"SfxUi"

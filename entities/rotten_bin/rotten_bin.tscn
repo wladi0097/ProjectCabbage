@@ -110,14 +110,14 @@ color_ramp = SubResource("SporeFade")
 [node name="Drop" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_drop")
 volume_db = -16.5
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("4_cue")
 min_interval = 0.1
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("7_thud")
 volume_db = -4.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Notice" type="CanvasLayer" parent="."]
 layer = 5
@@ -133,4 +133,4 @@ offset_bottom = 220.0
 
 [node name="Penalty" type="AudioStreamPlayer" parent="Notice"]
 stream = SubResource("Rand_fine")
-bus = &"SFX"
+bus = &"SfxDesk"

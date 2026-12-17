@@ -465,10 +465,10 @@ material_override = SubResource("ReportMat")
 [node name="Slide" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_slide")
 volume_db = -12.0
-bus = &"War"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 
 [node name="Strike" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_strike")
-bus = &"War"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")

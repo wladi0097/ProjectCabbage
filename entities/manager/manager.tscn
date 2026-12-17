@@ -42,17 +42,17 @@ script = ExtResource("2_bubble")
 
 [node name="Knock" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_knock")
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_tick")
 volume_db = -2.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Approve" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_approve")
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Rap" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_rap")
-bus = &"SFX"
+bus = &"SfxDesk"

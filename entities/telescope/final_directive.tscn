@@ -55,19 +55,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.55, 2.6)
 [node name="Hum" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_hum")
 volume_db = -14.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Impact" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Collapses")
 volume_db = 5.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Grab" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Grabs")
 volume_db = 2.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Buzz" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_buzz")
 volume_db = -11.0
-bus = &"SFX"
+bus = &"SfxDesk"

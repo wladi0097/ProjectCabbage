@@ -14,7 +14,7 @@ stream_1/stream = ExtResource("3_tick_2")
 [node name="HoverTick" type="AudioStreamPlayer3D"]
 stream = SubResource("Rand_tick")
 volume_db = -14.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("1_cue")
 min_interval = 0.1
 max_instances = 2

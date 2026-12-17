@@ -98,28 +98,29 @@ mouse_filter = 2
 color = Color(0.07, 0.08, 0.08, 0)
 
 [node name="Tree" parent="Screen" instance=ExtResource("8_tree")]
+sound_bus = &"SfxDesk"
 layout_mode = 0
 shimmer = true
 
 [node name="Sfx" type="AudioStreamPlayer" parent="Screen"]
 volume_db = -2.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="TabHover" type="AudioStreamPlayer" parent="Screen"]
 stream = ExtResource("sfx_tab_hover")
 volume_db = 4.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="TabGrab" type="AudioStreamPlayer" parent="Screen"]
 stream = ExtResource("sfx_tab_grab")
 volume_db = 5.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Arrive" type="AudioStreamPlayer" parent="Screen"]
 stream = ExtResource("sfx_arrive")
 volume_db = -8.0
 pitch_scale = 1.12
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Grip" type="StaticBody3D" parent="Screen"]
 visible = false

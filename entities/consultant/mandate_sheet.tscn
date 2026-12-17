@@ -244,17 +244,17 @@ autowrap_mode = 3
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=2100400040]
 stream = ExtResource("3_click")
 volume_db = -2.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="SheetOut" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_sheet_out")
 volume_db = -6.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="SheetBack" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_sheet_back")
 volume_db = -8.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [connection signal="button_down" from="Sheet/Paper/Stack/Head/Close" to="Click" method="play"]
 [connection signal="button_down" from="Sheet/Paper/Stack/Duty" to="Click" method="play"]

@@ -1143,5 +1143,5 @@ visible = false
 
 [node name="CampPin" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("12_pin")
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("11_cue")

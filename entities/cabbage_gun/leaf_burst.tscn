@@ -61,4 +61,4 @@ script = ExtResource("1_script")
 stream = SubResource("Pops")
 volume_db = -9.5
 pitch_scale = 1.3
-bus = &"War"
+bus = &"SfxUi"

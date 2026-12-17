@@ -506,51 +506,51 @@ size_flags_horizontal = 8
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="." unique_id=652023664]
 stream = SubResource("Rand_Thud")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 
 [node name="Hover" type="AudioStreamPlayer3D" parent="." unique_id=1498841692]
 stream = SubResource("Rand_Hover")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 min_interval = 0.08
 
 [node name="Pickup" type="AudioStreamPlayer3D" parent="." unique_id=700452146]
 stream = SubResource("Rand_Pickup")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 
 [node name="Land" type="AudioStreamPlayer3D" parent="." unique_id=576133087]
 stream = SubResource("Rand_Land")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 min_interval = 0.05
 
 [node name="Impale" type="AudioStreamPlayer3D" parent="." unique_id=2094165829]
 stream = SubResource("Rand_Impale")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 
 [node name="Lever" type="AudioStreamPlayer3D" parent="." unique_id=381191674]
 stream = SubResource("Rand_Lever")
 volume_db = -8.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 
 [node name="Stamp" type="AudioStreamPlayer3D" parent="." unique_id=3262507]
 stream = SubResource("Rand_Stamp")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 
 [node name="Denied" type="AudioStreamPlayer3D" parent="." unique_id=1883592514]
 stream = SubResource("Rand_Denied")
 volume_db = -13.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")
 min_interval = 0.15
 
 [node name="Return" type="AudioStreamPlayer3D" parent="." unique_id=729495810]
 stream = SubResource("Rand_Return")
 volume_db = -10.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("2_cue")

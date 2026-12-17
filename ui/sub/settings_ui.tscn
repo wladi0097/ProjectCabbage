@@ -272,7 +272,7 @@ scrollable = false
 unique_name_in_owner = true
 stream = ExtResource("5_spacebar")
 volume_db = -10.0
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="RadioFilterRow" type="HBoxContainer" parent="Page/Layout/Pages/Audio/List"]
 layout_mode = 2
@@ -557,12 +557,12 @@ autowrap_mode = 3
 stream = SubResource("Rand_ui_tick")
 volume_db = -12.0
 max_polyphony = 5
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=876636754]
 stream = ExtResource("9_keystroke")
 volume_db = -11.5
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="ResetConfirm" type="ColorRect" parent="."]
 unique_name_in_owner = true

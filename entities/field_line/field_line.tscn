@@ -99,30 +99,30 @@ texture = ExtResource("5_farm")
 [node name="Lift" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_lift")
 volume_db = -14.5
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 
 [node name="LineOpen" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_field_line_open")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 
 [node name="HangUp" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_hang_up")
 volume_db = -9.5
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 
 [node name="Relay" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_relay")
 max_polyphony = 3
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 min_interval = 0.04
 
 [node name="Stir" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_stir")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 min_interval = 0.15
 
@@ -130,5 +130,5 @@ min_interval = 0.15
 stream = SubResource("Rand_land")
 volume_db = -15.5
 pitch_scale = 1.12
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")

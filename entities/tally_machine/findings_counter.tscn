@@ -67,7 +67,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.305, 0.27, 0)
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_tally_tick")
-bus = &"SFX"
+bus = &"SfxDesk"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 max_polyphony = 2
 script = ExtResource("3_cue")
@@ -111,7 +111,7 @@ outline_size = 0
 [node name="Refuse" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_refuse")
 volume_db = 4.0
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("3_cue")
 
 [node name="Readout" parent="." instance=ExtResource("6_readout")]

@@ -30,17 +30,17 @@ mesh = ExtResource("5_flap")
 [node name="Shut" type="AudioStreamPlayer3D" parent="Flap"]
 stream = ExtResource("7_shut")
 volume_db = -20.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Lift" type="AudioStreamPlayer3D" parent="Flap"]
 stream = ExtResource("8_lift")
 volume_db = -13.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Land" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("9_land")
 volume_db = -13.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Arm" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.34)

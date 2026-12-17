@@ -164,45 +164,45 @@ mouse_filter = 2
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_thud")
 volume_db = -14.0
-bus = &"SFX"
+bus = &"SfxFarm"
 script = ExtResource("2_cue")
 
 [node name="Click" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_click")
-bus = &"SFX"
+bus = &"SfxFarm"
 script = ExtResource("2_cue")
 min_interval = 0.05
 
 [node name="RemoteHover" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_remote_hover")
 volume_db = -4.0
-bus = &"SFX"
+bus = &"SfxFarm"
 script = ExtResource("2_cue")
 min_interval = 0.05
 
 [node name="TvOn" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_on")
 volume_db = -2.0
-bus = &"SFX"
+bus = &"SfxFarm"
 script = ExtResource("2_cue")
 
 [node name="TvOff" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_off")
 volume_db = -4.0
-bus = &"SFX"
+bus = &"SfxFarm"
 script = ExtResource("2_cue")
 
 [node name="ChannelStatic" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_static")
 volume_db = -8.0
-bus = &"SFX"
+bus = &"SfxFarm"
 script = ExtResource("2_cue")
 min_interval = 0.1
 
 [node name="Hum" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_hum")
 volume_db = 3.0
-bus = &"SFX"
+bus = &"SfxFarm"
 
 [node name="Remote" type="StaticBody3D" parent="."]
 transform = Transform3D(0.267499, 0, 0.963558, 0, 1, 0, -0.963558, 0, 0.267499, -1, 0.76, -0.055)

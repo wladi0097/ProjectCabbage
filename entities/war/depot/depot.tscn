@@ -90,13 +90,13 @@ color_ramp = SubResource("DustFade")
 [node name="Drop" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_root_Drop")
 volume_db = -7.0
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("3_cue")
 
 [node name="Rattle" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_root_Rattle")
 volume_db = -9.5
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("3_cue")
 min_interval = 0.3
 

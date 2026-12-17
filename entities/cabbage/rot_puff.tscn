@@ -48,4 +48,4 @@ script = ExtResource("1_puff")
 [node name="Pop" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_pop")
 autoplay = true
-bus = &"SFX"
+bus = &"SfxDesk"

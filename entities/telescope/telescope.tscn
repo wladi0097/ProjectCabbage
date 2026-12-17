@@ -58,15 +58,15 @@ pressable = true
 [node name="Land" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("5_land")
 volume_db = -16.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Hover" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("7_hover")
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_click")
 volume_db = 3.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="View" parent="." instance=ExtResource("9_view")]

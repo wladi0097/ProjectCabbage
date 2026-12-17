@@ -95,4 +95,4 @@ pressable = true
 [node name="Hover" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_book_hover")
 volume_db = 4.5
-bus = &"SFX"
+bus = &"SfxDesk"

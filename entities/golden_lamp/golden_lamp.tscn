@@ -69,21 +69,21 @@ outline_size = 16
 
 [node name="On" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("3_on")
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Off" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("4_off")
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("5_thud")
 volume_db = -4.0
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Tap" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_tap")
 volume_db = -5.5
 pitch_scale = 1.1
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("tap_cue")
 min_interval = 0.08

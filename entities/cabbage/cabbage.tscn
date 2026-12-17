@@ -95,7 +95,7 @@ script = ExtResource("2_interactable")
 
 [node name="Bump" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_cabbage_bump")
-bus = &"SFX"
+bus = &"SfxDesk"
 max_polyphony = 2
 script = ExtResource("4_cue")
 min_interval = 0.08
@@ -104,14 +104,14 @@ full_strength = 3.0
 
 [node name="Grab" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_cabbage_grab")
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("4_cue")
 min_interval = 0.1
 
 [node name="Throw" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_cabbage_throw")
 volume_db = -10.0
-bus = &"SFX"
+bus = &"SfxDesk"
 max_polyphony = 2
 script = ExtResource("4_cue")
 min_interval = 0.12
@@ -122,18 +122,18 @@ max_instances = 2
 [node name="GoldSale" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_golden_sale")
 volume_db = -11.5
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("4_cue")
 max_instances = 3
 
 [node name="Creak" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_rot_creak")
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Rustle" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_cabbage_rustle")
 volume_db = -22.0
 pitch_scale = 0.8
-bus = &"SFX"
+bus = &"SfxDesk"
 script = ExtResource("4_cue")
 max_instances = 1

@@ -52,29 +52,29 @@ surface_material_override/0 = SubResource("FlashPaper")
 [node name="Acquire" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_acquire")
 volume_db = -8.0
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 
 [node name="Refuse" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_refuse")
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 min_interval = 0.15
 
 [node name="Swap" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_swap")
 volume_db = -8.0
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 
 [node name="SpreadShort" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_map_spread_short")
 volume_db = -12.0
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 
 [node name="SpreadLong" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_map_spread_long")
 volume_db = -11.0
-bus = &"SFX"
+bus = &"SfxMap"
 script = ExtResource("sfx_cue")

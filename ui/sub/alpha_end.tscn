@@ -74,6 +74,6 @@ text = "BACK TO WORK"
 
 [node name="Land" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_land")
-bus = &"SFX"
+bus = &"SfxUi"
 
 [connection signal="clicked" from="Center/Memo/Stack/Buttons/Close" to="." method="close"]

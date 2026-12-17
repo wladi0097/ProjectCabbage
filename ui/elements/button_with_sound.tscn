@@ -28,12 +28,12 @@ metadata/feel_off = true
 [node name="HoverAudio" type="AudioStreamPlayer" parent="." unique_id=1972453012]
 stream = SubResource("Rand_ui_tick")
 volume_db = -12.0
-bus = &"SFX"
+bus = &"SfxUi"
 
 [node name="ClickAudio" type="AudioStreamPlayer" parent="." unique_id=652996758]
 stream = ExtResource("3_click")
 volume_db = -11.5
-bus = &"SFX"
+bus = &"SfxUi"
 
 [connection signal="button_down" from="." to="." method="_on_button_down"]
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]

@@ -51,20 +51,20 @@ mouse_filter = 2
 stream = SubResource("Rand_tick")
 volume_db = -3.0
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="HoldWind" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_wind")
 volume_db = -0.5
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="HoldNotch" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_notch")
 volume_db = -1.5
 max_polyphony = 2
-bus = &"SFX"
+bus = &"SfxDesk"
 
 [node name="Reveal" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_relay")
 volume_db = 6.0
-bus = &"SFX"
+bus = &"SfxDesk"

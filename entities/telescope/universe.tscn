@@ -1787,45 +1787,45 @@ outline_size = 4
 [node name="Reveal" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("11_reveal")
 volume_db = -11.5
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="RevealHum" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("12_hum")
 volume_db = -14.0
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Charge" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("13_charge")
 volume_db = -15.0
 pitch_scale = 0.7
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Impact" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = SubResource("Collapses")
 volume_db = 5.0
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="ImpactGrab" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = SubResource("Grabs")
 volume_db = 2.5
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Ratchet" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = SubResource("Swaps")
 volume_db = -6.0
 max_polyphony = 3
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Servo" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("22_servo")
 volume_db = -12.0
 pitch_scale = 0.8
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="BeamBuzz" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("23_beam")
 volume_db = -12.0
-bus = &"War"
+bus = &"SfxSpace"
 
 [node name="Fleets" type="MultiMeshInstance3D" parent="."]
 gi_mode = 0

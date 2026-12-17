@@ -170,7 +170,7 @@ anchor_right = 0.667
 anchor_bottom = 1.0
 grow_vertical = 2
 ink = Color(0.7, 0.76, 0.8, 1)
-sound_bus = &"War"
+sound_bus = &"SfxSpace"
 beam = Color(0.07, 0.085, 0.1, 1)
 ground = Color(0.08, 0.095, 0.105, 1)
 glow = Color(0.7, 0.78, 0.84, 0.18)
@@ -278,4 +278,4 @@ text = "Each silence earns 1,000 commendations. The music stops for sixty second
 autowrap_mode = 3
 
 [node name="Sfx" type="AudioStreamPlayer" parent="."]
-bus = &"War"
+bus = &"SfxSpace"
