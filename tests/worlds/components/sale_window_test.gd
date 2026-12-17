@@ -5,10 +5,28 @@ func test_a_cabbage_on_the_mat_is_not_stray() -> void:
 	assert_bool(SaleWindow.is_stray(Vector3(0.5, 0.85, 0.3))).is_false()
 
 
-func test_a_cabbage_off_the_mat_or_hidden_behind_the_press_is_stray() -> void:
+func test_a_cabbage_off_the_mat_is_stray() -> void:
 	assert_bool(SaleWindow.is_stray(Vector3(-1.2, 0.85, 0.3))).is_true()
 	assert_bool(SaleWindow.is_stray(Vector3(0.5, 0.87, 1.4))).is_true()
-	assert_bool(SaleWindow.is_stray(Vector3(1.7, 0.85, -0.6))).is_true()
+
+
+# Spots measured from the desk camera at 1920x1080 (reports/stray): under the press about half
+# the cabbage shows and the hand's ray finds it; under the feeder ramp's lip a twelfth to a fifth shows.
+func test_a_cabbage_lying_visible_under_the_stamp_is_not_stray() -> void:
+	assert_bool(SaleWindow.is_stray(Vector3(1.6, 0.91, -0.5))).is_false()
+	assert_bool(SaleWindow.is_stray(Vector3(1.7, 0.91, -0.6))).is_false()
+	assert_bool(SaleWindow.is_stray(Vector3(1.8, 0.91, -0.5))).is_false()
+
+
+func test_a_cabbage_hidden_under_the_feeder_ramp_is_still_stray() -> void:
+	assert_bool(SaleWindow.is_stray(Vector3(1.66, 0.87, 0.22))).is_true()
+	assert_bool(SaleWindow.is_stray(Vector3(1.64, 0.87, 0.32))).is_true()
+	assert_bool(SaleWindow.is_stray(Vector3(1.6, 0.87, 0.46))).is_true()
+
+
+func test_a_cabbage_beside_the_feeder_ramp_still_in_view_is_not_stray() -> void:
+	assert_bool(SaleWindow.is_stray(Vector3(1.58, 0.87, 0.3))).is_false()
+	assert_bool(SaleWindow.is_stray(Vector3(1.6, 0.87, 0.1))).is_false()
 
 
 func test_a_cabbage_resting_against_the_bottom_or_left_screen_bar_is_not_stray() -> void:
