@@ -133,7 +133,7 @@ func test_the_quit_dialog_says_how_long_ago_the_game_was_saved_in_whole_units() 
 
 func test_the_quit_dialog_works_out_the_time_once_when_it_opens() -> void:
 	var was := SaveManager.saved_at
-	SaveManager.saved_at = int(Time.get_unix_time_from_system()) - 4
+	SaveManager.saved_at = int(Time.get_unix_time_from_system()) - 600  # Ten minutes: a second ticking by changes nothing.
 	var menu: Control = auto_free(SCENE.instantiate())
 	add_child(menu)
 	menu.show()

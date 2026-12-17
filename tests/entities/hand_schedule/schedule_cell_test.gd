@@ -18,7 +18,7 @@ func test_striking_a_kind_slams_the_stamp_down_from_big_and_faint_to_its_size_in
 	assert_vector(stamp.scale).is_equal_approx(Vector2.ONE * ScheduleCell.LAND_SCALE, Vector2.ONE * 0.01)
 	assert_float(stamp.modulate.a).is_equal_approx(ScheduleCell.LAND_INK, 0.01)
 	assert_float(absf(rad_to_deg(stamp.rotation))).is_less_equal(ScheduleCell.LAND_TILT)
-	await await_millis(roundi(ScheduleCell.FADE_TIME * 1000.0) + 100)
+	_step(ScheduleCell.FADE_TIME)
 	assert_vector(stamp.scale).is_equal_approx(Vector2.ONE, Vector2.ONE * 0.001)
 	assert_float(stamp.modulate.a).is_equal_approx(1.0, 0.001)
 	assert_float((cell.get_node("Picture") as CanvasItem).modulate.a).is_equal_approx(ScheduleCell.STRUCK, 0.001)
@@ -30,7 +30,7 @@ func test_clearing_a_kind_fades_the_stamp_away() -> void:
 	cell.show_state(true, true)
 	cell.show_state(true, false)
 	assert_bool(stamp.visible).is_true()
-	await await_millis(roundi(ScheduleCell.FADE_TIME * 1000.0) + 100)
+	_step(ScheduleCell.FADE_TIME + 0.01)
 	assert_bool(stamp.visible).is_false()
 
 
@@ -52,3 +52,9 @@ func test_the_paper_redrawn_every_frame_does_not_restart_the_stamp() -> void:
 	var mid := stamp.scale
 	cell.show_state(true, true)
 	assert_vector(stamp.scale).is_equal(mid)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

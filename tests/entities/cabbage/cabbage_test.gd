@@ -1064,7 +1064,7 @@ func test_a_refused_cabbage_comes_back_looking_like_returned_goods_then_its_own_
 	cabbage.mark_returned()
 	var mesh: MeshInstance3D = cabbage.get_node("Mesh")
 	assert_object(mesh.material_overlay).is_same(Cabbage.RETURNED)
-	await get_tree().create_timer(Cabbage.RETURNED_HOLD + Cabbage.RETURNED_FADE + 0.1).timeout
+	_step(Cabbage.RETURNED_HOLD + Cabbage.RETURNED_FADE + 0.01)
 	assert_object(mesh.material_overlay).is_null()
 
 
@@ -1083,3 +1083,9 @@ func test_past_the_stink_cap_more_rotten_cabbages_on_the_desk_give_off_no_more_s
 	for i in Cabbage.STINK_CAP + 3:
 		spawn(func(c: Cabbage) -> void: c.rotten = true)
 	assert_int(get_tree().get_nodes_in_group(&"stink_lines").size()).is_equal(maxi(already, Cabbage.STINK_CAP))
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

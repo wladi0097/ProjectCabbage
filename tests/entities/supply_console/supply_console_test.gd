@@ -358,7 +358,7 @@ func test_the_retired_console_is_lifted_off_the_desk_and_its_button_and_switch_t
 	console._process(0.0)
 	assert_bool(console._button.enabled).is_false()
 	assert_bool(console._auto_switch.enabled).is_false()
-	await await_millis(int(Console.LIFT_TIME * 1000.0) + 150)
+	_step(Console.LIFT_TIME + 0.01)
 	assert_bool(console.visible).is_false()
 	assert_float(console.position.y).is_greater(rest.y + 5.0)
 
@@ -445,3 +445,9 @@ func test_hovering_the_auto_buy_switch_lifts_its_toggle_and_it_settles_back_afte
 	hit.unhovered.emit()
 	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
 	assert_vector(pivot.position).is_equal_approx(rest, Vector3.ONE * 0.0001)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

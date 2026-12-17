@@ -848,14 +848,14 @@ func test_a_needle_is_grey_at_rest_and_turns_a_cyan_dark_enough_to_read_on_the_c
 	assert_object(paint.albedo_color).is_equal(QaBay.NEEDLE_GREY)
 	bay._admit(_tube_mini())
 	bay._show_load()
-	await await_millis(int(QaBay.NEEDLE_TINT_TIME * 1000.0) + 150)
+	_step(QaBay.NEEDLE_TINT_TIME)
 	assert_object(paint.albedo_color).is_equal(QaBay.NEEDLE_CYAN)
 	assert_float(paint.albedo_color.get_luminance()).override_failure_message("reads on the cream dial").is_less(0.35)
 	assert_float(paint.albedo_color.b).is_greater(paint.albedo_color.r + 0.2)  # Still the lab's cold cyan.
 	assert_float(paint.emission_energy_multiplier).is_greater(0.0)
 	bay._finish()
 	bay._show_load()
-	await await_millis(int(QaBay.NEEDLE_TINT_TIME * 1000.0) + 150)
+	_step(QaBay.NEEDLE_TINT_TIME)
 	assert_object(paint.albedo_color).is_equal(QaBay.NEEDLE_GREY)
 
 
@@ -893,7 +893,8 @@ func test_a_finished_cabbages_needle_fades_out_where_it_stands_and_never_sweeps_
 	var full := PriceSlate.needle_angle(1.0)
 	await await_millis(int(QaBay.NEEDLE_FADE * 500.0))
 	assert_float(needle.rotation.z).override_failure_message("halfway through the fade").is_equal_approx(full, 0.0001)
-	await await_millis(int(QaBay.NEEDLE_FADE * 500.0) + 150)
+	await await_millis(int(QaBay.NEEDLE_FADE * 500.0))  # Frames keep running: the needle never sweeps back...
+	_step(QaBay.NEEDLE_FADE)  # ...and the fade is through.
 	assert_float(needle.rotation.z).is_equal_approx(full, 0.0001)
 	assert_bool(needle.visible).is_false()
 	assert_float((needle.get_node("Bar") as GeometryInstance3D).transparency).is_equal(1.0)
@@ -905,12 +906,12 @@ func test_the_next_cabbage_fades_its_needle_in_at_zero() -> void:
 	bay._jobs[0] = _save.qa_time
 	bay._pose()
 	bay._finish()
-	await await_millis(int(QaBay.NEEDLE_FADE * 1000.0) + 150)
+	_step(QaBay.NEEDLE_FADE + 0.01)
 	bay._admit(_tube_mini())
 	var needle := bay.get_node("Needles/Needle1") as Node3D
 	assert_bool(needle.visible).is_true()
 	assert_float(needle.rotation.z).is_equal_approx(PriceSlate.needle_angle(0.0), 0.0001)
-	await await_millis(int(QaBay.NEEDLE_FADE * 1000.0) + 150)
+	_step(QaBay.NEEDLE_FADE)
 	assert_float((needle.get_node("Bar") as GeometryInstance3D).transparency).is_equal(0.0)
 
 
@@ -927,3 +928,9 @@ func test_when_the_oldest_cabbage_finishes_the_other_needles_keep_showing_their_
 	var needles := bay.get_node("Needles")
 	assert_float((needles.get_node("Needle2") as Node3D).rotation.z).is_equal_approx(PriceSlate.needle_angle(0.5), 0.0001)
 	assert_float((needles.get_node("Needle1") as Node3D).rotation.z).override_failure_message("fading where it stopped").is_equal_approx(PriceSlate.needle_angle(1.0), 0.0001)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

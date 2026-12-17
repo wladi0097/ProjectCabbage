@@ -2221,7 +2221,7 @@ func test_a_seed_let_go_off_the_field_rattles_back_into_the_box() -> void:
 	screen._press(BOX.get_center())
 	screen._release(Vector2(-100, -100))
 	assert_bool(back.playing).is_false()  # Not before it lands.
-	await await_millis(int(FarmScreen.SEED_BACK * 1000.0) + 150)
+	_step(FarmScreen.SEED_BACK + 0.01)
 	assert_bool(back.playing).is_true()
 
 
@@ -2535,3 +2535,9 @@ func test_a_farm_full_of_rot_gives_off_stink_lines_from_no_more_than_max_stinks_
 	var screen := _stink_screen(growth)
 	assert_int(_lit_stinks(screen).size()).is_equal(FarmScreen.MAX_STINKS)
 	assert_int(screen._stinks.size()).is_equal(FarmScreen.MAX_STINKS)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

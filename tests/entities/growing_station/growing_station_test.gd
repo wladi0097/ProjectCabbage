@@ -34,9 +34,9 @@ func test_a_grown_mini_lights_the_collar_cold_blue_and_it_fades_back_to_dark() -
 	assert_float(glow.emission_energy_multiplier).is_equal(0.0)
 	assert_float(glow.emission.b).is_greater(glow.emission.r)
 	station.pulse()
-	await get_tree().create_timer(GrowingStation.GLOW_RISE).timeout
+	_step(GrowingStation.GLOW_RISE)
 	assert_float(glow.emission_energy_multiplier).is_greater(0.5)
-	await get_tree().create_timer(GrowingStation.GLOW_FADE + 0.2).timeout
+	_step(GrowingStation.GLOW_FADE)
 	assert_float(glow.emission_energy_multiplier).is_equal_approx(0.0, 0.001)
 
 
@@ -45,3 +45,9 @@ func test_a_mini_growing_hums_quietly_under_the_stations_own_delivery_thud() -> 
 	var clunk := station.get_node("Clunk") as AudioStreamPlayer3D
 	var thud := station.get_node("Thud") as AudioStreamPlayer3D
 	assert_float(clunk.volume_db).is_less(thud.volume_db)  # It happens often: a background pulse, never a hit.
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

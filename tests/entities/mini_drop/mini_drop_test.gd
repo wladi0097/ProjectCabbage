@@ -393,6 +393,7 @@ func test_taking_a_notch_eases_the_old_label_dim_instead_of_snapping() -> void:
 	drop._angle = MiniDrop.lever_angle(1.0)
 	drop._pose_lever()
 	assert_that(drop._labels[1].modulate).is_equal(MiniDrop.LABEL_LIT)  # Not snapped off...
-	await get_tree().create_timer(MiniDrop.RELAY_FADE + 0.1).timeout
+	for relay in drop._relays:
+		relay.custom_step(MiniDrop.RELAY_FADE)
 	assert_that(drop._labels[1].modulate).is_equal(MiniDrop.LABEL_DIM)  # ...faded.
 	assert_that(drop._labels[2].modulate).is_equal(MiniDrop.LABEL_LIT)

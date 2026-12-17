@@ -150,7 +150,10 @@ func test_a_shot_sloshes_the_liquid_in_the_canister() -> void:
 	var calm := Vector2(gun._slosh.x, gun._slosh.y).length()
 	gun.armed = true
 	gun._unhandled_input(click())
-	await get_tree().create_timer(0.12).timeout
+	for i in 7:  # 0.12 s in game time: the kick's tween, then the liquid following it.
+		for tween in get_tree().get_processed_tweens():
+			tween.custom_step(1.0 / 60.0)
+		gun._process(1.0 / 60.0)
 	assert_float(Vector2(gun._slosh.x, gun._slosh.y).length()).is_greater(calm + 0.02)
 
 

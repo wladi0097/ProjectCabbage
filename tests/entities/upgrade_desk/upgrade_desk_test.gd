@@ -1436,7 +1436,7 @@ func test_the_ghost_form_draws_its_outline_on_from_nothing_the_moment_it_appears
 	ink.set_shader_parameter(&"draw", 1.0)
 	desk._hint(SaveManager.save)
 	assert_float(ink.get_shader_parameter(&"draw")).is_equal(0.0)
-	await await_millis(roundi((UpgradeDesk.GHOST_DRAW + 0.15) * 1000.0))
+	_step(UpgradeDesk.GHOST_DRAW)
 	assert_float(ink.get_shader_parameter(&"draw")).is_equal(1.0)
 
 
@@ -1445,11 +1445,11 @@ func test_the_nudged_form_lifts_and_slides_toward_the_pad_then_settles_back() ->
 	var card := desk._offered[0]
 	var toward := desk._pad() - card.position
 	card.nudge(toward)
-	await await_millis(roundi(UpgradeCard.NUDGE_OUT * 1000.0))
+	card._lifting.custom_step(UpgradeCard.NUDGE_OUT)
 	var look: Node3D = card.get_node("Look")
 	assert_float(look.position.y).is_greater(UpgradeCard.HOVER_LIFT)
 	assert_float(Vector2(look.position.x, look.position.z).dot(Vector2(toward.x, toward.z))).is_greater(0.0)
-	await await_millis(roundi((UpgradeCard.NUDGE_OUT * 2.0 + UpgradeCard.NUDGE_STEP * 4.0) * 1000.0))
+	card._lifting.custom_step(UpgradeCard.NUDGE_OUT + UpgradeCard.NUDGE_STEP * 4.0)
 	assert_vector(look.position).is_equal_approx(Vector3.ZERO, Vector3.ONE * 0.001)
 
 
@@ -3237,7 +3237,7 @@ func test_the_approved_list_lifts_its_papers_off_the_spike_and_drops_them_back_o
 	esc.pressed = true
 	desk._input(esc)
 	assert_bool(drop.playing).is_true()
-	await await_millis(roundi(UiFeel.PANEL_OUT * 1000.0) + 100)
+	_step(UiFeel.PANEL_OUT + 0.01)
 	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).is_false()
 
 
@@ -3291,7 +3291,7 @@ func test_a_hovered_cards_paper_lifts_out_of_the_card_and_comes_to_rest_mid_scre
 	var start := layer.transform
 	assert_vector(start.origin).is_equal_approx(_on_card(desk, card, parts[2]).origin, Vector2.ONE * 2.0)
 	assert_float(start.x.length()).is_less(0.6)  # Card-sized, not full size.
-	await await_millis(int(UpgradeDesk.NOTE_GROW * 1000) + 150)
+	_step(UpgradeDesk.NOTE_GROW)
 	assert_bool(layer.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()
 	assert_float(desk._note.modulate.a).is_equal_approx(1.0, 0.001)
 
@@ -3301,10 +3301,10 @@ func test_an_unhovered_cards_paper_drops_back_onto_the_card() -> void:
 	var desk: UpgradeDesk = parts[0]
 	var card: UpgradeCard = parts[1]
 	desk._on_card_hover(card, true, false)
-	await await_millis(int(UpgradeDesk.NOTE_GROW * 1000) + 150)
+	_step(UpgradeDesk.NOTE_GROW)
 	desk._on_card_hover(card, false, false)
 	var back := _on_card(desk, card, parts[2])  # Where the card is as it is let go.
-	await await_millis(int(UpgradeDesk.NOTE_SHRINK * 1000) + 150)
+	_step(UpgradeDesk.NOTE_SHRINK)
 	var layer := desk.get_node("Note") as CanvasLayer
 	assert_vector(layer.transform.origin).is_equal_approx(back.origin, Vector2.ONE * 2.0)
 	assert_vector(layer.transform.x).is_equal_approx(back.x, Vector2.ONE * 0.02)
@@ -3317,13 +3317,13 @@ func test_hovering_another_card_while_the_paper_is_up_swaps_its_text_in_place_wi
 	var other: UpgradeCard = desk._offered[1]
 	other.position = desk._slot(1)
 	desk._on_card_hover(parts[1], true, false)
-	await await_millis(int(UpgradeDesk.NOTE_GROW * 1000) + 150)
+	_step(UpgradeDesk.NOTE_GROW)
 	desk._on_card_hover(parts[1], false, false)  # The hand leaves one card and finds the next, same frame.
 	desk._on_card_hover(other, true, false)
 	var layer := desk.get_node("Note") as CanvasLayer
 	assert_bool(layer.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()  # Not flown from the new card.
 	assert_float(desk._note.modulate.a).is_less(UpgradeDesk.NOTE_SWAP_DIP + 0.001)
-	await await_millis(int(UpgradeDesk.NOTE_FADE * 1000) + 150)
+	_step(UpgradeDesk.NOTE_FADE)
 	assert_bool(layer.transform.is_equal_approx(Transform2D.IDENTITY)).is_true()
 	assert_float(desk._note.modulate.a).is_equal_approx(1.0, 0.001)
 
@@ -3400,8 +3400,8 @@ func test_the_affordable_tap_is_half_the_first_stamp_nudge() -> void:
 	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("radio")))
 	add_child(card)
 	card.nudge(Vector3.ZERO, UpgradeDesk.TAP_STRENGTH)
-	await await_millis(roundi(UpgradeCard.NUDGE_OUT * 1000.0) + 20)
-	assert_float(card._look.position.y).is_equal_approx(UpgradeCard.NUDGE_LIFT * 0.5, 0.004)
+	card._lifting.custom_step(UpgradeCard.NUDGE_OUT)
+	assert_float(card._look.position.y).is_equal_approx(UpgradeCard.NUDGE_LIFT * 0.5, 0.0001)
 
 
 func test_the_approved_list_slides_in_with_its_first_papers_dealt_one_by_one_and_slides_out() -> void:
@@ -3419,13 +3419,13 @@ func test_the_approved_list_slides_in_with_its_first_papers_dealt_one_by_one_and
 	assert_float((papers[0] as Control).modulate.a).is_less(1.0)
 	assert_float((papers[UpgradeDesk.STAGGERED - 1] as Control).modulate.a).is_equal(0.0)
 	assert_float((papers[UpgradeDesk.STAGGERED] as Control).modulate.a).is_equal(1.0)
-	await await_millis(roundi((UiFeel.PANEL_IN + UpgradeDesk.STAGGER * UpgradeDesk.STAGGERED) * 1000.0) + 100)
+	_step(UiFeel.PANEL_IN + UpgradeDesk.STAGGER * UpgradeDesk.STAGGERED + 0.01)
 	assert_float(shade.modulate.a).is_equal(1.0)
 	for paper: Control in papers:
 		assert_float(paper.modulate.a).is_equal(1.0)
 	desk._close_approved()
 	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).override_failure_message("cut, not slid out").is_true()
-	await await_millis(roundi(UiFeel.PANEL_OUT * 1000.0) + 100)
+	_step(UiFeel.PANEL_OUT + 0.01)
 	assert_bool((desk.get_node("Approved") as CanvasLayer).visible).is_false()
 	assert_vector(shade.position).is_equal(rest)
 	assert_float(shade.modulate.a).is_equal(1.0)
@@ -3549,3 +3549,9 @@ func test_only_the_family_farm_and_what_follows_it_count_as_needing_the_farm() -
 	assert_bool(UpgradeDesk.needs_farm(UpgradeDesk.card_data("golden_lamp"))).is_false()
 	for id: String in CHAPTER_2.slice(1) + ["consolidation", "market_intelligence"] + CHAPTER_3:
 		assert_bool(UpgradeDesk.needs_farm(UpgradeDesk.card_data(id))).override_failure_message(id).is_true()
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)
