@@ -511,6 +511,16 @@ func quarantine() -> void:
 			robot.add_collision_exception_with(self)
 
 
+## Freed (sold, binned, burst): the bodies it passed through drop their exception to it, or Jolt keeps
+## a dead entry that get_collision_exceptions() hands back as null (CoinVacuum._settle reads them).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _quarantined and is_inside_tree():
+		# The groups, not get_collision_exceptions(): that one errors on a robot freed first.
+		for other: PhysicsBody3D in get_tree().get_nodes_in_group(VACUUM_GROUP) + get_tree().get_nodes_in_group(&"cabbages"):
+			if other != self:
+				other.remove_collision_exception_with(self)
+
+
 ## How much narrower the grip squeezes it `time` seconds after the grab: eased in to GRIP by
 ## GRIP_IN, then back critically damped, never past round, exactly 0 from GRIP_TIME on.
 static func grip_at(time: float) -> float:

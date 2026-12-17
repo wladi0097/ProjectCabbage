@@ -543,7 +543,8 @@ func _settle(unit: Unit) -> void:
 	query.collision_mask = CABBAGE_LAYER
 	var skip: Array[RID] = []  # Quarantined rotten ones pass through it, so they never keep it a ghost.
 	for other in unit.body.get_collision_exceptions():
-		skip.append(other.get_rid())
+		if is_instance_valid(other):
+			skip.append(other.get_rid())
 	query.exclude = skip
 	unit.ghost = not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 	unit.body.collision_layer = Interactable.HOVER_LAYER if unit.ghost else SOLID_LAYER
