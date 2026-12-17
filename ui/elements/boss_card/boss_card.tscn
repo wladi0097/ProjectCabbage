@@ -207,7 +207,7 @@ bus = &"War"
 
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7_rustle")
-volume_db = -8.0
+volume_db = -2.0
 bus = &"War"
 
 [node name="Voice" type="AudioStreamPlayer" parent="."]

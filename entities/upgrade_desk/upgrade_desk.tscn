@@ -533,6 +533,7 @@ script = ExtResource("2_cue")
 
 [node name="Lever" type="AudioStreamPlayer3D" parent="." unique_id=381191674]
 stream = SubResource("Rand_Lever")
+volume_db = -8.0
 bus = &"SFX"
 script = ExtResource("2_cue")
 
@@ -543,11 +544,13 @@ script = ExtResource("2_cue")
 
 [node name="Denied" type="AudioStreamPlayer3D" parent="." unique_id=1883592514]
 stream = SubResource("Rand_Denied")
+volume_db = -13.0
 bus = &"SFX"
 script = ExtResource("2_cue")
 min_interval = 0.15
 
 [node name="Return" type="AudioStreamPlayer3D" parent="." unique_id=729495810]
 stream = SubResource("Rand_Return")
+volume_db = -10.0
 bus = &"SFX"
 script = ExtResource("2_cue")

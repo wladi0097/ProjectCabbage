@@ -102,14 +102,17 @@ layout_mode = 0
 shimmer = true
 
 [node name="Sfx" type="AudioStreamPlayer" parent="Screen"]
+volume_db = -2.5
 bus = &"SFX"
 
 [node name="TabHover" type="AudioStreamPlayer" parent="Screen"]
 stream = ExtResource("sfx_tab_hover")
+volume_db = 4.5
 bus = &"SFX"
 
 [node name="TabGrab" type="AudioStreamPlayer" parent="Screen"]
 stream = ExtResource("sfx_tab_grab")
+volume_db = 5.5
 bus = &"SFX"
 
 [node name="Arrive" type="AudioStreamPlayer" parent="Screen"]

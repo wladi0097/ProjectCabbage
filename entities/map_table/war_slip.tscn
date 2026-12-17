@@ -175,5 +175,6 @@ material_override = SubResource("SlipMat")
 
 [node name="Slide" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_slide")
+volume_db = -12.0
 bus = &"War"
 script = ExtResource("sfx_cue")

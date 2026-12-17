@@ -30,6 +30,21 @@ func test_every_audio_player_in_a_scene_sits_on_a_real_bus_other_than_master() -
 	assert_array(bad).override_failure_message("Put these on Music, SFX, Radio, War or WarMusic:\n" + "\n".join(bad)).is_empty()
 
 
+## A scene player pushed past +6 dB is a quiet file being shouted into the SFX compressor and the
+## limiter: the file needs replacing instead (the loudness pass, tools/loudness.py, stops at +6).
+func test_no_audio_player_in_a_scene_is_boosted_past_six_db() -> void:
+	var header := RegEx.create_from_string(PLAYER)
+	var volume := RegEx.create_from_string(r'(?m)^volume_db = (-?[\d.]+)')
+	var bad: Array[String] = []
+	for path in scenes():
+		for section in FileAccess.get_file_as_string(path).split("\n["):
+			var m := header.search(section)
+			var v := volume.search(section) if m != null else null
+			if v != null and float(v.get_string(1)) > 6.0:
+				bad.append("%s:%s (%s dB)" % [path, m.get_string(1), v.get_string(1)])
+	assert_array(bad).override_failure_message("Turn the file down instead:\n" + "\n".join(bad)).is_empty()
+
+
 func test_every_audio_player_made_in_code_gets_a_bus() -> void:
 	var made := RegEx.create_from_string(r'AudioStreamPlayer(?:2D|3D)?\.new\(\)')
 	var bad: Array[String] = []

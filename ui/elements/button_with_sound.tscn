@@ -32,7 +32,7 @@ bus = &"SFX"
 
 [node name="ClickAudio" type="AudioStreamPlayer" parent="." unique_id=652996758]
 stream = ExtResource("3_click")
-volume_db = -10.0
+volume_db = -11.5
 bus = &"SFX"
 
 [connection signal="button_down" from="." to="." method="_on_button_down"]

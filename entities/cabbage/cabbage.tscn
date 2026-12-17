@@ -121,6 +121,7 @@ max_instances = 2
 
 [node name="GoldSale" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_golden_sale")
+volume_db = -11.5
 bus = &"SFX"
 script = ExtResource("4_cue")
 max_instances = 3

@@ -243,7 +243,7 @@ autowrap_mode = 3
 
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=2100400040]
 stream = ExtResource("3_click")
-volume_db = -10.0
+volume_db = -2.5
 bus = &"SFX"
 
 [node name="SheetOut" type="AudioStreamPlayer" parent="."]

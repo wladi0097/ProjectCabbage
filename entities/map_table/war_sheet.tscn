@@ -374,6 +374,7 @@ shape = SubResource("FloorBox")
 
 [node name="Denied" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_refuse")
+volume_db = -13.0
 bus = &"War"
 script = ExtResource("sfx_cue")
 
@@ -389,6 +390,7 @@ max_instances = 3
 
 [node name="Mortar" type="AudioStreamPlayer3D" parent="Field/Sounds"]
 stream = SubResource("Rand_Field_Sounds_Mortar")
+volume_db = -15.0
 max_polyphony = 2
 bus = &"War"
 script = ExtResource("sfx_cue")
@@ -397,7 +399,7 @@ max_instances = 2
 
 [node name="Throw" type="AudioStreamPlayer3D" parent="Field/Sounds"]
 stream = SubResource("Rand_Field_Sounds_Throw")
-volume_db = -4.0
+volume_db = -15.0
 pitch_scale = 1.35
 max_polyphony = 3
 bus = &"War"
@@ -407,6 +409,7 @@ max_instances = 3
 
 [node name="Blast" type="AudioStreamPlayer3D" parent="Field/Sounds"]
 stream = SubResource("Rand_Field_Sounds_Blast")
+volume_db = -12.5
 pitch_scale = 0.75
 max_polyphony = 2
 bus = &"War"
@@ -440,6 +443,7 @@ max_instances = 3
 
 [node name="Topple" type="AudioStreamPlayer3D" parent="Field/Sounds"]
 stream = SubResource("Rand_Field_Sounds_Topple")
+volume_db = -8.0
 max_polyphony = 3
 bus = &"War"
 script = ExtResource("sfx_cue")
@@ -472,6 +476,7 @@ max_instances = 2
 
 [node name="WallSteel" type="AudioStreamPlayer3D" parent="Field/Sounds"]
 stream = SubResource("Rand_Field_Sounds_WallSteel")
+volume_db = -11.5
 max_polyphony = 2
 bus = &"War"
 script = ExtResource("sfx_cue")
@@ -506,16 +511,19 @@ min_interval = 0.05
 
 [node name="Start" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_root_Start")
+volume_db = -17.0
 bus = &"War"
 script = ExtResource("sfx_cue")
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_root_Tick")
+volume_db = -9.0
 bus = &"War"
 script = ExtResource("sfx_cue")
 
 [node name="Retreat" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_root_Retreat")
+volume_db = -20.5
 bus = &"War"
 script = ExtResource("sfx_cue")
 
@@ -534,6 +542,7 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.3, 0.4)
 
 [node name="Beat" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_root_Beat")
+volume_db = -20.0
 bus = &"War"
 script = ExtResource("sfx_cue")
 

@@ -98,6 +98,7 @@ texture = ExtResource("5_farm")
 
 [node name="Lift" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_lift")
+volume_db = -14.5
 bus = &"SFX"
 script = ExtResource("3_cue")
 
@@ -108,6 +109,7 @@ script = ExtResource("3_cue")
 
 [node name="HangUp" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_hang_up")
+volume_db = -9.5
 bus = &"SFX"
 script = ExtResource("3_cue")
 
@@ -126,6 +128,7 @@ min_interval = 0.15
 
 [node name="Land" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_land")
+volume_db = -15.5
 pitch_scale = 1.12
 bus = &"SFX"
 script = ExtResource("3_cue")

@@ -783,6 +783,7 @@ visible = false
 
 [node name="Slide" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_slide")
+volume_db = -11.0
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 
@@ -793,18 +794,20 @@ script = ExtResource("sfx_cue")
 
 [node name="Denied" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_denied")
+volume_db = -11.5
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 min_interval = 0.15
 
 [node name="Roll" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("sfx_deed_roll")
-volume_db = -6.0
+volume_db = -8.0
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 
 [node name="MoodStamp" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_mood")
+volume_db = -8.5
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 
@@ -816,6 +819,7 @@ script = ExtResource("sfx_cue")
 
 [node name="Envelope" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_envelope")
+volume_db = -10.0
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 
@@ -826,6 +830,7 @@ script = ExtResource("sfx_cue")
 
 [node name="Count" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_count")
+volume_db = -11.5
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 min_interval = 0.05
