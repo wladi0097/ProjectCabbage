@@ -810,7 +810,7 @@ func test_the_fifth_farm_needs_bribery() -> void:
 	assert_bool(FarmRegister.buy(save, &"K-5")).is_false()
 	assert_str(FarmRegister.tag_text(save, &"K-5")).is_equal("NOT FOR SALE")
 	save.stamped.append("bribery")
-	assert_dict(FarmRegister.price(save, &"K-5")).is_equal({coins = 2000000})  # 1,600,000 at K-5's worth.
+	assert_dict(FarmRegister.price(save, &"K-5")).is_equal({coins = 938000})  # 750,000 at K-5's worth.
 	assert_bool(FarmRegister.buy(save, &"K-5")).is_true()
 
 
@@ -1353,8 +1353,8 @@ func test_half_of_a_missed_offer_comes_back_once_rejected_goods_are_recovered() 
 	assert_array(UpgradeDesk.card_data("bribery").needs).is_equal(card.needs)  # Dealt together once NEGOTIATION is stamped.
 	var bribe := _haggling(4)
 	bribe.stamped.append("rejected_goods")
-	FarmRegister.offer(bribe, &"K-2", 30000)
-	assert_int(bribe.coins).is_equal(10000000 - 15000)  # Half of a missed envelope too.
+	FarmRegister.offer(bribe, &"K-2", 7500)
+	assert_int(bribe.coins).is_equal(10000000 - 3750)  # Half of a missed envelope too.
 	assert_str(FarmRegister.haggle_note(bribe, &"K-2")).is_equal("Half of a refused offer is returned.")
 
 
@@ -1368,7 +1368,8 @@ func test_a_bribe_is_haggled_in_coins() -> void:
 	assert_bool(FarmRegister.landed(FarmRegister.offer(save, &"K-2", wants))).is_true()
 	assert_int(save.coins).is_equal(10000000 - 2 * wants + 1)  # Both envelopes are gone.
 	assert_int(save.stock).is_equal(30000)
-	assert_dict(FarmRegister.price(save, &"K-2")).is_equal({coins = 1600000 + 16000 * FarmRegister.MOOD_STEP[FarmRegister.mood_of(wants - 1, wants)] - 192000})
+	var asked: int = FarmRegister.PRICES[4].coins
+	assert_dict(FarmRegister.price(save, &"K-2")).is_equal({coins = asked + roundi(asked * FarmRegister.MOOD_STEP[FarmRegister.mood_of(wants - 1, wants)] / 100.0) - roundi(asked * 0.12)})
 	SaveManager.save = save
 	var sheet := _register()
 	sheet.press(&"K-2")

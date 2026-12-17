@@ -414,6 +414,29 @@ func test_migrating_an_old_save_restores_the_hand_the_meter_bonus_the_pack_and_c
 	assert_int(old.migration).is_equal(SaveGame.MIGRATION)
 
 
+func test_a_save_that_filed_the_street_memo_at_double_keeps_only_a_quarter_more_once() -> void:
+	var old := SaveGame.new()
+	old.migration = 12
+	old.milestones = PackedStringArray(["units_25", "units_10000"])
+	old.marketing = 1.25 * 2.0 * 3.0  # units_25, the old x2 and some slogans.
+	old.sale_price = 999
+	UpgradeDesk.migrate(old)
+	assert_float(old.marketing).is_equal_approx(1.25 * 1.25 * 3.0, 0.0001)
+	assert_int(old.sale_price).is_equal(PriceSlate.max_price(old.marketing))  # The chalk follows the street down.
+	UpgradeDesk.migrate(old)
+	assert_float(old.marketing).is_equal_approx(1.25 * 1.25 * 3.0, 0.0001)
+	var never := SaveGame.new()
+	never.migration = 12
+	never.marketing = 3.0
+	UpgradeDesk.migrate(never)
+	assert_float(never.marketing).is_equal_approx(3.0, 0.0001)  # Not filed yet: nothing to take back.
+
+
+func test_the_migration_takes_the_street_memo_to_the_bonus_it_pays_today() -> void:
+	var memo: Dictionary = preload("res://entities/milestone/milestone_memo.gd").MEMOS.filter(func(m: Dictionary) -> bool: return m.id == UpgradeDesk.MEMO_STREET)[0]
+	assert_float(float(memo.mul)).is_equal_approx(UpgradeDesk.MEMO_NOW, 0.0001)
+
+
 func test_migration_runs_only_once() -> void:
 	var old := SaveGame.new()
 	old.stamped = PackedStringArray(["acceptance_meter", "bulk_procurement"])
@@ -2327,7 +2350,7 @@ func test_migrating_drops_figures_of_retired_unit_types_from_the_army_training_a
 func test_from_the_farm_on_chapter_threes_cards_drain_cabbages_from_stock_some_with_coins_or_findings_on_top() -> void:
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("big_ideas"))).is_equal({stock = 800})
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("structured_farm"))).is_equal({farms = 1, findings = 12000, stock = 1000})
-	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("route_planning"))).is_equal({farms = 6, coins = 350000, findings = 5000, stock = 10000})
+	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("route_planning"))).is_equal({farms = 6, coins = 250000, findings = 5000, stock = 10000})
 	var cabbage_cards := UpgradeDesk.CARDS.filter(func(c: Dictionary) -> bool: return UpgradeDesk.costs(c).has("stock"))
 	assert_int(cabbage_cards.size()).is_greater_equal(16)
 
@@ -2598,7 +2621,7 @@ func test_bad_cabbages_are_discontinued_on_an_optional_form_dealt_only_after_the
 		stamped.append(id)
 	assert_bool(UpgradeDesk.NO_ROT_CARD in _next(stamped, 99)).is_true()
 	# Coins only, half a minute of income then: under DEGENERATE MATTER, so the purse that paid it holds it.
-	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = 1000000000})
+	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = 600000000})
 	assert_int(card.price).is_less(UpgradeDesk.card_data("degenerate_matter").price)
 	var german := _german()
 	for text: String in [card.title, card.body]:
