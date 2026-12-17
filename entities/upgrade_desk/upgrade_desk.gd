@@ -292,7 +292,7 @@ Three more farms are for sale. Offer cabbages on their deeds to bring the price 
 	{id = "research_light", price = 25000, currency = "findings", title = "COMMISSION A RESEARCH LIGHT", needs = ["structured_farm", "negotiation"],
 		body = "Insight is scheduled. The schedule is lit.
 About every 150 s the ring light at the left of the desk glows cyan for 20 s. While it does, every cabbage taken into the research lab gives 2.5× the Findings (golden cabbages excluded). More on the projector."},
-	# $600,000: about 5 min of income at four farms with the street memo at +25% (tools/pace.py `ch3`).
+	# $600,000: about 2.6 min of income at four farms (~$230K/min at 94 min, tools/pace.py `ch3`).
 	{id = "bribery", price = 600000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
 		body = "Entered in the books as hospitality.
 The fifth farm on the country map is for sale. Its owner does not eat cabbage: its deed takes coins in an envelope. Same rules."},
@@ -314,12 +314,13 @@ Costs nothing: the farms are counted, not spent. Stamped, the board decides what
 	# THIS MEANS WAR paper has come: "take what is ours"; `event`). No effect here:
 	# the country sheets read save.stamped (FarmRegister.WAR_CARD): a farm nobody sells (at home the
 	# last three, abroad every one) gets a WAR ORDER whose stamp rolls out the war sheet. Plain stock,
-	# not the oxblood form: that is for chapter changes only (user 2026-11-14). $450,000, 5,000
-	# cabbages and ¶2,000 (the Findings ramp's first step; tools/pace.py `ch3 shy`). 2026-12-17: from
-	# the street memo's x2 to +25% chapter 3 earns ~0.6x from minute ~80, so the gates (BRIBERY, the
-	# fifth farm, this card) and the war line's coins came down (its Findings up as far as their climb
-	# allows: the archive sat full while coins were short); chapter 4's cards and rocket parts at 5/8.
-	{id = "war_mode", price = 450000, also = {findings = 2000, stock = 5000}, title = "AUTHORISE HOSTILE ACQUISITIONS", event = "no_more_sellers", needs = ["bribery"],
+	# not the oxblood form: that is for chapter changes only (user 2026-11-14). $500,000, 5,000
+	# cabbages and ¶2,000 (the Findings ramp's first step; tools/pace.py `ch3 shy`): ~2.7 min of income.
+	# 2026-12-17: from the street memo's x2 to +25% chapter 3 earns ~0.6x from minute ~80, so the gates
+	# (BRIBERY, the fifth farm, this card), the war line's coins and the projector's and depot's coin
+	# nodes from there on came down (the war line's Findings up as far as their climb allows: the
+	# archive sat full while coins were short); chapter 4's cards and rocket parts at 5/8.
+	{id = "war_mode", price = 500000, also = {findings = 2000, stock = 5000}, title = "AUTHORISE HOSTILE ACQUISITIONS", event = "no_more_sellers", needs = ["bribery"],
 		body = "They will not sell. Selling was a courtesy.
 You can now take the farms nobody will sell by war, starting with Kohlmark's last three. Click one on its country's map for a war order, then stamp the order to roll out its war sheet."},
 	# The world map (plain stock: it opens no chapter). Needs GameEvents.HOME_SELLERS farms
@@ -396,13 +397,13 @@ Hire express couriers at the personnel depot. They ride fast, hop any fence with
 	# (costs, spendable, pay). Stamped, chapter 4 begins: its nuclear hour's cards follow below.
 	# The farms are the wall (the last one is the final island); the coins and Findings on top are a
 	# last lap. Chapter 4 starts with everything bought (designer 2026-11-19): every chapter 3 card,
-	# projector, depot and farm tree node first. So it costs the whole vault and the whole archive (the
-	# top TREASURY and ARCHIVE steps, $16M and ¶900K): out of reach before CENTRAL RESERVE, and the
-	# purse is emptied by the last big nodes until those are bought. tools/pace.py ch3: the final island
-	# at 168:16, the grid card 169:25, then condense_8, stock_999999, condense_9 (the last, 174:14,
-	# ~$9.3M/min) and stars at 175:56, 1.7 min later (the archive is already full by then). Without
-	# the sim holding it back it still comes last (176:36).
-	{id = "stars", price = 16000000, also = {findings = 600000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
+	# projector, depot and farm tree node first. So it costs most of the vault ($14M of the top
+	# TREASURY step's $16M): out of reach before CENTRAL RESERVE, and the purse is emptied by the last
+	# big nodes until those are bought. ¶400K, not more: the war line's last Findings (the courier's
+	# research, the grid card) empty the archive just before. tools/pace.py ch3 (2026-12-17): the final
+	# island at 154:49, the grid card 156:25, then the last condense and storage nodes (condense_9 the
+	# last, 159:35, ~$6.2M/min) and stars at 162:07, 2.5 min later.
+	{id = "stars", price = 14000000, also = {findings = 400000}, farms = 24, priority = true, title = "WE OWN THE WORLD. WE MUST CONTINUE IN THE STARS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "Growth targets now exceed the planet.
 Starts chapter 4: a telescope is clamped to the window at once and nuclear forms arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
@@ -428,7 +429,7 @@ Starts chapter 4: a telescope is clamped to the window at once and nuclear forms
 		body = "New farm tree upgrades: squares ripen sooner (FORCED RIPENING) and more of them grow golden (MUTATION)."},
 	{id = "lead_storage", price = 155000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
 		body = "New projector upgrades: storage past 999.9K cabbages (LEAD LINING) and golden cabbages that sell for more (DECAY PREMIUM: SALE)."},
-	{id = "reactor_machinery", price = 230000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
+	{id = "reactor_machinery", price = 160000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
 		body = "Faster farm hands and tractors (REACTOR DRIVES, farm tree). Your own sales and research pay more (HANDLED WITH TONGS, projector)."},
 	{id = "enrichment_cascade", price = 300000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
 		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
@@ -559,8 +560,8 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): after the nuclear hour's last join, the
 	# chute sends no more rotten cabbages (CabbageFeeder.rotten_comes). Rotten ones already out stay
 	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only
-	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). Half a minute
-	# of income when DEGENERATE MATTER is stamped (~$2B/min, tools/pace.py ch4 at 69:24).
+	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). About half a
+	# minute of income when DEGENERATE MATTER is stamped (~$1.1B/min, tools/pace.py ch4 at 79:51).
 	{id = "no_bad_cabbages", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
