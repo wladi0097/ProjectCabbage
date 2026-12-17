@@ -399,3 +399,32 @@ func test_a_robot_set_down_on_a_quarantined_rotten_cabbage_is_solid_at_once() ->
 	_grip(unit).released.emit()
 
 	assert_int(unit.body.collision_layer).is_equal(CoinVacuums.SOLID_LAYER)
+
+
+func test_a_coin_robot_keeps_no_exception_to_a_quarantined_rotten_cabbage_once_it_is_freed() -> void:
+	_with_save([Cabbage.SHIELD_CARD])
+	var unit := _fleet()._units[0]
+	var rotten: Cabbage = preload("res://entities/cabbage/cabbage.tscn").instantiate()
+	rotten.rotten = true
+	add_child(rotten)
+	var plain := _cabbage(false)
+	assert_array(unit.body.get_collision_exceptions()).contains([rotten])
+
+	rotten.free()
+
+	assert_array(unit.body.get_collision_exceptions()).is_empty()
+	assert_array(plain.get_collision_exceptions()).is_empty()
+
+
+func test_a_coin_robot_set_down_after_a_quarantined_rotten_cabbage_was_sold_turns_solid_again() -> void:
+	_with_save([Cabbage.SHIELD_CARD])
+	var unit := _fleet()._units[0]
+	var rotten: Cabbage = preload("res://entities/cabbage/cabbage.tscn").instantiate()
+	rotten.rotten = true
+	add_child(rotten)
+	rotten.free()
+	await get_tree().physics_frame
+	_grip(unit).grabbed.emit()
+	_grip(unit).released.emit()
+
+	assert_int(unit.body.collision_layer).is_equal(CoinVacuums.SOLID_LAYER)
