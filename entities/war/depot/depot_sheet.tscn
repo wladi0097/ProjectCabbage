@@ -95,6 +95,7 @@ color = Color(0.11, 0.125, 0.118, 1)
 [node name="Tree" parent="Page/Sheet" instance=ExtResource("6_tree")]
 sound_bus = &"SfxMap"
 popup_scale = 2.0
+tag_scale = 1.65
 hub_at = Vector2(0.5, 0.326)
 layout_mode = 0
 offset_left = 110.0

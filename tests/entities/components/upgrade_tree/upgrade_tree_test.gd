@@ -114,6 +114,21 @@ func test_a_newly_available_node_shows_a_new_tag_on_the_next_open() -> void:
 	assert_array(tree.new_tags()).is_equal(["slogan_2"])
 
 
+func test_a_padlocked_node_is_neither_new_nor_seen_until_its_lock_lifts_then_it_shows_new() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "junior_associate"])
+	UpgradeTree.first_look(Projector, save)
+	save.tree_bought = PackedStringArray(["hire_associate_2", "hire_associate_3", "hire_associate_4", "pack_1"])
+	assert_str(Projector.locked_by("hire_associate_5", save)).is_equal("performance_review")
+	var tree := _tree(Projector, save)
+	tree._process(UpgradeTree.SEEN_TIME * 2.0)
+	assert_array(tree.new_tags()).not_contains(["hire_associate_5"])
+	assert_bool(save.tree_seen.has("hire_associate_5")).override_failure_message("seen behind its padlock").is_false()
+	save.stamped.append("performance_review")
+	tree._process(0.016)
+	assert_array(tree.new_tags()).contains(["hire_associate_5"])
+
+
 func test_a_new_node_counts_as_seen_after_a_moment_on_show_and_has_no_tag_on_the_next_open() -> void:
 	var save := _slogan_save()
 	var tree := _tree(Projector, save)
@@ -499,6 +514,24 @@ func test_an_edge_marker_sits_inside_the_border_on_the_way_to_its_node() -> void
 	var corner := UpgradeTree.edge_point(view, Vector2(-500, -900), 20.0)
 	assert_bool(view.grow(-19.9).has_point(corner)).is_true()
 	assert_float((corner - view.get_center()).normalized().dot(Vector2(-1000, -1200).normalized())).is_equal_approx(1.0, 0.001)
+
+
+func test_a_new_node_still_partly_on_view_carries_its_own_tag_instead_of_an_edge_marker() -> void:
+	var tree := _tree(Projector, _slogan_save())
+	var at: Vector2 = tree._wheel()[0] + Projector.node_data("slogan_2").at * tree._wheel()[1]
+	tree._pan += Vector2(tree.size.x + tree._wheel()[2] * 0.5 - at.x, tree.size.y / 2.0 - at.y)  # Half off the right edge.
+	assert_array(tree.edge_marks()).is_empty()
+
+
+func test_an_edge_marker_slides_along_the_edge_until_it_clears_the_node_plates() -> void:
+	var view := Rect2(0, 0, 1000, 600)
+	var plate := Rect2(900, 280, 100, 40)
+	var spot := Rect2(940, 290, 50, 20)
+	var shift := UpgradeTree.clear_slide(spot, Vector2(0, 24), [plate], view)
+	assert_float(shift.x).is_equal(0.0)
+	assert_bool(plate.intersects(Rect2(spot.position + shift, spot.size))).is_false()
+	assert_float(absf(shift.y)).is_less_equal(48.0)  # The nearest clear spot, not a far one.
+	assert_vector(UpgradeTree.clear_slide(spot, Vector2(0, 24), [], view)).is_equal(Vector2.ZERO)
 
 
 func test_a_node_on_view_needs_no_edge_marker() -> void:

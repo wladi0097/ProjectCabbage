@@ -115,6 +115,9 @@ const NOTCH_PITCH_MAX := 1.15
 @export var hub_at := Vector2(0.5, 0.5)
 ## Each node not yet bought carries its price as a tag on its right (price_tag; the SURVEY sheet).
 @export var show_prices := false
+## The NEW tags (and their edge markers) drawn this many times their size: a host seen from afar (the
+## depot sheet, the farm TV) keeps them readable on screen.
+@export var tag_scale := 1.0
 ## The faintest a price tag is drawn (a greyed node's own ink can go to 0.16).
 const TAG_ALPHA := 0.5
 
@@ -294,14 +297,14 @@ func _showing_now(on: bool, delta: float, save: SaveGame) -> void:
 		mark_seen(rules, _fresh, save)
 
 
-## The nodes of tree `tree` showing, reachable and not bought in `save` that are not in its SEEN list,
-## in NODES order.
+## The nodes of tree `tree` showing, reachable, not padlocked and not bought in `save` that are not in
+## its SEEN list, in NODES order (a padlocked node is new, and seen, only once its lock lifts).
 static func unseen(tree: Variant, save: SaveGame) -> Array[String]:
 	var seen: PackedStringArray = save.get(tree.SEEN)
 	var out: Array[String] = []
 	for node: Dictionary in tree.NODES:
 		if not seen.has(node.id) and tree.is_shown(node.id, save) and tree.is_reachable(node.id, save) \
-				and not tree.is_bought(node.id, save):
+				and tree.locked_by(node.id, save) == "" and not tree.is_bought(node.id, save):
 			out.append(node.id)
 	return out
 
@@ -331,17 +334,37 @@ func new_tags() -> Array[String]:
 	return _fresh.filter(func(id: String) -> bool: return not _flows.has(id))
 
 
-## A NEW node panned or zoomed out of view gets a marker on the view's edge: [id, where (EDGE_INSET
-## inside the border, on the line from the view's middle to the node), the way to the node (unit)].
+## A NEW node panned or zoomed wholly out of view gets a marker on the view's edge: [id, where
+## (EDGE_INSET inside the border, on the line from the view's middle to the node), the way to the node
+## (unit)]. One still partly on view carries its own tag instead (kept inside the view).
 func edge_marks() -> Array:
 	var wheel := _wheel()
+	var view := Rect2(Vector2.ZERO, size)
 	var out := []
 	for id in new_tags():
 		var at: Vector2 = wheel[0] + rules.node_data(id).at * wheel[1]
-		var mark := edge_point(Rect2(Vector2.ZERO, size), at, EDGE_INSET)
-		if mark != at:
-			out.append([id, mark, (size / 2.0).direction_to(at)])
+		if not _body(id, at, wheel[2]).intersects(view):
+			out.append([id, edge_point(view, at, EDGE_INSET), (size / 2.0).direction_to(at)])
 	return out
+
+
+## Node `id`'s body at `at` (radius `r`): its circle's square, or a department's plate.
+func _body(id: String, at: Vector2, r: float) -> Rect2:
+	return _plate(id, at, r) if rules.is_dept(id) else Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0)
+
+
+## How far a marker `spot` slides along the view's edge (in `step`s, each way in turn, up to
+## `tries` each way) to clear every rect in `blocked` while staying inside `view`: ZERO if it is
+## already clear, or if nowhere along the edge is.
+static func clear_slide(spot: Rect2, step: Vector2, blocked: Array, view: Rect2, tries: int = 12) -> Vector2:
+	for i in tries * 2 + 1:
+		var shift := step * ceilf(i / 2.0) *(1.0 if i % 2 == 1 else -1.0)
+		var moved := Rect2(spot.position + shift, spot.size)
+		if not view.encloses(moved):
+			continue
+		if blocked.all(func(rect: Rect2) -> bool: return not rect.intersects(moved)):
+			return shift
+	return Vector2.ZERO
 
 
 ## Where point `at` off rect `view` is marked: on the line from the view's middle toward it, `inset`
@@ -906,20 +929,40 @@ func _draw_top() -> void:
 	elif _gauge > 0.0 and _gauge_id != "":
 		_draw_gauge(wheel[0] + rules.node_data(_gauge_id).at * wheel[1], r)
 	_draw_purchase(wheel, r)
-	# NEW: a small stamped tag on each node marked NEW, and one on the view's edge for each panned off it.
-	var tag_size := int(clampf(r * 0.6, 17.0, 24.0))
+	# NEW: a stamped tag on each node marked NEW, and one on the view's edge for each panned off it
+	# (slid along the edge clear of the node bodies and of the markers before it).
+	var tag_size := int(clampf(r * 0.6, 17.0, 24.0) * tag_scale)
+	var box_size := new_tag_size(tag_size)
+	var margin := Vector2.ONE * 4.0
+	var marks := edge_marks()
+	var off_view := marks.map(func(mark: Array) -> String: return mark[0])
 	for id in new_tags():
+		if off_view.has(id):
+			continue
 		var at: Vector2 = wheel[0] + rules.node_data(id).at * wheel[1]
 		var corner := _plate(id, at, r).end - Vector2(0.0, r * 0.3) if rules.is_dept(id) else at + Vector2(r * 0.8, r * 0.35)
-		_draw_new_tag(Rect2(corner, new_tag_size(tag_size)), tag_size)
-	for mark: Array in edge_marks():
+		_draw_new_tag(Rect2(corner.clamp(margin, size - box_size - margin), box_size), tag_size)
+	var blocked := []
+	for id: String in _shown:
+		blocked.append(_body(id, wheel[0] + rules.node_data(id).at * wheel[1], r).grow(3.0))
+	var arrow := 11.0 * tag_scale
+	for mark: Array in marks:
 		var dir: Vector2 = mark[2]
-		var tip: Vector2 = mark[1] + dir * 11.0
-		var side := dir.orthogonal() * 8.0
-		_top.draw_colored_polygon(PackedVector2Array([tip, mark[1] - dir * 4.0 + side, mark[1] - dir * 4.0 - side]), Color(ink, light * 0.85))
-		var box_size := new_tag_size(tag_size)
-		var box := Rect2(mark[1] - dir * (box_size.length() * 0.5 + 6.0) - box_size / 2.0, box_size)
-		box.position = box.position.clamp(Vector2.ONE * 4.0, size - box_size - Vector2.ONE * 4.0)
+		var at: Vector2 = mark[1]
+		var box := Rect2(at - dir * (box_size.length() * 0.5 + arrow * 0.5) - box_size / 2.0, box_size)
+		box.position = box.position.clamp(margin, size - box_size - margin)
+		var spot := box.merge(Rect2(at - Vector2.ONE * arrow, Vector2.ONE * arrow * 2.0))
+		# Along the edge it sits on: up and down a side, across the top or bottom.
+		var on_side := absf(at.x - EDGE_INSET) < 1.0 or absf(at.x - (size.x - EDGE_INSET)) < 1.0
+		var shift := clear_slide(spot, Vector2(0.0, spot.size.y + 4.0) if on_side else Vector2(spot.size.x + 4.0, 0.0),
+				blocked, Rect2(Vector2.ZERO, size).grow(-2.0))
+		at += shift
+		box.position += shift
+		blocked.append(spot.grow(2.0))
+		blocked[-1].position += shift
+		var side := dir.orthogonal() * arrow * 0.75
+		_top.draw_colored_polygon(PackedVector2Array([at + dir * arrow, at - dir * arrow * 0.35 + side, at - dir * arrow * 0.35 - side]),
+				Color(ink, light * 0.9))
 		_draw_new_tag(box, tag_size)
 	# The hover glow eases in and out (on the node the mouse just left too); the popup shows at once.
 	if _glow > 0.0 and _glow_id != "" and _shown.has(_glow_id):
@@ -954,15 +997,16 @@ func _draw_top() -> void:
 
 ## A NEW tag's box for type size `font_size`: the word and a little air round it.
 func new_tag_size(font_size: int) -> Vector2:
-	return Vector2(font.get_string_size(tr("NEW"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + font_size * 0.7, font_size * 1.3)
+	return Vector2(font.get_string_size(tr("NEW"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + font_size * 0.9, font_size * 1.4)
 
 
-## A NEW tag in `box`: a thin rule round the word on the tree's own ground, like a rubber stamp.
+## A NEW tag in `box`, a rubber stamp: solid ink, a hairline of the contrast colour inside its rim and
+## the word knocked out in it (like a bought node's glyph).
 func _draw_new_tag(box: Rect2, font_size: int) -> void:
-	_top.draw_rect(box, Color(ground, light * 0.9))
-	_top.draw_rect(box, Color(ink, light * 0.8), false, 2.0)
+	_top.draw_rect(box, Color(ink, light * 0.92))
+	_top.draw_rect(box.grow(-maxf(font_size * 0.12, 2.0)), Color(beam, light * 0.7), false, maxf(font_size * 0.06, 1.0))
 	_top.draw_string(font, Vector2(box.position.x, box.get_center().y + font_size * 0.36), tr("NEW"), HORIZONTAL_ALIGNMENT_CENTER,
-			box.size.x, font_size, Color(ink, light * 0.9))
+			box.size.x, font_size, Color(beam, light))
 
 
 ## A hold filling node at `at` (radius `r`): ink soaks up from the bottom of the circle like a stamp

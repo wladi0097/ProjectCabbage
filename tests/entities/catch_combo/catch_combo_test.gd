@@ -132,7 +132,7 @@ func test_a_fresh_catch_shows_its_multiplier_first_over_the_units() -> void:
 
 	var label := combo.get_node("Label") as Label3D
 	assert_bool(label.no_depth_test).is_true()
-	assert_str(label.text).starts_with("×1.10")
+	assert_str(label.text).starts_with("x1.10")
 
 
 func test_the_combo_is_always_shown_once_its_card_is_stamped_even_at_no_combo() -> void:
@@ -141,7 +141,7 @@ func test_the_combo_is_always_shown_once_its_card_is_stamped_even_at_no_combo() 
 
 	var label := combo.get_node("Label") as Label3D
 	assert_bool(label.visible).is_true()
-	assert_str(label.text).starts_with("×1.00")
+	assert_str(label.text).starts_with("x1.00")
 
 
 func test_the_combo_is_hidden_before_its_card_is_stamped() -> void:
@@ -286,18 +286,34 @@ func test_the_stencil_dips_to_rust_on_a_miss_resprays_on_a_milestone_and_sinks_d
 
 func test_the_stamps_relief_always_shows_the_same_number_as_the_stamp() -> void:
 	var combo := spawn()
-	var label: Label3D = combo.get_node("Label")
-	var edges := label.get_children()
-	assert_int(edges.size()).is_equal(2)
+	for path in ["Label", "Intercepts"]:
+		assert_int(combo.get_node(path).get_child_count()).is_equal(2)
 	for catches in [0, 3, 50]:
 		catch_times(combo, catches)
 		combo._process(0.0)
-		for edge: Label3D in edges:
-			assert_str(edge.text).is_equal(label.text)
+		_assert_relief_matches(combo)
 	combo.missed()
 	combo._process(0.0)
-	for edge: Label3D in edges:
-		assert_str(edge.text).is_equal(label.text)
+	_assert_relief_matches(combo)
+
+
+func _assert_relief_matches(combo: CatchCombo) -> void:
+	for path in ["Label", "Intercepts"]:
+		var line: Label3D = combo.get_node(path)
+		for edge: Label3D in line.get_children():
+			assert_str(edge.text).is_equal(line.text)
+
+
+func test_the_multiplier_is_stamped_clearly_bigger_than_the_intercepts_count_with_a_plain_x() -> void:
+	var combo := spawn()
+	combo.caught(Vector3.ZERO)
+	combo._process(0.0)
+	var factor: Label3D = combo.get_node("Label")
+	var count: Label3D = combo.get_node("Intercepts")
+	assert_float(float(factor.font_size) / count.font_size).is_greater_equal(1.5)
+	assert_str(factor.text).starts_with("x1.10").not_contains("\n")
+	assert_str(count.text).contains("1")
+	assert_bool(count.visible).is_true()
 
 
 func test_the_stamps_relief_fades_with_the_ink_and_never_goes_past_opaque() -> void:

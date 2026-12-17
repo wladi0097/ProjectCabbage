@@ -102,7 +102,7 @@ func test_in_the_universe_the_readout_shows_the_survey_clash_strength() -> void:
 	var panel := sheet.get_node("Side/Spec") as DroneSpec
 	panel._process(0.0)
 	assert_str((panel.get_node("%ReadoutTitle") as Label).text).is_equal(panel.tr("CLASH STRENGTH"))
-	assert_str((panel.get_node("%Readout") as Label).text).is_equal("×%.2f" % (1.25 * 1.25))
+	assert_str((panel.get_node("%Readout") as Label).text).is_equal("x%.2f" % (1.25 * 1.25))
 
 
 func test_the_drone_fact_sheet_shows_before_the_configurator_and_the_configurator_joins_it() -> void:
@@ -252,7 +252,7 @@ func test_hovering_minus_on_assertiveness_previews_the_clash_strength_by_the_rea
 	var now := Survey.strength(save)
 	var tip := DroneSpec.preview(save, "combat", -1)
 	DroneSpec.lower(save, "combat")
-	assert_str(tip).is_equal("ASSERTIVENESS +10%% → +0%%\nCLASH STRENGTH ×%s → ×%s" % [Num.fixed(now, 2), Num.fixed(Survey.strength(save), 2)])
+	assert_str(tip).is_equal("ASSERTIVENESS +10%% → +0%%\nCLASH STRENGTH x%s → x%s" % [Num.fixed(now, 2), Num.fixed(Survey.strength(save), 2)])
 	assert_str(DroneSpec.preview(save, "combat", -1)).is_empty()  # Nothing to take back.
 
 
