@@ -8,7 +8,9 @@ extends Node3D
 ## in a row since the last miss. A miss doesn't count while the player can't catch (missed_counts:
 ## away at the farm TV, a boss note up, working the desk); holding a cabbage is no excuse. Stencilled on the chute bed (the node lies
 ## on it), drawn over the units and always shown once the card is stamped (×1.00 at no combo),
-## popping on each catch; the ×multiplier is its big line. Its size and paint live in the scene.
+## popping on each catch; the ×multiplier is its big line. Its size and paint live in the scene. The
+## Label's Shadow and Highlight children are its relief: the same text a few mm off either way, so
+## it reads as pressed into the chute's metal, fading with the stencil's ink.
 
 const CARD := "catch_combo"
 const POP := 1.15
@@ -28,7 +30,7 @@ const ROLL_TIME := 0.35
 const RUST := Color(0.45, 0.33, 0.3)
 const RUST_TIME := 0.3
 const SPRAY_TIME := 0.035
-const MAX_INK := Color(0.93, 0.92, 0.88, 0.42)
+const MAX_INK := Color(0.08, 0.1, 0.11, 0.6)
 const MAX_BREATH := 0.15
 const BREATH_TIME := 2.4
 const JOLT := 0.002
@@ -47,6 +49,8 @@ var _clock := 0.0
 ## The stencil's own ink and resting z (from the scene, read in _ready).
 var _ink := Color.WHITE
 var _label_z := 0.0
+## The relief's own paint (from the scene), per child of the Label.
+var _relief := {}
 
 @onready var _label: Label3D = $Label
 
@@ -55,6 +59,8 @@ func _ready() -> void:
 	add_to_group(&"catch_combo")
 	_ink = _label.modulate
 	_label_z = _label.position.z
+	for edge: Label3D in _label.get_children():
+		_relief[edge] = edge.modulate
 	_label.visible = false
 	_show(SaveManager.save)
 
@@ -167,6 +173,14 @@ static func ink(base: Color, capped: bool, since_miss: float, since_spray: float
 	return out
 
 
+## A relief edge painted `paint` while the stencil's ink rests at alpha `rest`: its alpha follows
+## the ink's `alpha` now (brighter on a re-spray, softer while breathing), never past opaque.
+static func relief(paint: Color, rest: float, alpha: float) -> Color:
+	var out := paint
+	out.a = clampf(paint.a * alpha / maxf(rest, 0.01), 0.0, 1.0)
+	return out
+
+
 ## The chute's flap slammed shut: the stencil on the chute bed jolts and settles.
 func jolt() -> void:
 	var tween := create_tween()
@@ -191,4 +205,7 @@ func _show(save: SaveGame) -> void:
 	var shown: float = factor if _shown_factor == null else _shown_factor
 	_label.text = "×%s%s\n" % [Num.fixed(shown, 2), "  MAX" if capped else ""] + tr("INTERCEPTS %d") % streak
 	_label.modulate = ink(_ink, capped, _since_miss, _since_spray, _clock)
+	for edge: Label3D in _relief:
+		edge.text = _label.text
+		edge.modulate = relief(_relief[edge], _ink.a, _label.modulate.a)
 	_label.scale = Vector3.ONE * (1.0 + (POP - 1.0) * _pop)

@@ -273,15 +273,38 @@ func test_a_miss_rolls_the_multiplier_down_rather_than_snapping_it() -> void:
 	assert_float(Combo.rolled_factor(1.4, 1.0, 1.0)).is_equal(1.0)
 
 
-func test_the_stencil_dips_to_rust_on_a_miss_resprays_on_a_milestone_and_breathes_at_max() -> void:
-	var base := Color(0.86, 0.84, 0.74, 0.29)
+func test_the_stencil_dips_to_rust_on_a_miss_resprays_on_a_milestone_and_sinks_deeper_at_max() -> void:
+	var base := Color(0.17, 0.19, 0.19, 0.55)
 	assert_that(Combo.ink(base, false, INF, INF, 0.0)).is_equal(base)
 	assert_float(Combo.ink(base, false, 0.0, INF, 0.0).r).is_equal_approx(Combo.RUST.r, 0.001)
 	assert_float(Combo.ink(base, false, INF, 0.0, 0.0).a).is_equal(1.0)
 	var at_max := Combo.ink(base, true, INF, INF, 0.0)
 	var breathed := Combo.ink(base, true, INF, INF, Combo.BREATH_TIME / 2.0)
-	assert_float(at_max.r).is_greater(base.r)
+	assert_float(at_max.r).is_less(base.r)
 	assert_float(breathed.a).is_greater(at_max.a)
+
+
+func test_the_stamps_relief_always_shows_the_same_number_as_the_stamp() -> void:
+	var combo := spawn()
+	var label: Label3D = combo.get_node("Label")
+	var edges := label.get_children()
+	assert_int(edges.size()).is_equal(2)
+	for catches in [0, 3, 50]:
+		catch_times(combo, catches)
+		combo._process(0.0)
+		for edge: Label3D in edges:
+			assert_str(edge.text).is_equal(label.text)
+	combo.missed()
+	combo._process(0.0)
+	for edge: Label3D in edges:
+		assert_str(edge.text).is_equal(label.text)
+
+
+func test_the_stamps_relief_fades_with_the_ink_and_never_goes_past_opaque() -> void:
+	var paint := Color(0.02, 0.03, 0.03, 0.7)
+	assert_that(Combo.relief(paint, 0.55, 0.55)).is_equal(paint)
+	assert_float(Combo.relief(paint, 0.55, 0.3).a).is_less(paint.a)
+	assert_float(Combo.relief(paint, 0.55, 1.0).a).is_equal(1.0)
 
 
 func test_the_flap_slamming_shut_jolts_the_combo_stencil_on_the_chute() -> void:

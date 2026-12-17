@@ -20,14 +20,43 @@ stream_2/stream = ExtResource("7_sting3")
 script = ExtResource("1_script")
 
 [node name="Label" type="Label3D" parent="." unique_id=520887764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.03, 0)
 visible = false
 text = "×1.00
 INTERCEPTS 0"
-pixel_size = 0.0012
+pixel_size = 0.00145
 double_sided = false
 no_depth_test = true
-modulate = Color(0.85882354, 0.8392157, 0.7411765, 0.2901961)
+modulate = Color(0.17, 0.19, 0.19, 0.55)
 outline_modulate = Color(0.06, 0.07, 0.07, 0.85)
+font = ExtResource("2_font")
+font_size = 30
+outline_size = 0
+line_spacing = -8.0
+
+[node name="Shadow" type="Label3D" parent="Label"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0015, 0.0015, 0)
+render_priority = -1
+text = "×1.00
+INTERCEPTS 0"
+pixel_size = 0.00145
+double_sided = false
+no_depth_test = true
+modulate = Color(0.02, 0.03, 0.03, 0.8)
+font = ExtResource("2_font")
+font_size = 30
+outline_size = 0
+line_spacing = -8.0
+
+[node name="Highlight" type="Label3D" parent="Label"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0015, -0.0015, 0)
+render_priority = -2
+text = "×1.00
+INTERCEPTS 0"
+pixel_size = 0.00145
+double_sided = false
+no_depth_test = true
+modulate = Color(0.8, 0.84, 0.8, 0.45)
 font = ExtResource("2_font")
 font_size = 30
 outline_size = 0
