@@ -175,8 +175,7 @@ func test_the_late_scripts_name_their_card_ids_and_units_from_the_desk() -> void
 	assert_array(FarmRegister.GATES).is_equal(UpgradeDesk.FARM_GATES)
 	assert_str(FarmRegister.WAR_CARD).is_equal(UpgradeDesk.WAR_CARD)
 	assert_str(FarmRegister.BRIBE).is_equal(UpgradeDesk.BRIBE_CARD)
-	assert_str(FarmRegister.RECOVER).is_equal(UpgradeDesk.RECOVER_CARD)
 	assert_str(FarmScreen.PLANT_PERMIT).is_equal(UpgradeDesk.PLANT_PERMIT)
 	assert_array(WarRules.UNITS).is_equal(UpgradeDesk.ARMY_UNITS)
-	for id in [UpgradeDesk.DRONE_CARD, UpgradeDesk.WAR_CARD, UpgradeDesk.BRIBE_CARD, UpgradeDesk.RECOVER_CARD]:
+	for id in [UpgradeDesk.DRONE_CARD, UpgradeDesk.WAR_CARD, UpgradeDesk.BRIBE_CARD]:
 		assert_bool(UpgradeDesk.card_data(id).is_empty()).override_failure_message(id).is_false()

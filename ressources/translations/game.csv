@@ -5911,23 +5911,6 @@ Les trois fermes suivantes sur la carte du pays sont de nouveau à vendre. Leurs
 Le prossime tre fattorie sulla carta nazionale tornano in vendita. I loro atti accettano offerte in cavoli: se bastano il prezzo scende, se sono troppo poche sale. I cavoli offerti sono persi in ogni caso.","Majitelé řekli ne. „Ne“ je jen výchozí pozice.
 Další tři farmy na mapě země jsou znovu na prodej. Jejich listiny přijímají nabídky hlávek: dost a cena klesne, málo a stoupne. Nabídnuté hlávky jsou pryč tak či tak.","Власники сказали «ні». «Ні» — це стартова позиція.
 Наступні три ферми на мапі країни знову продаються. Їхні купчі приймають пропозиції в качанах: запропонуєте досить — ціна впаде, замало — зросте. Запропоновані качани пропадають у будь-якому разі."
-RECOVER REJECTED GOODS,RECOVER REJECTED GOODS,ABGELEHNTE WARE ZURÜCKHOLEN,ВОЗВРАТ ОТКЛОНЁННОГО,追回被拒的卷心菜,RECUPERAR MERCANCÍA RECHAZADA,拒否品の回収,RECUPERAR MERCADORIA RECUSADA,ODZYSK ODRZUCONYCH OFERT,RÉCUPÉRATION DES MARCHANDISES REFUSÉES,거절 물품 회수,REDDEDİLEN MALI GERİ AL,RECUPERO MERCE RESPINTA,VYMÁHÁNÍ ODMÍTNUTÝCH HLÁVEK,ПОВЕРНЕННЯ ВІДХИЛЕНОГО ТОВАРУ
-"A refused offer was never accepted. Legal concurs.
-Half of every offer an owner refuses comes back to you. Offers he accepts stay spent.","A refused offer was never accepted. Legal concurs.
-Half of every offer an owner refuses comes back to you. Offers he accepts stay spent.","Ein abgelehntes Angebot wurde nie angenommen. Die Rechtsabteilung stimmt zu.
-Von jedem Angebot, das ein Eigentümer ablehnt, kommt die Hälfte zu Ihnen zurück. Angenommene Angebote sind weg.","Отклонённое предложение не было принято. Юристы согласны.
-Половина каждого отклонённого предложения возвращается к вам. Принятые не возвращаются.","被拒的报价从未被接受过。法务部表示认同。
-农场主拒绝的每笔报价，有一半退还给您。被接受的报价照常花掉。","Una oferta rechazada nunca fue aceptada. Jurídico está de acuerdo.
-La mitad de cada oferta que rechaza un propietario vuelve a usted. Las que acepta se dan por gastadas.","拒否された申し出は、そもそも受理されていません。法務部も同意見です。
-所有者が拒否した申し出の半分が戻ってきます。受け入れられた分は戻りません。","Uma oferta recusada nunca foi aceita. O Jurídico concorda.
-Metade de toda oferta que um proprietário recusa volta para você. As que ele aceita continuam gastas.","Odrzucona oferta nigdy nie została przyjęta. Dział prawny się zgadza.
-Połowa każdej oferty odrzuconej przez właściciela wraca. Przyjęte oferty przepadają.","Une offre refusée n'a jamais été acceptée. Le service juridique confirme.
-La moitié de chaque offre refusée par un propriétaire vous revient. Les offres acceptées ne sont pas rendues.","거절된 제안은 수락된 적이 없습니다. 법무팀도 동의합니다.
-소유주가 거절한 제안은 절반이 돌아옵니다. 수락된 제안은 그대로 소진됩니다.","Reddedilen teklif hiç kabul edilmemiştir. Hukuk da aynı görüşte.
-Sahibin reddettiği her teklifin yarısı size geri döner. Kabul ettikleri harcanmış sayılır.","Un'offerta rifiutata non è mai stata accettata. L'ufficio legale concorda.
-Metà di ogni offerta rifiutata da un proprietario Le torna indietro. Le offerte accettate restano spese.","Odmítnutá nabídka nikdy nebyla přijata. Právní oddělení souhlasí.
-Polovina každé nabídky, kterou majitel odmítne, se vám vrátí. Přijaté nabídky se nevracejí.","Відхилену пропозицію ніколи не було прийнято. Юристи згодні.
-Половина кожної відхиленої пропозиції повертається до вас. Прийняті пропозиції не повертаються."
 BRIBERY,BRIBERY,BESTECHUNG,ВЗЯТКА,贿赂,SOBORNO,贈賄,SUBORNO,ŁAPÓWKARSTWO,CORRUPTION,뇌물,RÜŞVET,CORRUZIONE,ÚPLATKÁŘSTVÍ,ХАБАР
 "Entered in the books as hospitality.
 The fifth farm on the country map is for sale. Its owner does not eat cabbage: its deed takes coins in an envelope. Same rules.","Entered in the books as hospitality.
@@ -6009,7 +5992,6 @@ UNDERSTOOD,UNDERSTOOD,VERSTANDEN,ПОНЯТО,心领神会,COMPRENSIVO,了解済
 GRATEFUL,GRATEFUL,DANKBAR,ПРИЗНАТЕЛЕН,感激不尽,AGRADECIDO,感謝,GRATO,WDZIĘCZNY,RECONNAISSANT,감사,MİNNETTAR,RICONOSCENTE,VDĚČEN,ВДЯЧНИЙ
 Cabbages offered are not returned.,Cabbages offered are not returned.,Gebotene Kohlköpfe werden nicht erstattet.,Предложенные кочаны не возвращаются.,报出的卷心菜概不退还。,Las coles ofrecidas no se devuelven.,申し出たキャベツは返却されません。,Repolhos oferecidos não são devolvidos.,Zaoferowane kapusty nie podlegają zwrotowi.,Les choux offerts ne sont pas rendus.,제안한 양배추는 돌려드리지 않습니다.,Teklif edilen lahanalar iade edilmez.,I cavoli offerti non vengono restituiti.,Nabídnuté hlávky se nevracejí.,Запропоновані качани не повертаються.
 Envelopes are not returned.,Envelopes are not returned.,Umschläge werden nicht erstattet.,Конверты не возвращаются.,信封概不退还。,Los sobres no se devuelven.,封筒は返却されません。,Envelopes não são devolvidos.,Koperty nie podlegają zwrotowi.,Les enveloppes ne sont pas rendues.,봉투는 돌려드리지 않습니다.,Zarflar iade edilmez.,Le buste non vengono restituite.,Obálky se nevracejí.,Конверти не повертаються.
-Half of a refused offer is returned.,Half of a refused offer is returned.,Von einem abgelehnten Angebot wird die Hälfte erstattet.,Половина отклонённого предложения возвращается.,被拒绝的报价退还一半。,Se devuelve la mitad de una oferta rechazada.,拒否された申し出の半分が返却されます。,Metade de uma oferta recusada é devolvida.,Połowa odrzuconej oferty wraca.,La moitié d'une offre refusée est rendue.,거절된 제안의 절반은 돌려드립니다.,Reddedilen teklifin yarısı iade edilir.,Metà di un'offerta rifiutata viene restituita.,Polovina odmítnuté nabídky se vrací.,Половина відхиленої пропозиції повертається.
 START HAGGLING,START HAGGLING,VERHANDLUNG AUFNEHMEN,НАЧАТЬ ТОРГ,开始讨价还价,EMPEZAR A REGATEAR,値切り開始,COMEÇAR A PECHINCHAR,ZACZNIJ SIĘ TARGOWAĆ,COMMENCER À MARCHANDER,흥정 시작,PAZARLIĞA BAŞLA,INIZIA A TRATTARE,ZAČÍT SMLOUVAT,ПОЧАТИ ТОРГ
 RESUME HAGGLING,RESUME HAGGLING,VERHANDLUNG FORTSETZEN,ПРОДОЛЖИТЬ ТОРГ,继续讨价还价,SEGUIR REGATEANDO,値切り再開,VOLTAR A PECHINCHAR,WRÓĆ DO TARGOWANIA,REPRENDRE LE MARCHANDAGE,흥정 재개,PAZARLIĞA DEVAM ET,RIPRENDI LA TRATTATIVA,POKRAČOVAT VE SMLOUVÁNÍ,ПРОДОВЖИТИ ТОРГ
 NEGOTIATION RECORD,NEGOTIATION RECORD,VERHANDLUNGSPROTOKOLL,ПРОТОКОЛ ПЕРЕГОВОРОВ,谈判记录,ACTA DE NEGOCIACIÓN,交渉記録,ATA DE NEGOCIAÇÃO,PROTOKÓŁ NEGOCJACJI,PROCÈS-VERBAL DE NÉGOCIATION,협상 기록,MÜZAKERE KAYDI,VERBALE DI TRATTATIVA,ZÁZNAM O JEDNÁNÍ,ПРОТОКОЛ ПЕРЕГОВОРІВ

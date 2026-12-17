@@ -1339,23 +1339,25 @@ func test_an_offer_counts_only_once_it_is_sent_and_then_exactly_one() -> void:
 	assert_str(_record(sheet, "Pile/Head").text).is_equal("OFFER 2 OF 5")
 
 
-func test_half_of_a_missed_offer_comes_back_once_rejected_goods_are_recovered() -> void:
+func test_a_refused_offer_is_spent_and_nothing_of_it_comes_back() -> void:
 	var save := _haggling()
-	save.stamped.append("rejected_goods")
+	save.stamped.append("rejected_goods")  # An old save's stamp brings nothing back either.
 	assert_bool(FarmRegister.landed(FarmRegister.offer(save, &"K-2", 30))).is_false()
-	assert_int(save.stock).is_equal(30000 - 15)
+	assert_int(save.stock).is_equal(30000 - 30)
 	assert_bool(FarmRegister.landed(FarmRegister.offer(save, &"K-2", 10000))).is_true()
-	assert_int(save.stock).is_equal(30000 - 15 - 10000)  # An offer that lands is still fully spent.
-	assert_str(FarmRegister.RECOVER).is_equal("rejected_goods")
-	var card := UpgradeDesk.card_data(FarmRegister.RECOVER)
-	assert_int(card.farms).is_equal(2)
-	assert_array(card.needs).is_equal(["negotiation"])
-	assert_array(UpgradeDesk.card_data("bribery").needs).is_equal(card.needs)  # Dealt together once NEGOTIATION is stamped.
+	assert_int(save.stock).is_equal(30000 - 30 - 10000)
+	assert_str(FarmRegister.haggle_note(save, &"K-2")).is_equal("Cabbages offered are not returned.")
 	var bribe := _haggling(4)
-	bribe.stamped.append("rejected_goods")
 	FarmRegister.offer(bribe, &"K-2", 30000)
-	assert_int(bribe.coins).is_equal(10000000 - 15000)  # Half of a missed envelope too.
-	assert_str(FarmRegister.haggle_note(bribe, &"K-2")).is_equal("Half of a refused offer is returned.")
+	assert_int(bribe.coins).is_equal(10000000 - 30000)  # A missed envelope too.
+	assert_str(FarmRegister.haggle_note(bribe, &"K-2")).is_equal("Envelopes are not returned.")
+
+
+func test_recover_rejected_goods_is_gone() -> void:
+	assert_bool(UpgradeDesk.card_data("rejected_goods").is_empty()).is_true()
+	for card: Dictionary in UpgradeDesk.CARDS:
+		assert_array(card.get("needs", [])).override_failure_message(card.id).not_contains(["rejected_goods"])
+		assert_array(card.get("waits", [])).override_failure_message(card.id).not_contains(["rejected_goods"])
 
 
 func test_a_bribe_is_haggled_in_coins() -> void:
@@ -1916,7 +1918,7 @@ func test_a_farm_abroad_out_of_reach_gets_a_war_order_with_a_strip_and_no_stamp_
 
 
 func test_nothing_abroad_is_bought_or_haggled_over() -> void:
-	var save := _rich(["negotiation", "bribery", "rejected_goods", FarmRegister.WAR_CARD])
+	var save := _rich(["negotiation", "bribery", FarmRegister.WAR_CARD])
 	save.farms_owned = PackedStringArray(SITES.slice(0, 3))  # The next home farm is for sale.
 	for country: StringName in WorldRegister.COUNTRIES:
 		if country != WorldRegister.HOME:

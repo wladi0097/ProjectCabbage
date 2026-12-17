@@ -63,8 +63,7 @@ extends MapSheet
 ## and PRICE_CEILING; the ceiling may be more than the purse holds, the next TREASURY step holds it).
 ## Each reply slip prints that step (step_text, replayed from the moods: steps). His mood is stamped on
 ## the deed after each offer and is the only clue (Mood, MOOD_FROM: the offer as a share of his
-## number). After every offer that landed he wants GREED times as much. With the card RECOVER
-## (RECOVER REJECTED GOODS) RECOVERED of an offer that missed comes back. Each owner's offers and
+## number). After every offer that landed he wants GREED times as much. Each owner's offers and
 ## price are in the save (save.haggles, by site) until a farm is bought; then every owner starts
 ## over from his new asking price. He answers each offer with a typed line (reply: REPLIES, by mood).
 ## On the sheet: START HAGGLING on the deed (HAGGLE) slides the negotiation letter over it
@@ -177,9 +176,6 @@ const MOOD_STEP: Array[int] = [10, 8, 4, -12, -12]
 ## The coin price stays between these, in percent off and on the asking price.
 const PRICE_FLOOR := -40
 const PRICE_CEILING := 40
-## The card that brings RECOVERED of a missed offer back.
-const RECOVER := UpgradeDesk.RECOVER_CARD
-const RECOVERED := 0.5
 ## The spots of the negotiation letter (NegotiationLetter.BOXES): the crate a bundle is taken from,
 ## the offer it is laid on, SEND OFFER.
 const CRATE := &"deed_crate"
@@ -493,7 +489,7 @@ static func step_text(step: int) -> String:
 
 
 ## Puts `amount` (cabbages from the store, or coins: tender) to `site`'s owner: it is gone whether it
-## lands or not (RECOVERED of a miss comes back once RECOVER is stamped), the price moves
+## lands or not, the price moves
 ## (price_after) and the offer is on file with his negotiation (haggle; no other owner's changes).
 ## The mood it leaves him in (Mood), or -1 when no offer is taken and nothing changes: nobody
 ## haggles, no offer left, or `save` does not hold `amount` (`out`: UpgradeDesk.units_out).
@@ -504,8 +500,6 @@ static func offer(save: SaveGame, site: StringName, amount: int, out := Vector2i
 	var mood := mood_of(amount, wanted(save, moods(save, site).filter(landed).size(), site))
 	UpgradeDesk.pay(save, paid_in, amount, out)
 	save.owners_insulted += int(mood == Mood.INSULTED)
-	if not landed(mood) and save.stamped.has(RECOVER):
-		save.set(paid_in, save.get(paid_in) + int(amount * RECOVERED))
 	var made := offers(save, site)
 	made.append(amount)
 	var haggles := save.haggles.duplicate()
@@ -522,8 +516,6 @@ static func close_haggle(save: SaveGame) -> void:
 
 ## The small print of a deed that is haggled over, until the first offer (a translation key).
 static func haggle_note(save: SaveGame, site: StringName) -> String:
-	if save.stamped.has(RECOVER):
-		return "Half of a refused offer is returned."
 	return "Envelopes are not returned." if tender(save, site) == "coins" else "Cabbages offered are not returned."
 
 
