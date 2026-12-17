@@ -4,15 +4,15 @@
 
 [sub_resource type="QuadMesh" id="Wisp"]
 material = ExtResource("p_stink_wisp")
-size = Vector2(0.15, 0.24)
-center_offset = Vector3(0, 0.12, 0)
+size = Vector2(0.15, 0.2)
+center_offset = Vector3(0, 0.1, 0)
 
 [sub_resource type="Curve" id="Wide"]
 _data = [Vector2(0, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Curve" id="Tall"]
-_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1.0), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Gradient" id="Fade"]
@@ -22,13 +22,13 @@ colors = PackedColorArray(0.66, 0.69, 0.58, 0, 0.66, 0.69, 0.58, 1, 0.62, 0.65, 
 [node name="StinkLines" type="CPUParticles3D" groups=["stink_lines"]]
 cast_shadow = 0
 amount = 6
-lifetime = 1.5
-preprocess = 1.5
+lifetime = 1.2
+preprocess = 1.2
 mesh = SubResource("Wisp")
 emission_shape = 1
 emission_sphere_radius = 0.03
 spread = 180.0
-gravity = Vector3(0, 0.04, -0.072)
+gravity = Vector3(0, 0.02, -0.04)
 angle_min = -8.0
 angle_max = 8.0
 angular_velocity_min = -14.0

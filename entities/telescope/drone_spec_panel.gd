@@ -106,8 +106,8 @@ func _facts(save: SaveGame) -> void:
 	_drones.text = Num.big(drones_total(save))
 	_travel_title.text = tr("TRAVEL, ACROSS THE CHART") if save.survey_tier == 0 else tr("TRAVEL, PER LANE HOP")
 	_travel.text = tr("%s S") % Num.fixed(travel_seconds(save), 1)
-	_replication.text = "×" + Num.fixed(replication_mult(save), 2)
-	_conversion.text = "×" + Num.fixed(conversion_mult(save), 2)
+	_replication.text = "x" + Num.fixed(replication_mult(save), 2)
+	_conversion.text = "x" + Num.fixed(conversion_mult(save), 2)
 	_orders.text = orders_text(save)
 	_commendations.text = Num.text(save.commendations)
 	_autopilot.visible = Survey.stamped(save, Survey.CARD_ORDERS)
@@ -115,7 +115,7 @@ func _facts(save: SaveGame) -> void:
 	_suspended.set_pressed_no_signal(not save.survey_autopilot)
 	if save.survey_tier >= UNIVERSE_TIER:
 		_readout_title.text = tr("CLASH STRENGTH")
-		_readout.text = "×" + Num.fixed(Survey.strength(save), 2)
+		_readout.text = "x" + Num.fixed(Survey.strength(save), 2)
 	else:
 		_readout_title.text = tr("BODIES PER MINUTE (EST.)")
 		_readout.text = Num.fixed(bodies_per_minute(save), 2)
@@ -300,7 +300,7 @@ static func figures(save: SaveGame, stat: String) -> Array:
 		"conversion":
 			out.append(["BODIES PER MINUTE (EST.)", Num.fixed(bodies_per_minute(save), 2)])
 		"combat":
-			out.append(["CLASH STRENGTH", "×" + Num.fixed(Survey.strength(save), 2)])
+			out.append(["CLASH STRENGTH", "x" + Num.fixed(Survey.strength(save), 2)])
 	return out
 
 

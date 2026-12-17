@@ -8,12 +8,13 @@ extends Node3D
 ## in a row since the last miss. A miss doesn't count while the player can't catch (missed_counts:
 ## away at the farm TV, a boss note up, working the desk); holding a cabbage is no excuse. Stencilled on the chute bed (the node lies
 ## on it), drawn over the units and always shown once the card is stamped (×1.00 at no combo),
-## popping on each catch; the ×multiplier is its big line. Its size and paint live in the scene. The
-## Label's Shadow and Highlight children are its relief: the same text a few mm off either way, so
-## it reads as pressed into the chute's metal, fading with the stencil's ink.
+## popping on each catch: the Label is the big ×multiplier line (a plain "x": Oswald's × is a speck),
+## Intercepts the streak under it. Their size and paint live in the scene. Each line's Shadow and
+## Highlight children are its relief: the same text a few mm off either way, so it reads as pressed
+## into the chute's metal, fading with the stencil's ink.
 
 const CARD := "catch_combo"
-const POP := 1.15
+const POP := 1.3
 ## Every COMBO_EVERY catches in a row the combo sting plays ($Combo), pitched up COMBO_PITCH per
 ## milestone so far, up to COMBO_PITCH_MAX.
 const COMBO_EVERY := 5
@@ -30,7 +31,7 @@ const ROLL_TIME := 0.35
 const RUST := Color(0.45, 0.33, 0.3)
 const RUST_TIME := 0.3
 const SPRAY_TIME := 0.035
-const MAX_INK := Color(0.08, 0.1, 0.11, 0.6)
+const MAX_INK := Color(0.08, 0.1, 0.11, 0.85)
 const MAX_BREATH := 0.15
 const BREATH_TIME := 2.4
 const JOLT := 0.002
@@ -46,28 +47,31 @@ var _since_miss := INF
 var _since_spray := INF
 var _clock := 0.0
 
-## The stencil's own ink and resting z (from the scene, read in _ready).
-var _ink := Color.WHITE
+## Each stencil line's own ink (from the scene, read in _ready) and the Label's resting z.
+var _inks := {}
 var _label_z := 0.0
-## The relief's own paint (from the scene), per child of the Label.
+## The relief's own paint (from the scene), per child of a line.
 var _relief := {}
 
 @onready var _label: Label3D = $Label
+@onready var _intercepts: Label3D = $Intercepts
 
 
 func _ready() -> void:
 	add_to_group(&"catch_combo")
-	_ink = _label.modulate
 	_label_z = _label.position.z
-	for edge: Label3D in _label.get_children():
-		_relief[edge] = edge.modulate
-	_label.visible = false
+	for line: Label3D in [_label, _intercepts]:
+		_inks[line] = line.modulate
+		line.visible = false
+		for edge: Label3D in line.get_children():
+			_relief[edge] = edge.modulate
 	_show(SaveManager.save)
 
 
 func _process(delta: float) -> void:
 	var save := SaveManager.save
 	_label.visible = save.stamped.has(CARD)
+	_intercepts.visible = _label.visible
 	_pop = maxf(0.0, _pop - delta * 4.0)
 	_since_miss += delta
 	_since_spray += delta
@@ -185,7 +189,9 @@ static func relief(paint: Color, rest: float, alpha: float) -> Color:
 func jolt() -> void:
 	var tween := create_tween()
 	tween.tween_property(_label, "position:z", _label_z + JOLT, 0.04)
+	tween.parallel().tween_property(_intercepts, "position:z", _label_z + JOLT, 0.04)
 	tween.tween_property(_label, "position:z", _label_z, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_intercepts, "position:z", _label_z, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## The sale multiplier at `count` steps of `step` each, capped at `cap`.
@@ -203,9 +209,12 @@ func _show(save: SaveGame) -> void:
 			window.boosts.erase("combo")
 	var capped := steps > 0 and factor >= save.combo_cap
 	var shown: float = factor if _shown_factor == null else _shown_factor
-	_label.text = "×%s%s\n" % [Num.fixed(shown, 2), "  MAX" if capped else ""] + tr("INTERCEPTS %d") % streak
-	_label.modulate = ink(_ink, capped, _since_miss, _since_spray, _clock)
+	_label.text = "x%s%s" % [Num.fixed(shown, 2), "  MAX" if capped else ""]
+	_intercepts.text = tr("INTERCEPTS %d") % streak
+	for line: Label3D in _inks:
+		line.modulate = ink(_inks[line], capped, _since_miss, _since_spray, _clock)
 	for edge: Label3D in _relief:
-		edge.text = _label.text
-		edge.modulate = relief(_relief[edge], _ink.a, _label.modulate.a)
+		var line: Label3D = edge.get_parent()
+		edge.text = line.text
+		edge.modulate = relief(_relief[edge], _inks[line].a, line.modulate.a)
 	_label.scale = Vector3.ONE * (1.0 + (POP - 1.0) * _pop)

@@ -255,7 +255,7 @@ text = "REPLICATION"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "×1.00"
+text = "x1.00"
 horizontal_alignment = 2
 
 [node name="ConversionTitle" type="Label" parent="Rows/Facts"]
@@ -270,7 +270,7 @@ text = "CONVERSION"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "×1.00"
+text = "x1.00"
 horizontal_alignment = 2
 
 [node name="ReadoutTitle" type="Label" parent="Rows/Facts"]

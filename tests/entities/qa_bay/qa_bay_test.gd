@@ -840,7 +840,7 @@ func test_the_more_needles_on_the_dial_the_thinner_they_are() -> void:
 	assert_float(QaBay.needle_width(5)).is_equal_approx(QaBay.NEEDLE_THIN, 0.0001)
 
 
-func test_a_needle_is_grey_at_rest_and_turns_the_busy_lens_cyan_while_its_cabbage_is_analysed() -> void:
+func test_a_needle_is_grey_at_rest_and_turns_a_cyan_dark_enough_to_read_on_the_cream_dial_while_its_cabbage_is_analysed() -> void:
 	_save.qa_slots = 2
 	var bay := _bay_in_tree()
 	var bar := bay.get_node("Needles/Needle1/Bar") as MeshInstance3D
@@ -849,7 +849,9 @@ func test_a_needle_is_grey_at_rest_and_turns_the_busy_lens_cyan_while_its_cabbag
 	bay._admit(_tube_mini())
 	bay._show_load()
 	await await_millis(int(QaBay.NEEDLE_TINT_TIME * 1000.0) + 150)
-	assert_object(paint.albedo_color).is_equal((bay.lamp_busy as StandardMaterial3D).albedo_color)
+	assert_object(paint.albedo_color).is_equal(QaBay.NEEDLE_CYAN)
+	assert_float(paint.albedo_color.get_luminance()).override_failure_message("reads on the cream dial").is_less(0.35)
+	assert_float(paint.albedo_color.b).is_greater(paint.albedo_color.r + 0.2)  # Still the lab's cold cyan.
 	assert_float(paint.emission_energy_multiplier).is_greater(0.0)
 	bay._finish()
 	bay._show_load()

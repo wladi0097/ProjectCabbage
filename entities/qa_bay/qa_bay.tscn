@@ -37,7 +37,7 @@
 albedo_color = Color(0.03, 0.055, 0.065, 1)
 roughness = 0.12
 emission_enabled = true
-emission = Color(0.35, 0.9, 1, 1)
+emission = Color(0.0, 0.55, 0.7, 1)
 emission_energy_multiplier = 0.04
 
 [sub_resource type="StandardMaterial3D" id="JewelBusy"]
@@ -196,7 +196,7 @@ resource_local_to_scene = true
 albedo_color = Color(0.22, 0.23, 0.24, 1)
 roughness = 0.4
 emission_enabled = true
-emission = Color(0.35, 0.9, 1, 1)
+emission = Color(0.0, 0.55, 0.7, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="StandardMaterial3D" id="NeedleMat2"]
@@ -204,7 +204,7 @@ resource_local_to_scene = true
 albedo_color = Color(0.22, 0.23, 0.24, 1)
 roughness = 0.4
 emission_enabled = true
-emission = Color(0.35, 0.9, 1, 1)
+emission = Color(0.0, 0.55, 0.7, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="StandardMaterial3D" id="NeedleMat3"]
@@ -212,7 +212,7 @@ resource_local_to_scene = true
 albedo_color = Color(0.22, 0.23, 0.24, 1)
 roughness = 0.4
 emission_enabled = true
-emission = Color(0.35, 0.9, 1, 1)
+emission = Color(0.0, 0.55, 0.7, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="StandardMaterial3D" id="NeedleMat4"]
@@ -220,7 +220,7 @@ resource_local_to_scene = true
 albedo_color = Color(0.22, 0.23, 0.24, 1)
 roughness = 0.4
 emission_enabled = true
-emission = Color(0.35, 0.9, 1, 1)
+emission = Color(0.0, 0.55, 0.7, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="StandardMaterial3D" id="NeedleMat5"]
@@ -228,11 +228,11 @@ resource_local_to_scene = true
 albedo_color = Color(0.22, 0.23, 0.24, 1)
 roughness = 0.4
 emission_enabled = true
-emission = Color(0.35, 0.9, 1, 1)
+emission = Color(0.0, 0.55, 0.7, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="BoxMesh" id="NeedleBar"]
-size = Vector3(0.008, 0.087, 0.004)
+size = Vector3(0.013, 0.087, 0.004)
 
 [sub_resource type="StandardMaterial3D" id="HubChrome"]
 albedo_color = Color(0.62, 0.63, 0.65, 1)

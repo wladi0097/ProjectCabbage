@@ -73,6 +73,7 @@ color = Color(0.34, 0.4, 0.37, 1)
 
 [node name="Tree" parent="." instance=ExtResource("2_tree")]
 sound_bus = &"SfxFarm"
+tag_scale = 1.4
 layout_mode = 0
 offset_left = 36.0
 offset_top = 80.0

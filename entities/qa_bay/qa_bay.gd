@@ -68,9 +68,12 @@ const LAMP_GLOW := 3.0
 ## The dial has a needle per cabbage on a bench (none while the benches are empty, at most
 ## MAX_BENCHES), each showing its own cabbage's analysis; the more there are, the thinner (down to
 ## NEEDLE_THIN of full width). A cabbage taken in fades its needle in at zero (NEEDLE_FADE), tinting
-## from grey to the busy lens's cold cyan (NEEDLE_TINT_TIME); finished, the needle never sweeps back:
-## it fades out where it stands, easing to grey.
-const NEEDLE_THIN := 0.45
+## from grey to a deep cold cyan (NEEDLE_CYAN, a faint NEEDLE_GLOW: the busy lens's pale cyan washed
+## out on the cream dial) over NEEDLE_TINT_TIME; finished, the needle never sweeps back: it fades out
+## where it stands, easing to grey.
+const NEEDLE_THIN := 0.6
+const NEEDLE_CYAN := Color(0.0, 0.25, 0.33)
+const NEEDLE_GLOW := 0.4
 const NEEDLE_GREY := Color(0.22, 0.23, 0.24)
 const NEEDLE_TINT_TIME := 0.3
 const NEEDLE_FADE := 0.35
@@ -289,17 +292,15 @@ static func needle_width(count: int) -> float:
 	return lerpf(1.0, NEEDLE_THIN, (clampi(count, 1, MAX_BENCHES) - 1) / float(MAX_BENCHES - 1))
 
 
-## Eases a needle to cold cyan while its cabbage is analysed (`busy`), back to grey at rest.
+## Eases a needle to deep cyan while its cabbage is analysed (`busy`), back to grey at rest.
 func _tint_needle(needle: Node3D, busy: bool) -> void:
 	if needle.get_meta(&"busy", false) == busy:
 		return
 	needle.set_meta(&"busy", busy)
-	var lit := lamp_busy as StandardMaterial3D
 	var bar := needle.get_node("Bar") as MeshInstance3D
 	var tween := create_tween().set_parallel()
-	tween.tween_property(bar.material_override, "albedo_color", lit.albedo_color if busy else NEEDLE_GREY, NEEDLE_TINT_TIME)
-	tween.tween_property(bar.material_override, "emission_energy_multiplier",
-			lit.emission_energy_multiplier if busy else 0.0, NEEDLE_TINT_TIME)
+	tween.tween_property(bar.material_override, "albedo_color", NEEDLE_CYAN if busy else NEEDLE_GREY, NEEDLE_TINT_TIME)
+	tween.tween_property(bar.material_override, "emission_energy_multiplier", NEEDLE_GLOW if busy else 0.0, NEEDLE_TINT_TIME)
 
 
 ## A bench is free (and the bay is in): a unit flicked or lobbed in now is taken.
