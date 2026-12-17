@@ -590,6 +590,10 @@ when the consultant's target is at least $10 away."},
 	{id = "target_shower", parent = "target_every", at = Vector2(3.51, 0.94), icon = "crate", price = 5500,
 		mul = {target_shower = 2}, title = "PRIZE CRATES",
 		body = "The crates are lined with coin.\nA hit adds 20× the sale's coins instead of 10×."},
+	# No number: WindowTargets.counts reads tree_bought (until then only the player's throws hit).
+	{id = "target_hands", parent = "target_shower", at = Vector2(3.98, 1.38), icon = "hand", price = 12000,
+		title = "DELEGATED AIM",
+		body = "Aiming has been delegated to staff.\nThe hands' throws hit the lit crates too, not only yours."},
 	# Minis and the tube (right, between procurement and sales events): entities/mini_drop/.
 	{id = "mini_rate_1", parent = "dept_manual", at = Vector2(1.41, -0.85), icon = "clock", price = 90,
 		needs = ["mini_cabbages"], mul = {mini_every = 0.7}, title = "MINIATURISATION I",

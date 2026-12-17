@@ -2,7 +2,8 @@ class_name WindowTargets
 extends Node3D
 ## Window targets, there once the "window_targets" card is stamped. About every save.target_every
 ## seconds a work lamp lights one of the three crates in the street behind the window gap for LIT_TIME
-## seconds. A sale that goes out through the gap within its x span lands in it: the street
+## seconds. A sale the player threw (a hand's too once HANDS_NODE is bought: counts) that goes out
+## through the gap within its x span lands in it: the street
 ## throws save.target_shower times that sale's coins back on top, the bell rings and the lamp goes
 ## out. The span is span_width(save.target_size) wide, centred on the lit crate.
 ## The lamp is a real work lamp: it strikes with a cold-start flicker (STRIKE), sways a little on its
@@ -10,6 +11,8 @@ extends Node3D
 ## timeout just fades it. The very first target lights at once when the card is stamped.
 
 const CARD := "window_targets"
+## The projector node after which the hands' throws hit targets too (before it, only the player's).
+const HANDS_NODE := "target_hands"
 const Events := preload("res://globalScripts/game_events.gd")
 ## The street crates' centres (x) and width: the CRATES in room_geo.py (0.6 m × CS 0.8), all in the
 ## sell span right of the QA bay.
@@ -176,6 +179,12 @@ static func span_width(target_size: float) -> float:
 	return WIDTH * target_size + 2.0 * CATCH_MARGIN
 
 
+## Whether a sale can hit a target: the player's own throw always, a hand's (or the tube's) only once
+## the projector node HANDS_NODE is bought.
+static func counts(by_player: bool, save: SaveGame) -> bool:
+	return by_player or save.tree_bought.has(HANDS_NODE)
+
+
 ## SYNERGY: a sale's `boosts` (SaleWindow.boosts) hold a Golden Age ("lamp") and the catch combo at `cap`.
 static func synergy(boosts: Dictionary, cap: float) -> bool:
 	return boosts.has("lamp") and float(boosts.get("combo", 0.0)) >= cap
@@ -219,7 +228,7 @@ func _on_sold(cabbage: Cabbage, coins: int) -> void:
 	var span := _window.sell_span()
 	var x := clampf(cabbage.global_position.x, span.x, span.y)
 	_kick = 1.0
-	if not lit or not hits(x, centre, span_width(save.target_size)):
+	if not lit or not counts(cabbage.by_player(), save) or not hits(x, centre, span_width(save.target_size)):
 		return
 	_go_out(save, true)
 	save.target_hits += 1
