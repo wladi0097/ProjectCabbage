@@ -32,6 +32,7 @@ SaveManager="*res://globalScripts/SaveManager.tscn"
 Hand="*res://globalScripts/hand.gd"
 UiFeel="*res://globalScripts/UiFeel.tscn"
 SteamAchievements="*res://globalScripts/steam_achievements.gd"
+Mix="*res://globalScripts/mix.gd"
 
 [display]
 

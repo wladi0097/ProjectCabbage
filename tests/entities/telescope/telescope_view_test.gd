@@ -3,7 +3,6 @@ extends GdUnitTestSuite
 const GameLocales := preload("res://tests/game_locales.gd")
 
 const SCENE := preload("res://entities/telescope/telescope_view.tscn")
-const WarSheet := preload("res://entities/map_table/war_sheet.gd")
 
 var _real_save: SaveGame
 var _locale: String
@@ -13,9 +12,11 @@ func before_test() -> void:
 	_real_save = SaveManager.save
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
+	Mix.reset()
 
 
 func after_test() -> void:
+	Mix.reset()
 	BossReport.hold = 0.0  # Static: a launch here must not hold the next suite's papers.
 	SaveManager.save = _real_save
 	TranslationServer.set_locale(_locale)
@@ -1251,17 +1252,18 @@ func _duck_on(bus_name: String) -> Vector2:
 
 
 func _full_duck() -> Vector2:
-	return Vector2(WarSheet.DUCK_DB, WarSheet.MUFFLE_DB)
+	return Mix.AWAY
 
 
 func test_opening_the_telescope_damps_the_desk_sounds_but_not_the_music() -> void:
 	var view := _view()
 	view.open()
 	view._process(TelescopeView.DAMP_IN / 2.0)
-	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing in.
+	assert_float(_duck_on("SfxDesk").x).is_equal_approx(Mix.AWAY.x / 2.0, 0.01)  # Easing in.
 	view._process(TelescopeView.DAMP_IN / 2.0)
-	assert_vector(_duck_on("SFX")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
-	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)  # The music goes on as usual.
+	assert_vector(_duck_on("SfxDesk")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
+	assert_vector(_duck_on("SfxSpace")).is_equal(Vector2.ZERO)  # The view's own sounds in front,
+	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)  # and the music goes on as usual.
 	view.close()
 	view.hide()
 	view._process(TelescopeView.DAMP_OUT)
@@ -1274,29 +1276,29 @@ func test_leaving_the_telescope_brings_the_desk_sounds_back() -> void:
 	view.close()
 	view.hide()  # Faded out.
 	view._process(TelescopeView.DAMP_OUT / 2.0)
-	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing out.
+	assert_float(_duck_on("SfxDesk").x).is_equal_approx(Mix.AWAY.x / 2.0, 0.01)  # Easing out.
 	view._process(TelescopeView.DAMP_OUT / 2.0)
-	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+	assert_vector(_duck_on("SfxDesk")).is_equal(Vector2.ZERO)
 
 
 func test_leaving_the_scene_from_the_telescope_never_leaves_the_desk_damped() -> void:
 	var view := _view()
 	view.open()
 	view._process(TelescopeView.DAMP_IN)
-	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB, 0.01)
+	assert_float(_duck_on("SfxDesk").x).is_equal_approx(Mix.AWAY.x, 0.01)
 	remove_child(view.get_parent())  # A load, the menu: auto_free frees it.
-	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+	assert_vector(_duck_on("SfxDesk")).is_equal(Vector2.ZERO)
 
 
 func test_the_telescope_and_a_war_damping_at_once_take_the_deeper() -> void:
-	WarSheet.duck(1.0)
-	WarSheet.duck(0.5, TelescopeView.DAMPED, &"telescope")
-	assert_vector(_duck_on("SFX")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
-	WarSheet.duck(0.0)  # The war ends: the telescope's damping stays.
-	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)
+	Mix.hold(&"war", {&"SfxDesk": Mix.AWAY})
+	Mix.set_focus(Mix.Table.SPACE, 0.5)
+	assert_vector(_duck_on("SfxDesk")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
+	Mix.release(&"war")  # The war ends: the telescope's damping stays.
+	assert_float(_duck_on("SfxDesk").x).is_equal_approx(Mix.AWAY.x / 2.0, 0.01)
 	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
-	WarSheet.duck(0.0, TelescopeView.DAMPED, &"telescope")
-	assert_vector(_duck_on("SFX")).is_equal(Vector2.ZERO)
+	Mix.set_focus(Mix.Table.SPACE, 0.0)
+	assert_vector(_duck_on("SfxDesk")).is_equal(Vector2.ZERO)
 
 
 func test_the_telescope_board_sounds_stay_clear_while_the_desk_is_damped() -> void:
@@ -1304,17 +1306,20 @@ func test_the_telescope_board_sounds_stay_clear_while_the_desk_is_damped() -> vo
 	var players := view.find_children("*", "AudioStreamPlayer", true, false)
 	assert_int(players.size()).is_greater_equal(25)
 	for player: AudioStreamPlayer in players:
-		assert_str(player.bus).override_failure_message(str(view.get_path_to(player))).is_equal("War")
-	assert_bool(WarSheet.DUCKED.has(&"War")).is_false()  # No duck ever touches the War bus.
+		assert_str(player.bus).override_failure_message(str(view.get_path_to(player))).is_equal("SfxSpace")
+	Mix.set_focus(Mix.Table.SPACE, 1.0)
+	assert_vector(_duck_on("SfxSpace")).is_equal(Vector2.ZERO)  # In front while the view shows.
 
 
 func test_the_sfx_slider_still_sets_the_telescope_sounds() -> void:
-	var war := AudioServer.get_bus_index("War")
+	var space := AudioServer.get_bus_index("SfxSpace")
+	assert_str(String(AudioServer.get_bus_send(space))).is_equal("SFX")  # Through the slider's bus.
+	var sfx := AudioServer.get_bus_index("SFX")
 	var settings := SettingsResource.new()
 	settings.sfx_volume = 0.5
-	assert_float(AudioServer.get_bus_volume_db(war)).is_equal_approx(linear_to_db(0.5), 0.01)
+	assert_float(AudioServer.get_bus_volume_db(sfx)).is_equal_approx(linear_to_db(0.5), 0.01)
 	settings.sfx_muted = true
-	assert_bool(AudioServer.is_bus_mute(war)).is_true()
+	assert_bool(AudioServer.is_bus_mute(sfx)).is_true()
 	settings.sfx_muted = false
 	settings.sfx_volume = 1.0
 

@@ -30,16 +30,33 @@ func test_an_fps_cap_leaves_two_frames_of_headroom_and_infinity_uncaps() -> void
 
 
 func test_the_war_sounds_follow_the_sfx_slider_and_mute() -> void:
-	var war := AudioServer.get_bus_index("War")
+	var sfx := AudioServer.get_bus_index("SFX")
+	assert_str(String(AudioServer.get_bus_send(AudioServer.get_bus_index("SfxMap")))).is_equal("SFX")  # The war's table.
 	var settings := SettingsResource.new()
 	settings.sfx_volume = 0.5
 	settings.sfx_muted = true
-	assert_float(AudioServer.get_bus_volume_db(war)).is_equal_approx(linear_to_db(0.5), 0.01)
-	assert_bool(AudioServer.is_bus_mute(war)).is_true()
+	assert_float(AudioServer.get_bus_volume_db(sfx)).is_equal_approx(linear_to_db(0.5), 0.01)
+	assert_bool(AudioServer.is_bus_mute(sfx)).is_true()
 	settings.sfx_volume = 1.0
 	settings.sfx_muted = false
-	assert_float(AudioServer.get_bus_volume_db(war)).is_equal_approx(0.0, 0.01)
-	assert_bool(AudioServer.is_bus_mute(war)).is_false()
+	assert_float(AudioServer.get_bus_volume_db(sfx)).is_equal_approx(0.0, 0.01)
+	assert_bool(AudioServer.is_bus_mute(sfx)).is_false()
+
+
+func test_the_radio_filter_switch_never_touches_the_minutes_silence() -> void:
+	var settings := SettingsResource.new()
+	Mix.hold(&"silence", {&"Radio": Vector2(-80.0, 0.0)})
+	settings.radio_filter = false
+	var radio := AudioServer.get_bus_index("Radio")
+	var held := false
+	for i in AudioServer.get_bus_effect_count(radio):
+		if AudioServer.get_bus_effect(radio, i) is AudioEffectAmplify:
+			held = AudioServer.is_bus_effect_enabled(radio, i)
+		else:
+			assert_bool(AudioServer.is_bus_effect_enabled(radio, i)).is_false()  # Played clean,
+	assert_bool(held).is_true()  # and still silent.
+	settings.radio_filter = true
+	Mix.release(&"silence")
 
 
 func test_the_fights_music_follows_the_music_slider_and_mute() -> void:

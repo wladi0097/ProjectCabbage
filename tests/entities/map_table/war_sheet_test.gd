@@ -16,9 +16,11 @@ func before_test() -> void:
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
 	FarmTv.away = false
+	Mix.reset()
 
 
 func after_test() -> void:
+	Mix.reset()
 	FarmRegister.lamp_held = false
 	BossReport.hold = 0.0
 	FarmTv.away = false
@@ -866,17 +868,19 @@ func test_while_a_war_is_on_every_other_sound_sits_in_the_background_and_eases_b
 	var volumes := [AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")), AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))]
 	var sheet := _sheet()
 	sheet._process(WarSheet.DUCK_IN / 2.0)
-	assert_float(_duck_on("SFX").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing in.
+	assert_float(_duck_on("SfxDesk").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing in.
 	sheet._process(WarSheet.DUCK_IN / 2.0)
-	for bus_name: String in ["Music", "SFX"]:
+	for bus_name: String in ["Music", "SfxDesk"]:
 		assert_vector(_duck_on(bus_name)).is_equal_approx(Vector2(WarSheet.DUCK_DB, WarSheet.MUFFLE_DB), Vector2(0.01, 0.01))
-	assert_float(_duck_on("War").x).is_equal(0.0)  # The war itself stays in front.
+	Mix.set_focus(Mix.Table.MAP, 1.0)  # At the map, where the war is:
+	assert_vector(_duck_on("SfxMap")).is_equal(Vector2.ZERO)  # the war itself stays in front.
+	Mix.set_focus(Mix.Table.MAP, 0.0)
 	assert_array([AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")), AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))]).is_equal(volumes)  # The sliders' volumes are left alone.
 	assert_bool(sheet.abort()).is_true()
 	sheet._process(WarSheet.DUCK_OUT / 2.0)
 	assert_float(_duck_on("Music").x).is_equal_approx(WarSheet.DUCK_DB / 2.0, 0.01)  # Easing out.
 	sheet._process(WarSheet.DUCK_OUT / 2.0)
-	for bus_name: String in ["Music", "SFX"]:
+	for bus_name: String in ["Music", "SfxDesk"]:
 		assert_vector(_duck_on(bus_name)).is_equal(Vector2.ZERO)
 
 
@@ -888,18 +892,18 @@ func test_a_war_cut_off_by_leaving_the_scene_gives_every_sound_back_at_once() ->
 	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
 
 
-func test_every_war_sound_plays_on_the_war_bus() -> void:
+func test_every_war_sound_plays_on_the_map_tables_bus() -> void:
 	var sheet := _sheet()
 	var players := sheet.find_children("*", "AudioStreamPlayer3D", true, false)
 	assert_int(players.size()).is_greater_equal(25)
 	for player: AudioStreamPlayer3D in players:
-		assert_str(player.bus).override_failure_message(str(sheet.get_path_to(player))).is_equal("War")
+		assert_str(player.bus).override_failure_message(str(sheet.get_path_to(player))).is_equal("SfxMap")
 
 
 func test_under_the_war_duck_desk_sounds_are_damped_but_still_heard() -> void:
 	var sheet := _sheet()
 	sheet._process(WarSheet.DUCK_IN)
-	for bus_name: String in ["Music", "SFX"]:
+	for bus_name: String in ["Music", "SfxDesk"]:
 		var bus := AudioServer.get_bus_index(bus_name)
 		for i in AudioServer.get_bus_effect_count(bus):
 			# A low-pass took a coin's clink 41 dB down (measured): only a shelf with a floor muffles.
@@ -909,7 +913,7 @@ func test_under_the_war_duck_desk_sounds_are_damped_but_still_heard() -> void:
 		assert_float(depth.x).is_equal_approx(-12.0, 0.01)  # Damped,
 		assert_float(depth.x + depth.y).is_greater_equal(-20.0)  # even the highest clink at most 20 dB down,
 		assert_float(depth.y).is_less(-3.0)  # and muffled.
-	assert_float(WarSheet.DUCK_HZ).is_equal(800.0)
+	assert_float(Mix.SHELF_HZ).is_equal(800.0)
 
 
 func test_no_boss_paper_comes_while_a_war_is_on_it_waits_until_the_sheet_has_left() -> void:

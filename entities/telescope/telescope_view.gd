@@ -12,15 +12,13 @@ extends Control
 ## running behind it. The slip's second line names the stage. It holds THE SURVEY (`survey`), stepped every frame after the launch, open or
 ## closed, and drawn by the Universe while the view is open; the SURVEY tab in the tab row along the bottom edge (SURVEY, TO DESK, HELP) slides
 ## its tree sheet in.
-## While the view shows, the desk behind it sounds damped (the SFX bus eased into WarSheet.duck); the
-## music plays on as usual. The view's own sounds (`Sounds`, the Universe's, the sheet's) play on the War
-## bus, clear of every duck and still under the SFX slider (SettingsResource.sfx_volume).
+## While the view shows, the desk behind it sounds damped (the SPACE table's focus in Mix eased in); the
+## music plays on as usual. The view's own sounds (`Sounds`, the Universe's, the sheet's, the rocket
+## site's) play on SfxSpace, in front while the view shows and under the SFX slider.
 
 const FADE_TIME := 0.35
-## The desk's damping: only the SFX bus (never Music), in over DAMP_IN s as the view opens, out over
-## DAMP_OUT s once it has gone.
-const WarSheet := preload("res://entities/map_table/war_sheet.gd")
-const DAMPED: Array[StringName] = [&"SFX"]
+## The SPACE focus (Mix.set_focus): in over DAMP_IN s as the view opens, out over DAMP_OUT s once it
+## has gone. The music is never damped by it.
 const DAMP_IN := 0.35
 const DAMP_OUT := 0.6
 ## A sound under `Sounds` plays at most once every SOUND_GAP s; OVERFLOW going out (it can send from
@@ -246,7 +244,7 @@ func _process(delta: float) -> void:
 	var damp := move_toward(_damped, 1.0 if visible else 0.0, delta / (DAMP_IN if visible else DAMP_OUT))
 	if damp != _damped:
 		_damped = damp
-		WarSheet.duck(damp, DAMPED, &"telescope")
+		Mix.set_focus(Mix.Table.SPACE, damp)
 	_cover_desk()
 	if SaveManager.save.rocket_launched:
 		_file_tier()
@@ -536,7 +534,7 @@ func show_help(on: bool) -> void:
 		play_sound(&"SheetOut" if on else &"SheetBack")
 
 
-## Plays sound `what` (the node of that name under `Sounds`, on the clear War bus) while the view shows,
+## Plays sound `what` (the node of that name under `Sounds`, on SfxSpace) while the view shows,
 ## at most once every SOUND_GAP s (OVERFLOW going out: STANDING_GAP). False if it did not play.
 func play_sound(what: StringName) -> bool:
 	var player := _sounds.get_node_or_null(NodePath(String(what))) as AudioStreamPlayer
@@ -750,7 +748,7 @@ func covering_desk() -> bool:
 func _exit_tree() -> void:
 	if _damped > 0.0:
 		_damped = 0.0
-		WarSheet.duck(0.0, DAMPED, &"telescope")  # The scene left (a load, the menu): the desk is clear at once.
+		Mix.set_focus(Mix.Table.SPACE, 0.0)  # The scene left (a load, the menu): the desk is clear at once.
 	if covering_desk():
 		get_viewport().disable_3d = false
 	_covering = false

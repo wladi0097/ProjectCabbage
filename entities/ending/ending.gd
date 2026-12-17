@@ -18,12 +18,14 @@ signal _last_shot
 
 const Events := preload("res://globalScripts/game_events.gd")
 const Memo := preload("res://entities/milestone/milestone_memo.gd")
-const WarSheet := preload("res://entities/map_table/war_sheet.gd")
-## From the start through the end card the desk's sounds stop at once and stay silent (the SFX bus as
-## far down as its Duck goes) and the music plays at half (MUSIC_DB), through WarSheet.hold: the
-## sliders' volumes are left alone. The ending's own sounds (the gun, the bursts, the boss cards, the end
-## card, the room tone once the radio is shot) play on the War bus, which no duck touches.
-const QUIET: Dictionary = {&"SFX": Vector2(-80.0, 0.0), &"Music": Vector2(-6.0, 0.0)}
+## From the start through the end card every table's sounds and the room tone stop at once and stay
+## silent (their buses as far down as their Duck goes) and the music plays at half, through Mix hold
+## `ending`: the sliders' volumes are left alone. The ending's own sounds (the gun, the bursts, the boss
+## cards, the end card, the room tone once the radio is shot) play on SfxUi, which nothing ducks.
+const QUIET: Dictionary = {
+	&"SfxDesk": Vector2(-80.0, 0.0), &"SfxMap": Vector2(-80.0, 0.0), &"SfxFarm": Vector2(-80.0, 0.0),
+	&"SfxSpace": Vector2(-80.0, 0.0), &"SfxRoom": Vector2(-80.0, 0.0), &"Music": Vector2(-6.0, 0.0),
+}
 
 ## The steps, in order. card: the boss card's text (level: how deranged, voice: its recording);
 ## view: the camera's (desk, tv, map; the walls show from the desk view); group: its shootables; hum: the low hum's level;
@@ -199,7 +201,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	WarSheet.hold({}, &"ending")  # A load, the menu, the new game: the desk and the music come back.
+	Mix.release(&"ending")  # A load, the menu, the new game: the desk and the music come back.
 	Hand.locked = false
 	Hand.locked_cursor = Input.MOUSE_MODE_VISIBLE
 	FarmTv.away = false
@@ -435,16 +437,21 @@ func _stop(target: Node) -> void:
 		station.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## The desk falls silent at once (every desk sound playing stops, the SFX bus stays down) and the music
-## goes to half (QUIET).
+## The desk falls silent at once (every sound playing on a silenced bus stops, the buses stay down) and
+## the music goes to half (QUIET).
 func quiet_desk() -> void:
-	WarSheet.hold(QUIET, &"ending")
+	Mix.hold(&"ending", QUIET)
 	for player in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
-		if (player as AudioStreamPlayer).bus == &"SFX":
+		if silenced((player as AudioStreamPlayer).bus):
 			(player as AudioStreamPlayer).stop()
 	for player in get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false):
-		if (player as AudioStreamPlayer3D).bus == &"SFX":
+		if silenced((player as AudioStreamPlayer3D).bus):
 			(player as AudioStreamPlayer3D).stop()
+
+
+## Whether the ending silences bus `bus` (QUIET to the floor; the music is only halved).
+static func silenced(bus: StringName) -> bool:
+	return (QUIET.get(bus, Vector2.ZERO) as Vector2).x <= Mix.FLOOR_DB
 
 
 func _silence() -> void:
@@ -452,7 +459,7 @@ func _silence() -> void:
 		(player as AudioStreamPlayer).stop()
 	if ambience != null:
 		ambience.set(&"radio_gone", true)
-		ambience.bus = &"War"  # The room tone comes back through the silenced desk.
+		ambience.bus = &"SfxUi"  # The room tone comes back through the silenced desk.
 	_cards.heartbeat(true)
 
 
@@ -531,7 +538,7 @@ func _end() -> void:
 	if _end_card.has_signal(&"scroll_started"):
 		_end_card.connect(&"scroll_started", _quiet_turn)
 	await _end_card.play()
-	WarSheet.hold({}, &"ending")
+	Mix.release(&"ending")
 	running = false
 	ended = true
 	finished.emit()

@@ -121,22 +121,22 @@ static func camera_shake_allowed() -> bool:
 @export var sfx_volume := 1.0:
 	set(volume):
 		sfx_volume = volume
-		for bus in ['SFX', 'War']:  # The war's and the telescope's own sounds (War bus, kept clear of every duck) follow the SFX slider.
-			AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), linear_to_db(volume))
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index('SFX'), linear_to_db(volume))  # Every Sfx* table bus sends into it.
 
 @export var sfx_muted := false:
 	set(is_muted):
 		sfx_muted = is_muted
-		for bus in ['SFX', 'War']:
-			AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), is_muted)
+		AudioServer.set_bus_mute(AudioServer.get_bus_index('SFX'), is_muted)
 
 ## The desk radio's old-set sound (band-pass, crackle, squash on the Radio bus); off plays it clean.
+## The bus's Duck (Amplify) is Mix's, never switched here.
 @export var radio_filter := true:
 	set(on):
 		radio_filter = on
 		var bus := AudioServer.get_bus_index('Radio')
 		for i in AudioServer.get_bus_effect_count(bus) if bus >= 0 else 0:
-			AudioServer.set_bus_effect_enabled(bus, i, on)
+			if not AudioServer.get_bus_effect(bus, i) is AudioEffectAmplify:
+				AudioServer.set_bus_effect_enabled(bus, i, on)
 
 # -- Gameplay --
 @export var language := "":

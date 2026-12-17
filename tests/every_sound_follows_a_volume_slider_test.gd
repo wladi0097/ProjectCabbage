@@ -1,11 +1,15 @@
 extends GdUnitTestSuite
 ## Every sound must answer to the Music or the SFX slider. A player left on Master (Godot's default)
-## or a bus that bypasses both sliders plays at full volume whatever the settings say.
+## or a bus that bypasses both sliders plays at full volume whatever the settings say. Effects play on
+## their table's bus (Mix, research/sound-mix-plan.md), never on plain SFX: tools/assign_buses.py
+## puts them there.
 
 const LOCK := preload("res://tests/gdmaim_lock_test.gd")
 const PLAYER := r'^node name="([^"]+)" type="AudioStreamPlayer(?:2D|3D)?"'
 ## The settings' master test tone is the one sound meant for the Master slider alone.
 const ON_MASTER := ["res://ui/sub/settings_ui.tscn:MasterAudioTest"]
+## The slider's own bus and the old war bus: no sound plays on either directly.
+const NEVER := ["SFX", "War"]
 
 
 func test_every_audio_player_in_a_scene_sits_on_a_real_bus_other_than_master() -> void:
@@ -24,10 +28,31 @@ func test_every_audio_player_in_a_scene_sits_on_a_real_bus_other_than_master() -
 			var bus := b.get_string(1) if b != null else "Master"
 			if where in ON_MASTER:
 				continue
-			if bus == "Master" or AudioServer.get_bus_index(bus) < 0:
+			if bus == "Master" or bus in NEVER or AudioServer.get_bus_index(bus) < 0:
 				bad.append("%s (bus %s)" % [where, bus])
 	assert_int(seen).is_greater(100)
-	assert_array(bad).override_failure_message("Put these on Music, SFX, Radio, War or WarMusic:\n" + "\n".join(bad)).is_empty()
+	assert_array(bad).override_failure_message("Run tools/assign_buses.py, or put these on a table's Sfx* bus, Music, Radio or WarMusic:\n" + "\n".join(bad)).is_empty()
+
+
+func test_every_sound_made_or_routed_in_code_names_a_table_bus_not_sfx_or_war() -> void:
+	var named := RegEx.create_from_string(r'bus\b[^=\n]*= &?"(SFX|War)"')
+	var bad: Array[String] = []
+	for path in scripts():
+		var m := named.search(FileAccess.get_file_as_string(path))
+		if m != null:
+			bad.append("%s: %s" % [path, m.get_string()])
+	assert_array(bad).is_empty()
+
+
+func test_every_table_bus_sends_into_the_sfx_slider_and_the_war_bus_is_gone() -> void:
+	var tables := 0
+	for i in AudioServer.bus_count:
+		var bus_name := AudioServer.get_bus_name(i)
+		if bus_name.begins_with("Sfx"):
+			tables += 1
+			assert_str(String(AudioServer.get_bus_send(i))).override_failure_message(bus_name).is_equal("SFX")
+	assert_int(tables).is_equal(6)  # Desk, Map, Farm, Space, Room, Ui.
+	assert_int(AudioServer.get_bus_index("War")).is_equal(-1)
 
 
 func test_every_audio_player_made_in_code_gets_a_bus() -> void:
@@ -41,8 +66,8 @@ func test_every_audio_player_made_in_code_gets_a_bus() -> void:
 	assert_array(bad).is_empty()
 
 
-## Each bus but Master moves with exactly one slider: by sending into Music or SFX, or (War, WarMusic,
-## kept clear of the war's duck) because the slider's setter drives it too.
+## Each bus but Master moves with exactly one slider: by sending into Music or SFX, or (WarMusic, kept
+## clear of the war's duck) because the slider's setter drives it too.
 func test_every_bus_follows_exactly_one_volume_slider() -> void:
 	var settings := SettingsResource.new()
 	settings.music_volume = 1.0
