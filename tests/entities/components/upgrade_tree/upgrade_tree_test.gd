@@ -100,13 +100,80 @@ func test_the_farm_tree_buys_a_findings_node_with_findings() -> void:
 	assert_int(save.coins).is_equal(100000)
 
 
-func test_closing_the_tree_hands_back_the_nodes_marked_new_once() -> void:
+## A save that has opened the projector once (nothing new), then bought slogan_1: slogan_2 is new.
+func _slogan_save() -> SaveGame:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(["projector", "street_posters"])
-	save.projector_opened = true
+	UpgradeTree.first_look(Projector, save)
+	save.tree_bought.append("slogan_1")
+	return save
+
+
+func test_a_newly_available_node_shows_a_new_tag_on_the_next_open() -> void:
+	var tree := _tree(Projector, _slogan_save())
+	assert_array(tree.new_tags()).is_equal(["slogan_2"])
+
+
+func test_a_new_node_counts_as_seen_after_a_moment_on_show_and_has_no_tag_on_the_next_open() -> void:
+	var save := _slogan_save()
 	var tree := _tree(Projector, save)
-	assert_array(Array(tree.close())).is_equal(Projector.fresh(save))
-	assert_array(Array(tree.close())).is_empty()
+	tree._process(UpgradeTree.SEEN_TIME / 2.0)
+	assert_bool(save.tree_seen.has("slogan_2")).is_false()
+	tree._process(UpgradeTree.SEEN_TIME)
+	assert_bool(save.tree_seen.has("slogan_2")).is_true()
+	assert_array(tree.new_tags()).is_equal(["slogan_2"])  # Still marked for the rest of this showing.
+	tree.close()
+	tree.light = 0.0
+	tree._process(0.016)
+	tree.light = 1.0
+	tree._process(0.016)
+	assert_array(tree.new_tags()).is_empty()
+	assert_array(tree.edge_marks()).is_empty()
+
+
+func test_a_glance_too_short_to_read_leaves_the_node_new_for_next_time() -> void:
+	var save := _slogan_save()
+	var tree := _tree(Projector, save)
+	tree._process(0.3)
+	tree.light = 0.0
+	tree._process(0.016)
+	tree.light = 1.0
+	tree._process(0.016)
+	assert_array(tree.new_tags()).is_equal(["slogan_2"])
+
+
+func test_a_node_that_turns_up_while_the_view_is_open_is_new_at_once() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	var tree := _tree(Projector, save)
+	assert_array(tree.new_tags()).is_empty()
+	save.tree_bought.append("slogan_1")
+	tree._process(0.016)
+	assert_array(tree.new_tags()).has_size(1)
+
+
+func test_an_off_screen_new_node_shows_an_edge_marker_pointing_its_way() -> void:
+	var tree := _tree(Projector, _slogan_save())
+	var at: Vector2 = tree._wheel()[0] + Projector.node_data("slogan_2").at * tree._wheel()[1]
+	tree._pan += tree.size / 2.0 - at  # Centred: its tag alone.
+	assert_array(tree.edge_marks()).is_empty()
+	tree._pan += Vector2(tree.size.x * 2.0, 0.0)  # Panned far right: the node is off the right edge.
+	var marks := tree.edge_marks()
+	assert_int(marks.size()).is_equal(1)
+	assert_str(marks[0][0]).is_equal("slogan_2")
+	assert_float(marks[0][1].x).is_equal_approx(tree.size.x - UpgradeTree.EDGE_INSET, 0.5)
+	assert_float(marks[0][2].x).is_greater(0.9)
+
+
+func test_an_old_save_opens_every_tree_with_nothing_marked_new() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.tree_bought = PackedStringArray(["slogan_1"])
+	save.findings = 1000
+	for rules: Variant in [Projector, FarmTree, SurveyTree, DepotResearch]:
+		var tree := _tree(rules, save)
+		assert_array(tree.new_tags()).override_failure_message(str(rules.SEEN)).is_empty()
+		assert_array(UpgradeTree.unseen(rules, save)).override_failure_message(str(rules.SEEN)).is_empty()
 
 
 func test_a_node_is_paid_in_coins_unless_it_says_findings() -> void:
@@ -425,15 +492,18 @@ func test_a_view_that_jumps_to_its_zoom_is_drawn_sharp_at_once() -> void:
 	assert_vector((tree.get_node("Layer") as Node2D).scale).is_equal(Vector2.ONE)
 
 
-func test_a_new_ring_is_a_closed_circle_of_its_radius_round_its_node() -> void:
-	var at := Vector2(300.0, 120.0)
-	var ring := UpgradeTree.ring(at, 40.0)
-	assert_int(ring.size() % 2).is_equal(0)  # Line segments: pairs of points.
-	for point in ring:
-		assert_float(point.distance_to(at)).is_equal_approx(40.0, 0.001)
-	for i in range(1, ring.size() - 1, 2):  # Each segment starts where the last ended ...
-		assert_vector(ring[i]).is_equal_approx(ring[i + 1], Vector2.ONE * 0.001)
-	assert_vector(ring[ring.size() - 1]).is_equal_approx(ring[0], Vector2.ONE * 0.001)  # ... and the last closes it.
+func test_an_edge_marker_sits_inside_the_border_on_the_way_to_its_node() -> void:
+	var view := Rect2(0, 0, 1000, 600)
+	var mark := UpgradeTree.edge_point(view, Vector2(3000, 300), 20.0)
+	assert_vector(mark).is_equal_approx(Vector2(980, 300), Vector2.ONE * 0.01)
+	var corner := UpgradeTree.edge_point(view, Vector2(-500, -900), 20.0)
+	assert_bool(view.grow(-19.9).has_point(corner)).is_true()
+	assert_float((corner - view.get_center()).normalized().dot(Vector2(-1000, -1200).normalized())).is_equal_approx(1.0, 0.001)
+
+
+func test_a_node_on_view_needs_no_edge_marker() -> void:
+	var at := Vector2(500, 300)
+	assert_vector(UpgradeTree.edge_point(Rect2(0, 0, 1000, 600), at, 20.0)).is_equal(at)
 
 
 ## Tree `tree` with the mouse on it (or off it), action `action` held for `seconds`, in `steps` frames.
@@ -536,8 +606,7 @@ class OtherCurrencies:
 	static func requirement(_id: String, _save: SaveGame) -> Array:
 		return []
 
-	static func fresh(_save: SaveGame) -> Array[String]:
-		return []
+	const SEEN := &"survey_tree_seen"
 
 	static func themes_shown(_save: SaveGame) -> Array[bool]:
 		return []

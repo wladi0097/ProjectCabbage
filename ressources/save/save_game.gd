@@ -79,8 +79,14 @@ extends Resource
 @export var tree_bought := PackedStringArray()
 ## The projector screen has been pulled down once (until then its pull swings hard to be noticed).
 @export var projector_opened := false
-## Projector nodes the player has seen reachable (rolled the screen up after); newly reachable ones show as NEW.
+## Each upgrade tree's nodes the player has seen reachable (in view ~1.5 s, UpgradeTree.SEEN_TIME);
+## newly reachable ones show as NEW the next time that tree is on show. Empty: never opened, so the
+## first open counts everything as seen (UpgradeTree.FIRST_LOOK marks that). The projector's, CH2's
+## farm tree, the SURVEY sheet's, the depot's research.
 @export var tree_seen := PackedStringArray()
+@export var farm_tree_seen := PackedStringArray()
+@export var survey_tree_seen := PackedStringArray()
+@export var depot_tree_seen := PackedStringArray()
 ## Memos earned in this run (ids from MilestoneMemo's MEMOS), each reward applied once. The record
 ## of memos ever filed (the FILES folder, Steam) is the Profile's (globalScripts/profile.gd).
 @export var milestones := PackedStringArray()
