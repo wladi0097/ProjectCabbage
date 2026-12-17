@@ -7887,21 +7887,21 @@ NO STAFF ON THE BOOKS.,NO STAFF ON THE BOOKS.,KEIN PERSONAL IM BESTAND.,ЛИЧН
 Hire staff at the personnel depot first.,Hire staff at the personnel depot first.,Personal bitte zuerst im Personaldepot anfordern.,Сначала наймите личный состав на кадровом складе.,请先到人员补给站招聘人员。,Contrate antes personal en el depósito de personal.,まず人員補給所で人員を雇用してください。,Primeiro contrate pessoal no depósito de pessoal.,Najpierw zatrudnić ludzi w składzie personelu.,Recrutez d'abord du personnel au dépôt de personnel.,먼저 인력 보급소에서 인력을 채용하십시오.,Önce personel deposunda personel işe alın.,Prima assuma qualcuno al deposito del personale.,Nejdřív najměte personál v personálním depu.,Спершу найміть персонал у кадровому депо.
 QUARANTINE PROTOCOL,QUARANTINE PROTOCOL,QUARANTÄNEPROTOKOLL,КАРАНТИННЫЙ ПРОТОКОЛ,隔离规程,PROTOCOLO DE CUARENTENA,隔離規程,PROTOCOLO DE QUARENTENA,PROTOKÓŁ KWARANTANNY,PROTOCOLE DE QUARANTAINE,격리 규약,KARANTİNA PROTOKOLÜ,PROTOCOLLO DI QUARANTENA,KARANTÉNNÍ PROTOKOL,ПРОТОКОЛ КАРАНТИНУ
 "Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages no longer collide with other cabbages.","Spoilage is to be isolated, not relocated.
-Rotten (grey) cabbages no longer collide with other cabbages.","Verderb wird isoliert, nicht verlagert.
-Faule (graue) Kohlköpfe stoßen nicht mehr mit anderen Kohlköpfen zusammen.","Порчу следует изолировать, а не перемещать.
-Гнилые (серые) кочаны больше не сталкиваются с другими кочанами.","变质品应予隔离，而不是转移。
-烂掉的（灰色）卷心菜不再与其他卷心菜相撞。","La merma se aísla, no se reubica.
-Las coles podridas (grises) ya no chocan con las demás coles.","腐敗は移動ではなく隔離すること。
-腐った（灰色の）キャベツは、他のキャベツとぶつからなくなります。","A deterioração deve ser isolada, não realocada.
-Repolhos podres (cinza) não colidem mais com os outros repolhos.","Zepsucie należy izolować, a nie przemieszczać.
-Zgniłe (szare) kapusty nie zderzają się już z innymi kapustami.","L'avarie doit être isolée, pas déplacée.
-Les choux pourris (gris) ne heurtent plus les autres choux.","부패는 이동이 아니라 격리 대상입니다.
-썩은(회색) 양배추가 더 이상 다른 양배추와 부딪히지 않습니다.","Bozulma taşınmaz, izole edilir.
-Çürük (gri) lahanalar artık diğer lahanalarla çarpışmaz.","Il deterioramento va isolato, non spostato.
-I cavoli marci (grigi) non urtano più gli altri cavoli.","Kažení se izoluje, nepřemisťuje.
-Shnilé (šedé) hlávky se už nesrážejí s ostatními hlávkami.","Псування слід ізолювати, а не переміщувати.
-Гнилі (сірі) качани більше не стикаються з іншими качанами."
+Rotten (grey) cabbages no longer collide with other cabbages or the coin robots.","Spoilage is to be isolated, not relocated.
+Rotten (grey) cabbages no longer collide with other cabbages or the coin robots.","Verderb wird isoliert, nicht verlagert.
+Faule (graue) Kohlköpfe stoßen nicht mehr mit anderen Kohlköpfen oder den Münzrobotern zusammen.","Порчу следует изолировать, а не перемещать.
+Гнилые (серые) кочаны больше не сталкиваются с другими кочанами и с роботами для монет.","变质品应予隔离，而不是转移。
+烂掉的（灰色）卷心菜不再与其他卷心菜或硬币机器人相撞。","La merma se aísla, no se reubica.
+Las coles podridas (grises) ya no chocan con las demás coles ni con los robots de monedas.","腐敗は移動ではなく隔離すること。
+腐った（灰色の）キャベツは、他のキャベツやコインロボットとぶつからなくなります。","A deterioração deve ser isolada, não realocada.
+Repolhos podres (cinza) não colidem mais com os outros repolhos nem com os robôs de moedas.","Zepsucie należy izolować, a nie przemieszczać.
+Zgniłe (szare) kapusty nie zderzają się już z innymi kapustami ani z robotami do monet.","L'avarie doit être isolée, pas déplacée.
+Les choux pourris (gris) ne heurtent plus les autres choux ni les robots à pièces.","부패는 이동이 아니라 격리 대상입니다.
+썩은(회색) 양배추가 더 이상 다른 양배추나 동전 로봇과 부딪히지 않습니다.","Bozulma taşınmaz, izole edilir.
+Çürük (gri) lahanalar artık diğer lahanalarla ve para robotlarıyla çarpışmaz.","Il deterioramento va isolato, non spostato.
+I cavoli marci (grigi) non urtano più gli altri cavoli né i robot raccogli-monete.","Kažení se izoluje, nepřemisťuje.
+Shnilé (šedé) hlávky se už nesrážejí s ostatními hlávkami ani s roboty na mince.","Псування слід ізолювати, а не переміщувати.
+Гнилі (сірі) качани більше не стикаються з іншими качанами й роботами для монет."
 CONSOLIDATE LOOSE CHANGE,CONSOLIDATE LOOSE CHANGE,KLEINGELD KONSOLIDIEREN,КОНСОЛИДИРОВАТЬ МЕЛОЧЬ,整合零钱,CONSOLIDAR LA CALDERILLA,小銭の統合,CONSOLIDAR O TROCO,KONSOLIDACJA DROBNYCH,CONSOLIDATION DE LA MONNAIE,잔돈 통합,BOZUKLUKLARI KONSOLİDE ET,ACCORPAMENTO DEGLI SPICCIOLI,KONSOLIDACE DROBNÝCH,КОНСОЛІДУВАТИ ДРІБНЯКИ
 "Small coins are an administrative burden.
 Every 2 s the coins on the desk merge: 5 × $1 into a $5, 2 × $5 into a $10 and so on, up to $100. Faster and bigger merges on the projector.","Small coins are an administrative burden.

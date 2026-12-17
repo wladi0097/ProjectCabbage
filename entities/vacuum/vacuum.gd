@@ -9,7 +9,7 @@ extends Node3D
 ## full or the mat is clean drives home, beeps and empties: the coins fly from it to the tally. It
 ## then recharges on its dock for save.vacuum_rest seconds before it goes out again.
 ## Its lamp glows while out and blinks when full. The bodies are kinematic, so they nudge cabbages
-## aside. All the money logic is in CoinPile (vacuum_at, bank_from); coins in a bag still count in
+## aside (once the quarantine card is stamped, not rotten ones: Cabbage.quarantine). All the money logic is in CoinPile (vacuum_at, bank_from); coins in a bag still count in
 ## pending_value. Once TOKEN_CARD is stamped they also take the QA bay's resting report slips (one
 ## per bag slot) and, home, the slips fly from them into the Findings counter (QaBay.file_from).
 ## With a full bag of slips and coins on the mat, each unit alternates coin and slip trips (Trip); its
@@ -541,6 +541,10 @@ func _settle(unit: Unit) -> void:
 	query.shape = shape.shape
 	query.transform = unit.body.global_transform * shape.transform
 	query.collision_mask = CABBAGE_LAYER
+	var skip: Array[RID] = []  # Quarantined rotten ones pass through it, so they never keep it a ghost.
+	for other in unit.body.get_collision_exceptions():
+		skip.append(other.get_rid())
+	query.exclude = skip
 	unit.ghost = not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 	unit.body.collision_layer = Interactable.HOVER_LAYER if unit.ghost else SOLID_LAYER
 
@@ -612,6 +616,11 @@ func _add_unit() -> void:
 	unit.body.add_child(model)
 	unit.look = model
 	add_child(unit.body)
+	unit.body.add_to_group(Cabbage.VACUUM_GROUP)
+	for cabbage: Cabbage in get_tree().get_nodes_in_group(&"cabbages"):
+		if cabbage.rotten and cabbage._quarantined:  # Quarantine: rotten ones pass through it (Cabbage.quarantine).
+			cabbage.add_collision_exception_with(unit.body)
+			unit.body.add_collision_exception_with(cabbage)
 	unit.brush = model.get_node_or_null("Model/Brush")
 	unit.lamp = model.get_node("Model/Lamp").material_override
 	var dock: Node3D = $Dock
