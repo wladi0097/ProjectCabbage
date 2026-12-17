@@ -88,14 +88,14 @@ const World := preload("res://entities/map_table/world_register.gd")
 ## What the 1st .. 5th farm costs, in coins only (round 2 point 10: a farm is bought with money,
 ## haggled over with cabbages). Paced in tools/pace.py (`python tools/pace.py ch3`) against the
 ## farms-first player of the 2026-11-15 playtest (~$50K a minute at farm 4, ~$150K once the street
-## pays double): the fourth and fifth fit the WALL SAFE limit ($1.5M), the fifth comes about 10 min
-## after BRIBERY at the playtest's income.
+## pays double): the fourth and fifth fit the WALL SAFE limit ($1.5M). The fourth $600,000 and the
+## fifth $750,000 since the street memo pays +25%, not x2 (2026-12-17; tools/pace.py ch3).
 const PRICES: Array[Dictionary] = [
 	{coins = 60000},
 	{coins = 200000},
 	{coins = 450000},
-	{coins = 1200000},
-	{coins = 1600000},
+	{coins = 600000},
+	{coins = 750000},
 ]
 ## Each home site's price, times PRICES: by the head office or on a big parcel
 ## dearer, far out cheaper. A player who buys the cheapest site first pays 0.7 to 1.0 for
@@ -132,7 +132,7 @@ const HAGGLES: Array[Dictionary] = [
 	{low = 70, high = 120, bundle = 25},
 	{low = 130, high = 230, bundle = 50},
 	{low = 260, high = 500, bundle = 75},
-	{low = 30000, high = 70000, bundle = 15000},
+	{low = 15000, high = 30000, bundle = 7500},
 ]
 ## Who owns each home site and answers the letters: one name per site, the same every time.
 const OWNERS: Dictionary[StringName, String] = {

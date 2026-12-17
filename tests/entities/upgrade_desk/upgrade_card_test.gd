@@ -310,8 +310,8 @@ func test_every_card_that_needs_farms_prints_them_and_its_other_prices_on_the_ca
 		var left := UpgradeCard.PRICE_AT.x - UpgradeCard.PRICE_WIDTH * 0.5 - UpgradeCard.ALSO_GAP - UpgradeCard.also_width(shown, size, farms)
 		assert_float(left).override_failure_message(each.id).is_greater(-UpgradeCard.SIZE.x * 0.5)
 	assert_int(with_farms).is_greater(5)
-	# The farms and a second price share the line: sea lanes prints "13 [farm] + $4.000.000 + ¶200.000".
-	assert_str(UpgradeCard.also_text(UpgradeDesk.costs(UpgradeDesk.card_data("sea_lanes")), "findings")).is_equal("+ $4M +")
+	# The farms and a second price share the line: sea lanes prints "13 [farm] + $3.000.000 + ¶200.000".
+	assert_str(UpgradeCard.also_text(UpgradeDesk.costs(UpgradeDesk.card_data("sea_lanes")), "findings")).is_equal("+ $3M +")
 
 
 func test_on_paper_a_farm_count_is_drawn_with_the_farm_icon_after_it_and_cabbages_with_theirs_before() -> void:

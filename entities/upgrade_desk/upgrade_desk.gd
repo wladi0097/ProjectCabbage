@@ -292,7 +292,8 @@ Three more farms are for sale. Offer cabbages on their deeds to bring the price 
 	{id = "research_light", price = 25000, currency = "findings", title = "COMMISSION A RESEARCH LIGHT", needs = ["structured_farm", "negotiation"],
 		body = "Insight is scheduled. The schedule is lit.
 About every 150 s the ring light at the left of the desk glows cyan for 20 s. While it does, every cabbage taken into the research lab gives 2.5× the Findings (golden cabbages excluded). More on the projector."},
-	{id = "bribery", price = 1500000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
+	# $600,000: about 5 min of income at four farms with the street memo at +25% (tools/pace.py `ch3`).
+	{id = "bribery", price = 600000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
 		body = "Entered in the books as hospitality.
 The fifth farm on the country map is for sale. Its owner does not eat cabbage: its deed takes coins in an envelope. Same rules."},
 	# The war phase's trigger: dealt once NEGOTIATION is stamped (after BRIBERY in the queue, so it takes
@@ -313,9 +314,12 @@ Costs nothing: the farms are counted, not spent. Stamped, the board decides what
 	# THIS MEANS WAR paper has come: "take what is ours"; `event`). No effect here:
 	# the country sheets read save.stamped (FarmRegister.WAR_CARD): a farm nobody sells (at home the
 	# last three, abroad every one) gets a WAR ORDER whose stamp rolls out the war sheet. Plain stock,
-	# not the oxblood form: that is for chapter changes only (user 2026-11-14). $1,000,000, 5,000
-	# cabbages and ¶2,000 (the Findings ramp's first step; tools/pace.py `ch3 shy`).
-	{id = "war_mode", price = 1000000, also = {findings = 2000, stock = 5000}, title = "AUTHORISE HOSTILE ACQUISITIONS", event = "no_more_sellers", needs = ["bribery"],
+	# not the oxblood form: that is for chapter changes only (user 2026-11-14). $450,000, 5,000
+	# cabbages and ¶2,000 (the Findings ramp's first step; tools/pace.py `ch3 shy`). 2026-12-17: from
+	# the street memo's x2 to +25% chapter 3 earns ~0.6x from minute ~80, so the gates (BRIBERY, the
+	# fifth farm, this card) and the war line's coins came down (its Findings up as far as their climb
+	# allows: the archive sat full while coins were short); chapter 4's cards and rocket parts at 5/8.
+	{id = "war_mode", price = 450000, also = {findings = 2000, stock = 5000}, title = "AUTHORISE HOSTILE ACQUISITIONS", event = "no_more_sellers", needs = ["bribery"],
 		body = "They will not sell. Selling was a courtesy.
 You can now take the farms nobody will sell by war, starting with Kohlmark's last three. Click one on its country's map for a war order, then stamp the order to roll out its war sheet."},
 	# The world map (plain stock: it opens no chapter). Needs GameEvents.HOME_SELLERS farms
@@ -332,7 +336,7 @@ Opens the 16 farms abroad, each taken by war. A world chart arrives in the holde
 	# street's full-sale price is 19% higher (save.marketing x TAX_FREE) and the chalked price goes up
 	# with it. The home farms past the fifth are taken by war on the country sheet (the war card,
 	# FarmRegister.WAR_CARD). PROVISIONAL price, paced in tools/pace.py (`python tools/pace.py ch3`).
-	{id = "no_taxes", price = 3500000, also = {findings = 120000}, home_farms = 8, title = "NO MORE TAXES ON CABBAGES", needs = ["world_map"],
+	{id = "no_taxes", price = 2500000, also = {findings = 120000}, home_farms = 8, title = "NO MORE TAXES ON CABBAGES", needs = ["world_map"],
 		body = "Taxing cabbages was found to be an oversight. It has been corrected.
 The 19% tax on cabbages is abolished and the company keeps it: every cabbage sells for 19% more."},
 	# The sea (plain stock: it opens no chapter). A farm abroad can be attacked only in a country next
@@ -341,7 +345,7 @@ The 19% tax on cabbages is abolished and the company keeps it: every cabbage sel
 	# country's 8 and Sulvania's 3, where the lanes start, with either neighbour's 2); before it no
 	# farm lies anywhere else, so `farms` counts just those. Paid in Findings and coins (the charts are
 	# research). No effect here: the world sheet reads save.stamped. PROVISIONAL price (tools/pace.py ch3).
-	{id = "sea_lanes", price = 200000, currency = "findings", also = {coins = 4000000}, farms = 13, title = "SEA LANES", needs = ["no_taxes"],
+	{id = "sea_lanes", price = 200000, currency = "findings", also = {coins = 3000000}, farms = 13, title = "SEA LANES", needs = ["no_taxes"],
 		body = "Water is not a border. It is a delay.
 You can now attack farms across the sea: in any country that a sea lane on the world chart links to one that is wholly ours."},
 	# The war line (research/war-contract.md): beside the main line from the world map on, never behind
@@ -361,27 +365,27 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	# 10 s of income at the sixth farm, tools/pace.py ch3), and 10,000 cabbages from stock (2 min of the
 	# farms' harvest; it needs COMMANDEERED RAILWAY's 30,000 store). TACTICAL ADJUSTMENTS and STRATEGIC
 	# WITHDRAWAL take 15,000 and 20,000 cabbages on top of their coins the same way.
-	{id = "route_planning", price = 350000, also = {findings = 5000, stock = 10000}, farms = 6, title = "ISSUE PROJECTED ROUTE OVERLAYS", needs = ["world_map"],
+	{id = "route_planning", price = 250000, also = {findings = 5000, stock = 10000}, farms = 6, title = "ISSUE PROJECTED ROUTE OVERLAYS", needs = ["world_map"],
 		body = "While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
-	{id = "unit_charge", price = 1200000, also = {findings = 10000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
+	{id = "unit_charge", price = 600000, also = {findings = 15000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
 		body = "Every wall is a regulatory matter. Some are settled on contact.
 Hire restructuring charges at the personnel depot. Each walks to the first fence between it and the nearest defence and blows it up on contact, itself with it. A security-grade fence takes two charges."},
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
-	{id = "tactics", price = 1500000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
+	{id = "tactics", price = 800000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
 		body = "The plan may now be revised while it fails.
 You can keep placing staff in a hatched zone after the attack has started."},
-	{id = "unit_senior", price = 1700000, also = {findings = 45000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
+	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
 		body = "Slow, expensive and very hard to remove. Like all senior staff.
 Hire senior assets at the personnel depot. They take a great deal of punishment and go for the defences only. Each counts as two staff."},
-	{id = "unit_pult", price = 2000000, also = {findings = 60000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
+	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
 		body = "The cabbage has always been a projectile. Now it is a budget line.
 Hire cabbage-pult crews at the personnel depot. They lob cabbages over any fence at the nearest defence and hit whatever stands next to it. Each counts as two staff."},
-	{id = "retreat", price = 2400000, also = {findings = 80000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
+	{id = "retreat", price = 1600000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
-	{id = "unit_courier", price = 2700000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
+	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
 		body = "Next-day delivery. Signature not required.
 Hire express couriers at the personnel depot. They ride fast, hop any fence without breaking it and deliver themselves to the nearest defence."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
@@ -411,32 +415,32 @@ Starts chapter 4: a telescope is clamped to the window at once and nuclear forms
 	# tools/pace.py (`python tools/pace.py ch4`). ----
 	# Every mechanical number display turns into a green digital readout (entities/tally_machine/ and
 	# the other counters read save.stamped), and the purse holds NUMBERS_RAISE times as much (apply).
-	{id = "print_numbers", price = 10000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
+	{id = "print_numbers", price = 6000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
 		body = "You can hold up to $40M instead of $16M. Every counter becomes a digital readout that shows big sums short (4.5B)."},
 	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
-	{id = "critical_mass", price = 11000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
+	{id = "critical_mass", price = 7000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
 		body = "Payouts come in fewer, heavier coins: seven new coins, from $50K to $1B."},
-	{id = "nuclear_research", price = 12000000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
+	{id = "nuclear_research", price = 7500000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
 		body = "Higher prices, more Findings per cabbage and bigger harvests: NUCLEAR opens on the projector, ENRICHED SOIL on the farm tree."},
-	{id = "half_life", price = 74000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
+	{id = "half_life", price = 46000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
 		body = "New projector upgrades: stronger research cabbages, a higher Findings limit, golden cabbages worth more in the lab, and merges past the $10K coin."},
-	{id = "isotope_seed", price = 190000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
+	{id = "isotope_seed", price = 120000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
 		body = "New farm tree upgrades: squares ripen sooner (FORCED RIPENING) and more of them grow golden (MUTATION)."},
-	{id = "lead_storage", price = 250000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
+	{id = "lead_storage", price = 155000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
 		body = "New projector upgrades: storage past 999.9K cabbages (LEAD LINING) and golden cabbages that sell for more (DECAY PREMIUM: SALE)."},
-	{id = "reactor_machinery", price = 370000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
+	{id = "reactor_machinery", price = 230000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
 		body = "Faster farm hands and tractors (REACTOR DRIVES, farm tree). Your own sales and research pay more (HANDLED WITH TONGS, projector)."},
-	{id = "enrichment_cascade", price = 490000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
+	{id = "enrichment_cascade", price = 300000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
 		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
 	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
-	{id = "pressure_vessel", price = 560000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
+	{id = "pressure_vessel", price = 350000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
 		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	{id = "nuclear_family", price = 470000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
+	{id = "nuclear_family", price = 300000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
 		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
-	{id = "degenerate_matter", price = 1300000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
+	{id = "degenerate_matter", price = 800000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
 		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
 	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
 	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
@@ -448,17 +452,17 @@ Starts chapter 4: a telescope is clamped to the window at once and nuclear forms
 	# the tray's third slot. Coins and cabbages from stock (user 2026-11-28: the rocket is built from the
 	# core loop's cabbages), a minute or two of income and of the farm's growth each; kept small, since a
 	# store hoarded for a card stops the chute. Paced in tools/pace.py (`python tools/pace.py ch4`).
-	{id = "rocket_engine", price = 3000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["stars"],
+	{id = "rocket_engine", price = 2000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["stars"],
 		body = "The engine arrives at the launch site. Click the telescope and drag it onto the pad."},
-	{id = "rocket_fins", price = 10000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
+	{id = "rocket_fins", price = 6000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
 		body = "The fins arrive at the launch site. They go on the engine."},
-	{id = "rocket_tank_lower", price = 25000000, also = {stock = 20000}, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "nuclear_research"],
+	{id = "rocket_tank_lower", price = 16000000, also = {stock = 20000}, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "nuclear_research"],
 		body = "The lower tank arrives at the launch site. It goes on the fins."},
-	{id = "rocket_tank_upper", price = 40000000, also = {stock = 30000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
+	{id = "rocket_tank_upper", price = 25000000, also = {stock = 30000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
 		body = "The upper tank arrives at the launch site. It goes on the lower tank."},
-	{id = "rocket_guidance", price = 60000000, also = {stock = 40000}, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "half_life"],
+	{id = "rocket_guidance", price = 38000000, also = {stock = 40000}, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "half_life"],
 		body = "The guidance section arrives at the launch site. It goes on the upper tank."},
-	{id = "rocket_nose", price = 100000000, also = {stock = 60000}, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
+	{id = "rocket_nose", price = 62000000, also = {stock = 60000}, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
 		body = "The nose cone arrives at the launch site. It goes on top and completes the rocket."},
 	# The launch's paperwork (user 2026-11-28: the tray is never empty while the next step is not a
 	# card). Dealt as soon as the nose cone is stamped, printing what it waits for (share_wait: the
@@ -557,7 +561,7 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only
 	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). Half a minute
 	# of income when DEGENERATE MATTER is stamped (~$2B/min, tools/pace.py ch4 at 69:24).
-	{id = "no_bad_cabbages", price = 1000000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
+	{id = "no_bad_cabbages", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
@@ -574,11 +578,12 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: the map table puts TO
 	# FARM over TO DESK and the farm TV splits its back key into TO DESK / TO MAP
-	# (MapTable.SHORTCUT_CARD). Dealt with NEGOTIATION, when farms are bought with cabbages and the
-	# player shuttles between the map and the farm. Last in the queue, after the chain's end, so left
-	# in the tray with the other two optional cards it never holds back a chain card. 1,000 cabbages
-	# from stock: a comfort, under a minute of the farms' harvest then (tools/pace.py `ch3`).
-	{id = "farm_shortcut", price = 1000, currency = "stock", title = "FASTER TO OUR FARMS", needs = ["negotiation"],
+	# (MapTable.SHORTCUT_CARD). Dealt as soon as both ends exist: the farm TV (chapter 2) and the map
+	# table's way in, the field line (market_intelligence), like the holdings indicator (user
+	# 2026-12-17: at NEGOTIATION it came too late). Late in the queue, so it takes a slot only after
+	# the chain cards dealt with it. $8,000 like the indicator: a comfort, and coins, since a
+	# player who sells everything has few cabbages in stock (tools/pace.py `ch3`).
+	{id = "farm_shortcut", price = 8000, title = "FASTER TO OUR FARMS", needs = ["market_intelligence"],
 		body = "Time spent in corridors is not billable. The corridors have been shortened.
 Go between map and farm without passing the desk: a TO FARM button below TO DESK at the map table, and a TO MAP half on the TV's back key."},
 	# Merging (optional, GameEvents.DRY_LEFT; chapter 3, where the coins pile up): no effect here,
@@ -1255,6 +1260,8 @@ static func migrate(save: SaveGame) -> void:
 		save.tree_bought.append("lamp_mult_2")  # REVALUATION once went to ×6 in one step: the save keeps ×6, both steps bought.
 	if save.migration < 14:
 		refund_rejected_goods(save)
+	if save.migration < 15 and save.milestones.has(MEMO_STREET):  # Filed at x2: re-derived at today's bonus.
+		save.marketing *= MEMO_NOW / MEMO_WAS
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
@@ -1281,6 +1288,11 @@ const RETIRED_ANNEXES := {schedule_research = 15000, schedule_mini = 25000, sche
 ## golden by itself (HandSchedule.GOLD_CARDS): refunded and dropped (migration 12).
 const GOLD_ANNEX := "schedule_golden"
 const GOLD_ANNEX_PRICE := 5000
+## The street memo at 8,500 sold (MilestoneMemo units_10000) multiplied marketing by this until
+## migration 15 brought it down to MEMO_NOW, its `mul` today (chapter 3's bonuses of this kind: at most +25%).
+const MEMO_STREET := "units_10000"
+const MEMO_WAS := 2.0
+const MEMO_NOW := 1.25
 
 
 ## The handling schedule's projector annexes (blue $15,000, mini $25,000, gold $40,000) are gone:

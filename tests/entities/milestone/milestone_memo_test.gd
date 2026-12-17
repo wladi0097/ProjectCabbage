@@ -159,7 +159,7 @@ func test_the_six_original_memos_keep_their_bonus_so_old_saves_never_get_it_twic
 		assert_bool(Memo.memo(id).has("key")).override_failure_message(id).is_true()
 
 
-func test_the_street_pays_double_from_8500_cabbages_sold_under_its_old_id() -> void:
+func test_the_street_pays_a_quarter_more_from_8500_cabbages_sold_under_its_old_id() -> void:
 	var save := SaveGame.new()
 	save.milestones = PackedStringArray(["units_10", "units_25", "units_100", "units_250", "units_1000", "units_2500"])
 	save.sold = 8499
@@ -168,7 +168,7 @@ func test_the_street_pays_double_from_8500_cabbages_sold_under_its_old_id() -> v
 	assert_str(Memo.due(save).id).is_equal("units_10000")
 	var street := save.marketing
 	Memo.apply(save, Memo.due(save))
-	assert_float(save.marketing).is_equal_approx(street * 2.0, 0.0001)
+	assert_float(save.marketing).is_equal_approx(street * 1.25, 0.0001)  # Chapter 3: a quarter, never double.
 
 
 func test_a_memo_unlocks_the_steam_achievement_named_after_its_id_upper_cased() -> void:
@@ -794,7 +794,7 @@ func test_settling_a_start_save_earns_what_it_meets_once_without_filing_it() -> 
 	Memo.settle(save)
 	var street := save.marketing
 	assert_array(Array(save.milestones)).contains(["units_10", "units_10000"])
-	assert_float(street).is_equal_approx(1.25 * 2.0, 0.0001)  # units_25 and units_10000, each once.
+	assert_float(street).is_equal_approx(1.25 * 1.25, 0.0001)  # units_25 and units_10000, each once.
 	assert_dict(Memo.due(save)).is_empty()  # The world's first check finds nothing to file.
 	Memo.settle(save)
 	assert_float(save.marketing).is_equal_approx(street, 0.0001)
@@ -1085,3 +1085,11 @@ func test_the_demos_files_list_only_the_memos_the_demo_can_earn_and_the_full_gam
 	assert_bool(demo.all(func(m: Dictionary) -> bool: return m.get("chapter", 1) <= 1)).is_true()
 	assert_str(tab).is_equal("MEMOS  1 / %d" % demo.size())
 	assert_int(Memo.files_order(PackedStringArray()).size()).is_equal(Memo.MEMOS.size())
+
+
+## Bonuses for selling or holding enough that land in chapter 3 or later pay at most +25% each
+## (user 2026-12-17: the street's x2 at 8,500 sold made chapter 3 "crazy"; chapters 1-2 keep theirs).
+func test_no_sales_memo_from_chapter_3_on_pays_more_than_a_quarter() -> void:
+	for m: Dictionary in Memo.MEMOS:
+		if m.has("mul") and (m.get("chapter", 1) >= 3 or int(m.get("at", 0)) >= 8500):
+			assert_float(float(m.mul)).override_failure_message(m.id).is_less_equal(1.25)

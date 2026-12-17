@@ -59,11 +59,13 @@ const MEMOS := [
 	{id = "units_2500", steam = false, stat = "sold", at = 2500, key = "associate_speed", mul = 1.5, re = "LAMINATED",
 		how = "Sell 2.5K cabbages.", icon = "cabbage", note = "Your figures have been laminated.",
 		bonus = "Hired hands move 50% faster."},
-	# The street pays double from 8,500 sold (round 2 point 19: at 10,000 it came 13 min after the
-	# fourth farm, too late). The id stays units_10000: saves that filed it must not get the x2 twice.
-	{id = "units_10000", stat = "sold", at = 8500, key = "marketing", mul = 2.0, re = "A PLAQUE IS CONSIDERED",
+	# The street pays 25% more from 8,500 sold (round 2 point 19: at 10,000 it came 13 min after the
+	# fourth farm, too late). It lands in chapter 3, where a bonus of this kind is at most +25% (user
+	# 2026-12-17: the x2 made chapter 3 "crazy"; MEMO_WAS, UpgradeDesk.migrate 15). The id stays
+	# units_10000: saves that filed it must not get the bonus twice.
+	{id = "units_10000", stat = "sold", at = 8500, key = "marketing", mul = 1.25, re = "A PLAQUE IS CONSIDERED",
 		how = "Sell 8.5K cabbages.", icon = "cabbage", note = "A plaque is under consideration.",
-		bonus = "The street accepts prices twice as high."},
+		bonus = "The street accepts prices 25% higher."},
 	{id = "units_50000", stat = "sold", at = 50000, re = "THE PLAQUE IS RECONSIDERED", how = "Sell 50K cabbages.",
 		icon = "cabbage", note = "The plaque has been reconsidered."},
 	{id = "coins_1000", stat = "coins", at = 1000, re = "LIQUIDITY DETECTED", how = "Hold $1K at once.",
