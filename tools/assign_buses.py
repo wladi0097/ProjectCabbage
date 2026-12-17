@@ -32,10 +32,16 @@ FILES = {
     "entities/telescope/final_directive.tscn": "SfxDesk",  # Its beam lands on the desk.
     "entities/cabbage_gun/cabbage_gun.tscn": "SfxUi",  # The ending's own: clear of its silence.
     "entities/cabbage_gun/leaf_burst.tscn": "SfxUi",
+    "entities/boss_report/boss_report.tscn": "SfxUi",  # Screen overlays, shown at any table.
+    "entities/milestone/milestone_memo.tscn": "SfxUi",
 }
 # (scene, node name): single players off their scene's bus.
 NODES = {
     ("worlds/MainStoryWorld.tscn", "Ambience"): "SfxRoom",  # The room tone, heard at every table.
+    ("entities/farm_tv/farm_tv.tscn", "Thud"): "SfxDesk",  # The remote lands on the desk.
+    ("entities/farm_tv/farm_tv.tscn", "DeskClick"): "SfxDesk",  # The remote pressed on the desk.
+    ("entities/farm_tv/farm_tv.tscn", "DeskHover"): "SfxDesk",  # The remote hovered on the desk.
+    ("entities/map_table/map_table.tscn", "ViewIn"): "SfxDesk",  # Its lamp clicks as the pan leaves the desk.
 }
 
 REWRITTEN = re.compile(r'^(sound_bus|bus) = &"(SFX|War|Sfx\w*)"$')

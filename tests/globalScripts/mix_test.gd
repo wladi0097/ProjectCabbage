@@ -79,7 +79,21 @@ func test_a_scene_load_brings_every_table_and_hold_back() -> void:
 	Mix.reset()
 	for bus in TABLES:
 		assert_vector(Mix.depth(bus)).is_equal(Vector2.ZERO if bus == &"SfxDesk" else MixScript.AWAY)
-	assert_bool(get_tree().scene_changed.is_connected(Mix.reset)).is_true()
+
+
+func test_the_mix_clears_as_the_old_scene_leaves_so_the_new_scenes_ready_time_hold_stays() -> void:
+	var old: Node = auto_free(Node.new())
+	add_child(old)
+	Mix.watch(old)
+	Mix.set_focus(Mix.Table.FARM, 1.0)
+	Mix.hold(&"ending", {&"SfxFarm": Vector2(-80.0, 0.0)})
+	remove_child(old)  # A load takes the old scene out at once.
+	for bus in TABLES:
+		assert_vector(Mix.depth(bus)).is_equal(Vector2.ZERO if bus == &"SfxDesk" else MixScript.AWAY)
+	Mix.hold(&"war", {&"Music": Vector2(-12.0, -8.0)})  # The new scene's _ready.
+	get_tree().scene_changed.emit()  # Then the tree reports the change.
+	assert_vector(Mix.depth(&"Music")).is_equal(Vector2(-12.0, -8.0))
+	assert_bool(get_tree().scene_changed.is_connected(Mix.reset)).is_false()
 
 
 func test_the_sfx_slider_changes_every_tables_level() -> void:

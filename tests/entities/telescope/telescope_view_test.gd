@@ -44,6 +44,23 @@ func _universe(view: TelescopeView) -> Universe:
 	return view.get_node("%World/Universe") as Universe
 
 
+func test_a_shortcut_from_another_table_hands_the_quiet_desk_straight_to_the_telescope() -> void:
+	var view := _view()
+	Mix.set_focus(Mix.Table.FARM, 1.0)  # At the farm TV.
+	Mix.set_focus(Mix.Table.FARM, 0.0)  # TO SPACE: the set leaves in the dip ...
+	view.open(true)  # ... and the view opens in the same call.
+	assert_vector(Mix.depth(&"SfxDesk")).is_equal(Mix.AWAY)
+	assert_vector(Mix.depth(&"SfxSpace")).is_equal(Vector2.ZERO)
+	await await_idle_frame()
+	assert_vector(Mix.depth(&"SfxDesk")).is_equal(Mix.AWAY)  # No frame lets the desk come forward.
+
+
+func test_a_click_on_the_telescope_eases_the_desk_away_with_the_view() -> void:
+	var view := _view()
+	view.open()
+	assert_vector(Mix.depth(&"SfxDesk")).is_equal(Vector2.ZERO)
+
+
 func test_the_telescope_view_starts_closed() -> void:
 	assert_bool(_view().visible).is_false()
 

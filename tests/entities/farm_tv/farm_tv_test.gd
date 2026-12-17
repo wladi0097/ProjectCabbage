@@ -590,7 +590,7 @@ func test_pressing_to_space_on_the_set_opens_the_telescopes_view_with_the_camera
 func test_hovering_the_remote_ticks_once_and_not_again_while_the_hand_stays_on_it() -> void:
 	var farm_tv := _tv_at_desk()
 	var hit := farm_tv.get_node("Remote/Interactable") as Interactable
-	var tick := farm_tv.get_node("RemoteHover") as AudioStreamPlayer3D
+	var tick := farm_tv.get_node("DeskHover") as AudioStreamPlayer3D  # On the desk: the desk bus twin.
 	(farm_tv.get_node("Remote") as Node3D).visible = true
 	Hand._set_hovered(hit)
 	assert_bool(tick.playing).is_true()
@@ -603,7 +603,7 @@ func test_hovering_the_remote_ticks_once_and_not_again_while_the_hand_stays_on_i
 
 func test_clicking_the_remote_clicks_its_button() -> void:
 	var farm_tv := _tv_at_desk()
-	var click := farm_tv.get_node("Click") as AudioStreamPlayer3D
+	var click := farm_tv.get_node("DeskClick") as AudioStreamPlayer3D  # On the desk: the desk bus twin.
 	(farm_tv.get_node("Remote/Interactable") as Interactable).grabbed.emit()
 	assert_bool(click.playing).is_true()
 

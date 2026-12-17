@@ -316,9 +316,14 @@ func _process(delta: float) -> void:
 		Hand.show_tip(rocket.hovered_tip() if rocket != null else "")
 
 
-func open() -> void:
+## `at_once`: a shortcut from the map or the farm, the desk still away: the SPACE focus takes over in
+## full now, so the desk never comes forward between the two views.
+func open(at_once := false) -> void:
 	if visible:
 		return
+	if at_once:
+		_damped = 1.0
+		Mix.set_focus(Mix.Table.SPACE, 1.0)
 	if _refocus == null or not _refocus.is_running():
 		_show_universe(SaveManager.save.rocket_launched)
 	if SaveManager.save.rocket_launched:

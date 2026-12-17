@@ -630,7 +630,7 @@ func to_space() -> void:
 		_pan(false)
 		_pan_tween.kill()
 		_set_view(0.0)
-		telescope.look()
+		telescope.look(true)
 	if farm_tv != null:
 		farm_tv.dip(cut)
 	else:

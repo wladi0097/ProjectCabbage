@@ -211,7 +211,7 @@ func _ready() -> void:
 		_lamp_energy.append(light.light_energy)
 	var hit := $Remote/Interactable as Interactable
 	hit.grabbed.connect(_toggle)
-	hit.hovered.connect(func() -> void: $RemoteHover.cue(_remote.global_position))
+	hit.hovered.connect(func() -> void: $DeskHover.cue(_remote.global_position))  # On the desk: its bus.
 	hit.hovered.connect(_lift_remote.bind(1.0))
 	hit.unhovered.connect(_lift_remote.bind(0.0))
 	_glass.set_shader_parameter(&"screen_tex", _screen.get_texture())
@@ -442,7 +442,7 @@ func to_space() -> void:
 	_at_tv = false  # Takes nothing meanwhile (the dip eats Esc and the mouse).
 	dip(func() -> void:
 		leave()
-		telescope.look())
+		telescope.look(true))
 
 
 ## Switches the set to channel `channel` with a burst of static, kept in the save.
@@ -698,7 +698,7 @@ func _lift_remote(k: float) -> void:
 
 
 func _toggle() -> void:
-	$Click.cue(_remote.global_position)
+	$DeskClick.cue(_remote.global_position)  # The remote on the desk: the desk's bus.
 	_press_remote()
 	_pan(not _at_tv)
 
