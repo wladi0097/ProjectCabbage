@@ -35,7 +35,7 @@ line_spacing = -8.0
 
 [node name="Tick" type="AudioStreamPlayer3D" parent="." unique_id=566957312]
 stream = ExtResource("4_tick")
-volume_db = 2.0
+volume_db = -10.0
 max_polyphony = 2
 bus = &"SFX"
 script = ExtResource("3_cue")
@@ -43,10 +43,10 @@ min_interval = 0.05
 
 [node name="Combo" type="AudioStreamPlayer" parent="."]
 stream = SubResource("StingTakes")
-volume_db = -2.0
+volume_db = -8.0
 bus = &"SFX"
 
 [node name="Lost" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8_lost")
-volume_db = -8.0
+volume_db = -5.0
 bus = &"SFX"

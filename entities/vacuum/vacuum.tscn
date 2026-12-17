@@ -34,18 +34,21 @@ script = ExtResource("1_script")
 
 [node name="Beep" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_beep")
+volume_db = -10.5
 bus = &"SFX"
 script = ExtResource("3_cue")
 min_interval = 0.2
 
 [node name="Lift" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_lift")
+volume_db = -13.5
 bus = &"SFX"
 script = ExtResource("3_cue")
 min_interval = 0.2
 
 [node name="SetDown" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_set_down")
+volume_db = -10.5
 bus = &"SFX"
 script = ExtResource("3_cue")
 min_interval = 0.2

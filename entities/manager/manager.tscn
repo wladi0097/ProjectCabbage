@@ -46,7 +46,7 @@ bus = &"SFX"
 
 [node name="Tick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sfx_tick")
-volume_db = -6.0
+volume_db = -2.5
 bus = &"SFX"
 
 [node name="Approve" type="AudioStreamPlayer" parent="."]

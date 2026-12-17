@@ -162,6 +162,7 @@ autowrap_mode = 3
 
 [node name="Denied" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_denied")
+volume_db = -14.0
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 
@@ -177,6 +178,7 @@ script = ExtResource("sfx_cue")
 
 [node name="Jam" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_jam")
+volume_db = -14.5
 bus = &"SFX"
 script = ExtResource("sfx_cue")
 

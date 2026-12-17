@@ -70,5 +70,6 @@ lines = 2
 
 [node name="Denied" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("6_refuse")
+volume_db = -13.5
 bus = &"SFX"
 script = ExtResource("5_cue")

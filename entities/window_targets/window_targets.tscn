@@ -75,6 +75,7 @@ omni_attenuation = 1.5
 
 [node name="On" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("2_on")
+volume_db = -9.0
 bus = &"SFX"
 
 [node name="Bell" type="AudioStreamPlayer3D" parent="."]

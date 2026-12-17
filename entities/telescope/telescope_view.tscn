@@ -822,29 +822,29 @@ autowrap_mode = 3
 
 [node name="Tick" type="AudioStreamPlayer" parent="View"]
 stream = SubResource("Ticks")
-volume_db = -4.0
+volume_db = -5.5
 bus = &"War"
 
 [node name="Sounds" type="Node" parent="View"]
 
 [node name="Select" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndSelect")
-volume_db = -8.0
+volume_db = -1.5
 bus = &"War"
 
 [node name="Handle" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndHandle")
-volume_db = -8.0
+volume_db = 2.5
 bus = &"War"
 
 [node name="Grab" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndGrab")
-volume_db = -8.0
+volume_db = -0.5
 bus = &"War"
 
 [node name="Send" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndSend")
-volume_db = -6.0
+volume_db = -8.5
 bus = &"War"
 
 [node name="Refused" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -854,22 +854,22 @@ bus = &"War"
 
 [node name="Cancel" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_schedule_clear")
-volume_db = -10.0
+volume_db = 3.0
 bus = &"War"
 
 [node name="Standing" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndStanding")
-volume_db = -20.0
+volume_db = -13.5
 bus = &"War"
 
 [node name="Fight" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndFight")
-volume_db = -12.0
+volume_db = 2.5
 bus = &"War"
 
 [node name="Won" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_war_won")
-volume_db = -10.0
+volume_db = -3.0
 bus = &"War"
 
 [node name="Lost" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -884,17 +884,17 @@ bus = &"War"
 
 [node name="Raid" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndRaid")
-volume_db = -8.0
+volume_db = -1.0
 bus = &"War"
 
 [node name="Tape" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndTape")
-volume_db = -12.0
+volume_db = -6.0
 bus = &"War"
 
 [node name="Tab" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndTab")
-volume_db = -8.0
+volume_db = -1.0
 bus = &"War"
 
 [node name="SheetOut" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -904,5 +904,5 @@ bus = &"War"
 
 [node name="SheetBack" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_schedule_sheet_back")
-volume_db = -6.0
+volume_db = -9.0
 bus = &"War"

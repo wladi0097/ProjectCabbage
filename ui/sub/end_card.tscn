@@ -89,7 +89,7 @@ bus = &"War"
 
 [node name="LogoSwell" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_swell")
-volume_db = -8.0
+volume_db = -4.5
 pitch_scale = 0.8
 bus = &"War"
 

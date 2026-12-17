@@ -414,12 +414,14 @@ mesh = SubResource("Hub")
 
 [node name="Thud" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_drop")
+volume_db = -14.5
 bus = &"SFX"
 script = ExtResource("3_cue")
 
 [node name="FlapShut" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.05, 0.17)
 stream = SubResource("Rand_shut")
+volume_db = -10.0
 bus = &"SFX"
 script = ExtResource("3_cue")
 
@@ -431,7 +433,7 @@ script = ExtResource("3_cue")
 
 [node name="ScanSound" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_scan")
-volume_db = -13.0
+volume_db = -19.5
 max_polyphony = 1
 bus = &"SFX"
 script = ExtResource("3_cue")
@@ -441,6 +443,7 @@ max_instances = 1
 [node name="Done" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.22, 0.12)
 stream = SubResource("Rand_done")
+volume_db = -9.0
 bus = &"SFX"
 script = ExtResource("3_cue")
 
@@ -536,6 +539,7 @@ min_interval = 0.1
 
 [node name="SlipFiled" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_slip_filed")
+volume_db = -8.0
 bus = &"SFX"
 max_polyphony = 3
 script = ExtResource("3_cue")

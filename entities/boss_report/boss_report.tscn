@@ -198,12 +198,12 @@ bus = &"SFX"
 
 [node name="Rustle" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_rustle")
-volume_db = -8.0
+volume_db = -2.0
 bus = &"SFX"
 
 [node name="Pen" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_pen")
-volume_db = -6.0
+volume_db = -3.0
 bus = &"SFX"
 
 [connection signal="pressed" from="Paper/Buttons/Wish" to="." method="_on_wish_pressed"]
