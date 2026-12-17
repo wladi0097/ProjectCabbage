@@ -145,11 +145,11 @@ func test_a_hit_uses_the_lamp_up_while_a_miss_only_fades_it() -> void:
 		targets._light_up(save)
 	hit._go_out(save, true)
 	missed._go_out(save)
-	await get_tree().create_timer(Targets.SURGE_TIME * 0.8).timeout
+	_step(Targets.SURGE_TIME * 0.8)
 	SaveManager.save = real
 	assert_float(hit._light.light_energy).is_greater(Targets.GLOW_ENERGY)  # The surge.
 	assert_float(missed._light.light_energy).is_less(Targets.GLOW_ENERGY)
-	await get_tree().create_timer(Targets.SURGE_TIME + Targets.DIE_TIME + 0.1).timeout
+	_step(Targets.SURGE_TIME + Targets.DIE_TIME + 0.01)
 	assert_bool(hit._glow.visible).is_false()
 	assert_bool(missed._glow.visible).is_false()
 	assert_float(hit._light.light_color.r - hit._light.light_color.b).is_greater(0.3)  # Died warm.
@@ -160,3 +160,9 @@ func test_the_lit_lamp_sways_a_little_on_its_cable_and_more_after_a_sale() -> vo
 	assert_float(Targets.sway_at(quarter, 0.0)).is_equal_approx(Targets.SWAY, 0.0001)
 	assert_float(Targets.sway_at(quarter, 1.0)).is_equal_approx(Targets.SWAY * 2.0, 0.0001)
 	assert_float(rad_to_deg(Targets.SWAY)).is_less(1.51)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

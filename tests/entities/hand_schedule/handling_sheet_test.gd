@@ -57,7 +57,7 @@ func test_a_click_on_a_picture_stamps_it_not_to_be_handled_and_a_second_click_cl
 	assert_bool((_cell(sheet, "Lab", "regular").get_node("Stamp") as Control).visible).override_failure_message("the other half").is_false()
 
 	cell.pressed.emit()
-	await await_millis(roundi(ScheduleCell.FADE_TIME * 1000.0) + 100)  # The stamp fades off the paper.
+	_step(ScheduleCell.FADE_TIME + 0.01)  # The stamp fades off the paper.
 	assert_bool(stamp.visible).override_failure_message("cleared").is_false()
 	assert_array(SaveManager.save.hands_forbidden).is_empty()
 
@@ -127,3 +127,9 @@ func test_the_paper_fits_a_1920_by_1080_screen_in_every_language() -> void:
 		assert_float(paper.size.x).override_failure_message(locale + " width").is_less(1500.0)
 		assert_float(paper.size.y).override_failure_message(locale + " height").is_less(700.0)
 	TranslationServer.set_locale(was)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

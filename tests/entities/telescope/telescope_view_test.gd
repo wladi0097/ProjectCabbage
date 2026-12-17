@@ -70,7 +70,7 @@ func test_the_rocket_flying_off_books_the_launch_and_refocuses_the_telescope_on_
 	(view.get_node("%World/LaunchSite") as LaunchSite).launched.emit()
 	assert_bool(SaveManager.save.rocket_launched).is_true()
 	assert_bool(view.showing_universe()).is_false()  # Not yet: behind the shut iris.
-	await await_millis(int((TelescopeView.CLOSE_TIME + 0.1) * 1000))
+	_step(TelescopeView.CLOSE_TIME + 0.01)
 	assert_bool(view.showing_universe()).is_true()
 
 
@@ -98,7 +98,7 @@ func test_esc_leaves_the_telescope_view_before_the_pause_menu_can_take_it() -> v
 	var view := _view()
 	view.open()
 	view._input(_esc())
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_step(TelescopeView.FADE_TIME + 0.01)
 	assert_bool(view.visible).is_false()
 
 
@@ -127,7 +127,7 @@ func test_esc_first_backs_out_of_a_focused_body_then_leaves() -> void:
 	assert_object(universe.focus).is_null()
 	assert_bool(view.visible).is_true()
 	view._input(_esc())
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_step(TelescopeView.FADE_TIME + 0.01)
 	assert_bool(view.visible).is_false()
 
 
@@ -135,7 +135,7 @@ func test_the_to_desk_button_leaves_the_telescope_view() -> void:
 	var view := _view()
 	view.open()
 	(view.get_node("%Back") as Button).pressed.emit()
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_step(TelescopeView.FADE_TIME + 0.01)
 	assert_bool(view.visible).is_false()
 
 
@@ -145,7 +145,7 @@ func test_leaving_the_telescope_puts_the_survey_sheet_away_so_the_next_look_open
 	view.open_sheet(true)
 	(view.get_node("%Back") as Button).pressed.emit()
 	assert_bool(view.sheet_open()).is_false()
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_step(TelescopeView.FADE_TIME + 0.01)
 	view.open()
 	assert_bool(view.sheet_open()).is_false()
 
@@ -1377,7 +1377,7 @@ func test_the_view_cannot_be_left_while_the_rocket_launches_and_the_refocus_afte
 	assert_bool(view.launch_locked()).is_false()
 	assert_bool(back.visible).is_true()
 	view._input(_esc())
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_step(TelescopeView.FADE_TIME + 0.01)
 	assert_bool(view.visible).is_false()
 
 
@@ -1407,9 +1407,15 @@ func test_before_the_launch_the_way_back_is_the_sites_to_desk_sign_and_the_tab_c
 	view._process(0.016)
 	assert_bool((view.get_node("%Back") as Button).visible).is_false()
 	(view.get_node("%World/LaunchSite/RocketSite/Rocket") as RocketSite).to_desk.emit()
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_step(TelescopeView.FADE_TIME + 0.01)
 	assert_bool(view.visible).is_false()
 	var launched := _view(true)
 	launched.open()
 	launched._process(0.016)
 	assert_bool((launched.get_node("%Back") as Button).visible).is_true()
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

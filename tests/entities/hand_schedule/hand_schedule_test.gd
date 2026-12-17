@@ -283,7 +283,7 @@ func test_stamped_the_schedule_switch_falls_onto_the_desk_like_every_desk_object
 	SaveManager.save.stamped.append(HandSchedule.CARD)
 	schedule._process(0.0)
 	assert_vector(switch.global_position - spot).is_equal_approx(Vector3.UP * DropIn.HEIGHT, Vector3.ONE * 0.001)
-	await await_millis(roundi(DropIn.TIME * 1000.0) + 150)
+	_step(DropIn.TIME)
 	assert_vector(switch.global_position).is_equal_approx(spot, Vector3.ONE * 0.0001)
 
 
@@ -294,3 +294,9 @@ func test_a_schedule_already_stamped_on_load_is_simply_there() -> void:
 	add_child(schedule)
 	schedule._process(0.0)
 	assert_vector((schedule.get_node("Switch") as Node3D).position).is_equal(spot)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

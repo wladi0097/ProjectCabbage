@@ -12,7 +12,8 @@ Set-Location $PSScriptRoot
 # Tests never see the player's real save: user:// (%APPDATA%\ProjectCabbage) points at a fresh
 # temp folder for this run, and APPDATA is put back afterwards (finally runs on exit too).
 $realAppData = $env:APPDATA
-$testAppData = Join-Path $env:TEMP "project_cabbage_test_appdata"
+$run = Join-Path $env:TEMP "project_cabbage_$PID"
+$testAppData = "${run}_test_appdata"
 Remove-Item -Recurse -Force $testAppData -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $testAppData | Out-Null
 $env:APPDATA = $testAppData
@@ -23,8 +24,8 @@ try {
     # A script that fails to parse drops -d into the debug> prompt, which re-breaks forever
     # on empty stdin; the first "Debugger Break" kills the process we started and fails.
     # $w.Handle is read so ExitCode survives the process exiting without -Wait.
-    $warnLog = Join-Path $env:TEMP "project_cabbage_warnings.log"
-    $noInput = Join-Path $env:TEMP "project_cabbage_no_input.txt"
+    $warnLog = "${run}_warnings.log"
+    $noInput = "${run}_no_input.txt"
     New-Item -ItemType File -Force $noInput | Out-Null
     $warnArgs = @(
         "--headless", "--path", $PSScriptRoot, "-d", "--log-file", $warnLog,
@@ -75,5 +76,5 @@ try {
     exit $p.ExitCode
 } finally {
     $env:APPDATA = $realAppData
-    Remove-Item -Recurse -Force $testAppData -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force "${run}_*" -ErrorAction SilentlyContinue
 }

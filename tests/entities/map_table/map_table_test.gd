@@ -719,7 +719,8 @@ func test_the_to_desk_button_goes_in_when_clicked_and_lies_where_the_click_is_ta
 	click.pressed = true
 	table._input(click)
 	assert_bool(table._at_map).is_false()
-	await get_tree().create_timer(button.PRESS_TIME * button.DOWN).timeout
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(button.PRESS_TIME * button.DOWN)
 	assert_float(button.get_node("Button").position.y).is_less(0.0)
 
 

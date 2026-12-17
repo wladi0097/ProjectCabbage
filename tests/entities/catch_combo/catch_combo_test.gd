@@ -314,12 +314,13 @@ func test_the_flap_slamming_shut_jolts_the_combo_stencil_on_the_chute() -> void:
 	var rest := label.position.z
 	var lever: ChuteLever = auto_free(preload("res://entities/chute_lever/chute_lever.tscn").instantiate())
 	add_child(lever)
-	# The first slam's dust puff compiles its particle material; that hitch can outlast the whole
-	# 0.16 s jolt, so warm it once and let the stencil settle before measuring.
 	lever._slammed()
-	await get_tree().create_timer(0.3).timeout
-	lever._slammed()
-	await get_tree().create_timer(0.04).timeout
+	_step(0.04)
 	assert_float(absf(label.position.z - rest)).is_greater(0.0005)
-	await get_tree().create_timer(0.2).timeout
+	_step(0.2)
 	assert_float(label.position.z).is_equal_approx(rest, 0.00001)
+
+
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)

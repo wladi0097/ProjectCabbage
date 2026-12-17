@@ -420,5 +420,11 @@ func test_stamped_the_consultants_switch_falls_onto_the_slate_like_every_desk_ob
 	SaveManager.save.stamped.append(Consultant.CARD)
 	consultant._process(STEP)
 	assert_vector(consultant._switch.global_position - spot).is_equal_approx(Vector3.UP * DropIn.HEIGHT, Vector3.ONE * 0.001)
-	await await_millis(roundi(DropIn.TIME * 1000.0) + 150)
+	_step(DropIn.TIME)
 	assert_vector(consultant._switch.global_position).is_equal_approx(spot, Vector3.ONE * 0.0001)
+
+
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)
