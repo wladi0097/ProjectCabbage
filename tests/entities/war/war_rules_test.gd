@@ -111,9 +111,15 @@ func test_civil_unrests_two_cap_nodes_take_the_army_cap_to_fifteen() -> void:
 	assert_int(WarRules.army_cap(_save(["war_mode", "bigger_armies", "civil_unrest"], nodes))).is_equal(15)
 
 
-func test_a_fight_lasts_ninety_seconds_and_war_time_nodes_add_fifteen_each() -> void:
-	assert_float(WarRules.fight_seconds(_save())).is_equal(90.0)
-	assert_float(WarRules.fight_seconds(_save(["war_mode"], ["war_time_1", "war_time_2"]))).is_equal(120.0)
+func test_an_attack_lasts_40_seconds_before_any_upgrade() -> void:
+	assert_float(WarRules.fight_seconds(_save())).is_equal(40.0)
+	assert_float(WarRules.fight_seconds(_save(["war_mode"]))).is_equal(40.0)
+
+
+func test_the_attack_time_upgrades_go_to_60_then_90_then_105_seconds() -> void:
+	assert_float(WarRules.fight_seconds(_save(["war_mode"], ["war_time_1"]))).is_equal(60.0)
+	assert_float(WarRules.fight_seconds(_save(["war_mode"], ["war_time_1", "war_time_2"]))).is_equal(90.0)
+	assert_float(WarRules.fight_seconds(_save(["war_mode"], ["war_time_1", "war_time_2", "war_time_3"]))).is_equal(105.0)
 
 
 func test_war_training_nodes_cut_training_by_a_quarter_each() -> void:

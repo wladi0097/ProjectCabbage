@@ -108,9 +108,9 @@ const BASE_CAP := 3
 ## Army cap added by the BIGGER ARMIES card, and by each depot GENERAL war_cap_1..5 node.
 const CARD_CAP := 2
 const NODE_CAP := 2
-const BASE_FIGHT := 90.0
-## Seconds each depot GENERAL war_time_1..3 node adds to the fight.
-const NODE_FIGHT := 15.0
+## The fight's time limit: BASE_FIGHT, then FIGHT_STEPS[n - 1] with n depot GENERAL war_time_1..3 nodes.
+const BASE_FIGHT := 40.0
+const FIGHT_STEPS := [60.0, 90.0, 105.0]
 ## Training time kept by each depot GENERAL war_training_1..4 node (0.75: 25% shorter each).
 const NODE_TRAINING := 0.75
 ## Damage of every unit type times this per depot GENERAL war_drill_1..3 node (chapter 4).
@@ -150,7 +150,8 @@ static func fits(save: SaveGame, unit: String) -> bool:
 
 
 static func fight_seconds(save: SaveGame) -> float:
-	return BASE_FIGHT + NODE_FIGHT * _nodes(save, "war_time_", 3)
+	var n := _nodes(save, "war_time_", 3)
+	return BASE_FIGHT if n == 0 else float(FIGHT_STEPS[n - 1])
 
 
 static func training_seconds(save: SaveGame, unit: String) -> float:
