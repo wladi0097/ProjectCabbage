@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://entities/projector/projector.gd" id="1_projector"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_roll_down.wav" id="2_roll_down"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_roll_up.wav" id="3_roll_up"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/projector_approve.wav" id="4_approve"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_denied.wav" id="5_denied"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_widen.wav" id="sfx_widen"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_tab_hover.wav" id="sfx_tab_hover"]
@@ -81,7 +80,6 @@ grow_vertical = 2
 script = ExtResource("1_projector")
 roll_down_sound = ExtResource("2_roll_down")
 roll_up_sound = ExtResource("3_roll_up")
-approve_sound = ExtResource("4_approve")
 denied_sound = ExtResource("5_denied")
 widen_sound = ExtResource("sfx_widen")
 beam = SubResource("Beam")

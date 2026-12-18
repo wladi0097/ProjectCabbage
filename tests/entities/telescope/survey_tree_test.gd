@@ -635,7 +635,7 @@ func test_survey_upgrades_have_no_grey_flavour_line_and_a_short_effect_in_any_la
 				assert_int(text.length()).override_failure_message(node.id).is_less(100)
 	TranslationServer.set_locale(locale)
 
-func test_an_approved_survey_form_is_stamped_like_the_projectors_not_paid_with_a_desk_coin() -> void:
+func test_buying_silence_or_a_spec_point_on_the_survey_sheet_sounds_its_approval() -> void:
 	var sheet: SurveyTree = auto_free(SHEET.instantiate())
 	assert_str(sheet.approve_sound.resource_path).ends_with("projector_approve.wav")
 

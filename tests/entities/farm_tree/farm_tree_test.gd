@@ -693,9 +693,19 @@ func _run(prefix: String, count: int) -> Array:
 	return out
 
 
-func test_an_approved_farm_form_is_stamped_like_the_projectors_not_paid_with_a_desk_coin() -> void:
+func test_a_farm_upgrade_bought_by_a_hold_is_stamped_by_the_tree_once_with_no_second_sound_from_the_set() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("farm_terminal")
+	save.findings = 1000
+	SaveManager.save = save
 	var screen: FarmTree = auto_free(SCENE.instantiate())
-	assert_str(screen.approve_sound.resource_path).ends_with("projector_approve.wav")
+	add_child(screen)
+	var tree: UpgradeTree = screen.get_node("Tree")
+	tree._holding = "fertiliser"
+	tree._process(UpgradeTree.HOLD_TIME + 0.01)
+	assert_bool(FarmTree.is_bought("fertiliser", save)).is_true()
+	assert_bool((tree.get_node("Approved") as AudioStreamPlayer).playing).is_true()
+	assert_bool((screen.get_node("Sfx") as AudioStreamPlayer).playing).is_false()
 
 
 func test_a_node_approved_on_channel_two_tells_the_set_so_its_glass_can_flash() -> void:

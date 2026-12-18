@@ -474,7 +474,7 @@ func test_research_is_bought_on_the_shared_upgrade_tree_by_holding_parent_first_
 	tree._process(UpgradeTree.HOLD_TIME + 0.01)
 	assert_bool(SaveManager.save.unit_research.has("fa_hp_0")).is_true()
 	assert_int(SaveManager.save.findings).is_equal(findings - DepotResearch.price_of("fa_hp_0", SaveManager.save))
-	assert_bool((sheet.get_node("Research") as SoundCue).playing).is_true()
+	assert_bool((tree.get_node("Approved") as AudioStreamPlayer).playing).is_true()
 	assert_bool(DepotResearch.can_hold("fa_hp_1", SaveManager.save)).is_true()
 
 
