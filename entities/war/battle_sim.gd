@@ -8,6 +8,10 @@ extends RefCounted
 ## of figures standing equally near a tower the first placed draws its fire.
 ## Both can be written as text (parse_layout(), parse_plan()): scenarios need no scene file.
 
+## The time limit maps are measured at (the k ladder, the stored difficulty, the counters): 90 s, the
+## fight with war_time_1..2 bought. The fight starts at 40 s (WarRules.BASE_FIGHT); the campaign
+## tests check each map's lesson at the limit the player has when it is fought.
+const SECONDS := 90.0
 ## The calculator's short unit names.
 const ALIAS := {fa = "field_associate", rc = "restructuring_charge", sa = "senior_asset", pc = "pult_crew", cr = "courier"}
 ## Terrain kinds that come in 1-cell pieces (like walls): a hedge joins its neighbours like a fence.
@@ -77,7 +81,7 @@ static func parse_plan(text: String) -> Array:
 ## `research`: depot node ids bought (unit research and GENERAL ids such as war_drill_n); `k`: defences k times as strong (building hp x k, unit hp / k
 ## for the towers' damage x k: tools/pace.py's strength model); `seconds`: the time limit.
 static func run(layout: Array, grid_size: Vector2i, plan: Array, research := PackedStringArray(),
-		k := 1.0, seconds := WarRules.BASE_FIGHT) -> Dictionary:
+		k := 1.0, seconds := SECONDS) -> Dictionary:
 	var fight := WarFight.new(layout, grid_size, seconds)
 	for b in fight.buildings:
 		b.hp *= k
@@ -143,7 +147,7 @@ static func run(layout: Array, grid_size: Vector2i, plan: Array, research := Pac
 
 ## The fewest groups of `plan` (its counts times n, n = 1..most) that win; 0 if none does.
 static func fewest(layout: Array, grid_size: Vector2i, plan: Array, research := PackedStringArray(),
-		k := 1.0, seconds := WarRules.BASE_FIGHT, most := 40) -> int:
+		k := 1.0, seconds := SECONDS, most := 40) -> int:
 	for n in range(1, most + 1):
 		var scaled := plan.map(func(e: Dictionary) -> Dictionary:
 			var c := e.duplicate()
@@ -261,7 +265,7 @@ static func army_cost(army: Dictionary) -> Dictionary:
 ## goal "defences": won once every defence is down (seconds: the last one's fall), else the farmhouse.
 static func trial(layout: Array, grid: Vector2i, army: Dictionary, use: Array, options := {}) -> Dictionary:
 	var r := run(layout, grid, plan_for(army, layout, use), options.get("research", PackedStringArray()),
-			options.get("k", 1.0), options.get("seconds", WarRules.BASE_FIGHT))
+			options.get("k", 1.0), options.get("seconds", SECONDS))
 	var won: bool = r.won
 	var until: float = r.seconds
 	if options.get("goal", "farmhouse") == "defences" and r.buildings.any(func(b: Dictionary) -> bool: return b.kind in WarFight.DEFENCES):

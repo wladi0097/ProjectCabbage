@@ -50,20 +50,20 @@ func test_every_piece_of_the_test_map_lies_on_its_grid_without_overlapping() -> 
 
 func test_the_test_map_falls_to_three_field_associates_within_the_time_limit() -> void:
 	var map := _map()
-	var fight := WarFight.new(map.layout(), map.grid_size, WarRules.BASE_FIGHT)
+	var fight := WarFight.new(map.layout(), map.grid_size, BattleSim.SECONDS)
 	for i in 3:
 		fight.place("field_associate", WarRules.unit_stats(SaveGame.new(), "field_associate"), 0)
 	fight.start()
-	fight.tick(WarRules.BASE_FIGHT)
+	fight.tick(BattleSim.SECONDS)
 	assert_int(fight.state).is_equal(WarFight.State.WON)
 
 
 func test_one_field_associate_alone_does_not_take_the_test_map() -> void:
 	var map := _map()
-	var fight := WarFight.new(map.layout(), map.grid_size, WarRules.BASE_FIGHT)
+	var fight := WarFight.new(map.layout(), map.grid_size, BattleSim.SECONDS)
 	fight.place("field_associate", WarRules.unit_stats(SaveGame.new(), "field_associate"), 0)
 	fight.start()
-	fight.tick(WarRules.BASE_FIGHT)
+	fight.tick(BattleSim.SECONDS)
 	assert_int(fight.state).is_equal(WarFight.State.LOST)
 
 
@@ -129,10 +129,10 @@ func test_the_first_tutorial_has_the_farmhouse_in_the_middle_a_fence_one_cell_of
 
 func test_a_single_field_associate_takes_the_first_tutorial_in_time() -> void:
 	var map: WarMap = auto_free(load(TUTORIAL).instantiate())
-	var fight := WarFight.new(map.layout(), map.grid_size, WarRules.BASE_FIGHT)
+	var fight := WarFight.new(map.layout(), map.grid_size, BattleSim.SECONDS)
 	fight.place("field_associate", WarRules.unit_stats(SaveGame.new(), "field_associate"), 0)
 	fight.start()
-	fight.tick(WarRules.BASE_FIGHT)
+	fight.tick(BattleSim.SECONDS)
 	assert_int(fight.state).is_equal(WarFight.State.WON)  # No towers: even one gets through the fence.
 
 

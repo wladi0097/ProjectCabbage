@@ -6191,55 +6191,55 @@ Válku můžete odvolat tlačítkem ÚSTUP: 30% nasazeného personálu se vrát�
 Можна згорнути війну кнопкою ВІДСТУП: 30% розміщеного персоналу повертаються додому, решту списано."
 EXTENDED MANDATE,EXTENDED MANDATE,ERWEITERTES MANDAT,РАСШИРЕННЫЙ МАНДАТ,延长授权,MANDATO PRORROGADO,任務の延長,MANDATO PRORROGADO,PRZEDŁUŻONY MANDAT,MANDAT PROLONGÉ,권한 연장,UZATILMIŞ YETKİ,MANDATO PROROGATO,PRODLOUŽENÝ MANDÁT,РОЗШИРЕНИЙ МАНДАТ
 "The war has been granted an extension.
-Every fight lasts 105 s, not 90 s.","The war has been granted an extension.
-Every fight lasts 105 s, not 90 s.","Dem Krieg wurde eine Verlängerung gewährt.
-Jeder Kampf dauert 105 s statt 90 s.","Войне предоставлена продление.
-Каждый бой длится 105 с, а не 90 с.","这场战争已获准延期。
-每场战斗持续 105 秒，而不是 90 秒。","Se ha concedido una prórroga a la guerra.
-Cada combate dura 105 s, no 90 s.","戦争に延長が認められました。
-各戦闘が90秒から105秒に。","A guerra recebeu uma prorrogação.
-Cada combate dura 105 s, não 90 s.","Wojnie przyznano przedłużenie.
-Każda walka trwa 105 s, nie 90 s.","La guerre a obtenu une prolongation.
-Chaque combat dure 105 s, pas 90 s.","전쟁의 기한이 연장되었습니다.
-모든 전투가 90초가 아닌 105초 동안 이어집니다.","Savaşa ek süre verilmiştir.
-Her çarpışma 90 sn değil, 105 sn sürer.","Alla guerra è stata concessa una proroga.
-Ogni scontro dura 105 s, non 90 s.","Válce bylo uděleno prodloužení.
-Každý boj trvá 105 s, ne 90 s.","Війні надано продовження.
-Кожен бій триває 105 с, а не 90 с."
+Every fight lasts 60 s, not 40 s.","The war has been granted an extension.
+Every fight lasts 60 s, not 40 s.","Dem Krieg wurde eine Verlängerung gewährt.
+Jeder Kampf dauert 60 s statt 40 s.","Войне предоставлена продление.
+Каждый бой длится 60 с, а не 40 с.","这场战争已获准延期。
+每场战斗持续 60 秒，而不是 40 秒。","Se ha concedido una prórroga a la guerra.
+Cada combate dura 60 s, no 40 s.","戦争に延長が認められました。
+各戦闘が40秒から60秒に。","A guerra recebeu uma prorrogação.
+Cada combate dura 60 s, não 40 s.","Wojnie przyznano przedłużenie.
+Każda walka trwa 60 s, nie 40 s.","La guerre a obtenu une prolongation.
+Chaque combat dure 60 s, pas 40 s.","전쟁의 기한이 연장되었습니다.
+모든 전투가 40초가 아닌 60초 동안 이어집니다.","Savaşa ek süre verilmiştir.
+Her çarpışma 40 sn değil, 60 sn sürer.","Alla guerra è stata concessa una proroga.
+Ogni scontro dura 60 s, non 40 s.","Válce bylo uděleno prodloužení.
+Každý boj trvá 60 s, ne 40 s.","Війні надано продовження.
+Кожен бій триває 60 с, а не 40 с."
 OVERTIME AUTHORISED,OVERTIME AUTHORISED,ÜBERSTUNDEN GENEHMIGT,СВЕРХУРОЧНЫЕ РАЗРЕШЕНЫ,批准加班,HORAS EXTRA AUTORIZADAS,残業承認,HORA EXTRA AUTORIZADA,NADGODZINY ZATWIERDZONE,HEURES SUP AUTORISÉES,초과 근무 승인,FAZLA MESAİ ONAYLANDI,STRAORDINARI AUTORIZZATI,PŘESČASY POVOLENY,ПОНАДНОРМОВІ ДОЗВОЛЕНО
 "Overtime is unpaid. It is also compulsory.
-Every fight lasts 120 s, not 105 s.","Overtime is unpaid. It is also compulsory.
-Every fight lasts 120 s, not 105 s.","Überstunden sind unbezahlt. Sie sind auch Pflicht.
-Jeder Kampf dauert 120 s statt 105 s.","Сверхурочные не оплачиваются. И обязательны.
-Каждый бой длится 120 с, а не 105 с.","加班无薪。也是强制的。
-每场战斗持续 120 秒，而不是 105 秒。","Las horas extra no se pagan. Y son obligatorias.
-Cada combate dura 120 s, no 105 s.","残業は無給です。そして強制です。
-各戦闘が105秒から120秒に。","A hora extra não é paga. Também é obrigatória.
-Cada combate dura 120 s, não 105 s.","Nadgodziny są nieodpłatne. Są też obowiązkowe.
-Każda walka trwa 120 s, nie 105 s.","Les heures sup ne sont pas payées. Elles sont aussi obligatoires.
-Chaque combat dure 120 s, pas 105 s.","초과 근무는 무급입니다. 그리고 의무입니다.
-모든 전투가 105초가 아닌 120초 동안 이어집니다.","Fazla mesai ücretsizdir. Ayrıca zorunludur.
-Her çarpışma 105 sn değil, 120 sn sürer.","Lo straordinario non è retribuito. È anche obbligatorio.
-Ogni scontro dura 120 s, non 105 s.","Přesčasy jsou neplacené. Jsou také povinné.
-Každý boj trvá 120 s, ne 105 s.","Понаднормові не оплачуються. А ще вони обов'язкові.
-Кожен бій триває 120 с, а не 105 с."
+Every fight lasts 90 s, not 60 s.","Overtime is unpaid. It is also compulsory.
+Every fight lasts 90 s, not 60 s.","Überstunden sind unbezahlt. Sie sind auch Pflicht.
+Jeder Kampf dauert 90 s statt 60 s.","Сверхурочные не оплачиваются. И обязательны.
+Каждый бой длится 90 с, а не 60 с.","加班无薪。也是强制的。
+每场战斗持续 90 秒，而不是 60 秒。","Las horas extra no se pagan. Y son obligatorias.
+Cada combate dura 90 s, no 60 s.","残業は無給です。そして強制です。
+各戦闘が60秒から90秒に。","A hora extra não é paga. Também é obrigatória.
+Cada combate dura 90 s, não 60 s.","Nadgodziny są nieodpłatne. Są też obowiązkowe.
+Każda walka trwa 90 s, nie 60 s.","Les heures sup ne sont pas payées. Elles sont aussi obligatoires.
+Chaque combat dure 90 s, pas 60 s.","초과 근무는 무급입니다. 그리고 의무입니다.
+모든 전투가 60초가 아닌 90초 동안 이어집니다.","Fazla mesai ücretsizdir. Ayrıca zorunludur.
+Her çarpışma 60 sn değil, 90 sn sürer.","Lo straordinario non è retribuito. È anche obbligatorio.
+Ogni scontro dura 90 s, non 60 s.","Přesčasy jsou neplacené. Jsou také povinné.
+Každý boj trvá 90 s, ne 60 s.","Понаднормові не оплачуються. А ще вони обов'язкові.
+Кожен бій триває 90 с, а не 60 с."
 OPEN-ENDED ENGAGEMENT,OPEN-ENDED ENGAGEMENT,UNBEFRISTETER EINSATZ,БЕССРОЧНОЕ УЧАСТИЕ,无限期交战,COMPROMISO INDEFINIDO,無期限の交戦,COMBATE POR PRAZO INDETERMINADO,ZAANGAŻOWANIE BEZTERMINOWE,ENGAGEMENT À DURÉE INDÉTERMINÉE,무기한 교전,SÜRESİZ ÇATIŞMA,IMPEGNO A TEMPO INDETERMINATO,NASAZENÍ NA DOBU NEURČITOU,БЕЗСТРОКОВІ БОЇ
 "No end date was ever agreed. This was deliberate.
-Every fight lasts 135 s, not 120 s.","No end date was ever agreed. This was deliberate.
-Every fight lasts 135 s, not 120 s.","Ein Enddatum wurde nie vereinbart. Mit Absicht.
-Jeder Kampf dauert 135 s statt 120 s.","Дату окончания так и не согласовали. Намеренно.
-Каждый бой длится 135 с, а не 120 с.","从未商定结束日期。这是有意为之。
-每场战斗持续 135 秒，而不是 120 秒。","Nunca se acordó una fecha de fin. Fue a propósito.
-Cada combate dura 135 s, no 120 s.","終了日は一度も合意されていません。意図的です。
-各戦闘が120秒から135秒に。","Nunca se combinou data de término. Foi de propósito.
-Cada combate dura 135 s, não 120 s.","Daty zakończenia nigdy nie uzgodniono. Celowo.
-Każda walka trwa 135 s, nie 120 s.","Aucune date de fin n'a jamais été convenue. C'était voulu.
-Chaque combat dure 135 s, pas 120 s.","종료일은 합의된 적이 없습니다. 의도된 것입니다.
-모든 전투가 120초가 아닌 135초 동안 이어집니다.","Hiçbir bitiş tarihi üzerinde anlaşılmadı. Bu kasıtlıydı.
-Her çarpışma 120 sn değil, 135 sn sürer.","Non è mai stata concordata una data di fine. Era voluto.
-Ogni scontro dura 135 s, non 120 s.","Datum konce nebylo nikdy dohodnuto. Bylo to úmyslné.
-Každý boj trvá 135 s, ne 120 s.","Дату завершення так і не погодили. Це було навмисно.
-Кожен бій триває 135 с, а не 120 с."
+Every fight lasts 105 s, not 90 s.","No end date was ever agreed. This was deliberate.
+Every fight lasts 105 s, not 90 s.","Ein Enddatum wurde nie vereinbart. Mit Absicht.
+Jeder Kampf dauert 105 s statt 90 s.","Дату окончания так и не согласовали. Намеренно.
+Каждый бой длится 105 с, а не 90 с.","从未商定结束日期。这是有意为之。
+每场战斗持续 105 秒，而不是 90 秒。","Nunca se acordó una fecha de fin. Fue a propósito.
+Cada combate dura 105 s, no 90 s.","終了日は一度も合意されていません。意図的です。
+各戦闘が90秒から105秒に。","Nunca se combinou data de término. Foi de propósito.
+Cada combate dura 105 s, não 90 s.","Daty zakończenia nigdy nie uzgodniono. Celowo.
+Każda walka trwa 105 s, nie 90 s.","Aucune date de fin n'a jamais été convenue. C'était voulu.
+Chaque combat dure 105 s, pas 90 s.","종료일은 합의된 적이 없습니다. 의도된 것입니다.
+모든 전투가 90초가 아닌 105초 동안 이어집니다.","Hiçbir bitiş tarihi üzerinde anlaşılmadı. Bu kasıtlıydı.
+Her çarpışma 90 sn değil, 105 sn sürer.","Non è mai stata concordata una data di fine. Era voluto.
+Ogni scontro dura 105 s, non 90 s.","Datum konce nebylo nikdy dohodnuto. Bylo to úmyslné.
+Každý boj trvá 105 s, ne 90 s.","Дату завершення так і не погодили. Це було навмисно.
+Кожен бій триває 105 с, а не 90 с."
 INDUCTION BOOKLET,INDUCTION BOOKLET,EINARBEITUNGSHEFT,ПАМЯТКА НОВИЧКА,入职手册,MANUAL DE ACOGIDA,入社案内冊子,CARTILHA DE INTEGRAÇÃO,BROSZURA WPROWADZAJĄCA,LIVRET D'ACCUEIL,신입 안내 책자,ORYANTASYON KİTAPÇIĞI,OPUSCOLO DI INSERIMENTO,BROŽURA PRO NOVÁČKY,ПАМ'ЯТКА НОВАЧКА
 "Forty pages. Nobody reads past the first.
 Training at the personnel depot takes 25% less time.","Forty pages. Nobody reads past the first.
