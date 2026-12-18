@@ -167,6 +167,53 @@ func test_a_node_that_turns_up_while_the_view_is_open_is_new_at_once() -> void:
 	assert_array(tree.new_tags()).has_size(1)
 
 
+func test_a_node_revealed_by_your_own_purchase_is_not_new() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 100
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.tree_bought.has("slogan_1")).is_true()
+	tree._process(UpgradeTree.FLOW_TIME + 0.1)  # The ink line has reached slogan_2.
+	assert_array(tree.new_tags()).is_empty()
+	assert_bool(save.tree_seen.has("slogan_2")).is_true()
+	tree.close()
+	tree._process(0.016)
+	assert_array(tree.new_tags()).is_empty()
+
+
+func test_a_node_unlocked_from_elsewhere_while_you_were_away_is_new_on_the_next_open() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	var tree := _tree(Projector, save)
+	tree.light = 0.0  # Looked away.
+	tree._process(0.016)
+	save.tree_bought.append("slogan_1")  # Bought elsewhere (its desk card).
+	tree._process(0.016)
+	tree.light = 1.0
+	tree._process(0.016)
+	assert_array(tree.new_tags()).is_equal(["slogan_2"])
+
+
+func test_a_rolled_up_depot_sheet_takes_no_first_look_so_its_real_first_open_shows_no_tags() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["consolidation", "war_mode"])
+	save.findings = 100000
+	SaveManager.save = save
+	var sheet: DepotSheet = auto_free(preload("res://entities/war/depot/depot_sheet.tscn").instantiate())
+	sheet.visible = false  # As on the map table: rolled up, its page printed once (reprint).
+	add_child(sheet)
+	var tree: UpgradeTree = sheet.get_node("Page/Sheet/Tree")
+	tree._process(UpgradeTree.SEEN_TIME * 2.0)
+	assert_array(save.depot_tree_seen).override_failure_message("seen while rolled up").is_empty()
+	sheet.show()
+	sheet._process(0.016)
+	tree._process(0.016)
+	assert_bool(save.depot_tree_seen.has(UpgradeTree.FIRST_LOOK)).is_true()
+	assert_array(UpgradeTree.unseen(DepotResearch, save)).is_empty()
+	assert_array(tree.new_tags()).is_empty()
+
+
 func test_an_off_screen_new_node_shows_an_edge_marker_pointing_its_way() -> void:
 	var tree := _tree(Projector, _slogan_save())
 	var at: Vector2 = tree._wheel()[0] + Projector.node_data("slogan_2").at * tree._wheel()[1]
