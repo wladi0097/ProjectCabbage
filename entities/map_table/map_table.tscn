@@ -203,6 +203,12 @@ grip_height = 0.0
 reach = true
 own_hover = true
 
+[node name="Carry" type="Node" parent="Touch"]
+script = ExtResource("13_touch")
+grip_height = 0.0
+reach = true
+own_hover = true
+
 [node name="Look" type="Node" parent="Touch"]
 script = ExtResource("13_touch")
 own_hover = true

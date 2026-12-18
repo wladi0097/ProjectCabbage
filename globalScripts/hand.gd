@@ -77,6 +77,8 @@ var _lent_frame := -2
 var _lent: Interactable
 var _lent_at := Vector3.ZERO
 var _lent_hover_frame := -2
+## The glove's size the lending view asks for (its camera nearer the paper: smaller).
+var _lent_size := 1.0
 ## What is held was grabbed for such a view (grab(what, false)): the view keeps the mouse, the hand
 ## does not rein it in.
 var _held_lent := false
@@ -149,6 +151,7 @@ func _process(delta: float) -> void:
 		return
 	_model.heading = heading_of(get_viewport().get_camera_3d().global_basis)
 	var lent := lending()
+	_model.size = _lent_size if lent else 1.0
 	if lent and not (held != null and held.pressable):
 		_point = _lent_at  # A held button keeps the spot it was pressed on.
 	var touching := held if is_instance_valid(held) else hovered
@@ -164,7 +167,9 @@ func _process(delta: float) -> void:
 		if held != null and not _held_lent:
 			var mouse := point_on_height(_point.y)
 			_warp_to(mouse, rein(_point, mouse, PRESS_SLACK))
-		_model.move_to(_point + Basis(Vector3.UP, _model.heading) * Vector3(0.0, lift, TIP_BACK), delta)
+		# A lent spot is where the mouse is (a box on a paper, a cap): the tip goes right onto it.
+		var back := 0.0 if lent or _held_lent else TIP_BACK
+		_model.move_to(_point + Basis(Vector3.UP, _model.heading) * Vector3(0.0, lift, back) * _model.size, delta)
 	elif (held != null or reaching) and (lent or _held_lent):
 		_model.move_to(_point + Vector3.UP * touching.grip_height, delta)  # On the lent point.
 	elif held != null or reaching:
@@ -212,11 +217,13 @@ static func heading_of(camera: Basis) -> float:
 	return atan2(-up_screen.x, -up_screen.z)
 
 
-## A view that picks for itself lends the hand `what` the mouse is on (null: nothing) at `at`; called
+## A view that picks for itself lends the hand `what` the mouse is on (null: nothing) at `at`, the glove
+## `size` big; called
 ## every frame it has the mouse (no call: the hand picks for itself again).
-func lend(what: Interactable, at: Vector3) -> void:
+func lend(what: Interactable, at: Vector3, size := 1.0) -> void:
 	_lent = what
 	_lent_at = at
+	_lent_size = size
 	_lent_hover_frame = Engine.get_process_frames()
 
 

@@ -40,8 +40,9 @@ extends Node3D
 ## flag both share). THE DESK HAND is the cursor here too: the table picks for itself (pick: nothing here
 ## has a body) and lends the Hand what the mouse is on (Hand.lend, touch_for): a button (TO DESK, TO FARM,
 ## TO SPACE, RESURVEY, each with its own Interactable and the desk buttons' feel) gets the pointing tap
-## and is pressed in, a handle (the roll in the holder, the depot's shutter, the letter's crate and
-## offer) the reaching hand (`Touch/Reach`, a bundle held: closed on it), a box on a deed or letter and a
+## and is pressed in, a handle (the roll in the holder, the depot's shutter) the reaching hand
+## (`Touch/Reach`), the letter's crate and offer the reaching hand too (`Touch/Carry`: a bundle carried is
+## held closed over the near rim of its cabbage, the bundle in front of the fingers, hold_point), a box on a deed or letter and a
 ## spot on the map (a farm site, a country, the camp) the tap (`Touch/Press`: the fingertip on it, the
 ## glove trailing below, so small sites and their tags stay in view), the clock's face the open hand
 ## (`Touch/Look`), bare paper the idle pointing hand. Only while a sheet's own glove stands in for
@@ -266,10 +267,14 @@ var _on_console := false
 @onready var _reach: Interactable = $Touch/Reach
 @onready var _look: Interactable = $Touch/Look
 @onready var _press: Interactable = $Touch/Press
+@onready var _carry: Interactable = $Touch/Carry
 var _touch: Interactable
 var _touch_at := Vector3.ZERO
-## A carried bundle's top over the height it is carried at (m): the closed hand rests on it.
-const BUNDLE_TOP := 0.012
+## The glove is this big where the camera is this far above the paper as at the map's own view, and
+## smaller as the camera glides in on a paper (the negotiation letter), never below HAND_SMALLEST.
+const HAND_SMALLEST := 0.45
+## How far short of a carried bundle's cabbage the knuckles sit, in its widths from its centre.
+const HOLD_BACK := 0.55
 
 
 func _ready() -> void:
@@ -412,7 +417,11 @@ func _process(delta: float) -> void:
 	_show_buttons()
 	_cursor.visible = _view > 0.0 and Hand.stand_in  # The war sheet's glove has the mouse: no desk hand.
 	if _view > 0.0 and FarmTv.takes_input(_at_map, BossReport.up, _menu_open()):
-		Hand.lend(_touch, _touch_at)
+		var bundle := _carried_bundle()
+		if bundle != null and Hand.held == _carry:
+			_touch_at = hold_point(bundle, HandScript.heading_of(_camera.global_basis))
+		Hand.lend(_touch, _touch_at, hand_size(_camera.global_position.y - _lay.global_position.y,
+				_map_view.global_position.y - _lay.global_position.y))
 	_follow_focus()
 	$Filed.visible = _bare() and not swapping  # The bare table's ARCHIVED index card.
 	if not _archived and visible and archived(SaveManager.save) and not swapping and shown != WAR and _arrive_tween == null:
@@ -536,8 +545,10 @@ func touch_for(what: StringName) -> Interactable:
 			return buttons()[[BACK, FARM, SPACE].find(what)].get_node(^"Interactable")
 		RESURVEY:
 			return _clock.plate().get_parent().get_node(^"Interactable")
-		HOLDER, DEPOT, FarmRegister.CRATE, FarmRegister.PILE:
+		HOLDER, DEPOT:
 			return _reach
+		FarmRegister.CRATE, FarmRegister.PILE:
+			return _carry
 		CLOCK:
 			return _look
 	return _press  # A box on a deed or letter, a farm site, a country, the camp.
@@ -565,12 +576,31 @@ func _touch_up(at: Vector2) -> void:
 		height = (_depot.global_transform * _depot._box.end).y
 	elif on_deed(_hovered):
 		height += FarmRegister.DEED_LIFT + FarmDeed.HAGGLE_LIFT
-	var open := sheet_of(shown) as FarmRegister
-	if Hand.held == _reach and open != null and open.deed_site() != &"" and open._deed.negotiation.holding():
-		height = _lay.global_position.y + FarmRegister.DEED_LIFT + FarmDeed.HAGGLE_LIFT + NegotiationLetter.HOLD_LIFT + BUNDLE_TOP  # Closed on the bundle it carries.
 	var hit: Variant = Plane(Vector3.UP, height).intersects_ray(_camera.project_ray_origin(at), _camera.project_ray_normal(at))
 	if hit != null:
 		_touch_at = hit
+
+
+## The bundle the negotiation letter of the open sheet has in the hand, or null.
+func _carried_bundle() -> Node3D:
+	var open := sheet_of(shown) as FarmRegister
+	if open == null or open.deed_site() == &"" or not open._deed.negotiation.holding():
+		return null
+	return open._deed.negotiation._held
+
+
+## Where the hand holds a carried `bundle` (its knuckles, Pose.GRAB): on top of its cabbage, just short
+## of the near edge (toward the player on a screen turned `heading`: Hand.heading_of), so the curled
+## fingers come over the rim and the bundle and its count stay in view in front of them.
+static func hold_point(bundle: Node3D, heading: float) -> Vector3:
+	var cabbage := bundle.get_node(^"Cabbage") as MeshInstance3D
+	var box := cabbage.global_transform * cabbage.get_aabb()
+	return Vector3(box.get_center().x, box.end.y, box.get_center().z) + Basis(Vector3.UP, heading) * Vector3.BACK * box.size.x * HOLD_BACK
+
+
+## The glove's size with the camera `eye` m above the paper, `home` at the map's own view.
+static func hand_size(eye: float, home: float) -> float:
+	return clampf(eye / home, HAND_SMALLEST, 1.0)
 
 
 ## A click: the desk hand takes hold of what it is on (a button goes in under its finger, a handle is
