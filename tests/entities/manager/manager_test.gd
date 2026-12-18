@@ -379,6 +379,61 @@ func test_after_the_war_the_quota_resumes_with_the_same_time_left() -> void:
 	assert_bool(manager.on_hold).is_false()
 
 
+func test_the_quota_bubble_is_hidden_while_a_war_is_on() -> void:
+	var manager := _manager()
+	_asking(manager)
+	assert_bool(manager._bubble.shown()).is_true()
+	WarSheet.at_war = true
+
+	_run(manager, STEP)
+
+	assert_bool(manager._bubble.shown()).is_false()
+
+
+func test_after_the_war_the_bubble_says_the_quota_was_on_hold() -> void:
+	var manager := _manager()
+	_asking(manager)
+	assert_bool(manager.was_on_hold).is_false()
+	WarSheet.at_war = true
+	_run(manager, 5.0)
+	WarSheet.at_war = false
+
+	_run(manager, STEP)
+
+	assert_bool(manager._bubble.shown()).is_true()
+	assert_bool(manager.was_on_hold).is_true()
+	assert_bool(manager._bubble.is_processing()).is_true()  # Popped back up, not left blank.
+
+
+func test_a_war_between_visits_leaves_no_on_hold_line_on_the_next_quota() -> void:
+	var manager := _manager()
+	SaveManager.save.stamped.append(Manager.CARD)
+	WarSheet.at_war = true
+	_run(manager, 60.0)
+	WarSheet.at_war = false
+
+	_run(manager, Manager.CARD_VISIT + Manager.ARRIVE_TIME + 0.2)
+
+	assert_int(manager.phase).is_equal(Manager.Phase.QUOTA)
+	assert_bool(manager.was_on_hold).is_false()
+
+
+func test_the_on_hold_line_is_cleared_when_the_next_quota_starts() -> void:
+	var manager := _manager()
+	_asking(manager)
+	WarSheet.at_war = true
+	_run(manager, 5.0)
+	WarSheet.at_war = false
+	_run(manager, SaveManager.save.manager_time + STEP)
+	_run(manager, Manager.VERDICT_TIME + Manager.LEAVE_TIME + 0.3)
+
+	manager._wait = 0.0
+	_run(manager, Manager.ARRIVE_TIME + 0.3)
+
+	assert_int(manager.phase).is_equal(Manager.Phase.QUOTA)
+	assert_bool(manager.was_on_hold).is_false()
+
+
 func test_after_the_verdict_he_leaves_and_returns_two_and_a_half_to_four_minutes_later() -> void:
 	var manager := _manager()
 	_asking(manager)
