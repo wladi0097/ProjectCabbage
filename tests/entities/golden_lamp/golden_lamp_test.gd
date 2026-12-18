@@ -105,37 +105,11 @@ func test_a_glow_lasts_lamp_time_then_the_next_comes_within_the_wait_spread() ->
 	assert_bool(lamp.glowing).is_true()
 
 
-func test_hovering_the_lamp_explains_it_with_the_current_upgraded_numbers() -> void:
-	var save := SaveGame.new()
-	save.lamp_every = 90.0
-	save.lamp_time = 25.0
-	save.lamp_mult = 7.5
-	var text := Lamp.hint(save)
-	assert_str(text).contains("90 s").contains("25 s").contains("7.5×")
-
-
-func test_hovering_the_lamp_says_golden_cabbages_are_excluded_until_gold_standard() -> void:
-	TranslationServer.set_locale("en")
-	var save := SaveGame.new()
-	assert_str(Lamp.hint(save)).contains("Golden cabbages excluded.")
-	save.tree_bought.append(SaleWindow.GOLD_AGE)
-	assert_str(Lamp.hint(save)).not_contains("Golden cabbages excluded.")
-
-
-func test_the_lamp_has_a_hover_box_for_its_explanation() -> void:
-	var lamp: Node = auto_free(load("res://entities/golden_lamp/golden_lamp.tscn").instantiate())
-	assert_object(lamp.get_node("Hit/Interactable")).is_not_null()
-	assert_int((lamp.get_node("Hit") as StaticBody3D).collision_layer).is_equal(Interactable.HOVER_LAYER)
-
-
-func test_the_hidden_lamp_does_not_block_clicks_until_its_card_brings_it_in() -> void:
-	var lamp := spawn()
-	assert_bool((lamp.get_node("Hit/Shape") as CollisionShape3D).disabled).is_true()
-
-	stamp()
-	lamp._process(0.0)
-
-	assert_bool((lamp.get_node("Hit/Shape") as CollisionShape3D).disabled).is_false()
+func test_the_lamps_do_not_react_to_hover_or_clicks() -> void:
+	for path: String in ["res://entities/golden_lamp/golden_lamp.tscn", "res://entities/golden_lamp/research_light.tscn"]:
+		var lamp: Node = auto_free(load(path).instantiate())
+		var hits := lamp.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Interactable or n is CollisionObject3D)
+		assert_array(hits).override_failure_message(path + " still reacts to the hand").is_empty()
 
 
 func test_the_golden_lamp_sounds_when_the_golden_age_begins() -> void:
@@ -217,19 +191,6 @@ func test_while_the_research_light_glows_the_lab_takes_its_multiplier_and_drops_
 	assert_dict(bay.boosts).is_empty()
 
 
-func test_hovering_the_research_light_explains_it_with_its_own_numbers_and_golden_cabbages_until_its_node() -> void:
-	TranslationServer.set_locale("en")
-	var light: GoldenLamp = auto_free(LIGHT_SCENE.instantiate())
-	var save := SaveGame.new()
-	save.lab_lamp_every = 90.0
-	save.lab_lamp_mult = 6.0
-	var text := Lamp.hint(save, light.stats, light.hint_text, light.gold_node)
-	for part: String in ["research lab", "90 s", "6×", "Golden cabbages excluded."]:
-		assert_bool(text.contains(part)).override_failure_message(text).is_true()
-	save.tree_bought.append(QaBay.LAB_GOLD)
-	assert_str(Lamp.hint(save, light.stats, light.hint_text, light.gold_node)).not_contains("Golden cabbages excluded.")
-
-
 func test_both_lamps_glowing_tint_the_desk_light_together_and_one_going_out_leaves_the_other() -> void:
 	var base := Color(1, 0.86, 0.68)
 	var gold := Color(Lamp.GOLD, 0.35)
@@ -248,16 +209,6 @@ func test_the_research_lights_rings_turn_slowly_and_steadily_never_a_blink() -> 
 	var was := ring.rotation.y
 	light._spin(1.0)
 	assert_float(ring.rotation.y - was).is_equal_approx(light.spin_speed, 0.0001)
-
-
-func test_the_lamp_reacts_to_the_hand_and_a_tap_gives_a_small_metal_tink() -> void:
-	stamp()
-	var lamp := spawn()
-	var hint := lamp.get_node("Hit/Interactable") as Interactable
-	assert_bool(hint.has_feel()).is_true()
-	assert_object(hint.feel_node).is_same(lamp.get_node("Model"))
-	hint.grabbed.emit()
-	assert_bool((lamp.get_node("Tap") as SoundCue).playing).is_true()
 
 
 ## Brings `lamp` on, waits out its warm-up, then lets it go out and waits out the cool-down,

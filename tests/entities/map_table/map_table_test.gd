@@ -1403,7 +1403,8 @@ func test_the_console_buttons_still_take_the_camera_where_they_say() -> void:
 	assert_float((farm.get_node("Stencil") as Label3D).modulate.v).is_greater((desk.get_node("Stencil") as Label3D).modulate.v)
 	_click(table, hover.position)
 	assert_bool(tv.dipping()).is_true()  # TO FARM: the dip to the farm TV.
-	await get_tree().create_timer(desk.PRESS_TIME * desk.DOWN).timeout
+	for tween in get_tree().get_processed_tweens():  # Game time, not a timer racing the tweens under load.
+		tween.custom_step(desk.PRESS_TIME * desk.DOWN)
 	assert_float((farm.get_node("Button") as Node3D).position.y).is_less(0.0)
 	tv._dip_tween.custom_step(10.0)
 	tv._tween.custom_step(10.0)
