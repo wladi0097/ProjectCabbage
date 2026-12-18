@@ -153,7 +153,8 @@ var _layer_key := []
 var _drawn_unit := Vector2.ZERO
 var _last_unit := Vector2.ZERO
 var _still := 0.0
-## Nodes marked NEW this showing (unseen when it began, or turned up during it), until it ends.
+## Nodes marked NEW this showing (unseen when it began, or turned up during it from elsewhere: what
+## a purchase here opens is seen at once, _purchased), until it ends.
 var _fresh: Array[String] = []
 ## The tree is on show (lit, visible, its viewport drawing), for how long (s), and the mouse has
 ## touched it (a hover, a pan, the wheel): then what is NEW counts as seen.
@@ -246,9 +247,7 @@ func _process(delta: float) -> void:
 		_wind.play()
 	elif not winding and _wind.playing:
 		_wind.stop()
-	var vp := get_viewport() as SubViewport
-	_showing_now(light > 0.0 and is_visible_in_tree() and (vp == null or vp.render_target_update_mode != SubViewport.UPDATE_DISABLED),
-			delta, save)
+	_showing_now(light > 0.0 and is_visible_in_tree() and page_on_show(get_viewport() as SubViewport), delta, save)
 	if not is_visible_in_tree():
 		return
 	var keys := Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
@@ -299,6 +298,18 @@ func _showing_now(on: bool, delta: float, save: SaveGame) -> void:
 	_shown_for += delta
 	if _shown_for >= SEEN_TIME or _touched:
 		mark_seen(rules, _fresh, save)
+
+
+## Whether page `vp` (the SubViewport the tree is drawn in; null: straight on screen) is on show: it
+## draws and its host is visible. A hidden depot sheet still prints its page once (reprint), and
+## counting that as a showing took the first look before the player ever opened it.
+static func page_on_show(vp: SubViewport) -> bool:
+	if vp == null:
+		return true
+	var host := vp.get_parent()
+	var host_shown := not (host is Node3D and not (host as Node3D).is_visible_in_tree()) \
+			and not (host is CanvasItem and not (host as CanvasItem).is_visible_in_tree())
+	return vp.render_target_update_mode != SubViewport.UPDATE_DISABLED and host_shown
 
 
 ## The nodes of tree `tree` showing, reachable, not padlocked and not bought in `save` that are not in
@@ -491,6 +502,8 @@ func _state(id: String, save: SaveGame) -> int:
 ## Node `id` was just bought (`before`: _states before it): its stamp starts, and an ink line runs out
 ## to each upgrade that purchase opened, which shows as it was until the line arrives.
 func _purchased(id: String, before: Dictionary, save: SaveGame) -> void:
+	# What this purchase opens the player watched open: seen at once, never marked NEW.
+	mark_seen(rules, unseen(rules, save).filter(func(n: String) -> bool: return not _fresh.has(n)), save)
 	if not _flows.is_empty():
 		_land_flows()  # A second purchase before the last lines arrived: those land at once.
 	_approved.play()
