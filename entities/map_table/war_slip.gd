@@ -2,14 +2,14 @@ class_name WarSlip
 extends Node3D
 ## A small paper the war sheet lays out while a war is being planned (war_slip.tscn: a page printed
 ## on map paper like the report). Two uses, one scene: NEW STRUCTURE ON SITE (debut) on the desk the
-## first time a building type is on a map, only its name on the paper (like a form in the tray; the
-## war sheet shows it as a flat card, WarSlipCard, on hover: with its line and what it does in plain words),
+## first time a building type is on a map, only its name on the paper, centred (like a form in the tray; the
+## war sheet shows it as a flat card, WarSlipCard, on hover: with what it does in plain words),
 ## taken away at START; and FINAL ACQUISITION (final) over the last war's sheet, in an oxblood border,
 ## filed with a click before planning starts. Its origin is the middle of its top edge.
 ## Sounds: Slide (it slides in or away).
 
 ## Its paper's size (m) comes from the scene: the big form (war_slip.tscn, 0.6 x 0.42) or the small
-## debut card (war_debut_slip.tscn, only the form line, the name and the foot). See size().
+## debut card (war_debut_slip.tscn, only the form line and the name). See size().
 ## Slides in from (and away to) this far along -x (m, the parent's frame), turned SLIDE_TURN.
 const SLIDE_FROM := 1.2
 const SLIDE_TURN := 0.2
@@ -18,23 +18,23 @@ const SLIDE_TIME := 0.32
 ## asking to be picked up (UpgradeCard.nudge_steps), one nudge every NUDGE_EVERY s (the tray's beat:
 ## UpgradeDesk.HINT_BEAT checks of SHOCK_CHECK).
 const NUDGE_EVERY := 3.0
-## Per building kind (WarMap.DEBUT_KINDS): its name, its line, what it does in plain words (keys).
+## Per building kind (WarMap.DEBUT_KINDS): its name and what it does in plain words (keys).
 const STRUCTURES := {
-	cannon = ["SUPERVISOR'S TOWER", "Someone is always watching. Occasionally, someone throws something.",
+	cannon = ["SUPERVISOR'S TOWER",
 		"Shoots the nearest figure within 6 squares and stays on it until it falls or walks away."],
-	mortar = ["MASS MAILING UNIT", "Sent to all. Read by none. Lands on everyone.",
+	mortar = ["MASS MAILING UNIT",
 		"Lobs a crate that hurts every figure where it lands. Reaches 7 squares, but nobody within 2."],
-	cctv = ["CCTV MAST", "For your safety, this attack is being recorded.",
+	cctv = ["CCTV MAST",
 		"Reaches 8 squares with a stream of small, weak shots. It starts early and does not stop."],
-	sprinkler = ["FIRE SAFETY SPRINKLER", "Regulations require coverage. Of everyone nearby.",
+	sprinkler = ["FIRE SAFETY SPRINKLER",
 		"Reaches only 2.5 squares, but its spray hits the figure and everyone beside it. Spread out."],
-	shredder = ["DOCUMENT SHREDDER", "Every application is reviewed. Briefly.",
+	shredder = ["DOCUMENT SHREDDER",
 		"Chews on one figure within 3 squares. It starts weak and bites harder every half second, up to 18 times as hard. When it switches to another figure it starts weak again: send a tough figure in first, or several at once."],
-	silo = ["LIABILITY SILO", "It was always going to blow. Nobody budgeted for it.",
+	silo = ["LIABILITY SILO",
 		"Lobs cabbages 4 squares. When it falls it bursts and hurts every figure beside it."],
-	wall_stone = ["MASONRY FENCING", "Access is restricted. Restrictions are flexible.",
+	wall_stone = ["MASONRY FENCING",
 		"Over three times as tough as picket. Staff walk round it if the way round is short."],
-	wall_steel = ["SECURITY-GRADE FENCING", "Access is restricted. Restrictions are flexible.",
+	wall_steel = ["SECURITY-GRADE FENCING",
 		"Six times as tough as picket. Find the way round, or bring a charge."],
 }
 
@@ -58,7 +58,7 @@ func _ready() -> void:
 
 ## Prints the NEW STRUCTURE ON SITE slip for building kind `kind` (STRUCTURES): its name only.
 func debut(kind: String) -> void:
-	_print("NEW STRUCTURE ON SITE", STRUCTURES[kind][0], "", "", "Removed at START.", false)
+	_print("NEW STRUCTURE ON SITE", STRUCTURES[kind][0], "", "", "", false)
 	wiggling = true
 
 

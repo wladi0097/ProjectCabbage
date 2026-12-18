@@ -125,7 +125,6 @@ theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
 theme_override_font_sizes/font_size = 22
 theme_override_constants/line_spacing = -4
-text = "Sent to all. Read by none. Lands on everyone."
 vertical_alignment = 1
 autowrap_mode = 3
 max_lines_visible = 2
@@ -162,7 +161,7 @@ offset_bottom = 392.0
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
 theme_override_font_sizes/font_size = 22
-text = "Removed at START."
+text = "Click to proceed."
 horizontal_alignment = 2
 vertical_alignment = 1
 
