@@ -92,9 +92,11 @@ func test_the_civil_unrest_programmes_later_steps_wait_for_the_rebel_camps_unres
 		assert_bool(DepotResearch.buy(id, save)).override_failure_message(id).is_true()
 
 
-func test_a_full_archive_at_civil_unrest_buys_only_the_first_two_steps_of_each_research_chain() -> void:
+func test_a_full_purse_archive_and_store_at_civil_unrest_buy_only_the_first_two_steps_of_each_research_chain() -> void:
 	var save := _before_card("degenerate_matter")
 	save.findings = 1000000000
+	save.coins = 100000000000
+	save.stock = 100000000
 	for node: Dictionary in WarRules.RESEARCH:
 		if not node.has("card"):
 			save.unit_research.append(node.id)

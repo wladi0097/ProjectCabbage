@@ -415,13 +415,13 @@ func test_the_sheet_zooms_out_to_its_unrest_view_once_civil_unrest_is_stamped() 
 
 func test_a_unit_with_research_it_can_buy_carries_a_mark_on_its_column() -> void:
 	SaveManager.save.stamped.append("unit_senior")
-	SaveManager.save.findings = DepotResearch.price_of("fa_hp_0", SaveManager.save)
+	SaveManager.save.coins = DepotResearch.price_of("fa_hp_0", SaveManager.save)  # Field associate research is paid in coins.
 	SaveManager.save.unit_research.append_array(["sa_hp_0", "sa_hp_1", "sa_damage_1", "sa_speed_1", "sa_hp_2"])
 	var sheet := _sheet()
 	assert_bool(DepotSheet.has_news(SaveManager.save, "field_associate")).is_true()
 	assert_bool(sheet._columns["field_associate"].get_node("News").visible).is_true()
 	assert_bool(sheet._columns["senior_asset"].get_node("News").visible).is_false()  # All approved.
-	SaveManager.save.findings = 0
+	SaveManager.save.coins = 0
 	sheet._process(0.0)
 	assert_bool(sheet._columns["field_associate"].get_node("News").visible).is_false()
 
@@ -464,22 +464,24 @@ func test_the_columns_figure_stands_on_its_stage_and_the_plates_print_its_stats(
 	assert_str((column.get_node("Target/Text") as Label).text).is_equal("NEAREST DEFENCE")
 
 
-func test_research_is_bought_on_the_shared_upgrade_tree_by_holding_parent_first_for_findings() -> void:
+func test_research_is_bought_on_the_shared_upgrade_tree_by_holding_parent_first_in_its_units_currency() -> void:
+	SaveManager.save.coins = 1000000
 	var sheet := _sheet()
 	var tree := sheet.get_node("Page/Sheet/Tree") as UpgradeTree
 	assert_object(tree.rules).is_same(DepotResearch)
-	var findings := SaveManager.save.findings
+	var coins := SaveManager.save.coins
 	assert_bool(DepotResearch.can_hold("fa_hp_1", SaveManager.save)).is_false()  # Its parent first.
 	tree._holding = "fa_hp_0"
 	tree._process(UpgradeTree.HOLD_TIME + 0.01)
 	assert_bool(SaveManager.save.unit_research.has("fa_hp_0")).is_true()
-	assert_int(SaveManager.save.findings).is_equal(findings - DepotResearch.price_of("fa_hp_0", SaveManager.save))
+	assert_int(SaveManager.save.coins).is_equal(coins - DepotResearch.price_of("fa_hp_0", SaveManager.save))
 	assert_bool((tree.get_node("Approved") as AudioStreamPlayer).playing).is_true()
 	assert_bool(DepotResearch.can_hold("fa_hp_1", SaveManager.save)).is_true()
 
 
-func test_short_of_findings_a_research_node_cannot_be_bought() -> void:
-	SaveManager.save.findings = 0
+func test_short_of_its_currency_a_research_node_cannot_be_bought() -> void:
+	SaveManager.save.coins = DepotResearch.price_of("fa_hp_0", SaveManager.save) - 1
+	SaveManager.save.findings = 1000000000
 	assert_bool(DepotResearch.buy("fa_hp_0", SaveManager.save)).is_false()
 	assert_bool(SaveManager.save.unit_research.is_empty()).is_true()
 
@@ -556,13 +558,14 @@ func test_a_trainee_waiting_behind_another_units_shows_no_seconds_and_an_empty_b
 	assert_float(DepotSheet.bar_fill(94.0, 5.0, 2.0)).is_equal(84.0)  # Never past the track.
 
 
-func test_hovering_the_paragraph_mark_on_a_column_says_development_is_available() -> void:
-	var sheet := _sheet()  # Findings 100,000: BODY ARMOUR is covered.
+func test_hovering_the_plus_mark_on_a_column_says_development_is_available() -> void:
+	SaveManager.save.coins = 1000000  # CARDBOARD VEST is covered (field associate research is paid in coins).
+	var sheet := _sheet()
 	var news := sheet._columns["field_associate"].get_node("News") as Control
 	assert_bool(news.visible).is_true()
 	var spot := sheet.spot_at(sheet._art_rect(news).get_center())
 	assert_str(spot).is_equal(&"news:field_associate")
-	assert_str(sheet.hint(spot)).starts_with("You have the Findings")
+	assert_str(sheet.hint(spot)).is_equal("You can pay for at least one upgrade below.")
 	assert_bool(sheet.spot_box(spot).is_equal_approx(sheet._art_rect(news))).is_true()  # The slip lies beside the mark.
 
 

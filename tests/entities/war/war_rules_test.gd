@@ -154,13 +154,13 @@ func test_every_civil_unrest_research_step_multiplies_its_stat_by_one_point_one_
 
 func test_civil_unrest_research_cannot_be_bought_before_the_card_is_stamped() -> void:
 	var save := _save()
-	save.findings = 100000000
+	save.coins = 100000000000
 	save.unit_research = PackedStringArray(["fa_hp_0", "fa_hp_1", "fa_speed_1", "fa_damage_1", "fa_hp_2"])
 	assert_bool(WarRules.can_buy_research(save, "fa_hp_3")).is_false()
 	assert_bool(WarRules.buy_research(save, "fa_hp_3")).is_false()
 	save.stamped.append("civil_unrest")
 	assert_bool(WarRules.buy_research(save, "fa_hp_3")).is_true()
-	assert_int(save.findings).is_equal(100000000 - 600000)
+	assert_int(save.coins).is_equal(100000000000 - int(WarRules.research_node("fa_hp_3").price))
 
 
 func test_retreat_saves_nothing_without_the_card() -> void:
@@ -286,22 +286,50 @@ func test_each_research_step_raises_its_stat_by_a_tenth_to_under_a_third() -> vo
 		assert_float(now).override_failure_message(node.id).is_less_equal(old * 1.3001)
 
 
-func test_each_units_research_starts_cheap_and_every_step_costs_more_than_the_one_before() -> void:
-	assert_int(int(_chain("field_associate")[0].findings)).is_less_equal(5000)  # Paid from what a player who ignored research holds at war start.
+func test_every_research_step_costs_more_than_the_one_before() -> void:
 	for unit in WarRules.UNITS:
 		var chain := _chain(unit)  # Chapter 4's steps too: dearer still.
 		for i in range(1, chain.size()):
-			assert_int(int(chain[i].findings)).override_failure_message(chain[i].id).is_greater(int(chain[i - 1].findings))
+			assert_int(int(chain[i].price)).override_failure_message(chain[i].id).is_greater(int(chain[i - 1].price))
 		# Chapter 3's last step is no wall: at most about forty times the first.
-		assert_int(int(chain[4].findings)).override_failure_message(unit).is_less_equal(int(chain[0].findings) * 40)
+		assert_int(int(chain[4].price)).override_failure_message(unit).is_less_equal(int(chain[0].price) * 40)
 
 
-func test_a_unit_hired_later_starts_its_research_dearer() -> void:
-	var first := 0
-	for unit: String in ["field_associate", "restructuring_charge", "senior_asset", "pult_crew", "courier"]:  # The cards' order.
-		var price := int(_chain(unit)[0].findings)
-		assert_int(price).override_failure_message(unit).is_greater(first)
-		first = price
+func test_each_unit_type_upgrades_with_its_own_currency() -> void:
+	var used := {}
+	for node in WarRules.RESEARCH:
+		var currency := WarRules.research_currency(node.id)
+		assert_str(currency).override_failure_message(node.id).is_equal(WarRules.UNIT_CURRENCY[node.unit])
+		assert_str(UpgradeTree.currency_of(DepotResearch.node_data(node.id))).override_failure_message(node.id).is_equal(currency)
+		used[currency] = true
+	assert_array(used.keys()).contains_exactly_in_any_order(["coins", "findings", "stock"])
+
+
+## What a player holds in each unit's currency when its card is stamped (tools/pace.py ch3 bal; the
+## field associates from the playtest log: $1.19M after the war card): the purse, the archive or the
+## store, as full as it gets then.
+const ARRIVAL := {field_associate = 1200000, restructuring_charge = 30000, senior_asset = 1700000,
+		pult_crew = 900000, courier = 900000}
+
+
+func test_on_arrival_the_depot_tree_affords_only_its_first_few_nodes() -> void:
+	for unit: String in WarRules.UNITS:
+		var left := int(ARRIVAL[unit])
+		var bought := 0
+		for node in _chain(unit):
+			if node.has("card") or int(node.price) > left:
+				break
+			left -= int(node.price)
+			bought += 1
+		assert_int(bought).override_failure_message(unit).is_between(1, 3)
+
+
+func test_no_chapter_3_research_step_costs_more_than_its_currency_holds_when_the_unit_is_hired() -> void:
+	# The purse (4M at the war card), the archive (900K) and the store (30K at the charges' card).
+	var room := {coins = 4000000, findings = 900000, stock = 30000}
+	for node in WarRules.RESEARCH:
+		if not node.has("card"):
+			assert_int(int(node.price)).override_failure_message(node.id).is_less_equal(int(room[WarRules.research_currency(node.id)]))
 
 
 func test_a_split_step_and_its_first_half_together_raise_the_stat_as_much_as_the_old_step() -> void:
@@ -337,26 +365,29 @@ func test_an_old_save_that_bought_a_split_step_gets_its_first_half_filed_once_an
 
 func test_research_needs_its_parent_first() -> void:
 	var save := _save()
-	save.findings = 1000000
+	save.coins = 1000000
 	assert_bool(WarRules.buy_research(save, "fa_hp_1")).is_false()
 	assert_bool(WarRules.buy_research(save, "fa_hp_0")).is_true()
 	assert_bool(WarRules.buy_research(save, "fa_hp_1")).is_true()
 
 
-func test_research_is_paid_in_findings() -> void:
-	var save := _save()
-	var price: int = WarRules.research_node("fa_hp_0").findings
-	save.findings = price - 1
-	assert_bool(WarRules.buy_research(save, "fa_hp_0")).is_false()
-	save.findings = price
-	assert_bool(WarRules.buy_research(save, "fa_hp_0")).is_true()
-	assert_int(save.findings).is_equal(0)
-	assert_bool(WarRules.buy_research(save, "fa_hp_0")).is_false()  # Once only.
+func test_research_is_paid_in_its_units_currency() -> void:
+	var save := _save(["war_mode", "unit_charge", "unit_senior", "unit_pult", "unit_courier"], [], 0)
+	for id: String in ["fa_hp_0", "rc_hp_0", "sa_hp_0", "pc_damage_0", "cr_speed_0"]:
+		var currency := WarRules.research_currency(id)
+		var price := int(WarRules.research_node(id).price)
+		save.set(currency, price - 1)
+		assert_bool(WarRules.buy_research(save, id)).override_failure_message(id).is_false()
+		save.set(currency, price)
+		assert_bool(WarRules.buy_research(save, id)).override_failure_message(id).is_true()
+		assert_int(int(save.get(currency))).override_failure_message(id).is_equal(0)
+		save.set(currency, price)
+		assert_bool(WarRules.buy_research(save, id)).override_failure_message(id).is_false()  # Once only.
 
 
 func test_research_for_a_unit_not_hired_cannot_be_bought() -> void:
 	var save := _save()
-	save.findings = 1000000
+	save.coins = 100000000
 	assert_bool(WarRules.buy_research(save, "sa_hp_0")).is_false()
 
 
