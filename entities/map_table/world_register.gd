@@ -9,7 +9,8 @@ extends MapSheet
 ## At the map: a country is hovered (its outline shows, its token lifts, the hint slip names it and
 ## its farms: no price, nothing is bought here) and clicked: its own sheet rolls out. A country not
 ## yet reachable (closed: none of it ours and its farms out of reach) shows a faded outline, the slip
-## says why, and a click is refused (`Flash/Refuse`) (`sheet_wanted`,
+## says why, and a click is refused (`Flash/Refuse`): its border glows red once, then what blocks it
+## (`Page/Sheet/Warning`: the sea lane to open, or the neighbour to take first) (`sheet_wanted`,
 ## MapTable), where its farms are taken one at a time (FarmRegister). A country shows one of three
 ## looks (share): plain while none of its farms is ours, patches of the cabbage pattern once some
 ## are, wholly cabbage-pattern green only once ALL are.
@@ -103,7 +104,15 @@ var _shares: Dictionary[StringName, Share] = {}
 var _to_spread: Array[StringName] = []
 var _spread: Tween
 
+## A refused click's glow (_warn): in, held, out (s). One pulse, about 1 Hz: no flicker.
+const WARN_IN := 0.3
+const WARN_HOLD := 0.15
+const WARN_OUT := 0.45
+var _warning: Tween
+
 @onready var _refuse_sound: SoundCue = $Flash/Refuse
+@onready var _warn_border: Line2D = $Page/Sheet/Warning/Border
+@onready var _warn_blocker: Line2D = $Page/Sheet/Warning/Blocker
 @onready var _spread_short: SoundCue = $Flash/SpreadShort
 @onready var _spread_long: SoundCue = $Flash/SpreadLong
 
@@ -468,8 +477,81 @@ func press(spot: StringName) -> void:
 		return
 	if closed(SaveManager.save, spot) != "":
 		_refuse_sound.cue(_sites[spot].global_position)
+		_warn(spot)
 	else:
 		sheet_wanted.emit(spot, &"")
+
+
+## What keeps `country` closed for `save` that the map can show (blockers): `shores`, the countries
+## at the near end of the drawn sea lanes SEA_CARD would open to it (the wholly-ours ones, else the
+## one nearest home), and `country`, the neighbour to take first (nearest home of those not wholly
+## ours; its lane too while the sea is shut). Empty for a country that opens.
+static func blockers(save: SaveGame, country: StringName) -> Dictionary:
+	var why := closed(save, country)
+	if why == "":
+		return {}
+	var entry: Dictionary = COUNTRIES[country]
+	var by_rank := func(a: StringName, b: StringName) -> bool: return COUNTRIES[a].rank < COUNTRIES[b].rank
+	if why == CLOSED_SEA:
+		var shores: Array = entry.sea.filter(func(other: StringName) -> bool: return owns_all(save, other))
+		if shores.is_empty():
+			shores = entry.sea.duplicate()
+			shores.sort_custom(by_rank)
+			shores.resize(mini(shores.size(), 1))
+		return {shores = shores, country = &""}
+	var near: Array = (entry.land + entry.sea).filter(func(other: StringName) -> bool: return not owns_all(save, other))
+	near.sort_custom(by_rank)
+	var first: StringName = near[0] if not near.is_empty() else &""
+	var shut: bool = entry.sea.has(first) and not save.stamped.has(SEA_CARD)
+	return {shores = [first] if shut else [], country = first}
+
+
+## A refused click: the country's border glows red once (WARN_IN, WARN_HOLD, WARN_OUT: one slow pulse,
+## never a flicker), then what blocks it (blockers) glows the same way: the sea lane, the neighbour.
+func _warn(country: StringName) -> void:
+	if _warning != null:
+		_warning.kill()
+	_end_warning()
+	var why := blockers(SaveManager.save, country)
+	_warn_border.points = _outline(country).points
+	var after: Array[Line2D] = []
+	if why.country != &"":
+		_warn_blocker.points = _outline(why.country).points
+		after.append(_warn_blocker)
+	for shore: StringName in why.shores:
+		after.append(lane(country, shore))
+	_warning = create_tween()
+	_pulse([_warn_border])
+	if not after.is_empty():
+		_pulse(after)
+	_warning.tween_callback(_end_warning)
+
+
+func _pulse(lines: Array[Line2D]) -> void:
+	_warning.tween_callback(_glow.bind(0.0, lines))
+	_warning.tween_method(_glow.bind(lines), 0.0, 1.0, WARN_IN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_warning.tween_interval(WARN_HOLD)
+	_warning.tween_method(_glow.bind(lines), 1.0, 0.0, WARN_OUT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _glow(alpha: float, lines: Array[Line2D]) -> void:
+	for line in lines:
+		line.modulate.a = alpha
+		line.visible = alpha > 0.0
+	reprint()
+
+
+func _end_warning() -> void:
+	_warning = null
+	for line in $Page/Sheet/Warning.find_children("*", "Line2D", true, false):
+		line.visible = false
+	reprint()
+
+
+## The drawn sea lane between countries `a` and `b` (its glow line, `Page/Sheet/Warning/Lanes/a-b`).
+func lane(a: StringName, b: StringName) -> Line2D:
+	var lanes := $Page/Sheet/Warning/Lanes
+	return (lanes.get_node_or_null("%s-%s" % [a, b]) if lanes.has_node("%s-%s" % [a, b]) else lanes.get_node("%s-%s" % [b, a])) as Line2D
 
 
 ## `country`'s holding point on the art (px).
