@@ -124,7 +124,7 @@ func test_the_files_list_the_filed_memos_newest_first_then_the_rest_in_order() -
 	var ids := Memo.files_order(save.milestones).map(func(m: Dictionary) -> String: return m.id)
 
 	assert_int(ids.size()).is_equal(Memo.MEMOS.size())
-	assert_array(ids.slice(0, 4)).is_equal(["units_100", "units_25", "units_10", "units_250"])
+	assert_array(ids.slice(0, 4)).is_equal(["units_100", "units_25", "units_10", "welcome_desk_4"])
 
 
 func test_the_memo_earned_last_in_this_save_is_the_first_card_even_if_it_was_filed_long_ago() -> void:
@@ -565,7 +565,7 @@ func test_every_memo_body_and_its_re_line_fit_the_paper_in_every_language() -> v
 	var was := TranslationServer.get_locale()
 	for locale: String in preload("res://tests/game_locales.gd").all():
 		TranslationServer.set_locale(locale)
-		for m: Dictionary in Memo.MEMOS + [Memo.DEMO_COMPLETE]:
+		for m: Dictionary in Memo.MEMOS + [Memo.DEMO_COMPLETE, Memo.EVERY_PROJECTOR]:
 			var line: String = tr("Effective immediately: ") + tr(m.bonus) if m.has("bonus") else tr(Memo.NO_BONUS)
 			var body := tr(m.get("note", "")) + "\n" + line
 			var drawn := Memo.FONT.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, width, Memo.body_size(body, width))
@@ -926,7 +926,7 @@ func test_the_demo_files_probation_complete_once_the_family_farm_is_bought_in_fa
 	assert_array(Array(_file_all(save))).is_equal(["demo_complete"])  # FAMILY BUSINESS is the full game's.
 	assert_str(Memo.memo("demo_complete").re).is_equal("PROBATION COMPLETE")
 	assert_dict(Memo.memo("chapter_2")).is_empty()
-	assert_int(Memo.memos().size()).is_equal(Memo.MEMOS.size())
+	assert_int(Memo.memos().size()).is_equal(Memo.MEMOS.size() + 1)  # And NOTHING LEFT TO PROJECT.
 
 
 func test_the_full_game_has_no_demo_memo_in_its_files_counts_or_steam_list() -> void:
@@ -950,7 +950,8 @@ func test_a_steam_memo_shows_the_steam_badge_and_a_memo_kept_off_steam_does_not(
 	var badge := {}
 	for i in order.size():
 		badge[order[i].id] = cards[i].get_meta(&"steam")
-	assert_bool(badge.units_100).is_true()
+	assert_bool(badge.units_1000).is_true()
+	assert_bool(badge.units_100).is_false()  # CONTRIBUTION NOTED is the demo's only.
 	assert_bool(badge.units_10).is_false()
 	assert_bool(badge.harvest_1).is_false()
 	# The badge in view takes the mouse for its tooltip (the first card's, at the top of the list).
@@ -997,7 +998,7 @@ func test_a_boss_note_shows_the_signature_signed_on_it_and_one_never_signed_show
 func test_every_memo_has_an_image_and_a_locked_image() -> void:
 	assert_str(Memo.memo_image(Memo.memo("units_100"), false)).is_equal("res://assets/sprites/achievements/UNITS_100.png")
 	assert_str(Memo.memo_image(Memo.memo("units_100"), true)).is_equal("res://assets/sprites/achievements/UNITS_100_locked.png")
-	for m: Dictionary in Memo.MEMOS + [Memo.DEMO_COMPLETE]:
+	for m: Dictionary in Memo.MEMOS + [Memo.DEMO_COMPLETE, Memo.EVERY_PROJECTOR]:
 		assert_str(Memo.memo_image(m, false)).override_failure_message(m.id + " has no image").is_not_empty()
 		assert_str(Memo.memo_image(m, true)).override_failure_message(m.id + " has no locked image").is_not_empty()
 
@@ -1110,3 +1111,59 @@ func test_no_sales_memo_from_chapter_3_on_pays_more_than_a_quarter() -> void:
 	for m: Dictionary in Memo.MEMOS:
 		if m.has("mul") and (m.get("chapter", 1) >= 3 or int(m.get("at", 0)) >= 8500):
 			assert_float(float(m.mul)).override_failure_message(m.id).is_less_equal(1.25)
+
+
+func test_welcome_to_desk_4_is_filed_once_the_first_boss_note_is_signed() -> void:
+	var save := SaveGame.new()
+	assert_bool(Memo.met(save, Memo.memo("welcome_desk_4"))).is_false()
+	save.file_report("welcome")
+	assert_array(Array(_file_all(save))).is_equal(["welcome_desk_4"])
+
+
+func test_premium_positioning_needs_a_chalked_price_of_99() -> void:
+	var save := SaveGame.new()
+	save.sale_price = 98
+	assert_bool(Memo.met(save, Memo.memo("price_10"))).is_false()
+	save.sale_price = 99
+	assert_bool(Memo.met(save, Memo.memo("price_10"))).is_true()
+
+
+func test_a_price_of_99_can_be_chalked_in_chapter_1_with_its_marketing() -> void:
+	# The acceptance meter (x1.2), the street posters (x1.5), OUTPUT OBSERVED (x1.25) and the demo's slogans
+	# and campaigns: the slate's top price reaches $99 before the family farm.
+	var marketing := 1.2 * 1.5 * 1.25
+	for id in Projector.demo_nodes():
+		marketing *= Projector.node_data(id).get("mul", {}).get("marketing", 1.0)
+	assert_int(PriceSlate.max_price(marketing)).is_greater_equal(99)
+
+
+func test_the_demo_files_nothing_left_to_project_once_every_demo_projector_upgrade_is_bought() -> void:
+	ProjectSettings.set_setting("game/demo", true)
+	var save := SaveGame.new()
+	var nodes := Projector.demo_nodes()
+	save.tree_bought = nodes.slice(0, nodes.size() - 1)
+	var short := Memo.met(save, Memo.memo("every_projector"))
+	save.tree_bought.append(nodes[-1])
+	var full := Memo.met(save, Memo.memo("every_projector"))
+	ProjectSettings.set_setting("game/demo", false)
+	assert_bool(short).is_false()
+	assert_bool(full).is_true()
+
+
+func test_nothing_left_to_project_is_the_demos_only_and_never_in_the_full_game() -> void:
+	assert_dict(Memo.memo("every_projector")).is_empty()
+	assert_array(Memo.files_memos().map(func(m: Dictionary) -> String: return m.id)).not_contains(["every_projector"])
+	ProjectSettings.set_setting("game/demo", true)
+	var demo := Memo.memo("every_projector")
+	ProjectSettings.set_setting("game/demo", false)
+	assert_str(demo.get("re", "")).is_equal("NOTHING LEFT TO PROJECT")
+
+
+func test_the_demos_projector_upgrades_are_the_chapter_1_ones_within_its_desk_limits() -> void:
+	var nodes := Projector.demo_nodes()
+	assert_bool(nodes.has("slogan_1") and nodes.has("pack_1") and nodes.has("conveyor_2")).is_true()
+	for id in nodes:
+		var node := Projector.node_data(id)
+		assert_bool(node.get("dept", false)).override_failure_message(id).is_false()
+		assert_int(node.price).override_failure_message(id).is_less_equal(SaveGame.DESK_LIMITS[&"coins"])
+	assert_bool(nodes.has("slogan_6") or nodes.has("stock_100") or nodes.has("double_findings")).is_false()

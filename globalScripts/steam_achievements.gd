@@ -1,5 +1,5 @@
 extends Node
-## Steam achievements: every memo (entities/milestone/, MEMOS) is one, its API name the memo id
+## Steam achievements: every memo (entities/milestone/, MEMOS) this build sends (is_steam) is one, its API name the memo id
 ## upper-cased (units_25 -> UNITS_25). Starts Steam itself (GodotSteam 4.22, addons/godotsteam) and
 ## does nothing when Steam is not there (editor, tests, probes, DRM-free copies), so gameplay
 ## never needs to know. Steam is only reached through Engine.get_singleton, never the `Steam` class,
@@ -56,7 +56,7 @@ func unlock(id: String) -> void:
 
 ## Marks every id in `ids` achieved on Steam (on load: memos filed offline or before Steam), one upload.
 ## Only this build's memos (Memo.memos()): the profile may hold the other app's (demo_complete, chapter_2).
-## Never one marked `steam = false` (is_steam).
+## Only the ones this build sends to Steam (is_steam).
 func sync(ids: PackedStringArray) -> void:
 	if steam == null:
 		return
@@ -68,9 +68,13 @@ func sync(ids: PackedStringArray) -> void:
 	steam.storeStats()
 
 
-## Whether `memo` (a memos() entry, or {} for none in this build) is a Steam achievement.
+## Whether `memo` (a memos() entry, or {} for none in this build) is a Steam achievement: not marked
+## `steam = false`, and one marked `steam = "demo"` only in the demo.
 static func is_steam(memo: Dictionary) -> bool:
-	return not memo.is_empty() and memo.get("steam", true)
+	var sent: Variant = memo.get("steam", true)
+	if sent is String:
+		return sent == "demo" and Demo.active()
+	return not memo.is_empty() and sent
 
 
 ## The Steam API name of memo `id`.

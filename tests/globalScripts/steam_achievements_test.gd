@@ -65,11 +65,11 @@ func test_the_game_runs_without_steam() -> void:
 
 func test_filed_memos_sync_to_steam_on_startup() -> void:
 	Profile.clear()
-	Profile.file(PackedStringArray(["units_1000", "units_100"]))
+	Profile.file(PackedStringArray(["units_1000", "units_50000"]))
 	var achievements: Node = auto_free(Achievements.new())
 	var fake := FakeSteam.new()
 	achievements.start(fake)
-	assert_array(fake.achieved).is_equal(["UNITS_1000", "UNITS_100"])
+	assert_array(fake.achieved).is_equal(["UNITS_1000", "UNITS_50000"])
 	assert_int(fake.stores).is_equal(1)
 
 
@@ -97,21 +97,69 @@ func test_steam_only_gets_the_achievements_this_build_has() -> void:
 	assert_array(fake.achieved).is_equal(["UNITS_1000", "DEMO_COMPLETE"])
 
 
-const OFF_STEAM := ["units_10", "units_25", "units_250", "units_2500", "coins_10000", "catches_50", "harvest_1"]
+## The small memos and the user's cut (2026-12-18): memos in both builds, Steam achievements in neither.
+const OFF_STEAM := ["units_10", "units_25", "units_250", "units_2500", "coins_10000", "catches_50", "harvest_1",
+	"coins_1000", "quotas_1", "lever_split", "research_units_1", "target_hit", "findings_1", "hands_1", "refusals_1",
+	"catches_1", "findings_1000", "units_10000", "hands_10", "minis_1000", "double_findings", "hand_harvest_500",
+	"seeds_500", "golden_1", "rotted_1", "promotion", "tractors_3", "tv_1800", "grown_1", "made_redundant", "chapter_3",
+	"end_misses", "end_marksman", "farms_1", "farms_12", "floor_price", "wars_won_1", "war_exemplary", "annexed_1",
+	"war_lost_untouched", "please_hold", "launch_delay", "merge_1b", "condense_384", "survey_galaxy",
+	"survey_one_percent", "survey_done", "bodies_50", "walkout_1", "raid_outnumbered", "route_cleared", "help_opened",
+	"end_telescope", "end_files", "end_redundant"]
+## Steam achievements in the demo only.
+const DEMO_STEAM := ["units_100", "research_directive"]
 
 
-func test_the_seven_small_memos_are_never_sent_to_steam() -> void:
+func test_the_cut_memos_are_never_sent_to_steam_in_either_build() -> void:
 	Profile.clear()
-	Profile.file(PackedStringArray(OFF_STEAM + ["units_100"]))
+	Profile.file(PackedStringArray(OFF_STEAM + ["units_1000"]))
 	var achievements: Node = auto_free(Achievements.new())
 	var fake := FakeSteam.new()
 	achievements.start(fake)
-	assert_array(fake.achieved).is_equal(["UNITS_100"])
+	assert_array(fake.achieved).is_equal(["UNITS_1000"])
 	achievements.unlock("units_25")
-	assert_array(fake.achieved).is_equal(["UNITS_100"])
+	assert_array(fake.achieved).is_equal(["UNITS_1000"])
 	assert_int(fake.stores).is_equal(1)
+	for demo in [false, true]:
+		ProjectSettings.set_setting("game/demo", demo)
+		for id: String in OFF_STEAM:
+			var memo := Memo.memo(id)
+			assert_bool(Achievements.is_steam(memo)).override_failure_message(id).is_false()
+			if not memo.is_empty():
+				assert_bool(memo.get("steam", true)).override_failure_message(id).is_false()  # Still a memo, off Steam.
+	ProjectSettings.set_setting("game/demo", false)
 	for id: String in OFF_STEAM:
+		assert_dict(Memo.memo(id)).override_failure_message(id + " is still a memo").is_not_empty()
+
+
+func test_contribution_noted_and_the_first_research_directive_are_steam_achievements_in_the_demo_only() -> void:
+	for id: String in DEMO_STEAM:
 		assert_bool(Achievements.is_steam(Memo.memo(id))).override_failure_message(id).is_false()
+	ProjectSettings.set_setting("game/demo", true)
+	var demo := DEMO_STEAM.map(func(id: String) -> bool: return Achievements.is_steam(Memo.memo(id)))
+	ProjectSettings.set_setting("game/demo", false)
+	assert_array(demo).is_equal([true, true])
+
+
+func test_welcome_to_desk_4_is_a_steam_achievement_in_both_builds_and_nothing_left_to_project_in_the_demo() -> void:
+	assert_bool(Achievements.is_steam(Memo.memo("welcome_desk_4"))).is_true()
+	assert_bool(Achievements.is_steam(Memo.memo("every_projector"))).is_false()  # No such memo in the full game.
+	ProjectSettings.set_setting("game/demo", true)
+	var welcome := Achievements.is_steam(Memo.memo("welcome_desk_4"))
+	var projector := Achievements.is_steam(Memo.memo("every_projector"))
+	ProjectSettings.set_setting("game/demo", false)
+	assert_bool(welcome and projector).is_true()
+
+
+## The full game's 51 are its Steamworks list (the unarchived rows). The demo's 54 hold the full game's
+## minus FAMILY BUSINESS plus its own four (CONTRIBUTION NOTED, FIRST RESEARCH DIRECTIVE, PROBATION
+## COMPLETE, NOTHING LEFT TO PROJECT); the demo app lists only the 18 of them a demo can earn.
+func test_the_full_game_sends_51_achievements_and_the_demo_54() -> void:
+	assert_int(_steam_count()).is_equal(51)
+	ProjectSettings.set_setting("game/demo", true)
+	var demo := _steam_count()
+	ProjectSettings.set_setting("game/demo", false)
+	assert_int(demo).is_equal(54)
 
 
 func _steam_count() -> int:

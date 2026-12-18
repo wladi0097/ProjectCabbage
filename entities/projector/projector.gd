@@ -1704,6 +1704,34 @@ static func is_bought(id: String, save: SaveGame) -> bool:
 	return save.tree_bought.has(id)
 
 
+## The nodes the demo can buy before it ends (chapter 1): every desk card the node, its ancestors and its
+## `after` need is one the demo deals (never the family farm or a card past it: UpgradeDesk.needs_farm),
+## and its price fits chapter 1's desk limits (SaveGame.DESK_LIMITS). Departments are never bought.
+static func demo_nodes() -> PackedStringArray:
+	if _demo.is_empty():
+		for node: Dictionary in NODES:
+			if not node.get("dept", false) and _in_demo(node.id):
+				_demo.append(node.id)
+	return _demo
+
+
+static var _demo := PackedStringArray()
+
+
+static func _in_demo(id: String) -> bool:
+	if id == "":
+		return true
+	var node := node_data(id)
+	var currency := StringName(UpgradeTree.currency_of(node))
+	if SaveGame.DESK_LIMITS.has(currency) and price_of(id, null) > SaveGame.DESK_LIMITS[currency]:
+		return false
+	for card: String in node.get("needs", []) + [node.get("research", ""), node.get("lock", "")]:
+		var data := UpgradeDesk.card_data(card)
+		if card != "" and (data.is_empty() or card == SaveGame.DESK_CARD or UpgradeDesk.needs_farm(data)):
+			return false
+	return _in_demo(node.parent) and _in_demo(node.get("after", ""))
+
+
 static func price_of(id: String, _save: SaveGame) -> int:
 	return node_data(id).get("price", 0)
 
