@@ -1742,7 +1742,7 @@ func test_hovering_each_interactable_kind_gives_its_pose() -> void:
 	# Buttons: the pointing tap.
 	for what: StringName in [MapTable.BACK, MapTable.RESURVEY]:
 		assert_int(_pose(table.touch_for(what))).is_equal(HandModel.Pose.POINT)
-	# Handles and what is picked up: the reaching hand.
+	# Handles, and the letter's crate and offer where bundles are picked up: the reaching hand.
 	for what: StringName in [MapTable.HOLDER, MapTable.DEPOT, FarmRegister.CRATE, FarmRegister.PILE]:
 		assert_int(_pose(table.touch_for(what))).is_equal(HandModel.Pose.REACH)
 	# Boxes on a deed or letter and spots on the map: the fingertip on them, the glove below.
@@ -1752,7 +1752,7 @@ func test_hovering_each_interactable_kind_gives_its_pose() -> void:
 	# The clock's face only explains itself: the open hand. Bare paper: the idle pointing hand.
 	assert_int(_pose(table.touch_for(MapTable.CLOCK))).is_equal(HandModel.Pose.OPEN)
 	assert_object(table.touch_for(&"")).is_null()
-	# Held, a handle closes the hand (a bundle from the crate).
+	# Held, a handle (a bundle carried from the crate) closes the hand.
 	assert_int(HandModel.pose_for(true, true, false, false, true)).is_equal(HandModel.Pose.GRAB)
 
 
@@ -1780,7 +1780,7 @@ func test_with_the_desk_hand_a_farm_site_lays_out_its_deed_and_its_stamp_box_buy
 	assert_bool(SaveManager.save.farms_owned.has("K-2")).is_true()
 
 
-func test_with_the_desk_hand_a_bundle_from_the_crate_closes_the_hand_and_lies_down_on_the_offer() -> void:
+func test_with_the_desk_hand_a_carried_bundle_sits_in_front_of_the_closed_glove_and_lies_down_on_the_offer() -> void:
 	var save := SaveManager.save
 	save.stamped.append_array(["negotiation", "bribery"])
 	save.coins = 10000000
@@ -1805,9 +1805,23 @@ func test_with_the_desk_hand_a_bundle_from_the_crate_closes_the_hand_and_lies_do
 	assert_int(_pose(Hand.hovered)).is_equal(HandModel.Pose.REACH)
 	_real_button(table, crate, true)
 	assert_bool(sheet._deed.negotiation.holding()).is_true()
-	assert_object(Hand.held).is_same(table.touch_for(FarmRegister.CRATE))  # Closed on the bundle.
+	assert_object(Hand.held).is_same(table.touch_for(FarmRegister.CRATE))
 	var pile := _box_on_screen(sheet, FarmRegister.PILE)
-	_real_move(table, pile)
+	var drag := InputEventMouseMotion.new()  # The button stays down: no Hand frame (it would let go here).
+	drag.position = pile
+	_send(table, drag)
+	table._process(0.0)
+	# The closed hand holds the bundle's cabbage from on top, its knuckles short of the near rim: the
+	# cabbage lies ahead of them on screen (the curled fingers come over its rim), the glove below.
+	var cabbage := sheet._deed.negotiation._held.get_node("Cabbage") as MeshInstance3D
+	var box := cabbage.global_transform * cabbage.get_aabb()
+	var tips := Hand._lent_at
+	assert_object(Hand.held).is_same(table.touch_for(FarmRegister.CRATE))
+	assert_int(HandModel.pose_for(true, true, false, Hand.held.carried, Hand.held.reach)).is_equal(HandModel.Pose.GRAB)
+	assert_vector(tips).is_equal(MapTable.hold_point(sheet._deed.negotiation._held, HandScript.heading_of(_camera.global_basis)))
+	assert_float(tips.y).is_equal_approx(box.end.y, 0.0001)  # On top of it, never inside.
+	assert_float(Vector2(tips.x, tips.z).distance_to(Vector2(box.get_center().x, box.get_center().z))).is_equal_approx(box.size.x * MapTable.HOLD_BACK, 0.001)
+	assert_float(_camera.unproject_position(tips).y).is_greater(_camera.unproject_position(box.get_center()).y)
 	_real_button(table, pile, false)
 	assert_int(sheet._deed.negotiation.count).is_equal(1)
 
@@ -1835,3 +1849,28 @@ func test_with_the_desk_hand_the_roll_in_the_holder_and_the_depot_still_take_the
 	_real_button(table, depot, false)
 	_finish(table)
 	assert_str(table.shown).is_equal(MapTable.DEPOT)
+
+
+func test_the_hand_is_smaller_at_the_letter_camera() -> void:
+	assert_float(MapTable.hand_size(3.0, 3.0)).is_equal(1.0)  # The map's own view: the desk's glove.
+	assert_float(MapTable.hand_size(1.5, 3.0)).is_equal_approx(0.5, 0.0001)  # Twice as near: half the size.
+	assert_float(MapTable.hand_size(0.2, 3.0)).is_equal(MapTable.HAND_SMALLEST)
+	var save := SaveManager.save
+	save.stamped.append_array(["negotiation", "bribery"])
+	save.coins = 10000000
+	save.coin_limit = 100000000
+	save.stock = 30000
+	save.storage_cap = 30000
+	save.farms_owned = PackedStringArray(["K-1"])
+	var table := _table()
+	_at_map(table)
+	var sheet := table.sheet_of(HOME) as FarmRegister
+	_real_move(table, get_viewport().get_visible_rect().size / 2.0)
+	assert_float(Hand._lent_size).is_equal_approx(1.0, 0.001)
+	sheet.press(&"K-2")
+	sheet.press(FarmRegister.HAGGLE)
+	_step_tweens(10.0)
+	table._process(0.0)  # The camera glides in on the letter.
+	table._zoom_tween.custom_step(10.0)
+	table._process(0.0)
+	assert_float(Hand._lent_size).is_less(0.8)
