@@ -968,7 +968,6 @@ Il magazzino contiene 15K cavoli invece di 9,9K.","Provincie je překlasifiková
 Sklad pojme 15K hlávek místo 9,9K.","Провінцію перекваліфіковано на склад. Мешканців повідомлено листівкою.
 Склад вміщує 15K качанів замість 9,9K."
 FULL,FULL,VOLL,ПОЛОН,已满,LLENO,満杯,CHEIO,PEŁNO,PLEIN,가득 참,DOLU,PIENO,PLNO,ПОВНО
-IN TRANSIT,IN TRANSIT,UNTERWEGS,В ПУТИ,在途,EN TRÁNSITO,輸送中,EM TRÂNSITO,W DRODZE,EN TRANSIT,운송 중,YOLDA,IN TRANSITO,NA CESTĚ,В ДОРОЗІ
 Storage full (%s cabbages). Sell some first.,Storage full (%s cabbages). Sell some first.,Lager voll (%s Kohlköpfe). Erst verkaufen.,Склад полон (кочанов: %s). Сначала продайте часть.,仓储已满（%s 颗卷心菜）。请先卖掉一些。,Almacén lleno (%s coles). Venda algunas primero.,保管庫が満杯です（キャベツ%s個）。先に販売してください。,Estoque cheio (%s repolhos). Venda alguns primeiro.,Magazyn pełny (kapusty: %s). Najpierw trzeba coś sprzedać.,Réserve pleine (%s choux). Vendez-en d'abord.,창고가 가득 찼습니다(양배추 %s통). 먼저 판매하십시오.,Depo dolu (%s lahana). Önce biraz satış yapın.,Magazzino pieno (%s cavoli). Prima ne venda qualcuno.,Sklad je plný (hlávky: %s). Nejdřív něco prodejte.,Склад повний (качанів: %s). Спершу щось продайте.
 CONVEYOR RETROFIT,CONVEYOR RETROFIT,FÖRDERBAND-NACHRÜSTUNG,МОДЕРНИЗАЦИЯ КОНВЕЙЕРА,传送带改装,CINTA TRANSPORTADORA,コンベヤー改修,ADAPTAÇÃO DE ESTEIRA,MODERNIZACJA PRZENOŚNIKA,CONVOYEUR MODERNISÉ,컨베이어 개조,KONVEYÖR DÖNÜŞÜMÜ,ADEGUAMENTO NASTRO,MODERNIZACE DOPRAVNÍKU,МОДЕРНІЗАЦІЯ КОНВЕЄРА
 CONVEYOR II,CONVEYOR II,FÖRDERBAND II,КОНВЕЙЕР II,传送带 II,CINTA II,コンベヤーII,ESTEIRA II,PRZENOŚNIK II,CONVOYEUR II,컨베이어 II,KONVEYÖR II,NASTRO II,DOPRAVNÍK II,КОНВЕЄР II

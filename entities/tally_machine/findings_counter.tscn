@@ -108,20 +108,6 @@ font = ExtResource("4_font")
 font_size = 64
 outline_size = 0
 
-[node name="Due" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.22, 0.2341, -0.045)
-visible = false
-pixel_size = 0.00042
-modulate = Color(0.95, 0.62, 0.18, 1)
-shaded = false
-auto_translate_mode = 2
-text = "IN TRANSIT"
-font = ExtResource("4_font")
-font_size = 64
-outline_size = 0
-script = ExtResource("fit_3d")
-box = 0.165
-
 [node name="Refuse" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_refuse")
 volume_db = 4.0
