@@ -1211,7 +1211,20 @@ func test_the_how_to_fades_once_the_first_figure_stands_in_a_zone_and_its_start_
 	assert_bool(sheet._tutorial_start.visible).is_false()
 
 
-func test_the_how_to_words_are_german_in_german() -> void:
+func test_every_how_to_line_has_its_words_in_every_language() -> void:
+	var sheet := _sheet({field_associate = 1}, &"K-6")
+	var lines: Array[String] = []
+	for label: Label in [sheet._tutorial.get_node("PickUp"), sheet._tutorial.get_node("SetDown"), sheet._tutorial_start.get_node("Press")]:
+		lines.append(label.text)
+	var rows := {}
+	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
+	var head := table.get_csv_line()
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		rows[row[0]] = row
+	for line in lines:
+		assert_bool(rows.has(line)).override_failure_message("no row for " + line).is_true()
+		for column in range(1, head.size()):
+			assert_str(rows[line][column].strip_edges()).override_failure_message("%s: no %s" % [line, head[column]]).is_not_empty()
 	TranslationServer.set_locale("de")
-	for key: String in ["1. Pick up a staff member from the desk", "2. Set them down in the green area", "3. Press START"]:
-		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
+	assert_str(tr(lines[1])).is_equal("In der grünen Zone abstellen")

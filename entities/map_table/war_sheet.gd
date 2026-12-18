@@ -48,8 +48,8 @@ extends MapSheet
 ## paper, closed on a figure held, the pointing finger tapping on START and ABORT. Once the
 ## after-action report is in, the map table's own cursor is back (the pointing hand on FILE REPORT).
 ## The campaign's first war (WarMap.sheet_number 1) has its how-to drawn on the paper in green ink
-## (`Page/Sheet/Tutorial`, tools/make_war_tutorial.py): a hand picks a figure up, an arrow sets it down
-## in the zone. It fades once the first figure stands in a zone (tutorial_on); its last step, the arrow
+## (`Page/Sheet/Tutorial`, tools/make_war_tutorial.py): numbered steps, a figure ringed to be picked up, an arrow
+## into the zone. It fades once the first figure stands in a zone (tutorial_on); its last step, the arrow
 ## to START (`Page/Sheet/TutorialStart`), stays until START.
 ## No boss paper comes while a war is on (BossReport.hold): it waits until the sheet has left.
 ## No class_name: whoever needs it preloads this script.
