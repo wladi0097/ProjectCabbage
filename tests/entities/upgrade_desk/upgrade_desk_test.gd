@@ -1640,8 +1640,8 @@ func test_the_world_map_cards_cabbages_fit_the_biggest_store_with_a_full_mat_of_
 		if not _nuclear_node(node.id):  # Chapter 4's LEAD LINING comes long after.
 			biggest += int(node.get("add", {}).get("storage_cap", 0))
 	assert_int(biggest).is_equal(999999)
-	# A full mat of ten cabbages holding 32 each cannot pay (UpgradeDesk.spendable).
-	assert_int(Projector.MAT_MAX).is_equal(10)
+	# A full mat of eight cabbages holding 32 each cannot pay (UpgradeDesk.spendable).
+	assert_int(Projector.MAT_MAX).is_equal(8)
 	assert_int(int(UpgradeDesk.card_data("world_map").price) + Projector.MAT_MAX * 32).is_less_equal(biggest)
 
 
@@ -2452,7 +2452,7 @@ func test_every_war_phase_card_fits_the_biggest_findings_archive_and_the_biggest
 	for card: Dictionary in _war_phase_cards():
 		var bill := UpgradeDesk.costs(card)
 		assert_int(bill.get("findings", 0)).override_failure_message(card.id).is_less_equal(archive)
-		# A full mat of ten cabbages holding 32 each cannot pay (UpgradeDesk.spendable).
+		# A full mat of eight cabbages holding 32 each cannot pay (UpgradeDesk.spendable).
 		assert_int(bill.get("stock", 0) + Projector.MAT_MAX * 32).override_failure_message(card.id).is_less_equal(store)
 
 

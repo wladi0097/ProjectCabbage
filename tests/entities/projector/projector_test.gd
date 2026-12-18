@@ -227,7 +227,7 @@ func test_upgrades_change_the_numbers_they_name() -> void:
 	assert_float(save.associate_speed).is_equal_approx(base.associate_speed * 1.5, 0.0001)
 	assert_float(save.qa_time).is_equal_approx(base.qa_time * 0.75, 0.0001)
 	assert_int(save.findings_per_cabbage).is_equal((base.findings_per_cabbage + 1) * 2)
-	assert_float(save.dispense_interval).is_equal_approx(base.dispense_interval * 0.5, 0.0001)
+	assert_float(save.dispense_interval).is_equal_approx(base.dispense_interval * 0.75, 0.0001)
 	assert_int(save.desk_capacity).is_equal(base.desk_capacity)
 
 
@@ -338,7 +338,7 @@ func test_the_popup_names_what_an_upgrade_waits_for() -> void:
 	assert_bool(Projector.can_hold("discount_1", save)).is_true()
 
 
-func test_everything_bought_fills_the_mat_to_ten_and_hires_two_hands_more_than_the_desk_shows() -> void:
+func test_everything_bought_fills_the_mat_to_eight_and_hires_two_hands_more_than_the_desk_shows() -> void:
 	var full := SaveGame.new()
 	UpgradeDesk.apply("desk_space", full)
 	UpgradeDesk.apply("junior_associate", full)
@@ -346,13 +346,13 @@ func test_everything_bought_fills_the_mat_to_ten_and_hires_two_hands_more_than_t
 	UpgradeDesk.apply("mat_allowance", full)
 	for node: Dictionary in Projector.NODES:
 		Projector.apply(node.id, full)
-	assert_int(full.desk_capacity).is_equal(10)
+	assert_int(full.desk_capacity).is_equal(8)
 	assert_int(full.hands).is_equal(Associate.MAX_VISIBLE + 2)  # DEPARTMENTAL HEADCOUNT's two speed up the visible ten.
 	assert_int(full.hand_trip).is_equal(2)
 	assert_int(full.condense).is_equal(379)  # CONDENSE II to V, VII to XVI on a save without the cards' own steps (2, 12).
 	assert_int(full.research_condense).is_equal(16)
 	assert_int(full.golden_condense).is_equal(12)
-	assert_float(full.restock_delay).is_equal_approx(SaveGame.new().restock_delay / 4.0, 0.0001)  # CONVEYOR II and III.
+	assert_float(full.restock_delay).is_equal_approx(SaveGame.new().restock_delay / 4.0, 0.0001)  # CONVEYOR III to VI.
 	assert_float(full.hand_output).is_equal_approx(2.25, 0.0001)
 	assert_int(full.qa_slots).is_equal(5)
 	assert_int(full.vacuums).is_equal(5)  # Chapter 3's FOURTH and FIFTH UNIT.
@@ -391,21 +391,21 @@ func _mat_chain() -> Array[String]:
 	return ids
 
 
-func test_the_mat_chain_is_one_node_per_unit_to_the_tenth_and_stops_there() -> void:
+func test_the_mat_chain_is_one_node_per_unit_to_the_eighth_and_stops_there() -> void:
 	var sizes: Array[int] = []
 	for id in _mat_chain():
 		sizes.append(id.trim_prefix("mat_").to_int())
-	assert_array(sizes).is_equal([4, 5, 6, 7, 8, 9, 10])
+	assert_array(sizes).is_equal([4, 5, 6, 7, 8])
 	var last := ""
 	for id in _mat_chain():
 		var node := Projector.node_data(id)
 		assert_str(node.parent).override_failure_message(id).is_equal("dept_manual" if last == "" else last)
 		assert_dict(node.add).override_failure_message(id).is_equal({desk_capacity = 1})
 		last = id
-	assert_int(Projector.MAT_MAX).is_equal(10)
+	assert_int(Projector.MAT_MAX).is_equal(8)
 
 
-func test_no_projector_step_raises_the_mat_past_ten() -> void:
+func test_no_projector_step_raises_the_mat_past_eight() -> void:
 	for node: Dictionary in Projector.NODES:
 		assert_int(int(node.get("add", {}).get("desk_capacity", 0))).override_failure_message(node.id).is_less_equal(1)
 		assert_bool(node.get("mul", {}).has("desk_capacity")).override_failure_message(node.id).is_false()
@@ -416,37 +416,110 @@ func test_no_projector_step_raises_the_mat_past_ten() -> void:
 		for node: Dictionary in Projector.NODES:
 			Projector.apply(node.id, save)
 			assert_int(save.desk_capacity).override_failure_message(node.id).is_less_equal(Projector.MAT_MAX)
-	assert_int(save.desk_capacity).is_equal(10)
+	assert_int(save.desk_capacity).is_equal(8)
 
 
-func test_conveyor_ii_and_iii_each_also_halve_the_chutes_wait_after_a_sale() -> void:
+## The chute's chain in order: "conveyor_<step>".
+func _conveyors() -> Array[String]:
+	var ids: Array[String] = []
+	for node: Dictionary in Projector.NODES:
+		if node.id.begins_with("conveyor_"):
+			ids.append(node.id)
+	return ids
+
+
+func test_the_chute_speeds_up_in_six_small_steps_to_where_the_old_three_ended() -> void:
+	assert_array(_conveyors()).is_equal(["conveyor_1", "conveyor_2", "conveyor_3", "conveyor_4", "conveyor_5", "conveyor_6"])
 	var save := SaveGame.new()
 	var base := SaveGame.new()
-	Projector.apply("conveyor_1", save)
-	assert_float(save.restock_delay).is_equal(base.restock_delay)
-	Projector.apply("conveyor_2", save)
-	assert_float(save.restock_delay).is_equal_approx(base.restock_delay * 0.5, 0.0001)
-	Projector.apply("conveyor_3", save)
+	for id in _conveyors():
+		var was := save.dispense_interval
+		var wait := save.restock_delay
+		Projector.apply(id, save)
+		# Each step is felt (15% faster or more) but none is the old halving.
+		assert_float(save.dispense_interval / was).override_failure_message(id).is_between(0.66, 0.85)
+		if id in ["conveyor_1", "conveyor_2"]:
+			assert_float(save.restock_delay).override_failure_message(id).is_equal(wait)
+		else:  # From III on the wait after a sale shrinks too, by about 30% a step.
+			assert_float(save.restock_delay / wait).override_failure_message(id).is_between(0.69, 0.72)
+	# The end is the old CONVEYOR III's: 0.22 s and a quarter of the wait.
+	assert_float(save.dispense_interval).is_equal_approx(base.dispense_interval * 0.5 * 0.67 * 0.67, 0.001)
 	assert_float(save.restock_delay).is_equal_approx(base.restock_delay * 0.25, 0.0001)
-	assert_float(save.dispense_interval).is_equal_approx(base.dispense_interval * 0.5 * 0.67 * 0.67, 0.0001)
 
 
-func test_conveyor_ii_costs_less_than_the_mats_sixth_cabbage_so_the_cabbages_past_it_are_felt() -> void:
-	assert_int(Projector.node_data("conveyor_2").price).is_less(Projector.node_data("mat_6").price)
+func test_the_first_two_chute_steps_are_chapter_two_buys_inside_the_desk_limits() -> void:
+	for id: String in ["conveyor_1", "conveyor_2"]:
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_less_equal(SaveGame.DESK_LIMITS[&"coins"])
+		assert_array(Projector.node_data(id).get("needs", [])).override_failure_message(id).not_contains(["big_ideas"])
 
 
-func test_each_mat_step_costs_more_than_the_last_starting_at_the_old_fourth_unit_price() -> void:
+func test_the_conveyor_retrofits_two_and_three_are_priced_for_mid_chapter_three() -> void:
+	# The old CONVEYOR II and III (decision 2026-12-18): their speeds are now IV and VI, and from III on
+	# every step waits for chapter 3's cash card and costs a few minutes of mid-chapter-3 income.
+	var save := _stamped_but(["stars"])
+	for id: String in ["conveyor_3", "conveyor_4", "conveyor_5", "conveyor_6"]:
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_greater_equal(50000)
+	assert_array(Projector.node_data("conveyor_3").needs).contains(["big_ideas", "cash_holding"])
+	var last := 0
+	for id in _conveyors():
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_greater(last)
+		last = Projector.node_data(id).price
+	# Nothing is shown at a price the purse cannot hold: the dear steps wait for their treasury step.
+	save.tree_bought = PackedStringArray(_conveyors())
+	for id: String in ["conveyor_5", "conveyor_6"]:
+		var step: String = Projector.node_data(id).after
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_less_equal(_purse_after(step))
+		save.tree_bought.remove_at(save.tree_bought.find(id))
+		assert_str(Projector.locked_by(id, save)).override_failure_message(id).is_equal(step)
+		save.tree_bought.append(id)
+
+
+## The coin limit once treasury step `step` is bought (the cash card's purse, raised by each step to it).
+func _purse_after(step: String) -> int:
+	var save := SaveGame.new()
+	UpgradeDesk.apply("cash_holding", save)
+	var chain := ["coin_limit_1", "coin_limit_2", "coin_limit_3", "coin_limit_4", "coin_limit_5"]
+	for id: String in chain.slice(0, chain.find(step) + 1):
+		Projector.apply(id, save)
+	return save.coin_limit
+
+
+func test_the_mat_holds_at_most_eight_cabbages() -> void:
+	assert_int(Projector.MAT_MAX).is_equal(8)
+	var save := _save(["projector", "mat_allowance"])
+	save.desk_capacity = 3
+	for id in _mat_chain():
+		Projector.apply(id, save)
+	Projector.apply("mat_8", save)
+	assert_int(save.desk_capacity).is_equal(8)
+	assert_bool(Projector.node_data("mat_9").is_empty()).is_true()
+	assert_bool(Projector.node_data("mat_10").is_empty()).is_true()
+
+
+func test_the_last_mat_step_costs_two_million_and_shows_only_once_the_purse_holds_it() -> void:
+	assert_int(Projector.node_data("mat_8").price).is_equal(2000000)
+	var step: String = Projector.node_data("mat_8").after
+	assert_int(_purse_after(step)).is_greater_equal(2000000)
+	# Every mat step past chapter 2's fits the purse it is shown with.
+	for id: String in ["mat_7", "mat_8"]:
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_less_equal(_purse_after(Projector.node_data(id).after))
+	assert_int(Projector.node_data("mat_6").price).is_less_equal(SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE)
+	assert_array(Projector.node_data("mat_6").needs).contains(["big_ideas", "cash_holding"])
+
+
+func test_each_mat_step_costs_more_than_the_last_from_four_thousand_to_two_million() -> void:
 	var save := _save(["projector", "mat_allowance", "family_farm", "big_ideas", "cash_holding"], 1000000000)
+	save.tree_bought = PackedStringArray(["coin_limit_1", "coin_limit_2", "coin_limit_3"])
 	save.desk_capacity = 3
 	var last := 0
 	for id in _mat_chain():
 		var price := Projector.price_of(id, save)
-		assert_float(float(price)).override_failure_message("%s at $%d" % [id, price]).is_greater(last * 1.3)
-		assert_bool(Projector.buy(id, save)).is_true()
+		assert_float(float(price)).override_failure_message("%s at $%d" % [id, price]).is_greater(last * 2.5)
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
 		assert_int(save.desk_capacity).is_equal(id.trim_prefix("mat_").to_int())
 		last = price
-	assert_int(Projector.price_of("mat_4", save)).is_equal(2100)
-	assert_int(Projector.price_of("mat_10", save)).is_equal(15800)
+	assert_int(Projector.price_of("mat_4", save)).is_equal(4000)
+	assert_int(Projector.price_of("mat_8", save)).is_equal(2000000)
 
 
 func test_a_bought_mat_step_is_never_bought_again() -> void:
@@ -619,16 +692,15 @@ func test_storage_starts_at_30_and_an_old_save_still_at_20_gets_30() -> void:
 
 func test_an_old_save_counts_its_mat_units_as_bought_chain_nodes_and_pays_for_the_next_from_there() -> void:
 	var save := _save(["projector", "family_farm", "mat_allowance"], 1000000000)
-	save.desk_capacity = 8
+	save.desk_capacity = 4
 	Projector.migrate_mat(save)
-	assert_int(save.desk_capacity).is_equal(8)
-	for unit in range(4, 9):
-		assert_bool(Projector.is_bought("mat_%d" % unit, save)).override_failure_message("unit %d" % unit).is_true()
-	assert_bool(Projector.is_bought("mat_9", save)).is_false()
-	assert_bool(Projector.buy("mat_9", save)).is_true()
-	assert_int(save.desk_capacity).is_equal(9)
+	assert_int(save.desk_capacity).is_equal(4)
+	assert_bool(Projector.is_bought("mat_4", save)).is_true()
+	assert_bool(Projector.is_bought("mat_5", save)).is_false()
+	assert_bool(Projector.buy("mat_5", save)).is_true()
+	assert_int(save.desk_capacity).is_equal(5)
 	Projector.migrate_mat(save)
-	assert_int(save.tree_bought.count("mat_9")).is_equal(1)
+	assert_int(save.tree_bought.count("mat_5")).is_equal(1)
 
 
 func test_an_old_save_with_the_allowance_card_and_no_units_gets_the_free_third_unit() -> void:
@@ -643,34 +715,49 @@ func test_an_old_save_with_the_allowance_card_and_no_units_gets_the_free_third_u
 	assert_int(plain.desk_capacity).is_equal(2)
 
 
-func test_an_old_save_with_a_bigger_mat_is_brought_down_to_ten_and_loses_nothing_it_paid_for() -> void:
+func test_an_old_save_with_a_bigger_mat_is_brought_down_to_eight_and_loses_nothing_it_paid_for() -> void:
 	var save := _save(["projector", "mat_allowance", "big_ideas", "cash_holding"], 5)
 	save.desk_capacity = 20
 	save.coin_limit = 1000
 	save.tree_bought = PackedStringArray(["mat_4", "mat_5", "mat_6", "mat_7", "mat_8", "mat_9", "mat_10", "mat_11", "mat_14", "mat_17", "mat_20"])
 	UpgradeDesk.migrate(save)
-	assert_int(save.desk_capacity).is_equal(10)
-	# The 11th cabbage and the three steps to 14, 17 and 20 come back in coins, past the coin limit.
-	assert_int(save.coins).is_equal(5 + 22150 + 100000 + 300000 + 700000)
+	assert_int(save.desk_capacity).is_equal(8)
+	# The 9th, 10th and 11th cabbage and the three steps to 14, 17 and 20 come back in coins, past the coin limit.
+	assert_int(save.coins).is_equal(5 + 11300 + 15800 + 22150 + 100000 + 300000 + 700000)
 	for id in _mat_chain():
 		assert_bool(Projector.is_bought(id, save)).override_failure_message(id).is_true()
+	assert_array(save.tree_bought).not_contains(["mat_9", "mat_10", "mat_11", "mat_14", "mat_17", "mat_20"])
 	UpgradeDesk.migrate(save)  # Again: nothing more.
-	assert_int(save.coins).is_equal(5 + 1122150)
-	assert_int(save.desk_capacity).is_equal(10)
+	assert_int(save.coins).is_equal(5 + 1149250)
+	assert_int(save.desk_capacity).is_equal(8)
+
+
+func test_a_save_that_bought_the_mat_to_ten_comes_down_to_eight_with_both_dropped_steps_paid_back() -> void:
+	var save := _save(["projector", "mat_allowance", "family_farm", "big_ideas", "cash_holding"], 100)
+	save.migration = 15
+	save.desk_capacity = 10
+	save.tree_bought = PackedStringArray(["mat_4", "mat_5", "mat_6", "mat_7", "mat_8", "mat_9", "mat_10"])
+	UpgradeDesk.migrate(save)
+	assert_int(save.desk_capacity).is_equal(8)
+	assert_int(save.coins).is_equal(100 + 11300 + 15800)  # mat_9 and mat_10 at what they cost.
+	assert_array(save.tree_bought).not_contains(["mat_9", "mat_10"])
+	assert_array(save.tree_bought).contains(["mat_4", "mat_5", "mat_6", "mat_7", "mat_8"])  # Kept, nothing charged.
+	UpgradeDesk.migrate(save)
+	assert_int(save.coins).is_equal(100 + 27100)
 
 
 func test_an_old_mat_between_the_old_steps_gets_a_third_of_a_step_back_for_each_cabbage_past_the_eleventh() -> void:
-	for case: Array in [[11, 22150], [12, 55483], [13, 88817], [14, 122150], [16, 322150], [17, 422150], [19, 888817], [20, 1122150]]:
+	for case: Array in [[9, 11300], [10, 27100], [11, 49250], [12, 82583], [13, 115917], [14, 149250], [16, 349250], [17, 449250], [19, 915917], [20, 1149250]]:
 		var save := _save(["projector", "mat_allowance"])
 		save.desk_capacity = case[0]
 		Projector.migrate_mat(save)
 		assert_int(save.coins).override_failure_message("%d cabbages" % case[0]).is_equal(case[1])
-		assert_int(save.desk_capacity).is_equal(10)
-	assert_int(Projector.mat_refund(10)).is_equal(0)
+		assert_int(save.desk_capacity).is_equal(8)
+	assert_int(Projector.mat_refund(8)).is_equal(0)
 
 
-func test_a_mat_of_ten_or_less_is_left_alone_by_the_migration() -> void:
-	for units in range(1, 11):
+func test_a_mat_of_eight_or_less_is_left_alone_by_the_migration() -> void:
+	for units in range(1, 9):
 		var save := _save(["projector"], 7)
 		save.desk_capacity = units
 		Projector.migrate_mat(save)
@@ -680,14 +767,37 @@ func test_a_mat_of_ten_or_less_is_left_alone_by_the_migration() -> void:
 
 
 func test_an_old_save_that_bought_conveyor_ii_and_iii_gets_the_halved_waits_they_now_give() -> void:
-	var save := _save(["projector", "big_ideas", "cash_holding"])
-	save.tree_bought = PackedStringArray(["conveyor_1", "conveyor_2"])
-	UpgradeDesk.migrate(save)
-	assert_float(save.restock_delay).is_equal_approx(SaveGame.new().restock_delay * 0.5, 0.0001)
-	save.tree_bought.append("conveyor_3")
-	UpgradeDesk.migrate(save)
-	UpgradeDesk.migrate(save)
-	assert_float(save.restock_delay).is_equal_approx(SaveGame.new().restock_delay * 0.25, 0.0001)
+	for case: Array in [["conveyor_2", 0.5], ["conveyor_3", 0.25]]:
+		var save := _save(["projector", "big_ideas", "cash_holding"])
+		save.tree_bought = PackedStringArray(["conveyor_1", case[0]])
+		UpgradeDesk.migrate(save)
+		UpgradeDesk.migrate(save)
+		assert_float(save.restock_delay).override_failure_message(case[0]).is_equal_approx(SaveGame.new().restock_delay * case[1], 0.001)
+
+
+func test_an_old_save_keeps_its_chute_speed_on_the_six_step_chain_and_pays_nothing() -> void:
+	# The old I (0.5 s) is the new II, the old II (0.33 s, half the wait) the new IV, the old III the new VI.
+	for case: Array in [[["conveyor_1"], 2, 0.5], [["conveyor_1", "conveyor_2"], 4, 0.335], [["conveyor_1", "conveyor_2", "conveyor_3"], 6, 0.2245]]:
+		var save := _save(["projector", "big_ideas", "cash_holding"], 50)
+		save.migration = 15
+		save.tree_bought = PackedStringArray(case[0])
+		save.dispense_interval = case[2]  # What the old steps gave.
+		UpgradeDesk.migrate(save)
+		for step in range(1, 7):
+			assert_bool(save.tree_bought.has("conveyor_%d" % step)).override_failure_message("%s: step %d" % [case[0], step]).is_equal(step <= case[1])
+		assert_float(save.dispense_interval).is_equal(case[2])
+		assert_int(save.coins).is_equal(50)
+		# The chain's own numbers for those steps match what the save holds.
+		var fresh := SaveGame.new()
+		for step in range(1, case[1] + 1):
+			Projector.apply("conveyor_%d" % step, fresh)
+		assert_float(fresh.dispense_interval).override_failure_message(str(case[0])).is_equal_approx(case[2], 0.001)
+	# A save on the six-step chain is left alone.
+	var new := _save(["projector"])
+	new.migration = SaveGame.MIGRATION
+	new.tree_bought = PackedStringArray(["conveyor_1"])
+	UpgradeDesk.migrate(new)
+	assert_array(new.tree_bought).is_equal(PackedStringArray(["conveyor_1"]))
 
 
 func test_an_old_save_tops_up_merged_chains_to_what_the_kept_nodes_now_give() -> void:
@@ -1074,8 +1184,9 @@ func test_the_pull_word_fits_its_pennant_in_every_language() -> void:
 	assert_int(Projector.pull_size("PULL")).is_equal(Projector.PULL_SIZE)
 
 
-func test_an_old_mat_of_four_stamping_the_allowance_keeps_its_units_and_tops_out_at_ten() -> void:
+func test_an_old_mat_of_four_stamping_the_allowance_keeps_its_units_and_tops_out_at_eight() -> void:
 	var save := _save(["projector", "family_farm", "coin_collector", "desk_space", "big_ideas", "cash_holding"], 1000000000)
+	save.tree_bought = PackedStringArray(["coin_limit_1", "coin_limit_2", "coin_limit_3"])  # The last steps' treasury.
 	save.desk_capacity = 4
 	save.stamped.append("mat_allowance")
 	UpgradeDesk.apply("mat_allowance", save)
@@ -2176,12 +2287,12 @@ func test_before_the_family_farm_every_node_dearer_than_the_desk_limits_is_padlo
 		if node.get("price", 0) > save.limit(StringName(UpgradeTree.currency_of(node))):
 			assert_str(Projector.locked_by(node.id, save)).override_failure_message(node.id).is_not_empty()
 			locked += 1
-	assert_int(locked).is_greater(0)  # mat_7 to mat_10, SLOGAN IV and the rest of chapter 1's dear nodes.
-	assert_str(Projector.locked_by("mat_7", save)).is_equal(SaveGame.DESK_CARD)
-	save.tree_bought = PackedStringArray(["mat_4", "mat_5", "mat_6"])  # Reachable: its popup names the farm card.
-	assert_array(Projector.requirement("mat_7", save)).contains([UpgradeDesk.card_data(SaveGame.DESK_CARD).get("title")])
+	assert_int(locked).is_greater(0)  # mat_5, SLOGAN IV and the rest of chapter 1's dear nodes.
+	assert_str(Projector.locked_by("mat_5", save)).is_equal(SaveGame.DESK_CARD)
+	save.tree_bought = PackedStringArray(["mat_4"])  # Reachable: its popup names the farm card.
+	assert_array(Projector.requirement("mat_5", save)).contains([UpgradeDesk.card_data(SaveGame.DESK_CARD).get("title")])
 	save.stamped.append(SaveGame.DESK_CARD)
-	assert_str(Projector.locked_by("mat_7", save)).is_empty()
+	assert_str(Projector.locked_by("mat_5", save)).is_empty()
 
 
 func test_the_pull_tab_creaks_its_cord_once_when_the_hand_comes_onto_it() -> void:

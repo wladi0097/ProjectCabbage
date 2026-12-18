@@ -972,6 +972,9 @@ Storage full (%s cabbages). Sell some first.,Storage full (%s cabbages). Sell so
 CONVEYOR RETROFIT,CONVEYOR RETROFIT,FÖRDERBAND-NACHRÜSTUNG,МОДЕРНИЗАЦИЯ КОНВЕЙЕРА,传送带改装,CINTA TRANSPORTADORA,コンベヤー改修,ADAPTAÇÃO DE ESTEIRA,MODERNIZACJA PRZENOŚNIKA,CONVOYEUR MODERNISÉ,컨베이어 개조,KONVEYÖR DÖNÜŞÜMÜ,ADEGUAMENTO NASTRO,MODERNIZACE DOPRAVNÍKU,МОДЕРНІЗАЦІЯ КОНВЕЄРА
 CONVEYOR II,CONVEYOR II,FÖRDERBAND II,КОНВЕЙЕР II,传送带 II,CINTA II,コンベヤーII,ESTEIRA II,PRZENOŚNIK II,CONVOYEUR II,컨베이어 II,KONVEYÖR II,NASTRO II,DOPRAVNÍK II,КОНВЕЄР II
 CONVEYOR III,CONVEYOR III,FÖRDERBAND III,КОНВЕЙЕР III,传送带 III,CINTA III,コンベヤーIII,ESTEIRA III,PRZENOŚNIK III,CONVOYEUR III,컨베이어 III,KONVEYÖR III,NASTRO III,DOPRAVNÍK III,КОНВЕЄР III
+CONVEYOR IV,CONVEYOR IV,FÖRDERBAND IV,КОНВЕЙЕР IV,传送带 IV,CINTA IV,コンベヤーIV,ESTEIRA IV,PRZENOŚNIK IV,CONVOYEUR IV,컨베이어 IV,KONVEYÖR IV,NASTRO IV,DOPRAVNÍK IV,КОНВЕЄР IV
+CONVEYOR V,CONVEYOR V,FÖRDERBAND V,КОНВЕЙЕР V,传送带 V,CINTA V,コンベヤーV,ESTEIRA V,PRZENOŚNIK V,CONVOYEUR V,컨베이어 V,KONVEYÖR V,NASTRO V,DOPRAVNÍK V,КОНВЕЄР V
+CONVEYOR VI,CONVEYOR VI,FÖRDERBAND VI,КОНВЕЙЕР VI,传送带 VI,CINTA VI,コンベヤーVI,ESTEIRA VI,PRZENOŚNIK VI,CONVOYEUR VI,컨베이어 VI,KONVEYÖR VI,NASTRO VI,DOPRAVNÍK VI,КОНВЕЄР VI
 BRISK WALK I,BRISK WALK I,ZÜGIGER GANG I,БОДРЫЙ ШАГ I,快步走 I,PASO LIGERO I,早歩きI,PASSO APRESSADO I,ŻWAWY KROK I,PAS PRESSÉ I,빠른 걸음 I,SERİ ADIM I,PASSO SVELTO I,SVIŽNÁ CHŮZE I,БАДЬОРИЙ КРОК I
 "A stopwatch on every associate's desk.
 Hired hands and lab hands move 50% faster.","A stopwatch on every associate's desk.
@@ -3137,21 +3140,21 @@ Quanti cavoli contiene il magazzino.","Každá skříň je sklad v čekací lhů
 Kolik hlávek pojme sklad.","Кожна шафа — це майбутній склад.
 Скільки качанів уміщує склад."
 "The mat is leased by the cabbage.
-One more cabbage fits on the mat per step, up to 10.","The mat is leased by the cabbage.
-One more cabbage fits on the mat per step, up to 10.","Die Matte wird pro Kohlkopf gemietet.
-Pro Stufe passt ein Kohlkopf mehr auf die Matte, bis 10.","Коврик сдаётся в аренду покочанно.
-За каждый шаг на коврик влезает ещё один кочан, до 10.","桌垫按卷心菜计租。
-每级桌垫多放一颗卷心菜，最多 10 颗。","El tapete se alquila por col.
-Cabe una col más en el tapete por nivel, hasta 10.","マットはキャベツ単位で賃貸されています。
-1段階ごとにマットに載るキャベツが1個増え、最大10個。","O tapete é alugado por repolho.
-Cabe mais um repolho no tapete por nível, até 10.","Podkładkę dzierżawi się od kapusty.
-Na podkładce mieści się o jedną kapustę więcej na krok, do 10.","Le tapis est loué au chou.
-Un chou de plus tient sur le tapis par palier, jusqu'à 10.","매트는 양배추 단위로 임대합니다.
-단계마다 매트에 양배추가 1통 더 들어갑니다. 최대 10통.","Altlık lahana başına kiralanır.
-Her adımda altlığa bir lahana daha sığar, en fazla 10.","Il sottomano si affitta a cavolo.
-Un cavolo in più sul sottomano per livello, fino a 10.","Podložka se pronajímá po hlávkách.
-Na podložku se s každým stupněm vejde o hlávku víc, až 10.","Килимок орендовано з розрахунку на качан.
-З кожним кроком на килимку вміщується на один качан більше, до 10."
+One more cabbage fits on the mat per step, up to 8.","The mat is leased by the cabbage.
+One more cabbage fits on the mat per step, up to 8.","Die Matte wird pro Kohlkopf gemietet.
+Pro Stufe passt ein Kohlkopf mehr auf die Matte, bis 8.","Коврик сдаётся в аренду покочанно.
+За каждый шаг на коврик влезает ещё один кочан, до 8.","桌垫按卷心菜计租。
+每级桌垫多放一颗卷心菜，最多 8 颗。","El tapete se alquila por col.
+Cabe una col más en el tapete por nivel, hasta 8.","マットはキャベツ単位で賃貸されています。
+1段階ごとにマットに載るキャベツが1個増え、最大8個。","O tapete é alugado por repolho.
+Cabe mais um repolho no tapete por nível, até 8.","Podkładkę dzierżawi się od kapusty.
+Na podkładce mieści się o jedną kapustę więcej na krok, do 8.","Le tapis est loué au chou.
+Un chou de plus tient sur le tapis par palier, jusqu'à 8.","매트는 양배추 단위로 임대합니다.
+단계마다 매트에 양배추가 1통 더 들어갑니다. 최대 8통.","Altlık lahana başına kiralanır.
+Her adımda altlığa bir lahana daha sığar, en fazla 8.","Il sottomano si affitta a cavolo.
+Un cavolo in più sul sottomano per livello, fino a 8.","Podložka se pronajímá po hlávkách.
+Na podložku se s každým stupněm vejde o hlávku víc, až 8.","Килимок орендовано з розрахунку на качан.
+З кожним кроком на килимку вміщується на один качан більше, до 8."
 "Incidents at the window, monetised.
 The catch combo, the lit crates in the street and what the bin pays for rot.","Incidents at the window, monetised.
 The catch combo, the lit crates in the street and what the bin pays for rot.","Zwischenfälle am Fenster, zu Geld gemacht.
@@ -3461,39 +3464,147 @@ I robot non si ribaltano più sulla schiena.","Pád je nově kázeňský přestu
 Sběrní roboti se už nepřevracejí na záda.","Падіння тепер — дисциплінарне порушення.
 Роботи-збирачі більше не перекидаються на спину."
 "Coin robot: it collects the coins resting on the mat. If it falls over, pick it up and set it down.","Coin robot: collects the coins lying on the mat. If it falls over, pick it up and set it back down.","Münzroboter: sammelt die Münzen auf der Matte ein. Fällt er um, heben Sie ihn auf und stellen Sie ihn wieder hin.","Робот: собирает монеты, лежащие на коврике. Если он упал, поднимите его и поставьте обратно.",硬币机器人：收集桌垫上的硬币。如果它翻倒了，把它扶起来放回去。,"Robot recaudador: recoge las monedas que hay en el tapete. Si se cae, levántelo y vuelva a ponerlo de pie.",コインロボット：マット上のコインを回収します。転倒したら持ち上げて置き直してください。,"Robô de moedas: recolhe as moedas do tapete. Se ele cair, levante-o e coloque-o de volta.","Robot na monety: zbiera monety leżące na podkładce. Jeśli się przewróci, podnieść go i postawić z powrotem.","Robot collecteur : ramasse les pièces sur le tapis. S'il tombe, relevez-le et reposez-le.",동전 로봇: 매트 위에 놓인 동전을 모읍니다. 넘어지면 집어서 다시 세워 두십시오.,Para robotu: altlıktaki paraları toplar. Devrilirse alıp yeniden yere koyun.,"Robot raccoglimonete: raccoglie le monete sparse sul sottomano. Se cade, lo raccolga e lo rimetta giù.","Sběrný robot: sbírá mince ležící na podložce. Pokud spadne, zvedněte ho a postavte zpět.","Робот-збирач: збирає монети, що лежать на килимку. Якщо він упаде, підніміть його й поставте назад."
-"The chute rolls out a cabbage every 0.5 s, not every 1 s.","The chute rolls out a cabbage every 0.5 s, not every 1 s.","Die Rutsche schickt alle 0,5 s einen Kohlkopf statt jede Sekunde.","Жёлоб выдаёт кочан каждые 0,5 с, а не каждую 1 с.",滑槽每 0.5 秒送出一颗卷心菜，而不是每 1 秒。,"La rampa suelta una col cada 0,5 s, no cada 1 s.",シュートからキャベツが出る間隔が1秒から0.5秒に。,"A calha solta um repolho a cada 0,5 s, não a cada 1 s.","Zsyp wytacza kapustę co 0,5 s, nie co 1 s.","La goulotte livre un chou toutes les 0,5 s, pas chaque seconde.",슈트가 1초가 아닌 0.5초마다 양배추를 내보냅니다.,"Oluk her 1 sn değil, her 0,5 sn'de bir lahana indirir.","Lo scivolo fa uscire un cavolo ogni 0,5 s, non ogni 1 s.","Skluz vydá hlávku každých 0,5 s, ne každou 1 s.","Жолоб видає качан кожні 0,5 с, а не щосекунди."
-"The chute rolls out a cabbage every 0.33 s, not every 0.5 s, and waits half as long after a cabbage leaves the mat.","The chute rolls out a cabbage every 0.33 s, not every 0.5 s, and waits half as long after a cabbage leaves the mat.","Die Rutsche schickt alle 0,33 s einen Kohlkopf statt alle 0,5 s und wartet nur halb so lange, wenn ein Kohlkopf die Matte verlässt.","Жёлоб выдаёт кочан каждые 0,33 с, а не 0,5 с, и ждёт вдвое меньше, когда кочан уходит с коврика.",滑槽每 0.33 秒送出一颗卷心菜，而不是每 0.5 秒，卷心菜离开桌垫后的等待时间减半。,"La rampa suelta una col cada 0,33 s, no cada 0,5 s, y espera la mitad cuando una col sale del tapete.",シュートからキャベツが出る間隔が0.5秒から0.33秒に。キャベツがマットを離れた後の待ち時間も半分に。,"A calha solta um repolho a cada 0,33 s, não a cada 0,5 s, e espera metade do tempo depois que um repolho sai do tapete.","Zsyp wytacza kapustę co 0,33 s, nie co 0,5 s, i czeka o połowę krócej, gdy kapusta opuści podkładkę.","La goulotte livre un chou toutes les 0,33 s, pas toutes les 0,5 s, et attend deux fois moins après qu'un chou a quitté le tapis.","슈트가 0.5초가 아닌 0.33초마다 양배추를 내보내고, 양배추가 매트를 떠난 뒤 절반만 기다립니다.","Oluk her 0,5 sn değil, her 0,33 sn'de bir lahana indirir ve bir lahana altlıktan ayrılınca yarı süre bekler.","Lo scivolo fa uscire un cavolo ogni 0,33 s, non ogni 0,5 s, e aspetta la metà dopo che un cavolo lascia il sottomano.","Skluz vydá hlávku každých 0,33 s, ne každých 0,5 s, a po odebrání hlávky z podložky čeká o polovinu kratší dobu.","Жолоб видає качан кожні 0,33 с, а не 0,5 с, і чекає вдвічі менше, коли качан залишає килимок."
+"The chute rolls out a cabbage every 0.75 s, not every 1 s.","The chute rolls out a cabbage every 0.75 s, not every 1 s.","Die Rutsche schickt alle 0,75 s einen Kohlkopf statt jede Sekunde.","Жёлоб выдаёт кочан каждые 0,75 с, а не каждую 1 с.",滑槽每 0.75 秒送出一颗卷心菜，而不是每 1 秒。,"La rampa suelta una col cada 0,75 s, no cada 1 s.",シュートからキャベツが出る間隔が1秒から0.75秒に。,"A calha solta um repolho a cada 0,75 s, não a cada 1 s.","Zsyp wytacza kapustę co 0,75 s, nie co 1 s.","La goulotte livre un chou toutes les 0,75 s, pas chaque seconde.",슈트가 1초가 아닌 0.75초마다 양배추를 내보냅니다.,"Oluk her 1 sn değil, her 0,75 sn'de bir lahana indirir.","Lo scivolo fa uscire un cavolo ogni 0,75 s, non ogni 1 s.","Skluz vydá hlávku každých 0,75 s, ne každou 1 s.","Жолоб видає качан кожні 0,75 с, а не щосекунди."
+"The belt is tightened.
+The chute rolls out a cabbage every 0.5 s, not every 0.75 s.","The belt is tightened.
+The chute rolls out a cabbage every 0.5 s, not every 0.75 s.","Das Band wird nachgespannt.
+Die Rutsche schickt alle 0,5 s einen Kohlkopf statt alle 0,75 s.","Ленту подтянули.
+Жёлоб выдаёт кочан каждые 0,5 с, а не 0,75 с.","传送带已绷紧。
+滑槽每 0.5 秒送出一颗卷心菜，而不是每 0.75 秒。","Se tensa la cinta.
+La rampa suelta una col cada 0,5 s, no cada 0,75 s.","ベルトを張り直しました。
+シュートからキャベツが出る間隔が0.75秒から0.5秒に。","A esteira foi esticada.
+A calha solta um repolho a cada 0,5 s, não a cada 0,75 s.","Taśmę naciągnięto.
+Zsyp wytacza kapustę co 0,5 s, nie co 0,75 s.","La bande est retendue.
+La goulotte livre un chou toutes les 0,5 s, pas toutes les 0,75 s.","벨트를 조였습니다.
+슈트가 0.75초가 아닌 0.5초마다 양배추를 내보냅니다.","Bant gerildi.
+Oluk her 0,75 sn değil, her 0,5 sn'de bir lahana indirir.","Il nastro viene tirato.
+Lo scivolo fa uscire un cavolo ogni 0,5 s, non ogni 0,75 s.","Pás je napnut.
+Skluz vydá hlávku každých 0,5 s, ne každých 0,75 s.","Стрічку підтягнули.
+Жолоб видає качан кожні 0,5 с, а не 0,75 с."
+"The rollers are greased weekly.
+The chute rolls out a cabbage every 0.4 s, not every 0.5 s,
+and waits 30% less after a cabbage leaves the mat.","The rollers are greased weekly.
+The chute rolls out a cabbage every 0.4 s, not every 0.5 s,
+and waits 30% less after a cabbage leaves the mat.","Die Rollen werden wöchentlich geschmiert.
+Die Rutsche schickt alle 0,4 s einen Kohlkopf statt alle 0,5 s,
+und wartet 30 % kürzer, wenn ein Kohlkopf die Matte verlässt.","Ролики смазывают еженедельно.
+Жёлоб выдаёт кочан каждые 0,4 с, а не 0,5 с,
+и ждёт на 30% меньше, когда кочан уходит с коврика.","滚轮每周上油。
+滑槽每 0.4 秒送出一颗卷心菜，而不是每 0.5 秒，
+卷心菜离开桌垫后的等待时间缩短 30%。","Los rodillos se engrasan cada semana.
+La rampa suelta una col cada 0,4 s, no cada 0,5 s,
+y espera un 30% menos cuando una col sale del tapete.","ローラーは毎週注油されます。
+シュートからキャベツが出る間隔が0.5秒から0.4秒に。
+キャベツがマットを離れた後の待ち時間も30%短縮。","Os rolos são lubrificados toda semana.
+A calha solta um repolho a cada 0,4 s, não a cada 0,5 s,
+e espera 30% menos depois que um repolho sai do tapete.","Rolki smaruje się co tydzień.
+Zsyp wytacza kapustę co 0,4 s, nie co 0,5 s,
+i czeka o 30% krócej, gdy kapusta opuści podkładkę.","Les rouleaux sont graissés chaque semaine.
+La goulotte livre un chou toutes les 0,4 s, pas toutes les 0,5 s,
+et attend 30 % de moins après qu'un chou a quitté le tapis.","롤러는 매주 기름칠합니다.
+슈트가 0.5초가 아닌 0.4초마다 양배추를 내보내고,
+양배추가 매트를 떠난 뒤 30% 덜 기다립니다.","Makaralar her hafta yağlanır.
+Oluk her 0,5 sn değil, her 0,4 sn'de bir lahana indirir
+ve bir lahana altlıktan ayrılınca %30 daha az bekler.","I rulli vengono ingrassati ogni settimana.
+Lo scivolo fa uscire un cavolo ogni 0,4 s, non ogni 0,5 s,
+e aspetta il 30% in meno dopo che un cavolo lascia il sottomano.","Válečky se mažou každý týden.
+Skluz vydá hlávku každých 0,4 s, ne každých 0,5 s,
+a po odebrání hlávky z podložky čeká o 30 % kratší dobu.","Ролики змащують щотижня.
+Жолоб видає качан кожні 0,4 с, а не 0,5 с,
+і чекає на 30% менше, коли качан залишає килимок."
+"Breaks are rescheduled around the belt.
+The chute rolls out a cabbage every 0.33 s, not every 0.4 s,
+and waits 30% less after a cabbage leaves the mat.","Breaks are rescheduled around the belt.
+The chute rolls out a cabbage every 0.33 s, not every 0.4 s,
+and waits 30% less after a cabbage leaves the mat.","Pausen richten sich jetzt nach dem Band.
+Die Rutsche schickt alle 0,33 s einen Kohlkopf statt alle 0,4 s,
+und wartet 30 % kürzer, wenn ein Kohlkopf die Matte verlässt.","Перерывы перенесены под график ленты.
+Жёлоб выдаёт кочан каждые 0,33 с, а не 0,4 с,
+и ждёт на 30% меньше, когда кочан уходит с коврика.","休息时间已按传送带重新排定。
+滑槽每 0.33 秒送出一颗卷心菜，而不是每 0.4 秒，
+卷心菜离开桌垫后的等待时间缩短 30%。","Los descansos se reprograman según la cinta.
+La rampa suelta una col cada 0,33 s, no cada 0,4 s,
+y espera un 30% menos cuando una col sale del tapete.","休憩はベルトに合わせて組み直されました。
+シュートからキャベツが出る間隔が0.4秒から0.33秒に。
+キャベツがマットを離れた後の待ち時間も30%短縮。","Os intervalos são remarcados em função da esteira.
+A calha solta um repolho a cada 0,33 s, não a cada 0,4 s,
+e espera 30% menos depois que um repolho sai do tapete.","Przerwy przesunięto pod rytm taśmy.
+Zsyp wytacza kapustę co 0,33 s, nie co 0,4 s,
+i czeka o 30% krócej, gdy kapusta opuści podkładkę.","Les pauses sont recalées sur la bande.
+La goulotte livre un chou toutes les 0,33 s, pas toutes les 0,4 s,
+et attend 30 % de moins après qu'un chou a quitté le tapis.","휴식 시간은 벨트에 맞춰 재조정되었습니다.
+슈트가 0.4초가 아닌 0.33초마다 양배추를 내보내고,
+양배추가 매트를 떠난 뒤 30% 덜 기다립니다.","Molalar banda göre yeniden planlandı.
+Oluk her 0,4 sn değil, her 0,33 sn'de bir lahana indirir
+ve bir lahana altlıktan ayrılınca %30 daha az bekler.","Le pause vengono riprogrammate intorno al nastro.
+Lo scivolo fa uscire un cavolo ogni 0,33 s, non ogni 0,4 s,
+e aspetta il 30% in meno dopo che un cavolo lascia il sottomano.","Přestávky se přeplánovaly podle pásu.
+Skluz vydá hlávku každých 0,33 s, ne každých 0,4 s,
+a po odebrání hlávky z podložky čeká o 30 % kratší dobu.","Перерви перенесли під графік стрічки.
+Жолоб видає качан кожні 0,33 с, а не 0,4 с,
+і чекає на 30% менше, коли качан залишає килимок."
+"The motor is rated for twice this. Allegedly.
+The chute rolls out a cabbage every 0.27 s, not every 0.33 s,
+and waits 30% less after a cabbage leaves the mat.","The motor is rated for twice this. Allegedly.
+The chute rolls out a cabbage every 0.27 s, not every 0.33 s,
+and waits 30% less after a cabbage leaves the mat.","Der Motor ist angeblich für das Doppelte ausgelegt.
+Die Rutsche schickt alle 0,27 s einen Kohlkopf statt alle 0,33 s,
+und wartet 30 % kürzer, wenn ein Kohlkopf die Matte verlässt.","Мотор, по слухам, рассчитан на вдвое больше.
+Жёлоб выдаёт кочан каждые 0,27 с, а не 0,33 с,
+и ждёт на 30% меньше, когда кочан уходит с коврика.","据称电机能承受两倍于此。
+滑槽每 0.27 秒送出一颗卷心菜，而不是每 0.33 秒，
+卷心菜离开桌垫后的等待时间缩短 30%。","El motor aguanta el doble. Supuestamente.
+La rampa suelta una col cada 0,27 s, no cada 0,33 s,
+y espera un 30% menos cuando una col sale del tapete.","モーターはこの倍まで耐えられるそうです。
+シュートからキャベツが出る間隔が0.33秒から0.27秒に。
+キャベツがマットを離れた後の待ち時間も30%短縮。","O motor aguenta o dobro. Supostamente.
+A calha solta um repolho a cada 0,27 s, não a cada 0,33 s,
+e espera 30% menos depois que um repolho sai do tapete.","Silnik podobno wytrzyma dwa razy tyle.
+Zsyp wytacza kapustę co 0,27 s, nie co 0,33 s,
+i czeka o 30% krócej, gdy kapusta opuści podkładkę.","Le moteur tient le double. Paraît-il.
+La goulotte livre un chou toutes les 0,27 s, pas toutes les 0,33 s,
+et attend 30 % de moins après qu'un chou a quitté le tapis.","모터는 이것의 두 배를 견딘다고 합니다. 아마도.
+슈트가 0.33초가 아닌 0.27초마다 양배추를 내보내고,
+양배추가 매트를 떠난 뒤 30% 덜 기다립니다.","Motor bunun iki katına dayanıklıymış. Güya.
+Oluk her 0,33 sn değil, her 0,27 sn'de bir lahana indirir
+ve bir lahana altlıktan ayrılınca %30 daha az bekler.","Il motore regge il doppio. Pare.
+Lo scivolo fa uscire un cavolo ogni 0,27 s, non ogni 0,33 s,
+e aspetta il 30% in meno dopo che un cavolo lascia il sottomano.","Motor prý vydrží dvojnásobek.
+Skluz vydá hlávku každých 0,27 s, ne každých 0,33 s,
+a po odebrání hlávky z podložky čeká o 30 % kratší dobu.","Мотор нібито розрахований на вдвічі більше.
+Жолоб видає качан кожні 0,27 с, а не 0,33 с,
+і чекає на 30% менше, коли качан залишає килимок."
 "Safety guards removed.
-The chute rolls out a cabbage every 0.22 s, not every 0.33 s,
-and waits half as long after a cabbage leaves the mat.","Safety guards removed.
-The chute rolls out a cabbage every 0.22 s, not every 0.33 s,
-and waits half as long after a cabbage leaves the mat.","Schutzgitter entfernt.
-Die Rutsche schickt alle 0,22 s einen Kohlkopf statt alle 0,33 s
-und wartet nur halb so lange, wenn ein Kohlkopf die Matte verlässt.","Защитные кожухи сняты.
-Жёлоб выдаёт кочан каждые 0,22 с, а не 0,33 с,
-и ждёт вдвое меньше, когда кочан уходит с коврика.","安全护罩已拆除。
-滑槽每 0.22 秒送出一颗卷心菜，而不是每 0.33 秒，
-卷心菜离开桌垫后的等待时间减半。","Protecciones de seguridad retiradas.
-La rampa suelta una col cada 0,22 s, no cada 0,33 s,
-y espera la mitad cuando una col sale del tapete.","安全ガードは撤去されました。
-シュートからキャベツが出る間隔が0.33秒から0.22秒に。
-キャベツがマットを離れた後の待ち時間も半分に。","Proteções de segurança removidas.
-A calha solta um repolho a cada 0,22 s, não a cada 0,33 s,
-e espera metade do tempo depois que um repolho sai do tapete.","Osłony bezpieczeństwa zdjęto.
-Zsyp wytacza kapustę co 0,22 s, nie co 0,33 s,
-i czeka o połowę krócej, gdy kapusta opuści podkładkę.","Carters de sécurité retirés.
-La goulotte livre un chou toutes les 0,22 s, pas toutes les 0,33 s,
-et attend deux fois moins après qu'un chou a quitté le tapis.","안전 덮개를 제거했습니다.
-슈트가 0.33초가 아닌 0.22초마다 양배추를 내보내고,
-양배추가 매트를 떠난 뒤 절반만 기다립니다.","Güvenlik siperleri sökülmüştür.
-Oluk her 0,33 sn değil, her 0,22 sn'de bir lahana indirir
-ve bir lahana altlıktan ayrılınca yarı süre bekler.","Protezioni di sicurezza rimosse.
-Lo scivolo fa uscire un cavolo ogni 0,22 s, non ogni 0,33 s,
-e aspetta la metà dopo che un cavolo lascia il sottomano.","Ochranné kryty odstraněny.
-Skluz vydá hlávku každých 0,22 s, ne každých 0,33 s,
-a po odebrání hlávky z podložky čeká o polovinu kratší dobu.","Захисні щитки знято.
-Жолоб видає качан кожні 0,22 с, а не 0,33 с,
-і чекає вдвічі менше, коли качан залишає килимок."
+The chute rolls out a cabbage every 0.22 s, not every 0.27 s,
+and waits 30% less after a cabbage leaves the mat.","Safety guards removed.
+The chute rolls out a cabbage every 0.22 s, not every 0.27 s,
+and waits 30% less after a cabbage leaves the mat.","Schutzgitter entfernt.
+Die Rutsche schickt alle 0,22 s einen Kohlkopf statt alle 0,27 s,
+und wartet 30 % kürzer, wenn ein Kohlkopf die Matte verlässt.","Защитные кожухи сняты.
+Жёлоб выдаёт кочан каждые 0,22 с, а не 0,27 с,
+и ждёт на 30% меньше, когда кочан уходит с коврика.","安全护罩已拆除。
+滑槽每 0.22 秒送出一颗卷心菜，而不是每 0.27 秒，
+卷心菜离开桌垫后的等待时间缩短 30%。","Protecciones de seguridad retiradas.
+La rampa suelta una col cada 0,22 s, no cada 0,27 s,
+y espera un 30% menos cuando una col sale del tapete.","安全ガードは撤去されました。
+シュートからキャベツが出る間隔が0.27秒から0.22秒に。
+キャベツがマットを離れた後の待ち時間も30%短縮。","Proteções de segurança removidas.
+A calha solta um repolho a cada 0,22 s, não a cada 0,27 s,
+e espera 30% menos depois que um repolho sai do tapete.","Osłony bezpieczeństwa zdjęto.
+Zsyp wytacza kapustę co 0,22 s, nie co 0,27 s,
+i czeka o 30% krócej, gdy kapusta opuści podkładkę.","Carters de sécurité retirés.
+La goulotte livre un chou toutes les 0,22 s, pas toutes les 0,27 s,
+et attend 30 % de moins après qu'un chou a quitté le tapis.","안전 덮개를 제거했습니다.
+슈트가 0.27초가 아닌 0.22초마다 양배추를 내보내고,
+양배추가 매트를 떠난 뒤 30% 덜 기다립니다.","Güvenlik siperleri sökülmüştür.
+Oluk her 0,27 sn değil, her 0,22 sn'de bir lahana indirir
+ve bir lahana altlıktan ayrılınca %30 daha az bekler.","Protezioni di sicurezza rimosse.
+Lo scivolo fa uscire un cavolo ogni 0,22 s, non ogni 0,27 s,
+e aspetta il 30% in meno dopo che un cavolo lascia il sottomano.","Ochranné kryty odstraněny.
+Skluz vydá hlávku každých 0,22 s, ne každých 0,27 s,
+a po odebrání hlávky z podložky čeká o 30 % kratší dobu.","Захисні щитки знято.
+Жолоб видає качан кожні 0,22 с, а не 0,27 с,
+і чекає на 30% менше, коли качан залишає килимок."
 MAT ALLOWANCE,MAT ALLOWANCE,MATTENKONTINGENT,НОРМА КОВРИКА,桌垫配额,ASIGNACIÓN DE TAPETE,マット割当,COTA DE TAPETE,PRZYDZIAŁ PODKŁADKI,DOTATION EN TAPIS,매트 배정량,ALTLIK ÖDENEĞİ,DOTAZIONE SOTTOMANO,PŘÍDĚL PODLOŽKY,ЛІМІТ КИЛИМКА
 APPLY FOR AN EXTENDED MAT ALLOWANCE,APPLY FOR AN EXTENDED MAT ALLOWANCE,ERWEITERTES MATTENKONTINGENT BEANTRAGEN,ПОДАТЬ ЗАЯВКУ НА РАСШИРЕННУЮ НОРМУ КОВРИКА,申请扩大桌垫配额,SOLICITAR UNA AMPLIACIÓN DE TAPETE,マット割当拡大の申請,SOLICITAR AMPLIAÇÃO DA COTA DE TAPETE,WNIOSEK O POWIĘKSZONY PRZYDZIAŁ PODKŁADKI,DEMANDE DE DOTATION EN TAPIS ÉTENDUE,매트 배정량 확대 신청,GENİŞLETİLMİŞ ALTLIK ÖDENEĞİNE BAŞVUR,DOMANDA DI DOTAZIONE SOTTOMANO ESTESA,ŽÁDOST O ROZŠÍŘENÝ PŘÍDĚL PODLOŽKY,ЗАЯВА НА РОЗШИРЕНИЙ ЛІМІТ КИЛИМКА
 WHOLESALE PRICES WILL SPIKE,WHOLESALE PRICES WILL SPIKE,DIE GROSSHANDELSPREISE WERDEN STEIGEN,ОПТОВЫЕ ЦЕНЫ СКОРО ВЗЛЕТЯТ,批发价即将飙升,LOS PRECIOS MAYORISTAS SE DISPARARÁN,卸値が急騰する見込み,OS PREÇOS DO ATACADO VÃO DISPARAR,CENY HURTOWE WKRÓTCE SKOCZĄ,LES PRIX DE GROS VONT FLAMBER,도매가가 급등할 것입니다,TOPTAN FİYATLAR FIRLAYACAK,I PREZZI ALL'INGROSSO STANNO PER IMPENNARSI,VELKOOBCHODNÍ CENY VYSKOČÍ,ОПТОВІ ЦІНИ ПІДСКОЧАТЬ
@@ -3504,8 +3615,6 @@ I have it from a reliable source that wholesale prices will spike soon. Crates s
 6-CABBAGE MAT,6-CABBAGE MAT,MATTE FÜR 6,КОВРИК НА 6 КОЧАНОВ,6 颗装桌垫,TAPETE DE 6 COLES,キャベツ6個マット,TAPETE DE 6 REPOLHOS,PODKŁADKA NA 6 KAPUST,TAPIS À 6 CHOUX,6통 매트,6 LAHANALIK ALTLIK,SOTTOMANO DA 6 CAVOLI,PODLOŽKA NA 6 HLÁVEK,КИЛИМОК НА 6 КАЧАНІВ
 7-CABBAGE MAT,7-CABBAGE MAT,MATTE FÜR 7,КОВРИК НА 7 КОЧАНОВ,7 颗装桌垫,TAPETE DE 7 COLES,キャベツ7個マット,TAPETE DE 7 REPOLHOS,PODKŁADKA NA 7 KAPUST,TAPIS À 7 CHOUX,7통 매트,7 LAHANALIK ALTLIK,SOTTOMANO DA 7 CAVOLI,PODLOŽKA NA 7 HLÁVEK,КИЛИМОК НА 7 КАЧАНІВ
 8-CABBAGE MAT,8-CABBAGE MAT,MATTE FÜR 8,КОВРИК НА 8 КОЧАНОВ,8 颗装桌垫,TAPETE DE 8 COLES,キャベツ8個マット,TAPETE DE 8 REPOLHOS,PODKŁADKA NA 8 KAPUST,TAPIS À 8 CHOUX,8통 매트,8 LAHANALIK ALTLIK,SOTTOMANO DA 8 CAVOLI,PODLOŽKA NA 8 HLÁVEK,КИЛИМОК НА 8 КАЧАНІВ
-9-CABBAGE MAT,9-CABBAGE MAT,MATTE FÜR 9,КОВРИК НА 9 КОЧАНОВ,9 颗装桌垫,TAPETE DE 9 COLES,キャベツ9個マット,TAPETE DE 9 REPOLHOS,PODKŁADKA NA 9 KAPUST,TAPIS À 9 CHOUX,9통 매트,9 LAHANALIK ALTLIK,SOTTOMANO DA 9 CAVOLI,PODLOŽKA NA 9 HLÁVEK,КИЛИМОК НА 9 КАЧАНІВ
-10-CABBAGE MAT,10-CABBAGE MAT,MATTE FÜR 10,КОВРИК НА 10 КОЧАНОВ,10 颗装桌垫,TAPETE DE 10 COLES,キャベツ10個マット,TAPETE DE 10 REPOLHOS,PODKŁADKA NA 10 KAPUST,TAPIS À 10 CHOUX,10통 매트,10 LAHANALIK ALTLIK,SOTTOMANO DA 10 CAVOLI,PODLOŽKA NA 10 HLÁVEK,КИЛИМОК НА 10 КАЧАНІВ
 "Floor space is leased by the cabbage.
 One more cabbage fits on the mat
 (the chute keeps it full): 4 instead of 3.","Floor space is leased by the cabbage.
@@ -3661,68 +3770,6 @@ Na podložku se vejde o hlávku víc
 (skluz ji drží plnou): 8 místo 7.","Місце для ліктів перекваліфіковано на склад.
 На килимку вміщується на один качан більше
 (жолоб тримає його повним): 8 замість 7."
-"The mat's edges are moved by memo.
-One more cabbage fits on the mat
-(the chute keeps it full): 9 instead of 8.","The mat's edges are moved by memo.
-One more cabbage fits on the mat
-(the chute keeps it full): 9 instead of 8.","Die Mattenränder werden per Aktennotiz verschoben.
-Ein Kohlkopf mehr passt auf die Matte
-(die Rutsche hält sie voll): 9 statt 8.","Края коврика сдвинуты служебной запиской.
-На коврик влезает ещё один кочан
-(жёлоб держит его полным): 9 вместо 8.","桌垫边界已按备忘录调整。
-桌垫多放一颗卷心菜
-（滑槽会保持放满）：9 颗，而不是 8 颗。","Los bordes del tapete se desplazan por circular.
-Cabe una col más en el tapete
-(la rampa lo mantiene lleno): 9 en vez de 8.","マットの縁は通達により移動されました。
-マットに載るキャベツが1個増えます
-（シュートが補充）：8個から9個に。","As bordas do tapete foram movidas por memorando.
-Cabe mais um repolho no tapete
-(a calha o mantém cheio): 9 em vez de 8.","Krawędzie podkładki przesunięto okólnikiem.
-Na podkładce mieści się jedna kapusta więcej
-(zsyp trzyma ją pełną): 9 zamiast 8.","Les bords du tapis sont déplacés par note de service.
-Un chou de plus tient sur le tapis
-(la goulotte le garde plein) : 9 au lieu de 8.","매트의 가장자리를 메모로 옮겼습니다.
-매트에 양배추가 1통 더 들어갑니다
-(슈트가 계속 채움): 8통 대신 9통.","Altlığın kenarları iç yazıyla taşınır.
-Altlığa bir lahana daha sığar
-(oluk onu dolu tutar): 8 yerine 9.","I bordi del sottomano vengono spostati per circolare.
-Un cavolo in più sul sottomano
-(lo scivolo lo tiene pieno): 9 invece di 8.","Okraje podložky byly posunuty oběžníkem.
-Na podložku se vejde o hlávku víc
-(skluz ji drží plnou): 9 místo 8.","Краї килимка пересунуто запискою.
-На килимку вміщується на один качан більше
-(жолоб тримає його повним): 9 замість 8."
-"A second mat is taped under the first.
-One more cabbage fits on the mat
-(the chute keeps it full): 10 instead of 9.","A second mat is taped under the first.
-One more cabbage fits on the mat
-(the chute keeps it full): 10 instead of 9.","Unter die erste Matte wird eine zweite geklebt.
-Ein Kohlkopf mehr passt auf die Matte
-(die Rutsche hält sie voll): 10 statt 9.","Под первый коврик подклеен второй.
-На коврик влезает ещё один кочан
-(жёлоб держит его полным): 10 вместо 9.","第一张桌垫下面又粘了一张。
-桌垫多放一颗卷心菜
-（滑槽会保持放满）：10 颗，而不是 9 颗。","Se pega un segundo tapete bajo el primero.
-Cabe una col más en el tapete
-(la rampa lo mantiene lleno): 10 en vez de 9.","1枚目の下に2枚目のマットをテープで貼りました。
-マットに載るキャベツが1個増えます
-（シュートが補充）：9個から10個に。","Um segundo tapete foi preso com fita sob o primeiro.
-Cabe mais um repolho no tapete
-(a calha o mantém cheio): 10 em vez de 9.","Pod pierwszą podkładkę podklejono drugą.
-Na podkładce mieści się jedna kapusta więcej
-(zsyp trzyma ją pełną): 10 zamiast 9.","Un second tapis est scotché sous le premier.
-Un chou de plus tient sur le tapis
-(la goulotte le garde plein) : 10 au lieu de 9.","첫 번째 매트 밑에 두 번째 매트를 테이프로 붙였습니다.
-매트에 양배추가 1통 더 들어갑니다
-(슈트가 계속 채움): 9통 대신 10통.","İlk altlığın altına ikinci bir altlık bantlanır.
-Altlığa bir lahana daha sığar
-(oluk onu dolu tutar): 9 yerine 10.","Un secondo sottomano è fissato col nastro sotto il primo.
-Un cavolo in più sul sottomano
-(lo scivolo lo tiene pieno): 10 invece di 9.","Pod první podložku je přilepena druhá.
-Na podložku se vejde o hlávku víc
-(skluz ji drží plnou): 10 místo 9.","Під перший килимок приклеєно другий.
-На килимку вміщується на один качан більше
-(жолоб тримає його повним): 10 замість 9."
 "UNIT INVERTED
 PLEASE ASSIST","UNIT INVERTED
 PLEASE ASSIST","GERÄT UMGEKIPPT
@@ -3741,21 +3788,21 @@ PROSÍM O POMOC","ПРИСТРІЙ ПЕРЕКИНУТО
 ПОТРІБНА ДОПОМОГА"
 FORM 0-P  PRIORITY ACQUISITION,FORM 0-P  PRIORITY ACQUISITION,FORMULAR 0-P  VORRANGIGER ERWERB,ФОРМА 0-P  ПРИОРИТЕТНОЕ ПРИОБРЕТЕНИЕ,FORM 0-P  优先收购,FORMULARIO 0-P  ADQUISICIÓN PRIORITARIA,様式 0-P  優先取得,FORMULÁRIO 0-P  AQUISIÇÃO PRIORITÁRIA,DRUK 0-P  ZAKUP PRIORYTETOWY,FORMULAIRE 0-P  ACQUISITION PRIORITAIRE,서식 0-P  우선 인수,FORM 0-P  ÖNCELİKLİ EDİNİM,MODULO 0-P  ACQUISIZIONE PRIORITARIA,FORMULÁŘ 0-P  PRIORITNÍ AKVIZICE,БЛАНК 0-P  ПЕРШОЧЕРГОВЕ ПРИДБАННЯ
 "Floor space is a privilege, not a right.
-One more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last.","Floor space is a privilege, not a right.
-One more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last.","Stellfläche ist ein Privileg, kein Recht.
-Sofort passt ein Kohlkopf mehr auf die Matte (3 statt 2). Danach verkauft der Projektor Stufe um Stufe mehr Platz, bis 10, jede teurer als die letzte.","Площадь — привилегия, а не право.
-На коврик сразу влезает ещё один кочан (3 вместо 2). Дальше проектор продаёт место по шагу, до 10, и каждый шаг дороже предыдущего.","桌面空间是一种特权，而非权利。
-桌垫立即多放一颗卷心菜（3 颗，而不是 2 颗）。此后，投影仪会逐级出售更多空间，最多 10 颗，每级都比上一级贵。","El espacio es un privilegio, no un derecho.
-Cabe una col más en el tapete ya mismo (3 en vez de 2). Después, el proyector vende más espacio paso a paso, hasta 10, cada uno más caro.","床面積は特権であり、権利ではありません。
-マットに載るキャベツがすぐに1個増えます（2個から3個に）。以降はプロジェクターで1段階ずつ追加の場所を販売、最大10個まで、段階ごとに高くなります。","Espaço é privilégio, não direito.
-Cabe mais um repolho no tapete na hora (3 em vez de 2). Depois, o projetor vende mais espaço aos poucos, até 10, cada nível mais caro que o anterior.","Powierzchnia to przywilej, nie prawo.
-Na podkładce od razu mieści się jedna kapusta więcej (3 zamiast 2). Potem rzutnik sprzedaje więcej miejsca krok po kroku, do 10, każdy krok drożej.","La surface au sol est un privilège, pas un droit.
-Un chou de plus tient tout de suite sur le tapis (3 au lieu de 2). Ensuite, le projecteur vend de la place palier par palier, jusqu'à 10, chaque palier plus cher que le précédent.","바닥 면적은 권리가 아니라 특권입니다.
-매트에 양배추가 즉시 1통 더 들어갑니다(2통 대신 3통). 그 뒤로는 프로젝터에서 공간을 한 단계씩, 최대 10통까지 팝니다. 단계마다 더 비쌉니다.","Zemin alanı bir ayrıcalıktır, hak değil.
-Altlığa hemen bir lahana daha sığar (2 yerine 3). Sonrasında projeksiyon daha fazla alanı adım adım satar, en fazla 10'a kadar, her biri bir öncekinden pahalı.","Lo spazio è un privilegio, non un diritto.
-Un cavolo in più sul sottomano subito (3 invece di 2). Poi il proiettore vende altro spazio un passo alla volta, fino a 10, ognuno più caro del precedente.","Podlahová plocha je výsada, ne právo.
-Na podložku se hned vejde o hlávku víc (3 místo 2). Poté projektor prodává další místo po stupních, až 10, každý dražší než předchozí.","Площа — це привілей, а не право.
-На килимку одразу вміщується на один качан більше (3 замість 2). Далі проектор продає місце крок за кроком, до 10, і кожен крок дорожчий."
+One more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 8, each dearer than the last.","Floor space is a privilege, not a right.
+One more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 8, each dearer than the last.","Stellfläche ist ein Privileg, kein Recht.
+Sofort passt ein Kohlkopf mehr auf die Matte (3 statt 2). Danach verkauft der Projektor Stufe um Stufe mehr Platz, bis 8, jede teurer als die letzte.","Площадь — привилегия, а не право.
+На коврик сразу влезает ещё один кочан (3 вместо 2). Дальше проектор продаёт место по шагу, до 8, и каждый шаг дороже предыдущего.","桌面空间是一种特权，而非权利。
+桌垫立即多放一颗卷心菜（3 颗，而不是 2 颗）。此后，投影仪会逐级出售更多空间，最多 8 颗，每级都比上一级贵。","El espacio es un privilegio, no un derecho.
+Cabe una col más en el tapete ya mismo (3 en vez de 2). Después, el proyector vende más espacio paso a paso, hasta 8, cada uno más caro.","床面積は特権であり、権利ではありません。
+マットに載るキャベツがすぐに1個増えます（2個から3個に）。以降はプロジェクターで1段階ずつ追加の場所を販売、最大8個まで、段階ごとに高くなります。","Espaço é privilégio, não direito.
+Cabe mais um repolho no tapete na hora (3 em vez de 2). Depois, o projetor vende mais espaço aos poucos, até 8, cada nível mais caro que o anterior.","Powierzchnia to przywilej, nie prawo.
+Na podkładce od razu mieści się jedna kapusta więcej (3 zamiast 2). Potem rzutnik sprzedaje więcej miejsca krok po kroku, do 8, każdy krok drożej.","La surface au sol est un privilège, pas un droit.
+Un chou de plus tient tout de suite sur le tapis (3 au lieu de 2). Ensuite, le projecteur vend de la place palier par palier, jusqu'à 8, chaque palier plus cher que le précédent.","바닥 면적은 권리가 아니라 특권입니다.
+매트에 양배추가 즉시 1통 더 들어갑니다(2통 대신 3통). 그 뒤로는 프로젝터에서 공간을 한 단계씩, 최대 8통까지 팝니다. 단계마다 더 비쌉니다.","Zemin alanı bir ayrıcalıktır, hak değil.
+Altlığa hemen bir lahana daha sığar (2 yerine 3). Sonrasında projeksiyon daha fazla alanı adım adım satar, en fazla 8'e kadar, her biri bir öncekinden pahalı.","Lo spazio è un privilegio, non un diritto.
+Un cavolo in più sul sottomano subito (3 invece di 2). Poi il proiettore vende altro spazio un passo alla volta, fino a 8, ognuno più caro del precedente.","Podlahová plocha je výsada, ne právo.
+Na podložku se hned vejde o hlávku víc (3 místo 2). Poté projektor prodává další místo po stupních, až 8, každý dražší než předchozí.","Площа — це привілей, а не право.
+На килимку одразу вміщується на один качан більше (3 замість 2). Далі проектор продає місце крок за кроком, до 8, і кожен крок дорожчий."
 "The supplier is reminded of alternatives.
 Packs cost 30% less. The ticker shows the cut price.","The supplier is reminded of alternatives.
 Packs cost 30% less. The ticker shows the cut price.","Der Lieferant wird an Alternativen erinnert.

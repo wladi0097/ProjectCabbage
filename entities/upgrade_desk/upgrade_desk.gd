@@ -113,7 +113,7 @@ Choose which cabbages each kind of hand may touch. The switch between the lab ha
 		needs = ["coin_collector"], body = "Nobody knows why.\nEvery sale pays 2.5× during a Golden Age, while the lamp at the back right glows gold (golden cabbages excluded). One starts about every 150 s and lasts 20 s."},
 	# One more unit on the mat now (apply), and the projector's mat chain (Projector.MAT_FIRST..MAT_MAX) for the rest.
 	{id = "mat_allowance", price = 3000, title = "APPLY FOR AN EXTENDED MAT ALLOWANCE",
-		needs = ["coin_collector", "desk_space"], body = "Floor space is a privilege, not a right.\nOne more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 10, each dearer than the last."},
+		needs = ["coin_collector", "desk_space"], body = "Floor space is a privilege, not a right.\nOne more cabbage fits on the mat right away (3 instead of 2). After that, the projector sells more space a step at a time, up to 8, each dearer than the last."},
 	# Stage 2 (GameEvents "supply_warning"): only dealt once that event has started (`event`), into a
 	# free tray slot. entities/farm_tv/ shows the remote and the TV, entities/farm_screen/ the farm.
 	# On top of its coins it takes half the Findings banked when stamped, at least ¶100 (farm_fee, the
@@ -1199,7 +1199,9 @@ static func migrate(save: SaveGame) -> void:
 		Projector.migrate_merged(save)  # The projector's merged chains (desk space, packs, coin units...).
 	elif save.migration < 3:
 		Projector.migrate_merged(save, Projector.MERGED_PACKS)  # The slimmed pack branch (MERGED covers it before 2).
-	Projector.migrate_mat(save)  # The mat allowance, once one repeatable node, now a chain that stops at 10 (it went to 20).
+	if save.migration < 16:
+		Projector.migrate_conveyors(save)  # The chute's three steps are now six: the save keeps its speed.
+	Projector.migrate_mat(save)  # The mat allowance, once one repeatable node, now a chain that stops at 8 (it went to 10, before that 20).
 	Projector.migrate_vacuums(save)  # The coin units, once 5 steps, now with bag steps on the path.
 	if save.bin_coins == 0:  # The bin rebate, once a share of the price, now flat dollars per tier.
 		save.bin_coins = RottenBin.bin_coins_for(save.tree_bought)
