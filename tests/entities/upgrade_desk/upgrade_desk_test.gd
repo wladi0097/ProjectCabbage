@@ -2306,9 +2306,10 @@ func test_every_war_card_and_its_paper_have_english_and_german_text() -> void:
 		var card := UpgradeDesk.card_data(id)
 		for text: String in [card.title, card.body]:
 			assert_bool(german.has(text)).override_failure_message("%s: no German for %s" % [id, text]).is_true()
-			# A unit card's body names its new unit on purpose (user's call): test_unit_cards_just_name_the_new_unit.
-			if not (text == card.body and id in WarRules.UNIT_CARD.values()):
-				assert_bool(text.to_lower().contains("unit")).override_failure_message("%s says units" % id).is_false()
+			var own := text
+			for node: Dictionary in Projector.NODES:  # A projector step's name it opens (FIFTH UNIT: a coin robot) is not the card's word.
+				own = own.replace(str(node.get("title", "")), "") if node.has("title") else own
+			assert_bool(own.to_lower().contains("unit")).override_failure_message("%s says units" % id).is_false()
 	var paper: Dictionary = UpgradeDesk.Events.EVENTS.bigger_armies_memo.report
 	assert_bool(german.has(paper.re) and german.has(paper.body)).is_true()
 
@@ -3561,14 +3562,14 @@ func _step(seconds: float) -> void:
 		tween.custom_step(seconds)
 
 
-## A unit card names the new unit first, exactly as the depot spells it (the depot explains what it
+## A unit card names the new staff first, exactly as the depot spells it (the depot explains what it
 ## does), then what it opens on the projector and channel 2 (user 2026-12-18), no flavour.
-func test_unit_cards_name_the_new_unit_then_what_they_open() -> void:
+func test_unit_cards_just_name_the_new_unit() -> void:
 	for unit: String in WarRules.UNIT_CARD:
 		if unit != "field_associate":
-			var lines: PackedStringArray = UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body.split("\n")
-			assert_str(lines[0]).is_equal("New unit in the personnel depot: %s." % DepotSheet.NAMES[unit])
-			assert_str(lines[1]).starts_with("Opens on the projector: ").contains("On channel 2: ")
+			var body: String = UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body
+			assert_str(body).starts_with("New staff in the personnel depot: %s." % DepotSheet.NAMES[unit])
+			assert_str(body.split("\n")[1]).starts_with("Opens on the projector: ").contains("On channel 2: ")
 
 
 func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_filed() -> void:

@@ -496,10 +496,10 @@ func test_the_mat_holds_at_most_eight_cabbages() -> void:
 	assert_bool(Projector.node_data("mat_10").is_empty()).is_true()
 
 
-func test_the_last_mat_step_costs_two_million_and_shows_only_once_the_purse_holds_it() -> void:
-	assert_int(Projector.node_data("mat_8").price).is_equal(2000000)
+func test_the_last_mat_step_costs_one_and_a_half_million_and_shows_only_once_the_purse_holds_it() -> void:
+	assert_int(Projector.node_data("mat_8").price).is_equal(1500000)
 	var step: String = Projector.node_data("mat_8").after
-	assert_int(_purse_after(step)).is_greater_equal(2000000)
+	assert_int(_purse_after(step)).is_greater_equal(1500000)
 	# Every mat step past chapter 2's fits the purse it is shown with.
 	for id: String in ["mat_7", "mat_8"]:
 		assert_int(Projector.node_data(id).price).override_failure_message(id).is_less_equal(_purse_after(Projector.node_data(id).after))
@@ -507,7 +507,7 @@ func test_the_last_mat_step_costs_two_million_and_shows_only_once_the_purse_hold
 	assert_array(Projector.node_data("mat_6").needs).contains(["big_ideas", "cash_holding"])
 
 
-func test_each_mat_step_costs_more_than_the_last_from_four_thousand_to_two_million() -> void:
+func test_each_mat_step_costs_more_than_the_last_from_four_thousand_to_one_and_a_half_million() -> void:
 	var save := _save(["projector", "mat_allowance", "family_farm", "big_ideas", "cash_holding"], 1000000000)
 	save.tree_bought = PackedStringArray(["coin_limit_1", "coin_limit_2", "coin_limit_3"])
 	save.desk_capacity = 3
@@ -519,7 +519,7 @@ func test_each_mat_step_costs_more_than_the_last_from_four_thousand_to_two_milli
 		assert_int(save.desk_capacity).is_equal(id.trim_prefix("mat_").to_int())
 		last = price
 	assert_int(Projector.price_of("mat_4", save)).is_equal(4000)
-	assert_int(Projector.price_of("mat_8", save)).is_equal(2000000)
+	assert_int(Projector.price_of("mat_8", save)).is_equal(1500000)
 
 
 func test_a_bought_mat_step_is_never_bought_again() -> void:

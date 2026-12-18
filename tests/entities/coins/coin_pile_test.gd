@@ -490,6 +490,28 @@ func test_a_payout_at_a_full_purse_throws_no_coin_onto_the_mat_and_says_so() -> 
 	SaveManager.save = real
 
 
+func test_coins_in_a_robots_bag_keep_their_room_so_an_overflowing_payout_is_turned_back_at_the_gap_and_the_bag_still_banks_whole() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	save.coins = save.limit(&"coins") - 740
+	SaveManager.save = save
+	var pile := _pile_with([[Vector2i(0, 0), [500, 100, 100, 10, 10, 10, 10]]])
+	pile.vacuum_at(_middle_of_cell_zero(), 0.07, 20)  # The robot carries all $740.
+	var refusals := [0]
+	pile.refused.connect(func(_at: Vector3) -> void: refusals[0] += 1)
+	pile.throw_in(Vector3(0.3, 0.4, -1.1), 50)
+	assert_int(refusals[0]).is_equal(1)
+	assert_int(pile.pending_value()).is_equal(740)  # The $50 never comes in: one worthless coin shows at the gap.
+	assert_bool(pile._coins.all(func(c: CoinPile.Coin) -> bool: return c.lost)).is_true()
+	pile.bank_from(Vector3.ZERO, 740)
+	for coin in pile._coins:
+		if not coin.lost:
+			CoinPile.bank(save, coin.value)
+	assert_int(save.coins).is_equal(save.limit(&"coins"))
+	assert_int(save.coins_earned).is_equal(740)
+	SaveManager.save = real
+
+
 func test_a_big_payout_comes_as_a_handful_of_high_coins_not_hundreds_of_small_ones_or_one_lonely_coin() -> void:
 	for amount: int in [950, 3000, 4200, 10000, 26000, 140000, 999999, 5000000]:
 		var values := CoinPile.coin_values(amount)
@@ -731,3 +753,52 @@ func test_a_coin_landing_on_the_desk_plays_its_own_soft_takes_not_the_shared_coi
 	assert_int(takes.streams_count).is_equal(3)
 	for i in takes.streams_count:
 		assert_str(takes.get_stream(i).resource_path).contains("coin_desk_land_")
+
+
+func test_sales_at_high_income_drop_bigger_coins() -> void:
+	for amount: int in [2347, 5179, 48713, 999999]:
+		var thrown := CoinPile.thrown_values(amount)
+		@warning_ignore("integer_division")
+		var cut := amount / CoinPile.DUST
+		assert_bool(thrown.all(func(v: int) -> bool: return v >= cut)).override_failure_message("payout %d" % amount).is_true()
+		assert_int(thrown.size()).override_failure_message("payout %d" % amount).is_less(CoinPile.coin_values(amount).size())
+		assert_int(amount - _sum(thrown)).is_less(cut * 5)  # Under 5%: only the small change is left off.
+	assert_array(CoinPile.thrown_values(5179)).is_equal([100, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500])
+
+
+func test_chapter_one_payouts_still_come_coin_for_coin() -> void:
+	for amount: int in [1, 4, 17, 23, 99, 310, 950, CoinPile.BIG_PAYOUT - 1]:
+		assert_array(CoinPile.thrown_values(amount)).is_equal(CoinPile.coin_values(amount))
+
+
+func test_the_small_change_left_off_a_big_sale_is_banked_and_never_lost() -> void:
+	var saved := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.coin_limit = 1000000
+	SaveManager.save.stamped.append(SaveGame.DESK_CARD)
+	var pile := _pile_with([])
+	pile.throw_in(Vector3.ZERO, 5179)
+	assert_int(pile.pending_value()).is_equal(5100)
+	assert_int(SaveManager.save.coins + pile.pending_value()).is_equal(5179)
+	SaveManager.save = saved
+
+
+func test_a_crowded_desk_merges_more_coins_at_once() -> void:
+	assert_int(CoinPile.merges_at(0)).is_equal(1)
+	assert_int(CoinPile.merges_at(2 * CoinPile.MERGE_CROWD - 1)).is_equal(1)
+	assert_int(CoinPile.merges_at(10 * CoinPile.MERGE_CROWD)).is_equal(10)
+	assert_int(CoinPile.merges_at(100000)).is_equal(CoinPile.MAX_MERGES)
+
+
+func test_coins_on_the_desk_stay_under_the_cap_at_high_income() -> void:
+	var saved := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.coin_limit = 100000000
+	SaveManager.save.stamped.append(SaveGame.DESK_CARD)
+	var pile := _pile_with([])
+	for i in 300:
+		pile.throw_in(Vector3.ZERO, 5179)
+	assert_int(pile._coins.size()).is_less_equal(CoinPile.MAX_ON_DESK)
+	assert_int(CoinPile.MAX_ON_DESK).is_less_equal(600)
+	assert_int(SaveManager.save.coins + pile.pending_value()).is_equal(300 * 5179)
+	SaveManager.save = saved

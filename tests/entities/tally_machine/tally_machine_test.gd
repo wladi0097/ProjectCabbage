@@ -118,9 +118,11 @@ func _counter(path: String) -> TallyMachine:
 	return machine
 
 
+## Banks the purse full (or empties it) and lets the drums roll all the way there.
 func _fill(machine: TallyMachine, full := true) -> void:
 	var save := SaveManager.save
 	save.set(machine.field, save.limit(machine.field) if full else 0)
+	machine._shown = save.get(machine.field)
 	machine._process(0.0)
 
 
@@ -187,24 +189,60 @@ func test_a_full_counter_says_so_in_red_letters_only_with_no_warning_light() -> 
 		assert_array(machine.find_children("*", "Light3D", true, false)).override_failure_message(path).is_empty()
 
 
-func test_income_refused_because_unbanked_pieces_fill_the_purse_buzzes_once_and_shows_full_until_they_no_longer_fill_it() -> void:
+func test_income_refused_because_unbanked_pieces_fill_the_purse_buzzes_once_and_reads_max_until_the_drums_reach_the_limit() -> void:
 	for path in COUNTERS:
 		var machine := _counter(path)
 		var limit: int = SaveManager.save.limit(machine.field)
 		_unbanked = limit  # All of it lies on the desk: the save itself is empty.
 		machine.refuse()
 		assert_bool(_buzzed(machine)).override_failure_message(path).is_true()
-		for banked: int in [0, 1, limit]:  # Banked piece by piece: still full, still quiet.
+		for banked: int in [0, 1, limit - 1]:  # Banked piece by piece: no room, quiet, never FULL early.
 			SaveManager.save.set(machine.field, banked)
+			machine._shown = banked
 			_unbanked = limit - banked
 			machine.refuse()
-			machine._process(TallyMachine.QUIET)
-			assert_bool(machine._full.visible).override_failure_message(path).is_true()
+			machine._process(0.0)
+			assert_bool(machine._limit.visible).override_failure_message(path).is_true()
+			assert_bool(machine._full.visible).override_failure_message(path).is_false()
 			assert_bool(_buzzed(machine)).override_failure_message(path).is_false()
 		_unbanked = 0
+		_fill(machine)
+		assert_bool(machine._full.visible).override_failure_message(path).is_true()
+		assert_bool(_buzzed(machine)).is_false()
 		_fill(machine, false)
-		assert_bool(machine._full.visible).override_failure_message(path).is_false()  # MAX again: there is room.
-		assert_bool(machine._limit.visible).is_true()
+		assert_bool(machine._limit.visible).override_failure_message(path).is_true()  # MAX again: there is room.
+		assert_bool(machine._full.visible).is_false()
+
+
+func test_the_full_sign_agrees_with_the_counter() -> void:
+	# Lit only while the drums show the limit; until then the plate reads MAX.
+	for path in COUNTERS:
+		var machine := _counter(path)
+		var limit: int = SaveManager.save.limit(machine.field)
+		SaveManager.save.set(machine.field, limit)  # Banked in one go: the drums still roll up to it.
+		machine._shown = limit - 300
+		machine._process(0.0)
+		assert_bool(machine._limit.visible).override_failure_message(path).is_true()
+		assert_str(machine._limit.text).is_equal(TallyMachine.limit_text(machine.mark, limit))
+		while machine._shown < limit:
+			machine._process(0.05)
+			var full := floori(machine._shown) >= limit
+			assert_bool(machine._full.visible).override_failure_message(path).is_equal(full)
+			assert_bool(machine._limit.visible).override_failure_message(path).is_equal(not full)
+		assert_bool(machine._full.visible).override_failure_message(path).is_true()
+
+
+func test_coins_still_in_the_robots_do_not_light_full_early() -> void:
+	# The playtester's purse: $4,260 on the drums, $740 in the coin robots' bags, a $5K limit.
+	var machine := _counter(COUNTERS[0])
+	var limit: int = SaveManager.save.limit(&"coins")
+	SaveManager.save.coins = limit - 740
+	machine._shown = limit - 740
+	_unbanked = 740
+	machine._process(0.0)
+	assert_bool(machine._full.visible).is_false()
+	assert_bool(machine._limit.visible).is_true()
+	assert_str(machine._limit.text).is_equal("MAX $5K")
 
 
 func test_the_buzzer_sounds_again_only_after_there_was_room_in_between() -> void:

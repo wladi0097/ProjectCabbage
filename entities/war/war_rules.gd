@@ -42,7 +42,10 @@ const BASE_STATS := {
 ## The big old steps were split in two (SPLITS): the old id is now the second half, the new id the
 ## first, and the two multiply to the old step, so an old save's research is worth what it was.
 ## The save number each unit type's research is paid in (UpgradeDesk.pay): the staff in coins, the
-## cheap charges in cabbages from the store, the pult crews and the couriers in Findings.
+## charges, the pult crews and the couriers in Findings. (The charges were paid in cabbages until
+## 2026-12-18: every step emptied the store, and with it the sales, for minutes at ~95 min.) The
+## Findings chains are priced together so the stars card's ¶400K is not starved at the chapter's end
+## (tools/pace.py ch3 bal).
 const UNIT_CURRENCY := {field_associate = "coins", restructuring_charge = "findings", senior_asset = "coins",
 		pult_crew = "findings", courier = "findings"}
 const RESEARCH: Array[Dictionary] = [
@@ -79,7 +82,7 @@ const RESEARCH: Array[Dictionary] = [
 	{id = "fa_damage_2", unit = "field_associate", stat = "damage", step = 1.15, price = 250000000, parent = "fa_hp_3", card = "civil_unrest"},
 	{id = "fa_hp_4", unit = "field_associate", stat = "hp", step = 1.15, price = 500000000, parent = "fa_damage_2", card = "civil_unrest"},
 	{id = "fa_damage_3", unit = "field_associate", stat = "damage", step = 1.15, price = 1000000000, parent = "fa_hp_4", card = "civil_unrest"},
-	{id = "rc_hp_2", unit = "restructuring_charge", stat = "hp", step = 1.15, price = 150000, parent = "rc_splash_1", card = "civil_unrest"},
+	{id = "rc_hp_2", unit = "restructuring_charge", stat = "hp", step = 1.15, price = 200000, parent = "rc_splash_1", card = "civil_unrest"},
 	{id = "rc_wall_2", unit = "restructuring_charge", stat = "wall_mult", step = 1.15, price = 300000, parent = "rc_hp_2", card = "civil_unrest"},
 	{id = "rc_hp_3", unit = "restructuring_charge", stat = "hp", step = 1.15, price = 500000, parent = "rc_wall_2", card = "civil_unrest"},
 	{id = "rc_splash_2", unit = "restructuring_charge", stat = "splash", step = 1.15, price = 800000, parent = "rc_hp_3", card = "civil_unrest"},

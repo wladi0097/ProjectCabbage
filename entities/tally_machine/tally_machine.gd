@@ -6,10 +6,12 @@ extends Node3D
 ## odometer: a drum only turns while every drum to its right rolls from 9 to 0.
 ## The number has a limit (SaveGame.LIMITS: coin_limit, findings_limit), lettered in cream on a black
 ## enamel plate in a steel rim on the machine's top ($LimitPlate, $Limit: "MAX $40K"), as the
-## drums' own windows are. While the purse is full the plate reads FULL in red instead ($Full,
-## "FULL $40K"), steady, as the supply console's ticker reads FULL for cabbages. Full means the save and what lies unbanked on the desk
-## (SaveManager.pending_coins / pending_findings) reach the limit, or income was just lost to it
-## (refuse: CoinPile.refused, QaBay._eject). The buzzer sounds once as it becomes full, never while
+## drums' own windows are. Once the save and what lies unbanked (on the mat, in the air, in a coin
+## robot's bag: SaveManager.pending_coins / pending_findings) reach the limit, no more income comes in
+## (CoinPile.fitting turns it back at the gap) and income just lost to the limit (refuse:
+## CoinPile.refused, QaBay._eject) counts as full too. The plate never contradicts the drums: it reads
+## MAX until the drums themselves show the limit, then FULL in red ($Full, "FULL $40K"), steady, as the
+## supply console's ticker reads FULL for cabbages. The buzzer sounds once as it becomes full, never while
 ## it stays full, and at most once in QUIET seconds. The limits end under what the drums show
 ## (the ARCHIVE ladder at ¶900,000 for six drums; the suite holds them together).
 ## Once PRINT LARGER NUMBERS is stamped a green digital readout covers the drums ($Readout,
@@ -42,7 +44,7 @@ var _bones := PackedInt32Array()
 @onready var _full: Label3D = $Full
 @onready var _buzzer: SoundCue = $Refuse
 @onready var _readout: DigitalReadout = $Readout
-## FULL shows; seconds until the buzzer may sound again.
+## No more income fits (banked plus on its way reach the limit); seconds until the buzzer may sound again.
 var _is_full := false
 var _quiet := 0.0
 
@@ -60,22 +62,23 @@ func _process(delta: float) -> void:
 	var save := SaveManager.save
 	_quiet = maxf(_quiet - delta, 0.0)
 	_set_full(save.room(field) <= unbanked())
-	var limit := limit_text(mark, save.limit(field), _is_full)
-	var lettering := _full if _is_full else _limit
-	if lettering.text != limit:
-		lettering.text = limit
-	_limit.visible = not _is_full
-	_full.visible = _is_full
 	var target := float(save.get(field))
+	if _shown != target:
+		var before := floori(_shown)
+		_shown = move_toward(_shown, target, (MIN_RATE + absf(target - _shown) * CATCH_UP) * delta)
+		if floori(_shown) != before:
+			ticked.emit()
+			_tick.cue(_tick.global_position)
+		_pose()
 	_readout.show_value(floori(_shown))
-	if _shown == target:
-		return
-	var before := floori(_shown)
-	_shown = move_toward(_shown, target, (MIN_RATE + absf(target - _shown) * CATCH_UP) * delta)
-	if floori(_shown) != before:
-		ticked.emit()
-		_tick.cue(_tick.global_position)
-	_pose()
+	var limit := save.limit(field)
+	var full := floori(_shown) >= limit  # FULL only once the drums themselves show the limit.
+	var lettering := _full if full else _limit
+	var text := limit_text(mark, limit, full)
+	if lettering.text != text:
+		lettering.text = text
+	_limit.visible = not full
+	_full.visible = full
 
 
 ## The lettering on the machine's top: the most it holds, as a price tag sets it ("MAX $40K"), and

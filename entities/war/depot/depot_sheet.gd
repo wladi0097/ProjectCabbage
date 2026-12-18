@@ -96,8 +96,8 @@ const FILES := {
 }
 ## The grey trainee's figure on the art round its Trainee mark (px): it stands up from its feet.
 const TRAINEE_BOX := Rect2(-45.0, -120.0, 90.0, 125.0)
-## What the + mark on a column means (its hint slip): its research is paid in coins, Findings or
-## cabbages (WarRules.UNIT_CURRENCY), so the slip names none.
+## What the + mark on a column means (its hint slip): its research is paid in coins or Findings
+## (WarRules.UNIT_CURRENCY), so the slip names none.
 const NEWS_HINT := "You can pay for at least one upgrade below."
 const DENIED_RED := Color(0.9, 0.12, 0.08)
 const BLINK_TIME := 0.12

@@ -302,14 +302,15 @@ func test_each_unit_type_upgrades_with_its_own_currency() -> void:
 		assert_str(currency).override_failure_message(node.id).is_equal(WarRules.UNIT_CURRENCY[node.unit])
 		assert_str(UpgradeTree.currency_of(DepotResearch.node_data(node.id))).override_failure_message(node.id).is_equal(currency)
 		used[currency] = true
-	assert_array(used.keys()).contains_exactly_in_any_order(["coins", "findings", "stock"])
+	assert_array(used.keys()).contains_exactly_in_any_order(["coins", "findings"])
 
 
 ## What a player holds in each unit's currency when its card is stamped (tools/pace.py ch3 bal; the
-## field associates from the playtest log: $1.19M after the war card): the purse, the archive or the
-## store, as full as it gets then.
-const ARRIVAL := {field_associate = 1200000, restructuring_charge = 30000, senior_asset = 1700000,
-		pult_crew = 900000, courier = 900000}
+## field associates from the playtest log: $1.19M after the war card): the purse or the archive as
+## full as it gets then (the archive: ¶224K at the charges' card, ¶226K at the pult crews', ¶300K at
+## the couriers').
+const ARRIVAL := {field_associate = 1200000, restructuring_charge = 230000, senior_asset = 1700000,
+		pult_crew = 230000, courier = 300000}
 
 
 func test_on_arrival_the_depot_tree_affords_only_its_first_few_nodes() -> void:
@@ -325,8 +326,8 @@ func test_on_arrival_the_depot_tree_affords_only_its_first_few_nodes() -> void:
 
 
 func test_no_chapter_3_research_step_costs_more_than_its_currency_holds_when_the_unit_is_hired() -> void:
-	# The purse (4M at the war card), the archive (900K) and the store (30K at the charges' card).
-	var room := {coins = 4000000, findings = 900000, stock = 30000}
+	# The purse (4M at the war card) and the archive (900K).
+	var room := {coins = 4000000, findings = 900000}
 	for node in WarRules.RESEARCH:
 		if not node.has("card"):
 			assert_int(int(node.price)).override_failure_message(node.id).is_less_equal(int(room[WarRules.research_currency(node.id)]))

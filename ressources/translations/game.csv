@@ -6735,13 +6735,73 @@ Set staff down in a hatched zone first.,Set staff down in a hatched zone first.,
 Start the fight. Win and survivors come home. Lose and the staff placed are gone.,Start the fight. Win and survivors come home. Lose and the staff placed are gone.,"Kampf beginnen. Bei Sieg kehren die Überlebenden heim, bei Niederlage ist das Personal verloren.",Начать бой. Победа: выжившие вернутся домой. Поражение: размещённый состав потерян.,开始战斗。胜利则幸存者返回。失败则派出人员全部损失。,"Empiece el combate. Si gana, los supervivientes vuelven a casa. Si pierde, pierde al personal colocado.",戦闘を開始。勝てば生存者は帰還。負ければ配置人員は失われます。,Comece o combate. Vitória: os sobreviventes voltam. Derrota: o pessoal alocado está perdido.,Rozpocząć walkę. Zwycięstwo: ocaleni wracają. Porażka: rozmieszczony personel przepada.,"Lancer le combat. En cas de victoire, les survivants rentrent. En cas de défaite, le personnel placé est perdu.",전투를 시작합니다. 이기면 생존자가 귀환합니다. 지면 배치한 인력은 사라집니다.,Çarpışmayı başlatın. Kazanırsanız sağ kalanlar eve döner. Kaybederseniz yerleştirilen personel gider.,"Inizi lo scontro. Se vince, i superstiti tornano a casa. Se perde, il personale schierato è perduto.",Zahajte boj. Při vítězství se přeživší vrátí domů. Při porážce je nasazený personál pryč.,"Почати бій. Перемога: ті, хто вижив, повертаються додому. Поразка: розміщений персонал втрачено."
 Call it off. Staff and the war's fee are refunded.,Call it off. Staff and the war's fee are refunded.,Abblasen. Personal und Kriegsgebühr werden erstattet.,Отменить. Личный состав и сбор за войну возвращаются.,取消行动。人员和战争费用全额退还。,Suspéndalo. Se reembolsan el personal y la tasa de la guerra.,中止します。人員と戦争の手数料は返金されます。,Cancelar. O pessoal e a taxa da guerra são reembolsados.,Odwołać. Personel i opłata za wojnę wracają.,Annuler. Le personnel et les frais de la guerre sont remboursés.,취소합니다. 인력과 전쟁 비용이 환불됩니다.,İptal edin. Personel ve savaş ücreti iade edilir.,Annulli. Personale e tassa di guerra vengono rimborsati.,Odvolat. Personál i poplatek za válku se vracejí.,Скасувати. Персонал і плату за війну буде повернено.
 AUTHORISE RESTRUCTURING CHARGES,AUTHORISE RESTRUCTURING CHARGES,UMSTRUKTURIERUNGSLADUNGEN GENEHMIGEN,САНКЦИОНИРОВАТЬ РАСХОДЫ НА РЕСТРУКТУРИЗАЦИЮ,批准重组炸药包,AUTORIZAR CARGAS DE AJUSTE,リストラ爆薬の承認,AUTORIZAR CARGAS DE REESTRUTURAÇÃO,ZGODA NA ŁADUNKI REDUKCYJNE,AUTORISATION DE CHARGES RESTRUCTURANTES,구조조정 폭약 승인,YENİDEN YAPILANMA PAKETLERİNE ONAY VER,AUTORIZZAZIONE CARICHE DI RISTRUTTURAZIONE,ZMOCNĚNÍ K RESTRUKTURALIZAČNÍM NÁLOŽÍM,ЗАТВЕРДИТИ ЗАРЯДИ РЕСТРУКТУРИЗАЦІЇ
-New unit in the personnel depot: RESTRUCTURING CHARGE.,New unit in the personnel depot: RESTRUCTURING CHARGE.,Neue Einheit im Personaldepot: UMSTRUKTURIERUNGSLADUNG.,Новая единица на кадровом складе: ЗАРЯД РЕСТРУКТУРИЗАЦИИ.,人员补给站新增单位：重组炸药包。,Nueva unidad en el depósito de personal: CARGA DE AJUSTE.,人員補給所に新しいユニット：リストラ爆薬。,Nova unidade no depósito de pessoal: CARGA DE REESTRUTURAÇÃO.,Nowa jednostka w składzie personelu: ŁADUNEK REDUKCYJNY.,Nouvelle unité au dépôt de personnel : CHARGE RESTRUCTURANTE.,인력 보급소에 새 유닛: 구조조정 폭약.,Personel deposunda yeni birim: YENİDEN YAPILANMA PAKETİ.,Nuova unità nel deposito del personale: CARICA DI RISTRUTTURAZIONE.,Nová jednotka v personálním depu: RESTRUKTURALIZAČNÍ NÁLOŽ.,Нова одиниця в кадровому депо: ЗАРЯД РЕСТРУКТУРИЗАЦІЇ.
+"New staff in the personnel depot: RESTRUCTURING CHARGE.
+Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND.","New staff in the personnel depot: RESTRUCTURING CHARGE.
+Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND.","Neues Personal im Personaldepot: UMSTRUKTURIERUNGSLADUNG.
+Am Projektor öffnen: HOHEITLICHE PRÄGUNG und FÜNFTES GERÄT. Auf Kanal 2: FÜNFTER KNECHT.","Новый личный состав на кадровом складе: ЗАРЯД РЕСТРУКТУРИЗАЦИИ.
+На проекторе открываются: СУВЕРЕННАЯ МОНЕТА и ПЯТЫЙ АППАРАТ. На канале 2: ПЯТЫЙ БАТРАК.","人员补给站新增人员：重组炸药包。
+投影仪上开放：主权铸币和第五台设备。频道 2：第五名农工。","Nuevo personal en el depósito de personal: CARGA DE AJUSTE.
+Se abren en el proyector: MONEDA SOBERANA y QUINTA UNIDAD. En el canal 2: QUINTO PEÓN.","人員補給所に新しい人員：リストラ爆薬。
+プロジェクターで開放：「主権通貨」「5号機」。チャンネル2：「農作業員5号」。","Novo pessoal no depósito de pessoal: CARGA DE REESTRUTURAÇÃO.
+Abrem no projetor: MOEDA SOBERANA e QUINTA UNIDADE. No canal 2: QUINTO LAVRADOR.","Nowy personel w składzie personelu: ŁADUNEK REDUKCYJNY.
+Na rzutniku otwierają się: MONETA SUWERENNA i PIĄTA JEDNOSTKA. Na kanale 2: PIĄTY PAROBEK.","Nouveau personnel au dépôt de personnel : CHARGE RESTRUCTURANTE.
+S'ouvrent au projecteur : MONNAIE SOUVERAINE et CINQUIÈME UNITÉ. Sur la chaîne 2 : CINQUIÈME JOURNALIER.","인력 보급소에 새 인력: 구조조정 폭약.
+프로젝터에서 열림: 주권 화폐, 5호기. 2번 채널: 농장 일손 5호.","Personel deposunda yeni personel: YENİDEN YAPILANMA PAKETİ.
+Projeksiyonda açılır: EGEMEN SİKKE ve BEŞİNCİ ÜNİTE. Kanal 2'de: BEŞİNCİ TARIM İŞÇİSİ.","Nuovo personale nel deposito del personale: CARICA DI RISTRUTTURAZIONE.
+Si aprono sul proiettore: CONIO SOVRANO e QUINTA UNITÀ. Sul canale 2: QUINTO BRACCIANTE.","Nový personál v personálním depu: RESTRUKTURALIZAČNÍ NÁLOŽ.
+Na projektoru se otevřou: SUVERÉNNÍ RAŽBA a PÁTÁ JEDNOTKA. Na kanálu 2: PÁTÝ ZEMĚDĚLSKÝ DĚLNÍK.","Новий персонал у кадровому депо: ЗАРЯД РЕСТРУКТУРИЗАЦІЇ.
+На проекторі відкриваються: СУВЕРЕННА МОНЕТА та П'ЯТИЙ ПРИСТРІЙ. На каналі 2: П'ЯТИЙ НАЙМИТ."
 PROMOTE SENIOR ASSETS,PROMOTE SENIOR ASSETS,LEITENDE MITARBEITER BEFÖRDERN,ПОВЫСИТЬ ЦЕННЫЕ КАДРЫ,提拔高级资产,ASCENDER ACTIVOS SÉNIOR,上級資産の昇格,PROMOVER ATIVOS SÊNIORES,AWANS STARSZYCH AKTYWÓW,PROMOTION D'ACTIFS SENIORS,고위 자산 승진,KIDEMLİ VARLIKLARI TERFİ ETTİR,PROMOZIONE DI ASSET SENIOR,POVÝŠENÍ SENIORNÍCH AKTIV,ВИСУНУТИ ЦІННІ КАДРИ
-New unit in the personnel depot: SENIOR ASSET.,New unit in the personnel depot: SENIOR ASSET.,Neue Einheit im Personaldepot: LEITENDER MITARBEITER.,Новая единица на кадровом складе: ЦЕННЫЙ КАДР.,人员补给站新增单位：高级资产。,Nueva unidad en el depósito de personal: ACTIVO SÉNIOR.,人員補給所に新しいユニット：上級資産。,Nova unidade no depósito de pessoal: ATIVO SÊNIOR.,Nowa jednostka w składzie personelu: STARSZE AKTYWO.,Nouvelle unité au dépôt de personnel : ACTIF SENIOR.,인력 보급소에 새 유닛: 고위 자산.,Personel deposunda yeni birim: KIDEMLİ VARLIK.,Nuova unità nel deposito del personale: ASSET SENIOR.,Nová jednotka v personálním depu: SENIORNÍ AKTIVUM.,Нова одиниця в кадровому депо: ЦІННИЙ КАДР.
+"New staff in the personnel depot: SENIOR ASSET.
+Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION.","New staff in the personnel depot: SENIOR ASSET.
+Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION.","Neues Personal im Personaldepot: LEITENDER MITARBEITER.
+Am Projektor öffnen: HILFSKRAFT IX. Auf Kanal 2: VERTIKALE INTEGRATION.","Новый личный состав на кадровом складе: ЦЕННЫЙ КАДР.
+На проекторе открываются: НАНЯТЬ СОТРУДНИКА IX. На канале 2: ВЕРТИКАЛЬНАЯ ИНТЕГРАЦИЯ.","人员补给站新增人员：高级资产。
+投影仪上开放：招聘专员 IX。频道 2：垂直整合。","Nuevo personal en el depósito de personal: ACTIVO SÉNIOR.
+Se abren en el proyector: CONTRATAR AUXILIAR IX. En el canal 2: INTEGRACIÓN VERTICAL.","人員補給所に新しい人員：上級資産。
+プロジェクターで開放：「社員採用IX」。チャンネル2：「垂直統合」。","Novo pessoal no depósito de pessoal: ATIVO SÊNIOR.
+Abrem no projetor: CONTRATAR ASSOCIADO IX. No canal 2: INTEGRAÇÃO VERTICAL.","Nowy personel w składzie personelu: STARSZE AKTYWO.
+Na rzutniku otwierają się: ZATRUDNIENIE IX. Na kanale 2: INTEGRACJA PIONOWA.","Nouveau personnel au dépôt de personnel : ACTIF SENIOR.
+S'ouvrent au projecteur : EMBAUCHE COMMIS IX. Sur la chaîne 2 : INTÉGRATION VERTICALE.","인력 보급소에 새 인력: 고위 자산.
+프로젝터에서 열림: 사원 채용 IX. 2번 채널: 수직 계열화.","Personel deposunda yeni personel: KIDEMLİ VARLIK.
+Projeksiyonda açılır: YARDIMCI AL IX. Kanal 2'de: DİKEY ENTEGRASYON.","Nuovo personale nel deposito del personale: ASSET SENIOR.
+Si aprono sul proiettore: ASSUMI COLLABORATORE IX. Sul canale 2: INTEGRAZIONE VERTICALE.","Nový personál v personálním depu: SENIORNÍ AKTIVUM.
+Na projektoru se otevřou: NÁBOR REFERENTA IX. Na kanálu 2: VERTIKÁLNÍ INTEGRACE.","Новий персонал у кадровому депо: ЦІННИЙ КАДР.
+На проекторі відкриваються: НАЙМ ПРАЦІВНИКА IX. На каналі 2: ВЕРТИКАЛЬНА ІНТЕГРАЦІЯ."
 COMMISSION CABBAGE-PULT CREWS,COMMISSION CABBAGE-PULT CREWS,KOHLSCHLEUDER-TRUPPS BEAUFTRAGEN,УЧРЕДИТЬ РАСЧЁТЫ КАПУСТОМЁТОВ,组建投菜机组,ENCARGAR DOTACIONES DE COLAPULTA,キャベパルト班の委託,CONTRATAR EQUIPES DE REPOLHOPULTA,ZATRUDNIENIE ZAŁÓG KAPUŚCIOPULT,MISE EN SERVICE D'ÉQUIPES DE CHOU-TAPULTE,양배추 투석기 조 위촉,LAHANA MANCINIĞI EKİPLERİNİ GÖREVLENDİR,INCARICO A SQUADRE CAVOLAPULTA,ZŘÍZENÍ OBSLUH ZELOMETŮ,СФОРМУВАТИ РОЗРАХУНКИ КАПУСТОМЕТІВ
-New unit in the personnel depot: CABBAGE-PULT CREW.,New unit in the personnel depot: CABBAGE-PULT CREW.,Neue Einheit im Personaldepot: KOHLSCHLEUDER-TRUPP.,Новая единица на кадровом складе: РАСЧЁТ КАПУСТОМЁТА.,人员补给站新增单位：投菜机组。,Nueva unidad en el depósito de personal: DOTACIÓN DE COLAPULTA.,人員補給所に新しいユニット：キャベパルト班。,Nova unidade no depósito de pessoal: EQUIPE DE REPOLHOPULTA.,Nowa jednostka w składzie personelu: ZAŁOGA KAPUŚCIOPULTY.,Nouvelle unité au dépôt de personnel : ÉQUIPE DE CHOU-TAPULTE.,인력 보급소에 새 유닛: 양배추 투석기 조.,Personel deposunda yeni birim: LAHANA MANCINIĞI EKİBİ.,Nuova unità nel deposito del personale: SQUADRA CAVOLAPULTA.,Nová jednotka v personálním depu: OBSLUHA ZELOMETU.,Нова одиниця в кадровому депо: РОЗРАХУНОК КАПУСТОМЕТА.
+"New staff in the personnel depot: CABBAGE-PULT CREW.
+Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III.","New staff in the personnel depot: CABBAGE-PULT CREW.
+Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III.","Neues Personal im Personaldepot: KOHLSCHLEUDER-TRUPP.
+Am Projektor öffnen: VERDICHTEN V, GEPRESSTE BARREN, KERNPROBEN und HILFSKRAFT X. Auf Kanal 2: SAATBEETE III.","Новый личный состав на кадровом складе: РАСЧЁТ КАПУСТОМЁТА.
+На проекторе открываются: УПЛОТНЕНИЕ V, ПРЕССОВАННЫЕ СЛИТКИ, КЕРНОВЫЕ ПРОБЫ и НАНЯТЬ СОТРУДНИКА X. На канале 2: ГРЯДКИ III.","人员补给站新增人员：投菜机组。
+投影仪上开放：压缩 V、压制金条、岩芯样本和招聘专员 X。频道 2：苗床 III。","Nuevo personal en el depósito de personal: DOTACIÓN DE COLAPULTA.
+Se abren en el proyector: CONDENSAR V, LINGOTES PRENSADOS, MUESTRAS DE NÚCLEO y CONTRATAR AUXILIAR X. En el canal 2: BANCALES III.","人員補給所に新しい人員：キャベパルト班。
+プロジェクターで開放：「圧縮V」「圧搾地金」「コア検体」「社員採用X」。チャンネル2：「苗床III」。","Novo pessoal no depósito de pessoal: EQUIPE DE REPOLHOPULTA.
+Abrem no projetor: CONDENSAR V, LINGOTES PRENSADOS, TESTEMUNHOS e CONTRATAR ASSOCIADO X. No canal 2: CANTEIROS III.","Nowy personel w składzie personelu: ZAŁOGA KAPUŚCIOPULTY.
+Na rzutniku otwierają się: KONDENSACJA V, KRUSZEC PRASOWANY, PRÓBKI RDZENIOWE i ZATRUDNIENIE X. Na kanale 2: GRZĄDKI III.","Nouveau personnel au dépôt de personnel : ÉQUIPE DE CHOU-TAPULTE.
+S'ouvrent au projecteur : CONDENSATION V, LINGOTS PRESSÉS, CAROTTAGES et EMBAUCHE COMMIS X. Sur la chaîne 2 : PLATES-BANDES III.","인력 보급소에 새 인력: 양배추 투석기 조.
+프로젝터에서 열림: 압축 V, 가압 금괴, 코어 표본, 사원 채용 X. 2번 채널: 모판 III.","Personel deposunda yeni personel: LAHANA MANCINIĞI EKİBİ.
+Projeksiyonda açılır: YOĞUNLAŞTIRMA V, PRESLENMİŞ KÜLÇE, KAROT NUMUNELER ve YARDIMCI AL X. Kanal 2'de: TOHUM YATAKLARI III.","Nuovo personale nel deposito del personale: SQUADRA CAVOLAPULTA.
+Si aprono sul proiettore: CONDENSAZIONE V, LINGOTTI PRESSATI, CAROTAGGI e ASSUMI COLLABORATORE X. Sul canale 2: AIUOLE DA SEME III.","Nový personál v personálním depu: OBSLUHA ZELOMETU.
+Na projektoru se otevřou: ZHUŠTĚNÍ V, LISOVANÉ ZLATO, VRTNÉ VZORKY a NÁBOR REFERENTA X. Na kanálu 2: ZÁHONY III.","Новий персонал у кадровому депо: РОЗРАХУНОК КАПУСТОМЕТА.
+На проекторі відкриваються: УЩІЛЬНЕННЯ V, ПРЕСОВАНІ ЗЛИТКИ, КЕРНОВІ ПРОБИ та НАЙМ ПРАЦІВНИКА X. На каналі 2: ГРЯДКИ III."
 ENGAGE EXPRESS COURIERS,ENGAGE EXPRESS COURIERS,EILKURIERE BEAUFTRAGEN,ПРИВЛЕЧЬ ЭКСПРЕСС-КУРЬЕРОВ,启用特快专递员,CONTRATAR MENSAJEROS URGENTES,特急便の契約,CONTRATAR ENTREGADORES EXPRESSOS,ZATRUDNIENIE KURIERÓW,ENGAGEMENT DE COURSIERS EXPRESS,특급 배송원 계약,EKSPRES KURYELERLE ANLAŞ,INGAGGIO DI CORRIERI ESPRESSI,NAJMUTÍ EXPRESNÍCH KURÝRŮ,ЗАЛУЧИТИ ЕКСПРЕС-КУР'ЄРІВ
-New unit in the personnel depot: EXPRESS COURIER.,New unit in the personnel depot: EXPRESS COURIER.,Neue Einheit im Personaldepot: EILKURIER.,Новая единица на кадровом складе: ЭКСПРЕСС-КУРЬЕР.,人员补给站新增单位：特快专递员。,Nueva unidad en el depósito de personal: MENSAJERO URGENTE.,人員補給所に新しいユニット：特急便。,Nova unidade no depósito de pessoal: ENTREGADOR EXPRESSO.,Nowa jednostka w składzie personelu: KURIER EKSPRESOWY.,Nouvelle unité au dépôt de personnel : COURSIER EXPRESS.,인력 보급소에 새 유닛: 특급 배송원.,Personel deposunda yeni birim: EKSPRES KURYE.,Nuova unità nel deposito del personale: CORRIERE ESPRESSO.,Nová jednotka v personálním depu: EXPRESNÍ KURÝR.,Нова одиниця в кадровому депо: ЕКСПРЕС-КУР'ЄР.
+"New staff in the personnel depot: EXPRESS COURIER.
+Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA.","New staff in the personnel depot: EXPRESS COURIER.
+Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA.","Neues Personal im Personaldepot: EILKURIER.
+Am Projektor öffnen: VERZEHRPFLICHT, ZWEIHAND-RICHTLINIE und UMGEWIDMETE HAUPTSTADT. Auf Kanal 2: ERNTESOLL.","Новый личный состав на кадровом складе: ЭКСПРЕСС-КУРЬЕР.
+На проекторе открываются: ОБЯЗАТЕЛЬНОЕ ПОТРЕБЛЕНИЕ, ПОЛИТИКА ДВУХ РУК и ПЕРЕКВАЛИФИЦИРОВАННАЯ СТОЛИЦА. На канале 2: ПЛАН УБОРКИ.","人员补给站新增人员：特快专递员。
+投影仪上开放：强制消费、双手政策和重新划定的首都。频道 2：收割指标。","Nuevo personal en el depósito de personal: MENSAJERO URGENTE.
+Se abren en el proyector: CONSUMO OBLIGATORIO, POLÍTICA DE DOS MANOS y CAPITAL RECALIFICADA. En el canal 2: CUOTA DE COSECHA.","人員補給所に新しい人員：特急便。
+プロジェクターで開放：「消費の義務化」「両手方針」「再分類された首都」。チャンネル2：「収穫ノルマ」。","Novo pessoal no depósito de pessoal: ENTREGADOR EXPRESSO.
+Abrem no projetor: CONSUMO OBRIGATÓRIO, POLÍTICA DAS DUAS MÃOS e CAPITAL RECLASSIFICADA. No canal 2: COTA DE COLHEITA.","Nowy personel w składzie personelu: KURIER EKSPRESOWY.
+Na rzutniku otwierają się: OBOWIĄZKOWA KONSUMPCJA, POLITYKA OBURĘCZNA i STOLICA PRZEKLASYFIKOWANA. Na kanale 2: NORMA ZBIORÓW.","Nouveau personnel au dépôt de personnel : COURSIER EXPRESS.
+S'ouvrent au projecteur : CONSOMMATION OBLIGATOIRE, POLITIQUE DES DEUX MAINS et CAPITALE RECLASSÉE. Sur la chaîne 2 : QUOTA DE RÉCOLTE.","인력 보급소에 새 인력: 특급 배송원.
+프로젝터에서 열림: 의무 소비, 양손 방침, 재분류된 수도. 2번 채널: 수확 할당량.","Personel deposunda yeni personel: EKSPRES KURYE.
+Projeksiyonda açılır: ZORUNLU TÜKETİM, İKİ EL POLİTİKASI ve YENİDEN SINIFLANDIRILAN BAŞKENT. Kanal 2'de: HASAT KOTASI.","Nuovo personale nel deposito del personale: CORRIERE ESPRESSO.
+Si aprono sul proiettore: CONSUMO OBBLIGATORIO, POLITICA A DUE MANI e CAPITALE RICLASSIFICATA. Sul canale 2: QUOTA DI RACCOLTO.","Nový personál v personálním depu: EXPRESNÍ KURÝR.
+Na projektoru se otevřou: POVINNÁ SPOTŘEBA, SMĚRNICE OBOU RUKOU a PŘEKLASIFIKOVANÉ HLAVNÍ MĚSTO. Na kanálu 2: NORMA SKLIZNĚ.","Новий персонал у кадровому депо: ЕКСПРЕС-КУР'ЄР.
+На проекторі відкриваються: ОБОВ'ЯЗКОВЕ СПОЖИВАННЯ, ПОЛІТИКА ДВОХ РУК та ПЕРЕКВАЛІФІКОВАНА СТОЛИЦЯ. На каналі 2: НОРМА ЖНИВ."
 ANNEXED POWER GRID: COMPACTOR SUPPLY,ANNEXED POWER GRID: COMPACTOR SUPPLY,ANNEKTIERTES NETZ: STROM FÜR DEN VERDICHTER,АННЕКСИРОВАННАЯ ЭНЕРГОСЕТЬ: ПИТАНИЕ ПРЕССА,并入电网：压缩机供电,RED ELÉCTRICA ANEXIONADA: SUMINISTRO AL COMPACTADOR,併合電力網：圧縮機への供給,REDE ELÉTRICA ANEXADA: SUPRIMENTO DO COMPACTADOR,ANEKTOWANA SIEĆ ENERGETYCZNA: ZASILANIE PRASY,RÉSEAU ÉLECTRIQUE ANNEXÉ : ALIMENTATION DU COMPACTEUR,병합 전력망: 압축기 전원,İLHAK EDİLEN ELEKTRİK ŞEBEKESİ: SIKIŞTIRICI BESLEMESİ,RETE ELETTRICA ANNESSA: ALIMENTAZIONE COMPATTATORE,ANEKTOVANÁ ROZVODNÁ SÍŤ: NAPÁJENÍ LISU,АНЕКСОВАНА ЕНЕРГОМЕРЕЖА: ЖИВЛЕННЯ ПРЕСА
 "The annexed countries had a power grid. It now has one customer.
 Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX and INGOT STANDARD open on the projector.","The annexed countries had a power grid. It now has one customer.
@@ -7031,21 +7091,21 @@ Ricerca sui collaboratori sul campo, pagata in monete.","Páteř každé nepřá
 Výzkum polních referentů, placeno mincemi.","Опора кожного ворожого поглинання.
 Дослідження польових співробітників, оплата монетами."
 "Single use. Highly effective. Fully deductible.
-Restructuring charge research, paid in cabbages.","Single use. Highly effective. Fully deductible.
-Restructuring charge research, paid in cabbages.","Einmalig. Hochwirksam. Voll absetzbar.
-Forschung für Umstrukturierungsladungen, bezahlt in Kohlköpfen.","Одноразовый. Высокоэффективный. Полностью списывается на расходы.
-Исследования зарядов реструктуризации, оплата кочанами.","一次性使用。效果显著。可全额抵税。
-重组炸药包研究，用卷心菜支付。","Un solo uso. Muy eficaz. Totalmente deducible.
-Investigación de cargas de ajuste, pagada en coles.","使い捨て。効果抜群。全額損金算入可。
-リストラ爆薬の研究。キャベツで支払い。","Uso único. Altamente eficaz. Totalmente dedutível.
-Pesquisa de cargas de reestruturação, paga em repolhos.","Jednorazowe. Bardzo skuteczne. W pełni odliczalne od podatku.
-Badania ładunków redukcyjnych, płatne kapustami.","Usage unique. Très efficace. Entièrement déductible.
-Recherche sur les charges de restructuration, payée en choux.","일회용. 효과 탁월. 전액 비용 처리.
-구조조정 폭약 연구. 양배추로 지불.","Tek kullanımlık. Son derece etkili. Tamamı vergiden düşülebilir.
-Yeniden yapılanma paketi araştırması, lahanayla ödenir.","Monouso. Molto efficace. Interamente deducibile.
-Ricerca sulle cariche di ristrutturazione, pagata in cavoli.","Na jedno použití. Vysoce účinné. Plně odečitatelné.
-Výzkum restrukturalizačních náloží, placeno hlávkami.","Одноразовий. Високоефективний. Повністю списується на витрати.
-Дослідження зарядів реструктуризації, оплата качанами."
+Restructuring charge research, paid in Findings.","Single use. Highly effective. Fully deductible.
+Restructuring charge research, paid in Findings.","Einmalig. Hochwirksam. Voll absetzbar.
+Forschung für Umstrukturierungsladungen, bezahlt in Befunden.","Одноразовый. Высокоэффективный. Полностью списывается на расходы.
+Исследования зарядов реструктуризации, оплата Результатами.","一次性使用。效果显著。可全额抵税。
+重组炸药包研究，用成果支付。","Un solo uso. Muy eficaz. Totalmente deducible.
+Investigación de cargas de ajuste, pagada en Hallazgos.","使い捨て。効果抜群。全額損金算入可。
+リストラ爆薬の研究。所見で支払い。","Uso único. Altamente eficaz. Totalmente dedutível.
+Pesquisa de cargas de reestruturação, paga em Laudos.","Jednorazowe. Bardzo skuteczne. W pełni odliczalne od podatku.
+Badania ładunków redukcyjnych, płatne Wynikami.","Usage unique. Très efficace. Entièrement déductible.
+Recherche sur les charges de restructuration, payée en Constats.","일회용. 효과 탁월. 전액 비용 처리.
+구조조정 폭약 연구. 소견로 지불.","Tek kullanımlık. Son derece etkili. Tamamı vergiden düşülebilir.
+Yeniden yapılanma paketi araştırması, Bulguyla ödenir.","Monouso. Molto efficace. Interamente deducibile.
+Ricerca sulle cariche di ristrutturazione, pagata in Referti.","Na jedno použití. Vysoce účinné. Plně odečitatelné.
+Výzkum restrukturalizačních náloží, placeno Nálezy.","Одноразовий. Високоефективний. Повністю списується на витрати.
+Дослідження зарядів реструктуризації, оплата Висновками."
 "Expensive to keep, impossible to dismiss.
 Senior asset research, paid in coins.","Expensive to keep, impossible to dismiss.
 Senior asset research, paid in coins.","Teuer im Unterhalt, praktisch unkündbar.
@@ -14305,6 +14365,7 @@ Spadlá shnilá hlávka se už nepočítá jako nechycená.","Псування �
 Set them down in the green area,Set them down in the green area,In der grünen Zone abstellen,Поставьте его в зелёную зону,放到绿色区域内,Colóquelo en la zona verde,緑の区域に置く,Coloque-o na zona verde,Postaw go w zielonej strefie,Posez-le dans la zone verte,녹색 구역에 내려놓으십시오,Yeşil alana yerleştirin,Lo posi nella zona verde,Postavte ho do zelené zóny,Поставте його в зелену зону
 Pick up a staff member from the desk,Pick up a staff member from the desk,Einen Mitarbeiter vom Tisch aufnehmen,Возьмите сотрудника со стола,从桌上拿起一名员工,Tome a un miembro del personal del escritorio,机から人員を一人つまみ上げる,Pegue um membro do pessoal da mesa,Podnieś pracownika z biurka,Prenez un membre du personnel sur le bureau,책상에서 인력 한 명을 집어 드십시오,Masadan bir personel alın,Prenda un membro del personale dalla scrivania,Vezměte ze stolu jednoho zaměstnance,Візьміть працівника зі столу
 Press START,Press START,START drücken,Нажмите НАЧАТЬ,按下开始,Pulse EMPEZAR,開始を押す,Pressione INICIAR,Naciśnij START,Appuyez sur DÉMARRER,시작을 누르십시오,BAŞLAT'a basın,Prema INIZIO,Stiskněte START,Натисніть ПОЧАТИ
+Fig. 1: Deployment procedure,Fig. 1: Deployment procedure,Abb. 1: Einsatzverfahren,Рис. 1: Порядок развёртывания,图 1：部署程序,Fig. 1: Procedimiento de despliegue,図1：配置手順,Fig. 1: Procedimento de destacamento,Rys. 1: Procedura rozmieszczenia,Fig. 1 : Procédure de déploiement,그림 1: 배치 절차,Şekil 1: Konuşlandırma prosedürü,Fig. 1: Procedura di schieramento,Obr. 1: Postup nasazení,Рис. 1: Порядок розгортання
 Sign your first note from the boss.,Sign your first note from the boss.,Die erste Notiz vom Chef unterschreiben.,Подпишите первую записку начальства.,签署上级的第一份批注。,Firme su primera nota de la dirección.,上層部からの最初のメモに署名する。,Assine sua primeira nota da chefia.,Podpisać pierwszą uwagę od szefa.,Signer votre première note de la direction.,상사의 첫 노트에 서명하십시오.,Yönetimden gelen ilk notu imzalayın.,Firmi la sua prima nota della direzione.,Podepište první poznámku od šéfa.,Підпишіть першу записку від начальства.
 Your signature has been filed. It now belongs to the company.,Your signature has been filed. It now belongs to the company.,Ihre Unterschrift wurde abgelegt. Sie gehört jetzt der Firma.,Ваша подпись подшита к делу. Теперь она принадлежит компании.,您的签名已归档。它现在归公司所有。,Su firma ha sido archivada. Ahora pertenece a la empresa.,あなたの署名は保管された。今後は会社に帰属する。,Sua assinatura foi arquivada. Agora ela pertence à empresa.,Pański podpis został zarchiwizowany. Należy teraz do firmy.,Votre signature a été classée. Elle appartient désormais à l'entreprise.,귀하의 서명이 보관되었습니다. 이제 회사 소유입니다.,İmzanız dosyalandı. Artık şirkete aittir.,La sua firma è stata archiviata. Ora appartiene all'azienda.,Váš podpis byl založen. Nyní patří firmě.,Ваш підпис підшито до справи. Тепер він належить компанії.
 NOTHING LEFT TO PROJECT,NOTHING LEFT TO PROJECT,NICHTS MEHR ZU PROJIZIEREN,ПРОЕЦИРОВАТЬ БОЛЬШЕ НЕЧЕГО,再无可投影之物,NADA MÁS QUE PROYECTAR,映すものはもうない,NADA MAIS A PROJETAR,NIC WIĘCEJ DO WYŚWIETLENIA,PLUS RIEN À PROJETER,더 이상 띄울 것이 없음,YANSITACAK BİR ŞEY KALMADI,NIENT'ALTRO DA PROIETTARE,UŽ NENÍ CO PROMÍTAT,БІЛЬШЕ НІЧОГО ПРОЄКТУВАТИ
@@ -14316,22 +14377,6 @@ THINNING QUOTA III,THINNING QUOTA III,AUSDÜNNUNGSSOLL III,ПЛАН ПРОРЕЖ
 "Up to 13 mini cabbages from farm harvests are out at once, not 10.","Up to 13 mini cabbages from farm harvests are out at once, not 10.",Bis zu 13 Mini-Kohlköpfe aus Hofernten gleichzeitig unterwegs statt 10.,"Одновременно до 13 мини-кочанов с урожая ферм, а не 10.",农场收割产生的迷你卷心菜最多同时 13 颗，而不是 10 颗。,"Hasta 13 minicoles de cosechas de granja en juego a la vez, no 10.",農場の収穫から出るミニキャベツの同時上限が10個から13個に。,"Até 13 minirrepolhos das colheitas da fazenda ficam soltos ao mesmo tempo, não 10.","Naraz do 13 mini kapust ze zbiorów farmy, nie 10.","Jusqu'à 13 mini-choux issus des récoltes de la ferme en circulation à la fois, pas 10.",농장 수확의 미니 양배추가 한 번에 10통이 아닌 최대 13통까지 나옵니다.,"Çiftlik hasatlarından aynı anda 10 değil, en fazla 13 mini lahana çıkar.","Fino a 13 cavoli mini dai raccolti della fattoria in giro insieme, non 10.","Ze sklizní farem je venku naráz až 13 minihlávek, ne 10.","Одночасно лежить до 13 міні-качанів із жнив ферми, а не 10."
 OPERATIONS REVIEW I,OPERATIONS REVIEW I,BETRIEBSPRÜFUNG I,РЕВИЗИЯ ДЕЯТЕЛЬНОСТИ I,运营审查 I,REVISIÓN OPERATIVA I,業務監査I,REVISÃO OPERACIONAL I,PRZEGLĄD OPERACYJNY I,REVUE DES OPÉRATIONS I,운영 감사 I,OPERASYON DENETİMİ I,REVISIONE OPERATIVA I,PROVOZNÍ REVIZE I,РЕВІЗІЯ ДІЯЛЬНОСТІ I
 OPERATIONS REVIEW II,OPERATIONS REVIEW II,BETRIEBSPRÜFUNG II,РЕВИЗИЯ ДЕЯТЕЛЬНОСТИ II,运营审查 II,REVISIÓN OPERATIVA II,業務監査II,REVISÃO OPERACIONAL II,PRZEGLĄD OPERACYJNY II,REVUE DES OPÉRATIONS II,운영 감사 II,OPERASYON DENETİMİ II,REVISIONE OPERATIVA II,PROVOZNÍ REVIZE II,РЕВІЗІЯ ДІЯЛЬНОСТІ II
-"New unit in the personnel depot: RESTRUCTURING CHARGE.
-Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND.","New unit in the personnel depot: RESTRUCTURING CHARGE.
-Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND.","Neue Einheit im Personaldepot: UMSTRUKTURIERUNGSLADUNG.
-Am Projektor öffnen: HOHEITLICHE PRÄGUNG und FÜNFTES GERÄT. Auf Kanal 2: FÜNFTER KNECHT.","Новая единица на кадровом складе: ЗАРЯД РЕСТРУКТУРИЗАЦИИ.
-На проекторе открываются: СУВЕРЕННАЯ МОНЕТА и ПЯТЫЙ АППАРАТ. На канале 2: ПЯТЫЙ БАТРАК.","人员补给站新增单位：重组炸药包。
-投影仪上开放：主权铸币和第五台设备。频道 2：第五名农工。","Nueva unidad en el depósito de personal: CARGA DE AJUSTE.
-Se abren en el proyector: MONEDA SOBERANA y QUINTA UNIDAD. En el canal 2: QUINTO PEÓN.","人員補給所に新しいユニット：リストラ爆薬。
-プロジェクターで開放：「主権通貨」「5号機」。チャンネル2：「農作業員5号」。","Nova unidade no depósito de pessoal: CARGA DE REESTRUTURAÇÃO.
-Abrem no projetor: MOEDA SOBERANA e QUINTA UNIDADE. No canal 2: QUINTO LAVRADOR.","Nowa jednostka w składzie personelu: ŁADUNEK REDUKCYJNY.
-Na rzutniku otwierają się: MONETA SUWERENNA i PIĄTA JEDNOSTKA. Na kanale 2: PIĄTY PAROBEK.","Nouvelle unité au dépôt de personnel : CHARGE RESTRUCTURANTE.
-S'ouvrent au projecteur : MONNAIE SOUVERAINE et CINQUIÈME UNITÉ. Sur la chaîne 2 : CINQUIÈME JOURNALIER.","인력 보급소에 새 유닛: 구조조정 폭약.
-프로젝터에서 열림: 주권 화폐, 5호기. 2번 채널: 농장 일손 5호.","Personel deposunda yeni birim: YENİDEN YAPILANMA PAKETİ.
-Projeksiyonda açılır: EGEMEN SİKKE ve BEŞİNCİ ÜNİTE. Kanal 2'de: BEŞİNCİ TARIM İŞÇİSİ.","Nuova unità nel deposito del personale: CARICA DI RISTRUTTURAZIONE.
-Si aprono sul proiettore: CONIO SOVRANO e QUINTA UNITÀ. Sul canale 2: QUINTO BRACCIANTE.","Nová jednotka v personálním depu: RESTRUKTURALIZAČNÍ NÁLOŽ.
-Na projektoru se otevřou: SUVERÉNNÍ RAŽBA a PÁTÁ JEDNOTKA. Na kanálu 2: PÁTÝ ZEMĚDĚLSKÝ DĚLNÍK.","Нова одиниця в кадровому депо: ЗАРЯД РЕСТРУКТУРИЗАЦІЇ.
-На проекторі відкриваються: СУВЕРЕННА МОНЕТА та П'ЯТИЙ ПРИСТРІЙ. На каналі 2: П'ЯТИЙ НАЙМИТ."
 "The farms have been counted. The next tier is approved.
 Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR.","The farms have been counted. The next tier is approved.
 Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR.","Die Höfe wurden gezählt. Die nächste Stufe ist genehmigt.
@@ -14348,38 +14393,6 @@ Projeksiyonda açılır: YOĞUNLAŞTIRMA III, YOĞUNLAŞTIRMA IV, SIKIŞTIRILMI�
 Si aprono sul proiettore: CONDENSAZIONE III, CONDENSAZIONE IV, LINGOTTI COMPATTATI e CAMPIONI PRESSATI. Sul canale 2: QUINTO TRATTORE.","Farmy byly sečteny. Další stupeň je schválen.
 Na projektoru se otevřou: ZHUŠTĚNÍ III, ZHUŠTĚNÍ IV, SLISOVANÉ ZLATO a LISOVANÉ VZORKY. Na kanálu 2: PÁTÝ TRAKTOR.","Ферми пораховано. Наступний рівень затверджено.
 На проекторі відкриваються: УЩІЛЬНЕННЯ III, УЩІЛЬНЕННЯ IV, УТРАМБОВАНІ ЗЛИТКИ та ПРЕСОВАНІ ПРОБИ. На каналі 2: П'ЯТИЙ ТРАКТОР."
-"New unit in the personnel depot: SENIOR ASSET.
-Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION.","New unit in the personnel depot: SENIOR ASSET.
-Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION.","Neue Einheit im Personaldepot: LEITENDER MITARBEITER.
-Am Projektor öffnen: HILFSKRAFT IX. Auf Kanal 2: VERTIKALE INTEGRATION.","Новая единица на кадровом складе: ЦЕННЫЙ КАДР.
-На проекторе открываются: НАНЯТЬ СОТРУДНИКА IX. На канале 2: ВЕРТИКАЛЬНАЯ ИНТЕГРАЦИЯ.","人员补给站新增单位：高级资产。
-投影仪上开放：招聘专员 IX。频道 2：垂直整合。","Nueva unidad en el depósito de personal: ACTIVO SÉNIOR.
-Se abren en el proyector: CONTRATAR AUXILIAR IX. En el canal 2: INTEGRACIÓN VERTICAL.","人員補給所に新しいユニット：上級資産。
-プロジェクターで開放：「社員採用IX」。チャンネル2：「垂直統合」。","Nova unidade no depósito de pessoal: ATIVO SÊNIOR.
-Abrem no projetor: CONTRATAR ASSOCIADO IX. No canal 2: INTEGRAÇÃO VERTICAL.","Nowa jednostka w składzie personelu: STARSZE AKTYWO.
-Na rzutniku otwierają się: ZATRUDNIENIE IX. Na kanale 2: INTEGRACJA PIONOWA.","Nouvelle unité au dépôt de personnel : ACTIF SENIOR.
-S'ouvrent au projecteur : EMBAUCHE COMMIS IX. Sur la chaîne 2 : INTÉGRATION VERTICALE.","인력 보급소에 새 유닛: 고위 자산.
-프로젝터에서 열림: 사원 채용 IX. 2번 채널: 수직 계열화.","Personel deposunda yeni birim: KIDEMLİ VARLIK.
-Projeksiyonda açılır: YARDIMCI AL IX. Kanal 2'de: DİKEY ENTEGRASYON.","Nuova unità nel deposito del personale: ASSET SENIOR.
-Si aprono sul proiettore: ASSUMI COLLABORATORE IX. Sul canale 2: INTEGRAZIONE VERTICALE.","Nová jednotka v personálním depu: SENIORNÍ AKTIVUM.
-Na projektoru se otevřou: NÁBOR REFERENTA IX. Na kanálu 2: VERTIKÁLNÍ INTEGRACE.","Нова одиниця в кадровому депо: ЦІННИЙ КАДР.
-На проекторі відкриваються: НАЙМ ПРАЦІВНИКА IX. На каналі 2: ВЕРТИКАЛЬНА ІНТЕГРАЦІЯ."
-"New unit in the personnel depot: CABBAGE-PULT CREW.
-Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III.","New unit in the personnel depot: CABBAGE-PULT CREW.
-Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III.","Neue Einheit im Personaldepot: KOHLSCHLEUDER-TRUPP.
-Am Projektor öffnen: VERDICHTEN V, GEPRESSTE BARREN, KERNPROBEN und HILFSKRAFT X. Auf Kanal 2: SAATBEETE III.","Новая единица на кадровом складе: РАСЧЁТ КАПУСТОМЁТА.
-На проекторе открываются: УПЛОТНЕНИЕ V, ПРЕССОВАННЫЕ СЛИТКИ, КЕРНОВЫЕ ПРОБЫ и НАНЯТЬ СОТРУДНИКА X. На канале 2: ГРЯДКИ III.","人员补给站新增单位：投菜机组。
-投影仪上开放：压缩 V、压制金条、岩芯样本和招聘专员 X。频道 2：苗床 III。","Nueva unidad en el depósito de personal: DOTACIÓN DE COLAPULTA.
-Se abren en el proyector: CONDENSAR V, LINGOTES PRENSADOS, MUESTRAS DE NÚCLEO y CONTRATAR AUXILIAR X. En el canal 2: BANCALES III.","人員補給所に新しいユニット：キャベパルト班。
-プロジェクターで開放：「圧縮V」「圧搾地金」「コア検体」「社員採用X」。チャンネル2：「苗床III」。","Nova unidade no depósito de pessoal: EQUIPE DE REPOLHOPULTA.
-Abrem no projetor: CONDENSAR V, LINGOTES PRENSADOS, TESTEMUNHOS e CONTRATAR ASSOCIADO X. No canal 2: CANTEIROS III.","Nowa jednostka w składzie personelu: ZAŁOGA KAPUŚCIOPULTY.
-Na rzutniku otwierają się: KONDENSACJA V, KRUSZEC PRASOWANY, PRÓBKI RDZENIOWE i ZATRUDNIENIE X. Na kanale 2: GRZĄDKI III.","Nouvelle unité au dépôt de personnel : ÉQUIPE DE CHOU-TAPULTE.
-S'ouvrent au projecteur : CONDENSATION V, LINGOTS PRESSÉS, CAROTTAGES et EMBAUCHE COMMIS X. Sur la chaîne 2 : PLATES-BANDES III.","인력 보급소에 새 유닛: 양배추 투석기 조.
-프로젝터에서 열림: 압축 V, 가압 금괴, 코어 표본, 사원 채용 X. 2번 채널: 모판 III.","Personel deposunda yeni birim: LAHANA MANCINIĞI EKİBİ.
-Projeksiyonda açılır: YOĞUNLAŞTIRMA V, PRESLENMİŞ KÜLÇE, KAROT NUMUNELER ve YARDIMCI AL X. Kanal 2'de: TOHUM YATAKLARI III.","Nuova unità nel deposito del personale: SQUADRA CAVOLAPULTA.
-Si aprono sul proiettore: CONDENSAZIONE V, LINGOTTI PRESSATI, CAROTAGGI e ASSUMI COLLABORATORE X. Sul canale 2: AIUOLE DA SEME III.","Nová jednotka v personálním depu: OBSLUHA ZELOMETU.
-Na projektoru se otevřou: ZHUŠTĚNÍ V, LISOVANÉ ZLATO, VRTNÉ VZORKY a NÁBOR REFERENTA X. Na kanálu 2: ZÁHONY III.","Нова одиниця в кадровому депо: РОЗРАХУНОК КАПУСТОМЕТА.
-На проекторі відкриваються: УЩІЛЬНЕННЯ V, ПРЕСОВАНІ ЗЛИТКИ, КЕРНОВІ ПРОБИ та НАЙМ ПРАЦІВНИКА X. На каналі 2: ГРЯДКИ III."
 "Growth has been noted. Growth has been budgeted.
 Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III.","Growth has been noted. Growth has been budgeted.
 Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III.","Das Wachstum wurde vermerkt. Das Wachstum wurde eingeplant.
@@ -14396,19 +14409,3 @@ Projeksiyonda açılır: REFERANS NUMUNELER, SANAYİ TİPİ AĞIZLIK ve ULUSAL K
 Si aprono sul proiettore: CAMPIONI DI RIFERIMENTO, UGELLO INDUSTRIALE e CAMPAGNA NAZIONALE. Sul canale 2: QUOTA DI DIRADAMENTO III.","Růst byl zaznamenán. Růst byl rozpočtován.
 Na projektoru se otevřou: REFERENČNÍ VZORKY, PRŮMYSLOVÁ HUBICE a CELOSTÁTNÍ KAMPAŇ. Na kanálu 2: NORMA PROŘEZÁVÁNÍ III.","Зростання зафіксовано. Зростання закладено в бюджет.
 На проекторі відкриваються: ЕТАЛОННІ ПРОБИ, ПРОМИСЛОВА НАСАДКА та ЗАГАЛЬНОНАЦІОНАЛЬНА КАМПАНІЯ. На каналі 2: НОРМА ПРОРІДЖУВАННЯ III."
-"New unit in the personnel depot: EXPRESS COURIER.
-Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA.","New unit in the personnel depot: EXPRESS COURIER.
-Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA.","Neue Einheit im Personaldepot: EILKURIER.
-Am Projektor öffnen: VERZEHRPFLICHT, ZWEIHAND-RICHTLINIE und UMGEWIDMETE HAUPTSTADT. Auf Kanal 2: ERNTESOLL.","Новая единица на кадровом складе: ЭКСПРЕСС-КУРЬЕР.
-На проекторе открываются: ОБЯЗАТЕЛЬНОЕ ПОТРЕБЛЕНИЕ, ПОЛИТИКА ДВУХ РУК и ПЕРЕКВАЛИФИЦИРОВАННАЯ СТОЛИЦА. На канале 2: ПЛАН УБОРКИ.","人员补给站新增单位：特快专递员。
-投影仪上开放：强制消费、双手政策和重新划定的首都。频道 2：收割指标。","Nueva unidad en el depósito de personal: MENSAJERO URGENTE.
-Se abren en el proyector: CONSUMO OBLIGATORIO, POLÍTICA DE DOS MANOS y CAPITAL RECALIFICADA. En el canal 2: CUOTA DE COSECHA.","人員補給所に新しいユニット：特急便。
-プロジェクターで開放：「消費の義務化」「両手方針」「再分類された首都」。チャンネル2：「収穫ノルマ」。","Nova unidade no depósito de pessoal: ENTREGADOR EXPRESSO.
-Abrem no projetor: CONSUMO OBRIGATÓRIO, POLÍTICA DAS DUAS MÃOS e CAPITAL RECLASSIFICADA. No canal 2: COTA DE COLHEITA.","Nowa jednostka w składzie personelu: KURIER EKSPRESOWY.
-Na rzutniku otwierają się: OBOWIĄZKOWA KONSUMPCJA, POLITYKA OBURĘCZNA i STOLICA PRZEKLASYFIKOWANA. Na kanale 2: NORMA ZBIORÓW.","Nouvelle unité au dépôt de personnel : COURSIER EXPRESS.
-S'ouvrent au projecteur : CONSOMMATION OBLIGATOIRE, POLITIQUE DES DEUX MAINS et CAPITALE RECLASSÉE. Sur la chaîne 2 : QUOTA DE RÉCOLTE.","인력 보급소에 새 유닛: 특급 배송원.
-프로젝터에서 열림: 의무 소비, 양손 방침, 재분류된 수도. 2번 채널: 수확 할당량.","Personel deposunda yeni birim: EKSPRES KURYE.
-Projeksiyonda açılır: ZORUNLU TÜKETİM, İKİ EL POLİTİKASI ve YENİDEN SINIFLANDIRILAN BAŞKENT. Kanal 2'de: HASAT KOTASI.","Nuova unità nel deposito del personale: CORRIERE ESPRESSO.
-Si aprono sul proiettore: CONSUMO OBBLIGATORIO, POLITICA A DUE MANI e CAPITALE RICLASSIFICATA. Sul canale 2: QUOTA DI RACCOLTO.","Nová jednotka v personálním depu: EXPRESNÍ KURÝR.
-Na projektoru se otevřou: POVINNÁ SPOTŘEBA, SMĚRNICE OBOU RUKOU a PŘEKLASIFIKOVANÉ HLAVNÍ MĚSTO. Na kanálu 2: NORMA SKLIZNĚ.","Нова одиниця в кадровому депо: ЕКСПРЕС-КУР'ЄР.
-На проекторі відкриваються: ОБОВ'ЯЗКОВЕ СПОЖИВАННЯ, ПОЛІТИКА ДВОХ РУК та ПЕРЕКВАЛІФІКОВАНА СТОЛИЦЯ. На каналі 2: НОРМА ЖНИВ."

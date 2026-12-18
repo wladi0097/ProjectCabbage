@@ -50,7 +50,7 @@ const DROPPED_STORAGE := {"stock_250": "storage_3", "stock_320": "storage_3", "s
 	"stock_25": "stock_40", "stock_32": "stock_40"}
 ## The mat allowance: the desk card gives the 3rd unit, then a chain of nodes "mat_%d" (the size the
 ## mat reaches), one unit a step from MAT_FIRST to MAT_MAX. The mat never holds more (decision
-## 2026-11-14: a heap of 20 looked wrong; 2026-12-18: 8 at most, its last step $2M); past it the desk moves more through what a cabbage holds
+## 2026-11-14: a heap of 20 looked wrong; 2026-12-18: 8 at most, its last step $1.5M: ~2.3 min of income when mat_7 opens it, pace.py ch3); past it the desk moves more through what a cabbage holds
 ## (CONDENSE) and how soon the chute follows a sale (CONVEYOR II and III).
 const MAT_FIRST := 4
 const MAT_MAX := 8
@@ -306,7 +306,7 @@ Storage holds 999.9K cabbages instead of 500K."},
 	# The mat allowance: one node per unit on the mat past the 3 the card gives (MAT_FIRST..MAT_MAX),
 	# each the child of the last, about 5 times dearer each (paced in tools/pace.py): two in chapter 2,
 	# then chapter 3's long goals, each shown once the purse can hold it (the cash card, then the
-	# treasury steps as `after`). It stops at MAT_MAX, the last step at $2M.
+	# treasury steps as `after`). It stops at MAT_MAX, the last step at $1.5M.
 	{id = "mat_4", parent = "dept_manual", at = Vector2(2.17, -1.15), icon = "desk", price = 4000,
 		needs = ["mat_allowance"], add = {desk_capacity = 1}, title = "4-CABBAGE MAT",
 		body = "Floor space is leased by the cabbage.\nOne more cabbage fits on the mat\n(the chute keeps it full): 4 instead of 3."},
@@ -319,7 +319,7 @@ Storage holds 999.9K cabbages instead of 500K."},
 	{id = "mat_7", parent = "mat_6", at = Vector2(2.76, -3.35), icon = "desk", price = 450000,
 		after = "coin_limit_1", add = {desk_capacity = 1}, title = "7-CABBAGE MAT",
 		body = "The mat is now billed by the square inch.\nOne more cabbage fits on the mat\n(the chute keeps it full): 7 instead of 6."},
-	{id = "mat_8", parent = "mat_7", at = Vector2(3.15, -2.82), icon = "desk", price = 2000000,
+	{id = "mat_8", parent = "mat_7", at = Vector2(3.15, -2.82), icon = "desk", price = 1500000,
 		after = "coin_limit_3", add = {desk_capacity = 1}, title = "8-CABBAGE MAT",
 		body = "Elbow room is reclassified as storage.\nOne more cabbage fits on the mat\n(the chute keeps it full): 8 instead of 7."},
 	{id = "discount_1", parent = "pack_1", at = Vector2(2.94, -1.98), icon = "crate", price = 350,
