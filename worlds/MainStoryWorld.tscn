@@ -75,6 +75,7 @@
 [ext_resource type="AudioStream" uid="uid://bbbo22sd4tyyy" path="res://assets/audio/effects/tally_tick_2.wav" id="sfx_tally_tick_2"]
 [ext_resource type="AudioStream" uid="uid://bgi2p7dr0c3b" path="res://assets/audio/effects/tally_tick_3.wav" id="sfx_tally_tick_3"]
 [ext_resource type="PackedScene" path="res://worlds/components/shader_warmup.tscn" id="shader_warmup_1"]
+[ext_resource type="PackedScene" path="res://entities/desk_mat/desk_mat.tscn" id="desk_mat_1"]
 [ext_resource type="PackedScene" path="res://entities/vacuum/vacuum.tscn" id="supply_vacuums"]
 
 [ext_resource type="Script" path="res://entities/components/convertible.gd" id="ending_conv"]
@@ -575,6 +576,9 @@ report = NodePath("../BossReport")
 
 [node name="BossReport" parent="." unique_id=1550714243 node_paths=PackedStringArray("memo") instance=ExtResource("boss_report_1")]
 memo = NodePath("../MilestoneMemo")
+
+[node name="DeskMat" parent="." unique_id=1550714299 node_paths=PackedStringArray("report") instance=ExtResource("desk_mat_1")]
+report = NodePath("../BossReport")
 
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=1259288364]
 
