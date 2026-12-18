@@ -2306,9 +2306,7 @@ func test_every_war_card_and_its_paper_have_english_and_german_text() -> void:
 		var card := UpgradeDesk.card_data(id)
 		for text: String in [card.title, card.body]:
 			assert_bool(german.has(text)).override_failure_message("%s: no German for %s" % [id, text]).is_true()
-			# A unit card's body names its new unit on purpose (user's call): test_unit_cards_just_name_the_new_unit.
-			if not (text == card.body and id in WarRules.UNIT_CARD.values()):
-				assert_bool(text.to_lower().contains("unit")).override_failure_message("%s says units" % id).is_false()
+			assert_bool(text.to_lower().contains("unit")).override_failure_message("%s says units" % id).is_false()
 	var paper: Dictionary = UpgradeDesk.Events.EVENTS.bigger_armies_memo.report
 	assert_bool(german.has(paper.re) and german.has(paper.body)).is_true()
 
@@ -3561,8 +3559,8 @@ func _step(seconds: float) -> void:
 		tween.custom_step(seconds)
 
 
-## A unit card only names the new unit, exactly as the depot spells it (the depot explains what it does).
+## A unit card opens by naming the new staff, exactly as the depot spells it (the depot explains what it does).
 func test_unit_cards_just_name_the_new_unit() -> void:
 	for unit: String in WarRules.UNIT_CARD:
 		if unit != "field_associate":
-			assert_str(UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body).is_equal("New unit in the personnel depot: %s." % DepotSheet.NAMES[unit])
+			assert_str(UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body).starts_with("New staff in the personnel depot: %s." % DepotSheet.NAMES[unit])
