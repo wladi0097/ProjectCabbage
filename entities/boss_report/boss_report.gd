@@ -70,6 +70,9 @@ const VEIL := 0.55
 const DOCK_ZOOM := 0.85
 const DOCK_MARGIN := 28.0
 
+## A report has flown into the FILES folder and is filed (DeskMat dyes the mat on a promotion).
+signal filed(id: String)
+
 ## The memo layer: its FILES folder is where filed reports fly.
 @export var memo: CanvasLayer
 @export var telescope: Node3D
@@ -186,12 +189,14 @@ func _process(delta: float) -> void:
 	_paper.position = centre - SIZE * 0.5
 	if p >= 1.0:
 		SaveManager.save.file_report(_id)  # Filed only once signed: quit before, it comes again.
+		var id := _id
 		_id = ""
 		_paper.visible = false
 		_backdrop.visible = false
 		up = false
 		blocks_mouse = false
 		$Rustle.play()
+		filed.emit(id)
 
 
 ## The reports due in `save` and not shown yet: the demo transfer paper, the closing paper (a new game after the ending), the

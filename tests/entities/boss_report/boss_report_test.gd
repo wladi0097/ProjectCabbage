@@ -480,3 +480,21 @@ func test_open_new_file_files_and_saves_the_answer_at_once_so_quitting_during_th
 	assert_array(Report.due(save)).contains(["welcome"])  # The new game goes on.
 	SaveManager.save = real
 	Report.up = false
+
+
+func test_a_signed_report_is_announced_filed_only_once_its_paper_has_flown_into_the_folder() -> void:
+	var real := SaveManager.save
+	SaveManager.save = SaveGame.new()  # The welcome is due.
+	var boss: Report = auto_free(load("res://entities/boss_report/boss_report.tscn").instantiate())
+	add_child(boss)
+	var filed: Array[String] = []
+	boss.filed.connect(func(id: String) -> void: filed.append(id))
+	boss._process(0.6)
+	boss._leaving = 0.0  # Signed and OK clicked: the paper starts its flight.
+	boss._process(Report.FLY_TIME * 0.5)
+	assert_array(filed).is_empty()
+	boss._process(Report.FLY_TIME)
+	assert_array(filed).is_equal(["welcome"])
+	SaveManager.save = real
+	Report.up = false
+	Report.blocks_mouse = false
