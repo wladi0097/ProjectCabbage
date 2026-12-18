@@ -847,3 +847,6 @@ farm_tree_seen
 survey_tree_seen
 depot_tree_seen
 shores
+conveyor_1
+conveyor_2
+conveyor_3

@@ -50,14 +50,14 @@ const DROPPED_STORAGE := {"stock_250": "storage_3", "stock_320": "storage_3", "s
 	"stock_25": "stock_40", "stock_32": "stock_40"}
 ## The mat allowance: the desk card gives the 3rd unit, then a chain of nodes "mat_%d" (the size the
 ## mat reaches), one unit a step from MAT_FIRST to MAT_MAX. The mat never holds more (decision
-## 2026-11-14: a heap of 20 looked wrong); past it the desk moves more through what a cabbage holds
+## 2026-11-14: a heap of 20 looked wrong; 2026-12-18: 8 at most, its last step $2M); past it the desk moves more through what a cabbage holds
 ## (CONDENSE) and how soon the chute follows a sale (CONVEYOR II and III).
 const MAT_FIRST := 4
-const MAT_MAX := 10
-## Until 2026-11-14 the mat went on to 20: an 11th unit, then three a step to 14, 17 and 20
-## (MAT_OLD_STEPS: the size reached, its price). migrate_mat brings an old save down to MAT_MAX and
-## gives the coins of those steps back.
-const MAT_OLD_STEPS := [[11, 22150], [14, 100000], [17, 300000], [20, 700000]]
+const MAT_MAX := 8
+## Until 2026-12-18 the mat went on to 10 (mat_9 $11,300, mat_10 $15,800), until 2026-11-14 to 20: an
+## 11th unit, then three a step to 14, 17 and 20 (MAT_OLD_STEPS: the size reached, its price).
+## migrate_mat brings an old save down to MAT_MAX and gives the coins of those steps back.
+const MAT_OLD_STEPS := [[9, 11300], [10, 15800], [11, 22150], [14, 100000], [17, 300000], [20, 700000]]
 ## The desk card that takes a plain condensed cabbage past CONDENSE V (8) to 12 and opens CONDENSE
 ## VII to IX (their `needs`). It replaced CONDENSE VI (CAPPED_CONDENSE, the old 8 to 12 step, $3.5M):
 ## migrate_condense_cap files the card for a save that bought it.
@@ -227,18 +227,30 @@ Storage holds 500K cabbages instead of 250K."},
 		add = {storage_cap = 499999}, title = "PLANETARY RESERVE",
 		body = "The planet's cabbages are filed in one place.
 Storage holds 999.9K cabbages instead of 500K."},
+	# The chute's speed in six small steps (decision 2026-12-18: the old three were too big for a player
+	# flicking by hand): every step rolls cabbages out faster, from III on the chute also waits less
+	# after a sale (save.restock_delay: at volume that wait, not the mat's size, holds the desk back,
+	# tools/pace.py RESTOCK_SHARE). I and II in chapter 2, III to VI through chapter 3 (each shown once
+	# the purse can hold it), paced in tools/pace.py. VI ends where the old CONVEYOR III did (0.22 s, a
+	# quarter of the wait); migrate_conveyors maps an old save's steps onto these.
 	{id = "conveyor_1", parent = "dept_automation", at = Vector2(-2.69, -1.50), icon = "belt", price = 775,
-		research = "research_materials", mul = {dispense_interval = 0.5}, title = "CONVEYOR RETROFIT",
-		body = "The chute rolls out a cabbage every 0.5 s, not every 1 s."},
-	# II and III also halve the chute's wait after a sale (save.restock_delay): at volume that wait,
-	# not the mat's size, holds the desk back (measured, tools/pace.py RESTOCK_SHARE). II is priced
-	# under the mat's sixth unit so the units past it are felt.
-	{id = "conveyor_2", parent = "conveyor_1", at = Vector2(-3.37, -1.50), icon = "belt", price = 3800,
-		mul = {dispense_interval = 0.67, restock_delay = 0.5}, title = "CONVEYOR II",
-		body = "The chute rolls out a cabbage every 0.33 s, not every 0.5 s, and waits half as long after a cabbage leaves the mat."},
-	{id = "conveyor_3", parent = "conveyor_2", at = Vector2(-3.98, -2.10), icon = "belt", price = 250000,
-		needs = ["big_ideas", "cash_holding"], mul = {dispense_interval = 0.67, restock_delay = 0.5}, title = "CONVEYOR III",
-		body = "Safety guards removed.\nThe chute rolls out a cabbage every 0.22 s, not every 0.33 s,\nand waits half as long after a cabbage leaves the mat."},
+		research = "research_materials", mul = {dispense_interval = 0.75}, title = "CONVEYOR RETROFIT",
+		body = "The chute rolls out a cabbage every 0.75 s, not every 1 s."},
+	{id = "conveyor_2", parent = "conveyor_1", at = Vector2(-3.37, -1.50), icon = "belt", price = 2500,
+		mul = {dispense_interval = 0.667}, title = "CONVEYOR II",
+		body = "The belt is tightened.\nThe chute rolls out a cabbage every 0.5 s, not every 0.75 s."},
+	{id = "conveyor_3", parent = "conveyor_2", at = Vector2(-3.98, -2.10), icon = "belt", price = 60000,
+		needs = ["big_ideas", "cash_holding"], mul = {dispense_interval = 0.8, restock_delay = 0.7}, title = "CONVEYOR III",
+		body = "The rollers are greased weekly.\nThe chute rolls out a cabbage every 0.4 s, not every 0.5 s,\nand waits 30% less after a cabbage leaves the mat."},
+	{id = "conveyor_4", parent = "conveyor_3", at = Vector2(-4.60, -2.10), icon = "belt", price = 150000,
+		mul = {dispense_interval = 0.8375, restock_delay = 0.7143}, title = "CONVEYOR IV",
+		body = "Breaks are rescheduled around the belt.\nThe chute rolls out a cabbage every 0.33 s, not every 0.4 s,\nand waits 30% less after a cabbage leaves the mat."},
+	{id = "conveyor_5", parent = "conveyor_4", at = Vector2(-4.60, -2.75), icon = "belt", price = 300000,
+		after = "coin_limit_1", mul = {dispense_interval = 0.8, restock_delay = 0.7}, title = "CONVEYOR V",
+		body = "The motor is rated for twice this. Allegedly.\nThe chute rolls out a cabbage every 0.27 s, not every 0.33 s,\nand waits 30% less after a cabbage leaves the mat."},
+	{id = "conveyor_6", parent = "conveyor_5", at = Vector2(-4.10, -3.20), icon = "belt", price = 800000,
+		after = "coin_limit_2", mul = {dispense_interval = 0.8375, restock_delay = 0.7143}, title = "CONVEYOR VI",
+		body = "Safety guards removed.\nThe chute rolls out a cabbage every 0.22 s, not every 0.27 s,\nand waits 30% less after a cabbage leaves the mat."},
 	{id = "associate_1", parent = "dept_automation", at = Vector2(-1.56, 0.60), icon = "clock", price = 180,
 		needs = ["junior_associate"], mul = {associate_speed = 1.5}, title = "BRISK WALK I",
 		body = "A stopwatch on every associate's desk.\nHired hands and lab hands move 50% faster."},
@@ -281,28 +293,24 @@ Storage holds 999.9K cabbages instead of 500K."},
 	# Supply + automation (desk space, packs, auto-buy, hands, seating, campaigns, vacuums, QA rest):
 	# entities/supply_console/, entities/associate/, entities/vacuum/, entities/qa_bay/.
 	# The mat allowance: one node per unit on the mat past the 3 the card gives (MAT_FIRST..MAT_MAX),
-	# each the child of the last, 1.4 times dearer each. It stops at MAT_MAX.
-	{id = "mat_4", parent = "dept_manual", at = Vector2(2.17, -1.15), icon = "desk", price = 2100,
+	# each the child of the last, about 5 times dearer each (paced in tools/pace.py): two in chapter 2,
+	# then chapter 3's long goals, each shown once the purse can hold it (the cash card, then the
+	# treasury steps as `after`). It stops at MAT_MAX, the last step at $2M.
+	{id = "mat_4", parent = "dept_manual", at = Vector2(2.17, -1.15), icon = "desk", price = 4000,
 		needs = ["mat_allowance"], add = {desk_capacity = 1}, title = "4-CABBAGE MAT",
 		body = "Floor space is leased by the cabbage.\nOne more cabbage fits on the mat\n(the chute keeps it full): 4 instead of 3."},
-	{id = "mat_5", parent = "mat_4", at = Vector2(2.22, -2.00), icon = "desk", price = 2950,
+	{id = "mat_5", parent = "mat_4", at = Vector2(2.22, -2.00), icon = "desk", price = 12000,
 		add = {desk_capacity = 1}, title = "5-CABBAGE MAT",
 		body = "The mat is measured again, generously.\nOne more cabbage fits on the mat\n(the chute keeps it full): 5 instead of 4."},
-	{id = "mat_6", parent = "mat_5", at = Vector2(2.37, -2.82), icon = "desk", price = 4100,
-		add = {desk_capacity = 1}, title = "6-CABBAGE MAT",
+	{id = "mat_6", parent = "mat_5", at = Vector2(2.37, -2.82), icon = "desk", price = 100000,
+		needs = ["big_ideas", "cash_holding"], add = {desk_capacity = 1}, title = "6-CABBAGE MAT",
 		body = "A corner of the mat is reclaimed from a stapler.\nOne more cabbage fits on the mat\n(the chute keeps it full): 6 instead of 5."},
-	{id = "mat_7", parent = "mat_6", at = Vector2(2.76, -3.35), icon = "desk", price = 5750,
-		add = {desk_capacity = 1}, title = "7-CABBAGE MAT",
+	{id = "mat_7", parent = "mat_6", at = Vector2(2.76, -3.35), icon = "desk", price = 450000,
+		after = "coin_limit_1", add = {desk_capacity = 1}, title = "7-CABBAGE MAT",
 		body = "The mat is now billed by the square inch.\nOne more cabbage fits on the mat\n(the chute keeps it full): 7 instead of 6."},
-	{id = "mat_8", parent = "mat_7", at = Vector2(3.15, -2.82), icon = "desk", price = 8050,
-		add = {desk_capacity = 1}, title = "8-CABBAGE MAT",
+	{id = "mat_8", parent = "mat_7", at = Vector2(3.15, -2.82), icon = "desk", price = 2000000,
+		after = "coin_limit_3", add = {desk_capacity = 1}, title = "8-CABBAGE MAT",
 		body = "Elbow room is reclassified as storage.\nOne more cabbage fits on the mat\n(the chute keeps it full): 8 instead of 7."},
-	{id = "mat_9", parent = "mat_8", at = Vector2(3.31, -2.01), icon = "desk", price = 11300,
-		add = {desk_capacity = 1}, title = "9-CABBAGE MAT",
-		body = "The mat's edges are moved by memo.\nOne more cabbage fits on the mat\n(the chute keeps it full): 9 instead of 8."},
-	{id = "mat_10", parent = "mat_9", at = Vector2(3.36, -1.16), icon = "desk", price = 15800,
-		add = {desk_capacity = 1}, title = "10-CABBAGE MAT",
-		body = "A second mat is taped under the first.\nOne more cabbage fits on the mat\n(the chute keeps it full): 10 instead of 9."},
 	{id = "discount_1", parent = "pack_1", at = Vector2(2.94, -1.98), icon = "crate", price = 350,
 		mul = {pack_discount = 0.7}, title = "SUPPLIER REVIEW",
 		body = "The supplier is reminded of alternatives.\nPacks cost 30% less. The ticker shows the cut price."},
@@ -1294,7 +1302,7 @@ const THEMES := [
 	["ARCHIVE", Vector2(7.53, -1.78), ["archive_1"],
 		"Findings need somewhere to be kept.\nThe most Findings (¶) you can hold."],
 	["DESK SPACE", Vector2(1.50, -0.62), ["mat_4"],
-		"The mat is leased by the cabbage.\nOne more cabbage fits on the mat per step, up to 10."],
+		"The mat is leased by the cabbage.\nOne more cabbage fits on the mat per step, up to 8."],
 	["SALES EVENTS", Vector2(1.66, 0.17), ["combo_window", "target_size", "bin_mouth"],
 		"Incidents at the window, monetised.\nThe catch combo, the lit crates in the street and what the bin pays for rot."],
 	["MANAGEMENT", Vector2(0.93, 0.52), ["manager_time"],
@@ -1789,7 +1797,7 @@ static func migrate_vacuums(save: SaveGame) -> void:
 
 ## An old save's mat: with the allowance card stamped it holds at least 3 (the card's free unit), and
 ## each chain step its capacity reaches counts as bought. A mat over MAT_MAX (the chain once went to
-## 20) comes down to it and loses nothing it paid for: the coins of every unit past it come back
+## 10, before that 20) comes down to it and loses nothing it paid for: the coins of every unit past it come back
 ## (mat_refund), over the coin limit if need be. And the chute's wait after a sale is what the bought
 ## nodes now give (a CONVEYOR II or III bought before they halved it). Safe to rerun.
 static func migrate_mat(save: SaveGame) -> void:
@@ -1798,11 +1806,32 @@ static func migrate_mat(save: SaveGame) -> void:
 	if save.desk_capacity > MAT_MAX:
 		save.coins += mat_refund(save.desk_capacity)
 		save.desk_capacity = MAT_MAX
+	for id: String in save.tree_bought.duplicate():  # The dropped steps (mat_9, mat_10): paid back above.
+		if id.begins_with("mat_") and id.trim_prefix("mat_").to_int() > MAT_MAX:
+			save.tree_bought.remove_at(save.tree_bought.find(id))
 	for node: Dictionary in NODES:
 		if node.id.begins_with("mat_") and node.id.trim_prefix("mat_").to_int() <= save.desk_capacity \
 				and not save.tree_bought.has(node.id):
 			save.tree_bought.append(node.id)
 	save.restock_delay = minf(save.restock_delay, restock_for(save.tree_bought))
+
+
+## The old three-step chute (until 2026-12-18, save.migration 16): each old step's id and the new steps
+## that give the same speed and wait (old I 0.5 s = new II, old II 0.33 s and half the wait = new IV,
+## old III = new VI). The save's numbers already hold that speed; only the steps are filed as bought.
+const OLD_CONVEYORS := {"conveyor_1": 2, "conveyor_2": 4, "conveyor_3": 6}
+
+
+## A save from before the six-step chute: the new steps up to its old step's speed count as bought
+## (OLD_CONVEYORS), nothing paid, nothing refunded. Run once (save.migration < 16): the ids are the same.
+static func migrate_conveyors(save: SaveGame) -> void:
+	var top := 0
+	for id: String in OLD_CONVEYORS:
+		if save.tree_bought.has(id):
+			top = maxi(top, OLD_CONVEYORS[id])
+	for step in range(1, top + 1):
+		if not save.tree_bought.has("conveyor_%d" % step):
+			save.tree_bought.append("conveyor_%d" % step)
 
 
 ## Round 2's fix-ups of an older save (save.migration 8): the ARCHIVE steps bought on CH2's farm tree
