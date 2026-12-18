@@ -394,6 +394,72 @@ func test_a_priority_space_form_stays_the_dyed_stock() -> void:
 	assert_object(paper.albedo_texture).is_same(UpgradeCard.MATERIAL.albedo_texture)
 
 
+func test_each_card_type_prints_its_own_glyph_in_the_header_corner() -> void:
+	var samples := {
+		price_slate = UpgradeCard.Kind.OFFICE, research_inspection = UpgradeCard.Kind.RESEARCH,
+		tactics = UpgradeCard.Kind.WAR, rocket_engine = UpgradeCard.Kind.SPACE, family_farm = UpgradeCard.Kind.PRIORITY,
+	}
+	var seen := {}
+	for id: String in samples:
+		var data := UpgradeDesk.card_data(id)
+		assert_int(UpgradeCard.kind_of(data)).override_failure_message(id).is_equal(samples[id])
+		var card: UpgradeCard = auto_free(UpgradeCard.create(data))
+		var glyph := (card.get_node("Look/KindIcon") as Sprite3D).texture
+		assert_object(glyph).override_failure_message(id).is_same(UpgradeCard.KIND_ICONS[samples[id]])
+		seen[glyph] = true
+	assert_int(seen.size()).is_equal(UpgradeCard.Kind.size())  # Five types, five different glyphs.
+	assert_int(UpgradeCard.kind_of(UpgradeDesk.NOTICE)).is_equal(UpgradeCard.Kind.OFFICE)
+
+
+func test_a_cards_glyph_and_its_header_band_always_agree() -> void:
+	var headers := {
+		UpgradeCard.Kind.OFFICE: [UpgradeCard.MATERIAL, UpgradeCard.WIDE_MATERIAL],
+		UpgradeCard.Kind.RESEARCH: [UpgradeCard.MATERIAL, UpgradeCard.WIDE_MATERIAL],
+		UpgradeCard.Kind.WAR: [UpgradeCard.WAR_MATERIAL, UpgradeCard.WAR_WIDE_MATERIAL],
+		UpgradeCard.Kind.SPACE: [UpgradeCard.SPACE_MATERIAL, UpgradeCard.SPACE_WIDE_MATERIAL],
+	}
+	for data: Dictionary in UpgradeDesk.CARDS:
+		var card: UpgradeCard = auto_free(UpgradeCard.create(data))
+		var glyph := (card.get_node("Look/KindIcon") as Sprite3D).texture
+		var kind: UpgradeCard.Kind = UpgradeCard.KIND_ICONS.find_key(glyph)
+		var paper := (card.get_node("Look/Paper") as MeshInstance3D).material_override as StandardMaterial3D
+		if kind == UpgradeCard.Kind.PRIORITY:
+			assert_object(paper.albedo_color).override_failure_message(data.id).is_equal(UpgradeCard.PRIORITY_TINT)
+		else:
+			assert_bool(paper in headers[kind]).override_failure_message(data.id).is_true()
+
+
+func test_a_priority_form_prints_the_priority_glyph_whatever_line_it_is_on() -> void:
+	for id: String in ["family_farm", "consolidation", "stars", "memo_1", "cabbage_gun"]:
+		var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data(id)))
+		assert_object((card.get_node("Look/KindIcon") as Sprite3D).texture).override_failure_message(id).is_same(
+				UpgradeCard.KIND_ICONS[UpgradeCard.Kind.PRIORITY])
+	var space_form := {id = "space_priority", price = 1000, priority = true, title = "X", needs = ["rezone_sun"]}
+	assert_int(UpgradeCard.kind_of(space_form)).is_equal(UpgradeCard.Kind.PRIORITY)
+
+
+func test_the_form_line_never_runs_into_the_type_glyph_in_any_language() -> void:
+	var card: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("price_slate")))
+	var glyph := card.get_node("Look/KindIcon") as Sprite3D
+	var glyph_left := glyph.position.x - glyph.texture.get_width() * glyph.pixel_size * 0.5
+	var form_x := (card.get_node("Look/Form") as Node3D).position.x
+	var forms := ["FORM 7-B  REQUISITION", "FORM 7-R  RESEARCH DIRECTIVE", "FORM 0-P  PRIORITY ACQUISITION",
+			"UNAFFILIATED STAFF ASSOCIATION", "BOARD CORRESPONDENCE", "MEMO 0-0  STANDING NOTICE"]
+	for locale in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for form: String in forms:
+			var shown := TranslationServer.translate(form)
+			var size := UpgradeCard.fit_size(shown, UpgradeCard.FORM_SIZE, UpgradeCard.FORM_BOX)
+			var half := UpgradeCard.TITLE_FONT.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * UpgradeCard.PIXEL * 0.5
+			assert_float(form_x + half).override_failure_message("%s: %s" % [locale, shown]).is_less(glyph_left)
+		assert_float(form_x - UpgradeCard.FORM_BOX.x * 0.5).is_greater(-UpgradeCard.SIZE.x * 0.5)
+	# The glyph sits inside the header band (the texture's top 112 of 640 px) and on the paper.
+	var side := glyph.texture.get_height() * glyph.pixel_size
+	assert_float(glyph.position.z - side * 0.5).is_greater(-UpgradeCard.SIZE.y * 0.5)
+	assert_float(glyph.position.z + side * 0.5).is_less(-UpgradeCard.SIZE.y * 0.5 + UpgradeCard.SIZE.y * 112.0 / 640.0)
+	assert_float(glyph.position.x + glyph.texture.get_width() * glyph.pixel_size * 0.5).is_less(UpgradeCard.SIZE.x * 0.5)
+
+
 func test_a_former_staff_memo_is_typed_slightly_crooked_and_a_plain_form_square() -> void:
 	var memo: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("memo_1")))
 	var plain: UpgradeCard = auto_free(UpgradeCard.create(UpgradeDesk.card_data("memo_5")))

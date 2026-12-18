@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <!-- Card type glyph, priority form (FORM 0-P, the oxblood papers): a rubber-stamp ring with an exclamation mark. -->
+  <path fill="#fff" fill-rule="evenodd" d="M32 2 A30 30 0 1 1 31.99 2 Z M32 8 A24 24 0 1 0 32.01 8 Z"/>
+  <path fill="#fff" d="M28.5 14 H35.5 L34.5 38 H29.5 Z M28.5 43 H35.5 V50 H28.5 Z"/>
+</svg>

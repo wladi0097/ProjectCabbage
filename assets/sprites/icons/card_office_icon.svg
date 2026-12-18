@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <!-- Card type glyph, office (the plain desk forms): a filing folder, its front cover split from the
+       back by a cut line. White, inked by the card's modulate; chunky, it prints ~13 px in the tray. -->
+  <path fill="#fff" fill-rule="evenodd" d="M3 10 H25 L31 17 H61 V57 H3 Z M3 24 H61 V29 H3 Z"/>
+</svg>

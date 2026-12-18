@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <!-- Card type glyph, space (the rocket line): a rocket, its porthole cut out, on two fins. -->
+  <path fill="#fff" fill-rule="evenodd" d="M32 1 Q45 13 45 35 V49 H19 V35 Q19 13 32 1 Z M32 18 A6 6 0 1 0 32.01 18 Z"/>
+  <path fill="#fff" d="M19 33 L7 48 V59 L19 51 Z M45 33 L57 48 V59 L45 51 Z M25 52 H39 L36 63 H28 Z"/>
+</svg>
