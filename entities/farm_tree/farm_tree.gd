@@ -37,12 +37,12 @@ const NODES := [
 		add = {farm_hands = 1}, title = "THIRD FARM HAND",
 		body = "The bunkhouse is at capacity.\nOne more farm hand plants empty squares: 2 to 3 hands."},
 	# The fourth and fifth hand (and tractor, below): the outer ring (structured_farm), a hut each in
-	# the yard (FarmScreen.SLOTS). ¶30,000 / ¶80,000, tractors ¶40,000 / ¶100,000 (tools/pace.py ch3:
-	# 2-3.5 min of ¶ each, bought at ~70 / ~92 min and ~80 / ~96 min, each lifting its rate x1.22-1.32).
+	# the yard (FarmScreen.SLOTS). ¶30,000 / ¶120,000, tractors ¶40,000 / ¶150,000 (tools/pace.py ch3: 2-3.5 min of ¶
+	# each; the fifth ones raised 2026-12-18, a real save had ¶25-35K a minute by then).
 	{id = "hand_4", parent = "hand_3", at = Vector2(-1.95, -1.32), icon = "hand", price = 30000, currency = "findings",
 		needs = ["structured_farm"], add = {farm_hands = 1}, title = "FOURTH FARM HAND",
 		body = "A second bunkhouse has been requisitioned. It was the first one's shed.\nOne more farm hand plants empty squares: 3 to 4 hands."},
-	{id = "hand_5", parent = "hand_4", at = Vector2(-2.4, -1.62), icon = "hand", price = 80000, currency = "findings",
+	{id = "hand_5", parent = "hand_4", at = Vector2(-2.4, -1.62), icon = "hand", price = 120000, currency = "findings",
 		add = {farm_hands = 1}, title = "FIFTH FARM HAND",
 		body = "Headcount is now a line item.\nOne more farm hand plants empty squares: 4 to 5 hands."},
 	{id = "hand_route", parent = "hand_2", at = Vector2(-1.1, -0.2), icon = "lens", price = 150,
@@ -71,7 +71,7 @@ Farm hands carry one more seed per trip and plant one more square before returni
 	{id = "tractor_4", parent = "tractor_3", at = Vector2(1.95, -1.32), icon = "tractor", price = 40000, currency = "findings",
 		needs = ["structured_farm"], add = {farm_tractors = 1}, title = "FOURTH TRACTOR",
 		body = "The lease now includes a fleet clause.\nOne more tractor harvests ripe squares: 3 to 4 tractors."},
-	{id = "tractor_5", parent = "tractor_4", at = Vector2(2.4, -1.62), icon = "tractor", price = 100000, currency = "findings",
+	{id = "tractor_5", parent = "tractor_4", at = Vector2(2.4, -1.62), icon = "tractor", price = 150000, currency = "findings",
 		add = {farm_tractors = 1}, title = "FIFTH TRACTOR",
 		body = "A second gate was proposed. A fifth tractor was approved.\nOne more tractor harvests ripe squares: 4 to 5 tractors."},
 	{id = "tractor_route", parent = "tractor_2", at = Vector2(1.1, -0.2), icon = "lens", price = 250,
@@ -173,7 +173,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 		body = "Spoilage has been reclassified as maturing.\nA ripe square rots after 12 min instead of 8."},
 	# FARM OUTPUT (chapter 3): what a farm square harvests, times a plain square (save.farm_square_mult,
 	# FarmScreen.harvest_yield): 10× to 15×, 20×, 30×. Shown once a farm is owned (needs_farm).
-	# ¶15,000 / ¶60,000 / ¶100,000 (tools/pace.py ch3): chapter 3's Findings sink, each bought a few
+	# ¶15,000 / ¶60,000 / ¶150,000 (tools/pace.py ch3): chapter 3's Findings sink, each bought a few
 	# minutes before a farm whose cabbages it helps to bring in (the 2nd, the 3rd, the 5th).
 	{id = "farm_mult_1", parent = "", at = Vector2(-1.55, 0.05), icon = "sprout", price = 15000, currency = "findings",
 		needs = ["archive_capacity"], needs_farm = true, add = {farm_square_mult = 5.0}, title = "YIELD TARGETS",
@@ -181,7 +181,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	{id = "farm_mult_2", parent = "farm_mult_1", at = Vector2(-1.6, 0.55), icon = "sprout", price = 60000, currency = "findings",
 		needs = ["structured_farm"], add = {farm_square_mult = 5.0}, title = "SHARED SERVICES",
 		body = "Every farm now shares one accountant.\nEvery farm square harvests 20× a plain square's cabbages, not 15×."},
-	{id = "farm_mult_3", parent = "farm_mult_2", at = Vector2(-1.6, 1.05), icon = "sprout", price = 100000, currency = "findings",
+	{id = "farm_mult_3", parent = "farm_mult_2", at = Vector2(-1.6, 1.05), icon = "sprout", price = 150000, currency = "findings",
 		add = {farm_square_mult = 10.0}, title = "VERTICAL INTEGRATION",
 		body = "The farm now reports to itself.\nEvery farm square harvests 30× a plain square's cabbages, not 20×."},
 	# ARCHIVE (the Findings limit) moved to the projector in round 2 (Projector, same ids).
@@ -195,7 +195,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	{id = "farm_slots_2", parent = "farm_slots_1", at = Vector2(-2.42, 0.05), icon = "sprout", price = 50000, currency = "findings",
 		add = {farm_slots = 1}, title = "SEED BEDS II",
 		body = "The paths between the beds were found to be unproductive.\nEvery farm square holds 4 seeds instead of 3."},
-	{id = "farm_slots_3", parent = "farm_slots_2", at = Vector2(-2.42, 0.55), icon = "sprout", price = 110000, currency = "findings",
+	{id = "farm_slots_3", parent = "farm_slots_2", at = Vector2(-2.42, 0.55), icon = "sprout", price = 160000, currency = "findings",
 		add = {farm_slots = 2}, title = "SEED BEDS III",
 		body = "A second layer has been approved.\nEvery farm square holds 6 seeds instead of 4."},
 	# The farm hands follow: farm squares first (save.farm_hand_route 2, FarmScreen.target_for), then
