@@ -198,12 +198,16 @@ static var _plate_style: StyleBoxFlat
 ## A counter notch at each quarter of a hold; a relay as the ink line reaches an upgrade it opened.
 @onready var _notch_tick: AudioStreamPlayer = $HoldNotch
 @onready var _reveal_relay: AudioStreamPlayer = $Reveal
+## A key going down as a hold on a node it can pay for starts; the approval stamp as the hold buys it.
+## The tree's own, so every host sounds a purchase the same (hosts play no buy sound of their own).
+@onready var _press: AudioStreamPlayer = $Press
+@onready var _approved: AudioStreamPlayer = $Approved
 ## The bus the tree's own tick and wind play on: its table's (tools/assign_buses.py sets it per scene).
 @export var sound_bus: StringName = &"SfxDesk"
 
 
 func _ready() -> void:
-	for player: AudioStreamPlayer in [_hover_tick, _wind, _notch_tick, _reveal_relay]:
+	for player: AudioStreamPlayer in [_hover_tick, _wind, _notch_tick, _reveal_relay, _press, _approved]:
 		player.bus = sound_bus
 	_layer.draw.connect(_draw_layer)
 	_top.draw.connect(_draw_top)
@@ -489,6 +493,7 @@ func _state(id: String, save: SaveGame) -> int:
 func _purchased(id: String, before: Dictionary, save: SaveGame) -> void:
 	if not _flows.is_empty():
 		_land_flows()  # A second purchase before the last lines arrived: those land at once.
+	_approved.play()
 	_gauge = 0.0
 	_stamp_id = id
 	_stamp_t = 0.0
@@ -613,6 +618,8 @@ func _gui_input(event: InputEvent) -> void:
 			_hover(button.position)
 			# Only a node that can be held reacts (bought or out of reach: no denied blink and sound).
 			_holding = _hovered if rules.can_hold(_hovered, save) else ""
+			if _holding != "" and rules.can_buy(_holding, save):
+				_press.play()
 			_hold = 0.0
 			_notch = 0
 			var before := _states(save) if button.double_click and _hovered != "" else {}

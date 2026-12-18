@@ -1388,7 +1388,6 @@ const PULL_WIDTH := 0.08
 
 @export var roll_down_sound: AudioStream
 @export var roll_up_sound: AudioStream
-@export var approve_sound: AudioStream
 @export var denied_sound: AudioStream
 ## The wide sheet running out to both sides (WIDEN_TIME; its stop lands on the overshoot).
 @export var widen_sound: AudioStream
@@ -1575,10 +1574,9 @@ func _move_pull(delta: float) -> void:
 		_grip_r = _grip_px.distance_to(camera.unproject_position(middle + camera.global_basis.x * TAB.x * 0.6))
 
 
-## A node bought on the tree (a hold): logged, and the approval sound.
+## A node bought on the tree (a hold): logged (the tree plays its approval stamp).
 func _approved(id: String, paid: int) -> void:
 	SaveManager.log_event("node", id, paid, UpgradeTree.currency_of(node_data(id)))
-	_play(approve_sound)
 
 
 ## Besides zoom and size, what changes the tree's drawing (UpgradeTree): cards, nodes bought, the mat,

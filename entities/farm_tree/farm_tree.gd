@@ -424,7 +424,6 @@ const THEMES := [
 ## A node was approved here: the set flashes its glass (FarmTv).
 signal purchased
 
-@export var approve_sound: AudioStream
 @export var denied_sound: AudioStream
 ## The view opening up, the first time it shows after WIDE_CARD (the projector sheet's widening).
 @export var widen_sound: AudioStream
@@ -470,8 +469,7 @@ func _process(_delta: float) -> void:
 
 
 func _approved(id: String, paid: int) -> void:
-	SaveManager.log_event("farm", id, paid, UpgradeTree.currency_of(node_data(id)))
-	_play(approve_sound)
+	SaveManager.log_event("farm", id, paid, UpgradeTree.currency_of(node_data(id)))  # The tree stamps it.
 	purchased.emit()
 
 

@@ -140,7 +140,6 @@ var _tree_in: UpgradeTree
 @onready var _tree: UpgradeTree = $Page/Sheet/Tree
 @onready var _hub: Vector2 = _tree.hub_at
 @onready var _denied_sound: SoundCue = $Denied
-@onready var _research_sound: SoundCue = $Research
 @onready var _hire_sound: SoundCue = $Hire
 @onready var _jam_sound: SoundCue = $Jam
 @onready var _land_sound: SoundCue = $Land
@@ -624,11 +623,10 @@ func _art_to_local(pixel: Vector2) -> Vector3:
 	return Vector3(pixel.x / PIXELS_PER_METRE - SIZE.x / 2.0, 0.0, pixel.y / PIXELS_PER_METRE)
 
 
-## A research node bought on the tree (held): logged, saved, its stamp.
+## A research node bought on the tree (held): logged and saved (the tree plays its stamp).
 func _approved(node_id: String, paid: int) -> void:
 	SaveManager.log_event("staff_research", node_id, paid, UpgradeTree.currency_of(DepotResearch.node_data(node_id)))
 	SaveManager.autosave()
-	_research_sound.cue(global_position)
 	refresh()
 
 

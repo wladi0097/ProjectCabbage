@@ -769,6 +769,70 @@ func test_holding_a_node_winds_up_and_letting_go_early_stops_the_wind() -> void:
 	assert_bool(wind.playing).override_failure_message("stopped on release").is_false()
 
 
+func test_pressing_a_node_the_save_can_pay_for_clicks_a_key_down() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 100
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", 0.0)
+	assert_bool((tree.get_node("Press") as AudioStreamPlayer).playing).is_true()
+
+
+func test_pressing_a_node_the_save_cannot_pay_for_clicks_no_key() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", 0.0)
+	assert_bool((tree.get_node("Press") as AudioStreamPlayer).playing).is_false()
+
+
+func test_a_hold_ticks_a_notch_as_each_quarter_fills() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 100
+	var tree := _tree(Projector, save)
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME * 0.3)
+	assert_bool((tree.get_node("HoldNotch") as AudioStreamPlayer).playing).is_true()
+
+
+func test_a_hold_that_buys_the_node_plays_the_approval_stamp() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 100
+	var tree := _tree(Projector, save)
+	var stamp: AudioStreamPlayer = tree.get_node("Approved")
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME * 0.5)
+	assert_bool(stamp.playing).override_failure_message("not before it is bought").is_false()
+	tree._process(UpgradeTree.HOLD_TIME)
+	assert_bool(save.tree_bought.has("slogan_1")).is_true()
+	assert_bool(stamp.playing).is_true()
+
+
+func test_every_tree_sound_plays_on_the_bus_its_host_names() -> void:
+	var tree: UpgradeTree = auto_free(TREE.instantiate())
+	tree.rules = Projector
+	tree.sound_bus = &"SfxFarm"
+	add_child(tree)
+	for player: String in ["HoverTick", "HoldWind", "HoldNotch", "Reveal", "Press", "Approved"]:
+		assert_str(str((tree.get_node(player) as AudioStreamPlayer).bus)).override_failure_message(player).is_equal("SfxFarm")
+
+
+func test_every_tree_host_sets_the_tree_sounds_to_its_own_tables_bus() -> void:
+	var hosts := {"res://entities/projector/projector.tscn": &"SfxDesk",
+			"res://entities/farm_tree/farm_tree.tscn": &"SfxFarm",
+			"res://entities/telescope/survey_sheet.tscn": &"SfxSpace",
+			"res://entities/war/depot/depot_sheet.tscn": &"SfxMap"}
+	for path: String in hosts:
+		var state := (load(path) as PackedScene).get_state()
+		var bus: Variant = null
+		for i in state.get_node_count():
+			if state.get_node_name(i) == &"Tree":
+				for k in state.get_node_property_count(i):
+					if state.get_node_property_name(i, k) == &"sound_bus":
+						bus = state.get_node_property_value(i, k)
+		assert_str(str(bus)).override_failure_message(path).is_equal(str(hosts[path]))
+
+
 func test_a_node_the_save_cannot_pay_for_does_not_wind_up() -> void:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(["projector", "street_posters"])
