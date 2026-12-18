@@ -1020,13 +1020,11 @@ func test_a_new_structure_slip_bears_only_its_name_and_hovered_shows_its_card() 
 	sheet._show_note(true)
 	sheet._note_fade.custom_step(1.0)
 	assert_float(note.modulate.a).is_equal(1.0)
-	var paper: PaperNote = sheet.get_node("Note/Center/Paper")
-	assert_str(paper._title).is_equal("SUPERVISOR'S TOWER")
-	assert_str(paper._form).is_equal("NEW STRUCTURE ON SITE")
-	var card := WarSlip.card("cannon")
-	assert_str(card.body).is_equal("Someone is always watching. Occasionally, someone throws something.\n"
-			+ "Shoots the nearest figure within 6 squares and stays on it until it falls or walks away.")
-	assert_dict(UpgradeDesk.costs(card)).is_empty()  # Nothing to pay: no price box on it.
+	var paper: WarSlipCard = sheet.get_node("Note/Center/Paper")
+	assert_array(Array(paper.words())).is_equal(["NEW STRUCTURE ON SITE", "SUPERVISOR'S TOWER",
+			"Someone is always watching. Occasionally, someone throws something.",
+			"Shoots the nearest figure within 6 squares and stays on it until it falls or walks away.",
+			"Removed at START."])
 	sheet.place(FA, 0)
 	assert_bool(sheet.start_fight()).is_true()
 	assert_bool(sheet.on_slip(slip_middle)).is_false()  # Started: the slip goes, and its card with it.
