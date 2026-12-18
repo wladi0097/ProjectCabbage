@@ -221,7 +221,8 @@ func _target(screen: Vector2) -> Convertible:
 	if result.is_empty():
 		return null
 	_last_point = result.position
-	var target: Variant = (result.collider as Object).get_meta(&"convertible", null)
+	var hit := result.collider as Object
+	var target: Variant = hit.get_meta(&"convertible") if hit.has_meta(&"convertible") else null
 	return target as Convertible if is_instance_valid(target) else null
 
 

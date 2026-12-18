@@ -264,7 +264,7 @@ static func needle_count(jobs: int) -> int:
 func _fade_needle(at: int, on: bool) -> void:
 	var needle := _needles[at] as Node3D
 	var bar := needle.get_node("Bar") as GeometryInstance3D
-	var running: Tween = needle.get_meta(&"fade", null)
+	var running: Tween = needle.get_meta(&"fade") if needle.has_meta(&"fade") else null
 	if running != null:
 		running.kill()
 	if on:

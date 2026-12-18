@@ -442,7 +442,8 @@ func test_after_the_verdict_he_leaves_and_returns_two_and_a_half_to_four_minutes
 	_run(manager, Manager.VERDICT_TIME + Manager.LEAVE_TIME + 0.3)
 
 	assert_int(manager.phase).is_equal(Manager.Phase.AWAY)
-	assert_float(manager._wait).is_between(Manager.VISIT_EVERY.x, Manager.VISIT_EVERY.y)
+	# The wait is drawn in VISIT_EVERY as he leaves and has already ticked down for the run's last frames.
+	assert_float(manager._wait).is_between(Manager.VISIT_EVERY.x - 1.0, Manager.VISIT_EVERY.y)
 
 
 func test_the_manager_comes_five_seconds_after_his_card_and_a_minute_after_a_load() -> void:
