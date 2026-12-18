@@ -15,7 +15,9 @@ extends MultiMeshInstance3D
 ## fewest coins.
 ## Once MERGE_CARD is stamped, every save.merge_every seconds the coins lying on the desk merge: 5 or 2
 ## of one coin (MERGE_RATIO, merge_pick) fly together over the first of them and pop up as the next
-## coin up, at most save.merge_top; the stacks they left drop down onto what is left.
+## coin up, at most save.merge_top; the stacks they left drop down onto what is left. A crowded desk
+## merges several groups at once (merges_at), and a big payout leaves its small change off the desk
+## (thrown_values), so high income never buries the mat.
 
 signal thrown(origin: Vector3, count: int)
 signal bounced(position: Vector3)
@@ -39,7 +41,7 @@ const MAX_STACK := 10
 ## The most coins out at once (flying, lying, homing): a payout's coins past it are held back. Well
 ## under what pile_area holds (its cells x MAX_STACK), so a coin always finds a stack with room, and
 ## the bound on the coins drawn and moved each frame (they are MultiMesh instances, not bodies).
-const MAX_ON_DESK := 1500
+const MAX_ON_DESK := 600
 ## Seconds between tries to bring held-back coins in (and between the coins shown waiting at the gap).
 const KNOCK := 1.0
 const GOLD_VALUE := 5
@@ -132,6 +134,14 @@ const MERGE_LIFT := 0.06
 const MERGE_HOP := 1.6
 const MERGE_SWELL := 0.6
 const MERGE_POP := 0.3
+## A crowded desk merges more at once: one merge per MERGE_CROWD coins out each merge_every, up to
+## MAX_MERGES (one, as before, below 2 x MERGE_CROWD).
+const MERGE_CROWD := 40
+const MAX_MERGES := 20
+## A payout of BIG_PAYOUT or more leaves its small change (each coin under 1/DUST of the payout) off
+## the desk: banked at once, never thrown. Chapter 1's payouts stay far under it, coin for coin.
+const BIG_PAYOUT := 2000
+const DUST := 100
 
 @export var desk_height := 0.76
 @export var deposit: Node3D
@@ -249,7 +259,7 @@ func throw_in(origin: Vector3, amount: int) -> void:
 	if fits < amount:
 		_toss_back(origin)  # The street keeps it: shown at the gap, never on the mat.
 	_withheld_from = origin
-	var values := _hold_back(coin_values(fits, _open))
+	var values := _hold_back(_undusted(fits))
 	if values.is_empty():
 		return
 	thrown.emit(origin, values.size())
@@ -287,6 +297,34 @@ func _toss_back(origin: Vector3) -> void:
 	_coins.append(kept)
 
 
+## The coins `amount` is thrown in as (thrown_values); its dust is banked at once.
+func _undusted(amount: int) -> Array[int]:
+	var values := thrown_values(amount, _open)
+	var dust := amount
+	for v in values:
+		dust -= v
+	if dust > 0:
+		bank(SaveManager.save, dust)
+	return values
+
+
+## coin_values of a payout, without its small change once it is BIG_PAYOUT or more (coins under
+## 1/DUST of it): a big sale drops a handful of big coins, not a tail of $1s and $5s.
+static func thrown_values(amount: int, coins := OLD_COINS) -> Array[int]:
+	var values := coin_values(amount, coins)
+	if amount < BIG_PAYOUT:
+		return values
+	@warning_ignore("integer_division")
+	var cut := amount / DUST
+	return Array(values.filter(func(v: int) -> bool: return v >= cut), TYPE_INT, &"", null)
+
+
+## How many merges a merge tick makes with `out` coins on the desk (MERGE_CROWD, MAX_MERGES).
+static func merges_at(out: int) -> int:
+	@warning_ignore("integer_division")
+	return clampi(out / MERGE_CROWD, 1, MAX_MERGES)
+
+
 ## The coins of `values` there is room for on the desk (MAX_ON_DESK), smallest first as given; the
 ## value of the rest is held back.
 func _hold_back(values: Array[int]) -> Array[int]:
@@ -314,7 +352,7 @@ func _release(delta: float) -> void:
 ## Pops `amount` worth of coins up out of `origin` (the bin's mouth) in a short arc onto one spot
 ## around `spot` on the desk, to be swept up like any payout.
 func pop_out(origin: Vector3, spot: Vector3, amount: int) -> void:
-	var values := _hold_back(coin_values(_fit(amount, origin), _open))
+	var values := _hold_back(_undusted(_fit(amount, origin)))
 	if values.is_empty():
 		return
 	thrown.emit(origin, values.size())
@@ -347,7 +385,9 @@ func _process(delta: float) -> void:
 		_merge_in -= delta
 		if _merge_in <= 0.0:
 			_merge_in = save.merge_every
-			merge_once(save.merge_top)
+			for n in merges_at(_coins.size()):
+				if not merge_once(save.merge_top):
+					break
 	var moving := false
 	for i in range(_coins.size() - 1, -1, -1):
 		var coin := _coins[i]
