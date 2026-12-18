@@ -194,6 +194,16 @@ func test_every_screen_cursor_has_a_glove_image() -> void:
 		assert_object(FarmTv.CURSORS[shape][0]).is_not_null()
 
 
+## Every cursor the TV view can show (tv_cursor: the arrow beside the set, the pointer on its keys, the
+## screen's own shapes on the glass) is one of the TV's pixel gloves, never the system's.
+func test_the_tv_table_uses_the_tvs_own_cursor_icons() -> void:
+	var shapes: Array[Input.CursorShape] = [FarmTv.tv_cursor(true, false, Input.CURSOR_ARROW),
+			FarmTv.tv_cursor(false, false, Input.CURSOR_ARROW), FarmScreen.POINT, FarmScreen.OPEN_HAND, FarmScreen.GRAB]
+	for shape in shapes:
+		assert_bool(FarmTv.CURSORS.has(shape)).override_failure_message("shape %d has no glove" % shape).is_true()
+		assert_str((FarmTv.CURSORS[shape][0] as Texture2D).resource_path).starts_with("res://assets/sprites/cursors/")
+
+
 func test_the_pull_tab_only_returns_once_the_camera_is_back_at_the_desk() -> void:
 	assert_bool(FarmTv.away_at(true, 0.0)).is_true()  # Leaving for the TV: gone at once.
 	assert_bool(FarmTv.away_at(true, 1.0)).is_true()
@@ -669,15 +679,15 @@ func test_a_pressed_key_goes_into_the_panel_and_comes_back_up_to_its_hover_lift(
 	var key: MeshInstance3D = farm_tv._buttons[0]
 	farm_tv._hover_channel(1)
 	farm_tv._key_tweens[key].custom_step(1.0)
-	assert_float(key.position.z).is_equal_approx(FarmTv.ARROW_LIFT, 0.00001)
-	farm_tv._press_key(key, 0.0)
+	assert_float(farm_tv._key_poses[key]).is_equal_approx(1.0, 0.00001)
+	farm_tv._press_key(key)
 	farm_tv._key_tweens[key].custom_step(FarmTv.KEY_DOWN)
-	assert_float(key.position.z).is_equal_approx(-FarmTv.KEY_DEPTH, 0.00001)
+	assert_float(farm_tv._key_poses[key]).is_equal_approx(-1.0, 0.00001)
 	farm_tv._key_tweens[key].custom_step(1.0)
-	assert_float(key.position.z).is_equal_approx(FarmTv.ARROW_LIFT, 0.00001)
+	assert_float(farm_tv._key_poses[key]).is_equal_approx(1.0, 0.00001)
 	farm_tv._hover_channel(0)
 	farm_tv._key_tweens[key].custom_step(1.0)
-	assert_float(key.position.z).is_equal_approx(0.0, 0.00001)
+	assert_float(farm_tv._key_poses[key]).is_equal_approx(0.0, 0.00001)
 
 
 func test_hovering_a_key_eases_it_up_instead_of_jumping() -> void:
@@ -686,6 +696,39 @@ func test_hovering_a_key_eases_it_up_instead_of_jumping() -> void:
 	var farm_tv := _tv_at_desk()
 	var arrow: MeshInstance3D = farm_tv._arrow_mesh
 	farm_tv._hover_back(true)
-	assert_float(arrow.position.z).is_less(FarmTv.ARROW_LIFT)
+	assert_float(farm_tv._key_poses.get(arrow, 0.0)).is_less(1.0)
 	farm_tv._key_tweens[arrow].custom_step(FarmTv.KEY_IN)
-	assert_float(arrow.position.z).is_equal_approx(FarmTv.ARROW_LIFT, 0.00001)
+	assert_float(farm_tv._key_poses[arrow]).is_equal_approx(1.0, 0.00001)
+
+
+## Seen straight on, a key's depth does not show: its whole face (plate, arrow or pilot window, stencil)
+## grows hovered and shrinks into its rim pressed, round the key's centre.
+func test_each_side_button_reacts_to_hover_and_press() -> void:
+	_saved = SaveManager.save
+	SaveManager.save = SaveGame.new()
+	var farm_tv := _tv_at_desk()
+	assert_int(farm_tv._faces.size()).is_equal(5)  # CH 1, CH 2 and the three view keys.
+	for lead: Node3D in farm_tv._faces:
+		var face: Array = farm_tv._faces[lead]
+		assert_int(face.size()).is_equal(4)  # Its centre, then its lead, plate and stencil.
+		var centre := Vector2(face[0].x, face[0].y)
+		var rest: Array[float] = []
+		for part: Array in face.slice(1):
+			var at := (part[0] as Node3D).position
+			rest.append(Vector2(at.x, at.y).distance_to(centre))
+		farm_tv._lift_key(lead, true)
+		farm_tv._key_tweens[lead].custom_step(1.0)
+		for n in rest.size():
+			var part: Node3D = face[n + 1][0]
+			assert_float(part.scale.x).is_equal_approx(1.0 + FarmTv.KEY_GROW, 0.0001)
+			assert_float(Vector2(part.position.x, part.position.y).distance_to(centre)).is_equal_approx(rest[n] * (1.0 + FarmTv.KEY_GROW), 0.00001)
+		farm_tv._press_key(lead)
+		farm_tv._key_tweens[lead].custom_step(FarmTv.KEY_DOWN)
+		for n in rest.size():
+			assert_float((face[n + 1][0] as Node3D).scale.x).is_equal_approx(1.0 - FarmTv.KEY_SINK, 0.0001)
+		farm_tv._lift_key(lead, false)
+		farm_tv._key_tweens[lead].custom_step(1.0)
+		for n in rest.size():
+			assert_float((face[n + 1][0] as Node3D).scale.x).is_equal_approx(1.0, 0.0001)
+	assert_float(FarmTv.KEY_GROW).is_greater_equal(0.05)  # Big enough to read from the TV view.
+	assert_float(FarmTv.KEY_SINK).is_greater_equal(0.1)

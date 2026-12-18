@@ -593,3 +593,82 @@ func test_a_loaded_save_shows_its_countries_at_once_without_spreading() -> void:
 	assert_float(_reach_of(sheet, &"ostrevia")).is_equal(WorldRegister.FULL)
 	sheet._process(0.0)
 	assert_object(sheet._spread).is_null()
+
+
+## The glow (alpha) of each line in `lines`, sampled every `dt` s while the refused click's warning runs.
+func _glows(sheet: WorldRegister, lines: Array, dt := 0.05) -> Array:
+	var out := []
+	for i in 80:
+		out.append(lines.map(func(line: Line2D) -> float: return line.modulate.a if line.visible else 0.0))
+		if sheet._warning == null:
+			break
+		sheet._warning.custom_step(dt)
+	return out
+
+
+func _times_lit(samples: Array, column: int) -> int:
+	var lit := 0
+	for i in range(1, samples.size()):
+		lit += int(samples[i][column] >= 0.5 and samples[i - 1][column] < 0.5)
+	return lit
+
+
+func test_clicking_an_unreachable_country_pulses_its_border_red_once() -> void:
+	var sheet := _sheet()  # Five of Kohlmark's eight: Sulvania is out of reach.
+	sheet.press(&"sulvania")
+	var border: Line2D = sheet.get_node("Page/Sheet/Warning/Border")
+	assert_array(Array(border.points)).is_equal(Array(sheet._outline(&"sulvania").points))
+	assert_bool((sheet.get_node("Flash/Refuse") as SoundCue).playing).is_true()
+	var samples := _glows(sheet, [border])
+	assert_int(_times_lit(samples, 0)).is_equal(1)  # One slow pulse, never a flicker.
+	assert_float(WorldRegister.WARN_IN + WorldRegister.WARN_HOLD + WorldRegister.WARN_OUT).is_greater_equal(0.6)
+	assert_bool(border.visible).is_false()
+	assert_object(sheet._warning).is_null()
+
+
+func test_clicking_an_unreachable_country_then_highlights_the_sea_lane_that_unlocks_it() -> void:
+	_own(SaveManager.save, [WorldRegister.HOME, &"sulvania"])
+	var sheet := _sheet()
+	sheet.press(&"grauland")
+	var border: Line2D = sheet.get_node("Page/Sheet/Warning/Border")
+	var lane := sheet.lane(&"grauland", &"sulvania")
+	assert_str(lane.name).is_equal("sulvania-grauland")
+	var samples := _glows(sheet, [border, lane])
+	assert_int(_times_lit(samples, 0)).is_equal(1)
+	assert_int(_times_lit(samples, 1)).is_equal(1)
+	var border_out := samples.rfind(samples.filter(func(s: Array) -> bool: return s[0] > 0.0).back())
+	var lane_in := samples.find(samples.filter(func(s: Array) -> bool: return s[1] > 0.0).front())
+	assert_int(lane_in).is_greater(border_out)  # Right after the border, not over it.
+	assert_bool(lane.visible).is_false()
+
+
+func test_what_blocks_a_closed_country_is_the_sea_lane_to_open_or_the_neighbour_to_take_first() -> void:
+	var save := _rich()
+	assert_dict(WorldRegister.blockers(save, &"veldmark")).is_equal({shores = [], country = WorldRegister.HOME})
+	assert_dict(WorldRegister.blockers(save, &"grauland")).is_equal({shores = [&"sulvania"], country = &""})
+	assert_dict(WorldRegister.blockers(save, &"lower_provinces")).is_equal({shores = [&"sulvania"], country = &""})  # The near end nearest home.
+	assert_dict(WorldRegister.blockers(save, &"endmark")).is_equal({shores = [&"nordhal"], country = &"nordhal"})
+	save.stamped.append(WorldRegister.SEA_CARD)
+	assert_dict(WorldRegister.blockers(save, &"morrow")).is_equal({shores = [], country = &"grauland"})
+	assert_dict(WorldRegister.blockers(save, WorldRegister.HOME)).is_empty()
+
+
+func test_a_reachable_country_does_not_pulse() -> void:
+	_own(SaveManager.save, [WorldRegister.HOME])
+	var sheet := _sheet()
+	sheet.press(&"sulvania")
+	assert_object(sheet._warning).is_null()
+	for line: Line2D in sheet.get_node("Page/Sheet/Warning").find_children("*", "Line2D", true, false):
+		assert_bool(line.visible).override_failure_message(line.name).is_false()
+
+
+func test_every_drawn_sea_lane_has_its_glow_line_from_port_to_port() -> void:
+	var sheet := _sheet()
+	for drawn: Dictionary in _labels().world_map.sea_lanes:
+		var line := sheet.lane(StringName(drawn.a), StringName(drawn.b))
+		assert_vector(line.points[0]).override_failure_message(drawn.id).is_equal(Vector2(drawn.ports[0][0], drawn.ports[0][1]))
+		assert_vector(line.points[-1]).override_failure_message(drawn.id).is_equal(Vector2(drawn.ports[1][0], drawn.ports[1][1]))
+		# And it follows the drawn curve between them: the middle of the glow is the middle of the lane.
+		assert_int(line.points.size()).override_failure_message(drawn.id).is_equal(drawn.points.size())
+		var mid := floori(drawn.points.size() / 2.0)
+		assert_vector(line.points[mid]).override_failure_message(drawn.id).is_equal(Vector2(drawn.points[mid][0], drawn.points[mid][1]))

@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_1.wav" id="sfx_console_press_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_press_2.wav" id="sfx_console_press_2"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="fit_3d"]
+[ext_resource type="Script" path="res://entities/components/interactable.gd" id="5_touch"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_press"]
 random_pitch = 1.06
@@ -46,3 +47,11 @@ stream = SubResource("Rand_press")
 bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 min_interval = 0.08
+
+[node name="Interactable" type="Node" parent="." node_paths=PackedStringArray("feel_node")]
+script = ExtResource("5_touch")
+pressable = true
+grip_height = 0.02
+feel_node = NodePath("../Button")
+feel_offset = Vector3(0, 0.003, 0)
+tick_bus = &"SfxMap"

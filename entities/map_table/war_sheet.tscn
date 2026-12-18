@@ -56,7 +56,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_2.wav" id="sfx_deed_stamp_2"]
 [ext_resource type="Script" path="res://ui/elements/fit_label.gd" id="fit_2d"]
 [ext_resource type="Texture2D" path="res://assets/sprites/maps/war_tutorial.png" id="14_tutorial"]
-[ext_resource type="FontVariation" path="res://assets/fonts/nunito_font.tres" id="15_hand"]
+[ext_resource type="FontFile" uid="uid://t5a1wkev2xne" path="res://assets/fonts/Oswald.ttf" id="15_ink"]
+[ext_resource type="FontFile" uid="uid://bbgygyl5r28dn" path="res://assets/fonts/NotoSansJP.ttf" id="15_ink_jp"]
+[ext_resource type="FontFile" uid="uid://cgsodsybxd6el" path="res://assets/fonts/NotoSansKR.ttf" id="15_ink_kr"]
+[ext_resource type="FontFile" uid="uid://b3c4yklgner77" path="res://assets/fonts/NotoSansSC.ttf" id="15_ink_sc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/maps/war_tutorial_start.png" id="16_start"]
 
 [sub_resource type="AudioStreamRandomizer" id="WarSongs"]
@@ -220,10 +223,30 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.11, 0.125, 0.118, 0.9)
 
+[sub_resource type="FontVariation" id="GreenInkJP"]
+base_font = ExtResource("15_ink_jp")
+variation_opentype = {
+2003265652: 350
+}
+
+[sub_resource type="FontVariation" id="GreenInkKR"]
+base_font = ExtResource("15_ink_kr")
+variation_opentype = {
+2003265652: 350
+}
+
+[sub_resource type="FontVariation" id="GreenInkSC"]
+base_font = ExtResource("15_ink_sc")
+variation_opentype = {
+2003265652: 350
+}
+
 [sub_resource type="FontVariation" id="GreenInk"]
-base_font = ExtResource("15_hand")
-variation_embolden = 0.6
-variation_transform = Transform2D(1, 0, -0.18, 1, 0, 0)
+fallbacks = Array[Font]([SubResource("GreenInkJP"), SubResource("GreenInkKR"), SubResource("GreenInkSC")])
+base_font = ExtResource("15_ink")
+variation_opentype = {
+2003265652: 350
+}
 spacing_glyph = 1
 
 [sub_resource type="ViewportTexture" id="PencilTex"]
@@ -371,29 +394,30 @@ texture = ExtResource("14_tutorial")
 
 [node name="PickUp" type="Label" parent="Page/Sheet/Tutorial"]
 layout_mode = 0
-offset_left = 960.0
-offset_top = 110.0
-offset_right = 2300.0
-offset_bottom = 320.0
+offset_left = 1052.0
+offset_top = 174.0
+offset_right = 2560.0
+offset_bottom = 380.0
 theme_override_colors/font_color = Color(0.149, 0.408, 0.243, 0.92)
 theme_override_fonts/font = SubResource("GreenInk")
-theme_override_font_sizes/font_size = 76
-text = "1. Pick up a staff member from the desk"
-vertical_alignment = 1
+theme_override_constants/line_spacing = -9
+theme_override_font_sizes/font_size = 60
+text = "Pick up a staff member from the desk"
 autowrap_mode = 3
 script = ExtResource("fit_2d")
 lines = 2
 
 [node name="SetDown" type="Label" parent="Page/Sheet/Tutorial"]
 layout_mode = 0
-offset_left = 560.0
-offset_top = 1000.0
-offset_right = 1100.0
-offset_bottom = 1440.0
+offset_left = 612.0
+offset_top = 894.0
+offset_right = 1150.0
+offset_bottom = 1300.0
 theme_override_colors/font_color = Color(0.149, 0.408, 0.243, 0.92)
 theme_override_fonts/font = SubResource("GreenInk")
-theme_override_font_sizes/font_size = 76
-text = "2. Set them down in the green area"
+theme_override_constants/line_spacing = -9
+theme_override_font_sizes/font_size = 60
+text = "Set them down in the green area"
 autowrap_mode = 3
 script = ExtResource("fit_2d")
 lines = 4
@@ -402,22 +426,22 @@ lines = 4
 visible = false
 layout_mode = 0
 offset_top = 1490.0
-offset_right = 260.0
+offset_right = 340.0
 offset_bottom = 1670.0
 mouse_filter = 2
 texture = ExtResource("16_start")
 
 [node name="Press" type="Label" parent="Page/Sheet/TutorialStart"]
 layout_mode = 0
-offset_left = 270.0
-offset_top = 50.0
+offset_left = 360.0
+offset_top = 44.0
 offset_right = 1100.0
 offset_bottom = 180.0
 theme_override_colors/font_color = Color(0.149, 0.408, 0.243, 0.92)
 theme_override_fonts/font = SubResource("GreenInk")
-theme_override_font_sizes/font_size = 76
-text = "3. Press START"
-vertical_alignment = 1
+theme_override_constants/line_spacing = -9
+theme_override_font_sizes/font_size = 60
+text = "Press START"
 autowrap_mode = 3
 script = ExtResource("fit_2d")
 lines = 1

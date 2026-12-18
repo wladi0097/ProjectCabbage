@@ -59,6 +59,16 @@ shader = ExtResource("6_spread")
 shader_parameter/from = Vector2(2819, 221)
 shader_parameter/reach = 0.0
 
+[sub_resource type="Gradient" id="WarnGlow_g"]
+offsets = PackedFloat32Array(0, 0.35, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="WarnGlow"]
+gradient = SubResource("WarnGlow_g")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
+
 [node name="WorldSheet" instance=ExtResource("1_sheet")]
 script = ExtResource("4_register")
 id = &"world"
@@ -213,6 +223,76 @@ closed = true
 width = 12.0
 default_color = Color(0.416, 0.169, 0.157, 1)
 joint_mode = 2
+
+[node name="Warning" type="Node2D" parent="Page/Sheet"]
+
+[node name="Border" type="Line2D" parent="Page/Sheet/Warning"]
+visible = false
+closed = true
+width = 30.0
+default_color = Color(0.66, 0.15, 0.12, 1)
+texture = SubResource("WarnGlow")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Blocker" type="Line2D" parent="Page/Sheet/Warning"]
+visible = false
+closed = true
+width = 30.0
+default_color = Color(0.66, 0.15, 0.12, 1)
+texture = SubResource("WarnGlow")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Lanes" type="Node2D" parent="Page/Sheet/Warning"]
+
+[node name="sulvania-grauland" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
+visible = false
+points = PackedVector2Array(1187, 1091, 1223, 1070, 1259, 1049, 1294, 1028, 1330, 1006, 1366, 985, 1401, 964, 1437, 942, 1473, 921, 1509, 900, 1544, 879, 1580, 857, 1616, 836, 1651, 815, 1687, 793, 1723, 772, 1758, 751)
+width = 26.0
+default_color = Color(0.66, 0.15, 0.12, 1)
+texture = SubResource("WarnGlow")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="sulvania-lower_provinces" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
+visible = false
+points = PackedVector2Array(1256, 1335, 1295, 1358, 1336, 1379, 1380, 1391, 1424, 1402)
+width = 26.0
+default_color = Color(0.66, 0.15, 0.12, 1)
+texture = SubResource("WarnGlow")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="lower_provinces-morrow" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
+visible = false
+points = PackedVector2Array(2012, 1244, 2038, 1213, 2062, 1180, 2079, 1144, 2095, 1107)
+width = 26.0
+default_color = Color(0.66, 0.15, 0.12, 1)
+texture = SubResource("WarnGlow")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="nordhal-endmark" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
+visible = false
+points = PackedVector2Array(2913, 488, 2938, 456, 2960, 422, 2976, 385, 2990, 347)
+width = 26.0
+default_color = Color(0.66, 0.15, 0.12, 1)
+texture = SubResource("WarnGlow")
+texture_mode = 2
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
 
 [node name="L00" type="Label" parent="Page/Sheet"]
 layout_mode = 0

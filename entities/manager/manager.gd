@@ -7,7 +7,7 @@ extends Node3D
 ## raised by save.manager_raise, but never more than can reach the street in the time (capped: at most
 ## MARGIN of deliverable, what the chute can drop and the stock, packs and farm can supply; with
 ## nothing to deliver he doesn't come in yet). Met: the street throws a bonus of quota × price × manager_reward
-## coins in through the window. While a war is on (LateGame.at_war) he is on hold: no clock, no
+## coins in through the window. While a war is on (LateGame.at_war) he is on hold (bubble hidden): no clock, no
 ## quota, no verdict, sales meanwhile don't count; he resumes as he was. Missed: a performance concern memo; after EASE_AFTER misses in a row
 ## the next quotas ask EASE of it until one is met (save.quota_misses_row). Nothing about a
 ## visit is saved; quitting mid-quota just ends it.
@@ -68,8 +68,10 @@ var met := false
 ## This visit's quota was eased after misses in a row (the bubble says so).
 var revised := false
 var bonus := 0
-## A war is on (LateGame.at_war): everything waits, and the bubble says the quota is on hold.
+## A war is on (LateGame.at_war): everything waits, and the bubble hides.
 var on_hold := false
+## A war paused this visit's quota under way: once it resumes, the bubble says it was on hold.
+var was_on_hold := false
 var _sold_seen := 0
 var _wait := FIRST_VISIT
 var _t := 0.0
@@ -96,7 +98,12 @@ func _process(delta: float) -> void:
 		return
 	# While a war is on he waits where he is: no clock, no new quota, no verdict, and what is sold in
 	# the meantime doesn't count toward a quota under way (sold_at moves with it).
-	on_hold = LateGame.at_war
+	var held := LateGame.at_war
+	if on_hold and not held and phase == Phase.QUOTA:
+		_bubble.pop()  # Back from the war: the bubble comes up again.
+	on_hold = held
+	if on_hold and phase in [Phase.ARRIVING, Phase.QUOTA]:
+		was_on_hold = true
 	if on_hold:
 		sold_at += save.sold - _sold_seen
 	_sold_seen = save.sold
@@ -261,6 +268,7 @@ func _arrive(save: SaveGame) -> void:
 	quota = capped(quota_for(_samples, save.sold, save.manager_time, save.manager_raise, _sample_clock),
 			deliverable(save, mat_units(get_tree().get_nodes_in_group(&"cabbages"))), maxi(save.condense, 1))
 	revised = save.quota_misses_row >= EASE_AFTER
+	was_on_hold = false
 	quota = eased(quota, save.quota_misses_row)
 	if quota <= 0:
 		_wait = SAMPLE_EVERY  # Nothing to deliver (no stock, no pack he can pay for): he looks in again later.

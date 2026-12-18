@@ -36,8 +36,17 @@ extends Node3D
 ## to_farm(): to_farm() hands the camera to the farm TV (`farm_tv`, FarmTv.go_to_tv) in a dip
 ## to dark (FarmTv.dip: no flight across the room); arrive() is the way back (the TV's TO MAP half).
 ## go_to_map() glides the camera over the sheet like the farm TV's pan (FarmTv.view_at) and
-## back_to_desk() (the TO DESK button, Esc) glides it home; while it is away the hand hides and the OS
-## cursor comes back (`Cursor`, FarmTv.away: the one "camera is off the desk" flag both share). A click on a
+## back_to_desk() (the TO DESK button, Esc) glides it home (FarmTv.away: the one "camera is off the desk"
+## flag both share). THE DESK HAND is the cursor here too: the table picks for itself (pick: nothing here
+## has a body) and lends the Hand what the mouse is on (Hand.lend, touch_for): a button (TO DESK, TO FARM,
+## TO SPACE, RESURVEY, each with its own Interactable and the desk buttons' feel) gets the pointing tap
+## and is pressed in, a handle (the roll in the holder, the depot's shutter) the reaching hand
+## (`Touch/Reach`), the letter's crate and offer the reaching hand too (`Touch/Carry`: a bundle carried is
+## held closed over the near rim of its cabbage, the bundle in front of the fingers, hold_point), a box on a deed or letter and a
+## spot on the map (a farm site, a country, the camp) the tap (`Touch/Press`: the fingertip on it, the
+## glove trailing below, so small sites and their tags stay in view), the clock's face the open hand
+## (`Touch/Look`), bare paper the idle pointing hand. Only while a sheet's own glove stands in for
+## it (the war sheet's: Hand.stand_in) is the hand hidden (`Cursor`). A click on a
 ## spot of the open sheet, or on nothing at all, is the sheet's business (a country sheet's farm
 ## sites and their deeds, the world sheet's countries, the war sheet's field). The corner has
 ## its own cold work light (`Lights`), faded in with the pan so the desk view keeps its look.
@@ -253,6 +262,19 @@ var _on_console := false
 @onready var _view_in_sound: SoundCue = $ViewIn
 @onready var _view_out_sound: SoundCue = $ViewOut
 @onready var _hover_sound: SoundCue = $Hover
+## The desk hand at the map (Hand.lend): what stands in for a handle, a spot to look at and a box to tap
+## (touch_for), and what it is on and where (the last mouse move).
+@onready var _reach: Interactable = $Touch/Reach
+@onready var _look: Interactable = $Touch/Look
+@onready var _press: Interactable = $Touch/Press
+@onready var _carry: Interactable = $Touch/Carry
+var _touch: Interactable
+var _touch_at := Vector3.ZERO
+## The glove is this big where the camera is this far above the paper as at the map's own view, and
+## smaller as the camera glides in on a paper (the negotiation letter), never below HAND_SMALLEST.
+const HAND_SMALLEST := 0.45
+## How far short of a carried bundle's cabbage the knuckles sit, in its widths from its centre.
+const HOLD_BACK := 0.55
 
 
 func _ready() -> void:
@@ -393,7 +415,13 @@ func _process(delta: float) -> void:
 	BanditCamp.tick(SaveManager.save, delta, War.at_war and _war.farm == BanditCamp.SITE)  # The camps' clock runs wherever the player is.
 	visible = unlocked(SaveManager.save)
 	_show_buttons()
-	_cursor.visible = _view > 0.0
+	_cursor.visible = _view > 0.0 and Hand.stand_in  # The war sheet's glove has the mouse: no desk hand.
+	if _view > 0.0 and FarmTv.takes_input(_at_map, BossReport.up, _menu_open()):
+		var bundle := _carried_bundle()
+		if bundle != null and Hand.held == _carry:
+			_touch_at = hold_point(bundle, HandScript.heading_of(_camera.global_basis))
+		Hand.lend(_touch, _touch_at, hand_size(_camera.global_position.y - _lay.global_position.y,
+				_map_view.global_position.y - _lay.global_position.y))
 	_follow_focus()
 	$Filed.visible = _bare() and not swapping  # The bare table's ARCHIVED index card.
 	if not _archived and visible and archived(SaveManager.save) and not swapping and shown != WAR and _arrive_tween == null:
@@ -452,8 +480,10 @@ func _input(event: InputEvent) -> void:
 	_mouse_at = mouse.position
 	if _bare():  # ARCHIVED: EARTH: TO DESK, TO FARM and (camps out) the world's roll are left on the table.
 		_hover(pick(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position)))
+		_touch_up(mouse.position)
 		var press := mouse as InputEventMouseButton
 		if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+			_grab_touch()
 			if _hovered == BACK:
 				buttons()[0].press()
 				back_to_desk()
@@ -470,14 +500,17 @@ func _input(event: InputEvent) -> void:
 	if open.has_method(&"take_mouse") and open.call(&"take_mouse", mouse, sheet_pixel(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position))):
 		# The sheet's own controls have the mouse (the depot's research tree, with its own popup): no slip.
 		_hover(&"")
+		_touch_up(mouse.position)
 		return
 	_hover(pick(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position)))
+	_touch_up(mouse.position)
 	if mouse is InputEventMouseMotion:
 		sheet_of(shown).drag(sheet_pixel(_camera.project_ray_origin(mouse.position), _camera.project_ray_normal(mouse.position)))
 	var button := mouse as InputEventMouseButton
 	if button != null and not button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		sheet_of(shown).release(_hovered)  # What the sheet's spot dragged is let go.
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+		_grab_touch()
 		if _hovered == BACK:
 			buttons()[0].press()
 			back_to_desk()
@@ -500,6 +533,81 @@ func _input(event: InputEvent) -> void:
 			# A spot on the open sheet (a farm site, its deed's stamp box), or a click on nothing,
 			# which the sheet hears too (it puts a farm's deed away).
 			sheet_of(shown).press(_hovered)
+
+
+## What the desk hand is on at the map for spot `what` (pick; &"": nothing): a button's own
+## Interactable, else what stands in for a handle (_reach), a box to tap (_press) or a spot to look at (_look).
+func touch_for(what: StringName) -> Interactable:
+	match what:
+		&"":
+			return null
+		BACK, FARM, SPACE:
+			return buttons()[[BACK, FARM, SPACE].find(what)].get_node(^"Interactable")
+		RESURVEY:
+			return _clock.plate().get_parent().get_node(^"Interactable")
+		HOLDER, DEPOT:
+			return _reach
+		FarmRegister.CRATE, FarmRegister.PILE:
+			return _carry
+		CLOCK:
+			return _look
+	return _press  # A box on a deed or letter, a farm site, a country, the camp.
+
+
+## Whether spot `what` is on a paper lying on the sheet (a deed's or letter's box), DEED_LIFT over it.
+static func on_deed(what: StringName) -> bool:
+	var spot := String(what)
+	return spot.begins_with("deed_") or spot.begins_with(FarmDeed.STAFF_LESS) or spot.begins_with(FarmDeed.STAFF_MORE)
+
+
+## The hand's target for the mouse at `at` (screen): what it is on (touch_for) and the point there, the
+## top of a button's cap, else where the mouse's ray meets the roll's top, the depot's roof or the paper.
+func _touch_up(at: Vector2) -> void:
+	_touch = touch_for(_hovered)
+	var cap := _touch.feel_node as MeshInstance3D if _touch != null else null
+	if cap != null:
+		var box := cap.get_aabb()
+		_touch_at = cap.global_transform * Vector3(box.get_center().x, box.end.y, box.get_center().z)  # On its cap.
+		return
+	var height := _lay.global_position.y
+	if _hovered == HOLDER:
+		height = _slot.global_position.y + MapSheet.roll_radius(0.0) + HOVER_LIFT  # On the roll's top, lifted while hovered.
+	elif _hovered == DEPOT:
+		height = (_depot.global_transform * _depot._box.end).y
+	elif on_deed(_hovered):
+		height += FarmRegister.DEED_LIFT + FarmDeed.HAGGLE_LIFT
+	var hit: Variant = Plane(Vector3.UP, height).intersects_ray(_camera.project_ray_origin(at), _camera.project_ray_normal(at))
+	if hit != null:
+		_touch_at = hit
+
+
+## The bundle the negotiation letter of the open sheet has in the hand, or null.
+func _carried_bundle() -> Node3D:
+	var open := sheet_of(shown) as FarmRegister
+	if open == null or open.deed_site() == &"" or not open._deed.negotiation.holding():
+		return null
+	return open._deed.negotiation._held
+
+
+## Where the hand holds a carried `bundle` (its knuckles, Pose.GRAB): on top of its cabbage, just short
+## of the near edge (toward the player on a screen turned `heading`: Hand.heading_of), so the curled
+## fingers come over the rim and the bundle and its count stay in view in front of them.
+static func hold_point(bundle: Node3D, heading: float) -> Vector3:
+	var cabbage := bundle.get_node(^"Cabbage") as MeshInstance3D
+	var box := cabbage.global_transform * cabbage.get_aabb()
+	return Vector3(box.get_center().x, box.end.y, box.get_center().z) + Basis(Vector3.UP, heading) * Vector3.BACK * box.size.x * HOLD_BACK
+
+
+## The glove's size with the camera `eye` m above the paper, `home` at the map's own view.
+static func hand_size(eye: float, home: float) -> float:
+	return clampf(eye / home, HAND_SMALLEST, 1.0)
+
+
+## A click: the desk hand takes hold of what it is on (a button goes in under its finger, a handle is
+## gripped); a spot on the map is only looked at.
+func _grab_touch() -> void:
+	if _touch != null and _touch != _look:
+		Hand.grab(_touch, false)
 
 
 ## Seconds into the pan home from `view` (1 at the map) until the work light starts to dim.
@@ -957,7 +1065,7 @@ func _hover(what: StringName) -> void:
 	if what == _hovered:
 		return
 	_hovered = what
-	if what != &"":
+	if what not in [&"", BACK, FARM, SPACE, RESURVEY]:  # A button ticks for itself (its Interactable).
 		_hover_sound.cue(_lay.global_position)
 	for pair: Array[Node3D] in [_loose, _docked]:
 		(pair[0].get_node(^"Stencil") as Label3D).modulate = Color(0.95, 0.97, 0.96) if what == BACK else _stencil_ink
@@ -1033,6 +1141,7 @@ func _menu_open() -> bool:
 func _pan(to_map: bool) -> void:
 	_at_map = to_map
 	FarmTv.away = FarmTv.away_at(to_map, _view)
+	_touch = null  # Until the mouse moves at the map again.
 	if _pan_tween != null:
 		_pan_tween.kill()
 	var goal := 1.0 if to_map else 0.0

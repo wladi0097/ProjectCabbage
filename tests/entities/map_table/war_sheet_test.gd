@@ -734,7 +734,7 @@ func test_the_boss_arrival_plays_only_on_endmark_isle() -> void:
 func test_the_new_war_sheet_words_are_german_in_german() -> void:
 	TranslationServer.set_locale("de")
 	for key: String in ["FORM 9-T", "SITE %s", "SHEET %d OF %d", "SCALE 1:100", "DRAWN: ACQUISITIONS", "APPROVED: PENDING OUTCOME",
-			"NEW STRUCTURE ON SITE", "Removed at START.", "FORM 9-F  FINAL ACQUISITION", "Click to proceed.", "ENDMARK ISLE",
+			"NEW STRUCTURE ON SITE", "FORM 9-F  FINAL ACQUISITION", "Click to proceed.", "ENDMARK ISLE",
 			"The last farm that is not ours. After this there is nothing left to acquire. The Board will be watching the clock."]:
 		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
 
@@ -1047,9 +1047,7 @@ func test_a_new_structure_slip_bears_only_its_name_and_hovered_shows_its_card() 
 	assert_float(note.modulate.a).is_equal(1.0)
 	var paper: WarSlipCard = sheet.get_node("Note/Center/Paper")
 	assert_array(Array(paper.words())).is_equal(["NEW STRUCTURE ON SITE", "SUPERVISOR'S TOWER",
-			"Someone is always watching. Occasionally, someone throws something.",
-			"Shoots the nearest figure within 6 squares and stays on it until it falls or walks away.",
-			"Removed at START."])
+			"Shoots the nearest figure within 6 squares and stays on it until it falls or walks away."])
 	sheet.place(FA, 0)
 	assert_bool(sheet.start_fight()).is_true()
 	assert_bool(sheet.on_slip(slip_middle)).is_false()  # Started: the slip goes, and its card with it.
@@ -1211,7 +1209,20 @@ func test_the_how_to_fades_once_the_first_figure_stands_in_a_zone_and_its_start_
 	assert_bool(sheet._tutorial_start.visible).is_false()
 
 
-func test_the_how_to_words_are_german_in_german() -> void:
+func test_every_how_to_line_has_its_words_in_every_language() -> void:
+	var sheet := _sheet({field_associate = 1}, &"K-6")
+	var lines: Array[String] = []
+	for label: Label in [sheet._tutorial.get_node("PickUp"), sheet._tutorial.get_node("SetDown"), sheet._tutorial_start.get_node("Press")]:
+		lines.append(label.text)
+	var rows := {}
+	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
+	var head := table.get_csv_line()
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		rows[row[0]] = row
+	for line in lines:
+		assert_bool(rows.has(line)).override_failure_message("no row for " + line).is_true()
+		for column in range(1, head.size()):
+			assert_str(rows[line][column].strip_edges()).override_failure_message("%s: no %s" % [line, head[column]]).is_not_empty()
 	TranslationServer.set_locale("de")
-	for key: String in ["1. Pick up a staff member from the desk", "2. Set them down in the green area", "3. Press START"]:
-		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
+	assert_str(tr(lines[1])).is_equal("In der grünen Zone abstellen")

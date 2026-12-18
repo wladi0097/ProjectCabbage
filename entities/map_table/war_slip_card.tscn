@@ -58,15 +58,6 @@ theme_override_font_sizes/font_size = 40
 text = "MASS MAILING UNIT"
 autowrap_mode = 3
 
-[node name="Line" type="Label" parent="Frame/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"FormLabel"
-theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
-theme_override_constants/line_spacing = -4
-theme_override_font_sizes/font_size = 24
-text = "Sent to all. Read by none. Lands on everyone."
-autowrap_mode = 3
 
 [node name="Rule" type="ColorRect" parent="Frame/Rows"]
 custom_minimum_size = Vector2(0, 3)
@@ -84,11 +75,3 @@ theme_override_font_sizes/font_size = 28
 text = "Lobs a crate that hurts every figure where it lands. Reaches 7 squares, but nobody within 2."
 autowrap_mode = 3
 
-[node name="Foot" type="Label" parent="Frame/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"FormLabel"
-theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
-theme_override_font_sizes/font_size = 22
-text = "Removed at START."
-horizontal_alignment = 2

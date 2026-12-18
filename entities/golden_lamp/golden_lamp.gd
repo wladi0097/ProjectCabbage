@@ -14,8 +14,7 @@ extends Node3D
 ## COOL_TIME. The research light (`strike`) is a fluorescent tube: one dim strike, a beat dark, then
 ## up (STRIKE); off, a hard cut to TUBE_DIE and a short fade. One flash, once: never a flicker.
 ## The desk tint follows the bulbs.
-## Hovered, either lifts a hair with a quiet tick (the Interactable's default feel, feel_hover);
-## tapped, it gives under the finger with a small metal tink and springs back. Tapping does nothing else.
+## Neither reacts to the hand: no hover, no tap, nothing to grab. Clicks over them reach the desk.
 
 const CARD := "golden_lamp"
 const GOLD := Color(1.0, 0.78, 0.29)
@@ -30,8 +29,6 @@ const FADE_TO := 0.35
 const DROP_HEIGHT := 1.2
 const DROP_TIME := 0.4
 const GLOW_ENERGY := 2.5
-## The golden lamp's hover text; the research light's is its `hint_text` export.
-const GOLD_HINT := "Golden Age lamp. About every %d s a Golden Age dawns for %d s: while it lasts, every sale pays %s×."
 ## How much faster the Spin* nodes turn while it glows.
 const SPIN_GLOWING := 2.5
 const WARM_TIME := 0.45
@@ -51,9 +48,6 @@ const TUBE_FADE := 0.3
 ## its key there.
 @export var boost_group := &"sale_window"
 @export var boost_key := "lamp"
-@export_multiline var hint_text := GOLD_HINT
-## The projector node that lets golden cabbages share the boost (until then the hint says so).
-@export var gold_node := "gold_age"
 ## How far its Spin* nodes turn a second while dark (radians; alternate ones turn the other way).
 @export var spin_speed := 0.0
 ## How far the desk light is tinted towards `color` at full glow.
@@ -85,7 +79,6 @@ var _ramping: Tween
 @onready var _bulbs: Array[Node] = $Model.find_children("Bulb*", "MeshInstance3D", true, false)
 @onready var _spinners: Array[Node] = $Model.find_children("Spin*", "Node3D", true, false)
 @onready var _glow: OmniLight3D = $Glow
-@onready var _hint: Interactable = $Hit/Interactable
 
 
 func _ready() -> void:
@@ -101,8 +94,6 @@ func _ready() -> void:
 	_glow.light_color = color
 	$Tag.modulate = color
 	visible = SaveManager.save.stamped.has(card)
-	$Hit/Shape.disabled = not visible  # Hidden before its card: no invisible box eating clicks.
-	_hint.grabbed.connect(func() -> void: $Tap.cue($Model.global_position))
 	_light(0.0)
 
 
@@ -112,7 +103,6 @@ func _process(delta: float) -> void:
 		if save.stamped.has(card):
 			_arrive()
 		return
-	_hint.tooltip = hint(save, stats, hint_text, gold_node)
 	_spin(delta)
 	if not glowing:
 		_wait -= delta
@@ -180,16 +170,6 @@ static func next_wait(every: float, roll: float) -> float:
 	return every * (0.6 + 0.8 * roll)
 
 
-## The hover text `format` (every, time, mult) with today's (upgraded) numbers from `save` (the
-## <prefix>_* numbers), and that golden units are left out until the projector node `gold` is bought
-## (GOLD STANDARD for the lamp, SaleWindow.boosts_for; QaBay.LAB_GOLD for the research light).
-static func hint(save: SaveGame, prefix := "lamp", format := GOLD_HINT, gold := SaleWindow.GOLD_AGE) -> String:
-	var text := TranslationServer.translate(format) % [roundi(save.get(prefix + "_every")), roundi(save.get(prefix + "_time")), Num.dec(save.get(prefix + "_mult"), 1).trim_suffix(Num.point() + "0")]
-	if not save.tree_bought.has(gold):
-		text += " " + TranslationServer.translate("Golden cabbages excluded.")
-	return text
-
-
 ## Turns the Spin* nodes (the research light's rings) about the vertical: slowly, faster while it
 ## glows, alternate ones the other way. A steady turn, never a blink.
 func _spin(delta: float) -> void:
@@ -242,7 +222,6 @@ func _light(amount: float) -> void:
 
 func _arrive() -> void:
 	visible = true
-	$Hit/Shape.disabled = false
 	_wait = FIRST_WAIT
 	position = _rest + Vector3.UP * DROP_HEIGHT
 	var tween := create_tween()

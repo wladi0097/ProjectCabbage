@@ -89,10 +89,10 @@ vertical_alignment = 1
 
 [node name="L04" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 526.0
-offset_top = 616.0
-offset_right = 1926.0
-offset_bottom = 736.0
+offset_left = 423.0
+offset_top = 600.0
+offset_right = 1823.0
+offset_bottom = 720.0
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -103,11 +103,11 @@ vertical_alignment = 1
 
 [node name="L05" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 245.0
-offset_top = 1127.0
-offset_right = 1645.0
-offset_bottom = 1247.0
-rotation = 1.15192
+offset_left = 124.0
+offset_top = 1114.0
+offset_right = 1524.0
+offset_bottom = 1234.0
+rotation = 1.04720
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -118,10 +118,10 @@ vertical_alignment = 1
 
 [node name="L06" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 1643.0
-offset_top = 586.0
-offset_right = 3043.0
-offset_bottom = 706.0
+offset_left = 1649.0
+offset_top = 569.0
+offset_right = 3049.0
+offset_bottom = 689.0
 rotation = 0.34907
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
@@ -133,11 +133,11 @@ vertical_alignment = 1
 
 [node name="L07" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 463.0
-offset_top = 1028.0
-offset_right = 1863.0
-offset_bottom = 1148.0
-rotation = 1.48353
+offset_left = 395.0
+offset_top = 1052.0
+offset_right = 1795.0
+offset_bottom = 1172.0
+rotation = 1.46608
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -149,9 +149,9 @@ vertical_alignment = 1
 [node name="L08" type="Label" parent="Page/Sheet"]
 layout_mode = 0
 offset_left = 346.0
-offset_top = 1206.0
+offset_top = 1191.0
 offset_right = 1746.0
-offset_bottom = 1326.0
+offset_bottom = 1311.0
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)

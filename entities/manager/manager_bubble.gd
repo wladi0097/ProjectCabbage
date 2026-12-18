@@ -44,9 +44,9 @@ func _process(delta: float) -> void:
 		set_process(false)  # Cleared by this last redraw; pop() wakes it for the next quota.
 
 
-## Whether there is anything to draw: he is at the window with a quota or his verdict.
+## Whether there is anything to draw: he is at the window with a quota or his verdict, and no war is on.
 func shown() -> bool:
-	return manager != null and manager.phase in [Manager.Phase.QUOTA, Manager.Phase.VERDICT]
+	return manager != null and not manager.on_hold and manager.phase in [Manager.Phase.QUOTA, Manager.Phase.VERDICT]
 
 
 ## The bubble's centre (px) on a view `width` px wide.
@@ -87,8 +87,8 @@ func _draw() -> void:
 			Color(hot, alpha * 0.8))
 	draw_rect(bar, ink, false, 1.5)
 	draw_string(FONT, Vector2(bar.end.x, 112), clock_text(manager.left), HORIZONTAL_ALIGNMENT_RIGHT, x + w - bar.end.x, 20, hot)
-	if manager.on_hold and manager.phase == Manager.Phase.QUOTA:
-		draw_string(FONT, Vector2(x, 130), tr("QUOTA ON HOLD. The war takes precedence."), HORIZONTAL_ALIGNMENT_LEFT, w, 13, Color(URGENT, alpha))
+	if manager.was_on_hold and manager.phase == Manager.Phase.QUOTA:
+		draw_string(FONT, Vector2(x, 130), tr("QUOTA WAS ON HOLD. The war took precedence."), HORIZONTAL_ALIGNMENT_LEFT, w, 13, Color(ink, alpha * 0.6))
 	elif manager.revised and manager.phase == Manager.Phase.QUOTA:
 		draw_string(FONT, Vector2(x, 130), tr("Head office has revised the target."), HORIZONTAL_ALIGNMENT_LEFT, w, 13, Color(ink, alpha * 0.6))
 	draw_set_transform(Vector2.ZERO)
