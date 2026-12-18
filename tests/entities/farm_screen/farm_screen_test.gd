@@ -157,11 +157,27 @@ func test_the_last_squares_cost_far_more_than_the_first() -> void:
 	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 2)).is_greater_equal(10000)
 
 
-func test_the_last_two_squares_wait_for_the_cash_card_and_fit_the_purse_it_gives() -> void:
+func test_the_last_six_farm_squares_cost_300k_500k_700k_1m_2_5m_and_5m() -> void:
+	var prices := []
+	for i in range(FarmScreen.MAX_PLOTS - 6, FarmScreen.MAX_PLOTS):
+		prices.append(FarmScreen.plot_price_of(i))
+	assert_array(prices).is_equal([300000, 500000, 700000, 1000000, 2500000, 5000000])
+
+
+func test_every_square_before_the_last_six_follows_the_curve_and_fits_the_starting_purse() -> void:
 	var purse := SaveGame.new().coin_limit
-	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 3)).is_less_equal(purse)
-	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 2)).is_greater(purse)
-	assert_int(FarmScreen.plot_price_of(FarmScreen.MAX_PLOTS - 1)).is_less_equal(purse * UpgradeDesk.LIMIT_RAISE)
+	for i in range(FarmScreen.START_PLOTS, FarmScreen.MAX_PLOTS - 6):
+		assert_int(FarmScreen.plot_price_of(i)).is_equal(roundi(300 * pow(1.32, i - FarmScreen.START_PLOTS)))
+		assert_int(FarmScreen.plot_price_of(i)).is_less_equal(purse)
+
+
+func test_the_square_before_the_set_prices_does_not_promise_a_third_more_for_the_next() -> void:
+	TranslationServer.set_locale("en")
+	var save := _farm()
+	save.farm_plots = FarmScreen.MAX_PLOTS - 7
+	FarmScreen.ensure(save)
+	assert_str(FarmScreen.hover_hint(save, "plot:%d" % save.farm_plots)).is_equal(
+			"Clear this square for $%s to plant more." % Num.text(FarmScreen.plot_price(save)))
 
 
 func test_no_plot_can_be_cleared_beyond_twenty_four_squares() -> void:
