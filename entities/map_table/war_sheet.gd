@@ -47,6 +47,10 @@ extends MapSheet
 ## The desk's glove (`Glove`) is the cursor while the sheet takes the mouse: open over the
 ## paper, closed on a figure held, the pointing finger tapping on START and ABORT. Once the
 ## after-action report is in, the map table's own cursor is back (the pointing hand on FILE REPORT).
+## The campaign's first war (WarMap.sheet_number 1) has its how-to drawn on the paper in green ink
+## (`Page/Sheet/Tutorial`, tools/make_war_tutorial.py): a hand picks a figure up, an arrow sets it down
+## in the zone. It fades once the first figure stands in a zone (tutorial_on); its last step, the arrow
+## to START (`Page/Sheet/TutorialStart`), stays until START.
 ## No boss paper comes while a war is on (BossReport.hold): it waits until the sheet has left.
 ## No class_name: whoever needs it preloads this script.
 
@@ -120,6 +124,8 @@ const HOVER := 0.16
 const TIP_BACK := 0.02
 ## The debut slip's card fades in and out this fast (s).
 const NOTE_FADE := 0.15
+## The first war's green-ink how-to fades this fast once a figure stands in a zone (s).
+const TUTORIAL_FADE := 0.5
 
 ## The farm the war is for (&"": none yet).
 var farm := &""
@@ -176,6 +182,7 @@ var _on_file := false
 ## A bandit camp fight (farm BanditCamp.SITE): its defences' buff (hp, and the damage they deal: unit
 ## hp is divided by it as each figure is committed). 1 for a war on a farm.
 var _buff := 1.0
+var _tutorial_fade: Tween
 
 @onready var _board: Node3D = $Things/Board
 @onready var _map: WarMap = $Things/Board/Map
@@ -206,6 +213,8 @@ var _buff := 1.0
 @onready var _pencil_overlay: MeshInstance3D = $PencilOverlay
 @onready var _note: Control = $Note/Center
 @onready var _note_paper: PaperNote = $Note/Center/Paper
+@onready var _tutorial: Control = $Page/Sheet/Tutorial
+@onready var _tutorial_start: Control = $Page/Sheet/TutorialStart
 
 
 func _ready() -> void:
@@ -338,6 +347,9 @@ func begin(farm_id: StringName, chosen: Dictionary) -> void:
 	if units.is_empty():
 		reprint()
 		return
+	_tutorial.modulate.a = 1.0
+	_tutorial.visible = tutorial_on(map_id)
+	_tutorial_start.visible = _tutorial.visible
 	var save := SaveManager.save
 	fight = WarFight.new(_map.layout(), _map.grid_size, WarRules.fight_seconds(save), WarRules.can_place_mid_round(save))
 	for b in fight.buildings:  # A camp's defences: stronger by its buff (1 on a farm).
@@ -365,6 +377,26 @@ func begin(farm_id: StringName, chosen: Dictionary) -> void:
 	elif debut != "":
 		_slip.debut(debut)
 		_laying.tween_callback(_slip.lay.bind(_slip_rest))
+	reprint()
+
+
+## Whether map `map_id`'s sheet has the green-ink how-to on it: the campaign's first war only.
+static func tutorial_on(map_id: String) -> bool:
+	return WarMap.sheet_number(map_id) == 1
+
+
+## The green-ink how-to fades off the paper (the first figure stands in a zone).
+func _rub_out_tutorial() -> void:
+	if not _tutorial.visible or _tutorial_fade != null:
+		return
+	_tutorial_fade = create_tween()
+	_tutorial_fade.tween_method(_fade_tutorial, 1.0, 0.0, TUTORIAL_FADE)
+	_tutorial_fade.tween_callback(_tutorial.hide)
+	_tutorial_fade.tween_callback(reprint)
+
+
+func _fade_tutorial(alpha: float) -> void:
+	_tutorial.modulate.a = alpha
 	reprint()
 
 
@@ -498,6 +530,11 @@ func _put_papers_away() -> void:
 		_note_fade.kill()
 	_noting = false
 	_note.modulate.a = 0.0
+	if _tutorial_fade != null:
+		_tutorial_fade.kill()
+	_tutorial_fade = null
+	_tutorial.hide()
+	_tutorial_start.hide()
 	_on_file = false
 	staging = false
 	debut = ""
@@ -633,7 +670,10 @@ func drop(pixel: Vector2) -> bool:
 	_set_down_sound.cue(holder.global_position)
 	if holder.get_parent() == _view.figures:
 		_settle(holder, to)
-	return holder.get_parent() != _view.figures or (spot != Vector2.INF and fight.state == WarFight.State.PLANNING)
+	var placed := holder.get_parent() != _view.figures or (spot != Vector2.INF and fight.state == WarFight.State.PLANNING)
+	if placed:
+		_rub_out_tutorial()
+	return placed
 
 
 ## Picks figure `holder` up and sets it down at art pixel `pixel`: what a drag does.
@@ -671,6 +711,7 @@ func start_fight() -> bool:
 	_music.volume_db = 0.0
 	_music.play()
 	_slip.file()  # The debut slip goes; the paper's ink is rubbed out.
+	_tutorial_start.hide()
 	_ringed = -1
 	_path_spot = Vector2.INF
 	_ink.clear()

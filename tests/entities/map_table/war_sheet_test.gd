@@ -110,7 +110,8 @@ func test_a_war_won_takes_that_one_farm_and_costs_nothing_more() -> void:
 
 
 func test_the_figures_taken_stand_on_the_desk_left_of_the_sheet_and_the_paper_has_no_lettering_but_its_title_block() -> void:
-	var sheet := _sheet()
+	_owning(6)  # K-7's map: past the first war's green-ink how-to.
+	var sheet := _sheet({field_associate = 3}, &"K-8")
 	assert_int(sheet.figures().size()).is_equal(3)
 	for holder in sheet.figures():
 		assert_bool(sheet.on_desk(holder)).is_true()
@@ -1140,3 +1141,36 @@ func test_a_camps_report_prints_the_recovery_and_what_it_paid_never_a_farm() -> 
 	assert_str(won.outcome).is_equal("PROPERTY RECOVERED")
 	assert_str(won.remark).starts_with("Recovered: $")
 	assert_str(WarSheet.camp_lines({}, false).outcome).is_equal("RECOVERY UNSUCCESSFUL")
+
+
+func test_the_green_ink_how_to_is_drawn_on_the_first_war_map_only() -> void:
+	assert_bool(WarSheet.tutorial_on(WarMap.campaign()[0])).is_true()
+	assert_bool(WarSheet.tutorial_on(WarMap.campaign()[1])).is_false()
+	assert_bool(WarSheet.tutorial_on("")).is_false()  # A bandit camp.
+	var first := _sheet({field_associate = 1}, &"K-6")
+	assert_bool(first._tutorial.visible).is_true()
+	assert_bool(first._tutorial_start.visible).is_true()
+	_owning(6)
+	var later := _sheet({field_associate = 1}, &"K-8")
+	assert_bool(later._tutorial.visible).is_false()
+	assert_bool(later._tutorial_start.visible).is_false()
+
+
+func test_the_how_to_fades_once_the_first_figure_stands_in_a_zone_and_its_start_arrow_goes_at_start() -> void:
+	var sheet := _sheet({field_associate = 2}, &"K-6")
+	var figure := sheet.figures()[0]
+	assert_bool(sheet.move(figure, Vector2(1500.0, 1650.0))).is_false()  # On the paper, outside the zone.
+	assert_bool(sheet._tutorial.visible).is_true()
+	assert_bool(sheet.place(FA, 0)).is_true()
+	sheet._tutorial_fade.custom_step(1.0)
+	assert_bool(sheet._tutorial.visible).is_false()
+	assert_bool(sheet._tutorial_start.visible).is_true()  # Step 3 waits for START.
+	sheet.move(figure, WarSheet.desk_pixel(1))  # Back on the desk: START opens.
+	assert_bool(sheet.start_fight()).is_true()
+	assert_bool(sheet._tutorial_start.visible).is_false()
+
+
+func test_the_how_to_words_are_german_in_german() -> void:
+	TranslationServer.set_locale("de")
+	for key: String in ["1. Pick up a staff member from the desk", "2. Set them down in the green area", "3. Press START"]:
+		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)

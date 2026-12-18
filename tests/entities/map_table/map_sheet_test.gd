@@ -118,7 +118,7 @@ func test_the_lettering_is_printed_on_the_paper_so_it_rolls_up_with_it() -> void
 		assert_object(paper.get_shader_parameter("sheet_tex")).is_not_null()
 
 
-func test_the_sheets_carry_their_title_blocks_farm_names_and_country_names_and_the_war_sheet_only_its_title_block() -> void:
+func test_the_sheets_carry_their_title_blocks_farm_names_and_country_names_and_the_war_sheet_only_its_title_block_and_first_war_how_to() -> void:
 	for id: String in SHEETS.slice(2):
 		var texts := _texts(_sheet(id))
 		assert_array(texts).override_failure_message(id).contains([_labels_json().country_maps[id].capital.name])
@@ -127,9 +127,9 @@ func test_the_sheets_carry_their_title_blocks_farm_names_and_country_names_and_t
 	assert_array(_texts(_sheet("kohlmark"))).contains(["KOHLMARK - NATIONAL FARM REGISTER", "WIRSINGEN"])
 	assert_array(_texts(_sheet("world"))).contains(
 			["WORLD MARKETS - GENERAL CHART", "Kohlmark", "The Lower Provinces", "Endmark Isle", "Grey Sea"])
-	var war := _sheet("war")  # The paper is the battlefield: only the small title block in its corner, no stamp.
-	var block := war.get_node("Page/Sheet/TitleBlock")
-	assert_array(_labels(war).filter(func(l: Label) -> bool: return not block.is_ancestor_of(l)).map(func(l: Label) -> String: return l.text)).is_empty()
+	var war := _sheet("war")  # The paper is the battlefield: only the small title block in its corner, no stamp,
+	var kept := ["TitleBlock", "Tutorial", "TutorialStart"].map(func(n: String) -> Node: return war.get_node("Page/Sheet/" + n))  # and the first war's how-to.
+	assert_array(_labels(war).filter(func(l: Label) -> bool: return not kept.any(func(k: Node) -> bool: return k.is_ancestor_of(l))).map(func(l: Label) -> String: return l.text)).is_empty()
 
 
 func test_lettering_too_small_to_read_from_the_map_camera_is_left_off_outside_the_title_block() -> void:
