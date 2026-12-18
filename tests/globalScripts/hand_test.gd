@@ -75,6 +75,44 @@ func test_a_tree_its_host_stopped_passing_the_mouse_to_no_longer_hides_the_hand(
 	SaveManager.save = real
 
 
+## A farm tree on a page (a SubViewport, as on the TV or the depot sheet) its host passed a motion on.
+func _tree_on_page() -> UpgradeTree:
+	SaveManager.save = SaveGame.new()
+	var host: Node3D = auto_free(Node3D.new())
+	var page := SubViewport.new()
+	page.size = Vector2i(1200, 700)
+	page.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var tree: UpgradeTree = preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate()
+	tree.rules = FarmTree
+	page.add_child(tree)
+	host.add_child(page)
+	add_child(host)
+	tree.size = Vector2(1200, 700)
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(600, 350)
+	get_window().window_input.emit(motion)
+	page.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
+	page.push_input(motion, true)
+	return tree
+
+
+func test_a_host_letting_go_of_the_mouse_brings_the_hand_back_without_a_mouse_move() -> void:
+	var real := SaveManager.save
+	var tree := _tree_on_page()
+	assert_object(Hand.tree_under_mouse()).is_same(tree)
+	UpgradeTree.mouse_left(tree.get_viewport() as SubViewport)  # Esc: the camera leaves the TV.
+	assert_object(Hand.tree_under_mouse()).is_null()
+	SaveManager.save = real
+
+
+func test_a_tree_page_put_away_no_longer_hides_the_hand_without_a_mouse_move() -> void:
+	var real := SaveManager.save
+	var tree := _tree_on_page()
+	(tree.get_viewport().get_parent() as Node3D).hide()  # The depot sheet rolled up, the TV dark.
+	assert_object(Hand.tree_under_mouse()).is_null()
+	SaveManager.save = real
+
+
 func test_a_tooltip_is_shown_at_once_the_first_time_its_text_is_hovered() -> void:
 	assert_float(HandScript.tooltip_delay(false)).is_equal(0.0)
 

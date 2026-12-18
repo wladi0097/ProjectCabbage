@@ -513,8 +513,13 @@ func _state(id: String, save: SaveGame) -> int:
 ## Node `id` was just bought (`before`: _states before it): its stamp starts, and an ink line runs out
 ## to each upgrade that purchase opened, which shows as it was until the line arrives.
 func _purchased(id: String, before: Dictionary, save: SaveGame) -> void:
-	# What this purchase opens the player watched open: seen at once, never marked NEW.
-	mark_seen(rules, unseen(rules, save).filter(func(n: String) -> bool: return not _fresh.has(n)), save)
+	# What this purchase opens right under it (its children, or anything on view) the player watched
+	# open: seen at once, never marked NEW. What it unlocks off view elsewhere (an `after`) stays NEW.
+	var wheel := _wheel()
+	var view := Rect2(Vector2.ZERO, size)
+	mark_seen(rules, unseen(rules, save).filter(func(n: String) -> bool:
+		return not _fresh.has(n) and (rules.node_data(n).parent == id
+				or _body(n, wheel[0] + rules.node_data(n).at * wheel[1], wheel[2]).intersects(view))), save)
 	if not _flows.is_empty():
 		_land_flows()  # A second purchase before the last lines arrived: those land at once.
 	_approved.play()
@@ -625,9 +630,20 @@ static func apply_effect(node: Dictionary, save: SaveGame) -> void:
 
 ## Whether the mouse is on this tree: inside it, shown, and it heard mouse event `frame` (the window's
 ## latest, Hand.tree_under_mouse): a host that stopped passing it the mouse (the camera gone from the
-## map table or the TV) no longer counts.
+## map table or the TV) no longer counts, nor does a tree gone dark or on a page put away.
 func has_mouse(frame: int) -> bool:
-	return _mouse_in and is_visible_in_tree() and _heard >= frame
+	return _mouse_in and is_visible_in_tree() and _heard >= frame and light > 0.0 \
+			and page_on_show(get_viewport() as SubViewport)
+
+
+## The host of page `page` stops passing it the mouse (the mouse left it, or the camera left): the
+## page hears the mouse go, and every tree on it lets go at once (no mouse move needed to bring the
+## desk hand back; a SubViewport's own exit doesn't reach its controls).
+static func mouse_left(page: SubViewport) -> void:
+	page.notification(NOTIFICATION_VP_MOUSE_EXIT)
+	for tree: UpgradeTree in page.get_tree().get_nodes_in_group(&"upgrade_trees"):
+		if tree._mouse_in and tree.get_viewport() == page:
+			tree.notification(NOTIFICATION_MOUSE_EXIT)
 
 
 func _gui_input(event: InputEvent) -> void:

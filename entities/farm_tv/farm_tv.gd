@@ -314,7 +314,7 @@ func _input(event: InputEvent) -> void:
 		_set_cursor()
 		return
 	if was_on:
-		_screen.notification(NOTIFICATION_VP_MOUSE_EXIT)
+		UpgradeTree.mouse_left(_screen)
 	_set_cursor()
 	var button := mouse as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
@@ -474,7 +474,7 @@ func _switch(channel: int) -> void:
 	$ChannelStatic.cue(screen_frame().origin)  # The hiss under the picture's snow.
 	if _on_glass:
 		_on_glass = false
-		_screen.notification(NOTIFICATION_VP_MOUSE_EXIT)
+		UpgradeTree.mouse_left(_screen)
 	_show_channel()
 
 
@@ -674,7 +674,7 @@ func _pan(to_tv: bool) -> void:
 		_tween.tween_method(_set_power, _power, 0.0, OFF_TIME)
 	if _on_glass:
 		_on_glass = false
-		_screen.notification(NOTIFICATION_VP_MOUSE_EXIT)
+		UpgradeTree.mouse_left(_screen)
 	if not to_tv:
 		_hover_back(false)
 		_hover_map(false)

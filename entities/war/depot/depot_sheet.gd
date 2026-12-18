@@ -488,15 +488,20 @@ func _let_go() -> void:
 	_held_for = 0.0
 
 
+## The map table stops passing the mouse to the page (it left the tree, or the camera left the table).
+func drop_mouse() -> void:
+	if _tree_in != null:
+		UpgradeTree.mouse_left(_page)
+		_tree_in = null
+
+
 ## The map table's mouse at art pixel `pixel`: taken (true) while it is over a research tree (or a
 ## hold or pan begun there), handed into the page for the tree; else left to spot_at and press.
 func take_mouse(event: InputEventMouse, pixel: Vector2) -> bool:
 	var over: UpgradeTree = _tree if _art_rect(_tree).has_point(pixel) else null
 	var held := _tree_in != null and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not event is InputEventMouseButton
 	if over == null and not held:
-		if _tree_in != null:
-			_page.notification(NOTIFICATION_VP_MOUSE_EXIT)
-			_tree_in = null
+		drop_mouse()
 		return false
 	if over != null and _tree_in == null:
 		_page.notification(NOTIFICATION_VP_MOUSE_ENTER)

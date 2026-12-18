@@ -93,7 +93,13 @@ func lay(to: Vector3, wait := false) -> void:
 	_moving.tween_property(self, "position", to, SLIDE_TIME).from(to + Vector3.LEFT * SLIDE_FROM)
 	_moving.parallel().tween_property(self, "rotation:y", 0.0, SLIDE_TIME).from(SLIDE_TURN)
 	if wiggling:
-		_moving.tween_callback(wiggle)
+		_moving.tween_callback(_wiggle_if_unread)
+
+
+## The slide-in landed: wiggles, unless it was read (calm()) on the way in.
+func _wiggle_if_unread() -> void:
+	if wiggling:
+		wiggle()
 
 
 ## Nudges now and every NUDGE_EVERY s after, until calm().

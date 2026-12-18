@@ -199,6 +199,38 @@ func test_a_node_revealed_by_your_own_purchase_is_not_new() -> void:
 	assert_array(tree.new_tags()).is_empty()
 
 
+func test_a_purchase_marks_new_what_it_unlocks_far_off_screen_but_not_its_own_children() -> void:
+	var save := SaveGame.new()
+	var cards := PackedStringArray([SaveGame.DESK_CARD])
+	for node: Dictionary in Projector.NODES:
+		for card: String in node.get("needs", []) + [node.get("research", ""), node.get("lock", "")]:
+			if card != "" and not cards.has(card):
+				cards.append(card)
+	save.stamped = cards
+	for start: String in ["storage_4", "conveyor_4", "mat_6"]:
+		var id := start
+		while id != "":
+			if not save.tree_bought.has(id):
+				save.tree_bought.append(id)
+			id = Projector.node_data(id).parent
+	save.coins = 100000
+	var tree := _tree(Projector, save)
+	tree._process(UpgradeTree.SEEN_TIME + 0.1)  # Everything showing so far is seen.
+	var at: Vector2 = tree._wheel()[0] + Projector.node_data("coin_limit_1").at * tree._wheel()[1]
+	tree._pan += tree.size / 2.0 - at  # On the treasury: the conveyors and the mat off screen.
+	tree._process(0.016)
+	assert_bool(Projector.can_buy("coin_limit_1", save)).is_true()
+	_hold(tree, "coin_limit_1", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.tree_bought.has("coin_limit_1")).is_true()
+	tree._process(UpgradeTree.FLOW_TIME + 0.1)
+	assert_bool(save.tree_seen.has("coin_limit_2")).override_failure_message("its own child").is_true()
+	assert_bool(tree.new_tags().has("coin_limit_2")).is_false()
+	assert_bool(tree.new_tags().has("conveyor_5")).is_true()
+	assert_bool(tree.new_tags().has("mat_7")).is_true()
+	var marked := tree.edge_marks().map(func(mark: Array) -> String: return mark[0])
+	assert_bool(marked.has("conveyor_5")).is_true()
+
+
 func test_a_node_unlocked_from_elsewhere_while_you_were_away_is_new_on_the_next_open() -> void:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(["projector", "street_posters"])

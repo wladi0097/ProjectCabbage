@@ -41,6 +41,17 @@ func test_a_calmed_new_structure_slip_lies_still_for_good() -> void:
 	assert_float(paper.rotation.z).is_equal(0.0)
 
 
+func test_a_new_structure_slip_read_while_it_slides_in_never_starts_wiggling() -> void:
+	var slip := _slip()
+	slip.debut("cannon")
+	slip.lay(Vector3.ZERO)
+	slip._moving.custom_step(WarSlip.SLIDE_TIME / 2.0)
+	slip.calm()  # Hovered on the way in.
+	slip._moving.custom_step(1.0)
+	assert_bool(slip.wiggling).is_false()
+	assert_object(slip._wiggle).is_null()
+
+
 func test_filing_the_new_structure_slip_stops_its_wiggle() -> void:
 	var slip := _slip()
 	slip.debut("cannon")

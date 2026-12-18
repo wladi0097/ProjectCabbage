@@ -172,7 +172,7 @@ func test_every_square_before_the_last_six_follows_the_curve_and_fits_the_starti
 
 
 func test_the_square_before_the_set_prices_does_not_promise_a_third_more_for_the_next() -> void:
-	TranslationServer.set_locale("en")
+	TranslationServer.set_locale("en")  # Put back in after_test.
 	var save := _farm()
 	save.farm_plots = FarmScreen.MAX_PLOTS - 7
 	FarmScreen.ensure(save)

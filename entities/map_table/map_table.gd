@@ -1154,6 +1154,9 @@ func _pan(to_map: bool) -> void:
 		_pan_tween.parallel().tween_callback(_view_out_sound.cue.bind(_lay.global_position)) \
 				.set_delay(light_off_after(_view))
 		_hover(&"")
+		var open := sheet_of(shown)
+		if open is DepotSheet:
+			(open as DepotSheet).drop_mouse()  # The depot's tree lets go now, not at the next mouse move.
 
 
 ## The table lit as `t` of the way (0 desk, 1 here) along the glide here: its lamps, the tally's
