@@ -368,10 +368,16 @@ func nudge(toward := Vector3.ZERO, strength := 1.0) -> void:
 		_lifting.kill()
 	var slide := basis.inverse() * Vector3(toward.x, 0.0, toward.z).normalized() * NUDGE_SLIDE * strength
 	_lifting = create_tween().set_trans(Tween.TRANS_SINE)
-	_lifting.tween_property(_look, "position", Vector3(slide.x, NUDGE_LIFT * strength, slide.z), NUDGE_OUT)
+	nudge_steps(_lifting, _look, slide, strength)
+
+
+## The nudge's moves on `tween` for paper `look` (at rest at its parent's origin): up and `slide`, the
+## rock, back down. Shared with the war sheet's NEW STRUCTURE ON SITE slip (WarSlip.wiggle).
+static func nudge_steps(tween: Tween, look: Node3D, slide := Vector3.ZERO, strength := 1.0) -> void:
+	tween.tween_property(look, "position", Vector3(slide.x, NUDGE_LIFT * strength, slide.z), NUDGE_OUT)
 	for z in [NUDGE_ROCK, -NUDGE_ROCK, NUDGE_ROCK * 0.5, 0.0]:
-		_lifting.tween_property(_look, "rotation:z", z * strength, NUDGE_STEP)
-	_lifting.tween_property(_look, "position", Vector3.ZERO, NUDGE_OUT)
+		tween.tween_property(look, "rotation:z", z * strength, NUDGE_STEP)
+	tween.tween_property(look, "position", Vector3.ZERO, NUDGE_OUT)
 
 
 ## Arcs from where it is to `to` (turned `yaw`), out of reach on the way; `grabbable` says whether

@@ -14,6 +14,10 @@ extends Node3D
 const SLIDE_FROM := 1.2
 const SLIDE_TURN := 0.2
 const SLIDE_TIME := 0.32
+## The debut slip, from when it lies until hovered (calm) or taken away, nudges like a form in the tray
+## asking to be picked up (UpgradeCard.nudge_steps), one nudge every NUDGE_EVERY s (the tray's beat:
+## UpgradeDesk.HINT_BEAT checks of SHOCK_CHECK).
+const NUDGE_EVERY := 3.0
 ## Per building kind (WarMap.DEBUT_KINDS): its name, its line, what it does in plain words (keys).
 const STRUCTURES := {
 	cannon = ["SUPERVISOR'S TOWER", "Someone is always watching. Occasionally, someone throws something.",
@@ -36,11 +40,15 @@ const STRUCTURES := {
 
 ## The final slip waits for a click (file); the debut slip never does.
 var waiting := false
+## The debut slip is asking to be read (wiggle) until hovered or taken away (calm).
+var wiggling := false
 
 var _moving: Tween
+var _wiggle: Tween
 
 @onready var _page: SubViewport = $Page
 @onready var _paper: ShaderMaterial = $Paper.material_override
+@onready var _look: Node3D = $Paper
 @onready var _slide_sound: SoundCue = $Slide
 
 
@@ -51,6 +59,7 @@ func _ready() -> void:
 ## Prints the NEW STRUCTURE ON SITE slip for building kind `kind` (STRUCTURES): its name only.
 func debut(kind: String) -> void:
 	_print("NEW STRUCTURE ON SITE", STRUCTURES[kind][0], "", "", "Removed at START.", false)
+	wiggling = true
 
 
 ## Prints FINAL ACQUISITION for the site called `site_name` with its `briefing` (keys).
@@ -83,6 +92,26 @@ func lay(to: Vector3, wait := false) -> void:
 	_moving = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_moving.tween_property(self, "position", to, SLIDE_TIME).from(to + Vector3.LEFT * SLIDE_FROM)
 	_moving.parallel().tween_property(self, "rotation:y", 0.0, SLIDE_TIME).from(SLIDE_TURN)
+	if wiggling:
+		_moving.tween_callback(wiggle)
+
+
+## Nudges now and every NUDGE_EVERY s after, until calm().
+func wiggle() -> void:
+	calm()
+	wiggling = true
+	_wiggle = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	UpgradeCard.nudge_steps(_wiggle, _look)
+	_wiggle.tween_interval(NUDGE_EVERY - 2.0 * UpgradeCard.NUDGE_OUT - 4.0 * UpgradeCard.NUDGE_STEP)
+
+
+## Stops asking to be read, for good (until the next debut): the paper back at rest.
+func calm() -> void:
+	wiggling = false
+	if _wiggle != null:
+		_wiggle.kill()
+	_look.position = Vector3.ZERO
+	_look.rotation.z = 0.0
 
 
 ## Slides off to the left and is gone. Whether it was showing.
@@ -90,6 +119,7 @@ func file() -> bool:
 	if not visible:
 		return false
 	waiting = false
+	calm()
 	_slide_sound.cue(global_position)
 	_still()
 	_moving = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
@@ -102,6 +132,7 @@ func file() -> bool:
 ## Gone at once.
 func put_away() -> void:
 	_still()
+	calm()
 	waiting = false
 	hide()
 

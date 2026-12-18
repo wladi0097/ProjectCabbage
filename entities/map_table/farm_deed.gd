@@ -37,6 +37,8 @@ const PIXELS_PER_METRE := 1000.0
 ## The stamp box on the form (px from its top left corner): where a click stamps; START HAGGLING.
 const STAMP_BOX := Rect2(500, 790, 280, 210)
 const HAGGLE_BOX := Rect2(44, 596, 732, 140)
+## The declaration of war's stamp art, one per language (war_ink).
+const WAR_INK := "res://assets/sprites/war_stamp/%s.png"
 ## The boxes a click takes (box_at: the spots FarmRegister takes clicks on): on the deed, and on the
 ## record while it lies over it.
 const DEED_BOXES := {&"deed_stamp": STAMP_BOX, &"deed_haggle": HAGGLE_BOX}
@@ -274,6 +276,13 @@ func fill(called: String, at: StringName, price: Dictionary, lacks := {}, reason
 	print_haggle()
 
 
+## The WAR stamp art for `locale` (assets/sprites/war_stamp: the trailer's runny red rubber stamp with
+## the word in that language, made by tools/war_stamp/make_war_stamps.py); English for any other.
+static func war_ink(locale := TranslationServer.get_locale()) -> String:
+	var path := WAR_INK % locale.get_slice("_", 0)
+	return path if ResourceLoader.exists(path) else WAR_INK % "en"
+
+
 ## Letters the filled paper as form `kind` (FORMS): its form line, price head, small print and
 ## stamp; `strip` is what the strip of one that cannot be stamped says (a key; "": the form's own).
 func letter(kind: StringName, strip := "") -> void:
@@ -281,6 +290,13 @@ func letter(kind: StringName, strip := "") -> void:
 	($Page/Form/FormLine as Label).text = form.form
 	($Page/Form/PriceHead as Label).text = form.head
 	($Page/Form/Imprint/Word as Label).text = form.seal
+	# A declaration of war gets the trailer's hand-slammed WAR (war_ink) instead of the plain word.
+	var war := kind == &"war"
+	($Page/Form/Imprint/Word as Label).visible = not war
+	var ink := $Page/Form/Imprint/Ink as TextureRect
+	ink.visible = war
+	if war:
+		ink.texture = load(war_ink())
 	_small_print.text = form.note
 	($Page/Form/Strip/Word as Label).text = strip if strip != "" else form.strip
 	reprint()

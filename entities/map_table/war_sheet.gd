@@ -506,6 +506,7 @@ func _show_note(on: bool) -> void:
 	_noting = on
 	if on:
 		_note_paper.show_structure(debut)
+		_slip.calm()  # Read: it stops asking.
 	if _note_fade != null:
 		_note_fade.kill()
 	_note_fade = create_tween()

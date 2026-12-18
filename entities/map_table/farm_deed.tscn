@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://entities/map_table/negotiation_letter.tscn" id="letter_scene"]
 [ext_resource type="Shader" path="res://assets/shaders/map_sheet.gdshader" id="2_shader"]
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="sfx_cue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/war_stamp/en.png" id="war_ink"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_1.wav" id="sfx_deed_slide_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_2.wav" id="sfx_deed_slide_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_3.wav" id="sfx_deed_slide_3"]
@@ -719,6 +720,19 @@ theme_override_font_sizes/font_size = 62
 text = "ACQUIRED"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Ink" type="TextureRect" parent="Page/Form/Imprint"]
+visible = false
+self_modulate = Color(0.588, 0.063, 0.086, 1)
+layout_mode = 0
+offset_left = -103.5
+offset_top = -146.0
+offset_right = 331.5
+offset_bottom = 174.0
+mouse_filter = 2
+texture = ExtResource("war_ink")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Strip" type="ColorRect" parent="Page/Form"]
 visible = false
