@@ -235,28 +235,28 @@ border_color = Color(0.11, 0.125, 0.118, 0.9)
 [sub_resource type="FontVariation" id="GreenInkJP"]
 base_font = ExtResource("15_ink_jp")
 variation_opentype = {
-2003265652: 350
+2003265652: 560
 }
 
 [sub_resource type="FontVariation" id="GreenInkKR"]
 base_font = ExtResource("15_ink_kr")
 variation_opentype = {
-2003265652: 350
+2003265652: 560
 }
 
 [sub_resource type="FontVariation" id="GreenInkSC"]
 base_font = ExtResource("15_ink_sc")
 variation_opentype = {
-2003265652: 350
+2003265652: 560
 }
 
 [sub_resource type="FontVariation" id="GreenInk"]
 fallbacks = Array[Font]([SubResource("GreenInkJP"), SubResource("GreenInkKR"), SubResource("GreenInkSC")])
 base_font = ExtResource("15_ink")
 variation_opentype = {
-2003265652: 350
+2003265652: 470
 }
-spacing_glyph = 1
+spacing_glyph = 4
 
 [sub_resource type="ViewportTexture" id="PencilTex"]
 viewport_path = NodePath("PencilPage")
@@ -404,14 +404,17 @@ texture = ExtResource("14_tutorial")
 [node name="PickUp" type="Label" parent="Page/Sheet/Tutorial"]
 layout_mode = 0
 offset_left = 1052.0
-offset_top = 174.0
+offset_top = 186.0
 offset_right = 2560.0
 offset_bottom = 380.0
-theme_override_colors/font_color = Color(0.149, 0.408, 0.243, 0.92)
+theme_override_colors/font_color = Color(0.118, 0.345, 0.204, 1)
+theme_override_colors/font_outline_color = Color(0.875, 0.886, 0.859, 1)
+theme_override_constants/outline_size = 16
 theme_override_fonts/font = SubResource("GreenInk")
-theme_override_constants/line_spacing = -9
-theme_override_font_sizes/font_size = 60
+theme_override_constants/line_spacing = -6
+theme_override_font_sizes/font_size = 52
 text = "Pick up a staff member from the desk"
+uppercase = true
 autowrap_mode = 3
 script = ExtResource("fit_2d")
 lines = 2
@@ -419,17 +422,36 @@ lines = 2
 [node name="SetDown" type="Label" parent="Page/Sheet/Tutorial"]
 layout_mode = 0
 offset_left = 612.0
-offset_top = 894.0
+offset_top = 902.0
 offset_right = 1150.0
-offset_bottom = 1300.0
-theme_override_colors/font_color = Color(0.149, 0.408, 0.243, 0.92)
+offset_bottom = 1160.0
+theme_override_colors/font_color = Color(0.118, 0.345, 0.204, 1)
+theme_override_colors/font_outline_color = Color(0.875, 0.886, 0.859, 1)
+theme_override_constants/outline_size = 16
 theme_override_fonts/font = SubResource("GreenInk")
-theme_override_constants/line_spacing = -9
-theme_override_font_sizes/font_size = 60
+theme_override_constants/line_spacing = -6
+theme_override_font_sizes/font_size = 52
 text = "Set them down in the green area"
+uppercase = true
 autowrap_mode = 3
 script = ExtResource("fit_2d")
-lines = 4
+lines = 3
+
+[node name="Caption" type="Label" parent="Page/Sheet/Tutorial"]
+layout_mode = 0
+offset_left = 600.0
+offset_top = 1186.0
+offset_right = 1100.0
+offset_bottom = 1244.0
+theme_override_colors/font_color = Color(0.118, 0.345, 0.204, 1)
+theme_override_colors/font_outline_color = Color(0.875, 0.886, 0.859, 1)
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = SubResource("GreenInk")
+theme_override_font_sizes/font_size = 38
+text = "Fig. 1: Deployment procedure"
+vertical_alignment = 2
+uppercase = true
+script = ExtResource("fit_2d")
 
 [node name="TutorialStart" type="TextureRect" parent="Page/Sheet"]
 visible = false
@@ -443,14 +465,17 @@ texture = ExtResource("16_start")
 [node name="Press" type="Label" parent="Page/Sheet/TutorialStart"]
 layout_mode = 0
 offset_left = 360.0
-offset_top = 44.0
+offset_top = 52.0
 offset_right = 1100.0
 offset_bottom = 180.0
-theme_override_colors/font_color = Color(0.149, 0.408, 0.243, 0.92)
+theme_override_colors/font_color = Color(0.118, 0.345, 0.204, 1)
+theme_override_colors/font_outline_color = Color(0.875, 0.886, 0.859, 1)
+theme_override_constants/outline_size = 16
 theme_override_fonts/font = SubResource("GreenInk")
-theme_override_constants/line_spacing = -9
-theme_override_font_sizes/font_size = 60
+theme_override_constants/line_spacing = -6
+theme_override_font_sizes/font_size = 52
 text = "Press START"
+uppercase = true
 autowrap_mode = 3
 script = ExtResource("fit_2d")
 lines = 1
