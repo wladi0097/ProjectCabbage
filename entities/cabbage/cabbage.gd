@@ -126,9 +126,9 @@ const QUIVER := 0.012
 const SHAKE_SPEED := Vector2(14.0, 60.0)
 const ROT_PUFF := preload("res://entities/cabbage/rot_puff.tscn")
 ## A rotten one gives off faint stink lines (STINK_LINES), so it reads as rotten from above; at most
-## STINK_CAP on the desk at once (later ones go without, the frame time stays flat). The lines face
-## the camera and drift along the desk camera's up (their gravity), so on screen they rise straight up
-## from the head whichever way it lies.
+## STINK_CAP on the desk at once (later ones go without, the frame time stays flat). The lines ride
+## with the head (flicked, carried, pulled out) but not its tumble, face the camera and rise along the
+## desk camera's up, so on screen they rise straight up from the head whichever way it rolls.
 const STINK_LINES := preload("res://entities/components/stink_lines.tscn")
 const STINK_CAP := 12
 ## Pulled out through the window gap it stretches up to PULL_STRETCH longer along the pull (a refused

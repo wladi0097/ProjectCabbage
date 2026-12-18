@@ -1085,6 +1085,17 @@ func test_past_the_stink_cap_more_rotten_cabbages_on_the_desk_give_off_no_more_s
 	assert_int(get_tree().get_nodes_in_group(&"stink_lines").size()).is_equal(maxi(already, Cabbage.STINK_CAP))
 
 
+func test_stink_lines_ride_with_the_head_but_keep_rising_up_however_it_tumbles() -> void:
+	var cabbage := spawn(func(c: Cabbage) -> void: c.rotten = true)
+	var lines := cabbage.get_node("StinkLines/Lines") as CPUParticles3D
+	assert_bool(lines.local_coords).override_failure_message("a flicked head would leave its wisps behind").is_true()
+	cabbage.freeze = true  # Out of the physics: moved and turned only by hand, as carried or pulled out.
+	cabbage.global_transform = Transform3D(Basis.from_euler(Vector3(1.2, 0.4, 2.0)), Vector3(0.7, 1.1, 0.3))
+	await get_tree().process_frame
+	assert_vector(lines.global_position).is_equal_approx(cabbage.global_position, Vector3.ONE * 0.001)
+	assert_bool(lines.global_basis.is_equal_approx(Basis.IDENTITY)).override_failure_message("the wisps rolled with the head").is_true()
+
+
 ## Steps every running tween `seconds` of game time at once: no frame drops in between.
 func _step(seconds: float) -> void:
 	for tween in get_tree().get_processed_tweens():
