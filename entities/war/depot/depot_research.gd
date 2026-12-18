@@ -261,10 +261,14 @@ const UNREST_CARD := "civil_unrest"
 
 
 static func node_data(id: String) -> Dictionary:
-	for node: Dictionary in NODES:
-		if node.id == id:
-			return node
-	return {}
+	if _by_id.is_empty():
+		for node: Dictionary in NODES:
+			_by_id[node.id] = node
+	return _by_id.get(id, {})
+
+
+## NODES by id, built on the first lookup (a tree redraw looks nodes up thousands of times).
+static var _by_id := {}
 
 
 ## Whether node `id` is the GENERAL department or one of its chains (paid in coins, in tree_bought).

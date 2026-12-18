@@ -487,10 +487,14 @@ static func unlocked(save: SaveGame) -> bool:
 
 
 static func node_data(id: String) -> Dictionary:
-	for node: Dictionary in NODES:
-		if node.id == id:
-			return node
-	return {}
+	if _by_id.is_empty():
+		for node: Dictionary in NODES:
+			_by_id[node.id] = node
+	return _by_id.get(id, {})
+
+
+## NODES by id, built on the first lookup (a tree redraw looks nodes up thousands of times).
+static var _by_id := {}
 
 
 ## The zoom the opened-up view settles at: ZOOM_WIDE, ZOOM_NUCLEAR once NUCLEAR_CARD is stamped.
@@ -506,8 +510,12 @@ static func wide(save: SaveGame) -> bool:
 ## The terminal is in, every desk card node `id` names in `needs` is stamped, and a farm is owned if
 ## it is `needs_farm`.
 static func _cards_in(node: Dictionary, save: SaveGame) -> bool:
-	return unlocked(save) and node.get("needs", []).all(func(card: String) -> bool: return save.stamped.has(card)) \
-			and (not node.get("needs_farm", false) or not save.farms_owned.is_empty())
+	if not unlocked(save) or (node.get("needs_farm", false) and save.farms_owned.is_empty()):
+		return false
+	for card: String in node.get("needs", []):
+		if not save.stamped.has(card):
+			return false
+	return true
 
 
 ## Shown: it and its ancestors have their cards (a whole branch shows with its feature), or the

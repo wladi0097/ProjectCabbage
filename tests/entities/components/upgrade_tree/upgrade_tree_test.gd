@@ -53,6 +53,23 @@ func test_the_projector_tree_still_buys_with_coins() -> void:
 	assert_array(paid).is_equal([["slogan_1", Projector.price_of("slogan_1", save)]])
 
 
+func test_a_purchase_redraws_only_the_node_it_bought_not_the_whole_tree() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["projector", "street_posters"])
+	save.coins = 1000000000  # Rich: nothing else turns affordable or out of reach with the purchase.
+	var tree := _tree(Projector, save)
+	var drawn: Dictionary = tree._item_keys.duplicate(true)
+	assert_int(tree._items.size()).is_equal(Projector.NODES.size())
+	_hold(tree, "slogan_1", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.tree_bought.has("slogan_1")).is_true()
+	var redrawn := []
+	for id: String in drawn:
+		if tree._item_keys[id] != drawn[id]:
+			redrawn.append(id)
+	# A whole redraw of the tree is a hitch on every purchase.
+	assert_array(redrawn).is_equal(["slogan_1"])
+
+
 func test_the_trees_titles_follow_a_change_of_language() -> void:
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
