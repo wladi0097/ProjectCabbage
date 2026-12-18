@@ -536,7 +536,7 @@ func _open_files() -> void:
 		_liftable(card)
 		card.draw.connect(_draw_report.bind(card, BossReport.report(id), id))
 		_reports.add_child(card)
-	for m in files_order(Profile.filed()):
+	for m in files_order(Profile.filed(), SaveManager.save.milestones):
 		var card := Control.new()
 		card.custom_minimum_size = CARD
 		_liftable(card)
@@ -767,10 +767,19 @@ static func apply(save: SaveGame, m: Dictionary) -> void:
 
 
 ## The FILES grid's order: the `filed` memos (Profile.filed) newest first, then the rest in MEMOS order.
-## Only files_memos().
-static func files_order(filed: PackedStringArray) -> Array[Dictionary]:
+## The filed ones earned in this save (`earned`, save.milestones) come first, the last earned on top, so a
+## memo filed long ago in another save still tops the grid when it is earned again. Only files_memos().
+static func files_order(filed: PackedStringArray, earned := PackedStringArray()) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var shown := files_memos()
+	var order := PackedStringArray()
+	for id in filed:
+		if not earned.has(id):
+			order.append(id)
+	for id in earned:
+		if filed.has(id):
+			order.append(id)
+	filed = order
 	for i in range(filed.size() - 1, -1, -1):
 		var m := memo(filed[i])
 		if shown.has(m):

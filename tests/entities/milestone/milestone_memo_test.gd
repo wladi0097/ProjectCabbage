@@ -127,6 +127,23 @@ func test_the_files_list_the_filed_memos_newest_first_then_the_rest_in_order() -
 	assert_array(ids.slice(0, 4)).is_equal(["units_100", "units_25", "units_10", "units_250"])
 
 
+func test_the_memo_earned_last_in_this_save_is_the_first_card_even_if_it_was_filed_long_ago() -> void:
+	var filed := PackedStringArray(["units_10", "units_25", "units_100"])  # Profile-wide, first filing order.
+	var earned := PackedStringArray(["units_25", "units_10"])  # This save earned units_10 last.
+	var ids := Memo.files_order(filed, earned).map(func(m: Dictionary) -> String: return m.id)
+
+	assert_array(ids.slice(0, 2)).is_equal(["units_10", "units_25"])
+
+
+func test_memos_filed_only_in_other_saves_follow_this_saves_memos_newest_first() -> void:
+	var filed := PackedStringArray(["units_10", "units_25", "units_100", "harvest_1"])
+	var earned := PackedStringArray(["units_10"])
+	var ids := Memo.files_order(filed, earned).map(func(m: Dictionary) -> String: return m.id)
+
+	assert_array(ids.slice(0, 4)).is_equal(["units_10", "harvest_1", "units_100", "units_25"])
+	assert_int(ids.size()).is_equal(Memo.files_memos().size())
+
+
 func test_a_retired_memo_id_in_an_old_save_is_left_out_of_the_files() -> void:
 	var save := SaveGame.new()
 	save.milestones = PackedStringArray(["retired_memo", "units_10"])
