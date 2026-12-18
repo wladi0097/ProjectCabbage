@@ -366,11 +366,13 @@ func test_the_farm_output_branch_shows_only_once_a_farm_is_owned() -> void:
 	assert_bool(FarmTree.is_shown("farm_mult_3", save)).is_false()  # x20 and x30 wait for STRUCTURED FARM.
 	assert_bool(FarmTree.can_buy("farm_mult_1", save)).is_true()
 	save.stamped.append("structured_farm")
+	assert_bool(FarmTree.is_shown("farm_mult_3", save)).is_false()  # x30 comes in the war, with the senior assets.
+	save.stamped.append("unit_senior")
 	assert_bool(FarmTree.is_shown("farm_mult_3", save)).is_true()
 
 
 func test_farm_output_nodes_raise_every_farm_squares_multiplier_from_ten_to_fifteen_twenty_then_thirty() -> void:
-	var save := _save(["farm_terminal", "archive_capacity", "structured_farm"], 0, 1000000)
+	var save := _save(["farm_terminal", "archive_capacity", "structured_farm", "unit_senior"], 0, 1000000)
 	save.farms_owned.append("site_a")
 	assert_float(save.farm_square_mult).is_equal(10.0)
 	for step: Array in [["farm_mult_1", 15.0], ["farm_mult_2", 20.0], ["farm_mult_3", 30.0]]:
@@ -404,7 +406,7 @@ func _ring_save(cards: Array = []) -> SaveGame:
 
 
 func test_structured_farm_opens_the_dearer_ring_of_the_farm_tree() -> void:
-	var save := _ring_save()
+	var save := _ring_save(Projector.GATE_CARDS)  # The ring's war steps wait for those too.
 	assert_bool(FarmTree.wide(save)).is_false()
 	for id: String in RING + MOVED:
 		assert_bool(FarmTree.is_shown(id, save)).override_failure_message(id).is_false()
@@ -431,7 +433,8 @@ func test_an_old_save_keeps_a_farm_tree_node_that_moved_behind_structured_farm()
 	assert_bool(FarmTree.is_shown("farm_mult_2", save)).is_true()
 	assert_bool(FarmTree.is_bought("farm_mult_2", save)).is_true()
 	assert_float(save.farm_square_mult).is_equal(20.0)
-	# And the run past it stays open: x30 shows and can be bought without the card.
+	# And the run past it stays open without the card: x30 shows once its own war card is in.
+	save.stamped.append("unit_senior")
 	assert_bool(FarmTree.is_shown("farm_mult_3", save)).is_true()
 	assert_bool(FarmTree.buy("farm_mult_3", save)).is_true()
 	assert_float(save.farm_square_mult).is_equal(30.0)
@@ -439,7 +442,7 @@ func test_an_old_save_keeps_a_farm_tree_node_that_moved_behind_structured_farm()
 
 
 func test_seed_beds_raise_a_farm_squares_seeds_from_two_to_three_four_then_six() -> void:
-	var save := _ring_save(["structured_farm"])
+	var save := _ring_save(["structured_farm", "unit_pult"])
 	assert_int(save.farm_slots).is_equal(2)
 	for step: Array in [["farm_slots_1", 3], ["farm_slots_2", 4], ["farm_slots_3", 6]]:
 		var was := save.farm_slots
@@ -578,7 +581,7 @@ func test_the_estate_rotation_policy_waits_for_one_in_one_out_and_a_farm() -> vo
 	assert_bool(save.farm_bought.has(FarmScreen.FARM_REPLANT)).is_true()
 
 
-func test_the_fourth_and_fifth_farm_hand_and_tractor_wait_for_structured_farm_then_make_five_of_each() -> void:
+func test_the_fourth_farm_hand_and_tractor_wait_for_structured_farm_and_the_fifth_for_the_war_unit_cards() -> void:
 	var save := _ring_save()
 	for id: String in ["hand_speed", "hand_3", "tractor_2", "tractor_speed", "tractor_3"]:
 		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
@@ -588,23 +591,57 @@ func test_the_fourth_and_fifth_farm_hand_and_tractor_wait_for_structured_farm_th
 	save.stamped.append("structured_farm")
 	save.farm_hands = 3
 	save.farm_tractors = 3
-	for id: String in ["hand_4", "hand_5", "tractor_4", "tractor_5"]:
+	for id: String in ["hand_4", "tractor_4"]:
+		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
+	for id: String in ["hand_5", "tractor_5"]:  # The war's CH2 steps (user 2026-12-18).
+		assert_bool(FarmTree.is_shown(id, save)).override_failure_message(id).is_false()
+	save.stamped.append("unit_charge")  # The fifth hand.
+	save.stamped.append("ops_review_1")  # The fifth tractor.
+	for id: String in ["hand_5", "tractor_5"]:
 		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
 	assert_int(save.farm_hands).is_equal(5)
 	assert_int(save.farm_tractors).is_equal(5)
 
 
-func test_the_thinning_quota_nodes_wait_for_the_thinning_card_and_raise_the_cap_from_six_to_eight_then_ten() -> void:
+func test_the_thinning_quota_nodes_wait_for_the_thinning_card_and_raise_the_cap_from_six_to_eight_ten_then_thirteen() -> void:
 	var save := _save(["farm_terminal"], 0, 100000)
 	assert_int(save.thinning_cap).is_equal(MiniDrop.MAX_MINIS)
 	assert_bool(FarmTree.is_shown("thinning_cap_1", save)).is_false()
 	assert_bool(FarmTree.buy("thinning_cap_1", save)).is_false()
 	save.stamped.append("mini_thinning")
-	for step: Array in [["thinning_cap_1", 8], ["thinning_cap_2", 10]]:
+	for step: Array in [["thinning_cap_1", 8], ["thinning_cap_2", 10], ["thinning_cap_3", 13]]:
+		if step[0] == "thinning_cap_3":  # The war's CH2 step waits for OPERATIONS REVIEW II.
+			assert_bool(FarmTree.is_shown(step[0], save)).is_false()
+			save.stamped.append("ops_review_2")
 		var was := save.thinning_cap
 		assert_bool(FarmTree.buy(step[0], save)).override_failure_message(step[0]).is_true()
 		assert_int(save.thinning_cap).is_equal(step[1])
 		assert_float(float(save.thinning_cap) / was).override_failure_message(step[0]).is_greater_equal(1.25)  # Each step felt.
+
+
+func test_the_harvest_quota_waits_for_the_express_couriers_and_sends_tractors_for_two_more_squares() -> void:
+	var save := _ring_save()
+	for id: String in ["tractor_2", "tractor_shift"]:
+		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
+	assert_bool(FarmTree.is_shown("tractor_shift_2", save)).is_false()
+	save.stamped.append("unit_courier")
+	var was := save.farm_tractor_shift
+	assert_bool(FarmTree.buy("tractor_shift_2", save)).is_true()
+	assert_int(save.farm_tractor_shift).is_equal(was + 2)
+	assert_float(float(save.farm_tractor_shift) / was).is_greater_equal(1.25)
+
+
+func test_farm_output_three_waits_for_the_senior_assets_and_seed_beds_three_for_the_cabbage_pult_crews() -> void:
+	var save := _ring_save()
+	save.stamped.append("structured_farm")
+	for id: String in ["farm_mult_2", "farm_slots_1", "farm_slots_2"]:
+		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
+	for id: String in ["farm_mult_3", "farm_slots_3"]:
+		assert_bool(FarmTree.is_shown(id, save)).override_failure_message(id).is_false()
+	save.stamped.append("unit_senior")
+	save.stamped.append("unit_pult")
+	for id: String in ["farm_mult_3", "farm_slots_3"]:
+		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
 
 
 # ---- Chapter 4, part 0: NUCLEAR ----
@@ -612,7 +649,7 @@ func test_the_thinning_quota_nodes_wait_for_the_thinning_card_and_raise_the_cap_
 ## A save with every card and every farm tree node before chapter 4, and Findings without end.
 func _nuclear_save() -> SaveGame:
 	var save := _save(["farm_terminal", "seasonal_workforce", "mechanisation", "golden_cabbage", "green_thumb", "archive_capacity",
-			"structured_farm", "mini_thinning", "standing_seed_order"] + NUCLEAR_CARDS, 0, 1 << 60)
+			"structured_farm", "mini_thinning", "standing_seed_order"] + Projector.GATE_CARDS + NUCLEAR_CARDS, 0, 1 << 60)
 	save.findings_limit = 1 << 61
 	save.farms_owned.append("site_a")
 	for node: Dictionary in FarmTree.NODES:

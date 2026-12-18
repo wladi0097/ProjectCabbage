@@ -337,7 +337,7 @@ Opens the 16 farms abroad, each taken by war. A world chart arrives in the holde
 	# street's full-sale price is 19% higher (save.marketing x TAX_FREE) and the chalked price goes up
 	# with it. The home farms past the fifth are taken by war on the country sheet (the war card,
 	# FarmRegister.WAR_CARD). PROVISIONAL price, paced in tools/pace.py (`python tools/pace.py ch3`).
-	{id = "no_taxes", price = 2500000, also = {findings = 120000}, home_farms = 8, title = "NO MORE TAXES ON CABBAGES", needs = ["world_map"],
+	{id = "no_taxes", price = 1800000, also = {findings = 120000}, home_farms = 8, title = "NO MORE TAXES ON CABBAGES", needs = ["world_map"],
 		body = "Taxing cabbages was found to be an oversight. It has been corrected.
 The 19% tax on cabbages is abolished and the company keeps it: every cabbage sells for 19% more."},
 	# The sea (plain stock: it opens no chapter). A farm abroad can be attacked only in a country next
@@ -369,22 +369,26 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	{id = "route_planning", price = 250000, also = {findings = 5000, stock = 10000}, farms = 6, title = "ISSUE PROJECTED ROUTE OVERLAYS", needs = ["world_map"],
 		body = "While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 600000, also = {findings = 15000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
-		body = "New unit in the personnel depot: RESTRUCTURING CHARGE."},
-	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
+		body = "New unit in the personnel depot: RESTRUCTURING CHARGE.
+Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND."},
+	{id = "bigger_armies", price = 1000000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
-	{id = "tactics", price = 800000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
+	{id = "tactics", price = 550000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
 		body = "The plan may now be revised while it fails.
 You can keep placing staff in a hatched zone after the attack has started."},
-	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
-		body = "New unit in the personnel depot: SENIOR ASSET."},
-	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
-		body = "New unit in the personnel depot: CABBAGE-PULT CREW."},
-	{id = "retreat", price = 1600000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
+	{id = "unit_senior", price = 600000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
+		body = "New unit in the personnel depot: SENIOR ASSET.
+Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION."},
+	{id = "unit_pult", price = 800000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
+		body = "New unit in the personnel depot: CABBAGE-PULT CREW.
+Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III."},
+	{id = "retreat", price = 1100000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
-	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
-		body = "New unit in the personnel depot: EXPRESS COURIER."},
+	{id = "unit_courier", price = 1600000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
+		body = "New unit in the personnel depot: EXPRESS COURIER.
+Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
 	# a slot the sea lanes have not taken (they come first in the queue), and stamped only once the war
 	# line's last cards are too (`waits`: it prints the first one missing), so the end shows while the
@@ -559,6 +563,19 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# minute of income when DEGENERATE MATTER is stamped (~$1.1B/min, tools/pace.py ch4 at 79:51).
 	{id = "no_bad_cabbages", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
+	# The operations reviews (Projector.GATE_CARDS; user 2026-12-18: condensing to 8 and most chains
+	# done by the first war made income explode and every card and node an instant buy). The war line's
+	# unit cards each open a batch of chain ends on the projector and channel 2 as well (their `needs`);
+	# these two open the batches where no unit card fits: CONDENSE III and IV at 10 farms ("after 10
+	# farms", the user), and one in the gap between the cabbage-pult crews and the couriers. Optional
+	# (GameEvents.DRY_LEFT): behind the war line in the queue. Priced in tools/pace.py `ch3`: 1-2 min
+	# of income when they come.
+	{id = "ops_review_1", price = 350000, also = {findings = 20000}, farms = 10, title = "OPERATIONS REVIEW I", needs = ["world_map"],
+		body = "The farms have been counted. The next tier is approved.
+Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR."},
+	{id = "ops_review_2", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
+		body = "Growth has been noted. Growth has been budgeted.
+Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed
@@ -571,7 +588,7 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# 2.5 min of research (tools/pace.py `ch3`).
 	{id = "annexed_grid", price = 2000000, also = {findings = 200000}, farms = 20, title = "ANNEXED POWER GRID: COMPACTOR SUPPLY", needs = ["condense", "retreat"],
 		body = "The annexed countries had a power grid. It now has one customer.
-Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage."},
+Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX and INGOT STANDARD open on the projector."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: the map table puts TO
 	# FARM over TO DESK and the farm TV splits its back key into TO DESK / TO MAP
 	# (MapTable.SHORTCUT_CARD). Dealt as soon as both ends exist: the farm TV (chapter 2) and the map
@@ -1221,6 +1238,10 @@ static func migrate(save: SaveGame) -> void:
 	launch_payload(save)  # A save launched before the payload filed itself: its free drone form is stamped.
 	if save.stamped.has("stars") and not save.stamped.has(TELESCOPE_CARD):
 		save.stamped.append(TELESCOPE_CARD)  # Past the stars card while the telescope was a form of its own: it is at the window.
+	if save.stamped.has("stars"):  # Past chapter 3 before the operations reviews: filed.
+		for card: String in Projector.REVIEW_CARDS:
+			if not save.stamped.has(card):
+				save.stamped.append(card)
 	if save.migration < 5 and save.stamped.has("market_intelligence") and not save.stamped.has("map_readout"):
 		save.stamped.append("map_readout")  # At the map table while its tally still came with it: the tally stays.
 	for nth in mini(save.farms_owned.size(), FARM_GATES.size()):  # Farms bought before their card gated them: the card is filed.

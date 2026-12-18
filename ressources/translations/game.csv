@@ -6744,21 +6744,21 @@ ENGAGE EXPRESS COURIERS,ENGAGE EXPRESS COURIERS,EILKURIERE BEAUFTRAGEN,ПРИВ�
 New unit in the personnel depot: EXPRESS COURIER.,New unit in the personnel depot: EXPRESS COURIER.,Neue Einheit im Personaldepot: EILKURIER.,Новая единица на кадровом складе: ЭКСПРЕСС-КУРЬЕР.,人员补给站新增单位：特快专递员。,Nueva unidad en el depósito de personal: MENSAJERO URGENTE.,人員補給所に新しいユニット：特急便。,Nova unidade no depósito de pessoal: ENTREGADOR EXPRESSO.,Nowa jednostka w składzie personelu: KURIER EKSPRESOWY.,Nouvelle unité au dépôt de personnel : COURSIER EXPRESS.,인력 보급소에 새 유닛: 특급 배송원.,Personel deposunda yeni birim: EKSPRES KURYE.,Nuova unità nel deposito del personale: CORRIERE ESPRESSO.,Nová jednotka v personálním depu: EXPRESNÍ KURÝR.,Нова одиниця в кадровому депо: ЕКСПРЕС-КУР'ЄР.
 ANNEXED POWER GRID: COMPACTOR SUPPLY,ANNEXED POWER GRID: COMPACTOR SUPPLY,ANNEKTIERTES NETZ: STROM FÜR DEN VERDICHTER,АННЕКСИРОВАННАЯ ЭНЕРГОСЕТЬ: ПИТАНИЕ ПРЕССА,并入电网：压缩机供电,RED ELÉCTRICA ANEXIONADA: SUMINISTRO AL COMPACTADOR,併合電力網：圧縮機への供給,REDE ELÉTRICA ANEXADA: SUPRIMENTO DO COMPACTADOR,ANEKTOWANA SIEĆ ENERGETYCZNA: ZASILANIE PRASY,RÉSEAU ÉLECTRIQUE ANNEXÉ : ALIMENTATION DU COMPACTEUR,병합 전력망: 압축기 전원,İLHAK EDİLEN ELEKTRİK ŞEBEKESİ: SIKIŞTIRICI BESLEMESİ,RETE ELETTRICA ANNESSA: ALIMENTAZIONE COMPATTATORE,ANEKTOVANÁ ROZVODNÁ SÍŤ: NAPÁJENÍ LISU,АНЕКСОВАНА ЕНЕРГОМЕРЕЖА: ЖИВЛЕННЯ ПРЕСА
 "The annexed countries had a power grid. It now has one customer.
-Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage.","The annexed countries had a power grid. It now has one customer.
-Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX open on the projector: 16, 24 and 32 to a cabbage.","Die annektierten Länder hatten ein Stromnetz. Es hat jetzt einen Abnehmer.
-Jeder gewöhnliche Kohlkopf aus der Rutsche fasst jetzt 12 Kohlköpfe. Am Projektor öffnen VERDICHTEN VII, VIII und IX: 16, 24 und 32 pro Kohlkopf.","У аннексированных стран была энергосеть. Теперь у неё один потребитель.
-Каждый обычный кочан из жёлоба теперь содержит 12 кочанов. На проекторе открываются УПЛОТНЕНИЕ VII, VIII и IX: 16, 24 и 32 в одном кочане.","被吞并的国家有一张电网。现在它只有一个客户。
-滑槽出来的每颗普通卷心菜现在装 12 颗卷心菜。投影仪上开放压缩 VII、VIII 和 IX：每颗装 16、24 和 32 颗。","Los países anexionados tenían una red eléctrica. Ahora tiene un solo cliente.
-Cada col normal de la rampa contiene ahora 12 coles. CONDENSAR VII, VIII y IX se abren en el proyector: 16, 24 y 32 por col.","併合した国々には電力網がありました。今や顧客は1社のみです。
-シュートの通常キャベツ1個にキャベツ12個が入るようになります。プロジェクターで「圧縮VII」「VIII」「IX」が開放：1個に16、24、32個。","Os países anexados tinham uma rede elétrica. Agora ela tem um só cliente.
-Todo repolho comum da calha agora contém 12 repolhos. CONDENSAR VII, VIII e IX se abrem no projetor: 16, 24 e 32 por repolho.","Anektowane kraje miały sieć energetyczną. Teraz ma ona jednego klienta.
-Każda zwykła kapusta ze zsypu mieści teraz 12 kapust. Na rzutniku otwierają się KONDENSACJA VII, VIII i IX: 16, 24 i 32 na kapustę.","Les pays annexés avaient un réseau électrique. Il n'a plus qu'un client.
-Chaque chou simple de la goulotte contient désormais 12 choux. CONDENSATION VII, VIII et IX s'ouvrent au projecteur : 16, 24 et 32 par chou.","병합된 나라들에는 전력망이 있었습니다. 이제 고객은 하나뿐입니다.
-슈트에서 나오는 모든 일반 양배추에 12통이 담깁니다. 프로젝터에서 압축 VII, VIII, IX가 열립니다: 한 통에 16, 24, 32통.","İlhak edilen ülkelerin bir elektrik şebekesi vardı. Artık tek bir abonesi var.
-Oluktan gelen her sıradan lahana artık 12 lahana içerir. Projeksiyonda YOĞUNLAŞTIRMA VII, VIII ve IX açılır: lahana başına 16, 24 ve 32.","I paesi annessi avevano una rete elettrica. Ora ha un solo cliente.
-Ogni cavolo semplice dallo scivolo contiene ora 12 cavoli. CONDENSAZIONE VII, VIII e IX si aprono sul proiettore: 16, 24 e 32 per cavolo.","Anektované země měly rozvodnou síť. Teď má jediného zákazníka.
-Každá obyčejná hlávka ze skluzu nyní obsahuje 12 hlávek. Na projektoru se otevřou ZHUŠTĚNÍ VII, VIII a IX: 16, 24 a 32 na hlávku.","В анексованих країнах була енергомережа. Тепер у неї один споживач.
-Кожен звичайний качан із жолоба тепер містить 12 качанів. На проекторі відкриваються УЩІЛЬНЕННЯ VII, VIII і IX: 16, 24 і 32 в одному качані."
+Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX and INGOT STANDARD open on the projector.","The annexed countries had a power grid. It now has one customer.
+Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX and INGOT STANDARD open on the projector.","Die annektierten Länder hatten ein Stromnetz. Es hat jetzt einen Abnehmer.
+Jeder gewöhnliche Kohlkopf aus der Rutsche fasst jetzt 12 Kohlköpfe. Am Projektor öffnen VERDICHTEN VII, VIII und IX und BARRENSTANDARD.","У аннексированных стран была энергосеть. Теперь у неё один потребитель.
+Каждый обычный кочан из жёлоба теперь содержит 12 кочанов. На проекторе открываются УПЛОТНЕНИЕ VII, VIII и IX и СЛИТКОВЫЙ СТАНДАРТ.","被吞并的国家有一张电网。现在它只有一个客户。
+滑槽出来的每颗普通卷心菜现在装 12 颗卷心菜。投影仪上开放压缩 VII、VIII、IX 和金锭标准。","Los países anexionados tenían una red eléctrica. Ahora tiene un solo cliente.
+Cada col normal de la rampa contiene ahora 12 coles. CONDENSAR VII, VIII y IX y PATRÓN LINGOTE se abren en el proyector.","併合した国々には電力網がありました。今や顧客は1社のみです。
+シュートの通常キャベツ1個にキャベツ12個が入るようになります。プロジェクターで「圧縮VII」「VIII」「IX」「インゴット基準」が開放されます。","Os países anexados tinham uma rede elétrica. Agora ela tem um só cliente.
+Todo repolho comum da calha agora contém 12 repolhos. CONDENSAR VII, VIII e IX e PADRÃO LINGOTE se abrem no projetor.","Anektowane kraje miały sieć energetyczną. Teraz ma ona jednego klienta.
+Każda zwykła kapusta ze zsypu mieści teraz 12 kapust. Na rzutniku otwierają się KONDENSACJA VII, VIII i IX oraz STANDARD SZTABKOWY.","Les pays annexés avaient un réseau électrique. Il n'a plus qu'un client.
+Chaque chou simple de la goulotte contient désormais 12 choux. CONDENSATION VII, VIII et IX et ÉTALON-LINGOT s'ouvrent au projecteur.","병합된 나라들에는 전력망이 있었습니다. 이제 고객은 하나뿐입니다.
+슈트에서 나오는 모든 일반 양배추에 12통이 담깁니다. 프로젝터에서 압축 VII, VIII, IX와 주괴 본위제가 열립니다.","İlhak edilen ülkelerin bir elektrik şebekesi vardı. Artık tek bir abonesi var.
+Oluktan gelen her sıradan lahana artık 12 lahana içerir. Projeksiyonda YOĞUNLAŞTIRMA VII, VIII ve IX ile KÜLÇE STANDARDI açılır.","I paesi annessi avevano una rete elettrica. Ora ha un solo cliente.
+Ogni cavolo semplice dallo scivolo contiene ora 12 cavoli. CONDENSAZIONE VII, VIII e IX e STANDARD LINGOTTO si aprono sul proiettore.","Anektované země měly rozvodnou síť. Teď má jediného zákazníka.
+Každá obyčejná hlávka ze skluzu nyní obsahuje 12 hlávek. Na projektoru se otevřou ZHUŠTĚNÍ VII, VIII a IX a PRUTOVÝ STANDARD.","В анексованих країнах була енергомережа. Тепер у неї один споживач.
+Кожен звичайний качан із жолоба тепер містить 12 качанів. На проекторі відкриваються УЩІЛЬНЕННЯ VII, VIII і IX та ЗЛИТКОВИЙ СТАНДАРТ."
 RESTRUCTURING CHARGE,RESTRUCTURING CHARGE,UMSTRUKTURIERUNGSLADUNG,ЗАРЯД РЕСТРУКТУРИЗАЦИИ,重组炸药包,CARGA DE AJUSTE,リストラ爆薬,CARGA DE REESTRUTURAÇÃO,ŁADUNEK REDUKCYJNY,CHARGE RESTRUCTURANTE,구조조정 폭약,YENİDEN YAPILANMA PAKETİ,CARICA DI RISTRUTTURAZIONE,RESTRUKTURALIZAČNÍ NÁLOŽ,ЗАРЯД РЕСТРУКТУРИЗАЦІЇ
 restructuring charge,restructuring charge,Umstrukturierungsladung,заряд реструктуризации,重组炸药包,carga de ajuste,リストラ爆薬,carga de reestruturação,ładunek redukcyjny,charge de restructuration,구조조정 폭약,yeniden yapılanma paketi,carica di ristrutturazione,restrukturalizační nálož,заряд реструктуризації
 SENIOR ASSET,SENIOR ASSET,LEITENDER MITARBEITER,ЦЕННЫЙ КАДР,高级资产,ACTIVO SÉNIOR,上級資産,ATIVO SÊNIOR,STARSZE AKTYWO,ACTIF SENIOR,고위 자산,KIDEMLİ VARLIK,ASSET SENIOR,SENIORNÍ AKTIVUM,ЦІННИЙ КАДР
@@ -14310,3 +14310,105 @@ Your signature has been filed. It now belongs to the company.,Your signature has
 NOTHING LEFT TO PROJECT,NOTHING LEFT TO PROJECT,NICHTS MEHR ZU PROJIZIEREN,ПРОЕЦИРОВАТЬ БОЛЬШЕ НЕЧЕГО,再无可投影之物,NADA MÁS QUE PROYECTAR,映すものはもうない,NADA MAIS A PROJETAR,NIC WIĘCEJ DO WYŚWIETLENIA,PLUS RIEN À PROJETER,더 이상 띄울 것이 없음,YANSITACAK BİR ŞEY KALMADI,NIENT'ALTRO DA PROIETTARE,UŽ NENÍ CO PROMÍTAT,БІЛЬШЕ НІЧОГО ПРОЄКТУВАТИ
 Buy every projector upgrade in the demo.,Buy every projector upgrade in the demo.,Jedes Projektor-Upgrade der Demo kaufen.,Купите все улучшения проектора в демоверсии.,在试玩版中购买投影仪的全部升级。,Compre todas las mejoras del proyector en la demo.,体験版でプロジェクターの強化をすべて購入する。,Compre todas as melhorias do projetor na demo.,Kupić każde ulepszenie rzutnika w demie.,Acheter toutes les améliorations du projecteur dans la démo.,체험판에서 프로젝터 업그레이드를 모두 구매하십시오.,Demoda projeksiyonun tüm geliştirmelerini satın alın.,Acquisti ogni miglioria del proiettore nella demo.,Kupte v demu všechna vylepšení projektoru.,Купіть усі покращення проектора в демоверсії.
 "Every upgrade has been bought. The projector stays on, for morale.","Every upgrade has been bought. The projector stays on, for morale.","Jedes Upgrade ist gekauft. Der Projektor bleibt an, für die Moral.","Все улучшения куплены. Проектор остаётся включённым, для поднятия духа.",所有升级均已购买。投影仪继续开着，以鼓舞士气。,"Se han comprado todas las mejoras. El proyector sigue encendido, por la moral.",強化はすべて購入済み。士気のため、プロジェクターは点けたままとする。,"Todas as melhorias foram compradas. O projetor fica ligado, pelo moral.","Kupiono każde ulepszenie. Rzutnik zostaje włączony, dla morale.","Toutes les améliorations ont été achetées. Le projecteur reste allumé, pour le moral.",모든 업그레이드를 구매했습니다. 사기를 위해 프로젝터는 켜 둡니다.,Tüm geliştirmeler satın alındı. Projeksiyon moral için açık kalıyor.,"Ogni miglioria è stata acquistata. Il proiettore resta acceso, per il morale.","Všechna vylepšení jsou koupena. Projektor zůstává zapnutý, kvůli morálce.","Усі покращення куплено. Проектор лишається ввімкненим, для бойового духу."
+HARVEST QUOTA,HARVEST QUOTA,ERNTESOLL,ПЛАН УБОРКИ,收割指标,CUOTA DE COSECHA,収穫ノルマ,COTA DE COLHEITA,NORMA ZBIORÓW,QUOTA DE RÉCOLTE,수확 할당량,HASAT KOTASI,QUOTA DI RACCOLTO,NORMA SKLIZNĚ,НОРМА ЖНИВ
+Tractors harvest two more ripe squares before returning to the yard.,Tractors harvest two more ripe squares before returning to the yard.,"Traktoren ernten zwei reife Felder mehr, bevor sie zum Hof zurückkehren.","Тракторы убирают ещё две спелые клетки, прежде чем вернуться во двор.",拖拉机回场院前多收割两块成熟地块。,Los tractores cosechan dos parcelas maduras más antes de volver al patio.,トラクターが作業場に戻る前に、熟した区画を2つ多く収穫します。,Os tratores colhem mais dois talhões maduros antes de voltar ao pátio.,Traktory zbierają dwa dojrzałe poletka więcej przed powrotem na podwórze.,Les tracteurs récoltent deux parcelles mûres de plus avant de revenir à la cour.,트랙터가 마당으로 돌아가기 전 익은 칸을 2칸 더 수확합니다.,Traktörler avluya dönmeden iki olgun parsel daha hasat eder.,I trattori raccolgono due riquadri maturi in più prima di tornare al cortile.,"Traktory sklidí o dvě zralá políčka víc, než se vrátí na dvůr.","Трактори збирають ще дві стиглі ділянки, перш ніж повернутися у двір."
+THINNING QUOTA III,THINNING QUOTA III,AUSDÜNNUNGSSOLL III,ПЛАН ПРОРЕЖИВАНИЯ III,间苗指标 III,CUOTA DE ACLAREO III,間引きノルマIII,COTA DE DESBASTE III,NORMA PRZERZEDZANIA III,QUOTA D'ÉCLAIRCISSAGE III,솎아내기 할당량 III,SEYRELTME KOTASI III,QUOTA DI DIRADAMENTO III,NORMA PROŘEZÁVÁNÍ III,НОРМА ПРОРІДЖУВАННЯ III
+"Up to 13 mini cabbages from farm harvests are out at once, not 10.","Up to 13 mini cabbages from farm harvests are out at once, not 10.",Bis zu 13 Mini-Kohlköpfe aus Hofernten gleichzeitig unterwegs statt 10.,"Одновременно до 13 мини-кочанов с урожая ферм, а не 10.",农场收割产生的迷你卷心菜最多同时 13 颗，而不是 10 颗。,"Hasta 13 minicoles de cosechas de granja en juego a la vez, no 10.",農場の収穫から出るミニキャベツの同時上限が10個から13個に。,"Até 13 minirrepolhos das colheitas da fazenda ficam soltos ao mesmo tempo, não 10.","Naraz do 13 mini kapust ze zbiorów farmy, nie 10.","Jusqu'à 13 mini-choux issus des récoltes de la ferme en circulation à la fois, pas 10.",농장 수확의 미니 양배추가 한 번에 10통이 아닌 최대 13통까지 나옵니다.,"Çiftlik hasatlarından aynı anda 10 değil, en fazla 13 mini lahana çıkar.","Fino a 13 cavoli mini dai raccolti della fattoria in giro insieme, non 10.","Ze sklizní farem je venku naráz až 13 minihlávek, ne 10.","Одночасно лежить до 13 міні-качанів із жнив ферми, а не 10."
+OPERATIONS REVIEW I,OPERATIONS REVIEW I,BETRIEBSPRÜFUNG I,РЕВИЗИЯ ДЕЯТЕЛЬНОСТИ I,运营审查 I,REVISIÓN OPERATIVA I,業務監査I,REVISÃO OPERACIONAL I,PRZEGLĄD OPERACYJNY I,REVUE DES OPÉRATIONS I,운영 감사 I,OPERASYON DENETİMİ I,REVISIONE OPERATIVA I,PROVOZNÍ REVIZE I,РЕВІЗІЯ ДІЯЛЬНОСТІ I
+OPERATIONS REVIEW II,OPERATIONS REVIEW II,BETRIEBSPRÜFUNG II,РЕВИЗИЯ ДЕЯТЕЛЬНОСТИ II,运营审查 II,REVISIÓN OPERATIVA II,業務監査II,REVISÃO OPERACIONAL II,PRZEGLĄD OPERACYJNY II,REVUE DES OPÉRATIONS II,운영 감사 II,OPERASYON DENETİMİ II,REVISIONE OPERATIVA II,PROVOZNÍ REVIZE II,РЕВІЗІЯ ДІЯЛЬНОСТІ II
+"New unit in the personnel depot: RESTRUCTURING CHARGE.
+Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND.","New unit in the personnel depot: RESTRUCTURING CHARGE.
+Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND.","Neue Einheit im Personaldepot: UMSTRUKTURIERUNGSLADUNG.
+Am Projektor öffnen: HOHEITLICHE PRÄGUNG und FÜNFTES GERÄT. Auf Kanal 2: FÜNFTER KNECHT.","Новая единица на кадровом складе: ЗАРЯД РЕСТРУКТУРИЗАЦИИ.
+На проекторе открываются: СУВЕРЕННАЯ МОНЕТА и ПЯТЫЙ АППАРАТ. На канале 2: ПЯТЫЙ БАТРАК.","人员补给站新增单位：重组炸药包。
+投影仪上开放：主权铸币和第五台设备。频道 2：第五名农工。","Nueva unidad en el depósito de personal: CARGA DE AJUSTE.
+Se abren en el proyector: MONEDA SOBERANA y QUINTA UNIDAD. En el canal 2: QUINTO PEÓN.","人員補給所に新しいユニット：リストラ爆薬。
+プロジェクターで開放：「主権通貨」「5号機」。チャンネル2：「農作業員5号」。","Nova unidade no depósito de pessoal: CARGA DE REESTRUTURAÇÃO.
+Abrem no projetor: MOEDA SOBERANA e QUINTA UNIDADE. No canal 2: QUINTO LAVRADOR.","Nowa jednostka w składzie personelu: ŁADUNEK REDUKCYJNY.
+Na rzutniku otwierają się: MONETA SUWERENNA i PIĄTA JEDNOSTKA. Na kanale 2: PIĄTY PAROBEK.","Nouvelle unité au dépôt de personnel : CHARGE RESTRUCTURANTE.
+S'ouvrent au projecteur : MONNAIE SOUVERAINE et CINQUIÈME UNITÉ. Sur la chaîne 2 : CINQUIÈME JOURNALIER.","인력 보급소에 새 유닛: 구조조정 폭약.
+프로젝터에서 열림: 주권 화폐, 5호기. 2번 채널: 농장 일손 5호.","Personel deposunda yeni birim: YENİDEN YAPILANMA PAKETİ.
+Projeksiyonda açılır: EGEMEN SİKKE ve BEŞİNCİ ÜNİTE. Kanal 2'de: BEŞİNCİ TARIM İŞÇİSİ.","Nuova unità nel deposito del personale: CARICA DI RISTRUTTURAZIONE.
+Si aprono sul proiettore: CONIO SOVRANO e QUINTA UNITÀ. Sul canale 2: QUINTO BRACCIANTE.","Nová jednotka v personálním depu: RESTRUKTURALIZAČNÍ NÁLOŽ.
+Na projektoru se otevřou: SUVERÉNNÍ RAŽBA a PÁTÁ JEDNOTKA. Na kanálu 2: PÁTÝ ZEMĚDĚLSKÝ DĚLNÍK.","Нова одиниця в кадровому депо: ЗАРЯД РЕСТРУКТУРИЗАЦІЇ.
+На проекторі відкриваються: СУВЕРЕННА МОНЕТА та П'ЯТИЙ ПРИСТРІЙ. На каналі 2: П'ЯТИЙ НАЙМИТ."
+"The farms have been counted. The next tier is approved.
+Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR.","The farms have been counted. The next tier is approved.
+Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR.","Die Höfe wurden gezählt. Die nächste Stufe ist genehmigt.
+Am Projektor öffnen: VERDICHTEN III, VERDICHTEN IV, GESTAUCHTE BARREN und GEPRESSTE PROBEN. Auf Kanal 2: FÜNFTER TRAKTOR.","Фермы пересчитаны. Следующий уровень утверждён.
+На проекторе открываются: УПЛОТНЕНИЕ III, УПЛОТНЕНИЕ IV, СЖАТЫЕ СЛИТКИ и ПРЕССОВАННЫЕ ПРОБЫ. На канале 2: ПЯТЫЙ ТРАКТОР.","农场已清点。下一级已获批准。
+投影仪上开放：压缩 III、压缩 IV、压实金条和压制样本。频道 2：第五台拖拉机。","Se han contado las granjas. El siguiente nivel está aprobado.
+Se abren en el proyector: CONDENSAR III, CONDENSAR IV, LINGOTES COMPACTADOS y MUESTRAS PRENSADAS. En el canal 2: QUINTO TRACTOR.","農場の数を確認しました。次の段階を承認します。
+プロジェクターで開放：「圧縮III」「圧縮IV」「締固め地金」「圧搾検体」。チャンネル2：「トラクター5号」。","As fazendas foram contadas. O próximo nível está aprovado.
+Abrem no projetor: CONDENSAR III, CONDENSAR IV, LINGOTES COMPACTADOS e AMOSTRAS PRENSADAS. No canal 2: QUINTO TRATOR.","Farmy policzono. Kolejny szczebel zatwierdzono.
+Na rzutniku otwierają się: KONDENSACJA III, KONDENSACJA IV, KRUSZEC ZAGĘSZCZONY i PRÓBKI PRASOWANE. Na kanale 2: PIĄTY TRAKTOR.","Les fermes ont été comptées. Le palier suivant est approuvé.
+S'ouvrent au projecteur : CONDENSATION III, CONDENSATION IV, LINGOTS COMPACTÉS et ÉCHANTILLONS PRESSÉS. Sur la chaîne 2 : CINQUIÈME TRACTEUR.","농장 수를 확인했습니다. 다음 단계가 승인되었습니다.
+프로젝터에서 열림: 압축 III, 압축 IV, 압착 금괴, 가압 표본. 2번 채널: 트랙터 5호.","Çiftlikler sayıldı. Bir sonraki kademe onaylandı.
+Projeksiyonda açılır: YOĞUNLAŞTIRMA III, YOĞUNLAŞTIRMA IV, SIKIŞTIRILMIŞ KÜLÇE ve PRESLENMİŞ NUMUNELER. Kanal 2'de: BEŞİNCİ TRAKTÖR.","Le fattorie sono state contate. Il livello successivo è approvato.
+Si aprono sul proiettore: CONDENSAZIONE III, CONDENSAZIONE IV, LINGOTTI COMPATTATI e CAMPIONI PRESSATI. Sul canale 2: QUINTO TRATTORE.","Farmy byly sečteny. Další stupeň je schválen.
+Na projektoru se otevřou: ZHUŠTĚNÍ III, ZHUŠTĚNÍ IV, SLISOVANÉ ZLATO a LISOVANÉ VZORKY. Na kanálu 2: PÁTÝ TRAKTOR.","Ферми пораховано. Наступний рівень затверджено.
+На проекторі відкриваються: УЩІЛЬНЕННЯ III, УЩІЛЬНЕННЯ IV, УТРАМБОВАНІ ЗЛИТКИ та ПРЕСОВАНІ ПРОБИ. На каналі 2: П'ЯТИЙ ТРАКТОР."
+"New unit in the personnel depot: SENIOR ASSET.
+Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION.","New unit in the personnel depot: SENIOR ASSET.
+Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION.","Neue Einheit im Personaldepot: LEITENDER MITARBEITER.
+Am Projektor öffnen: HILFSKRAFT IX. Auf Kanal 2: VERTIKALE INTEGRATION.","Новая единица на кадровом складе: ЦЕННЫЙ КАДР.
+На проекторе открываются: НАНЯТЬ СОТРУДНИКА IX. На канале 2: ВЕРТИКАЛЬНАЯ ИНТЕГРАЦИЯ.","人员补给站新增单位：高级资产。
+投影仪上开放：招聘专员 IX。频道 2：垂直整合。","Nueva unidad en el depósito de personal: ACTIVO SÉNIOR.
+Se abren en el proyector: CONTRATAR AUXILIAR IX. En el canal 2: INTEGRACIÓN VERTICAL.","人員補給所に新しいユニット：上級資産。
+プロジェクターで開放：「社員採用IX」。チャンネル2：「垂直統合」。","Nova unidade no depósito de pessoal: ATIVO SÊNIOR.
+Abrem no projetor: CONTRATAR ASSOCIADO IX. No canal 2: INTEGRAÇÃO VERTICAL.","Nowa jednostka w składzie personelu: STARSZE AKTYWO.
+Na rzutniku otwierają się: ZATRUDNIENIE IX. Na kanale 2: INTEGRACJA PIONOWA.","Nouvelle unité au dépôt de personnel : ACTIF SENIOR.
+S'ouvrent au projecteur : EMBAUCHE COMMIS IX. Sur la chaîne 2 : INTÉGRATION VERTICALE.","인력 보급소에 새 유닛: 고위 자산.
+프로젝터에서 열림: 사원 채용 IX. 2번 채널: 수직 계열화.","Personel deposunda yeni birim: KIDEMLİ VARLIK.
+Projeksiyonda açılır: YARDIMCI AL IX. Kanal 2'de: DİKEY ENTEGRASYON.","Nuova unità nel deposito del personale: ASSET SENIOR.
+Si aprono sul proiettore: ASSUMI COLLABORATORE IX. Sul canale 2: INTEGRAZIONE VERTICALE.","Nová jednotka v personálním depu: SENIORNÍ AKTIVUM.
+Na projektoru se otevřou: NÁBOR REFERENTA IX. Na kanálu 2: VERTIKÁLNÍ INTEGRACE.","Нова одиниця в кадровому депо: ЦІННИЙ КАДР.
+На проекторі відкриваються: НАЙМ ПРАЦІВНИКА IX. На каналі 2: ВЕРТИКАЛЬНА ІНТЕГРАЦІЯ."
+"New unit in the personnel depot: CABBAGE-PULT CREW.
+Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III.","New unit in the personnel depot: CABBAGE-PULT CREW.
+Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III.","Neue Einheit im Personaldepot: KOHLSCHLEUDER-TRUPP.
+Am Projektor öffnen: VERDICHTEN V, GEPRESSTE BARREN, KERNPROBEN und HILFSKRAFT X. Auf Kanal 2: SAATBEETE III.","Новая единица на кадровом складе: РАСЧЁТ КАПУСТОМЁТА.
+На проекторе открываются: УПЛОТНЕНИЕ V, ПРЕССОВАННЫЕ СЛИТКИ, КЕРНОВЫЕ ПРОБЫ и НАНЯТЬ СОТРУДНИКА X. На канале 2: ГРЯДКИ III.","人员补给站新增单位：投菜机组。
+投影仪上开放：压缩 V、压制金条、岩芯样本和招聘专员 X。频道 2：苗床 III。","Nueva unidad en el depósito de personal: DOTACIÓN DE COLAPULTA.
+Se abren en el proyector: CONDENSAR V, LINGOTES PRENSADOS, MUESTRAS DE NÚCLEO y CONTRATAR AUXILIAR X. En el canal 2: BANCALES III.","人員補給所に新しいユニット：キャベパルト班。
+プロジェクターで開放：「圧縮V」「圧搾地金」「コア検体」「社員採用X」。チャンネル2：「苗床III」。","Nova unidade no depósito de pessoal: EQUIPE DE REPOLHOPULTA.
+Abrem no projetor: CONDENSAR V, LINGOTES PRENSADOS, TESTEMUNHOS e CONTRATAR ASSOCIADO X. No canal 2: CANTEIROS III.","Nowa jednostka w składzie personelu: ZAŁOGA KAPUŚCIOPULTY.
+Na rzutniku otwierają się: KONDENSACJA V, KRUSZEC PRASOWANY, PRÓBKI RDZENIOWE i ZATRUDNIENIE X. Na kanale 2: GRZĄDKI III.","Nouvelle unité au dépôt de personnel : ÉQUIPE DE CHOU-TAPULTE.
+S'ouvrent au projecteur : CONDENSATION V, LINGOTS PRESSÉS, CAROTTAGES et EMBAUCHE COMMIS X. Sur la chaîne 2 : PLATES-BANDES III.","인력 보급소에 새 유닛: 양배추 투석기 조.
+프로젝터에서 열림: 압축 V, 가압 금괴, 코어 표본, 사원 채용 X. 2번 채널: 모판 III.","Personel deposunda yeni birim: LAHANA MANCINIĞI EKİBİ.
+Projeksiyonda açılır: YOĞUNLAŞTIRMA V, PRESLENMİŞ KÜLÇE, KAROT NUMUNELER ve YARDIMCI AL X. Kanal 2'de: TOHUM YATAKLARI III.","Nuova unità nel deposito del personale: SQUADRA CAVOLAPULTA.
+Si aprono sul proiettore: CONDENSAZIONE V, LINGOTTI PRESSATI, CAROTAGGI e ASSUMI COLLABORATORE X. Sul canale 2: AIUOLE DA SEME III.","Nová jednotka v personálním depu: OBSLUHA ZELOMETU.
+Na projektoru se otevřou: ZHUŠTĚNÍ V, LISOVANÉ ZLATO, VRTNÉ VZORKY a NÁBOR REFERENTA X. Na kanálu 2: ZÁHONY III.","Нова одиниця в кадровому депо: РОЗРАХУНОК КАПУСТОМЕТА.
+На проекторі відкриваються: УЩІЛЬНЕННЯ V, ПРЕСОВАНІ ЗЛИТКИ, КЕРНОВІ ПРОБИ та НАЙМ ПРАЦІВНИКА X. На каналі 2: ГРЯДКИ III."
+"Growth has been noted. Growth has been budgeted.
+Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III.","Growth has been noted. Growth has been budgeted.
+Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III.","Das Wachstum wurde vermerkt. Das Wachstum wurde eingeplant.
+Am Projektor öffnen: REFERENZPROBEN, INDUSTRIEDÜSE und LANDESWEITE KAMPAGNE. Auf Kanal 2: AUSDÜNNUNGSSOLL III.","Рост отмечен. Рост заложен в бюджет.
+На проекторе открываются: ЭТАЛОННЫЕ ПРОБЫ, ПРОМЫШЛЕННАЯ НАСАДКА и ОБЩЕНАЦИОНАЛЬНАЯ КАМПАНИЯ. На канале 2: ПЛАН ПРОРЕЖИВАНИЯ III.","增长已记录。增长已列入预算。
+投影仪上开放：参照样本、工业吸嘴和全国宣传运动。频道 2：间苗指标 III。","Se ha tomado nota del crecimiento. Se ha presupuestado el crecimiento.
+Se abren en el proyector: MUESTRAS DE REFERENCIA, BOQUILLA INDUSTRIAL y CAMPAÑA NACIONAL. En el canal 2: CUOTA DE ACLAREO III.","成長を確認しました。成長を予算に計上しました。
+プロジェクターで開放：「標準検体」「業務用ノズル」「全国キャンペーン」。チャンネル2：「間引きノルマIII」。","O crescimento foi registrado. O crescimento foi orçado.
+Abrem no projetor: AMOSTRAS DE REFERÊNCIA, BOCAL INDUSTRIAL e CAMPANHA NACIONAL. No canal 2: COTA DE DESBASTE III.","Wzrost odnotowano. Wzrost ujęto w budżecie.
+Na rzutniku otwierają się: PRÓBKI WZORCOWE, DYSZA PRZEMYSŁOWA i KAMPANIA OGÓLNOKRAJOWA. Na kanale 2: NORMA PRZERZEDZANIA III.","La croissance a été constatée. La croissance a été budgétée.
+S'ouvrent au projecteur : ÉCHANTILLONS DE RÉFÉRENCE, BUSE INDUSTRIELLE et CAMPAGNE NATIONALE. Sur la chaîne 2 : QUOTA D'ÉCLAIRCISSAGE III.","성장을 확인했습니다. 성장을 예산에 반영했습니다.
+프로젝터에서 열림: 기준 표본, 산업용 흡입구, 전국 캠페인. 2번 채널: 솎아내기 할당량 III.","Büyüme kayda geçti. Büyüme bütçelendi.
+Projeksiyonda açılır: REFERANS NUMUNELER, SANAYİ TİPİ AĞIZLIK ve ULUSAL KAMPANYA. Kanal 2'de: SEYRELTME KOTASI III.","La crescita è stata rilevata. La crescita è stata messa a bilancio.
+Si aprono sul proiettore: CAMPIONI DI RIFERIMENTO, UGELLO INDUSTRIALE e CAMPAGNA NAZIONALE. Sul canale 2: QUOTA DI DIRADAMENTO III.","Růst byl zaznamenán. Růst byl rozpočtován.
+Na projektoru se otevřou: REFERENČNÍ VZORKY, PRŮMYSLOVÁ HUBICE a CELOSTÁTNÍ KAMPAŇ. Na kanálu 2: NORMA PROŘEZÁVÁNÍ III.","Зростання зафіксовано. Зростання закладено в бюджет.
+На проекторі відкриваються: ЕТАЛОННІ ПРОБИ, ПРОМИСЛОВА НАСАДКА та ЗАГАЛЬНОНАЦІОНАЛЬНА КАМПАНІЯ. На каналі 2: НОРМА ПРОРІДЖУВАННЯ III."
+"New unit in the personnel depot: EXPRESS COURIER.
+Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA.","New unit in the personnel depot: EXPRESS COURIER.
+Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA.","Neue Einheit im Personaldepot: EILKURIER.
+Am Projektor öffnen: VERZEHRPFLICHT, ZWEIHAND-RICHTLINIE und UMGEWIDMETE HAUPTSTADT. Auf Kanal 2: ERNTESOLL.","Новая единица на кадровом складе: ЭКСПРЕСС-КУРЬЕР.
+На проекторе открываются: ОБЯЗАТЕЛЬНОЕ ПОТРЕБЛЕНИЕ, ПОЛИТИКА ДВУХ РУК и ПЕРЕКВАЛИФИЦИРОВАННАЯ СТОЛИЦА. На канале 2: ПЛАН УБОРКИ.","人员补给站新增单位：特快专递员。
+投影仪上开放：强制消费、双手政策和重新划定的首都。频道 2：收割指标。","Nueva unidad en el depósito de personal: MENSAJERO URGENTE.
+Se abren en el proyector: CONSUMO OBLIGATORIO, POLÍTICA DE DOS MANOS y CAPITAL RECALIFICADA. En el canal 2: CUOTA DE COSECHA.","人員補給所に新しいユニット：特急便。
+プロジェクターで開放：「消費の義務化」「両手方針」「再分類された首都」。チャンネル2：「収穫ノルマ」。","Nova unidade no depósito de pessoal: ENTREGADOR EXPRESSO.
+Abrem no projetor: CONSUMO OBRIGATÓRIO, POLÍTICA DAS DUAS MÃOS e CAPITAL RECLASSIFICADA. No canal 2: COTA DE COLHEITA.","Nowa jednostka w składzie personelu: KURIER EKSPRESOWY.
+Na rzutniku otwierają się: OBOWIĄZKOWA KONSUMPCJA, POLITYKA OBURĘCZNA i STOLICA PRZEKLASYFIKOWANA. Na kanale 2: NORMA ZBIORÓW.","Nouvelle unité au dépôt de personnel : COURSIER EXPRESS.
+S'ouvrent au projecteur : CONSOMMATION OBLIGATOIRE, POLITIQUE DES DEUX MAINS et CAPITALE RECLASSÉE. Sur la chaîne 2 : QUOTA DE RÉCOLTE.","인력 보급소에 새 유닛: 특급 배송원.
+프로젝터에서 열림: 의무 소비, 양손 방침, 재분류된 수도. 2번 채널: 수확 할당량.","Personel deposunda yeni birim: EKSPRES KURYE.
+Projeksiyonda açılır: ZORUNLU TÜKETİM, İKİ EL POLİTİKASI ve YENİDEN SINIFLANDIRILAN BAŞKENT. Kanal 2'de: HASAT KOTASI.","Nuova unità nel deposito del personale: CORRIERE ESPRESSO.
+Si aprono sul proiettore: CONSUMO OBBLIGATORIO, POLITICA A DUE MANI e CAPITALE RICLASSIFICATA. Sul canale 2: QUOTA DI RACCOLTO.","Nová jednotka v personálním depu: EXPRESNÍ KURÝR.
+Na projektoru se otevřou: POVINNÁ SPOTŘEBA, SMĚRNICE OBOU RUKOU a PŘEKLASIFIKOVANÉ HLAVNÍ MĚSTO. Na kanálu 2: NORMA SKLIZNĚ.","Нова одиниця в кадровому депо: ЕКСПРЕС-КУР'ЄР.
+На проекторі відкриваються: ОБОВ'ЯЗКОВЕ СПОЖИВАННЯ, ПОЛІТИКА ДВОХ РУК та ПЕРЕКВАЛІФІКОВАНА СТОЛИЦЯ. На каналі 2: НОРМА ЖНИВ."

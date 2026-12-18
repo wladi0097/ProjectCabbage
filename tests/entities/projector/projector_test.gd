@@ -271,7 +271,7 @@ func test_research_lab_and_mini_upgrades_wait_for_their_desk_cards() -> void:
 
 
 func test_each_hire_adds_one_hand_and_costs_over_thirty_percent_more_than_the_last() -> void:
-	var save := _save(["projector", "junior_associate", "performance_review", "family_farm", "big_ideas", "cash_holding"], 10000000)
+	var save := _save(["projector", "junior_associate", "performance_review", "family_farm", "big_ideas", "cash_holding"] + Projector.GATE_CARDS, 10000000)
 	var last := 0
 	for n in range(2, 11):
 		var id := "hire_associate_%d" % n
@@ -553,7 +553,7 @@ func test_storage_is_its_own_branch_off_manual_handling_with_its_own_heading_not
 
 
 func test_storage_grows_from_30_to_999999_in_many_steps_each_at_least_a_quarter_more_room() -> void:
-	var save := _save(["projector", "offsite_storage", "family_farm", "big_ideas", "cash_holding"], 1000000000)
+	var save := _save(["projector", "offsite_storage", "family_farm", "big_ideas", "cash_holding"] + Projector.GATE_CARDS, 1000000000)
 	var caps := [save.storage_cap]
 	var prices := [0]
 	for id: String in _storage_chain().filter(func(id: String) -> bool: return not id.begins_with("lead_lining_")):  # Chapter 4's go on past it.
@@ -1720,6 +1720,94 @@ func test_the_plain_condense_chain_stops_at_eight_until_the_annexed_grid_card_is
 	assert_int(save.condense).is_equal(16)
 
 
+## A save past the war with every card but the ones that open chain ends (and what follows them), rich.
+func _before_the_gates() -> SaveGame:
+	var save := _stamped_but(Projector.GATE_CARDS + [Projector.GRID_CARD, "stars"])
+	save.coins = 100000000
+	save.coin_limit = 1000000000
+	save.findings = 10000000
+	save.findings_limit = 100000000
+	UpgradeDesk.apply("condense", save)
+	return save
+
+
+func test_condense_three_waits_for_the_ten_farm_card() -> void:
+	var save := _before_the_gates()
+	for id: String in ["condense_2", "condense_gold", "condense_research", "condense_research_3"]:
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	assert_int(save.condense).is_equal(3)
+	for id: String in ["condense_3", "condense_gold_3", "condense_research_4"]:
+		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_false()
+	assert_int(save.condense).is_equal(3)
+	assert_int(UpgradeDesk.card_data("ops_review_1").farms).is_equal(10)
+	save.stamped.append("ops_review_1")
+	for id: String in ["condense_3", "condense_4", "condense_gold_3", "condense_research_4"]:
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	assert_int(save.condense).is_equal(6)
+	assert_int(save.golden_condense).is_equal(3)
+	assert_int(save.research_condense).is_equal(4)
+
+
+func test_condense_five_and_the_next_golden_and_research_steps_wait_for_the_cabbage_pult_crews() -> void:
+	var save := _before_the_gates()
+	save.stamped.append("ops_review_1")
+	for id: String in ["condense_2", "condense_3", "condense_4", "condense_gold", "condense_gold_3", "condense_research",
+			"condense_research_3", "condense_research_4"]:
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	for id: String in ["condense_5", "condense_gold_4", "condense_research_6"]:
+		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
+	assert_int(UpgradeDesk.card_data("unit_pult").farms).is_greater(UpgradeDesk.card_data("ops_review_1").farms)
+	save.stamped.append("unit_pult")
+	for id: String in ["condense_5", "condense_gold_4", "condense_research_6"]:
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	assert_int(save.condense).is_equal(8)
+	assert_bool(Projector.is_shown("condense_research_8", save)).is_false()  # REFERENCE SAMPLES: OPERATIONS REVIEW II.
+	save.stamped.append("ops_review_2")
+	assert_bool(Projector.buy("condense_research_8", save)).is_true()
+	# INGOT STANDARD and CONDENSE VII still wait for the annexed grid.
+	for id: String in ["condense_gold_6", "condense_7"]:
+		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
+
+
+func test_a_save_that_condensed_to_eight_before_the_gates_keeps_every_step_it_bought() -> void:
+	var save := _before_the_gates()
+	var owned := ["condense_2", "condense_3", "condense_4", "condense_5", "condense_gold", "condense_gold_3",
+			"condense_gold_4", "condense_research", "condense_research_3", "condense_research_4", "condense_research_6"]
+	save.tree_bought = PackedStringArray(owned)
+	save.condense = 8
+	for id: String in owned:
+		assert_bool(Projector.is_bought(id, save)).override_failure_message(id).is_true()
+		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_true()
+	assert_bool(Projector.is_shown("condense_research_8", save)).is_false()  # The next step waits for its card.
+
+
+## What desk card `card` opens on the projector or channel 2 (`needs`, `lock`).
+func _opened_by(card: String) -> Array:
+	var out := []
+	for rules: Variant in [Projector, FarmTree]:
+		for node: Dictionary in rules.NODES:
+			if card in node.get("needs", []) or node.get("lock", "") == card:
+				out.append(node.id)
+	return out
+
+
+func test_the_war_phase_keeps_projector_and_farm_tree_unlocks_coming() -> void:
+	# A save had most strands done by the first war (user 2026-12-18): every unit card of the war line
+	# and the two operations reviews, each at more farms than the last, opens a batch on both trees; the
+	# coin limit steps wait for war cards too.
+	var farms := 0
+	for card: String in Projector.GATE_CARDS:
+		var opened := _opened_by(card)
+		assert_bool(opened.any(func(id: String) -> bool: return not Projector.node_data(id).is_empty())).override_failure_message(card).is_true()
+		assert_bool(opened.any(func(id: String) -> bool: return not FarmTree.node_data(id).is_empty())).override_failure_message(card).is_true()
+		assert_int(int(UpgradeDesk.card_data(card).farms)).override_failure_message(card).is_greater(farms)
+		farms = UpgradeDesk.card_data(card).farms
+	assert_int(int(UpgradeDesk.card_data(Projector.GRID_CARD).farms)).is_greater(farms)
+	assert_array(_opened_by("world_map")).contains(["coin_limit_4"])
+	assert_array(_opened_by("unit_pult")).contains(["coin_limit_5"])
+
+
 func test_an_old_save_that_bought_condense_six_and_seven_keeps_sixteen_with_the_grid_card_filed_once() -> void:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(["condense"])
@@ -1823,7 +1911,7 @@ func test_the_merging_chains_wait_for_the_coin_merging_card_and_halve_the_wait_a
 	assert_bool(Projector.is_shown("merge_speed_1", _save(["projector", "coin_collector"]))).is_false()
 	for id: String in ["merge_speed_1", "merge_top_1"]:  # Chapter 3's only: none shows before the wide sheet.
 		assert_bool(Projector.is_shown(id, _stamped_but(["big_ideas", "stars"]))).override_failure_message(id).is_false()
-	var save := _save(["projector", "family_farm", "coin_collector", "coin_merge", "big_ideas", "cash_holding"], 1000000000)
+	var save := _save(["projector", "family_farm", "coin_collector", "coin_merge", "big_ideas", "cash_holding"] + Projector.GATE_CARDS, 1000000000)
 	save.tree_bought = PackedStringArray(["vacuum_speed_1", "vacuum_hopper_1", "vacuum_2", "vacuum_nozzle_1"])
 	assert_float(save.merge_every).is_equal(2.0)
 	assert_int(save.merge_top).is_equal(100)

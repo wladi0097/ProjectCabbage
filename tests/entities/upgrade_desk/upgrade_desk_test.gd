@@ -1522,14 +1522,14 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 	TranslationServer.set_locale(was)
 
 
-const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
 ## Chapter 3's main line as it is dealt: stamping each entry's first list (in that order) leaves its second on offer.
 const CHAPTER_3_DEALS := [[[], ["market_intelligence"]], [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"]],
 		[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]], [["condense"], ["structured_farm", "negotiation"]],
 		[["structured_farm", "negotiation"], ["bribery", "home_review"]], [["bribery", "home_review"], ["war_mode"]],
 		[["war_mode"], ["world_map"]], [["world_map"], ["no_taxes"]], [["no_taxes"], ["sea_lanes", "stars"]], [["sea_lanes", "stars"], []]]
 ## Its optional cards, beside the chain: nothing waits for them.
-const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
 ## The war line, beside the main line from the first law on, one card after the other; stars waits for it.
 const CHAPTER_3_WAR := ["route_planning", "unit_charge", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier"]
 ## The war line's card dealt by the boss's paper.
@@ -2459,8 +2459,8 @@ func test_every_war_phase_card_fits_the_biggest_findings_archive_and_the_biggest
 
 
 ## The war cards in the order they come (the war line, then the laws and the end).
-const WAR_RAMP := ["war_mode", "world_map", "route_planning", "unit_charge", "tactics", "unit_senior", "unit_pult",
-		"retreat", "no_taxes", "bigger_armies", "sea_lanes", "unit_courier", "annexed_grid", "stars"]
+const WAR_RAMP := ["war_mode", "world_map", "route_planning", "unit_charge", "ops_review_1", "tactics",
+		"unit_senior", "unit_pult", "retreat", "ops_review_2", "no_taxes", "bigger_armies", "sea_lanes", "unit_courier", "annexed_grid", "stars"]
 
 
 func test_the_war_cards_findings_climb_card_by_card_from_a_few_thousand() -> void:
@@ -3561,8 +3561,24 @@ func _step(seconds: float) -> void:
 		tween.custom_step(seconds)
 
 
-## A unit card only names the new unit, exactly as the depot spells it (the depot explains what it does).
-func test_unit_cards_just_name_the_new_unit() -> void:
+## A unit card names the new unit first, exactly as the depot spells it (the depot explains what it
+## does), then what it opens on the projector and channel 2 (user 2026-12-18), no flavour.
+func test_unit_cards_name_the_new_unit_then_what_they_open() -> void:
 	for unit: String in WarRules.UNIT_CARD:
 		if unit != "field_associate":
-			assert_str(UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body).is_equal("New unit in the personnel depot: %s." % DepotSheet.NAMES[unit])
+			var lines: PackedStringArray = UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body.split("\n")
+			assert_str(lines[0]).is_equal("New unit in the personnel depot: %s." % DepotSheet.NAMES[unit])
+			assert_str(lines[1]).starts_with("Opens on the projector: ").contains("On channel 2: ")
+
+
+func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_filed() -> void:
+	var save := SaveGame.new()
+	save.stamped = PackedStringArray(["condense", "annexed_grid", "stars"])
+	UpgradeDesk.migrate(save)
+	UpgradeDesk.migrate(save)  # Safe to rerun.
+	for card: String in Projector.REVIEW_CARDS:
+		assert_int(Array(save.stamped).count(card)).override_failure_message(card).is_equal(1)
+	var mid := SaveGame.new()  # Still in chapter 3: they come by the tray.
+	mid.stamped = PackedStringArray(["war_mode", "world_map"])
+	UpgradeDesk.migrate(mid)
+	assert_bool(mid.stamped.has("ops_review_1")).is_false()
