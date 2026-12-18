@@ -5,6 +5,7 @@ const DESK := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-61.0)), Vector3(0.25,
 const WorldRegister := preload("res://entities/map_table/world_register.gd")
 const WarSheet := preload("res://entities/map_table/war_sheet.gd")
 const HOME := &"kohlmark"
+const HandScript := preload("res://globalScripts/hand.gd")
 
 var _real_save: SaveGame
 var _camera: Camera3D
@@ -30,6 +31,10 @@ func after_test() -> void:
 	BossReport.up = false
 	FarmRegister.lamp_held = false
 	TranslationServer.set_locale(_locale)
+	Hand.held = null  # Nothing lent stays in the desk hand for the next test.
+	Hand.hovered = null
+	Hand._lent = null
+	Hand._held_lent = false
 
 
 func _chapter_3() -> SaveGame:
@@ -629,14 +634,14 @@ func test_the_camera_comes_home_from_the_map_exactly_to_the_desk_view() -> void:
 	assert_bool(_camera.transform.is_equal_approx(DESK)).is_true()
 
 
-func test_the_hand_and_the_pull_tab_stay_away_until_the_camera_is_home_again() -> void:
+func test_the_pull_tab_stays_away_until_the_camera_is_home_again_and_the_desk_hand_comes_along() -> void:
 	var table := _table()
 	table.go_to_map()
 	assert_bool(FarmTv.away).is_true()  # Leaving: gone at once.
 	table._pan_tween.custom_step(10.0)
 	table._process(0.0)
 	assert_bool(FarmTv.away).is_true()
-	assert_bool(table.get_node("Cursor").visible).is_true()
+	assert_bool(table.get_node("Cursor").visible).is_false()  # The desk hand is the cursor at the map too.
 	table.back_to_desk()
 	table._pan_tween.custom_step(MapTable.PAN_TIME * 0.5)
 	assert_bool(FarmTv.away).is_true()  # Panning back: still gone.
@@ -1617,3 +1622,216 @@ func test_pressing_to_space_opens_the_telescopes_view_with_the_camera_home_at_th
 	assert_bool(table.telescope.is_looking()).is_true()
 	assert_bool(table.is_away()).is_false()
 	assert_bool(FarmTv.away).is_false()
+
+
+# The desk hand at the map table: the table picks, lends the Hand what the mouse is on, and the
+# clicks still reach the table with the hand there. Each event goes to the table (_input, first) and
+# then to the Hand as well (_unhandled_input), as if the table had let it through: the hand must take
+# nothing of the table's.
+
+## `event` to the table, then to the Hand.
+func _send(table: MapTable, event: InputEvent) -> void:
+	table._input(event)
+	Hand._unhandled_input(event)
+
+
+## The mouse moved to screen point `at`, then a frame: the table lends the hand what it is on and the
+## hand takes it as hovered.
+func _real_move(table: MapTable, at: Vector2) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	_send(table, move)
+	table._process(0.0)
+	Hand._physics_process(0.0)
+
+
+## The left button goes down (or up) at screen point `at`.
+func _real_button(table: MapTable, at: Vector2, down: bool) -> void:
+	var button := InputEventMouseButton.new()
+	button.position = at
+	button.button_index = MOUSE_BUTTON_LEFT
+	button.pressed = down
+	_send(table, button)
+
+
+func _step_tweens(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)
+
+
+## The pose the desk hand takes hovering `touch` (null: nothing).
+func _pose(touch: Interactable) -> HandModel.Pose:
+	if touch == null:
+		return HandModel.pose_for(false, false)
+	return HandModel.pose_for(false, true, touch.pressable, touch.carried, touch.reach)
+
+
+## Where on the screen deed or letter box `spot` of `sheet`'s laid-out deed is (it lies DEED_LIFT up).
+func _box_on_screen(sheet: FarmRegister, spot: StringName) -> Vector2:
+	var pixel: Vector2 = sheet._deed_corner + (FarmDeed.HAGGLE_PAGE * (FarmDeed.HAGGLE_BOXES[spot] as Rect2).get_center()
+			if FarmDeed.HAGGLE_BOXES.has(spot) else (FarmDeed.DEED_BOXES[spot] as Rect2).get_center())
+	var lift := FarmRegister.DEED_LIFT + (FarmDeed.HAGGLE_LIFT if sheet._deed.haggling else 0.0)
+	return _camera.unproject_position(sheet.point_at(pixel) + sheet.global_basis.y.normalized() * lift)
+
+
+func test_the_map_table_shows_the_desk_hand() -> void:
+	var table := _table()
+	_at_map(table)
+	assert_bool((table.get_node("Cursor") as Control).visible).is_false()  # Nothing blocks the Hand.
+	assert_bool(Hand.lending()).is_true()
+	_real_move(table, get_viewport().get_visible_rect().size / 2.0)
+	assert_object(Hand.hovered).is_null()  # Bare paper: the idle pointing hand.
+	# It reaches up the screen there: the map camera looks along +x, the desk's along -z.
+	assert_float(HandScript.heading_of(_camera.global_basis)).is_equal_approx(-PI / 2.0, 0.01)
+	assert_float(HandScript.heading_of(DESK.basis)).is_equal_approx(0.0, 0.0001)
+
+
+func test_the_desk_hand_steps_aside_while_the_war_sheets_glove_stands_in() -> void:
+	var table := _table()
+	_at_map(table)
+	var glove: Node3D = auto_free(Node3D.new())
+	add_child(glove)
+	glove.add_to_group(HandScript.STAND_IN)
+	table._process(0.0)
+	assert_bool((table.get_node("Cursor") as Control).visible).is_true()
+
+
+func test_each_console_button_reacts_to_hover_and_press() -> void:
+	SaveManager.save.stamped.append_array([MapTable.SHORTCUT_CARD, Telescope.CARD])
+	for docked in [false, true]:
+		if docked:
+			SaveManager.save.stamped.append(MapTable.TALLY_CARD)
+			FarmTv.away = false  # The loose set's table sent the camera home.
+		var table := _table()
+		_at_map(table)
+		assert_bool(table._on_console).is_equal(docked)
+		for i in 3:
+			var button := table.buttons()[i]
+			var cap: Node3D = button.get_node("Button")
+			var touch: Interactable = button.get_node("Interactable")
+			var rest := cap.position.y
+			_real_move(table, _camera.unproject_position((button.get_node("Plate") as Node3D).global_position))
+			assert_object(Hand.hovered).is_same(touch)
+			assert_bool(touch.has_feel()).is_true()  # The desk buttons' lift and tick.
+			_step_tweens(1.0)
+			assert_float(cap.position.y).is_greater(rest)  # Lifted under the hovering finger.
+			assert_int(_pose(touch)).is_equal(HandModel.Pose.POINT)
+			_real_move(table, Vector2.ZERO)
+			_step_tweens(1.0)
+			assert_float(cap.position.y).is_equal_approx(rest, 0.0001)
+		# A click on TO DESK: the finger presses it in and the camera glides home.
+		var desk := table.buttons()[0]
+		var at := _camera.unproject_position((desk.get_node("Plate") as Node3D).global_position)
+		_real_move(table, at)
+		var desk_cap: Node3D = desk.get_node("Button")
+		var desk_rest := desk_cap.position.y
+		_real_button(table, at, true)
+		assert_object(Hand.held).is_same(desk.get_node("Interactable"))
+		assert_bool(table._at_map).is_false()
+		_step_tweens(desk.PRESS_TIME * desk.DOWN)
+		assert_float(desk_cap.position.y).is_less(desk_rest)
+		Hand._release()
+		_step_tweens(10.0)
+		table._pan_tween.custom_step(10.0)
+
+
+func test_hovering_each_interactable_kind_gives_its_pose() -> void:
+	SaveManager.save.stamped.append_array(["war_mode", "world_map"])
+	var table := _table()
+	_at_map(table)
+	# Buttons: the pointing tap.
+	for what: StringName in [MapTable.BACK, MapTable.RESURVEY]:
+		assert_int(_pose(table.touch_for(what))).is_equal(HandModel.Pose.POINT)
+	# Handles and what is picked up: the reaching hand.
+	for what: StringName in [MapTable.HOLDER, MapTable.DEPOT, FarmRegister.CRATE, FarmRegister.PILE]:
+		assert_int(_pose(table.touch_for(what))).is_equal(HandModel.Pose.REACH)
+	# Boxes on a deed or letter and spots on the map: the fingertip on them, the glove below.
+	for what: StringName in [FarmRegister.STAMP, FarmRegister.HAGGLE, FarmRegister.SEND, FarmRegister.RETURN,
+			StringName(FarmDeed.STAFF_MORE + "field_associate"), &"K-2", HOME, WorldRegister.CAMP]:
+		assert_int(_pose(table.touch_for(what))).is_equal(HandModel.Pose.POINT)
+	# The clock's face only explains itself: the open hand. Bare paper: the idle pointing hand.
+	assert_int(_pose(table.touch_for(MapTable.CLOCK))).is_equal(HandModel.Pose.OPEN)
+	assert_object(table.touch_for(&"")).is_null()
+	# Held, a handle closes the hand (a bundle from the crate).
+	assert_int(HandModel.pose_for(true, true, false, false, true)).is_equal(HandModel.Pose.GRAB)
+
+
+func test_with_the_desk_hand_a_farm_site_lays_out_its_deed_and_its_stamp_box_buys_the_farm() -> void:
+	SaveManager.save.coins = 10000000
+	var table := _table()
+	_at_map(table)
+	var sheet := table.sheet_of(HOME) as FarmRegister
+	var site := _camera.unproject_position(sheet.point_at(sheet._pixel(&"K-2")))
+	_real_move(table, site)
+	assert_str(table._hovered).is_equal(&"K-2")
+	assert_object(Hand.hovered).is_same(table.touch_for(&"K-2"))
+	assert_str((table.get_node("HintLayer/Hint") as Label).text).is_not_empty()
+	_real_button(table, site, true)
+	_real_button(table, site, false)
+	assert_str(sheet.deed_site()).is_equal(&"K-2")
+	Hand._release()
+	var stamp := _box_on_screen(sheet, FarmRegister.STAMP)
+	_real_move(table, stamp)
+	assert_str(table._hovered).is_equal(FarmRegister.STAMP)
+	assert_float(table._touch_at.y).is_greater(table._lay.global_position.y + FarmRegister.DEED_LIFT - 0.001)  # The tip on the deed.
+	_real_button(table, stamp, true)
+	assert_object(Hand.held).is_same(table.touch_for(FarmRegister.STAMP))
+	_real_button(table, stamp, false)
+	assert_bool(SaveManager.save.farms_owned.has("K-2")).is_true()
+
+
+func test_with_the_desk_hand_a_bundle_from_the_crate_closes_the_hand_and_lies_down_on_the_offer() -> void:
+	var save := SaveManager.save
+	save.stamped.append_array(["negotiation", "bribery"])
+	save.coins = 10000000
+	save.coin_limit = 100000000
+	save.storage_cap = 30000
+	save.stock = 30000
+	save.farms_owned = PackedStringArray(["K-1"])
+	var table := _table()
+	_at_map(table)
+	var sheet := table.sheet_of(HOME) as FarmRegister
+	sheet.press(&"K-2")
+	var haggle := _box_on_screen(sheet, FarmRegister.HAGGLE)
+	_real_move(table, haggle)
+	_real_button(table, haggle, true)
+	_real_button(table, haggle, false)
+	Hand._release()
+	assert_bool(sheet._deed.haggling).is_true()
+	_step_tweens(10.0)
+	var crate := _box_on_screen(sheet, FarmRegister.CRATE)
+	_real_move(table, crate)
+	assert_str(table._hovered).is_equal(FarmRegister.CRATE)
+	assert_int(_pose(Hand.hovered)).is_equal(HandModel.Pose.REACH)
+	_real_button(table, crate, true)
+	assert_bool(sheet._deed.negotiation.holding()).is_true()
+	assert_object(Hand.held).is_same(table.touch_for(FarmRegister.CRATE))  # Closed on the bundle.
+	var pile := _box_on_screen(sheet, FarmRegister.PILE)
+	_real_move(table, pile)
+	_real_button(table, pile, false)
+	assert_int(sheet._deed.negotiation.count).is_equal(1)
+
+
+func test_with_the_desk_hand_the_roll_in_the_holder_and_the_depot_still_take_their_clicks() -> void:
+	SaveManager.save.stamped.append_array(["war_mode"])
+	SaveManager.save.depot_dropped = true
+	var table := _table_with_world()
+	_at_map(table)
+	_land(table)
+	assert_str(table.held()).is_equal(&"world")
+	var roll := _camera.unproject_position(table._slot.global_position)
+	_real_move(table, roll)
+	assert_str(table._hovered).is_equal(MapTable.HOLDER)
+	assert_object(Hand.hovered).is_same(table.touch_for(MapTable.HOLDER))
+	_real_button(table, roll, true)
+	_real_button(table, roll, false)
+	Hand._release()
+	_finish(table)
+	assert_str(table.shown).is_equal(&"world")
+	var depot := _camera.unproject_position((table.get_node("Depot") as Node3D).global_position)
+	_real_move(table, depot)
+	assert_str(table._hovered).is_equal(MapTable.DEPOT)
+	_real_button(table, depot, true)
+	_real_button(table, depot, false)
+	_finish(table)
+	assert_str(table.shown).is_equal(MapTable.DEPOT)

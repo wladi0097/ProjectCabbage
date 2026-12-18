@@ -80,8 +80,11 @@ const OFF_TIME := 0.25
 const HUM_DB := -10.0
 const DROP_HEIGHT := 1.6
 const DROP_TIME := 0.45
-## Hovered, the arrow (and a CH key's pilot window) stands this far proud of its plate (m).
-const ARROW_LIFT := 0.0015
+## A key's face (plate, arrow or pilot window, stencil) grows KEY_GROW hovered and shrinks KEY_SINK into
+## its rim pressed, round the key's centre. The TV is seen straight on, where a key's depth (the desk
+## buttons' lift and press) does not show: its size does.
+const KEY_GROW := 0.08
+const KEY_SINK := 0.15
 ## Hovered, the remote lifts off the desk and tips its nose up at the set (m, rad, s), like the ledger.
 const REMOTE_LIFT := 0.03
 const REMOTE_TILT := 0.14
@@ -96,12 +99,11 @@ const ROLL_TIME := 0.22
 const REFRESH_GAIN := 0.14
 const REFRESH_IN := 0.04
 const REFRESH_OUT := 0.26
-## The set's keys: hovered they rise (ARROW_LIFT) over KEY_IN s and sink back over KEY_OUT s; pressed
-## they go KEY_DEPTH m into the panel over KEY_DOWN s and come back up over KEY_UP s with a short
-## overshoot. The remote on the desk dips REMOTE_DIP m when clicked, the same way.
+## The set's keys: hovered they come up (KEY_GROW) over KEY_IN s and sink back over KEY_OUT s; pressed
+## they go in (KEY_SINK) over KEY_DOWN s and come back up over KEY_UP s with a short overshoot.
+## The remote on the desk dips REMOTE_DIP m when clicked, the same way.
 const KEY_IN := 0.1
 const KEY_OUT := 0.14
-const KEY_DEPTH := 0.002
 const KEY_DOWN := 0.06
 const KEY_UP := 0.15
 const REMOTE_DIP := 0.006
@@ -115,11 +117,13 @@ const SETTLE_FROM := 0.85
 ## A channel key's pilot window glow (a pale phosphor green, the keys' material): off, the channel
 ## showing (times the set's power: dark with the set off), hovered.
 const BUTTON_GLOW: Array[float] = [0.0, 1.4, 4.5]
-## The OS cursor at the TV (the desk's 3D hand hides there): pixel glove images (tools/make_farm_sprites.py,
-## the screen's pixel style) for the pointer, the open
-## and the closed hand (FarmScreen.POINT / OPEN_HAND / GRAB), with their hotspots (px). Only while the
-## TV has the mouse (use_gloves): everywhere else the same shapes are the system's.
+## The OS cursor at the TV (the desk's 3D hand hides there): the TV's own pixel glove images
+## (tools/make_farm_sprites.py, the screen's pixel style) for the pointer, the open and the closed hand
+## (FarmScreen.POINT / OPEN_HAND / GRAB), with their hotspots (px). The plain arrow is the pointing glove
+## too, as the desk's hand points when it is over nothing: the whole TV view shows only the TV's icons.
+## Only while the TV has the mouse (use_gloves): everywhere else the same shapes are the system's.
 const CURSORS := {
+	Input.CURSOR_ARROW: [preload("res://assets/sprites/cursors/pointer.png"), Vector2(11, 1)],
 	Input.CURSOR_POINTING_HAND: [preload("res://assets/sprites/cursors/pointer.png"), Vector2(11, 1)],
 	Input.CURSOR_CAN_DROP: [preload("res://assets/sprites/cursors/hand_open.png"), Vector2(15, 15)],
 	Input.CURSOR_DRAG: [preload("res://assets/sprites/cursors/hand_grab.png"), Vector2(15, 17)],
@@ -161,8 +165,11 @@ var _on_glass := false
 var _tween: Tween
 var _remote_tween: Tween
 var _camera: Camera3D
-## One tween per key mesh (its lift and press), the glass's refresh and roll tweens.
+## One tween per key (its lift and press), keyed by its lead mesh (the arrow, a CH key's pilot window),
+## each key's pose now (key_scale) and its face: [centre, [part, resting transform]...].
 var _key_tweens := {}
+var _key_poses := {}
+var _faces := {}
 var _refresh_tween: Tween
 var _roll_tween: Tween
 var _desk_view: Transform3D
@@ -192,13 +199,11 @@ var _desk_view: Transform3D
 @onready var _map_stencil: Label3D = $Corner/Tv/Split/MapStencil
 @onready var _map_ink := _map_stencil.modulate
 @onready var _map_arrow: MeshInstance3D = $Corner/Tv/Split/MapArrow
-@onready var _map_rest := _map_arrow.position
 ## The burst of static over the glass on a channel switch, and the channel buttons.
 @onready var _static: CanvasItem = $ScreenViewport/Static
 @onready var _buttons: Array[MeshInstance3D] = [$Corner/Tv/Channel1, $Corner/Tv/Channel2]  # their pilot windows
 ## TO SPACE's arrow and stencil, shown with the telescope.
 @onready var _space_arrow: MeshInstance3D = $Corner/Tv/Space/Arrow
-@onready var _space_rest := _space_arrow.position
 @onready var _space_stencil: Label3D = $Corner/Tv/Space/Stencil
 
 
@@ -230,6 +235,20 @@ func _ready() -> void:
 	_corner.visible = owned
 	_set_power(0.0)
 	_show_keys()
+	var tv := $Corner/Tv
+	_face(_arrow_mesh, KEY_CENTRES[KEY_DESK], [$Corner/Tv/Desk/Plate, $Corner/Tv/Stencil])
+	_face(_map_arrow, KEY_CENTRES[KEY_MAP], [$Corner/Tv/Split/Plate, _map_stencil])
+	_face(_space_arrow, KEY_CENTRES[KEY_SPACE], [$Corner/Tv/Space/Plate, _space_stencil])
+	for i in _buttons.size():
+		_face(_buttons[i], CHANNEL_CENTRES[i], [tv.get_node("Ch%dPlate" % (i + 1)), tv.get_node("Ch%dStencil" % (i + 1))])
+
+
+## Key `lead`'s face: it and `parts`, posed round `centre` (the Tv's space).
+func _face(lead: Node3D, centre: Vector3, parts: Array) -> void:
+	var face: Array = [centre]
+	for part: Node3D in [lead] + parts:
+		face.append([part, part.transform])
+	_faces[lead] = face
 
 
 func _process(delta: float) -> void:
@@ -307,7 +326,7 @@ func _input(event: InputEvent) -> void:
 			return
 		if _channel_hover > 0:
 			$Click.cue(channel_frame(_channel_hover).origin)
-			_press_key(_buttons[_channel_hover - 1], 0.0)
+			_press_key(_buttons[_channel_hover - 1])
 			_switch(_channel_hover)
 			return
 		if leaves_tv(_back_hover):
@@ -326,7 +345,7 @@ static func views_listed(shown: Dictionary) -> Array[StringName]:
 ## View key `key` pressed: off to where it goes (key_view).
 func _press(key: int) -> void:
 	$Click.cue(key_frame(key).origin)
-	_press_key(_key_mesh(key), _key_rest(key))
+	_press_key(_key_mesh(key))
 	match key_view(key):
 		VIEW_DESK:
 			_pan(false)
@@ -471,9 +490,9 @@ func _hover_channel(channel: int) -> void:
 	if channel == _channel_hover:
 		return
 	if _channel_hover > 0:
-		_lift_key(_buttons[_channel_hover - 1], 0.0, false)
+		_lift_key(_buttons[_channel_hover - 1], false)
 	if channel > 0:
-		_lift_key(_buttons[channel - 1], 0.0, true)
+		_lift_key(_buttons[channel - 1], true)
 	_channel_hover = channel
 	if channel > 0:
 		$RemoteHover.cue(channel_frame(channel).origin)  # The remote's switch-contact tick.
@@ -720,7 +739,7 @@ func _hover_back(on: bool) -> void:
 		return
 	_back_hover = on
 	_arrow.emission_energy_multiplier = 2.4 if on else 0.0
-	_lift_key(_arrow_mesh, 0.0, on)
+	_lift_key(_arrow_mesh, on)
 	if on:
 		_hint.text = HINTS[VIEW_DESK]
 		$RemoteHover.cue(key_frame(KEY_DESK).origin)
@@ -734,7 +753,7 @@ func _hover_map(on: bool) -> void:
 	_map_hover = on
 	_map_stencil.modulate = MAP_HOVER_INK if on else _map_ink
 	(_map_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
-	_lift_key(_map_arrow, _map_rest.z, on)
+	_lift_key(_map_arrow, on)
 	if on:
 		_hint.text = HINTS[VIEW_MAP]
 		$RemoteHover.cue(key_frame(KEY_MAP).origin)
@@ -749,7 +768,7 @@ func _hover_space(on: bool) -> void:
 	_space_hover = on
 	_space_stencil.modulate = MAP_HOVER_INK if on else _map_ink
 	(_space_arrow.material_override as StandardMaterial3D).emission_energy_multiplier = 2.4 if on else 0.0
-	_lift_key(_space_arrow, _space_rest.z, on)
+	_lift_key(_space_arrow, on)
 	if on:
 		_hint.text = HINTS[VIEW_SPACE]
 		$RemoteHover.cue(key_frame(KEY_SPACE).origin)
@@ -766,35 +785,48 @@ func _press_remote() -> void:
 	_remote_tween.tween_property(_model, "position:y", lift, KEY_UP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## View key `key`'s arrow (the part that lifts and presses) and its resting z.
+## View key `key`'s arrow (its lead mesh: the key's face lifts and presses with it).
 func _key_mesh(key: int) -> MeshInstance3D:
 	return [_arrow_mesh, _map_arrow, _space_arrow][key]
 
 
-func _key_rest(key: int) -> float:
-	return [0.0, _map_rest.z, _space_rest.z][key]
+## A key's face at pose `p` (-1 pressed in, 0 resting, 1 hovered): its size (1 resting).
+static func key_scale(p: float) -> float:
+	return 1.0 + p * (KEY_GROW if p > 0.0 else KEY_SINK)
 
 
-## Key `mesh` (resting at z `rest`) rises ARROW_LIFT while hovered (`on`) or sinks back, eased.
-func _lift_key(mesh: Node3D, rest: float, on: bool) -> void:
-	var tween := _key_tween(mesh).set_trans(Tween.TRANS_CUBIC if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mesh, "position:z", rest + (ARROW_LIFT if on else 0.0), KEY_IN if on else KEY_OUT)
+## Key `lead` rises and grows while hovered (`on`) or sinks back, eased.
+func _lift_key(lead: Node3D, on: bool) -> void:
+	var tween := _key_tween(lead).set_trans(Tween.TRANS_CUBIC if on else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_pose_key.bind(lead), _key_poses.get(lead, 0.0), 1.0 if on else 0.0, KEY_IN if on else KEY_OUT)
 
 
-## Key `mesh` pressed: down KEY_DEPTH into the panel, then back up to its hovered lift with a short overshoot.
-func _press_key(mesh: Node3D, rest: float) -> void:
-	var tween := _key_tween(mesh)
-	tween.tween_property(mesh, "position:z", rest - KEY_DEPTH, KEY_DOWN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mesh, "position:z", rest + ARROW_LIFT, KEY_UP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+## Key `lead` pressed: in, shrinking into its rim, then back up to its hovered pose with a short overshoot.
+func _press_key(lead: Node3D) -> void:
+	var tween := _key_tween(lead)
+	tween.tween_method(_pose_key.bind(lead), _key_poses.get(lead, 0.0), -1.0, KEY_DOWN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_pose_key.bind(lead), -1.0, 1.0, KEY_UP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## `mesh`'s one tween, the old one killed.
-func _key_tween(mesh: Node3D) -> Tween:
-	var old: Tween = _key_tweens.get(mesh)
+## Poses every part of key `lead`'s face at `p` (key_scale round the key's centre).
+func _pose_key(p: float, lead: Node3D) -> void:
+	_key_poses[lead] = p
+	var face: Array = _faces[lead]
+	var centre: Vector3 = face[0]
+	var s := key_scale(p)
+	var pose := Transform3D(Basis.from_scale(Vector3(s, s, 1.0)), Vector3(centre.x * (1.0 - s), centre.y * (1.0 - s), 0.0))
+	for i in range(1, face.size()):
+		var part: Node3D = face[i][0]
+		part.transform = pose * (face[i][1] as Transform3D)
+
+
+## `lead`'s one tween, the old one killed.
+func _key_tween(lead: Node3D) -> Tween:
+	var old: Tween = _key_tweens.get(lead)
 	if old != null:
 		old.kill()
 	var tween := create_tween()
-	_key_tweens[mesh] = tween
+	_key_tweens[lead] = tween
 	return tween
 
 

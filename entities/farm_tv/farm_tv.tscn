@@ -121,6 +121,10 @@ size = Vector3(0.046, 0.048, 0.006)
 material = SubResource("SpaceRim")
 size = Vector3(0.056, 0.174, 0.0045)
 
+[sub_resource type="BoxMesh" id="ChannelPlateMesh"]
+material = SubResource("SpacePlate")
+size = Vector3(0.038, 0.07, 0.006)
+
 [sub_resource type="StandardMaterial3D" id="Well"]
 albedo_color = Color(0.03, 0.032, 0.03, 1)
 roughness = 0.85
@@ -328,6 +332,16 @@ material_override = SubResource("Channel1Key")
 
 [node name="Channel2" parent="Corner/Tv" index="2"]
 material_override = SubResource("Channel2Key")
+
+[node name="Ch1Plate" type="MeshInstance3D" parent="Corner/Tv"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.47, 0.2605)
+mesh = SubResource("ChannelPlateMesh")
+
+[node name="Ch2Plate" type="MeshInstance3D" parent="Corner/Tv"]
+gi_mode = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.385, 0.2605)
+mesh = SubResource("ChannelPlateMesh")
 
 [node name="Ch1Stencil" type="Label3D" parent="Corner/Tv"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404063, 0.458, 0.265)
