@@ -55,6 +55,8 @@ var carry_offset := Vector3.ZERO
 ## Never the default feel: the owner reacts to hover some other way. An owner connected to `hovered`
 ## is skipped anyway, so nothing doubles.
 @export var own_hover := false
+## The hover tick's bus, if not the desk's (the map table's buttons: SfxMap, heard while the camera is there).
+@export var tick_bus := &""
 
 var _hover := false
 var _held := false
@@ -99,6 +101,8 @@ func _on_hovered() -> void:
 		return
 	if _tick == null:
 		_tick = HOVER_TICK.instantiate()
+		if tick_bus != &"":
+			_tick.bus = tick_bus
 		add_child(_tick)
 	var at := feel_node if is_instance_valid(feel_node) else get_parent() as Node3D
 	_tick.cue(at.global_position if at != null else Vector3.ZERO)

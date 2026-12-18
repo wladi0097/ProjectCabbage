@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" uid="uid://caca7dfoh7wp6" path="res://assets/audio/effects/card_hover_2.wav" id="sfx_card_hover_2"]
 [ext_resource type="AudioStream" uid="uid://dn2cg4mr1i7v4" path="res://assets/audio/effects/console_drop.wav" id="sfx_console_drop"]
 [ext_resource type="Script" uid="uid://s7bovuudwem5" path="res://entities/components/sound_cue.gd" id="sfx_cue"]
+[ext_resource type="Script" path="res://entities/components/interactable.gd" id="13_touch"]
 [ext_resource type="AudioStream" uid="uid://dursii7dy4s12" path="res://assets/audio/effects/map_roll_arrive.wav" id="sfx_map_roll_arrive"]
 [ext_resource type="AudioStream" uid="uid://difrtt5kgibsk" path="res://assets/audio/effects/map_swap.wav" id="sfx_map_swap"]
 [ext_resource type="AudioStream" uid="uid://18l5un5kj1d6" path="res://assets/audio/effects/map_view_in.wav" id="sfx_map_view_in"]
@@ -193,6 +194,23 @@ visible = false
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
+
+[node name="Touch" type="Node" parent="."]
+
+[node name="Reach" type="Node" parent="Touch"]
+script = ExtResource("13_touch")
+grip_height = 0.0
+reach = true
+own_hover = true
+
+[node name="Look" type="Node" parent="Touch"]
+script = ExtResource("13_touch")
+own_hover = true
+
+[node name="Press" type="Node" parent="Touch"]
+script = ExtResource("13_touch")
+pressable = true
+own_hover = true
 
 [node name="HintLayer" type="CanvasLayer" parent="." unique_id=620789717]
 layer = 15

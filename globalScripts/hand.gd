@@ -71,6 +71,15 @@ var _tip_fade: Tween
 ## Tooltip text a view that blocks the hand lends it (show_tip), and the frame it was last lent on.
 var _lent_tip := ""
 var _lent_frame := -2
+## What a view that picks for itself (the map table: its sheets and buttons have no bodies) lends the
+## hand (lend): the thing the mouse is on (null: nothing) and the point there, and the frame it was
+## last lent on. While lent, the hand hovers, presses and poses for it as for its own pick.
+var _lent: Interactable
+var _lent_at := Vector3.ZERO
+var _lent_hover_frame := -2
+## What is held was grabbed for such a view (grab(what, false)): the view keeps the mouse, the hand
+## does not rein it in.
+var _held_lent := false
 
 
 func _ready() -> void:
@@ -110,10 +119,12 @@ func _physics_process(_delta: float) -> void:
 		_release()
 	if held == null:
 		# Over a GUI control (the projector overlay) nothing behind it is hovered or caught.
-		_set_hovered(null if get_viewport().gui_get_hovered_control() != null else _pick())
+		if lending():
+			_set_hovered(_lent if is_instance_valid(_lent) else null)
+		else:
+			_set_hovered(null if get_viewport().gui_get_hovered_control() != null else _pick())
 		if hovered != null and hovered.catchable and hovered.grabbable() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			held = hovered
-			held.grabbed.emit()
+			grab(hovered)
 
 
 func _process(delta: float) -> void:
@@ -136,6 +147,10 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = mode
 	if not in_game:
 		return
+	_model.heading = heading_of(get_viewport().get_camera_3d().global_basis)
+	var lent := lending()
+	if lent and not (held != null and held.pressable):
+		_point = _lent_at  # A held button keeps the spot it was pressed on.
 	var touching := held if is_instance_valid(held) else hovered
 	var pressing := is_instance_valid(touching) and touching.pressable
 	# Paper is only pinched once held: hovered, the hand stays with the mouse. A pinched handle (the
@@ -146,10 +161,12 @@ func _process(delta: float) -> void:
 	if pressing:
 		# Only the fingertip goes onto a button, tapping while it hovers, so the hand doesn't cover it.
 		var lift := tap_lift(Time.get_ticks_msec() / 1000.0, held != null)
-		if held != null:
+		if held != null and not _held_lent:
 			var mouse := point_on_height(_point.y)
 			_warp_to(mouse, rein(_point, mouse, PRESS_SLACK))
-		_model.move_to(_point + Vector3(0.0, lift, TIP_BACK), delta)
+		_model.move_to(_point + Basis(Vector3.UP, _model.heading) * Vector3(0.0, lift, TIP_BACK), delta)
+	elif (held != null or reaching) and (lent or _held_lent):
+		_model.move_to(_point + Vector3.UP * touching.grip_height, delta)  # On the lent point.
 	elif held != null or reaching:
 		# On what it holds (held paper by its pinched corner) or on a hovered handle (half closed).
 		# A held physics body lags the mouse, so the mouse is reined in to it; elsewhere it stays put.
@@ -162,7 +179,8 @@ func _process(delta: float) -> void:
 		_model.move_to(thing.global_position + offset, delta)
 	else:
 		var mouse := point_on_height(HOVER_HEIGHT)
-		var stopped := Vector3(mouse.x, mouse.y, maxf(mouse.z, WALL_Z))
+		# The window wall stands only behind the desk's mat, not at a lent view (the map table).
+		var stopped := mouse if lent else Vector3(mouse.x, mouse.y, maxf(mouse.z, WALL_Z))
 		_warp_to(mouse, stopped)
 		_model.move_to(stopped, delta)
 
@@ -172,8 +190,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
 		return
 	if hovered != null and held == null and hovered.grabbable():
-		held = hovered
-		held.grabbed.emit()
+		grab(hovered)
 		get_viewport().set_input_as_handled()
 
 
@@ -186,6 +203,33 @@ static func on_screen(node: Node) -> bool:
 			return false
 		node = node.get_viewport().get_parent()
 	return true
+
+
+## The camera's turn about up from the desk camera's (radians): the way "up the screen" points on the
+## desk, so the glove reaches up the screen at any table (the map table's camera looks along +x).
+static func heading_of(camera: Basis) -> float:
+	var up_screen := camera.y - camera.z  # Its look and its up: one of them lies along the desk.
+	return atan2(-up_screen.x, -up_screen.z)
+
+
+## A view that picks for itself lends the hand `what` the mouse is on (null: nothing) at `at`; called
+## every frame it has the mouse (no call: the hand picks for itself again).
+func lend(what: Interactable, at: Vector3) -> void:
+	_lent = what
+	_lent_at = at
+	_lent_hover_frame = Engine.get_process_frames()
+
+
+## Whether a view lent the hand what it is on this frame or the last.
+func lending() -> bool:
+	return Engine.get_process_frames() - _lent_hover_frame <= 1
+
+
+## Takes hold of `what` (pressed, held): `own` false for a view that keeps the mouse itself (lend).
+func grab(what: Interactable, own := true) -> void:
+	held = what
+	_held_lent = not own
+	held.grabbed.emit()
 
 
 ## The seconds of hovering before tooltip text is shown: none if it has never been `seen`.
@@ -268,6 +312,7 @@ func _warp_to(mouse: Vector3, allowed: Vector3) -> void:
 func _release() -> void:
 	var letting_go := held
 	held = null
+	_held_lent = false
 	if is_instance_valid(letting_go):
 		letting_go.released.emit()
 

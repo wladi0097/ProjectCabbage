@@ -63,6 +63,8 @@ var pose := Pose.POINT:
 			_punch = PUNCH[value]
 			_settling = SETTLE_TIME
 		pose = value
+## The whole glove's turn about up (radians): Hand.heading_of the camera, so it reaches up the screen.
+var heading := 0.0
 ## Uniform scale about the anchor (the hired hands are half size).
 @export var size := 1.0
 ## The cuff's scale (the sleeve bone): below 1 where a long dark sleeve would hide the glove.
@@ -102,6 +104,7 @@ func move_to(target: Vector3, delta: float) -> void:
 		var parent := get_parent_node_3d()
 		if parent != null:
 			velocity = parent.global_basis.orthonormalized().inverse() * velocity  # Leans in its own frame.
+		velocity = Basis(Vector3.UP, -heading) * velocity
 		_sway = _sway.lerp(sway(velocity), 1.0 - exp(-SWAY_SPEED * delta))
 		if _settling > 0.0:
 			_settling -= delta
@@ -116,7 +119,7 @@ func move_to(target: Vector3, delta: float) -> void:
 		if fidgets:
 			_fidget(target, delta)
 	_last_target = target
-	basis = Basis.from_euler(_sway + Vector3(_pitch, _yaw, 0.0)) * Basis.from_scale(squash(_punch) * size)
+	basis = Basis(Vector3.UP, heading) * Basis.from_euler(_sway + Vector3(_pitch, _yaw, 0.0)) * Basis.from_scale(squash(_punch) * size)
 	global_position = target - basis * _anchor
 
 

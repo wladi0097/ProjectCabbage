@@ -1,7 +1,8 @@
 extends Node3D
 ## The map table's TO DESK call button (MapTable): an oxblood push button on a sage plinth, its
 ## engraved plate (`Stencil`) beside it. press() pushes the button in and lets it spring back, with
-## the supply console's bakelite button clack (`Press`). `Plate` is its click plate (MapTable.BACK_HALF
+## the supply console's bakelite button clack (`Press`). Its `Interactable` gives it the desk buttons' feel
+## (MapTable lends it to the Hand): hovered, the cap lifts with a tick; held, it is pushed in. `Plate` is its click plate (MapTable.BACK_HALF
 ## about it, on its frame: FarmTv.rect_uv). The tally's console carries three more of it, plinths sunk.
 
 ## How far the button goes in (m), how long a press takes (s) and the part of it going down.
@@ -22,5 +23,10 @@ func press() -> void:
 	create_tween().tween_method(_sink, 0.0, 1.0, PRESS_TIME)
 
 
+## How deep the press has the cap now (m): the sink is added on, so the hover lift stays.
+var _sunk := 0.0
+
+
 func _sink(k: float) -> void:
-	_button.position.y = -depth(k)
+	_button.position.y += _sunk - depth(k)
+	_sunk = depth(k)
