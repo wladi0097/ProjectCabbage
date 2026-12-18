@@ -5,6 +5,9 @@ const SALES_NODES: Array[String] = ["combo_window", "combo_cap",
 		"combo_step", "bin_mouth", "bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4", "bin_rebate_5",
 		"hands_bin", "target_size", "target_every", "target_shower"]
 
+## The treasury steps, bought: a node dearer than the cash card's purse waits for the one that holds it.
+const TREASURY: Array[String] = ["coin_limit_1", "coin_limit_2", "coin_limit_3", "coin_limit_4", "coin_limit_5"]
+
 var _demo: Variant
 var _locale: String
 
@@ -272,6 +275,7 @@ func test_research_lab_and_mini_upgrades_wait_for_their_desk_cards() -> void:
 
 func test_each_hire_adds_one_hand_and_costs_over_thirty_percent_more_than_the_last() -> void:
 	var save := _save(["projector", "junior_associate", "performance_review", "family_farm", "big_ideas", "cash_holding"] + Projector.GATE_CARDS, 10000000)
+	save.tree_bought = PackedStringArray(TREASURY)
 	var last := 0
 	for n in range(2, 11):
 		var id := "hire_associate_%d" % n
@@ -554,6 +558,7 @@ func test_storage_is_its_own_branch_off_manual_handling_with_its_own_heading_not
 
 func test_storage_grows_from_30_to_999999_in_many_steps_each_at_least_a_quarter_more_room() -> void:
 	var save := _save(["projector", "offsite_storage", "family_farm", "big_ideas", "cash_holding"] + Projector.GATE_CARDS, 1000000000)
+	save.tree_bought = PackedStringArray(TREASURY)
 	var caps := [save.storage_cap]
 	var prices := [0]
 	for id: String in _storage_chain().filter(func(id: String) -> bool: return not id.begins_with("lead_lining_")):  # Chapter 4's go on past it.
@@ -1643,7 +1648,7 @@ func test_the_wide_sheets_own_nodes_show_only_with_big_ideas_and_condensation_on
 func test_the_wide_sheets_marketing_run_adds_two_quarter_steps_and_ends_in_mandatory_consumption() -> void:
 	var save := _stamped_but(["stars"])
 	save.coins = 100000000
-	save.tree_bought = PackedStringArray(["slogan_1", "slogan_2", "slogan_3", "slogan_4", "slogan_5", "slogan_6"])
+	save.tree_bought = PackedStringArray(["slogan_1", "slogan_2", "slogan_3", "slogan_4", "slogan_5", "slogan_6"] + TREASURY)
 	var marketing := save.marketing
 	assert_bool(Projector.buy("slogan_7", save)).is_true()
 	assert_bool(Projector.buy("slogan_8", save)).is_true()
@@ -1657,7 +1662,7 @@ func test_departmental_headcount_adds_two_hands_at_once_over_a_quarter_more_than
 	save.coins = 100000000
 	save.hands = 7
 	save.tree_bought = PackedStringArray(["hire_associate_2", "hire_associate_3", "hire_associate_4", "hire_associate_5",
-			"hire_associate_6", "hire_associate_7"])
+			"hire_associate_6", "hire_associate_7"] + TREASURY)
 	assert_bool(Projector.buy("headcount_2", save)).is_true()
 	assert_int(save.hands).is_equal(9)
 	assert_float(9.0 / 7.0).is_greater_equal(1.25)
@@ -1667,6 +1672,7 @@ func test_departmental_headcount_adds_two_hands_at_once_over_a_quarter_more_than
 func test_the_plain_condense_chain_needs_no_research_switch_and_climbs_to_thirty_two_cabbages_in_one() -> void:
 	var save := _stamped_but(["stars"])
 	save.coins = 100000000
+	save.tree_bought = PackedStringArray(TREASURY)
 	UpgradeDesk.apply("condense", save)
 	assert_str(Projector.node_data("condense_2").parent).is_equal("dept_manual")
 	for id: String in ["condense_2", "condense_3"]:
@@ -1693,6 +1699,42 @@ func test_condense_two_and_condensed_bullion_fit_the_cash_card_purse_before_any_
 		assert_int(Projector.price_of(id, SaveGame.new())).override_failure_message(id).is_less_equal(purse)
 
 
+func test_no_chapter_three_coin_node_shows_before_a_treasury_step_that_can_hold_its_price() -> void:
+	# Code review 2026-12-18: like the mat and conveyor steps, every node dearer than the cash card's
+	# purse waits (through its parents or `after`) for the treasury step whose purse holds it.
+	var save := _stamped_but(["stars"])
+	var cash := SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE
+	for node: Dictionary in Projector.NODES:
+		if node.get("dept", false) or UpgradeTree.currency_of(node) != "coins" or node.get("price", 0) <= cash:
+			continue
+		if str(node.id).begins_with("coin_limit") or not _chain(node.id).all(func(n: Dictionary) -> bool: return Projector._stamped(n, save) \
+				and [n.get("research", ""), n.get("lock", "")].all(func(c: String) -> bool: return c == "" or save.stamped.has(c))):
+			continue
+		assert_int(node.price).override_failure_message(node.id).is_less_equal(_purse_after(_treasury_before(node.id)))
+
+
+## Node `id` with every node it waits for through its parents and `after` nodes.
+func _chain(id: String) -> Array:
+	var out := []
+	var todo := [id]
+	while not todo.is_empty():
+		var node := Projector.node_data(todo.pop_back())
+		out.append(node)
+		for next: String in [node.get("parent", ""), node.get("after", "")]:
+			if next != "":
+				todo.append(next)
+	return out
+
+
+## The highest treasury step node `id` waits for through its parents and `after` nodes ("" for none).
+func _treasury_before(id: String) -> String:
+	var best := ""
+	for node: Dictionary in _chain(id):
+		if str(node.id).begins_with("coin_limit_") and node.id > best:
+			best = node.id
+	return best
+
+
 func test_condense_three_waits_for_a_treasury_step_above_the_cash_card_purse() -> void:
 	# The user liked having to raise the purse first (2026-12-18).
 	var purse := SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE
@@ -1703,6 +1745,7 @@ func test_the_plain_condense_chain_stops_at_eight_until_the_annexed_grid_card_is
 	var save := _stamped_but([Projector.GRID_CARD, "stars"])
 	save.coins = 100000000
 	save.coin_limit = 1000000000
+	save.tree_bought = PackedStringArray(TREASURY)
 	UpgradeDesk.apply("condense", save)
 	for id: String in ["condense_2", "condense_3", "condense_4", "condense_5"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
@@ -1727,6 +1770,7 @@ func _before_the_gates() -> SaveGame:
 	save.coin_limit = 1000000000
 	save.findings = 10000000
 	save.findings_limit = 100000000
+	save.tree_bought = PackedStringArray(TREASURY)
 	UpgradeDesk.apply("condense", save)
 	return save
 
@@ -1742,8 +1786,12 @@ func test_condense_three_waits_for_the_ten_farm_card() -> void:
 	assert_int(save.condense).is_equal(3)
 	assert_int(UpgradeDesk.card_data("ops_review_1").farms).is_equal(10)
 	save.stamped.append("ops_review_1")
-	for id: String in ["condense_3", "condense_4", "condense_gold_3", "condense_research_4"]:
+	for id: String in ["condense_3", "condense_gold_3", "condense_research_4"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	# CONDENSE IV waits one more unit card (pacing review 2026-12-18: III and IV no longer land together).
+	assert_bool(Projector.is_shown("condense_4", save)).is_false()
+	save.stamped.append("unit_senior")
+	assert_bool(Projector.buy("condense_4", save)).is_true()
 	assert_int(save.condense).is_equal(6)
 	assert_int(save.golden_condense).is_equal(3)
 	assert_int(save.research_condense).is_equal(4)
@@ -1751,7 +1799,7 @@ func test_condense_three_waits_for_the_ten_farm_card() -> void:
 
 func test_condense_five_and_the_next_golden_and_research_steps_wait_for_the_cabbage_pult_crews() -> void:
 	var save := _before_the_gates()
-	save.stamped.append("ops_review_1")
+	save.stamped.append_array(["ops_review_1", "unit_senior"])
 	for id: String in ["condense_2", "condense_3", "condense_4", "condense_gold", "condense_gold_3", "condense_research",
 			"condense_research_3", "condense_research_4"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
@@ -1912,7 +1960,7 @@ func test_the_merging_chains_wait_for_the_coin_merging_card_and_halve_the_wait_a
 	for id: String in ["merge_speed_1", "merge_top_1"]:  # Chapter 3's only: none shows before the wide sheet.
 		assert_bool(Projector.is_shown(id, _stamped_but(["big_ideas", "stars"]))).override_failure_message(id).is_false()
 	var save := _save(["projector", "family_farm", "coin_collector", "coin_merge", "big_ideas", "cash_holding"] + Projector.GATE_CARDS, 1000000000)
-	save.tree_bought = PackedStringArray(["vacuum_speed_1", "vacuum_hopper_1", "vacuum_2", "vacuum_nozzle_1"])
+	save.tree_bought = PackedStringArray(["vacuum_speed_1", "vacuum_hopper_1", "vacuum_2", "vacuum_nozzle_1"] + TREASURY)
 	assert_float(save.merge_every).is_equal(2.0)
 	assert_int(save.merge_top).is_equal(100)
 	for id: String in ["merge_speed_1", "merge_speed_2", "merge_speed_3", "merge_top_1", "merge_top_2", "merge_top_3", "merge_top_4"]:
@@ -1959,6 +2007,7 @@ func _chain_levels(root: String, stat: String) -> Array:
 	var save := _stamped_but([])  # Chapter 4's compaction cards included: they take both chains further.
 	save.coins = 1 << 40
 	save.findings = 1 << 40
+	save.tree_bought = PackedStringArray(TREASURY)
 	UpgradeDesk.apply("condense", save)
 	var out := []
 	var step := root

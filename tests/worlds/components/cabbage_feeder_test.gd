@@ -329,6 +329,7 @@ func test_the_plain_condense_chain_starts_off_the_department_and_raises_what_a_c
 	var save := _condensing()
 	save.stamped = PackedStringArray(["projector", "family_farm", "big_ideas", "condense", "ops_review_1"])  # III: the 10-farm card.
 	save.coins = 100000000
+	save.tree_bought.append("coin_limit_2")  # III waits for WALL SAFE: dearer than the cash card's purse.
 	for step: Array in [["condense_2", 3], ["condense_3", 4]]:
 		assert_bool(Projector.buy(step[0], save)).override_failure_message(step[0]).is_true()
 		assert_int(save.condense).is_equal(step[1])
