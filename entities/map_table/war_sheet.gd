@@ -874,7 +874,8 @@ func _carry(delta: float) -> void:
 
 ## The glove is the cursor while the sheet takes the mouse (`taking`) or holds a figure: it holds the
 ## figure carried by its head, swaying like the desk's hand, and opens over one just set down until
-## LET_GO is over; over START or ABORT its fingertip taps the button (the desk's Hand.tap_lift);
+## LET_GO is over; over a figure it can pick up it sits on it half gripped (REACH, the desk hand on a
+## handle), ready to grab; over START or ABORT its fingertip taps the button (the desk's Hand.tap_lift);
 ## anywhere else it floats open under the mouse. Otherwise it is hidden and the cursor comes back.
 func _hold_glove(delta: float, taking: bool) -> void:
 	_let_go -= delta
@@ -887,6 +888,9 @@ func _hold_glove(delta: float, taking: bool) -> void:
 	if _gripped != null:
 		_glove.pose = HandModel.Pose.GRAB if _held != null else HandModel.Pose.OPEN
 		_glove_to(_gripped.global_transform * (Vector3.UP * GRIP), delta)
+	elif _hot == &"figure" and figure_at(_mouse_pixel) != null:
+		_glove.pose = HandModel.Pose.REACH
+		_glove_to(figure_at(_mouse_pixel).global_transform * (Vector3.UP * GRIP), delta)
 	elif _hot in [START, ABORT]:
 		_glove.pose = HandModel.Pose.POINT
 		var tap := DeskHand.tap_lift(Time.get_ticks_msec() / 1000.0, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))

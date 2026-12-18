@@ -782,6 +782,24 @@ func test_at_the_war_table_the_glove_is_the_cursor_open_with_nothing_held() -> v
 	assert_int(glove.pose).is_equal(HandModel.Pose.GRAB)  # The desk's cabbage grab.
 
 
+func test_hovering_a_war_unit_shapes_the_hand_to_pick_it_up() -> void:
+	var war := _war_at_map()
+	var glove: HandModel = war.get_node("Glove")
+	var holder := _figure(war)
+	for on_paper in [false, true]:  # On the desk beside the sheet, then set down in a zone.
+		if on_paper:
+			war.move(holder, _at(Vector2(1.3, 4.6)))
+			war._process(WarSheet.LET_GO + 0.01)
+			await _settled()
+		war._point(WarSheet.pixel_of(holder.position), &"")
+		war._process(2.0)  # Long enough for the pose to settle.
+		assert_int(glove.pose).override_failure_message(str(on_paper)).is_equal(HandModel.Pose.REACH)
+		assert_float(_anchor(glove).distance_to(holder.global_transform * (Vector3.UP * WarSheet.GRIP))).is_less(0.02)
+	war._point(Vector2(800.0, 500.0), &"")  # Off every figure: open again.
+	war._process(0.016)
+	assert_int(glove.pose).is_equal(HandModel.Pose.OPEN)
+
+
 func test_over_start_and_abort_the_glove_points_its_fingertip_onto_the_button() -> void:
 	var war := _war_at_map()
 	var glove: HandModel = war.get_node("Glove")
