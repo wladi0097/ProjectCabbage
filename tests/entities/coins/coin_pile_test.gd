@@ -731,3 +731,52 @@ func test_a_coin_landing_on_the_desk_plays_its_own_soft_takes_not_the_shared_coi
 	assert_int(takes.streams_count).is_equal(3)
 	for i in takes.streams_count:
 		assert_str(takes.get_stream(i).resource_path).contains("coin_desk_land_")
+
+
+func test_sales_at_high_income_drop_bigger_coins() -> void:
+	for amount: int in [2347, 5179, 48713, 999999]:
+		var thrown := CoinPile.thrown_values(amount)
+		@warning_ignore("integer_division")
+		var cut := amount / CoinPile.DUST
+		assert_bool(thrown.all(func(v: int) -> bool: return v >= cut)).override_failure_message("payout %d" % amount).is_true()
+		assert_int(thrown.size()).override_failure_message("payout %d" % amount).is_less(CoinPile.coin_values(amount).size())
+		assert_int(amount - _sum(thrown)).is_less(cut * 5)  # Under 5%: only the small change is left off.
+	assert_array(CoinPile.thrown_values(5179)).is_equal([100, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500])
+
+
+func test_chapter_one_payouts_still_come_coin_for_coin() -> void:
+	for amount: int in [1, 4, 17, 23, 99, 310, 950, CoinPile.BIG_PAYOUT - 1]:
+		assert_array(CoinPile.thrown_values(amount)).is_equal(CoinPile.coin_values(amount))
+
+
+func test_the_small_change_left_off_a_big_sale_is_banked_and_never_lost() -> void:
+	var saved := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.coin_limit = 1000000
+	SaveManager.save.stamped.append(SaveGame.DESK_CARD)
+	var pile := _pile_with([])
+	pile.throw_in(Vector3.ZERO, 5179)
+	assert_int(pile.pending_value()).is_equal(5100)
+	assert_int(SaveManager.save.coins + pile.pending_value()).is_equal(5179)
+	SaveManager.save = saved
+
+
+func test_a_crowded_desk_merges_more_coins_at_once() -> void:
+	assert_int(CoinPile.merges_at(0)).is_equal(1)
+	assert_int(CoinPile.merges_at(2 * CoinPile.MERGE_CROWD - 1)).is_equal(1)
+	assert_int(CoinPile.merges_at(10 * CoinPile.MERGE_CROWD)).is_equal(10)
+	assert_int(CoinPile.merges_at(100000)).is_equal(CoinPile.MAX_MERGES)
+
+
+func test_coins_on_the_desk_stay_under_the_cap_at_high_income() -> void:
+	var saved := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.coin_limit = 100000000
+	SaveManager.save.stamped.append(SaveGame.DESK_CARD)
+	var pile := _pile_with([])
+	for i in 300:
+		pile.throw_in(Vector3.ZERO, 5179)
+	assert_int(pile._coins.size()).is_less_equal(CoinPile.MAX_ON_DESK)
+	assert_int(CoinPile.MAX_ON_DESK).is_less_equal(600)
+	assert_int(SaveManager.save.coins + pile.pending_value()).is_equal(300 * 5179)
+	SaveManager.save = saved
