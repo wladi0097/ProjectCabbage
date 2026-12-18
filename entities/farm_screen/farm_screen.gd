@@ -78,11 +78,12 @@ const START_SEEDS := 10
 const SEED_PACKS := [[10, 50], [50, 220]]
 ## The desk card that adds the AUTO SEED switch (auto_seed).
 const AUTO_CARD := "standing_seed_order"
-## Clearing a plot: the first costs PLOT_PRICE, each next PLOT_STEP times more ($300 up to ~$59k for
-## the 24th; user 2026-12-09: twice the old $150 start, every square). The first few are bought in the
-## farm's first minutes; the last two ($44k, $59k) pass chapter 2's $40K purse and wait for the cash card.
+## Clearing a plot: the first costs PLOT_PRICE, each next PLOT_STEP times more ($300 up to ~$11k for
+## the 18th; user 2026-12-09: twice the old $150 start). The last six are set by hand (user 2026-12-18,
+## LATE_PLOT_PRICES) and wait for chapter 3's purse cards (the cash card, then the TREASURY nodes).
 const PLOT_PRICE := 300
 const PLOT_STEP := 1.32
+const LATE_PLOT_PRICES := [300000, 500000, 700000, 1000000, 2500000, 5000000]
 ## Workers at speed 1.0 (save.farm_hand_speed / farm_tractor_speed multiply both walking and work):
 ## a farm hand walks HAND_SPEED px/s across the 1512 px screen (a square is ~157 px apart, the field
 ## ~5 s to the far corner) and plants for HAND_WORK s; a tractor drives TRACTOR_SPEED px/s and
@@ -572,6 +573,9 @@ static func seed_price(pack: int, save: SaveGame) -> int:
 
 ## The price of locked square `i` (cleared in order: the next is save.farm_plots).
 static func plot_price_of(i: int) -> int:
+	var late := i - (MAX_PLOTS - LATE_PLOT_PRICES.size())
+	if late >= 0:
+		return LATE_PLOT_PRICES[mini(late, LATE_PLOT_PRICES.size() - 1)]
 	return roundi(PLOT_PRICE * pow(PLOT_STEP, i - START_PLOTS))
 
 
@@ -1881,6 +1885,8 @@ static func hover_hint(save: SaveGame, key: String) -> String:
 				return TranslationServer.translate("Tractor bay %d: a tractor parks here between harvests.") % (n + 1)
 			return TranslationServer.translate("Tractor bay %d: empty, no tractor leased for it yet.") % (n + 1)
 		"plot":
+			if n == save.farm_plots and n >= MAX_PLOTS - LATE_PLOT_PRICES.size() - 1:  # The next is a set price, not a third more.
+				return TranslationServer.translate("Clear this square for $%s to plant more.") % Num.text(plot_price_of(n))
 			if n == save.farm_plots:
 				return TranslationServer.translate("Clear this square for $%s to plant more. Each one after it costs about a third more.") % Num.text(plot_price_of(n))
 			return TranslationServer.translate("Locked. Squares are cleared in order; this one will cost $%s.") % Num.text(plot_price_of(n))
