@@ -1631,8 +1631,7 @@ static func is_shown(id: String, save: SaveGame) -> bool:
 	var node := node_data(id)
 	if node.is_empty():
 		return false
-	return save.tree_bought.has(id) or (node.get("needs", []).all(func(card: String) -> bool: return save.stamped.has(card)) \
-			and (node.parent == "" or is_shown(node.parent, save)))
+	return save.tree_bought.has(id) or (_stamped(node, save) and (node.parent == "" or is_shown(node.parent, save)))
 
 
 ## Whether the save has the wide sheet: the desk card BIG_IDEAS is stamped.
@@ -1660,8 +1659,15 @@ static func themes_shown(save: SaveGame) -> Array[bool]:
 ## Reachable: the parent is open and every desk card it needs is stamped.
 static func is_reachable(id: String, save: SaveGame) -> bool:
 	var node := node_data(id)
-	return not node.is_empty() and (node.parent == "" or is_open(node.parent, save)) \
-			and node.get("needs", []).all(func(card: String) -> bool: return save.stamped.has(card))
+	return not node.is_empty() and (node.parent == "" or is_open(node.parent, save)) and _stamped(node, save)
+
+
+## Every desk card node `node` needs is stamped in `save` (a loop: a tree redraw asks thousands of times).
+static func _stamped(node: Dictionary, save: SaveGame) -> bool:
+	for card: String in node.get("needs", []):
+		if not save.stamped.has(card):
+			return false
+	return true
 
 
 static func is_dept(id: String) -> bool:

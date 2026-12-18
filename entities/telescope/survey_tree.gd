@@ -290,10 +290,14 @@ static func chain_step(id: String) -> Array:
 
 
 static func node_data(id: String) -> Dictionary:
-	for node: Dictionary in NODES:
-		if node.id == id:
-			return node
-	return {}
+	if _by_id.is_empty():
+		for node: Dictionary in NODES:
+			_by_id[node.id] = node
+	return _by_id.get(id, {})
+
+
+## NODES by id, built on the first lookup (a tree redraw looks nodes up thousands of times).
+static var _by_id := {}
 
 
 ## The ids of the nodes on show in `save` (is_shown), in NODES order.

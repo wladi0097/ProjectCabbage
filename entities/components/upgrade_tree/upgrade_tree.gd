@@ -13,8 +13,9 @@ extends Control
 ## above; hovered, a block with name, description and cost (coins, or `currency` "findings", "stock"
 ## for cabbages, "commendations"); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
 ## held press dragged across the tree pans it (kept in view) and the wheel zooms it; a double-click
-## recentres (on a node, debug builds only: buys it free, buy_free). Nodes and edges are drawn once on Layer, around its own origin, and only redrawn when
-## they change; panning just moves it, and while the view zooms or its rect resizes the picture it
+## recentres (on a node, debug builds only: buys it free, buy_free). Edges are drawn once on Layer, around its own origin, and
+## each node on its own item over them (_items); both only redrawn when they change (a purchase
+## redraws the few nodes it changed, not all of them: a whole redraw is a hitch); panning just moves it, and while the view zooms or its rect resizes the picture it
 ## has is stretched, drawn sharp again once that has held still for SETTLE (a redraw of the whole
 ## tree costs several frames). Hover, hold and the popup go on Top, redrawn each frame.
 ## Layer is a Node2D, not a Control: a Control is culled by its own (here empty) rect, so the whole
@@ -179,6 +180,13 @@ var _stamp_t := -1.0
 ## reach before, so it is drawn as it was until the line arrives), and the seconds the lines have run.
 var _flows := {}
 var _flow_t := 0.0
+## Each node's canvas item on Layer (made on the first draw, one per NODES entry) and what it last drew
+## (node_key): only an item whose key changed is drawn again.
+var _items := {}
+var _item_keys := {}
+## The item under the nodes with the theme headings and the hub, and what it last drew.
+var _headings: Node2D
+var _headings_key := []
 ## Each upgrade's look as the layer last drew it (_look), to tell what just became buyable.
 var _looks := {}
 ## Upgrades easing into a buyable look (drawn on Top, left off the layer meanwhile): id -> [the look
@@ -278,6 +286,7 @@ func _process(delta: float) -> void:
 					_fresh.append(id)
 		_light_up(save)
 		_layer.queue_redraw()
+		_queue_nodes(save, unit)
 	_layer.scale = stretch(_drawn_unit, unit)
 	_top.queue_redraw()
 
@@ -808,8 +817,9 @@ func _node_at(point: Vector2) -> String:
 
 # --- Drawing ---
 
-## The tree's nodes and edges on _layer, around its origin (the hub). Drawn at full strength; the
-## light (and the shimmer) dim the layer (modulate). Only redrawn when _layer_key changes.
+## The tree's edges on _layer, around its origin (the hub; the headings, the hub and the nodes are its
+## items, _queue_nodes). Drawn at full strength; the light (and the shimmer) dim the layer (modulate). Only
+## redrawn when _layer_key changes.
 func _draw_layer() -> void:
 	var save: SaveGame = SaveManager.save
 	var wheel := _wheel()
@@ -836,6 +846,13 @@ func _draw_layer() -> void:
 		_layer.draw_multiline(faint, Color(ink, 0.15), 2.0)
 	if not locked.is_empty():
 		_layer.draw_multiline(locked, Color(ink, 0.35), 3.0)
+
+
+## The headings and the hub on `canvas` (the first item over the edges, _headings).
+func _draw_headings(canvas: CanvasItem) -> void:
+	var wheel := _wheel()
+	var unit: Vector2 = wheel[1]
+	var r: float = wheel[2]
 	# Each theme's heading at the start of its branch: a green label plate like a department's (info
 	# only: no glyph, a thin rim, never held; hovered, it shows its category's popup).
 	for i in rules.THEMES.size():
@@ -843,17 +860,54 @@ func _draw_layer() -> void:
 			continue
 		var heading := Num.home_size(rules.THEMES[i][0], _plate_font(r), font)
 		var box := theme_plate(rules.THEMES[i], unit, r, font)
-		_draw_plate(_layer, box, accent, Color(ink, 0.6), 2.0)
-		_layer.draw_string(font, Vector2(box.position.x, box.get_center().y + heading * 0.36), tr(rules.THEMES[i][0]),
+		_draw_plate(canvas, box, accent, Color(ink, 0.6), 2.0)
+		canvas.draw_string(font, Vector2(box.position.x, box.get_center().y + heading * 0.36), tr(rules.THEMES[i][0]),
 				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, heading, ink)
 	# The hub: a cabbage cross-section, the one green thing on the tree.
-	_layer.draw_circle(Vector2.ZERO, r * 1.1, accent)
-	_layer.draw_circle(Vector2.ZERO, r * 1.1, ink, false, 3.0, true)
+	canvas.draw_circle(Vector2.ZERO, r * 1.1, accent)
+	canvas.draw_circle(Vector2.ZERO, r * 1.1, ink, false, 3.0, true)
 	for i in 3:
-		_layer.draw_arc(Vector2(r * 0.15, 0), r * (0.3 + i * 0.25), PI * 0.6, PI * 1.9, 16, Color(0.9, 1.0, 0.8, 0.8), 2.0, true)
+		canvas.draw_arc(Vector2(r * 0.15, 0), r * (0.3 + i * 0.25), PI * 0.6, PI * 1.9, 16, Color(0.9, 1.0, 0.8, 0.8), 2.0, true)
+
+
+## The headings (when they or the scale changed) and each node whose look changed (node_key at wheel
+## scale `unit`) are drawn again on their own items.
+func _queue_nodes(save: SaveGame, unit: Vector2) -> void:
+	if _items.is_empty():
+		_headings = Node2D.new()
+		_layer.add_child(_headings)
+		_headings.draw.connect(_draw_headings.bind(_headings))
+		for node: Dictionary in rules.NODES:
+			var item := Node2D.new()
+			_layer.add_child(item)
+			item.draw.connect(_draw_item.bind(node, item))
+			_items[node.id] = item
+	var headings: Array = [unit, TranslationServer.get_locale(), _themes_shown]
+	if headings != _headings_key:
+		_headings_key = headings
+		_headings.queue_redraw()
 	for node: Dictionary in rules.NODES:
-		if _shown.has(node.id):
-			_draw_node(node, node.at * unit, r, save)
+		var key := node_key(node, save, unit)
+		if _item_keys.get(node.id) != key:
+			_item_keys[node.id] = key
+			(_items[node.id] as CanvasItem).queue_redraw()
+
+
+## What node `node`'s item shows at wheel scale `unit`: it changes exactly when its drawing does.
+func node_key(node: Dictionary, save: SaveGame, unit: Vector2) -> Array:
+	if not _shown.has(node.id):
+		return []
+	var key: Array = [unit, TranslationServer.get_locale()]
+	if node.get("dept", false):
+		return key + [rules.is_open(node.id, save), rules.is_reachable(node.id, save)]
+	# Its look as _light_up just worked it out.
+	return key + [_lights.has(node.id), _looks.get(node.id, -1), rules.price_of(node.id, save) if show_prices else 0]
+
+
+func _draw_item(node: Dictionary, item: CanvasItem) -> void:
+	if _shown.has(node.id):
+		var wheel := _wheel()
+		_draw_node(item, node, node.at * wheel[1], wheel[2], SaveManager.save)
 
 
 ## Node `node`'s edge from its parent (or the hub) as [start, end] segments around the hub, at wheel
@@ -1112,12 +1166,12 @@ func _size(id: String, r: float) -> float:
 	return 0.0 if rules.is_dept(id) else r
 
 
-func _draw_node(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void:
+func _draw_node(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void:
 	if node.get("dept", false):
-		_draw_dept(node, at, r, save)
+		_draw_dept(canvas, node, at, r, save)
 		return
 	if not _lights.has(node.id):  # Easing into a new look: drawn on Top until it settles.
-		_draw_upgrade(_layer, node, at, r, save, _look(node, save), 1.0)
+		_draw_upgrade(canvas, node, at, r, save, _look(node, save), 1.0)
 
 
 ## Upgrade `node` on `canvas` at `at` (radius `r`) in look `look` (_look), at `fade` of its strength.
@@ -1154,18 +1208,18 @@ func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, 
 
 ## A department: info only, so a rounded plate in the hub's green with its glyph and name, never
 ## a circle (circles are bought). Closed (its cards or research missing) it is faded, a padlock for research.
-func _draw_dept(node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void:
+func _draw_dept(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void:
 	var open: bool = rules.is_open(node.id, save)
 	var locked: bool = rules.is_reachable(node.id, save) and not open
 	var alpha := 1.0 if open else 0.45 if locked else 0.3
 	var line := Color(ink, alpha)
 	var box := _plate(node.id, at, r)
 	# Opaque (faded toward the ground, not see-through) so the edges under it stay hidden.
-	_draw_plate(_layer, box, ground.lerp(accent, alpha), line, 4.0 if open else 2.0)
+	_draw_plate(canvas, box, ground.lerp(accent, alpha), line, 4.0 if open else 2.0)
 	var font_size := Num.home_size(node.title, _plate_font(r), font)
 	var icon_at := Vector2(box.position.x + box.size.y * 0.55, at.y)
-	_draw_icon("padlock" if locked else node.icon, icon_at, box.size.y * 0.3, line)
-	_layer.draw_string(font, Vector2(box.position.x + box.size.y, at.y + font_size * 0.36), tr(node.title),
+	_draw_icon("padlock" if locked else node.icon, icon_at, box.size.y * 0.3, line, canvas)
+	canvas.draw_string(font, Vector2(box.position.x + box.size.y, at.y + font_size * 0.36), tr(node.title),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, line)
 
 
