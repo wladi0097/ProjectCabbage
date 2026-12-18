@@ -1576,11 +1576,16 @@ func test_the_plain_condense_chain_needs_no_research_switch_and_climbs_to_thirty
 		assert_float(float(save.condense) / was).is_greater_equal(1.25)
 
 
-func test_condense_three_and_condensed_bullion_fit_the_cash_card_purse_before_any_treasury_step() -> void:
-	# A real save stalled ~10 min at a full $200K purse when CONDENSE III cost $300K (2026-12-18).
+func test_condense_two_and_condensed_bullion_fit_the_cash_card_purse_before_any_treasury_step() -> void:
 	var purse := SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE
-	for id: String in ["condense_2", "condense_3", "condense_gold"]:
+	for id: String in ["condense_2", "condense_gold"]:
 		assert_int(Projector.price_of(id, SaveGame.new())).override_failure_message(id).is_less_equal(purse)
+
+
+func test_condense_three_waits_for_a_treasury_step_above_the_cash_card_purse() -> void:
+	# The user liked having to raise the purse first (2026-12-18).
+	var purse := SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE
+	assert_int(Projector.price_of("condense_3", SaveGame.new())).is_greater(purse)
 
 
 func test_the_plain_condense_chain_stops_at_eight_until_the_annexed_grid_card_is_stamped() -> void:
