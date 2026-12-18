@@ -399,6 +399,31 @@ func test_the_stamp_comes_down_on_the_newest_reply_slip_and_a_mood_sounds_its_ow
 	assert_bool((deed.get_node("Ring") as Node3D).visible).is_true()
 
 
+func test_a_declaration_of_war_is_stamped_with_the_trailers_red_war_stamp_in_the_players_language() -> void:
+	var deed := _deed()
+	deed.letter(&"war")
+	deed.imprint()
+	var ink := deed.get_node("Page/Form/Imprint/Ink") as TextureRect
+	assert_bool(ink.visible).is_true()
+	assert_bool((deed.get_node("Page/Form/Imprint/Word") as Label).visible).is_false()
+	assert_str(ink.texture.resource_path).is_equal(FarmDeed.WAR_INK % "en")
+	assert_bool(ink.self_modulate.r > 0.5 and ink.self_modulate.g < 0.1).is_true()  # The trailer's deep red.
+	TranslationServer.set_locale("de")
+	deed.letter(&"war")
+	assert_str(ink.texture.resource_path).is_equal(FarmDeed.WAR_INK % "de")
+	deed.letter(&"deed")  # A deed keeps its plain ACQUIRED.
+	assert_bool(ink.visible).is_false()
+	assert_bool((deed.get_node("Page/Form/Imprint/Word") as Label).visible).is_true()
+
+
+func test_every_language_has_its_own_war_stamp() -> void:
+	for locale: String in GameLocales.all():
+		assert_str(FarmDeed.war_ink(locale)).is_equal(FarmDeed.WAR_INK % locale)
+		assert_bool(ResourceLoader.exists(FarmDeed.war_ink(locale))).is_true()
+	assert_str(FarmDeed.war_ink("de_AT")).is_equal(FarmDeed.WAR_INK % "de")
+	assert_str(FarmDeed.war_ink("xx")).is_equal(FarmDeed.WAR_INK % "en")
+
+
 func test_the_stamp_prints_acquired_in_place_of_the_box() -> void:
 	var deed := _deed()
 	deed.fill("Kaletten Farm", &"K-8", {coins = 60000, stock = 800})

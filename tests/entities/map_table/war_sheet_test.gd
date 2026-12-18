@@ -586,6 +586,31 @@ func test_the_new_structure_slip_appears_only_on_a_buildings_first_map_and_goes_
 	assert_bool(first._slip.visible).is_false()
 
 
+## K-7's war sheet, the NEW STRUCTURE ON SITE slip (the first tower) laid and wiggling.
+func _wiggling_slip() -> WarSheet:
+	_owning(6)
+	var sheet := _sheet({field_associate = 1}, &"K-8")
+	sheet._laying.custom_step(10.0)
+	sheet._slip._moving.custom_step(1.0)
+	assert_bool(sheet._slip.wiggling).is_true()
+	return sheet
+
+
+func test_hovering_the_new_structure_slip_stops_its_wiggle_for_good() -> void:
+	var sheet := _wiggling_slip()
+	sheet._show_note(true)
+	assert_bool(sheet._slip.wiggling).is_false()
+	sheet._show_note(false)
+	assert_bool(sheet._slip.wiggling).is_false()
+
+
+func test_start_stops_the_new_structure_slips_wiggle() -> void:
+	var sheet := _wiggling_slip()
+	sheet.place(FA, 0)
+	assert_bool(sheet.start_fight()).is_true()
+	assert_bool(sheet._slip.wiggling).is_false()
+
+
 func test_every_structure_slip_is_german_in_german_and_fits_its_paper() -> void:
 	var sheet := _sheet()
 	var slip: WarSlip = sheet._slip
