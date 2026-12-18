@@ -252,7 +252,7 @@ end_cap_mode = 2
 
 [node name="sulvania-grauland" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
 visible = false
-points = PackedVector2Array(1187, 1091, 1758, 751)
+points = PackedVector2Array(1187, 1091, 1223, 1070, 1259, 1049, 1294, 1028, 1330, 1006, 1366, 985, 1401, 964, 1437, 942, 1473, 921, 1509, 900, 1544, 879, 1580, 857, 1616, 836, 1651, 815, 1687, 793, 1723, 772, 1758, 751)
 width = 26.0
 default_color = Color(0.66, 0.15, 0.12, 1)
 texture = SubResource("WarnGlow")
@@ -263,7 +263,7 @@ end_cap_mode = 2
 
 [node name="sulvania-lower_provinces" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
 visible = false
-points = PackedVector2Array(1256, 1335, 1424, 1402)
+points = PackedVector2Array(1256, 1335, 1295, 1358, 1336, 1379, 1380, 1391, 1424, 1402)
 width = 26.0
 default_color = Color(0.66, 0.15, 0.12, 1)
 texture = SubResource("WarnGlow")
@@ -274,7 +274,7 @@ end_cap_mode = 2
 
 [node name="lower_provinces-morrow" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
 visible = false
-points = PackedVector2Array(2012, 1244, 2095, 1107)
+points = PackedVector2Array(2012, 1244, 2038, 1213, 2062, 1180, 2079, 1144, 2095, 1107)
 width = 26.0
 default_color = Color(0.66, 0.15, 0.12, 1)
 texture = SubResource("WarnGlow")
@@ -285,7 +285,7 @@ end_cap_mode = 2
 
 [node name="nordhal-endmark" type="Line2D" parent="Page/Sheet/Warning/Lanes"]
 visible = false
-points = PackedVector2Array(2913, 488, 2990, 347)
+points = PackedVector2Array(2913, 488, 2938, 456, 2960, 422, 2976, 385, 2990, 347)
 width = 26.0
 default_color = Color(0.66, 0.15, 0.12, 1)
 texture = SubResource("WarnGlow")

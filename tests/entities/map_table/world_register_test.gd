@@ -668,3 +668,7 @@ func test_every_drawn_sea_lane_has_its_glow_line_from_port_to_port() -> void:
 		var line := sheet.lane(StringName(drawn.a), StringName(drawn.b))
 		assert_vector(line.points[0]).override_failure_message(drawn.id).is_equal(Vector2(drawn.ports[0][0], drawn.ports[0][1]))
 		assert_vector(line.points[-1]).override_failure_message(drawn.id).is_equal(Vector2(drawn.ports[1][0], drawn.ports[1][1]))
+		# And it follows the drawn curve between them: the middle of the glow is the middle of the lane.
+		assert_int(line.points.size()).override_failure_message(drawn.id).is_equal(drawn.points.size())
+		var mid := floori(drawn.points.size() / 2.0)
+		assert_vector(line.points[mid]).override_failure_message(drawn.id).is_equal(Vector2(drawn.points[mid][0], drawn.points[mid][1]))

@@ -89,10 +89,10 @@ vertical_alignment = 1
 
 [node name="L04" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 596.0
-offset_top = 852.0
-offset_right = 1996.0
-offset_bottom = 972.0
+offset_left = 569.0
+offset_top = 855.0
+offset_right = 1969.0
+offset_bottom = 975.0
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -103,11 +103,11 @@ vertical_alignment = 1
 
 [node name="L05" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 677.0
-offset_top = 1252.0
-offset_right = 2077.0
-offset_bottom = 1372.0
-rotation = -1.15192
+offset_left = 569.0
+offset_top = 1330.0
+offset_right = 1969.0
+offset_bottom = 1450.0
+rotation = -1.50098
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -118,11 +118,11 @@ vertical_alignment = 1
 
 [node name="L06" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 910.0
-offset_top = 1203.0
-offset_right = 2310.0
-offset_bottom = 1323.0
-rotation = 1.50098
+offset_left = 833.0
+offset_top = 1414.0
+offset_right = 2233.0
+offset_bottom = 1534.0
+rotation = 1.01229
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -133,11 +133,11 @@ vertical_alignment = 1
 
 [node name="L07" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 1073.0
-offset_top = 1123.0
-offset_right = 2473.0
-offset_bottom = 1243.0
-rotation = 0.36652
+offset_left = 1031.0
+offset_top = 1177.0
+offset_right = 2431.0
+offset_bottom = 1297.0
+rotation = 0.27925
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -148,11 +148,11 @@ vertical_alignment = 1
 
 [node name="L08" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 324.0
-offset_top = 1134.0
-offset_right = 1724.0
-offset_bottom = 1254.0
-rotation = -0.61087
+offset_left = 300.0
+offset_top = 1130.0
+offset_right = 1700.0
+offset_bottom = 1250.0
+rotation = -0.62832
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
@@ -177,10 +177,10 @@ vertical_alignment = 1
 
 [node name="L10" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 964.0
-offset_top = 994.0
-offset_right = 2364.0
-offset_bottom = 1114.0
+offset_left = 839.0
+offset_top = 969.0
+offset_right = 2239.0
+offset_bottom = 1089.0
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
