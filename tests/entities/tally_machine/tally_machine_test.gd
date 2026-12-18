@@ -118,9 +118,11 @@ func _counter(path: String) -> TallyMachine:
 	return machine
 
 
+## Banks the purse full (or empties it) and lets the drums roll all the way there.
 func _fill(machine: TallyMachine, full := true) -> void:
 	var save := SaveManager.save
 	save.set(machine.field, save.limit(machine.field) if full else 0)
+	machine._shown = save.get(machine.field)
 	machine._process(0.0)
 
 
@@ -187,24 +189,84 @@ func test_a_full_counter_says_so_in_red_letters_only_with_no_warning_light() -> 
 		assert_array(machine.find_children("*", "Light3D", true, false)).override_failure_message(path).is_empty()
 
 
-func test_income_refused_because_unbanked_pieces_fill_the_purse_buzzes_once_and_shows_full_until_they_no_longer_fill_it() -> void:
+## Which of the plate's labels shows (exactly one does).
+func _plate(machine: TallyMachine) -> Label3D:
+	var shown := [machine._limit, machine._due, machine._full].filter(func(l: Label3D) -> bool: return l.visible)
+	assert_int(shown.size()).is_equal(1)
+	return shown[0]
+
+
+func test_income_refused_because_unbanked_pieces_fill_the_purse_buzzes_once_and_reads_in_transit_until_the_drums_reach_the_limit() -> void:
 	for path in COUNTERS:
 		var machine := _counter(path)
 		var limit: int = SaveManager.save.limit(machine.field)
 		_unbanked = limit  # All of it lies on the desk: the save itself is empty.
 		machine.refuse()
 		assert_bool(_buzzed(machine)).override_failure_message(path).is_true()
-		for banked: int in [0, 1, limit]:  # Banked piece by piece: still full, still quiet.
+		for banked: int in [0, 1, limit - 1]:  # Banked piece by piece: no room, quiet, never FULL early.
 			SaveManager.save.set(machine.field, banked)
+			machine._shown = banked
 			_unbanked = limit - banked
 			machine.refuse()
-			machine._process(TallyMachine.QUIET)
-			assert_bool(machine._full.visible).override_failure_message(path).is_true()
+			machine._process(0.0)
+			assert_object(_plate(machine)).override_failure_message(path).is_same(machine._due)
+			assert_str(machine._due.text).is_equal(TallyMachine.due_text(machine.mark, limit - banked))
 			assert_bool(_buzzed(machine)).override_failure_message(path).is_false()
 		_unbanked = 0
+		_fill(machine)
+		assert_object(_plate(machine)).override_failure_message(path).is_same(machine._full)
+		assert_bool(_buzzed(machine)).is_false()
 		_fill(machine, false)
-		assert_bool(machine._full.visible).override_failure_message(path).is_false()  # MAX again: there is room.
-		assert_bool(machine._limit.visible).is_true()
+		assert_object(_plate(machine)).override_failure_message(path).is_same(machine._limit)  # MAX again: there is room.
+
+
+func test_the_full_sign_agrees_with_the_counter() -> void:
+	# Lit only while the drums show the limit; until then the plate says what is still on its way.
+	for path in COUNTERS:
+		var machine := _counter(path)
+		var limit: int = SaveManager.save.limit(machine.field)
+		SaveManager.save.set(machine.field, limit)  # Banked in one go: the drums still roll up to it.
+		machine._shown = limit - 300
+		machine._process(0.0)
+		assert_object(_plate(machine)).override_failure_message(path).is_same(machine._due)
+		assert_str(machine._due.text).is_equal(TallyMachine.due_text(machine.mark, 300))
+		while machine._shown < limit:
+			machine._process(0.05)
+			assert_bool(machine._full.visible).override_failure_message(path).is_equal(floori(machine._shown) >= limit)
+		assert_object(_plate(machine)).override_failure_message(path).is_same(machine._full)
+
+
+func test_coins_still_in_the_robots_do_not_light_full_early() -> void:
+	# The playtester's purse: $4,260 on the drums, $740 in the coin robots' bags, a $5K limit.
+	var machine := _counter(COUNTERS[0])
+	var limit: int = SaveManager.save.limit(&"coins")
+	SaveManager.save.coins = limit - 740
+	machine._shown = limit - 740
+	_unbanked = 740
+	machine._process(0.0)
+	assert_bool(machine._full.visible).is_false()
+	assert_str(machine._due.text).is_equal(TallyMachine.due_text("$", 740))
+	assert_str(machine._due.text).is_equal("IN TRANSIT $740")
+	_unbanked = 700  # Some more of it still fits: no amber yet.
+	machine._process(0.0)
+	assert_object(_plate(machine)).is_same(machine._limit)
+
+
+func test_the_in_transit_plate_is_amber_and_lettered_in_every_language() -> void:
+	var was := TranslationServer.get_locale()
+	for locale: String in TranslationServer.get_loaded_locales():
+		TranslationServer.set_locale(locale)
+		var shown := TallyMachine.due_text("$", 740)
+		assert_str(shown).override_failure_message(locale).ends_with(" $740")
+		if not locale.begins_with("en"):
+			assert_str(shown).override_failure_message(locale).is_not_equal("IN TRANSIT $740")
+	TranslationServer.set_locale(was)
+	for path in COUNTERS:
+		var machine := _counter(path)
+		var ink := machine._due.modulate
+		assert_float(ink.r).override_failure_message(path).is_greater(ink.g)
+		assert_float(ink.g).is_greater(ink.b)
+		assert_bool(ink.is_equal_approx(machine._full.modulate)).is_false()
 
 
 func test_the_buzzer_sounds_again_only_after_there_was_room_in_between() -> void:
