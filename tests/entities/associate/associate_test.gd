@@ -456,7 +456,7 @@ func test_two_handed_policy_makes_each_hand_throw_two_cabbages_a_trip() -> void:
 	assert_bool(Associate.throws_again(1, save.hand_trip, false)).is_false()  # One a trip to start.
 	save.stamped = PackedStringArray(["projector", "junior_associate", "family_farm", "big_ideas", "unit_courier"])
 	save.tree_bought = PackedStringArray(["hire_associate_2", "hire_associate_3", "hire_associate_4", "hire_associate_5",
-			"hire_associate_6", "hire_associate_7", "headcount_2"])
+			"hire_associate_6", "hire_associate_7", "headcount_2", "coin_limit_3"])
 	save.coins = Projector.node_data("two_handed").price
 	assert_bool(Projector.buy("two_handed", save)).is_true()
 	assert_int(save.hand_trip).is_equal(2)
