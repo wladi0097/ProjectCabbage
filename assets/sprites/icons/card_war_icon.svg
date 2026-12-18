@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <!-- Card type glyph, war: a tank in profile, one solid shape (rounded turret, long gun, sloped hull on
+       its track) with three road wheels cut out (not crossed swords: an X in a paper's corner reads as a
+       close button). -->
+  <path fill="#fff" fill-rule="evenodd" d="M14 30 Q14 14 30 14 Q40 14 42 22 H63 V28 H43 V30 H58 L62 40 Q62 58 52 58 H12 Q2 58 2 40 L6 30 Z
+    M16 48 A5 5 0 1 0 16.01 48 Z M32 48 A5 5 0 1 0 32.01 48 Z M48 48 A5 5 0 1 0 48.01 48 Z"/>
+</svg>

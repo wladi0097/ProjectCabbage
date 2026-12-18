@@ -28,7 +28,10 @@ const SCALE := 0.92
 ## Where the writing starts and ends (texture px), inside the ruling.
 const TEXT_LEFT := 84.0
 const TEXT_RIGHT := 840.0
-## In the band (texture px from its top): the form line's and the title's baselines.
+## In the band (texture px from its top): the type glyph's square (KIND_ICON, its right edge at
+## TEXT_RIGHT, its top KIND_TOP), the form line's and the title's baselines.
+const KIND_ICON := 40.0
+const KIND_TOP := 12.0
 const FORM_AT := 36.0
 const TITLE_AT := 98.0
 const FORM_SIZE := 20
@@ -58,6 +61,8 @@ var _tint := Color.WHITE
 ## The texture the paper is cut from: PAPER, SPACE_PAPER for a space card, WAR_PAPER for a war card
 ## (a priority form keeps PAPER, dyed).
 var _paper: Texture2D = PAPER
+## The card's type glyph (UpgradeCard.KIND_ICONS), printed in the band's top right like the card's.
+var _kind_icon: Texture2D
 ## What the card still waits for (UpgradeDesk.share_wait), left of the price; "" for none.
 var _wait := ""
 ## Its survey count line (SurveyGate.line), {} for none: printed in place of _wait, kept once met.
@@ -81,9 +86,9 @@ func set_card(card: Dictionary, wait := "", gate := {}, bill := {}, note := "") 
 	_note = note
 	_form = tr(UpgradeCard.form_of(card))
 	_tint = UpgradeCard.paper_tint(card)
-	_paper = PAPER
-	if _tint == Color.WHITE:
-		_paper = SPACE_PAPER if UpgradeCard.space_card(card) else WAR_PAPER if UpgradeCard.war_card(card) else PAPER
+	var kind := UpgradeCard.kind_of(card)
+	_paper = {UpgradeCard.Kind.SPACE: SPACE_PAPER, UpgradeCard.Kind.WAR: WAR_PAPER}.get(kind, PAPER)
+	_kind_icon = UpgradeCard.KIND_ICONS[kind]
 	_title = tr(card.title)
 	_bill = bill if not bill.is_empty() else UpgradeDesk.costs(card)
 	_body.clear()
@@ -137,6 +142,8 @@ func _draw() -> void:
 	var x := TEXT_LEFT * SCALE
 	var y := _piece(HEAD, 0.0)
 	draw_string(TITLE_FONT, Vector2(x, FORM_AT * SCALE), _form, HORIZONTAL_ALIGNMENT_LEFT, -1, FORM_SIZE, Color(INK, 0.7))
+	if _kind_icon != null:
+		draw_texture_rect(_kind_icon, Rect2(Vector2(TEXT_RIGHT - KIND_ICON, KIND_TOP) * SCALE, Vector2.ONE * KIND_ICON * SCALE), false, Color(INK, 0.8))
 	# A long title steps down until it fits the band's width.
 	var font_size := TITLE_SIZE
 	while font_size > 24 and TITLE_FONT.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > _body.width:

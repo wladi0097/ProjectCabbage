@@ -107,10 +107,12 @@ const FARM_ICON := preload("res://assets/sprites/icons/farm_icon.svg")
 const FARM_EM := 1.25
 const FARM_SIGNS: Array[String] = ["farms", "home_farms"]
 ## The heading wraps in HEADING_BOX (width, height in metres) under the form line, printed in
-## HEADING_SIZE or smaller (fit_size, never under MIN_SIZE). The form line keeps to one line in FORM_BOX.
+## HEADING_SIZE or smaller (fit_size, never under MIN_SIZE). The form line keeps to one line in FORM_BOX,
+## centred a little left of the card's middle (Look/Form) to keep clear of the type glyph in the band's
+## right corner (Look/KindIcon).
 const HEADING_BOX := Vector2(0.33, 0.11)
 const HEADING_SIZE := 150
-const FORM_BOX := Vector2(0.33, 0.03)
+const FORM_BOX := Vector2(0.29, 0.03)
 const FORM_SIZE := 60
 const MIN_SIZE := 40
 ## A card with more than two price items (wide: farms count as one) is printed on WIDE_MATERIAL, whose
@@ -136,6 +138,17 @@ const WAR_WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide_war.t
 const SPACE_CARD := "rocket_engine"
 const SPACE_MATERIAL := preload("res://assets/materials/card_paper_space.tres")
 const SPACE_WIDE_MATERIAL := preload("res://assets/materials/card_paper_wide_space.tres")
+## A card's type (kind_of), the one rule for both its header band (paper_of, PaperNote) and the glyph
+## printed in the band's top right corner (Look/KindIcon): plain desk forms, research directives
+## (`research`), the war line, the space line and priority forms (`priority`).
+enum Kind {OFFICE, RESEARCH, WAR, SPACE, PRIORITY}
+const KIND_ICONS := {
+	Kind.OFFICE: preload("res://assets/sprites/icons/card_office_icon.svg"),
+	Kind.RESEARCH: preload("res://assets/sprites/icons/card_research_icon.svg"),
+	Kind.WAR: preload("res://assets/sprites/icons/card_war_icon.svg"),
+	Kind.SPACE: preload("res://assets/sprites/icons/card_space_icon.svg"),
+	Kind.PRIORITY: preload("res://assets/sprites/icons/card_priority_icon.svg"),
+}
 
 var id := ""
 var price := 0
@@ -184,6 +197,7 @@ func _fill(card: Dictionary) -> void:
 	costs = UpgradeDesk.costs(card)
 	var is_wide := wide(costs)
 	($Look/Paper as MeshInstance3D).material_override = paper_of(card)
+	($Look/KindIcon as Sprite3D).texture = KIND_ICONS[kind_of(card)]
 	var form := $Look/Form as Label3D
 	form.text = form_of(card)
 	form.font_size = fit_size(tr(form.text), FORM_SIZE, FORM_BOX)
@@ -687,7 +701,19 @@ static func form_of(card: Dictionary) -> String:
 ## What card `card`'s paper is dyed with: PRIORITY_TINT for a stage-changing card (`priority`: the
 ## family farm, a chapter's last card), else white (the plain stock).
 static func paper_tint(card: Dictionary) -> Color:
-	return PRIORITY_TINT if card.get("priority", false) else Color.WHITE
+	return PRIORITY_TINT if kind_of(card) == Kind.PRIORITY else Color.WHITE
+
+
+## Card `card`'s type (a CARDS entry): a priority form first (whatever line it is on), then space
+## (before war: every chapter 4 card also counts as a war card), war, research, else a plain office form.
+static func kind_of(card: Dictionary) -> Kind:
+	if card.get("priority", false):
+		return Kind.PRIORITY
+	if space_card(card):
+		return Kind.SPACE
+	if war_card(card):
+		return Kind.WAR
+	return Kind.RESEARCH if card.get("research", false) else Kind.OFFICE
 
 
 ## Whether `card` (a CARDS entry) belongs to the war: AUTHORISE HOSTILE ACQUISITIONS (WAR_CARD) and
@@ -714,18 +740,18 @@ static func space_card(card: Dictionary) -> bool:
 
 
 ## The paper card `card` is printed on: WIDE_MATERIAL for more than two price items (wide), else
-## MATERIAL; their SPACE_ papers (blue header) for a space card (space_card), else their WAR_ papers
-## (orange header) for a war card (war_card); a priority form is always the plain stock dyed
-## PRIORITY_TINT (paper_tint), war, space or not.
+## MATERIAL; by its type (kind_of): their SPACE_ papers (blue header) for space, WAR_ papers (orange
+## header) for war, the plain stock dyed PRIORITY_TINT (paper_tint) for a priority form.
 static func paper_of(card: Dictionary) -> StandardMaterial3D:
 	var is_wide := wide(UpgradeDesk.costs(card))
 	var paper: StandardMaterial3D = WIDE_MATERIAL if is_wide else MATERIAL
-	if paper_tint(card) == Color.WHITE:
-		if space_card(card):
+	match kind_of(card):
+		Kind.SPACE:
 			return SPACE_WIDE_MATERIAL if is_wide else SPACE_MATERIAL
-		if war_card(card):
+		Kind.WAR:
 			return WAR_WIDE_MATERIAL if is_wide else WAR_MATERIAL
-		return paper
+		Kind.OFFICE, Kind.RESEARCH:
+			return paper
 	if not _priority_materials.has(paper):
 		var dyed := paper.duplicate() as StandardMaterial3D
 		dyed.albedo_color = PRIORITY_TINT

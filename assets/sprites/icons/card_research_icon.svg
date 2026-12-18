@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <!-- Card type glyph, research (FORM 7-R): a lab flask, a cut across its body for the liquid line. -->
+  <path fill="#fff" d="M21 2 H43 V9 H39 V23 L47.3 36 H16.7 L25 23 V9 H21 Z"/>
+  <path fill="#fff" d="M13.8 40 H50.2 L58 53 Q61 61 52 61 H12 Q3 61 6 53 Z"/>
+</svg>
