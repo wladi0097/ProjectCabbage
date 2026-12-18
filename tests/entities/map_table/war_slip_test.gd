@@ -55,3 +55,13 @@ func test_the_final_acquisition_slip_never_wiggles() -> void:
 	_laid(slip)
 	assert_bool(slip.wiggling).is_false()
 	assert_object(slip._wiggle).is_null()
+
+
+func test_the_debut_slip_text_is_centred() -> void:
+	var slip := _slip()
+	slip.debut("cannon")
+	var page := (slip.get_node("Page") as SubViewport).size.x
+	for part: String in ["FormLine", "Title"]:
+		var label := slip.get_node("Page/Form/" + part) as Label
+		assert_int(label.horizontal_alignment).override_failure_message(part).is_equal(HORIZONTAL_ALIGNMENT_CENTER)
+		assert_float(label.position.x + label.size.x / 2.0).override_failure_message(part).is_equal_approx(page / 2.0, 1.0)
