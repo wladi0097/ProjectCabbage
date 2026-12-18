@@ -194,8 +194,15 @@ func test_every_screen_cursor_has_a_glove_image() -> void:
 		assert_object(FarmTv.CURSORS[shape][0]).is_not_null()
 
 
+func test_on_the_tv_table_the_glove_cursor_is_not_used_over_the_farm_tree() -> void:
+	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
+	assert_bool(FarmTv.gloves_wanted(true, tree)).is_false()
+	assert_bool(FarmTv.gloves_wanted(true, null)).is_true()
+	assert_bool(FarmTv.gloves_wanted(false, null)).is_false()
+
+
 ## Every cursor the TV view can show (tv_cursor: the arrow beside the set, the pointer on its keys, the
-## screen's own shapes on the glass) is one of the TV's pixel gloves, never the system's.
+## screen's own shapes on the glass) is one of the TV's pixel gloves, never the system's (off the trees).
 func test_the_tv_table_uses_the_tvs_own_cursor_icons() -> void:
 	var shapes: Array[Input.CursorShape] = [FarmTv.tv_cursor(true, false, Input.CURSOR_ARROW),
 			FarmTv.tv_cursor(false, false, Input.CURSOR_ARROW), FarmScreen.POINT, FarmScreen.OPEN_HAND, FarmScreen.GRAB]

@@ -82,12 +82,15 @@ var _lent_size := 1.0
 ## What is held was grabbed for such a view (grab(what, false)): the view keeps the mouse, the hand
 ## does not rein it in.
 var _held_lent := false
+## The process frame of the window's latest mouse event (tree_under_mouse).
+var _mouse_frame := -1
 
 
 func _ready() -> void:
 	_model = MODEL.instantiate()
 	_model.fidgets = true
 	add_child(_model)
+	get_window().window_input.connect(_on_window_input)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
@@ -136,15 +139,19 @@ func _process(delta: float) -> void:
 		if Input.mouse_mode != locked_cursor:
 			Input.mouse_mode = locked_cursor
 		return
-	var in_game := get_window().has_focus() and get_viewport().get_camera_3d() != null \
+	var tree := tree_under_mouse()
+	var in_game := shows_hand(get_window().has_focus() and get_viewport().get_camera_3d() != null \
 			and get_viewport().gui_get_hovered_control() == null and not get_tree().get_nodes_in_group(&"blocks_hand").any(func(n: Node) -> bool:
-				return n is CanvasItem and (n as CanvasItem).is_visible_in_tree())
+				return n is CanvasItem and (n as CanvasItem).is_visible_in_tree()), tree)
+	if tree != null:
+		# Its shapes (pointing on a node, drag while panning) also from a tree in a SubViewport (TV, depot).
+		DisplayServer.cursor_set_shape(int(tree.mouse_default_cursor_shape) as DisplayServer.CursorShape)
 	_model.visible = in_game
 	var own := hovered.tooltip if in_game and held == null and is_instance_valid(hovered) else ""
 	# A boss report up takes the mouse (its paper or veil): no slip then, lent or own. Docked over the
 	# survey it does not, and the board's slips stay.
 	_show_tooltip("" if BossReport.blocks_mouse else (_lent_tip if lent_tip_live() else own), delta)
-	var mode := Input.MOUSE_MODE_HIDDEN if in_game or (stand_in and get_window().has_focus()) else Input.MOUSE_MODE_VISIBLE
+	var mode := Input.MOUSE_MODE_HIDDEN if in_game or (stand_in and get_window().has_focus() and tree == null) else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode
 	if not in_game:
@@ -197,6 +204,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	if hovered != null and held == null and hovered.grabbable():
 		grab(hovered)
 		get_viewport().set_input_as_handled()
+
+
+## Whether the 3D hand is the cursor: the 3D view has the mouse (`in_view`) and no upgrade tree is under
+## it (`tree`): over a tree the system cursor shows, wherever the tree is (projector, TV, telescope, depot).
+static func shows_hand(in_view: bool, tree: UpgradeTree) -> bool:
+	return in_view and tree == null
+
+
+## The upgrade tree the mouse is on (it heard the window's latest mouse event), or null.
+func tree_under_mouse() -> UpgradeTree:
+	for tree: UpgradeTree in get_tree().get_nodes_in_group(&"upgrade_trees"):
+		if tree.has_mouse(_mouse_frame):
+			return tree
+	return null
+
+
+func _on_window_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_mouse_frame = Engine.get_process_frames()
 
 
 ## Whether `node` is drawn: shown in its tree and, inside a SubViewport (the telescope's lens), the

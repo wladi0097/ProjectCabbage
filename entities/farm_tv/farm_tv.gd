@@ -253,7 +253,7 @@ func _face(lead: Node3D, centre: Vector3, parts: Array) -> void:
 
 func _process(delta: float) -> void:
 	_show_keys()
-	use_gloves(_at_tv and takes_input(_at_tv, BossReport.up, _menu_open()))
+	use_gloves(gloves_wanted(_at_tv and takes_input(_at_tv, BossReport.up, _menu_open()), Hand.tree_under_mouse()))
 	if _at_tv:
 		SaveManager.save.tv_seconds += delta
 	_static_left = maxf(_static_left - delta, 0.0)
@@ -510,6 +510,12 @@ func _light_buttons() -> void:
 func _exit_tree() -> void:
 	use_gloves(false)
 	Mix.set_focus(Mix.Table.FARM, 0.0)
+
+
+## Whether the pixel gloves are the cursor: the TV has the mouse (`tv_has_mouse`) and it is not on an
+## upgrade tree (`tree`, the farm tree on CH2), where the system cursor shows as on every tree.
+static func gloves_wanted(tv_has_mouse: bool, tree: UpgradeTree) -> bool:
+	return tv_has_mouse and tree == null
 
 
 ## The pixel gloves (CURSORS) as the OS cursors, or (off) the system's own shapes back.
