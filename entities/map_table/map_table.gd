@@ -128,9 +128,10 @@ const BOUNCE := 0.04
 const HOVER_LIFT := 0.07
 const HOVER_TIME := 0.12
 ## Half sizes (m) of the click targets, on their frames (FarmTv.rect_uv): the roll in the holder
-## (along it, across it) and the TO DESK plate.
+## (along it, across it) and a button (TO DESK, TO FARM, TO SPACE, RESURVEY): its cap and engraved plate
+## (the plinth's raised face, 0.271 x 0.094) and a few mm round them, not the whole plinth under them.
 const ROLL_HALF := Vector2(1.6, 0.066)
-const BACK_HALF := Vector2(0.15, 0.065)
+const BACK_HALF := Vector2(0.138, 0.05)
 const BACK := &"back"
 ## What the mouse is on when it is on TO FARM (its plate the size of BACK's), and the card that brings it.
 const FARM := &"farm"
@@ -560,17 +561,16 @@ static func on_deed(what: StringName) -> bool:
 	return spot.begins_with("deed_") or spot.begins_with(FarmDeed.STAFF_LESS) or spot.begins_with(FarmDeed.STAFF_MORE)
 
 
-## The hand's target for the mouse at `at` (screen): what it is on (touch_for) and the point there, the
-## top of a button's cap, else where the mouse's ray meets the roll's top, the depot's roof or the paper.
+## The hand's target for the mouse at `at` (screen): what it is on (touch_for) and where the mouse's ray
+## meets the top of a button's cap (the fingertip stays under the mouse, as on the desk's buttons: no jump
+## onto the cap), the roll's top, the depot's roof or the paper.
 func _touch_up(at: Vector2) -> void:
 	_touch = touch_for(_hovered)
 	var cap := _touch.feel_node as MeshInstance3D if _touch != null else null
-	if cap != null:
-		var box := cap.get_aabb()
-		_touch_at = cap.global_transform * Vector3(box.get_center().x, box.end.y, box.get_center().z)  # On its cap.
-		return
 	var height := _lay.global_position.y
-	if _hovered == HOLDER:
+	if cap != null:
+		height = (cap.global_transform * cap.get_aabb()).end.y
+	elif _hovered == HOLDER:
 		height = _slot.global_position.y + MapSheet.roll_radius(0.0) + HOVER_LIFT  # On the roll's top, lifted while hovered.
 	elif _hovered == DEPOT:
 		height = (_depot.global_transform * _depot._box.end).y

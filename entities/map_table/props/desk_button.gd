@@ -3,7 +3,7 @@ extends Node3D
 ## engraved plate (`Stencil`) beside it. press() pushes the button in and lets it spring back, with
 ## the supply console's bakelite button clack (`Press`). Its `Interactable` gives it the desk buttons' feel
 ## (MapTable lends it to the Hand): hovered, the cap lifts with a tick; held, it is pushed in. `Plate` is its click plate (MapTable.BACK_HALF
-## about it, on its frame: FarmTv.rect_uv). The tally's console carries three more of it, plinths sunk.
+## about it, on its frame: FarmTv.rect_uv: its cap and engraved plate, not the whole plinth). The tally's console carries three more of it, plinths sunk.
 
 ## How far the button goes in (m), how long a press takes (s) and the part of it going down.
 const TRAVEL := 0.006

@@ -1735,6 +1735,61 @@ func test_each_console_button_reacts_to_hover_and_press() -> void:
 		table._pan_tween.custom_step(10.0)
 
 
+## The plinth's raised face (cap ring and engraved plate) of a map button, on the button's own frame.
+func _button_face(button: Node3D) -> AABB:
+	var plinth := (button.get_node("Plinth") as MeshInstance3D).mesh
+	var vertices: PackedVector3Array = plinth.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	var face := AABB(vertices[0], Vector3.ZERO)
+	for vertex in vertices:
+		face = face.expand(vertex)
+	return face
+
+
+func test_a_buttons_pick_area_does_not_reach_past_its_visible_plate() -> void:
+	SaveManager.save.stamped.append_array([MapTable.SHORTCUT_CARD, Telescope.CARD])
+	var table := _table()
+	_at_map(table)
+	var picks := [MapTable.BACK, MapTable.FARM, MapTable.SPACE]
+	for i in 3:
+		var button := table.buttons()[i]
+		var face := _button_face(button)
+		var down := func(local: Vector3) -> StringName:
+			var at := button.global_transform * Vector3(local.x, face.end.y, local.z)
+			return table.pick(at + Vector3.UP, Vector3.DOWN)
+		assert_str(down.call(face.get_center())).is_equal(picks[i])
+		# The cap and the plate's ends are on it...
+		var cap := button.get_node("Button") as MeshInstance3D
+		assert_str(down.call(cap.get_aabb().get_center())).is_equal(picks[i])
+		assert_str(down.call(Vector3(face.end.x - 0.005, 0.0, 0.0))).is_equal(picks[i])
+		# ...the plinth round them (and the next button's) is not, 6 mm past the face on every side.
+		for off: Vector3 in [Vector3(face.position.x - 0.006, 0, 0), Vector3(face.end.x + 0.006, 0, 0),
+				Vector3(0, 0, face.position.z - 0.006), Vector3(0, 0, face.end.z + 0.006)]:
+			assert_str(down.call(off)).override_failure_message("%s picked at %s" % [picks[i], off]).is_not_equal(picks[i])
+
+
+func test_entering_a_button_eases_the_hand_onto_it() -> void:
+	SaveManager.save.stamped.append(MapTable.SHORTCUT_CARD)
+	var table := _table()
+	_at_map(table)
+	var plate := (table.buttons()[1].get_node("Plate") as Node3D).global_transform
+	# From the paper beside TO FARM in to its label's far end (the cap's other end), a frame at a time.
+	var from := _camera.unproject_position(plate * Vector3(0.4, 0.0, 0.0))
+	var to := _camera.unproject_position(plate * Vector3(0.12, 0.0, 0.0))
+	var last := from
+	var on_it := false
+	for i in 13:
+		var at := from.lerp(to, minf(i / 10.0, 1.0))
+		_real_move(table, at)
+		on_it = on_it or Hand.hovered == table.touch_for(MapTable.FARM)
+		# Lent nothing, the hand stays on the mouse's ray (Hand: the empty hand at HOVER_HEIGHT).
+		var tip := _camera.unproject_position(Hand._lent_at) if Hand.hovered != null else at
+		# No single-frame jump larger than the mouse moved (and 1 px of rounding): no snap onto the cap.
+		assert_float(tip.distance_to(last)).is_less_equal(from.distance_to(to) / 10.0 + 1.0)
+		assert_float(tip.distance_to(at)).is_less(1.0)
+		last = tip
+	assert_bool(on_it).is_true()
+
+
 func test_hovering_each_interactable_kind_gives_its_pose() -> void:
 	SaveManager.save.stamped.append_array(["war_mode", "world_map"])
 	var table := _table()
