@@ -1366,7 +1366,7 @@ func test_the_how_to_fades_once_the_first_figure_stands_in_a_zone_and_its_start_
 func test_every_how_to_line_has_its_words_in_every_language() -> void:
 	var sheet := _sheet({field_associate = 1}, &"K-6")
 	var lines: Array[String] = []
-	for label: Label in [sheet._tutorial.get_node("PickUp"), sheet._tutorial.get_node("SetDown"), sheet._tutorial_start.get_node("Press")]:
+	for label: Label in [sheet._tutorial.get_node("PickUp"), sheet._tutorial.get_node("SetDown"), sheet._tutorial.get_node("Caption"), sheet._tutorial_start.get_node("Press")]:
 		lines.append(label.text)
 	var rows := {}
 	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
