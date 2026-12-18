@@ -292,6 +292,7 @@ offset_left = 214.0
 offset_top = 122.0
 offset_right = 294.0
 offset_bottom = 202.0
+pivot_offset = Vector2(40, 40)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("SmallRound")
 

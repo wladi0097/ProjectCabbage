@@ -73,8 +73,13 @@ const FIGURE := "figure:"
 const NEWS := "news:"
 const TRAINEE := "trainee:"
 const DISMISS := "dismiss:"
-## The trash circle with nobody to dismiss is printed this faint.
+## The trash circle with nobody to dismiss is printed this faint; hovered it swells this much.
 const DISMISS_FAINT := 0.3
+const DISMISS_HOVER := 1.15
+## A hovered button's ink (HIRE AND TRAIN, the trash circle).
+const HOVER_INK := Color(0.86, 0.86, 0.84)
+## The trash circle hovered: a touch of oxblood, so it reads under the glove.
+const DISMISS_INK := Color(0.85, 0.62, 0.58)
 ## Each unit's personnel file (card): a flavour line, then what it does and how best to use it
 ## (WarRules.BASE_STATS, WarFight; the counters of research/war-balance.md).
 const FILES := {
@@ -439,8 +444,13 @@ func hover(spot: StringName) -> void:
 		return
 	var was := String(_hot)
 	_hot = spot
-	for unit: String in _columns:  # The button under the mouse is inked darker.
-		(_columns[unit].get_node("Hire") as Control).self_modulate = Color(0.86, 0.86, 0.84) if spot == StringName(BUY + unit) else Color.WHITE
+	for unit: String in _columns:  # The button under the mouse is inked darker; the trash circle swells too.
+		(_columns[unit].get_node("Hire") as Control).self_modulate = HOVER_INK if spot == StringName(BUY + unit) else Color.WHITE
+		var bin := _columns[unit].get_node("Dismiss") as Control
+		var on := spot == StringName(DISMISS + unit)
+		bin.self_modulate = DISMISS_INK if on else Color.WHITE
+		bin.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
+				.tween_property(bin, "scale", Vector2.ONE * (DISMISS_HOVER if on else 1.0), FIGURE_TIME)
 	if was.begins_with(FIGURE):
 		_turn(was.trim_prefix(FIGURE), false)
 	if String(spot).begins_with(FIGURE):
@@ -675,7 +685,8 @@ func _print_column(save: SaveGame, unit: String, column: Control, out: Vector2i)
 
 ## Where control `c` lies on the art (px).
 func _art_rect(c: Control) -> Rect2:
-	return Rect2(_sheet_root.get_global_transform().affine_inverse() * c.get_global_transform().origin, c.size)
+	# Through its pivot, so a control swelling about it (a hovered trash circle) keeps its place.
+	return Rect2(_sheet_root.get_global_transform().affine_inverse() * (c.get_global_transform() * c.pivot_offset) - c.pivot_offset, c.size)
 
 
 ## `label` (why it was refused) and the `button` flash red twice. A blink still running is cut off

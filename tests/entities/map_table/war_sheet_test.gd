@@ -739,17 +739,21 @@ func test_the_new_war_sheet_words_are_german_in_german() -> void:
 		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
 
 
-func test_picking_up_a_figure_puts_the_desks_glove_on_it_holding_it() -> void:
+func test_a_figure_picked_up_follows_the_mouse_and_the_glove_stays_an_open_hand_without_taking_hold() -> void:
 	var sheet := _sheet()
 	var holder := _figure(sheet)
 	var glove: HandModel = sheet.get_node("Glove")
 	sheet.pick_up(holder)
-	sheet._process(0.016)
+	var to := _at(Vector2(1.3, 4.6))
+	sheet._point(to, &"")
+	for i in 60:
+		sheet._process(0.016)
 	assert_bool(glove.visible).is_true()
-	assert_int(glove.pose).is_equal(HandModel.Pose.GRAB)
-	assert_float(glove.global_position.distance_to(holder.global_position)).is_less(0.3)
+	assert_int(glove.pose).is_equal(HandModel.Pose.OPEN)
+	assert_float(sheet._glove_at.distance_to(sheet._cursor_at(WarSheet.HOVER))).is_less(0.005)  # Under the mouse, not on the figure.
+	assert_vector(WarSheet.pixel_of(holder.position)).is_equal_approx(to, Vector2.ONE * 2.0)  # The figure itself is carried.
 	assert_bool(Hand.stand_in).is_true()  # The glove stands in for the cursor.
-	sheet.drop(_at(Vector2(1.3, 4.6)))
+	sheet.drop(to)
 
 
 func test_a_figure_dropped_in_a_zone_stands_there_and_the_glove_lets_go() -> void:
@@ -804,25 +808,55 @@ func test_at_the_war_table_the_glove_is_the_cursor_open_with_nothing_held() -> v
 	assert_bool(Hand.stand_in).is_true()  # The OS cursor stays hidden.
 	war.pick_up(_figure(war))
 	war._process(0.016)
-	assert_int(glove.pose).is_equal(HandModel.Pose.GRAB)  # The desk's cabbage grab.
+	assert_int(glove.pose).is_equal(HandModel.Pose.OPEN)  # A figure is carried, never grabbed by the glove.
 
 
-func test_hovering_a_war_unit_shapes_the_hand_to_pick_it_up() -> void:
+func test_hovering_a_war_unit_lifts_it_with_a_tick_and_the_hand_stays_open_under_the_mouse() -> void:
 	var war := _war_at_map()
 	var glove: HandModel = war.get_node("Glove")
 	var holder := _figure(war)
+	var soldier := holder.get_node("Soldier") as Node3D
 	for on_paper in [false, true]:  # On the desk beside the sheet, then set down in a zone.
 		if on_paper:
 			war.move(holder, _at(Vector2(1.3, 4.6)))
-			war._process(WarSheet.LET_GO + 0.01)
 			await _settled()
 		war._point(WarSheet.pixel_of(holder.position), &"")
+		assert_bool((war.get_node("Hover") as SoundCue).playing).override_failure_message(str(on_paper)).is_true()
 		war._process(2.0)  # Long enough for the pose to settle.
-		assert_int(glove.pose).override_failure_message(str(on_paper)).is_equal(HandModel.Pose.REACH)
-		assert_float(_anchor(glove).distance_to(holder.global_transform * (Vector3.UP * WarSheet.GRIP))).is_less(0.02)
-	war._point(Vector2(800.0, 500.0), &"")  # Off every figure: open again.
+		assert_int(glove.pose).override_failure_message(str(on_paper)).is_equal(HandModel.Pose.OPEN)
+		await get_tree().create_timer(WarSheet.FIGURE_LIFT_TIME + 0.1).timeout
+		assert_float(soldier.position.y).override_failure_message(str(on_paper)).is_equal_approx(WarSheet.FIGURE_LIFT, 0.001)
+	war._point(Vector2(800.0, 500.0), &"")  # Off every figure: it settles back.
 	war._process(0.016)
 	assert_int(glove.pose).is_equal(HandModel.Pose.OPEN)
+	await get_tree().create_timer(WarSheet.FIGURE_LIFT_TIME + 0.1).timeout
+	assert_float(soldier.position.y).is_equal_approx(0.0, 0.001)
+
+
+func test_the_glove_does_not_snap_onto_a_hovered_unit() -> void:
+	var war := _war_at_map()
+	var holder := _figure(war)
+	var to := WarSheet.pixel_of(holder.position)
+	var from := to + Vector2(-WarSheet.PICK_RADIUS * 3.0, 0.0)
+	for i in 20:  # The mouse slides onto the figure and rests on it.
+		war._point(from.lerp(to, minf(i / 10.0, 1.0)), &"")
+		war._process(0.016)
+		assert_float(war._glove_at.distance_to(war._cursor_at(WarSheet.HOVER))).override_failure_message(str(i)).is_less(0.005)
+
+
+func test_dragging_a_unit_into_a_zone_still_places_it() -> void:
+	var war := _war_at_map()
+	var holder := _figure(war)
+	war._point(WarSheet.pixel_of(holder.position), &"")
+	war._press_spot(&"")  # The click on the figure under the mouse.
+	assert_object(war._held).is_same(holder)
+	var to := _at(Vector2(1.3, 4.6))
+	for i in 11:
+		war._point(WarSheet.pixel_of(holder.position).lerp(to, i / 10.0), &"")
+		war._process(0.016)
+	assert_bool(war.drop(war._mouse_pixel)).is_true()
+	await _settled()
+	assert_bool(war.in_zone(holder)).is_true()
 
 
 func test_over_start_and_abort_the_glove_points_its_fingertip_onto_the_button() -> void:
@@ -830,7 +864,7 @@ func test_over_start_and_abort_the_glove_points_its_fingertip_onto_the_button() 
 	var glove: HandModel = war.get_node("Glove")
 	var control: WarControl = war.get_node("Control")
 	for part: StringName in [WarSheet.START, WarSheet.ABORT]:
-		war._point(Vector2.ZERO, part)
+		war._point(_on_screen_pixel(war, control.part_position(part)), part)
 		war._process(2.0)  # Long enough for the pose to settle.
 		assert_int(glove.pose).is_equal(HandModel.Pose.POINT)
 		assert_float(_anchor(glove).distance_to(control.part_position(part))).override_failure_message(part).is_less(0.05)
@@ -839,13 +873,133 @@ func test_over_start_and_abort_the_glove_points_its_fingertip_onto_the_button() 
 	assert_int(glove.pose).is_equal(HandModel.Pose.OPEN)
 
 
+func test_the_glove_eases_onto_start_and_abort_without_jumping_and_stays_near_the_mouse() -> void:
+	var war := _war_at_map()
+	var control: WarControl = war.get_node("Control")
+	var camera := war.get_viewport().get_camera_3d()
+	var hits := control.get_node("Panel/Hits")
+	for part: StringName in [WarSheet.START, WarSheet.ABORT]:
+		# The mouse comes in from the paper beside the box and stops just inside the button's edge.
+		var box := (hits.get_node(String(part).capitalize()) as CollisionShape3D)
+		var edge := box.global_transform * Vector3((box.shape as BoxShape3D).size.x * 0.45, 0.0, 0.0)
+		var inside := _on_screen_pixel(war, edge)
+		var outside := inside + (inside - _on_screen_pixel(war, control.part_position(part))).normalized() * 200.0
+		war._point(outside, &"")
+		for i in 30:
+			war._process(0.016)
+		var last := camera.unproject_position(war._glove_at)
+		var worst := 0.0
+		for i in 60:
+			var over := i >= 5
+			war._point(outside.lerp(inside, minf(i / 5.0, 1.0)), part if over else &"")
+			war._process(0.016)
+			var now := camera.unproject_position(war._glove_at)
+			if over:
+				worst = maxf(worst, now.distance_to(last))
+			last = now
+			var cursor := war._cursor_at(war._glove_h)
+			assert_float(Vector2(war._glove_at.x - cursor.x, war._glove_at.z - cursor.z).length()) \
+					.override_failure_message("%s %d" % [part, i]).is_less_equal(WarSheet.DeskHand.LEAD_SLACK + 0.001)
+		assert_float(worst).override_failure_message("%s jumps %.1f px in a frame" % [part, worst]).is_less(MAX_GLOVE_STEP)
+		war._point(Vector2(800.0, 500.0), &"")
+		war._process(0.016)
+
+
+## The most the glove may move on screen in one 60 fps frame once the mouse is on START or ABORT (px).
+const MAX_GLOVE_STEP := 25.0
+
+
+func test_start_and_abort_take_the_mouse_only_over_their_caps() -> void:
+	var war := _war_at_map()
+	var control: WarControl = war.get_node("Control")
+	for pair: Array in [[WarSheet.START, "Panel/StartCap", "Panel/Hits/Start"], [WarSheet.ABORT, "Panel/AbortCap", "Panel/Hits/Abort"]]:
+		var cap := control.get_node(pair[1] as String) as MeshInstance3D
+		var hit := control.get_node(pair[2] as String) as CollisionShape3D
+		var cap_size := (cap.global_basis * cap.get_aabb().size).abs()
+		var hit_size := (hit.global_basis * (hit.shape as BoxShape3D).size).abs()
+		for axis in [0, 2]:  # Across the box, on the desk's plane.
+			assert_float(hit_size[axis] / cap_size[axis]).override_failure_message("%s %d hit %s cap %s" % [pair[0], axis, hit_size, cap_size]).is_between(0.9, 1.15)
+
+
+## The art pixel the mouse is on with global point `at` under it on screen.
+func _on_screen_pixel(war: WarSheet, at: Vector3) -> Vector2:
+	return war._pixel_under(war.get_viewport().get_camera_3d().unproject_position(at))
+
+
+func test_a_unit_cannot_be_placed_inside_another_units_blocking_circle() -> void:
+	var sheet := _sheet()
+	var first := _figure(sheet, 0)
+	var second := _figure(sheet, 1)
+	var at := Vector2(1.3, 4.6)
+	assert_bool(sheet.move(first, _at(at))).is_true()
+	var desk := second.position
+	assert_bool(sheet.move(second, _at(at + Vector2(WarSheet.BLOCK_RADIUS * 0.5, 0.0)))).is_false()
+	await _settled()
+	assert_bool(sheet.in_zone(second)).is_false()
+	assert_vector(second.position).is_equal_approx(desk, Vector3.ONE * 0.001)  # Back where it was picked up.
+	assert_bool(sheet.move(second, _at(at + Vector2(WarSheet.BLOCK_RADIUS + 0.05, 0.0)))).is_true()
+	await _settled()
+	assert_bool(sheet.in_zone(second)).is_true()
+	assert_bool(sheet.move(first, _at(at + Vector2(0.0, 1.5)))).is_true()  # One placed can still be moved.
+	await _settled()
+	assert_vector(WarSheet.cell_at(WarSheet.pixel_of(first.position))).is_equal_approx(at + Vector2(0.0, 1.5), Vector2.ONE * 0.01)
+
+
+## The most figures any of campaign_test's (and the first wars') armies puts into one zone of each
+## map, zone by zone.
+const ZONE_LOADS := {"K-6": [3], "K-7": [4], "K-8": [4, 4], "veldmark-1": [4, 4], "veldmark-2": [6, 6],
+		"ostrevia-1": [5, 5, 5], "ostrevia-2": [7, 7], "sulvania-1": [7, 7, 7], "sulvania-2": [6, 8],
+		"sulvania-3": [10, 3, 10], "grauland-1": [10], "grauland-2": [4, 10], "lower_provinces-1": [4, 11, 4],
+		"lower_provinces-2": [5, 5], "morrow-1": [14], "morrow-2": [15, 15], "nordhal-1": [16, 4, 16, 4],
+		"nordhal-2": [3, 3], "endmark-1": [11, 10]}
+
+
+func test_each_campaign_maps_zones_still_fit_the_unit_counts_its_win_tests_use() -> void:
+	for id: String in ZONE_LOADS:
+		var map: WarMap = auto_free((load("res://entities/war/maps/%s.tscn" % id) as PackedScene).instantiate())
+		var zones := map.layout().filter(func(e: Dictionary) -> bool: return e.kind == "zone")
+		for z in zones.size():
+			var rect := Rect2(zones[z].cell, zones[z].size)
+			var placed: Array[Vector2] = []  # Packed row by row, each as close as the rings allow.
+			var step := 0.05
+			for j in int(rect.size.y / step):
+				for i in int(rect.size.x / step):
+					var p := rect.position + Vector2(i, j) * step
+					if not WarSheet.crowded(p, placed):
+						placed.append(p)
+			assert_int(placed.size()).override_failure_message("%s zone %d holds %d" % [id, z, placed.size()]) \
+					.is_greater_equal(int(ZONE_LOADS[id][z]))
+
+
+func test_the_red_rings_show_while_dragging() -> void:
+	var sheet := _sheet()
+	var ink: WarInk = sheet.get_node("Page/Sheet/Ink")
+	var at := Vector2(1.3, 4.6)
+	sheet.move(_figure(sheet, 0), _at(at))
+	sheet._process(0.016)
+	assert_int(ink.blocks.size()).is_equal(0)  # Nothing held: no rings.
+	sheet.pick_up(_figure(sheet, 1))
+	sheet._point(_at(at + Vector2(2.0, 0.0)), &"")
+	sheet._process(0.016)
+	assert_int(ink.blocks.size()).is_equal(1)
+	assert_vector(ink.blocks[0]).is_equal_approx(_at(at), Vector2.ONE * 1.0)
+	assert_float(ink.block_radius).is_equal_approx(WarSheet.BLOCK_RADIUS * WarMap.CELL * WarSheet.PIXELS_PER_METRE, 0.01)
+	assert_bool(ink.block_hot.is_empty()).is_true()
+	sheet._point(_at(at + Vector2(0.2, 0.0)), &"")  # Over the ring: it is inked bolder.
+	sheet._process(0.016)
+	assert_array(Array(ink.block_hot)).is_equal([0])
+	sheet.drop(_at(at + Vector2(2.0, 0.0)))
+	sheet._process(0.016)
+	assert_int(ink.blocks.size()).is_equal(0)
+
+
 func test_the_glove_is_hidden_away_from_the_war_table() -> void:
 	var sheet := _sheet()
 	var glove: HandModel = sheet.get_node("Glove")
 	sheet._process(0.016)
 	assert_bool(glove.visible).is_false()
 	sheet.move(_figure(sheet), _at(Vector2(1.3, 4.6)))
-	sheet._process(WarSheet.LET_GO + 0.01)
+	sheet._process(0.16)
 	assert_bool(glove.visible).is_false()
 	assert_bool(Hand.stand_in).is_false()
 

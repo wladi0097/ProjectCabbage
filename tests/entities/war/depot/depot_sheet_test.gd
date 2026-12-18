@@ -636,6 +636,23 @@ func test_holding_the_trash_circle_dismisses_one_figure_and_letting_go_early_dis
 	assert_str((sheet._columns["field_associate"].get_node("Ready") as Label).text).is_equal("1×")
 
 
+func test_the_trash_circle_darkens_and_swells_under_the_mouse_and_stays_where_it_is() -> void:
+	SaveManager.save.army = {field_associate = 1}
+	var sheet := _sheet()
+	var bin := sheet._columns["field_associate"].get_node("Dismiss") as Control
+	var middle := _bin(sheet)
+	sheet.hover(sheet.spot_at(middle))
+	assert_object(bin.self_modulate).is_equal(DepotSheet.DISMISS_INK)
+	await get_tree().create_timer(DepotSheet.FIGURE_TIME + 0.1).timeout
+	assert_float(bin.scale.x).is_equal_approx(DepotSheet.DISMISS_HOVER, 0.01)
+	assert_vector(_bin(sheet)).is_equal_approx(middle, Vector2.ONE * 0.5)  # Its hit circle does not drift as it swells.
+	assert_str(sheet.spot_at(middle)).is_equal(&"dismiss:field_associate")
+	sheet.hover(&"")
+	assert_object(bin.self_modulate).is_equal(Color.WHITE)
+	await get_tree().create_timer(DepotSheet.FIGURE_TIME + 0.1).timeout
+	assert_float(bin.scale.x).is_equal_approx(1.0, 0.01)
+
+
 func test_sliding_off_the_trash_circle_mid_hold_dismisses_nobody() -> void:
 	SaveManager.save.army = {field_associate = 1}
 	var sheet := _sheet()
