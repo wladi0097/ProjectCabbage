@@ -34,7 +34,7 @@ extends MapSheet
 ## figure held over a zone shows the pencil line of the way it would walk to its first target
 ## (path_line: a planning copy of the fight, at most every PATH_EVERY s), drawn over the pieces. The first map to hold a building type (WarMap.debuts) gets the
 ## NEW STRUCTURE ON SITE slip on the desk (`Slip`, WarSlip) until START: only the building's name on it;
-## hovered, its card fades in mid-screen (`Note`, PaperNote: the tray's form popup, WarSlip.card). The campaign's last war
+## hovered, its card fades in mid-screen (`Note`, WarSlipCard: the slip itself, with its line and what it does). The campaign's last war
 ## (WarMap.is_final, Endmark Isle) arrives staged: FINAL ACQUISITION in an oxblood border (`Final`)
 ## lies over the sheet first and holds the planning (staging) until a click files it; then the
 ## farmhouse drops onto the paper with a stamp's beat (`Beat`).
@@ -212,7 +212,7 @@ var _tutorial_fade: Tween
 @onready var _pencil_page: SubViewport = $PencilPage
 @onready var _pencil_overlay: MeshInstance3D = $PencilOverlay
 @onready var _note: Control = $Note/Center
-@onready var _note_paper: PaperNote = $Note/Center/Paper
+@onready var _note_paper: WarSlipCard = $Note/Center/Paper
 @onready var _tutorial: Control = $Page/Sheet/Tutorial
 @onready var _tutorial_start: Control = $Page/Sheet/TutorialStart
 
@@ -499,13 +499,13 @@ func on_slip(pixel: Vector2) -> bool:
 	return Rect2(corner, _slip.size() * PIXELS_PER_METRE).has_point(pixel)
 
 
-## The debut slip's card fades in (`on`) or out, like a hovered form's in the tray.
+## The debut slip's card fades in (`on`) or out.
 func _show_note(on: bool) -> void:
 	if on == _noting:
 		return
 	_noting = on
 	if on:
-		_note_paper.set_card(WarSlip.card(debut))
+		_note_paper.show_structure(debut)
 	if _note_fade != null:
 		_note_fade.kill()
 	_note_fade = create_tween()

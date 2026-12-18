@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/map_table/war_slip_card.gd" id="1_card"]
+
+[sub_resource type="StyleBoxFlat" id="MapPaper"]
+bg_color = Color(0.85, 0.82, 0.7, 1)
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 14
+shadow_offset = Vector2(4, 6)
+
+[sub_resource type="StyleBoxFlat" id="FrameLine"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.11, 0.125, 0.118, 1)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[node name="WarSlipCard" type="PanelContainer"]
+custom_minimum_size = Vector2(640, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("MapPaper")
+script = ExtResource("1_card")
+
+[node name="Frame" type="PanelContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("FrameLine")
+
+[node name="Rows" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FormLine" type="Label" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.416, 0.169, 0.157, 1)
+theme_override_font_sizes/font_size = 26
+text = "NEW STRUCTURE ON SITE"
+
+[node name="Title" type="Label" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 40
+text = "MASS MAILING UNIT"
+autowrap_mode = 3
+
+[node name="Line" type="Label" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 24
+text = "Sent to all. Read by none. Lands on everyone."
+autowrap_mode = 3
+
+[node name="Rule" type="ColorRect" parent="Frame/Rows"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.11, 0.125, 0.118, 1)
+
+[node name="Body" type="Label" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 28
+text = "Lobs a crate that hurts every figure where it lands. Reaches 7 squares, but nobody within 2."
+autowrap_mode = 3
+
+[node name="Foot" type="Label" parent="Frame/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.25, 0.27, 0.26, 1)
+theme_override_font_sizes/font_size = 22
+text = "Removed at START."
+horizontal_alignment = 2
