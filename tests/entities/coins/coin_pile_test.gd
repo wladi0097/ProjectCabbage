@@ -490,6 +490,28 @@ func test_a_payout_at_a_full_purse_throws_no_coin_onto_the_mat_and_says_so() -> 
 	SaveManager.save = real
 
 
+func test_coins_in_a_robots_bag_keep_their_room_so_an_overflowing_payout_is_turned_back_at_the_gap_and_the_bag_still_banks_whole() -> void:
+	var real := SaveManager.save
+	var save := SaveGame.new()
+	save.coins = save.limit(&"coins") - 740
+	SaveManager.save = save
+	var pile := _pile_with([[Vector2i(0, 0), [500, 100, 100, 10, 10, 10, 10]]])
+	pile.vacuum_at(_middle_of_cell_zero(), 0.07, 20)  # The robot carries all $740.
+	var refusals := [0]
+	pile.refused.connect(func(_at: Vector3) -> void: refusals[0] += 1)
+	pile.throw_in(Vector3(0.3, 0.4, -1.1), 50)
+	assert_int(refusals[0]).is_equal(1)
+	assert_int(pile.pending_value()).is_equal(740)  # The $50 never comes in: one worthless coin shows at the gap.
+	assert_bool(pile._coins.all(func(c: CoinPile.Coin) -> bool: return c.lost)).is_true()
+	pile.bank_from(Vector3.ZERO, 740)
+	for coin in pile._coins:
+		if not coin.lost:
+			CoinPile.bank(save, coin.value)
+	assert_int(save.coins).is_equal(save.limit(&"coins"))
+	assert_int(save.coins_earned).is_equal(740)
+	SaveManager.save = real
+
+
 func test_a_big_payout_comes_as_a_handful_of_high_coins_not_hundreds_of_small_ones_or_one_lonely_coin() -> void:
 	for amount: int in [950, 3000, 4200, 10000, 26000, 140000, 999999, 5000000]:
 		var values := CoinPile.coin_values(amount)
