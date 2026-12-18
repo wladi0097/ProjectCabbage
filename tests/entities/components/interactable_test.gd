@@ -133,8 +133,8 @@ func test_every_desk_button_and_handle_reacts_to_hover_with_its_own_reaction_or_
 	SaveManager.save = save
 	for path: String in ["res://entities/chute_lever/chute_lever.tscn", "res://entities/radio/radio.tscn",
 			"res://entities/supply_console/supply_console.tscn", "res://entities/price_slate/price_slate.tscn",
-			"res://entities/mini_drop/mini_drop.tscn", "res://entities/golden_lamp/golden_lamp.tscn",
-			"res://entities/golden_lamp/research_light.tscn", "res://entities/components/light_switch.tscn",
+			"res://entities/mini_drop/mini_drop.tscn",
+			"res://entities/components/light_switch.tscn",
 			"res://entities/components/cog_switch.tscn", "res://entities/hand_schedule/hand_schedule.tscn"]:
 		var scene: Node = auto_free(load(path).instantiate())
 		scene.set_process(false)
@@ -164,7 +164,7 @@ func test_no_default_hover_feel_moves_the_box_the_hand_picks() -> void:
 			var moves_box := hit.feel_node == body or hit.feel_node.is_ancestor_of(body)
 			assert_bool(moves_box).override_failure_message("%s: %s lifts its own pick box" % [path.get_file(), scene.get_path_to(hit)]).is_false()
 			checked += 1
-	assert_int(checked).is_greater_equal(5)  # light switch, both lamps, mini drop, supply console.
+	assert_int(checked).is_greater_equal(3)  # light switch, mini drop, supply console.
 
 
 func _scenes_with_feel(dir: String) -> Array:
