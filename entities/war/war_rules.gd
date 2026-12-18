@@ -43,7 +43,7 @@ const BASE_STATS := {
 ## first, and the two multiply to the old step, so an old save's research is worth what it was.
 ## The save number each unit type's research is paid in (UpgradeDesk.pay): the staff in coins, the
 ## cheap charges in cabbages from the store, the pult crews and the couriers in Findings.
-const UNIT_CURRENCY := {field_associate = "coins", restructuring_charge = "stock", senior_asset = "coins",
+const UNIT_CURRENCY := {field_associate = "coins", restructuring_charge = "findings", senior_asset = "coins",
 		pult_crew = "findings", courier = "findings"}
 const RESEARCH: Array[Dictionary] = [
 	{id = "fa_hp_0", unit = "field_associate", stat = "hp", step = 1.1402, price = 120000, parent = ""},
@@ -51,26 +51,26 @@ const RESEARCH: Array[Dictionary] = [
 	{id = "fa_speed_1", unit = "field_associate", stat = "speed", step = 1.25, price = 400000, parent = "fa_hp_1"},
 	{id = "fa_damage_1", unit = "field_associate", stat = "damage", step = 1.3, price = 600000, parent = "fa_speed_1"},
 	{id = "fa_hp_2", unit = "field_associate", stat = "hp", step = 1.3, price = 900000, parent = "fa_damage_1"},
-	{id = "rc_hp_0", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 4000, parent = ""},
-	{id = "rc_wall_0", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 6000, parent = "rc_hp_0"},
-	{id = "rc_hp_1", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 9000, parent = "rc_wall_0"},
-	{id = "rc_wall_1", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 12000, parent = "rc_hp_1"},
-	{id = "rc_splash_1", unit = "restructuring_charge", stat = "splash", step = 1.3, price = 15000, parent = "rc_wall_1"},
+	{id = "rc_hp_0", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 30000, parent = ""},
+	{id = "rc_wall_0", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 50000, parent = "rc_hp_0"},
+	{id = "rc_hp_1", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 75000, parent = "rc_wall_0"},
+	{id = "rc_wall_1", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 110000, parent = "rc_hp_1"},
+	{id = "rc_splash_1", unit = "restructuring_charge", stat = "splash", step = 1.3, price = 150000, parent = "rc_wall_1"},
 	{id = "sa_hp_0", unit = "senior_asset", stat = "hp", step = 1.1402, price = 300000, parent = ""},
 	{id = "sa_hp_1", unit = "senior_asset", stat = "hp", step = 1.1402, price = 500000, parent = "sa_hp_0"},
 	{id = "sa_speed_1", unit = "senior_asset", stat = "speed", step = 1.25, price = 800000, parent = "sa_hp_1"},
 	{id = "sa_damage_1", unit = "senior_asset", stat = "damage", step = 1.3, price = 1200000, parent = "sa_speed_1"},
 	{id = "sa_hp_2", unit = "senior_asset", stat = "hp", step = 1.3, price = 1600000, parent = "sa_damage_1"},
-	{id = "pc_damage_0", unit = "pult_crew", stat = "damage", step = 1.1402, price = 150000, parent = ""},
-	{id = "pc_damage_1", unit = "pult_crew", stat = "damage", step = 1.1402, price = 250000, parent = "pc_damage_0"},
-	{id = "pc_range_1", unit = "pult_crew", stat = "range", step = 1.25, price = 350000, parent = "pc_damage_1"},
-	{id = "pc_splash_1", unit = "pult_crew", stat = "splash", step = 1.3, price = 450000, parent = "pc_range_1"},
-	{id = "pc_damage_2", unit = "pult_crew", stat = "damage", step = 1.3, price = 550000, parent = "pc_splash_1"},
-	{id = "cr_speed_0", unit = "courier", stat = "speed", step = 1.1181, price = 120000, parent = ""},
-	{id = "cr_speed_1", unit = "courier", stat = "speed", step = 1.1181, price = 200000, parent = "cr_speed_0"},
-	{id = "cr_hp_0", unit = "courier", stat = "hp", step = 1.1402, price = 280000, parent = "cr_speed_1"},
-	{id = "cr_hp_1", unit = "courier", stat = "hp", step = 1.1402, price = 360000, parent = "cr_hp_0"},
-	{id = "cr_damage_1", unit = "courier", stat = "damage", step = 1.3, price = 440000, parent = "cr_hp_1"},
+	{id = "pc_damage_0", unit = "pult_crew", stat = "damage", step = 1.1402, price = 80000, parent = ""},
+	{id = "pc_damage_1", unit = "pult_crew", stat = "damage", step = 1.1402, price = 120000, parent = "pc_damage_0"},
+	{id = "pc_range_1", unit = "pult_crew", stat = "range", step = 1.25, price = 170000, parent = "pc_damage_1"},
+	{id = "pc_splash_1", unit = "pult_crew", stat = "splash", step = 1.3, price = 200000, parent = "pc_range_1"},
+	{id = "pc_damage_2", unit = "pult_crew", stat = "damage", step = 1.3, price = 250000, parent = "pc_splash_1"},
+	{id = "cr_speed_0", unit = "courier", stat = "speed", step = 1.1181, price = 40000, parent = ""},
+	{id = "cr_speed_1", unit = "courier", stat = "speed", step = 1.1181, price = 60000, parent = "cr_speed_0"},
+	{id = "cr_hp_0", unit = "courier", stat = "hp", step = 1.1402, price = 90000, parent = "cr_speed_1"},
+	{id = "cr_hp_1", unit = "courier", stat = "hp", step = 1.1402, price = 120000, parent = "cr_hp_0"},
+	{id = "cr_damage_1", unit = "courier", stat = "damage", step = 1.3, price = 160000, parent = "cr_hp_1"},
 	# Chapter 4, with the CIVIL UNREST card (`card`: hidden and not for sale until it is stamped): four
 	# more steps on every chain, +15% each, for the bandit camps (entities/map_table/bandit_camp.gd).
 	# The third step waits for UNREST LEVEL 3, the fourth for 5 (UNREST_LEVEL).
