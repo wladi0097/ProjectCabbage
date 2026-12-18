@@ -32,6 +32,49 @@ func test_a_shown_stand_in_glove_keeps_the_os_cursor_hidden_and_a_hidden_one_doe
 	assert_bool(Hand.stand_in).is_false()
 
 
+## A farm tree with the mouse on it: the window hears a motion and the tree hears it too.
+func _tree_under_mouse() -> UpgradeTree:
+	SaveManager.save = SaveGame.new()
+	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
+	tree.rules = FarmTree
+	add_child(tree)
+	tree.size = Vector2(1200, 700)
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(600, 350)
+	get_window().window_input.emit(motion)
+	tree.notification(Control.NOTIFICATION_MOUSE_ENTER)
+	tree._gui_input(motion)
+	return tree
+
+
+func test_over_an_upgrade_tree_the_desk_hand_hides_and_the_system_cursor_shows() -> void:
+	var real := SaveManager.save
+	var tree := _tree_under_mouse()
+	assert_object(Hand.tree_under_mouse()).is_same(tree)
+	assert_bool(HandScript.shows_hand(true, Hand.tree_under_mouse())).is_false()
+	Hand._process(0.0)
+	assert_int(Input.mouse_mode).is_equal(Input.MOUSE_MODE_VISIBLE)
+	SaveManager.save = real
+
+
+func test_leaving_the_tree_brings_the_hand_back() -> void:
+	var real := SaveManager.save
+	var tree := _tree_under_mouse()
+	tree.notification(Control.NOTIFICATION_MOUSE_EXIT)
+	assert_object(Hand.tree_under_mouse()).is_null()
+	assert_bool(HandScript.shows_hand(true, Hand.tree_under_mouse())).is_true()
+	SaveManager.save = real
+
+
+func test_a_tree_its_host_stopped_passing_the_mouse_to_no_longer_hides_the_hand() -> void:
+	var real := SaveManager.save
+	_tree_under_mouse()
+	await get_tree().process_frame
+	get_window().window_input.emit(InputEventMouseMotion.new())  # The camera left: the tree never hears it.
+	assert_object(Hand.tree_under_mouse()).is_null()
+	SaveManager.save = real
+
+
 func test_a_tooltip_is_shown_at_once_the_first_time_its_text_is_hovered() -> void:
 	assert_float(HandScript.tooltip_delay(false)).is_equal(0.0)
 

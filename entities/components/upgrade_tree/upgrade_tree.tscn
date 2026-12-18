@@ -52,7 +52,7 @@ streams_count = 2
 stream_0/stream = ExtResource("13_stamp1")
 stream_1/stream = ExtResource("14_stamp2")
 
-[node name="UpgradeTree" type="Control"]
+[node name="UpgradeTree" type="Control" groups=["upgrade_trees"]]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 0

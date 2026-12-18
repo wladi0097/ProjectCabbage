@@ -148,6 +148,8 @@ var _pan_press := Vector2.ZERO
 var _pan_start := Vector2.ZERO
 ## The mouse is on the tree: only then do the pan keys move it.
 var _mouse_in := false
+## The process frame of the last mouse event the tree heard (has_mouse).
+var _heard := -1
 var _layer_key := []
 ## The wheel scale (px per unit, zoomed) the layer's picture was drawn at (zero: not drawn yet), the
 ## scale last frame, and the seconds it has held still.
@@ -621,7 +623,16 @@ static func apply_effect(node: Dictionary, save: SaveGame) -> void:
 		save.set(stat, save.get(stat) + node.add[stat])
 
 
+## Whether the mouse is on this tree: inside it, shown, and it heard mouse event `frame` (the window's
+## latest, Hand.tree_under_mouse): a host that stopped passing it the mouse (the camera gone from the
+## map table or the TV) no longer counts.
+func has_mouse(frame: int) -> bool:
+	return _mouse_in and is_visible_in_tree() and _heard >= frame
+
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_heard = Engine.get_process_frames()
 	var button := event as InputEventMouseButton
 	var save: SaveGame = SaveManager.save
 	var lit := light > 0.9
