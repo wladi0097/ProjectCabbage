@@ -7,8 +7,9 @@ extends RefCounted
 ## of department plates (DEPTS: info only, never bought) in the columns' order, each unit's research
 ## going down under its plate: the root, its first child on the left with the grandchild under it, the
 ## second child on the right half a row lower, so no two titles meet in English or German. A unit not
-## hired yet shows nothing in its slot; the others keep their places. Unit research is paid in Findings,
-## parent first (WarRules.buy_research), into save.unit_research. Everything fits the sheet's research
+## hired yet shows nothing in its slot; the others keep their places. Unit research is paid in its unit's
+## currency (WarRules.UNIT_CURRENCY, each node's `currency` the same), parent first (WarRules.buy_research),
+## into save.unit_research. Everything fits the sheet's research
 ## box at the home zoom (DepotSheet.TREE_ZOOM). Positions, titles and copy are here; what a unit node
 ## does and costs is WarRules'.
 
@@ -16,13 +17,13 @@ extends RefCounted
 const DEPTS := [
 	{id = "dept_field_associate", parent = "", at = Vector2(-1.340, 0.239), icon = "hand", dept = true,
 		unit = "field_associate", title = "FIELD ASSOCIATE",
-		body = "The backbone of every hostile acquisition.\nField associate research, paid in Findings."},
+		body = "The backbone of every hostile acquisition.\nField associate research, paid in coins."},
 	{id = "dept_restructuring_charge", parent = "", at = Vector2(-0.670, 0.239), icon = "megaphone", dept = true,
 		unit = "restructuring_charge", title = "RESTRUCTURING CHARGE",
-		body = "Single use. Highly effective. Fully deductible.\nRestructuring charge research, paid in Findings."},
+		body = "Single use. Highly effective. Fully deductible.\nRestructuring charge research, paid in cabbages."},
 	{id = "dept_senior_asset", parent = "", at = Vector2(0.000, 0.239), icon = "desk", dept = true,
 		unit = "senior_asset", title = "SENIOR ASSET",
-		body = "Expensive to keep, impossible to dismiss.\nSenior asset research, paid in Findings."},
+		body = "Expensive to keep, impossible to dismiss.\nSenior asset research, paid in coins."},
 	{id = "dept_pult_crew", parent = "", at = Vector2(0.670, 0.239), icon = "crate", dept = true,
 		unit = "pult_crew", title = "CABBAGE-PULT CREW",
 		body = "Produce, delivered at speed.\nCabbage-pult crew research, paid in Findings."},
@@ -113,49 +114,49 @@ const GENERAL := [
 ## row apart (same-side nodes two rows apart, so no title meets the node above it); the root hangs
 ## off the department.
 const ALL := [
-	{id = "fa_hp_0", parent = "dept_field_associate", at = Vector2(-1.477, 0.538), icon = "hand", currency = "findings",
+	{id = "fa_hp_0", parent = "dept_field_associate", at = Vector2(-1.477, 0.538), icon = "hand", currency = "coins",
 		title = "CARDBOARD VEST",
 		body = "Corrugated. Double-walled.\nField associates take 14% more damage before they fall."},
-	{id = "fa_hp_1", parent = "fa_hp_0", at = Vector2(-1.203, 0.688), icon = "hand", currency = "findings",
+	{id = "fa_hp_1", parent = "fa_hp_0", at = Vector2(-1.203, 0.688), icon = "hand", currency = "coins",
 		title = "BODY ARMOUR",
 		body = "Cardboard, laminated. Still issued.\nField associates take another 14% more damage before they fall."},
-	{id = "fa_speed_1", parent = "fa_hp_1", at = Vector2(-1.477, 0.838), icon = "clock", currency = "findings",
+	{id = "fa_speed_1", parent = "fa_hp_1", at = Vector2(-1.477, 0.838), icon = "clock", currency = "coins",
 		title = "TIME AND MOTION",
 		body = "Every step has been measured. Some were cut.\nField associates walk 25% faster."},
-	{id = "fa_damage_1", parent = "fa_speed_1", at = Vector2(-1.203, 0.988), icon = "crate", currency = "findings",
+	{id = "fa_damage_1", parent = "fa_speed_1", at = Vector2(-1.203, 0.988), icon = "crate", currency = "coins",
 		title = "HEAVIER CLIPBOARDS",
 		body = "The clipboard is now a weapon. It always was.\nField associates hit 30% harder."},
-	{id = "fa_hp_2", parent = "fa_damage_1", at = Vector2(-1.477, 1.138), icon = "hand", currency = "findings",
+	{id = "fa_hp_2", parent = "fa_damage_1", at = Vector2(-1.477, 1.138), icon = "hand", currency = "coins",
 		title = "HAZARD BRIEFING",
 		body = "The hazards were briefed. The briefing was mandatory.\nField associates take another 30% more damage before they fall."},
-	{id = "rc_hp_0", parent = "dept_restructuring_charge", at = Vector2(-0.807, 0.538), icon = "hand", currency = "findings",
+	{id = "rc_hp_0", parent = "dept_restructuring_charge", at = Vector2(-0.807, 0.538), icon = "hand", currency = "stock",
 		title = "BUBBLE WRAP",
 		body = "Fragile. Handle as such.\nRestructuring charges take 22% more damage before they fall."},
-	{id = "rc_wall_0", parent = "rc_hp_0", at = Vector2(-0.533, 0.688), icon = "pilcrow", currency = "findings",
+	{id = "rc_wall_0", parent = "rc_hp_0", at = Vector2(-0.533, 0.688), icon = "pilcrow", currency = "stock",
 		title = "SITE SURVEY",
 		body = "The fences were measured. Then they were judged.\nRestructuring charges do 22% more damage to fences."},
-	{id = "rc_hp_1", parent = "rc_wall_0", at = Vector2(-0.807, 0.838), icon = "hand", currency = "findings",
+	{id = "rc_hp_1", parent = "rc_wall_0", at = Vector2(-0.807, 0.838), icon = "hand", currency = "stock",
 		title = "PADDED CASING",
 		body = "Survives the commute. Usually.\nRestructuring charges take another 22% more damage before they fall."},
-	{id = "rc_wall_1", parent = "rc_hp_1", at = Vector2(-0.533, 0.988), icon = "pilcrow", currency = "findings",
+	{id = "rc_wall_1", parent = "rc_hp_1", at = Vector2(-0.533, 0.988), icon = "pilcrow", currency = "stock",
 		title = "STRUCTURAL ASSESSMENT",
 		body = "Every fence has a weak point. It has been found.\nRestructuring charges do another 22% more damage to fences. With SITE SURVEY too, one charge breaks a security-grade fence."},
-	{id = "rc_splash_1", parent = "rc_wall_1", at = Vector2(-0.807, 1.138), icon = "megaphone", currency = "findings",
+	{id = "rc_splash_1", parent = "rc_wall_1", at = Vector2(-0.807, 1.138), icon = "megaphone", currency = "stock",
 		title = "WIDER REMIT",
 		body = "The restructuring now covers the adjoining departments.\nRestructuring charges blast 30% wider."},
-	{id = "sa_hp_0", parent = "dept_senior_asset", at = Vector2(-0.137, 0.538), icon = "hand", currency = "findings",
+	{id = "sa_hp_0", parent = "dept_senior_asset", at = Vector2(-0.137, 0.538), icon = "hand", currency = "coins",
 		title = "EXECUTIVE LUNCH",
 		body = "Three courses. Billed to the war.\nSenior assets take 14% more damage before they fall."},
-	{id = "sa_hp_1", parent = "sa_hp_0", at = Vector2(0.137, 0.688), icon = "hand", currency = "findings",
+	{id = "sa_hp_1", parent = "sa_hp_0", at = Vector2(0.137, 0.688), icon = "hand", currency = "coins",
 		title = "EXECUTIVE PADDING",
 		body = "Upholstered at company expense.\nSenior assets take another 14% more damage before they fall."},
-	{id = "sa_speed_1", parent = "sa_hp_1", at = Vector2(-0.137, 0.838), icon = "clock", currency = "findings",
+	{id = "sa_speed_1", parent = "sa_hp_1", at = Vector2(-0.137, 0.838), icon = "clock", currency = "coins",
 		title = "COMPANY CAR",
 		body = "Parked in the space nearest the door.\nSenior assets walk 25% faster."},
-	{id = "sa_damage_1", parent = "sa_speed_1", at = Vector2(0.137, 0.988), icon = "crate", currency = "findings",
+	{id = "sa_damage_1", parent = "sa_speed_1", at = Vector2(0.137, 0.988), icon = "crate", currency = "coins",
 		title = "FIRM HANDSHAKE",
 		body = "Held slightly too long. On purpose.\nSenior assets hit 30% harder."},
-	{id = "sa_hp_2", parent = "sa_damage_1", at = Vector2(-0.137, 1.138), icon = "hand", currency = "findings",
+	{id = "sa_hp_2", parent = "sa_damage_1", at = Vector2(-0.137, 1.138), icon = "hand", currency = "coins",
 		title = "GOLDEN PARACHUTE",
 		body = "Removal now costs more than retention.\nSenior assets take another 30% more damage before they fall."},
 	{id = "pc_damage_0", parent = "dept_pult_crew", at = Vector2(0.533, 0.538), icon = "crate", currency = "findings",
@@ -190,40 +191,40 @@ const ALL := [
 		body = "Delivered with force. Signed for by no one.\nExpress couriers hit 30% harder."},
 	# Chapter 4 (WarRules.RESEARCH `card`: civil_unrest): four more steps down every chain, the same
 	# zigzag. They only show with that card, and the sheet then zooms out to fit them (DepotSheet.UNREST_ZOOM).
-	{id = "fa_hp_3", parent = "fa_hp_2", at = Vector2(-1.203, 1.288), icon = "hand", currency = "findings",
+	{id = "fa_hp_3", parent = "fa_hp_2", at = Vector2(-1.203, 1.288), icon = "hand", currency = "coins",
 		title = "RIOT CLIPBOARD",
 		body = "Doubles as a shield. Triples as a form.\nField associates take another 15% more damage before they fall."},
-	{id = "fa_damage_2", parent = "fa_hp_3", at = Vector2(-1.477, 1.438), icon = "crate", currency = "findings",
+	{id = "fa_damage_2", parent = "fa_hp_3", at = Vector2(-1.477, 1.438), icon = "crate", currency = "coins",
 		title = "LOADED STAPLER",
 		body = "Safety off. Paper optional.\nField associates hit another 15% harder."},
-	{id = "fa_hp_4", parent = "fa_damage_2", at = Vector2(-1.203, 1.588), icon = "hand", currency = "findings",
+	{id = "fa_hp_4", parent = "fa_damage_2", at = Vector2(-1.203, 1.588), icon = "hand", currency = "coins",
 		title = "HI-VIS TABARD",
 		body = "Visible from orbit. Targeted from slightly closer.\nField associates take another 15% more damage before they fall."},
-	{id = "fa_damage_3", parent = "fa_hp_4", at = Vector2(-1.477, 1.738), icon = "crate", currency = "findings",
+	{id = "fa_damage_3", parent = "fa_hp_4", at = Vector2(-1.477, 1.738), icon = "crate", currency = "coins",
 		title = "FINAL WARNING",
 		body = "There were no earlier warnings.\nField associates hit another 15% harder."},
-	{id = "rc_hp_2", parent = "rc_splash_1", at = Vector2(-0.533, 1.288), icon = "hand", currency = "findings",
+	{id = "rc_hp_2", parent = "rc_splash_1", at = Vector2(-0.533, 1.288), icon = "hand", currency = "stock",
 		title = "TAMPER-PROOF SEAL",
 		body = "Not to be opened before the meeting.\nRestructuring charges take another 15% more damage before they fall."},
-	{id = "rc_wall_2", parent = "rc_hp_2", at = Vector2(-0.807, 1.438), icon = "pilcrow", currency = "findings",
+	{id = "rc_wall_2", parent = "rc_hp_2", at = Vector2(-0.807, 1.438), icon = "pilcrow", currency = "stock",
 		title = "PLANNING REFUSAL",
 		body = "The fence was never approved. It has now been withdrawn.\nRestructuring charges do another 15% more damage to fences."},
-	{id = "rc_hp_3", parent = "rc_wall_2", at = Vector2(-0.533, 1.588), icon = "hand", currency = "findings",
+	{id = "rc_hp_3", parent = "rc_wall_2", at = Vector2(-0.533, 1.588), icon = "hand", currency = "stock",
 		title = "STEEL BRIEFCASE",
 		body = "Locked and regrettably full.\nRestructuring charges take another 15% more damage before they fall."},
-	{id = "rc_splash_2", parent = "rc_hp_3", at = Vector2(-0.807, 1.738), icon = "megaphone", currency = "findings",
+	{id = "rc_splash_2", parent = "rc_hp_3", at = Vector2(-0.807, 1.738), icon = "megaphone", currency = "stock",
 		title = "GROUP-WIDE REVIEW",
 		body = "No department was spared. None was consulted.\nRestructuring charges blast another 15% wider."},
-	{id = "sa_hp_3", parent = "sa_hp_2", at = Vector2(0.137, 1.288), icon = "hand", currency = "findings",
+	{id = "sa_hp_3", parent = "sa_hp_2", at = Vector2(0.137, 1.288), icon = "hand", currency = "coins",
 		title = "SECOND LUNCH",
 		body = "Lunch has been extended into the afternoon.\nSenior assets take another 15% more damage before they fall."},
-	{id = "sa_damage_2", parent = "sa_hp_3", at = Vector2(-0.137, 1.438), icon = "crate", currency = "findings",
+	{id = "sa_damage_2", parent = "sa_hp_3", at = Vector2(-0.137, 1.438), icon = "crate", currency = "coins",
 		title = "PERFORMANCE REVIEW",
 		body = "Conducted in person. Conducted with force.\nSenior assets hit another 15% harder."},
-	{id = "sa_hp_4", parent = "sa_damage_2", at = Vector2(0.137, 1.588), icon = "hand", currency = "findings",
+	{id = "sa_hp_4", parent = "sa_damage_2", at = Vector2(0.137, 1.588), icon = "hand", currency = "coins",
 		title = "TENURE",
 		body = "Cannot be removed. This has been tested.\nSenior assets take another 15% more damage before they fall."},
-	{id = "sa_damage_3", parent = "sa_hp_4", at = Vector2(-0.137, 1.738), icon = "crate", currency = "findings",
+	{id = "sa_damage_3", parent = "sa_hp_4", at = Vector2(-0.137, 1.738), icon = "crate", currency = "coins",
 		title = "BOARDROOM MANNER",
 		body = "Every handshake now ends a career.\nSenior assets hit another 15% harder."},
 	{id = "pc_damage_3", parent = "pc_damage_2", at = Vector2(0.807, 1.288), icon = "crate", currency = "findings",
@@ -333,11 +334,11 @@ static func is_bought(id: String, save: SaveGame) -> bool:
 	return save.tree_bought.has(id) if is_general(id) else save.unit_research.has(id)
 
 
-## Coins for a GENERAL node (its `price`), Findings for unit research (WarRules).
+## Coins for a GENERAL node (its `price`), unit research in its unit's currency (WarRules).
 static func price_of(id: String, _save: SaveGame) -> int:
 	if is_general(id):
 		return int(node_data(id).get("price", 0))
-	return int(WarRules.research_node(id).get("findings", 0))
+	return int(WarRules.research_node(id).get("price", 0))
 
 
 ## The UNREST LEVEL node `id` waits for (WarRules.UNREST_LEVEL: chapter 4's later CIVIL UNREST steps), or 0.

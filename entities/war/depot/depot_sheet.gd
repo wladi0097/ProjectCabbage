@@ -20,7 +20,7 @@ extends MapSheet
 ##   bar_fill), under that the seconds it has left (seconds_left) and "+N" for the rest of the queue
 ##   (training_of). A new front lands with a drop; finished, it jumps into the big figure.
 ##   A loaded save shows the queue as it stands, without the moments;
-## - a ¶ mark while a research node of its unit can be bought (has_news);
+## - a + mark while a research node of its unit can be bought (has_news), whatever its currency;
 ## - the small trash circle left of the button (spot "dismiss:<unit>"): held UpgradeTree.HOLD_TIME s
 ##   (it fills oxblood), it dismisses one figure (WarRules.dismiss: a ready one, else the newest
 ##   trainee; no refund). Faint while there is nobody to dismiss.
@@ -91,8 +91,9 @@ const FILES := {
 }
 ## The grey trainee's figure on the art round its Trainee mark (px): it stands up from its feet.
 const TRAINEE_BOX := Rect2(-45.0, -120.0, 90.0, 125.0)
-## What the ¶ mark on a column means (its hint slip).
-const NEWS_HINT := "You have the Findings for at least one upgrade below."
+## What the + mark on a column means (its hint slip): its research is paid in coins, Findings or
+## cabbages (WarRules.UNIT_CURRENCY), so the slip names none.
+const NEWS_HINT := "You can pay for at least one upgrade below."
 const DENIED_RED := Color(0.9, 0.12, 0.08)
 const BLINK_TIME := 0.12
 ## A figure just requisitioned jumps to this size and settles.
@@ -285,7 +286,7 @@ func refresh() -> void:
 	reprint()
 
 
-## Whether one of `unit`'s research nodes can be bought for `save` now (its column's ¶ mark).
+## Whether one of `unit`'s research nodes can be bought for `save` now (its column's + mark).
 static func has_news(save: SaveGame, unit: String) -> bool:
 	for node: Dictionary in DepotResearch.ALL:
 		if DepotResearch.unit_of(node.id) == unit and DepotResearch.can_buy(node.id, save):
@@ -403,7 +404,7 @@ func hint(spot: StringName) -> String:
 
 ## What spot `spot` covers of the art (px), for the hint slip to lie beside it (MapTable.beside): a
 ## HIRE AND TRAIN button with its price, refusal note and the trainee's bar under it (the slip never
-## hides them), a column's ¶ mark, or a whole column for its personnel file.
+## hides them), a column's + mark, or a whole column for its personnel file.
 func spot_box(spot: StringName) -> Rect2:
 	var what := String(spot)
 	if what.begins_with(NEWS):

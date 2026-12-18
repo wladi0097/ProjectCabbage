@@ -35,62 +35,66 @@ const BASE_STATS := {
 	courier = {hp = 110.0, damage = 40.0, interval = 1.2, speed = 2.0, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = true, target = "defence"},
 }
 ## Depot research, one chain of five per unit, bought top down: each node multiplies one stat by
-## `step` (+12% to +30%), costs `findings`, and needs its `parent` bought first ("": none). Prices
-## start cheap and climb (a few ¶K for the field associate's first step, user 2026-11-16), so the
-## early steps come at once and the later ones push the player to the projector's research nodes;
-## a unit hired later starts dearer. Paced with the war cards' Findings (tools/pace.py ch3 shy).
+## `step` (+12% to +30%), costs `price` in its unit's currency (UNIT_CURRENCY), and needs its `parent`
+## bought first ("": none). Priced so a unit's card leaves the player able to buy only the first one
+## to three of its chain, each later step a few minutes of that currency's income at the wars it helps
+## with (tools/pace.py ch3 bal, user 2026-12-18: before, a player bought almost the whole tree at once).
 ## The big old steps were split in two (SPLITS): the old id is now the second half, the new id the
 ## first, and the two multiply to the old step, so an old save's research is worth what it was.
+## The save number each unit type's research is paid in (UpgradeDesk.pay): the staff in coins, the
+## cheap charges in cabbages from the store, the pult crews and the couriers in Findings.
+const UNIT_CURRENCY := {field_associate = "coins", restructuring_charge = "stock", senior_asset = "coins",
+		pult_crew = "findings", courier = "findings"}
 const RESEARCH: Array[Dictionary] = [
-	{id = "fa_hp_0", unit = "field_associate", stat = "hp", step = 1.1402, findings = 3000, parent = ""},
-	{id = "fa_hp_1", unit = "field_associate", stat = "hp", step = 1.1402, findings = 8000, parent = "fa_hp_0"},
-	{id = "fa_speed_1", unit = "field_associate", stat = "speed", step = 1.25, findings = 20000, parent = "fa_hp_1"},
-	{id = "fa_damage_1", unit = "field_associate", stat = "damage", step = 1.3, findings = 50000, parent = "fa_speed_1"},
-	{id = "fa_hp_2", unit = "field_associate", stat = "hp", step = 1.3, findings = 120000, parent = "fa_damage_1"},
-	{id = "rc_hp_0", unit = "restructuring_charge", stat = "hp", step = 1.2248, findings = 10000, parent = ""},
-	{id = "rc_wall_0", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, findings = 20000, parent = "rc_hp_0"},
-	{id = "rc_hp_1", unit = "restructuring_charge", stat = "hp", step = 1.2248, findings = 40000, parent = "rc_wall_0"},
-	{id = "rc_wall_1", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, findings = 80000, parent = "rc_hp_1"},
-	{id = "rc_splash_1", unit = "restructuring_charge", stat = "splash", step = 1.3, findings = 150000, parent = "rc_wall_1"},
-	{id = "sa_hp_0", unit = "senior_asset", stat = "hp", step = 1.1402, findings = 15000, parent = ""},
-	{id = "sa_hp_1", unit = "senior_asset", stat = "hp", step = 1.1402, findings = 30000, parent = "sa_hp_0"},
-	{id = "sa_speed_1", unit = "senior_asset", stat = "speed", step = 1.25, findings = 60000, parent = "sa_hp_1"},
-	{id = "sa_damage_1", unit = "senior_asset", stat = "damage", step = 1.3, findings = 120000, parent = "sa_speed_1"},
-	{id = "sa_hp_2", unit = "senior_asset", stat = "hp", step = 1.3, findings = 200000, parent = "sa_damage_1"},
-	{id = "pc_damage_0", unit = "pult_crew", stat = "damage", step = 1.1402, findings = 20000, parent = ""},
-	{id = "pc_damage_1", unit = "pult_crew", stat = "damage", step = 1.1402, findings = 40000, parent = "pc_damage_0"},
-	{id = "pc_range_1", unit = "pult_crew", stat = "range", step = 1.25, findings = 80000, parent = "pc_damage_1"},
-	{id = "pc_splash_1", unit = "pult_crew", stat = "splash", step = 1.3, findings = 150000, parent = "pc_range_1"},
-	{id = "pc_damage_2", unit = "pult_crew", stat = "damage", step = 1.3, findings = 250000, parent = "pc_splash_1"},
-	{id = "cr_speed_0", unit = "courier", stat = "speed", step = 1.1181, findings = 30000, parent = ""},
-	{id = "cr_speed_1", unit = "courier", stat = "speed", step = 1.1181, findings = 60000, parent = "cr_speed_0"},
-	{id = "cr_hp_0", unit = "courier", stat = "hp", step = 1.1402, findings = 120000, parent = "cr_speed_1"},
-	{id = "cr_hp_1", unit = "courier", stat = "hp", step = 1.1402, findings = 200000, parent = "cr_hp_0"},
-	{id = "cr_damage_1", unit = "courier", stat = "damage", step = 1.3, findings = 300000, parent = "cr_hp_1"},
+	{id = "fa_hp_0", unit = "field_associate", stat = "hp", step = 1.1402, price = 120000, parent = ""},
+	{id = "fa_hp_1", unit = "field_associate", stat = "hp", step = 1.1402, price = 250000, parent = "fa_hp_0"},
+	{id = "fa_speed_1", unit = "field_associate", stat = "speed", step = 1.25, price = 400000, parent = "fa_hp_1"},
+	{id = "fa_damage_1", unit = "field_associate", stat = "damage", step = 1.3, price = 600000, parent = "fa_speed_1"},
+	{id = "fa_hp_2", unit = "field_associate", stat = "hp", step = 1.3, price = 900000, parent = "fa_damage_1"},
+	{id = "rc_hp_0", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 4000, parent = ""},
+	{id = "rc_wall_0", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 6000, parent = "rc_hp_0"},
+	{id = "rc_hp_1", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 9000, parent = "rc_wall_0"},
+	{id = "rc_wall_1", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 12000, parent = "rc_hp_1"},
+	{id = "rc_splash_1", unit = "restructuring_charge", stat = "splash", step = 1.3, price = 15000, parent = "rc_wall_1"},
+	{id = "sa_hp_0", unit = "senior_asset", stat = "hp", step = 1.1402, price = 300000, parent = ""},
+	{id = "sa_hp_1", unit = "senior_asset", stat = "hp", step = 1.1402, price = 500000, parent = "sa_hp_0"},
+	{id = "sa_speed_1", unit = "senior_asset", stat = "speed", step = 1.25, price = 800000, parent = "sa_hp_1"},
+	{id = "sa_damage_1", unit = "senior_asset", stat = "damage", step = 1.3, price = 1200000, parent = "sa_speed_1"},
+	{id = "sa_hp_2", unit = "senior_asset", stat = "hp", step = 1.3, price = 1600000, parent = "sa_damage_1"},
+	{id = "pc_damage_0", unit = "pult_crew", stat = "damage", step = 1.1402, price = 150000, parent = ""},
+	{id = "pc_damage_1", unit = "pult_crew", stat = "damage", step = 1.1402, price = 250000, parent = "pc_damage_0"},
+	{id = "pc_range_1", unit = "pult_crew", stat = "range", step = 1.25, price = 350000, parent = "pc_damage_1"},
+	{id = "pc_splash_1", unit = "pult_crew", stat = "splash", step = 1.3, price = 450000, parent = "pc_range_1"},
+	{id = "pc_damage_2", unit = "pult_crew", stat = "damage", step = 1.3, price = 550000, parent = "pc_splash_1"},
+	{id = "cr_speed_0", unit = "courier", stat = "speed", step = 1.1181, price = 120000, parent = ""},
+	{id = "cr_speed_1", unit = "courier", stat = "speed", step = 1.1181, price = 200000, parent = "cr_speed_0"},
+	{id = "cr_hp_0", unit = "courier", stat = "hp", step = 1.1402, price = 280000, parent = "cr_speed_1"},
+	{id = "cr_hp_1", unit = "courier", stat = "hp", step = 1.1402, price = 360000, parent = "cr_hp_0"},
+	{id = "cr_damage_1", unit = "courier", stat = "damage", step = 1.3, price = 440000, parent = "cr_hp_1"},
 	# Chapter 4, with the CIVIL UNREST card (`card`: hidden and not for sale until it is stamped): four
 	# more steps on every chain, +15% each, for the bandit camps (entities/map_table/bandit_camp.gd).
 	# The third step waits for UNREST LEVEL 3, the fourth for 5 (UNREST_LEVEL).
 	# ponytail: prices provisional, not paced yet.
-	{id = "fa_hp_3", unit = "field_associate", stat = "hp", step = 1.15, findings = 600000, parent = "fa_hp_2", card = "civil_unrest"},
-	{id = "fa_damage_2", unit = "field_associate", stat = "damage", step = 1.15, findings = 1200000, parent = "fa_hp_3", card = "civil_unrest"},
-	{id = "fa_hp_4", unit = "field_associate", stat = "hp", step = 1.15, findings = 2000000, parent = "fa_damage_2", card = "civil_unrest"},
-	{id = "fa_damage_3", unit = "field_associate", stat = "damage", step = 1.15, findings = 3000000, parent = "fa_hp_4", card = "civil_unrest"},
-	{id = "rc_hp_2", unit = "restructuring_charge", stat = "hp", step = 1.15, findings = 600000, parent = "rc_splash_1", card = "civil_unrest"},
-	{id = "rc_wall_2", unit = "restructuring_charge", stat = "wall_mult", step = 1.15, findings = 1200000, parent = "rc_hp_2", card = "civil_unrest"},
-	{id = "rc_hp_3", unit = "restructuring_charge", stat = "hp", step = 1.15, findings = 2000000, parent = "rc_wall_2", card = "civil_unrest"},
-	{id = "rc_splash_2", unit = "restructuring_charge", stat = "splash", step = 1.15, findings = 3000000, parent = "rc_hp_3", card = "civil_unrest"},
-	{id = "sa_hp_3", unit = "senior_asset", stat = "hp", step = 1.15, findings = 600000, parent = "sa_hp_2", card = "civil_unrest"},
-	{id = "sa_damage_2", unit = "senior_asset", stat = "damage", step = 1.15, findings = 1200000, parent = "sa_hp_3", card = "civil_unrest"},
-	{id = "sa_hp_4", unit = "senior_asset", stat = "hp", step = 1.15, findings = 2000000, parent = "sa_damage_2", card = "civil_unrest"},
-	{id = "sa_damage_3", unit = "senior_asset", stat = "damage", step = 1.15, findings = 3000000, parent = "sa_hp_4", card = "civil_unrest"},
-	{id = "pc_damage_3", unit = "pult_crew", stat = "damage", step = 1.15, findings = 600000, parent = "pc_damage_2", card = "civil_unrest"},
-	{id = "pc_range_2", unit = "pult_crew", stat = "range", step = 1.15, findings = 1200000, parent = "pc_damage_3", card = "civil_unrest"},
-	{id = "pc_damage_4", unit = "pult_crew", stat = "damage", step = 1.15, findings = 2000000, parent = "pc_range_2", card = "civil_unrest"},
-	{id = "pc_splash_2", unit = "pult_crew", stat = "splash", step = 1.15, findings = 3000000, parent = "pc_damage_4", card = "civil_unrest"},
-	{id = "cr_hp_2", unit = "courier", stat = "hp", step = 1.15, findings = 600000, parent = "cr_damage_1", card = "civil_unrest"},
-	{id = "cr_damage_2", unit = "courier", stat = "damage", step = 1.15, findings = 1200000, parent = "cr_hp_2", card = "civil_unrest"},
-	{id = "cr_hp_3", unit = "courier", stat = "hp", step = 1.15, findings = 2000000, parent = "cr_damage_2", card = "civil_unrest"},
-	{id = "cr_damage_3", unit = "courier", stat = "damage", step = 1.15, findings = 3000000, parent = "cr_hp_3", card = "civil_unrest"},
+	{id = "fa_hp_3", unit = "field_associate", stat = "hp", step = 1.15, price = 100000000, parent = "fa_hp_2", card = "civil_unrest"},
+	{id = "fa_damage_2", unit = "field_associate", stat = "damage", step = 1.15, price = 250000000, parent = "fa_hp_3", card = "civil_unrest"},
+	{id = "fa_hp_4", unit = "field_associate", stat = "hp", step = 1.15, price = 500000000, parent = "fa_damage_2", card = "civil_unrest"},
+	{id = "fa_damage_3", unit = "field_associate", stat = "damage", step = 1.15, price = 1000000000, parent = "fa_hp_4", card = "civil_unrest"},
+	{id = "rc_hp_2", unit = "restructuring_charge", stat = "hp", step = 1.15, price = 150000, parent = "rc_splash_1", card = "civil_unrest"},
+	{id = "rc_wall_2", unit = "restructuring_charge", stat = "wall_mult", step = 1.15, price = 300000, parent = "rc_hp_2", card = "civil_unrest"},
+	{id = "rc_hp_3", unit = "restructuring_charge", stat = "hp", step = 1.15, price = 500000, parent = "rc_wall_2", card = "civil_unrest"},
+	{id = "rc_splash_2", unit = "restructuring_charge", stat = "splash", step = 1.15, price = 800000, parent = "rc_hp_3", card = "civil_unrest"},
+	{id = "sa_hp_3", unit = "senior_asset", stat = "hp", step = 1.15, price = 150000000, parent = "sa_hp_2", card = "civil_unrest"},
+	{id = "sa_damage_2", unit = "senior_asset", stat = "damage", step = 1.15, price = 350000000, parent = "sa_hp_3", card = "civil_unrest"},
+	{id = "sa_hp_4", unit = "senior_asset", stat = "hp", step = 1.15, price = 700000000, parent = "sa_damage_2", card = "civil_unrest"},
+	{id = "sa_damage_3", unit = "senior_asset", stat = "damage", step = 1.15, price = 1400000000, parent = "sa_hp_4", card = "civil_unrest"},
+	{id = "pc_damage_3", unit = "pult_crew", stat = "damage", step = 1.15, price = 1000000, parent = "pc_damage_2", card = "civil_unrest"},
+	{id = "pc_range_2", unit = "pult_crew", stat = "range", step = 1.15, price = 2000000, parent = "pc_damage_3", card = "civil_unrest"},
+	{id = "pc_damage_4", unit = "pult_crew", stat = "damage", step = 1.15, price = 3000000, parent = "pc_range_2", card = "civil_unrest"},
+	{id = "pc_splash_2", unit = "pult_crew", stat = "splash", step = 1.15, price = 4500000, parent = "pc_damage_4", card = "civil_unrest"},
+	{id = "cr_hp_2", unit = "courier", stat = "hp", step = 1.15, price = 1200000, parent = "cr_damage_1", card = "civil_unrest"},
+	{id = "cr_damage_2", unit = "courier", stat = "damage", step = 1.15, price = 2400000, parent = "cr_hp_2", card = "civil_unrest"},
+	{id = "cr_hp_3", unit = "courier", stat = "hp", step = 1.15, price = 3600000, parent = "cr_damage_2", card = "civil_unrest"},
+	{id = "cr_damage_3", unit = "courier", stat = "damage", step = 1.15, price = 5000000, parent = "cr_hp_3", card = "civil_unrest"},
 ]
 ## Chapter 4's later CIVIL UNREST steps, research and depot GENERAL alike: the rebel camps' UNREST
 ## LEVEL each waits for (unrest_reached), so a full archive or purse at the card buys only the first
@@ -241,15 +245,20 @@ static func research_node(id: String) -> Dictionary:
 	return {}
 
 
+## The currency research node `id` is paid in: its unit's (UNIT_CURRENCY).
+static func research_currency(id: String) -> String:
+	return UNIT_CURRENCY[research_node(id).unit]
+
+
 ## Not bought yet, its parent bought, its unit hired, its `card` (if any) stamped, its UNREST_LEVEL
-## reached (unrest_reached) and the Findings there.
+## reached (unrest_reached) and its price there in its currency.
 static func can_buy_research(save: SaveGame, id: String) -> bool:
 	var node := research_node(id)
 	return not node.is_empty() and not save.unit_research.has(id) \
 			and (node.parent == "" or save.unit_research.has(node.parent)) \
 			and (node.get("card", "") == "" or save.stamped.has(node.card)) \
 			and unrest_reached(save, int(UNREST_LEVEL.get(id, 0))) \
-			and unit_unlocked(save, node.unit) and save.findings >= int(node.findings)
+			and unit_unlocked(save, node.unit) and UpgradeDesk.spendable(save, research_currency(id)) >= int(node.price)
 
 
 ## Whether the rebel camps' UNREST LEVEL (BanditCamp.level) is `level` or more: chapter 4's later
@@ -269,7 +278,7 @@ static func migrate_research(save: SaveGame) -> void:
 static func buy_research(save: SaveGame, id: String) -> bool:
 	if not can_buy_research(save, id):
 		return false
-	save.findings -= int(research_node(id).findings)
+	UpgradeDesk.pay(save, research_currency(id), int(research_node(id).price))
 	save.unit_research.append(id)
 	return true
 
