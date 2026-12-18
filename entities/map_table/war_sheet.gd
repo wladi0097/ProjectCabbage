@@ -40,12 +40,13 @@ extends MapSheet
 ## farmhouse drops onto the paper with a stamp's beat (`Beat`).
 ## While the fight is on, the sheet takes the mouse itself (_input runs before the table's) and
 ## hands the box's parts to the table's hint slip (MapTable.hover_spot, hint).
-## Sounds: a figure picked up (PickUp) and set down (SetDown), START (Start), the clock's last
+## Sounds: a figure hovered (Hover), picked up (PickUp) and set down (SetDown), START (Start), the clock's last
 ## seconds (Tick, TICK_FROM), RETREAT (Retreat), the end's stamp (Won, Lost), a refusal (Denied); the report has its own.
 ## Every war sound plays on the map's bus (SfxMap); while a war is on (fight set) every other sound sits in the
 ## background (Mix hold `war`: Music and the other tables go down and muffled), eased in over DUCK_IN s and out over DUCK_OUT s.
-## The desk's glove (`Glove`) is the cursor while the sheet takes the mouse: open over the
-## paper, closed on a figure held, the pointing finger tapping on START and ABORT. Once the
+## The desk's glove (`Glove`) is the cursor while the sheet takes the mouse: an open hand over the
+## paper, over a figure (it lifts, with a tick: Hover) and while one is carried (never taking hold of
+## it), the pointing finger easing onto START and ABORT and tapping. Once the
 ## after-action report is in, the map table's own cursor is back (the pointing hand on FILE REPORT).
 ## The campaign's first war (WarMap.sheet_number 1) has its how-to drawn on the paper in green ink
 ## (`Page/Sheet/Tutorial`, tools/make_war_tutorial.py): numbered steps, a figure ringed to be picked up, an arrow
@@ -85,10 +86,17 @@ const SWAY_GAIN := 0.004
 const MAX_SWAY := 0.6
 const FOLLOW := 22.0
 const SETTLE_TIME := 0.12
-## The desk's glove (`Glove`, HandModel) carries the figure held: its knuckles sit this high over
-## the figure's base (m, the figure's frame), and once it is set down it opens there for LET_GO s.
-const GRIP := 0.2
-const LET_GO := 0.15
+## A figure under the mouse (one that can be picked up) lifts this high (m) in FIGURE_LIFT_TIME s,
+## with a quiet tick (`Hover`), like a desk prop; the glove stays an open hand under the mouse.
+const FIGURE_LIFT := 0.02
+const FIGURE_LIFT_TIME := 0.12
+## A figure standing in a zone keeps every other one this far off (cells, centre to centre: its
+## blocking ring, inked while a figure is held), so a zone cannot be crammed; a drop inside a ring is
+## refused like a drop nowhere. Every campaign map's zones still hold the armies its win tests use.
+const BLOCK_RADIUS := 0.6
+## The glove eases onto START and ABORT at this rate (1/s) instead of jumping, and never sits further
+## than the desk hand's lead (DeskHand.LEAD_SLACK) from the mouse.
+const GLOVE_EASE := 14.0
 ## A zone's glow (zone.gdshader's `glow`) while a figure is held, and the one it would land in.
 const GLOW := 0.45
 const GLOW_HOT := 1.0
@@ -152,9 +160,13 @@ var _held: Node3D
 var _held_from := Vector3.ZERO
 var _mouse_pixel := Vector2.ZERO
 var _sway := Vector2.ZERO
-## The figure the glove is on (held, or just let go; null: the glove is hidden) and its time left there.
-var _gripped: Node3D
-var _let_go := 0.0
+## The figure lifted under the mouse (null: none).
+var _lifted: Node3D
+## The glove's eased height over the paper (m; NAN: hidden, it starts where it is aimed) and its eased
+## offset from the mouse's ray at that height; where its anchor sits (global).
+var _glove_h := NAN
+var _glove_off := Vector3.ZERO
+var _glove_at := Vector3.ZERO
 var _clock_shown := -1
 ## The table's nodes put away for the fight -> their scale; the roll in the holder lifted away and
 ## where it lay.
@@ -192,6 +204,7 @@ var _tutorial_fade: Tween
 @onready var _lost_sound: SoundCue = $Lost
 @onready var _pick_up_sound: SoundCue = $PickUp
 @onready var _set_down_sound: SoundCue = $SetDown
+@onready var _hover_sound: SoundCue = $Hover
 @onready var _start_sound: SoundCue = $Start
 ## The fight's song: one of three (never the same twice in a row) from START until the fight ends.
 @onready var _music: AudioStreamPlayer = $Music
@@ -482,6 +495,60 @@ func _planning_ink(delta: float) -> void:
 		_path_spot = spot
 		_path_wait = PATH_EVERY
 		_pencil_line(path_line(_held.get_meta(&"unit"), spot) if spot != Vector2.INF else PackedVector2Array())
+	_block_ink()
+
+
+## While a figure is held, the blocking ring round every figure standing in a zone; the ones the
+## held figure would land inside bolder.
+func _block_ink() -> void:
+	var rings := PackedVector2Array()
+	var hot := PackedInt32Array()
+	if _held != null and _dealing == null:
+		var spot := fight.snap(cell_at(_mouse_pixel)) if on_paper(_mouse_pixel) else Vector2.INF
+		for at in taken(_held):
+			if spot != Vector2.INF and at.distance_to(spot) < BLOCK_RADIUS:
+				hot.append(rings.size())
+			rings.append(pixel_of_cell(at))
+	if rings != _ink.blocks or hot != _ink.block_hot:
+		_ink.block(rings, BLOCK_RADIUS * WarMap.CELL * PIXELS_PER_METRE, hot)
+		reprint()
+
+
+## The cell-space points the figures standing in a zone hold (all but `except`), and the placed
+## fighters still in a zone once the fight runs.
+func taken(except: Node3D = null) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for holder in figures():
+		if holder != except and in_zone(holder):
+			out.append(cell_at(pixel_of(holder.position)))
+	if fight != null and fight.state == WarFight.State.RUNNING:
+		for u: Dictionary in fight.units:
+			if u.alive and fight.in_zone(u.pos):
+				out.append(u.pos)
+	return out
+
+
+## Whether cell-space point `at` lies inside the blocking ring of a point in `others`.
+static func crowded(at: Vector2, others: Array[Vector2]) -> bool:
+	return others.any(func(o: Vector2) -> bool: return o.distance_to(at) < BLOCK_RADIUS)
+
+
+## The free point of zone `zone` nearest its middle (outside every blocking ring), or Vector2.INF if
+## the zone is full.
+func free_spot(zone: int, except: Node3D = null) -> Vector2:
+	var others := taken(except)
+	var rect := Rect2(fight.zones[zone])
+	var mid := rect.get_center()
+	if not crowded(mid, others):
+		return mid
+	var best := Vector2.INF
+	var step := BLOCK_RADIUS / 2.0
+	for j in ceili(rect.size.y / step) + 1:
+		for i in ceili(rect.size.x / step) + 1:
+			var p := (rect.position + Vector2(i, j) * step).clamp(rect.position, rect.end - Vector2.ONE * 0.001)
+			if not crowded(p, others) and p.distance_to(mid) < best.distance_to(mid):
+				best = p
+	return best
 
 
 ## Pencils `points` (art px) on the overlay over the board; empty rubs it out.
@@ -638,8 +705,7 @@ func pick_up(holder: Node3D) -> bool:
 	_held_from = holder.position
 	_mouse_pixel = pixel_of(holder.position)
 	_sway = Vector2.ZERO
-	_gripped = holder
-	_glove.pose = HandModel.Pose.GRAB
+	_lift(null)
 	_pick_up_sound.cue(_held.global_position)
 	return true
 
@@ -654,10 +720,12 @@ func drop(pixel: Vector2) -> bool:
 	var holder := _held
 	_held = null
 	holder.rotation = Vector3.ZERO
-	_glove.pose = HandModel.Pose.OPEN
-	_let_go = LET_GO
 	var spot := fight.snap(cell_at(pixel)) if on_paper(pixel) else Vector2.INF
 	var to := _held_from
+	if spot != Vector2.INF and crowded(spot, taken(holder)):
+		spot = Vector2.INF  # Inside another figure's blocking ring: refused, it goes back.
+		pixel = pixel_of(_held_from)
+		_denied_sound.cue(global_position)
 	if spot != Vector2.INF:
 		to = _local(pixel_of_cell(spot))
 	elif fight.state == WarFight.State.PLANNING:
@@ -682,7 +750,8 @@ func move(holder: Node3D, pixel: Vector2) -> bool:
 	return pick_up(holder) and drop(pixel)
 
 
-## Moves a figure of `unit` not in a zone yet into the middle of zone `zone` (the tests, the probes).
+## Moves a figure of `unit` not in a zone yet into zone `zone`, as near its middle as the blocking
+## rings let it (free_spot; the tests, the probes).
 func place(unit: String, zone: int) -> bool:
 	var holder: Node3D = null
 	for h in figures():
@@ -690,7 +759,8 @@ func place(unit: String, zone: int) -> bool:
 			holder = h
 	if holder == null or fight == null or zone < 0 or zone >= fight.zones.size():
 		return false
-	return move(holder, pixel_of_cell(Rect2(fight.zones[zone]).get_center()))
+	var at := free_spot(zone, holder)
+	return at != Vector2.INF and move(holder, pixel_of_cell(at))
 
 
 ## START: every figure standing in a zone goes into the fight (committed), and it runs. Refused
@@ -823,6 +893,7 @@ func _point(pixel: Vector2, part: StringName) -> void:
 		spot = part
 	elif _held == null and can_place() and figure_at(pixel) != null:
 		spot = &"figure"
+	_lift(figure_at(pixel) if spot == &"figure" else null)
 	if spot != _hot:
 		_hot = spot
 		_control.hover(part if spot in [START, ABORT] else &"")
@@ -834,6 +905,7 @@ func _point(pixel: Vector2, part: StringName) -> void:
 ## Nothing is hovered: the control box's glow and the table's hint slip go out.
 func _unhover() -> void:
 	_hot = &""
+	_lift(null)
 	_control.hover(&"")
 	var table := _table()
 	if table != null:
@@ -873,49 +945,67 @@ func _carry(delta: float) -> void:
 	_held.rotation = Vector3(_sway.y, 0.0, -_sway.x)
 
 
-## The glove is the cursor while the sheet takes the mouse (`taking`) or holds a figure: it holds the
-## figure carried by its head, swaying like the desk's hand, and opens over one just set down until
-## LET_GO is over; over a figure it can pick up it sits on it half gripped (REACH, the desk hand on a
-## handle), ready to grab; over START or ABORT its fingertip taps the button (the desk's Hand.tap_lift);
-## anywhere else it floats open under the mouse. Otherwise it is hidden and the cursor comes back.
+## Figure `holder` (null: none) lifts under the mouse with a quiet tick; the one lifted before settles.
+func _lift(holder: Node3D) -> void:
+	if holder == _lifted:
+		return
+	for figure: Node3D in [_lifted, holder]:
+		if is_instance_valid(figure) and figure.has_node(^"Soldier"):
+			var soldier := figure.get_node(^"Soldier") as Node3D
+			soldier.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT) \
+					.tween_property(soldier, "position:y", FIGURE_LIFT if figure == holder else 0.0, FIGURE_LIFT_TIME)
+	_lifted = holder
+	if holder != null:
+		_hover_sound.cue(holder.global_position)
+
+
+## The glove is the cursor while the sheet takes the mouse (`taking`) or holds a figure: an open hand
+## under the mouse, also over a figure and while one is carried (the figure itself follows the mouse:
+## the glove never takes hold of it); over START or ABORT its fingertip eases onto the button and taps
+## it (the desk's Hand.tap_lift). Otherwise it is hidden and the cursor comes back.
 func _hold_glove(delta: float, taking: bool) -> void:
-	_let_go -= delta
-	if _held == null and (_let_go <= 0.0 or not is_instance_valid(_gripped)):
-		_gripped = null
 	_glove.visible = _held != null or taking
 	if not _glove.visible:
+		_glove_h = NAN
 		return
 	var up := global_basis.y.normalized()
-	if _gripped != null:
-		_glove.pose = HandModel.Pose.GRAB if _held != null else HandModel.Pose.OPEN
-		_glove_to(_gripped.global_transform * (Vector3.UP * GRIP), delta)
-	elif _hot == &"figure" and figure_at(_mouse_pixel) != null:
-		_glove.pose = HandModel.Pose.REACH
-		_glove_to(figure_at(_mouse_pixel).global_transform * (Vector3.UP * GRIP), delta)
-	elif _hot in [START, ABORT]:
+	if _held == null and _hot in [START, ABORT]:
 		_glove.pose = HandModel.Pose.POINT
 		var tap := DeskHand.tap_lift(Time.get_ticks_msec() / 1000.0, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 		_glove_to(_control.part_position(_hot) + up * tap + global_basis.z.normalized() * TIP_BACK, delta)
 	else:
 		_glove.pose = HandModel.Pose.OPEN
-		_glove_to(_hover_point(up), delta)
+		_glove_to(_cursor_at(HOVER), delta)
 
 
-## Puts the glove's anchor for its pose on `target` (global).
+## Eases the glove's anchor for its pose toward `target` (global): its height over the paper and its
+## offset from the mouse's ray (at most DeskHand.LEAD_SLACK) ease at GLOVE_EASE, so it slides onto a
+## button and back instead of jumping, and otherwise stays right under the mouse.
 func _glove_to(target: Vector3, delta: float) -> void:
+	var up := global_basis.y.normalized()
+	var height := up.dot(target - global_position)
+	var k := 1.0 - exp(-GLOVE_EASE * delta)
+	if is_nan(_glove_h):
+		_glove_h = height
+		k = 1.0
+	_glove_h = lerpf(_glove_h, height, k)
+	_glove_off = _glove_off.lerp((target - _cursor_at(height)).limit_length(DeskHand.LEAD_SLACK), k)
+	_glove_at = _cursor_at(_glove_h) + _glove_off
 	# HandModel offsets its anchor in its parent's space: undo the sheet's turn on it.
 	var anchor := HandModel.ANCHORS[_glove.pose] as Vector3
-	_glove.move_to(target + _glove.basis * anchor - _glove.global_basis * anchor, delta)
+	_glove.move_to(_glove_at + _glove.basis * anchor - _glove.global_basis * anchor, delta)
 
 
-## Where the empty glove floats: HOVER over the paper, under the mouse on screen.
-func _hover_point(up: Vector3) -> Vector3:
+## Where the mouse's ray (through art pixel _mouse_pixel on the paper's plane) is `height` m over the paper.
+func _cursor_at(height: float) -> Vector3:
+	var up := global_basis.y.normalized()
+	var on_sheet := global_transform * Vector3(_mouse_pixel.x / PIXELS_PER_METRE - SIZE.x / 2.0, 0.0, _mouse_pixel.y / PIXELS_PER_METRE)
 	var camera := get_viewport().get_camera_3d()
 	var hit: Variant = null
-	if camera != null:
-		var mouse := get_viewport().get_mouse_position()
-		hit = Plane(up, global_position + up * HOVER).intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
-	return hit if hit != null else global_transform * _local(_mouse_pixel) + up * HOVER
+	if camera != null and not camera.is_position_behind(on_sheet):
+		var screen := camera.unproject_position(on_sheet)
+		hit = Plane(up, on_sheet + up * height).intersects_ray(camera.project_ray_origin(screen), camera.project_ray_normal(screen))
+	return hit if hit != null else on_sheet + up * height
 
 
 ## Every DUCKED bus `k` of the way into the background (0: as they are, 1: DUCK_DB down, MUFFLE_DB more
@@ -1065,7 +1155,6 @@ func _leave() -> void:
 	_dealing = null
 	fight = null
 	_held = null
-	_gripped = null
 	_glove.hide()
 	_control.hide()
 	_report.put_away()
