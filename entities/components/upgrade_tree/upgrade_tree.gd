@@ -520,6 +520,9 @@ func _purchased(id: String, before: Dictionary, save: SaveGame) -> void:
 	mark_seen(rules, unseen(rules, save).filter(func(n: String) -> bool:
 		return not _fresh.has(n) and (rules.node_data(n).parent == id
 				or _body(n, wheel[0] + rules.node_data(n).at * wheel[1], wheel[2]).intersects(view))), save)
+	# The node bought loses its NEW tag (and edge marker) at once, and counts as seen.
+	_fresh.erase(id)
+	mark_seen(rules, [id], save)
 	if not _flows.is_empty():
 		_land_flows()  # A second purchase before the last lines arrived: those land at once.
 	_approved.play()
