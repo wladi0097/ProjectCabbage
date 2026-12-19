@@ -705,6 +705,25 @@ func test_every_personnel_file_has_english_and_german_text_and_never_says_units(
 			assert_bool(text.to_lower().contains("units")).override_failure_message("%s says units" % unit).is_false()
 
 
+func test_every_personnel_file_is_two_short_sentences_in_english_and_german() -> void:
+	var german := {}
+	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		if row.size() >= 3:
+			german[row[0]] = row[2]
+	for unit in Depot.IN_SERVICE:
+		var said: Array = DepotSheet.FILES[unit]
+		assert_int(said.size()).is_equal(2)  # What it is, what it is best for.
+		for language in ["en", "de"]:
+			var lines: Array = said if language == "en" else said.map(func(s: String) -> String: return german.get(s, ""))
+			var text := " ".join(lines)
+			assert_int(text.length()).override_failure_message("%s (%s) runs %d chars" % [unit, language, text.length()]).is_less_equal(160)
+			for line: String in lines:
+				assert_bool(line.ends_with(".") and not line.trim_suffix(".").contains(". ")) \
+						.override_failure_message("%s (%s): not one sentence: %s" % [unit, language, line]).is_true()
+
+
 func test_a_second_refusal_mid_blink_leaves_no_button_or_note_red() -> void:
 	SaveManager.save.stamped.append("unit_courier")
 	SaveManager.save.army = {field_associate = WarRules.army_cap(SaveManager.save)}
