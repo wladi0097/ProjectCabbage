@@ -40,6 +40,9 @@ func test_a_war_card_note_is_cut_from_the_orange_header_paper_and_a_plain_card_f
 	assert_object(paper._paper).is_same(PaperNote.PAPER)
 	paper.set_card(UpgradeDesk.card_data("stars"))  # The oxblood form stays on the plain stock.
 	assert_object(paper._paper).is_same(PaperNote.PAPER)
+	paper.set_card(UpgradeDesk.card_data("no_taxes"))  # Needs the war card, does office work.
+	assert_object(paper._paper).is_same(PaperNote.PAPER)
+	assert_object(paper._kind_icon).is_same(UpgradeCard.KIND_ICONS[UpgradeCard.Kind.OFFICE])
 
 
 func test_a_space_card_note_is_cut_from_the_blue_header_paper() -> void:

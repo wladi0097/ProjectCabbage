@@ -850,3 +850,5 @@ shores
 conveyor_1
 conveyor_2
 conveyor_3
+office
+space
