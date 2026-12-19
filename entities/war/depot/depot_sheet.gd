@@ -10,7 +10,8 @@ extends MapSheet
 ##   `Things`, FIGURE_SCALE times its fighting size so it reads, less for the big ones so it stands
 ##   no wider than FIGURE_FOOT: figure_size); the mouse on it (spot
 ##   "figure:<unit>") lifts it and turns it towards the camera, eased back when it leaves;
-## - its stats as small plates (WarRules.unit_stats, research applied): HP, damage, speed, target;
+## - its stats as small plates, each an icon and a number (WarRules.unit_stats, research applied):
+##   HP, damage, speed, and the staff places one takes under the cap (WarRules.unit_space);
 ## - how many are ready (save.army), big under the figure: "3×"; it bumps when a trainee joins;
 ## - the round HIRE AND TRAIN button (spot "buy:<unit>", a click: requisition()) with the cabbage
 ##   icon and the price under it, and under that why it is refused (STAFF AT CAPACITY: the HEADCOUNT
@@ -61,13 +62,12 @@ const TREE_ZOOM := 1.25
 ## two rows up); a taller research box would win the size back.
 const UNREST_ZOOM := 0.964
 const UNREST_HUB := Vector2(0.5, 0.253)
-## Each unit's name as printed, and each target rule (WarRules.BASE_STATS `target`) in words.
+## Each unit's name as printed.
 const NAMES := {field_associate = "FIELD ASSOCIATE", restructuring_charge = "RESTRUCTURING CHARGE",
 		senior_asset = "SENIOR ASSET", pult_crew = "CABBAGE-PULT CREW", courier = "EXPRESS COURIER"}
 ## The same in a sentence (hint slips).
 const CALLED := {field_associate = "field associate", restructuring_charge = "restructuring charge",
 		senior_asset = "senior asset", pult_crew = "cabbage-pult crew", courier = "express courier"}
-const TARGETS := {defence = "NEAREST DEFENCE", wall = "WALLS FIRST"}
 const BUY := "buy:"
 const FIGURE := "figure:"
 const NEWS := "news:"
@@ -684,16 +684,16 @@ func _stage(unit: String) -> Vector2:
 func _print_column(save: SaveGame, unit: String, column: Control, out: Vector2i) -> void:
 	(column.get_node("Name") as Label).text = tr(NAMES[unit])
 	var stats := WarRules.unit_stats(save, unit)
-	(column.get_node("Hp/Text") as Label).text = tr("HP %d") % roundi(stats.hp)
-	(column.get_node("Damage/Text") as Label).text = tr("DAMAGE %d") % roundi(stats.damage)
-	(column.get_node("Speed/Text") as Label).text = tr("SPEED %s") % Num.dec(stats.speed, 1)
-	(column.get_node("Target/Text") as Label).text = tr(TARGETS[stats.target])
+	(column.get_node("Hp/Row/Text") as Label).text = str(roundi(stats.hp))
+	(column.get_node("Damage/Row/Text") as Label).text = str(roundi(stats.damage))
+	(column.get_node("Speed/Row/Text") as Label).text = Num.dec(stats.speed, 1)
+	(column.get_node("Staff/Row/Text") as Label).text = str(WarRules.unit_space(unit))
 	(column.get_node("Ready") as Label).text = "%d×" % int(save.army.get(unit, 0))  # Ready, under the figure: a count on a game piece.
 	(column.get_node("Price/Amount") as Label).text = Num.text(WarRules.unit_cabbage_price(unit))  # After the cabbage icon.
 	var why := refusal(save, unit, out)
 	(column.get_node("Note") as Label).text = tr(why) if why != "" else ""
 	(column.get_node("Dismiss") as Control).modulate.a = 1.0 if WarRules.can_dismiss(save, unit) else DISMISS_FAINT
-	for label: String in ["Name", "Hire/Word", "Note", "Hp/Text", "Damage/Text", "Speed/Text", "Target/Text"]:
+	for label: String in ["Name", "Hire/Word", "Note"]:
 		fit(column.get_node(label) as Label)
 
 

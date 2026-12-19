@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Two forward chevrons, flat white: a modulate inks it to the print around it. The depot's speed plate. -->
+  <g fill="#fff">
+    <path d="M5 11 H20 L38 32 L20 53 H5 L23 32 Z"/>
+    <path d="M26 11 H41 L59 32 L41 53 H26 L44 32 Z"/>
+  </g>
+</svg>

@@ -2,6 +2,10 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="2_cabbage"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/trash_icon.svg" id="3_trash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/hp_icon.svg" id="hp_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/damage_icon.svg" id="damage_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/speed_icon.svg" id="speed_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/staff_icon.svg" id="staff_icon"]
 
 [sub_resource type="StyleBoxFlat" id="Plate"]
 bg_color = Color(0.8, 0.815, 0.78, 1)
@@ -132,24 +136,38 @@ mouse_filter = 2
 
 [node name="Hp" type="Panel" parent="."]
 layout_mode = 0
+offset_left = 0.0
 offset_top = 552.0
 offset_right = 270.0
 offset_bottom = 610.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Plate")
 
-[node name="Text" type="Label" parent="Hp"]
-clip_text = true
+[node name="Row" type="HBoxContainer" parent="Hp"]
 layout_mode = 0
-offset_left = 8.0
-offset_right = 262.0
-offset_bottom = 60.0
+offset_right = 270.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Hp/Row"]
+self_modulate = Color(0.11, 0.125, 0.118, 1)
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("hp_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Hp/Row"]
+layout_mode = 2
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 34
-text = "HP 150"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 40
+text = "150"
 vertical_alignment = 1
 
 [node name="Damage" type="Panel" parent="."]
@@ -161,43 +179,70 @@ offset_bottom = 610.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Plate")
 
-[node name="Text" type="Label" parent="Damage"]
-clip_text = true
+[node name="Row" type="HBoxContainer" parent="Damage"]
 layout_mode = 0
-offset_left = 8.0
-offset_right = 262.0
-offset_bottom = 60.0
+offset_right = 270.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Damage/Row"]
+self_modulate = Color(0.11, 0.125, 0.118, 1)
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("damage_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Damage/Row"]
+layout_mode = 2
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 34
-text = "DAMAGE 25"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 40
+text = "25"
 vertical_alignment = 1
 
 [node name="Speed" type="Panel" parent="."]
 layout_mode = 0
+offset_left = 0.0
 offset_top = 618.0
 offset_right = 270.0
 offset_bottom = 676.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Plate")
 
-[node name="Text" type="Label" parent="Speed"]
-clip_text = true
+[node name="Row" type="HBoxContainer" parent="Speed"]
 layout_mode = 0
-offset_left = 8.0
-offset_right = 262.0
-offset_bottom = 60.0
+offset_right = 270.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Speed/Row"]
+self_modulate = Color(0.11, 0.125, 0.118, 1)
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("speed_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Speed/Row"]
+layout_mode = 2
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 34
-text = "SPEED 1.2"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 40
+text = "1.2"
 vertical_alignment = 1
 
-[node name="Target" type="Panel" parent="."]
+[node name="Staff" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 290.0
 offset_top = 618.0
@@ -206,18 +251,31 @@ offset_bottom = 676.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Plate")
 
-[node name="Text" type="Label" parent="Target"]
-clip_text = true
+[node name="Row" type="HBoxContainer" parent="Staff"]
 layout_mode = 0
-offset_left = 8.0
-offset_right = 262.0
-offset_bottom = 60.0
+offset_right = 270.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Staff/Row"]
+self_modulate = Color(0.11, 0.125, 0.118, 1)
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("staff_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Staff/Row"]
+layout_mode = 2
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 30
-text = "NEAREST DEFENCE"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 40
+text = "1"
 vertical_alignment = 1
 
 [node name="Ready" type="Label" parent="."]
@@ -366,7 +424,7 @@ offset_bottom = 416.0
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "+2"
 horizontal_alignment = 1
 vertical_alignment = 1

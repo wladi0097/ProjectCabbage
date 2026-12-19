@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Two staff busts, one stood behind the other, like the pictogram on a printed personnel form.
+       Flat white, the front figure cut free of the back one by a gap, so a modulate inks it to the
+       print around it. The depot sheet's staff block. -->
+  <defs>
+    <mask id="behind">
+      <rect width="64" height="64" fill="#fff"/>
+      <g fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">
+        <circle cx="39" cy="23" r="9.5"/>
+        <path d="M20 60 V50 Q20 37 39 37 Q58 37 58 50 V60 Z"/>
+      </g>
+    </mask>
+  </defs>
+  <g fill="#fff">
+    <g mask="url(#behind)">
+      <circle cx="23" cy="17" r="8.5"/>
+      <path d="M6 54 V45 Q6 32 23 32 Q40 32 40 45 V54 Z"/>
+    </g>
+    <circle cx="39" cy="23" r="9.5"/>
+    <path d="M20 60 V50 Q20 37 39 37 Q58 37 58 50 V60 Z"/>
+  </g>
+</svg>
