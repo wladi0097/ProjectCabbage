@@ -3,7 +3,7 @@ extends RefCounted
 ## The depot sheet's DEVELOPMENT PROGRAMME: the war research (WarRules.RESEARCH) as the shared
 ## upgrade tree's rules (UpgradeTree.rules, like FarmTree and the projector), one tree for the whole
 ## depot, laid out as an org chart round the hub (UpgradeTree.hub_at): above it the GENERAL department
-## with its four war chains spreading left and right (GENERAL: coins, save.tree_bought), below it a row
+## with its four war chains spreading left and right (GENERAL: Findings, save.tree_bought), below it a row
 ## of department plates (DEPTS: info only, never bought) in the columns' order, each unit's research
 ## going down under its plate: the root, its first child on the left with the grandchild under it, the
 ## second child on the right half a row lower, so no two titles meet in English or German. A unit not
@@ -31,82 +31,85 @@ const DEPTS := [
 		unit = "courier", title = "EXPRESS COURIER",
 		body = "Always on time. Never signed for.\nExpress courier research, paid in Findings."},
 ]
-## The GENERAL programme above the hub: a department of its own and four chains paid in coins and
+## The GENERAL programme above the hub: a department of its own and four chains paid in Findings and
 ## kept in save.tree_bought, where WarRules reads them (fight time, training time, army cap, retreat
-## share; they came over from the projector, ids unchanged). Shown with the war card (WAR_CARD);
-## each chain's second step waits on the tactics form and its third on the pult crews' (`lock`), so a
-## full purse at the war card buys only the first three; EXIT INTERVIEWS waits on the withdrawal
+## share; they came over from the projector, ids unchanged). Paid in coins until 2026-12-19 (the user:
+## the general section stays Findings; tools/pace.py ch3 bal: twice these prices put the chapter 6 min
+## and the pult crews' card 16 min later). Shown with the war
+## card (WAR_CARD); each chain's second step waits on the tactics form and its third on the pult crews'
+## (`lock`), so a full archive at the war card buys only the first three, each later step about a
+## minute or two of Findings income; EXIT INTERVIEWS waits on the withdrawal
 ## protocol (the RETREAT card), FIELD HEADCOUNT on the EXPAND THE FIELD WORKFORCE form (bigger_armies). Chapter 4's CIVIL UNREST card (`card`) adds two cap steps, a training
 ## step and the DRILL chain (every unit type's damage, WarRules.DRILL_STEP) off the fight-time chain;
 ## its later steps wait for the rebel camps' UNREST LEVEL (WarRules.UNREST_LEVEL).
 const GENERAL := [
 	{id = "dept_general", parent = "", at = Vector2(0.000, -0.289), icon = "chair", dept = true, unit = "", title = "GENERAL",
-		body = "Fight time, training, headcount and retreats, paid in coins."},
-	{id = "war_time_1", parent = "dept_general", at = Vector2(-0.365, -0.512), icon = "clock", price = 300000,
+		body = "Fight time, training, headcount and retreats, paid in Findings."},
+	{id = "war_time_1", parent = "dept_general", at = Vector2(-0.365, -0.512), icon = "clock", currency = "findings", price = 9000,
 		title = "EXTENDED MANDATE",
 		body = "The war has been granted an extension.\nEvery fight lasts 60 s, not 40 s."},
-	{id = "war_time_2", lock = "tactics", parent = "war_time_1", at = Vector2(-0.662, -0.365), icon = "clock", price = 600000,
+	{id = "war_time_2", lock = "tactics", parent = "war_time_1", at = Vector2(-0.662, -0.365), icon = "clock", currency = "findings", price = 25000,
 		title = "OVERTIME AUTHORISED",
 		body = "Overtime is unpaid. It is also compulsory.\nEvery fight lasts 90 s, not 60 s."},
-	{id = "war_time_3", lock = "unit_pult", parent = "war_time_2", at = Vector2(-0.959, -0.512), icon = "clock", price = 1200000,
+	{id = "war_time_3", lock = "unit_pult", parent = "war_time_2", at = Vector2(-0.959, -0.512), icon = "clock", currency = "findings", price = 50000,
 		title = "OPEN-ENDED ENGAGEMENT",
 		body = "No end date was ever agreed. This was deliberate.\nEvery fight lasts 105 s, not 90 s."},
-	{id = "war_training_1", parent = "dept_general", at = Vector2(-0.365, -0.212), icon = "hand", price = 220000,
+	{id = "war_training_1", parent = "dept_general", at = Vector2(-0.365, -0.212), icon = "hand", currency = "findings", price = 6000,
 		title = "INDUCTION BOOKLET",
 		body = "Forty pages. Nobody reads past the first.\nTraining at the personnel depot takes 25% less time."},
-	{id = "war_training_2", lock = "tactics", parent = "war_training_1", at = Vector2(-0.662, -0.062), icon = "hand", price = 500000,
+	{id = "war_training_2", lock = "tactics", parent = "war_training_1", at = Vector2(-0.662, -0.062), icon = "hand", currency = "findings", price = 20000,
 		title = "ON-THE-JOB TRAINING",
 		body = "The job is the training. The training is the job.\nTraining takes another 25% less time."},
-	{id = "war_training_3", lock = "unit_pult", parent = "war_training_2", at = Vector2(-0.959, -0.212), icon = "hand", price = 1000000,
+	{id = "war_training_3", lock = "unit_pult", parent = "war_training_2", at = Vector2(-0.959, -0.212), icon = "hand", currency = "findings", price = 40000,
 		title = "ACCELERATED ONBOARDING",
 		body = "Hired on Monday, deployed on Monday.\nTraining takes another 25% less time."},
-	{id = "war_cap_1", lock = "bigger_armies", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", price = 420000,
+	{id = "war_cap_1", lock = "bigger_armies", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", currency = "findings", price = 12000,
 		title = "FIELD HEADCOUNT",
 		body = "The field has been found to hold more staff.\nYour staff limit rises by 2."},
-	{id = "war_cap_2", lock = "tactics", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", price = 850000,
+	{id = "war_cap_2", lock = "tactics", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", currency = "findings", price = 30000,
 		title = "REGIONAL DIVISION",
 		body = "A division needs a regional manager. You.\nYour staff limit rises by 2 more."},
-	{id = "war_cap_3", lock = "unit_pult", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", price = 1400000,
+	{id = "war_cap_3", lock = "unit_pult", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", currency = "findings", price = 60000,
 		title = "STANDING WORKFORCE",
 		body = "They are never sent home. There is no home.\nYour staff limit rises by 2 more."},
-	{id = "war_retreat_1", parent = "dept_general", at = Vector2(0.365, -0.212), icon = "belt", price = 220000,
+	{id = "war_retreat_1", parent = "dept_general", at = Vector2(0.365, -0.212), icon = "belt", currency = "findings", price = 25000,
 		lock = "retreat", title = "EXIT INTERVIEWS",
 		body = "Leaving is a process. The process saves lives.\nA retreat brings 40% of the placed staff home,\nnot 30%."},
-	{id = "war_retreat_2", parent = "war_retreat_1", at = Vector2(0.662, -0.062), icon = "belt", price = 300000,
+	{id = "war_retreat_2", parent = "war_retreat_1", at = Vector2(0.662, -0.062), icon = "belt", currency = "findings", price = 30000,
 		title = "MARKED FIRE EXITS",
 		body = "The exits are signposted. In green, naturally.\nA retreat brings 50% of the placed staff home,\nnot 40%."},
-	{id = "war_retreat_3", parent = "war_retreat_2", at = Vector2(0.959, -0.212), icon = "belt", price = 500000,
+	{id = "war_retreat_3", parent = "war_retreat_2", at = Vector2(0.959, -0.212), icon = "belt", currency = "findings", price = 40000,
 		title = "ORDERLY WITHDRAWAL",
 		body = "Single file. No running. Mind the cannon.\nA retreat brings 60% of the placed staff home,\nnot 50%."},
-	{id = "war_retreat_4", parent = "war_retreat_3", at = Vector2(1.256, -0.062), icon = "belt", price = 750000,
+	{id = "war_retreat_4", parent = "war_retreat_3", at = Vector2(1.256, -0.062), icon = "belt", currency = "findings", price = 50000,
 		title = "STAFF SHUTTLE",
 		body = "Departs every few seconds, under fire.\nA retreat brings 70% of the placed staff home,\nnot 60%."},
-	{id = "war_retreat_5", parent = "war_retreat_4", at = Vector2(1.553, -0.212), icon = "belt", price = 1000000,
+	{id = "war_retreat_5", parent = "war_retreat_4", at = Vector2(1.553, -0.212), icon = "belt", currency = "findings", price = 60000,
 		title = "NOBODY LEFT BEHIND",
 		body = "Staff are assets. Assets are recovered.\nA retreat brings 80% of the placed staff home,\nnot 70%."},
 	# Chapter 4, with the CIVIL UNREST card (`card`: hidden and not for sale until it is stamped).
-	# ponytail: prices provisional, not paced yet.
-	{id = "war_cap_4", parent = "war_cap_3", at = Vector2(1.256, -0.365), icon = "chair", price = 250000000,
+	# ponytail: prices provisional, not paced yet (Findings: the old coin prices / ~300, chapter 4's $ : ¶ income).
+	{id = "war_cap_4", parent = "war_cap_3", at = Vector2(1.256, -0.365), icon = "chair", currency = "findings", price = 800000,
 		card = "civil_unrest", title = "HIRING FREEZE",
 		body = "The freeze applies to salaries, not to staff.\nYour staff limit rises by 2 more."},
-	{id = "war_cap_5", parent = "war_cap_4", at = Vector2(1.553, -0.512), icon = "chair", price = 800000000,
+	{id = "war_cap_5", parent = "war_cap_4", at = Vector2(1.553, -0.512), icon = "chair", currency = "findings", price = 2500000,
 		card = "civil_unrest", title = "MANDATORY VOLUNTEERS",
 		body = "Everyone volunteered. The form was pre-filled.\nYour staff limit rises by 2 more."},
-	{id = "war_training_4", parent = "war_training_3", at = Vector2(-1.256, -0.062), icon = "hand", price = 200000000,
+	{id = "war_training_4", parent = "war_training_3", at = Vector2(-1.256, -0.062), icon = "hand", currency = "findings", price = 600000,
 		card = "civil_unrest", title = "WEEKEND SEMINAR",
 		body = "Attendance is optional. Absence is noted.\nTraining takes another 25% less time."},
-	{id = "war_drill_1", parent = "war_time_3", at = Vector2(-1.256, -0.365), icon = "crate", price = 150000000,
+	{id = "war_drill_1", parent = "war_time_3", at = Vector2(-1.256, -0.365), icon = "crate", currency = "findings", price = 500000,
 		card = "civil_unrest", title = "MORNING DRILL",
 		body = "Calisthenics at six. Coffee at never.\nAll staff hit 15% harder."},
-	{id = "war_drill_2", parent = "war_drill_1", at = Vector2(-1.553, -0.512), icon = "crate", price = 400000000,
+	{id = "war_drill_2", parent = "war_drill_1", at = Vector2(-1.553, -0.512), icon = "crate", currency = "findings", price = 1300000,
 		card = "civil_unrest", title = "LIVE-FIRE APPRAISAL",
 		body = "The appraisal is annual. The rounds are live.\nAll staff hit another 15% harder."},
-	{id = "war_drill_3", parent = "war_drill_2", at = Vector2(-1.850, -0.365), icon = "crate", price = 900000000,
+	{id = "war_drill_3", parent = "war_drill_2", at = Vector2(-1.850, -0.365), icon = "crate", currency = "findings", price = 3000000,
 		card = "civil_unrest", title = "ZERO TOLERANCE",
 		body = "Tolerance was reviewed and found to be zero.\nAll staff hit another 15% harder."},
 	# BanditCamp.RESURVEY_NODE: the unrest clock's RESURVEY button (a new camp of the same level, the
 	# clock started over, for a minute of coins each time).
-	{id = "war_resurvey", parent = "war_retreat_5", at = Vector2(1.85, -0.062), icon = "lens", price = 300000000,
+	{id = "war_resurvey", parent = "war_retreat_5", at = Vector2(1.85, -0.062), icon = "lens", currency = "findings", price = 1000000,
 		card = "civil_unrest", title = "REVISED SITE SURVEY",
 		body = "The camp was surveyed again. It had moved.\nSwap a rebel camp for a new one of the same level, for a minute of coins: a RESURVEY button on the camp clock."},
 ]
@@ -272,7 +275,7 @@ static func node_data(id: String) -> Dictionary:
 static var _by_id := {}
 
 
-## Whether node `id` is the GENERAL department or one of its chains (paid in coins, in tree_bought).
+## Whether node `id` is the GENERAL department or one of its chains (paid in Findings, in tree_bought).
 static func is_general(id: String) -> bool:
 	return id == "dept_general" or id.begins_with("war_")
 
@@ -334,7 +337,7 @@ static func is_bought(id: String, save: SaveGame) -> bool:
 	return save.tree_bought.has(id) if is_general(id) else save.unit_research.has(id)
 
 
-## Coins for a GENERAL node (its `price`), unit research in its unit's currency (WarRules).
+## A GENERAL node's `price` (in its `currency`: Findings), unit research's in its unit's currency (WarRules).
 static func price_of(id: String, _save: SaveGame) -> int:
 	if is_general(id):
 		return int(node_data(id).get("price", 0))
@@ -355,7 +358,7 @@ static func can_buy(id: String, save: SaveGame) -> bool:
 	if is_dept(id) or node_data(id).is_empty():
 		return false
 	if is_general(id):
-		return can_hold(id, save) and save.coins >= price_of(id, save)
+		return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
 	return WarRules.can_buy_research(save, id)
 
 
@@ -364,7 +367,7 @@ static func buy(id: String, save: SaveGame) -> bool:
 		return false
 	if not is_general(id):
 		return WarRules.buy_research(save, id)
-	save.coins -= price_of(id, save)
+	UpgradeTree.pay(node_data(id), price_of(id, save), save)
 	save.tree_bought.append(id)
 	return true
 
