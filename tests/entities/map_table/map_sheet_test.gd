@@ -169,9 +169,11 @@ func test_every_place_name_on_every_sheet_reads_in_every_language_latin_scripts_
 	var numeral := RegEx.create_from_string("^[IVX]+\\. ")  # A district's number: I. Rotkohlheim.
 	var keys: Array[String] = []
 	for id: String in ["world"] + SHEETS.slice(2):
-		for label in _labels(_sheet(id)):
+		var sheet := _sheet(id)
+		for label in _labels(sheet):
 			if label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED and not label.name.begins_with("Price_"):
 				keys.append(label.text)
+		remove_child(sheet)  # Out of the tree, a language change doesn't reprint it.
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for key in keys:
@@ -257,9 +259,10 @@ func test_a_farm_sites_name_fits_its_name_tag_in_every_language_never_shrunk_pas
 		var by_text := {}
 		for label in _labels(sheet):
 			by_text[label.text] = label
+		var sites := _farm_sites(id)
 		for locale: String in GameLocales.all():
 			TranslationServer.set_locale(locale)
-			for site: Dictionary in _farm_sites(id):
+			for site: Dictionary in sites:
 				var label: Label = by_text[site.name]
 				assert_bool(MapSheet.is_name_tag(label)).override_failure_message(site.name).is_true()
 				var shown := tr(site.name)
@@ -268,6 +271,7 @@ func test_a_farm_sites_name_fits_its_name_tag_in_every_language_never_shrunk_pas
 				assert_float(width).override_failure_message("%s %s overflows its tag (%d px)" % [locale, shown, width]).is_less(site.name_tag.w)
 				assert_int(size).override_failure_message("%s %s is set too small" % [locale, shown]).is_greater_equal(19)
 			TranslationServer.set_locale("en")
+		remove_child(sheet)  # Done with it: the next sheets' language changes don't reprint it.
 
 
 func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_lines_in_every_language() -> void:
@@ -287,6 +291,7 @@ func test_the_title_and_subtitle_in_each_maps_title_block_fit_between_its_frame_
 				var px := MapSheet.lettering_size(label) if MapSheet.is_lettering(label) else label.get_theme_font_size(&"font_size")  # A longer translation shrinks.
 				var wide := label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 				assert_float(wide / 2.0).override_failure_message("%s: %s (%d px)" % [id, text, wide]).is_less_equal(FRAME_RIGHT - middle.x - MARGIN)
+		remove_child(sheet)  # Done with it: the next sheets' language changes don't reprint it.
 	TranslationServer.set_locale("en")
 
 

@@ -8,13 +8,15 @@ static func all() -> PackedStringArray:
 	return FileAccess.open(CSV, FileAccess.READ).get_csv_line().slice(1)
 
 
-## Every text in `locale`'s column of game.csv.
-static func column(locale: String) -> PackedStringArray:
+## Every language's column of game.csv (locale -> its texts), read in one pass.
+static func columns() -> Dictionary:
 	var table := FileAccess.open(CSV, FileAccess.READ)
-	var at := table.get_csv_line().find(locale)
-	var texts := PackedStringArray()
+	var head := table.get_csv_line()
+	var out := {}
+	for at in range(1, head.size()):
+		out[head[at]] = []
 	while not table.eof_reached():
 		var row := table.get_csv_line()
-		if row.size() > at:
-			texts.append(row[at])
-	return texts
+		for at in range(1, mini(row.size(), head.size())):
+			out[head[at]].append(row[at])
+	return out

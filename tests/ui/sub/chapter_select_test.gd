@@ -314,6 +314,7 @@ func test_the_chapters_entry_and_the_chapter_list_fit_a_1080p_screen_in_every_la
 		var page: Vector2 = menu.chapter_select.get_node("Center/Page").get_combined_minimum_size()
 		var room := SCREEN - Vector2(480, 180)  # The margins the settings page keeps.
 		assert_bool(page.x <= room.x and page.y <= room.y).override_failure_message("%s: page %s over %s" % [code, page, room]).is_true()
+		remove_child(menu)  # Done with it: the next languages' changes don't relayout it.
 	TranslationServer.set_locale(locale)
 
 

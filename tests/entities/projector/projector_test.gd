@@ -1099,24 +1099,31 @@ func _segment_hits_rect(from: Vector2, to: Vector2, box: Rect2) -> bool:
 func test_theme_heading_plates_cover_no_node_other_edge_or_other_heading_in_every_language() -> void:
 	var unit := Vector2(480.0, 300.0)
 	var r := 30.0
+	var edges := _edges(unit)
+	var hits: Array[String] = []  # One assert at the end: thousands of single asserts cost seconds.
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
+		var plates := Projector.THEMES.map(func(theme: Array) -> Rect2: return UpgradeTree.theme_plate(theme, unit, r))
+		var node_boxes := Projector.NODES.map(func(node: Dictionary) -> Rect2: return _node_box(node, unit, r))
 		for i in Projector.THEMES.size():
-			var box := UpgradeTree.theme_plate(Projector.THEMES[i], unit, r)
+			var box: Rect2 = plates[i]
 			var theme: String = Projector.THEMES[i][0]
-			assert_bool(box.size.x > box.size.y).override_failure_message(theme).is_true()
-			assert_bool(box.intersects(Rect2(-Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2))).override_failure_message("%s covers the hub" % theme).is_false()
-			for node: Dictionary in Projector.NODES:
-				assert_bool(box.intersects(_node_box(node, unit, r))) \
-						.override_failure_message("%s (%s) covers %s" % [theme, locale, node.id]).is_false()
-			for edge: Array in _edges(unit):
+			if not box.size.x > box.size.y:
+				hits.append("%s (%s) is not wider than tall" % [theme, locale])
+			if box.intersects(Rect2(-Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2)):
+				hits.append("%s (%s) covers the hub" % [theme, locale])
+			for n in Projector.NODES.size():
+				if box.intersects(node_boxes[n]):
+					hits.append("%s (%s) covers %s" % [theme, locale, Projector.NODES[n].id])
+			for edge: Array in edges:
 				if edge[3] == i:
 					continue  # Its own branch runs through it.
-				assert_bool(_segment_hits_rect(edge[0], edge[1], box)) \
-						.override_failure_message("%s (%s) covers the edge to %s" % [theme, locale, edge[2]]).is_false()
+				if _segment_hits_rect(edge[0], edge[1], box):
+					hits.append("%s (%s) covers the edge to %s" % [theme, locale, edge[2]])
 			for j in range(i + 1, Projector.THEMES.size()):
-				assert_bool(box.intersects(UpgradeTree.theme_plate(Projector.THEMES[j], unit, r))) \
-						.override_failure_message("%s and %s overlap (%s)" % [theme, Projector.THEMES[j][0], locale]).is_false()
+				if box.intersects(plates[j]):
+					hits.append("%s and %s overlap (%s)" % [theme, Projector.THEMES[j][0], locale])
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
 
 
 ## The supply/pack nodes: whatever changes what a pack holds or costs, or how auto-buy orders.

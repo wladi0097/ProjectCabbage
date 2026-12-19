@@ -562,12 +562,14 @@ func test_no_survey_tree_line_passes_through_another_node_or_label() -> void:
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		for view: Array in _layout_views():
+			var circles := _circles(view[0], view[1])
+			var labels := _labels(view[0], view[1])
 			for line: Array in _lines(view[0], view[1]):
 				var ends := [line[2], line[3]]
-				for circle: Array in _circles(view[0], view[1]):
+				for circle: Array in circles:
 					if circle[0] not in ends and Geometry2D.get_closest_point_to_segment(circle[1], line[0], line[1]).distance_to(circle[1]) < circle[2] + LAYOUT_AIR:
 						hits.append("%s>%s through %s (r %d)" % [line[2], line[3], circle[0], view[1]])
-				for label: Array in _labels(view[0], view[1]):
+				for label: Array in labels:
 					# A node's own title may sit over its own line; a heading's plate hides where its lines meet.
 					var own: bool = label[0] in ends and label[2] != "tag"
 					if not own and _crosses_rect(line[0], line[1], label[1].grow(LAYOUT_AIR)):

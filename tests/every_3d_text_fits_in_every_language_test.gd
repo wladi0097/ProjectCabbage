@@ -27,13 +27,15 @@ static func _plates() -> Array[Dictionary]:
 			for full: bool in [false, true]:
 				shown.append(TallyMachine.limit_text(mark, 888_888_888_888_888, full))
 		return shown
+	var sheets: Array[Node] = []  # Set up on the first call and kept for every language after: freed by _free_held.
 	var tags := func() -> Array:
+		if sheets.is_empty():
+			for file in DirAccess.get_files_at("res://entities/map_table/countries"):
+				if file.ends_with(".tscn"):
+					sheets.append(load("res://entities/map_table/countries/" + file).instantiate())
 		var shown := [tr_upper("WORLD"), tr_upper("WAR"), tr_upper("DEPOT"), tr_upper(MapTable.ARCHIVE_TAG)]
-		for file in DirAccess.get_files_at("res://entities/map_table/countries"):
-			if file.ends_with(".tscn"):
-				var sheet: MapSheet = load("res://entities/map_table/countries/" + file).instantiate()
-				shown.append(sheet.tag_name())
-				sheet.free()
+		for sheet: MapSheet in sheets:
+			shown.append(sheet.tag_name())
 		return shown
 	return [
 		# The paper label on the binder's cover, 13 cm across.
@@ -41,7 +43,7 @@ static func _plates() -> Array[Dictionary]:
 		# The bare map table's index card, 50 cm.
 		{scene = "res://entities/map_table/map_table.tscn", label = "Filed/Tag", texts = [MapTable.ARCHIVE_TAG], box = 0.46},
 		# A roll's name tag, 66 cm, the lettering shrunk for long names (MapSheet.tag_size).
-		{scene = "res://entities/map_table/props/roll_core.tscn", label = "Tag/Name", texts = tags, box = 0.62,
+		{scene = "res://entities/map_table/props/roll_core.tscn", label = "Tag/Name", texts = tags, box = 0.62, held = sheets,
 				size = func(shown: String) -> int: return MapSheet.tag_size(shown)},
 		# The RESURVEY button's plate beside its cap (as the desk buttons: 14.5 cm), two lines at most.
 		{scene = "res://entities/map_table/props/unrest_clock.tscn", label = "Resurvey/Stencil", texts = ["RESURVEY"], box = 0.145, lines = 2},
@@ -77,6 +79,13 @@ static func _plates() -> Array[Dictionary]:
 	]
 
 
+## Frees what the plates' texts kept between calls (`held`).
+static func _free_held(plates: Array[Dictionary]) -> void:
+	for plate in plates:
+		for node: Node in plate.get("held", []):
+			node.free()
+
+
 static func tr_upper(key: String) -> String:
 	return Num.upper(TranslationServer.translate(key))
 
@@ -100,7 +109,8 @@ func test_every_word_on_a_3d_plate_fits_its_plate_in_every_language() -> void:
 func test_every_self_fitting_3d_word_keeps_its_scene_size_in_english_and_german() -> void:
 	# FitLabel3D only shrinks for a longer translation: the English and German office looks as designed.
 	var fitted := 0
-	for plate in _plates():
+	var plates := _plates()
+	for plate in plates:
 		var root: Node = load(plate.scene).instantiate()
 		var label := root.get_node(plate.label) as FitLabel3D
 		for locale: String in ["en", "de"]:
@@ -111,15 +121,13 @@ func test_every_self_fitting_3d_word_keeps_its_scene_size_in_english_and_german(
 					fitted += 1
 					assert_int(label.size_for(text)).override_failure_message("%s %s: \"%s\"" % [locale, plate.label, text.c_escape()]).is_equal(label.font_size)
 		root.free()
+	_free_held(plates)
 	TranslationServer.set_locale("en")
 	assert_int(fitted).is_greater(0)
 
 
 func test_every_font_printing_in_the_3d_office_has_every_letter_of_every_language() -> void:
-	var columns := {}
-	for locale in GameLocales.all():
-		columns[locale] = GameLocales.column(locale)
-	var problems := font_problems(columns)
+	var problems := font_problems(GameLocales.columns())
 	assert_array(problems).override_failure_message("\n".join(problems)).is_empty()
 
 
@@ -127,7 +135,8 @@ func test_every_font_printing_in_the_3d_office_has_every_letter_of_every_languag
 static func plate_problems(locales: PackedStringArray) -> Array[String]:
 	var problems: Array[String] = []
 	var scenes := {}
-	for plate in _plates():
+	var plates := _plates()
+	for plate in plates:
 		if not scenes.has(plate.scene):
 			scenes[plate.scene] = load(plate.scene).instantiate()
 		var label: Label3D = scenes[plate.scene].get_node(plate.label)
@@ -152,6 +161,7 @@ static func plate_problems(locales: PackedStringArray) -> Array[String]:
 					problems.append("%s %s/%s: the font has no %s for \"%s\"" % [locale, plate.scene.get_file(), plate.label, missing, text.c_escape()])
 	for root: Node in scenes.values():
 		root.free()
+	_free_held(plates)
 	TranslationServer.set_locale("en")
 	return problems
 

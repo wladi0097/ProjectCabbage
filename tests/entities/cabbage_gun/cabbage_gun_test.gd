@@ -145,16 +145,21 @@ func test_the_liquid_never_tips_steeper_than_its_limit() -> void:
 
 func test_a_shot_sloshes_the_liquid_in_the_canister() -> void:
 	var gun := spawn()
-	await gun.raise()
-	await get_tree().create_timer(3.0).timeout
+	gun.raise()
+	_play_frames(roundi(CabbageGun.RAISE_TIME * 60.0) + 180, gun)  # The raise, then 3 s for the liquid to settle from it.
 	var calm := Vector2(gun._slosh.x, gun._slosh.y).length()
 	gun.armed = true
 	gun._unhandled_input(click())
-	for i in 7:  # 0.12 s in game time: the kick's tween, then the liquid following it.
+	_play_frames(7, gun)  # 0.12 s in game time: the kick's tween, then the liquid following it.
+	assert_float(Vector2(gun._slosh.x, gun._slosh.y).length()).is_greater(calm + 0.02)
+
+
+## Plays `frames` frames of game time at 60 fps at once: every running tween, then `gun`.
+func _play_frames(frames: int, gun: CabbageGun) -> void:
+	for i in frames:
 		for tween in get_tree().get_processed_tweens():
 			tween.custom_step(1.0 / 60.0)
 		gun._process(1.0 / 60.0)
-	assert_float(Vector2(gun._slosh.x, gun._slosh.y).length()).is_greater(calm + 0.02)
 
 
 func barrel_of(pose: Transform3D) -> Vector3:

@@ -628,13 +628,16 @@ func test_the_tape_is_one_line_of_news_and_at_most_one_memo_line_in_every_langua
 func test_no_player_text_points_at_the_bottom_of_the_lens_the_right_edge_or_a_right_drag() -> void:
 	var table := FileAccess.open("res://ressources/translations/game.csv", FileAccess.READ)
 	table.get_csv_line()
+	var hits: Array[String] = []  # One assert at the end: one per cell and phrase costs seconds.
 	while not table.eof_reached():
 		var row := table.get_csv_line()
 		for column in range(1, row.size()):
 			var text := row[column].to_lower()
 			for stale: String in ["bottom of the lens", "right edge of the telescope", "right-drag", "hold shift to send",
 					"unten im okular", "rechten rand des teleskops", "rechts von einem unserer"]:
-				assert_bool(text.contains(stale)).override_failure_message("%s: %s" % [stale, row[0]]).is_false()
+				if text.contains(stale):
+					hits.append("%s: %s" % [stale, row[0]])
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
 
 
 func test_the_hiring_rate_has_its_own_line_on_the_slip() -> void:
@@ -1388,9 +1391,10 @@ func test_the_view_cannot_be_left_while_the_rocket_launches_and_the_refocus_afte
 	assert_bool(back.visible).is_false()
 	view._input(_esc())
 	view.close()
-	await await_millis(int(TelescopeView.FADE_TIME * 1000) + 100)
+	_play_for(TelescopeView.FADE_TIME + 0.1)
 	assert_bool(view.visible).is_true()
-	await await_millis(int((TelescopeView.CLOSE_TIME + TelescopeView.HOLD_TIME + TelescopeView.OPEN_TIME + 1.0) * 1000))
+	_play_for(TelescopeView.CLOSE_TIME + TelescopeView.HOLD_TIME + TelescopeView.OPEN_TIME + 1.0)
+	await await_idle_frame()  # A real frame: the view's _process shows TO DESK again.
 	assert_bool(view.launch_locked()).is_false()
 	assert_bool(back.visible).is_true()
 	view._input(_esc())
@@ -1436,3 +1440,12 @@ func test_before_the_launch_the_way_back_is_the_sites_to_desk_sign_and_the_tab_c
 func _step(seconds: float) -> void:
 	for tween in get_tree().get_processed_tweens():
 		tween.custom_step(seconds)
+
+
+## Plays `seconds` of game time in frame-sized steps, so a tween started by another one's callback
+## (the launch starting the refocus) runs on too: real-time waits without the wait.
+func _play_for(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0:
+		_step(minf(left, 1.0 / 60.0))
+		left -= 1.0 / 60.0

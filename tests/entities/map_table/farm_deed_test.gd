@@ -607,17 +607,21 @@ func test_every_maps_site_name_and_briefing_fit_the_declaration_in_every_languag
 	var deed := _deed()
 	var name_label := deed.get_node("Page/Form/SiteName") as Label
 	var line := deed.get_node("Page/Form/Briefing") as Label
+	var maps: Array[WarMap] = []  # Set up once, read in every language.
+	for path in WarMap.map_paths():
+		maps.append(load(path).instantiate())
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
-		for path in WarMap.map_paths():
-			var map: WarMap = load(path).instantiate()
+		for map in maps:
+			var path := map.scene_file_path
 			var wide := name_label.get_theme_font(&"font").get_string_size(tr(map.site_name), HORIZONTAL_ALIGNMENT_LEFT, -1,
 					name_label.get_theme_font_size(&"font_size")).x
 			assert_float(wide).override_failure_message("%s %s" % [path, tr(map.site_name)]).is_less_equal(name_label.size.x)
 			var high := line.get_theme_font(&"font").get_multiline_string_size(tr(map.briefing), HORIZONTAL_ALIGNMENT_LEFT, line.size.x,
 					line.get_theme_font_size(&"font_size")).y
 			assert_float(high).override_failure_message("%s %s" % [path, tr(map.briefing)]).is_less_equal(line.size.y + 6.0)
-			map.free()
+	for map in maps:
+		map.free()
 
 
 func test_only_the_last_wars_declaration_wears_the_oxblood_border_and_stamps_heavier() -> void:
