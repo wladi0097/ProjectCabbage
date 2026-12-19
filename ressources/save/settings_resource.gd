@@ -106,11 +106,14 @@ static func camera_shake_allowed() -> bool:
 
 @export var mute_on_focus_exit := false
 
+## The music plays this much louder than the slider alone gives (user 2026-12-19: +20%).
+const MUSIC_BOOST := 1.2
+
 @export var music_volume := 1.0:
 	set(volume):
 		music_volume = volume
 		for bus in ['Music', 'WarMusic']:  # The fight's music (WarMusic, kept clear of the war duck) follows the music slider.
-			AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), linear_to_db(volume))
+			AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), linear_to_db(volume * MUSIC_BOOST))
 
 @export var music_muted := false:
 	set(is_muted):
