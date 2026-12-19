@@ -119,14 +119,47 @@ func test_the_phone_is_one_grab_zone_and_a_click_anywhere_on_it_lifts_the_handse
 	assert_bool(machine.is_open()).is_true()
 
 
+## The phone's pick area (Body/Shape) on the machine's frame: the box round its hull's points.
+func _pick_box(machine: FieldLine) -> AABB:
+	var points := ((machine.get_node("Body/Shape") as CollisionShape3D).shape as ConvexPolygonShape3D).points
+	var at := (machine.get_node("Body") as Node3D).position
+	var box := AABB(points[0] + at, Vector3.ZERO)
+	for p in points:
+		box = box.expand(p + at)
+	return box
+
+
+## The phone as drawn (box, lamps, handset in its cradle) on the machine's frame.
+func _drawn(machine: FieldLine) -> AABB:
+	var model := machine.find_child("field_line", true, false) as MeshInstance3D
+	return machine.global_transform.affine_inverse() * model.global_transform * model.get_aabb()
+
+
 func test_the_phones_one_hitbox_takes_in_the_handset_in_its_cradle() -> void:
 	var machine := _machine()
-	var shape := _shape(machine, "Body/Shape")
-	var hitbox := AABB((machine.get_node("Body") as Node3D).position - shape.size / 2.0, shape.size)
+	var hitbox := _pick_box(machine)
 	var handset := _handset_at(machine)
 	assert_bool(hitbox.has_point(handset)).is_true()
 	assert_float(hitbox.end.y).is_greater(handset.y + 0.02)  # Its top too, not just its middle.
-	assert_float(shape.size.x).is_greater_equal(0.32)  # The handset with its cups: 0.25 m.
+	assert_float(hitbox.size.x).is_greater_equal(0.32)  # The handset with its cups: 0.25 m.
+
+
+func test_the_phones_pick_area_is_the_phone_and_a_few_millimetres_round_it() -> void:
+	var machine := _machine()
+	var drawn := _drawn(machine)
+	var hitbox := _pick_box(machine)
+	# Never past the phone's sides by more than 12 mm, nor over its top by more than the handset's
+	# stir (FieldLine.LIFT * HOVER, 2 cm) and 12 mm.
+	assert_bool(drawn.grow(0.012).has_point(hitbox.position)).is_true()
+	assert_float(hitbox.end.x).is_less_equal(drawn.end.x + 0.012)
+	assert_float(hitbox.end.z).is_less_equal(drawn.end.z + 0.012)
+	assert_float(hitbox.end.y).is_less_equal(drawn.end.y + FieldLine.LIFT.y * FieldLine.HOVER + 0.012)
+	# It follows the front slope down to the lamps, not a box at the deck's height all the way forward.
+	var points := ((machine.get_node("Body/Shape") as CollisionShape3D).shape as ConvexPolygonShape3D).points
+	var body_y := (machine.get_node("Body") as Node3D).position.y
+	for p in points:
+		if p.z > drawn.end.z - 0.03:
+			assert_float(p.y + body_y).override_failure_message("front edge at %s" % p).is_less(0.1)
 
 
 func test_the_farm_sign_sits_in_the_count_window_left_of_the_numbers() -> void:
@@ -136,10 +169,6 @@ func test_the_farm_sign_sits_in_the_count_window_left_of_the_numbers() -> void:
 	assert_float(farm_sign.position.x).is_less(count.position.x)
 	assert_bool(farm_sign.transform.basis.is_equal_approx(count.transform.basis)).is_true()  # On the same glass.
 	assert_object(farm_sign.modulate).is_equal(count.modulate)  # Lit like the numbers.
-
-
-func _shape(machine: FieldLine, path: String) -> BoxShape3D:
-	return (machine.get_node(path) as CollisionShape3D).shape as BoxShape3D
 
 
 func test_the_handset_sits_behind_the_lamp_field_as_the_player_sees_it() -> void:

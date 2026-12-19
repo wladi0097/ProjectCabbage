@@ -31,7 +31,8 @@ const BACK_SWING := 0.85
 @export var pressable := false
 ## Held, the palm rests this far above the parent's centre (a cabbage's radius by default).
 @export var grip_height := 0.135
-## A handle: hovered, the hand already goes onto it half-closed, ready to grab.
+## A handle: hovered, the hand already closes half on it, ready to grab (a fixed handle: under the
+## mouse, not on its centre: Hand.handle_spot).
 @export var reach := false
 ## While true, the hand also grabs it by sweeping into it with the button already held (catching
 ## something in the air), not only by pressing over it.

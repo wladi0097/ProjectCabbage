@@ -37,7 +37,8 @@ var _nudging: Tween
 @onready var _lever: Node3D = $Arm/Lever
 @onready var _flap: Node3D = $Flap
 @onready var _rest := position
-@onready var _shape: CollisionShape3D = $Arm/Handle/Shape
+## The pick area: the rubber grip (Shape) and the rod under it (Rod), a centimetre round each, not the hub.
+@onready var _shapes: Array[CollisionShape3D] = [$Arm/Handle/Shape, $Arm/Handle/Rod]
 @onready var _shut_sound: AudioStreamPlayer3D = $Flap/Shut
 @onready var _lift_sound: AudioStreamPlayer3D = $Flap/Lift
 @onready var _land_sound: AudioStreamPlayer3D = $Land
@@ -141,4 +142,5 @@ func _slammed() -> void:
 ## Hidden, its handle must not catch the hand.
 func _show(on: bool) -> void:
 	visible = on
-	_shape.disabled = not on
+	for shape in _shapes:
+		shape.disabled = not on

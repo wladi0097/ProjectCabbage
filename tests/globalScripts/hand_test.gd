@@ -332,3 +332,71 @@ func test_the_coin_counter_the_gauge_and_the_chalkboard_price_are_info_only() ->
 		assert_bool(display.info_only()).override_failure_message(str(display.get_parent().get_path())).is_true()
 	# The slate's arrows are still pressed.
 	assert_bool((slate.get_node("Up/Interactable") as Interactable).info_only()).is_false()
+
+
+## The desk camera (MainStoryWorld's) and a fixed handle placed where the world places it: the chute
+## lever's grip and the field line phone (full/late_game.tscn).
+const DESK_CAMERA := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-61.14)), Vector3(0.25, 3.2, 1.6))
+
+
+func _desk_camera() -> Camera3D:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	camera.transform = DESK_CAMERA
+	camera.fov = 40.0
+	add_child(camera)
+	camera.make_current()
+	return camera
+
+
+func _handles() -> Array[Node3D]:
+	var save := SaveGame.new()
+	save.stamped.append(ChuteLever.CARD)
+	var real := SaveManager.save
+	SaveManager.save = save
+	var lever: Node3D = auto_free(preload("res://entities/chute_lever/chute_lever.tscn").instantiate())
+	lever.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(-10.46)), Vector3(1.599, 0.964, 0.446))
+	add_child(lever)
+	var phone: Node3D = auto_free(preload("res://entities/field_line/field_line.tscn").instantiate())
+	phone.position = Vector3(1.4, 0.772, 1.0)
+	add_child(phone)
+	SaveManager.save = real
+	return [lever.get_node("Arm/Handle") as Node3D, phone.get_node("Body") as Node3D]
+
+
+## Where the mouse's ray at screen point `at` meets the horizontal plane at `height`.
+func _on_ray(camera: Camera3D, at: Vector2, height: float) -> Vector3:
+	return Plane(Vector3.UP, height).intersects_ray(camera.project_ray_origin(at), camera.project_ray_normal(at))
+
+
+func test_hovering_the_phone_or_the_chute_lever_the_hand_stays_under_the_mouse() -> void:
+	var camera := _desk_camera()
+	for handle in _handles():
+		var height := handle.global_position.y + 0.05
+		var centre := camera.unproject_position(handle.global_position)
+		# From the desk 120 px left of it in to its centre, a frame at a time: before, the empty hand
+		# (on the mouse's ray at HOVER_HEIGHT), from 60 px in, on the handle.
+		var from := centre - Vector2(120, 0)
+		var last := from
+		for i in 13:
+			var at := from.lerp(centre, minf(i / 10.0, 1.0))
+			var on := at.distance_to(centre) <= 60.0
+			var hand := Hand.handle_spot(handle, _on_ray(camera, at, height), false) if on \
+					else _on_ray(camera, at, HandScript.HOVER_HEIGHT)
+			var tip := camera.unproject_position(hand)
+			assert_float(tip.distance_to(at)).override_failure_message("%s: %.1f px off the mouse" % [handle.owner.name, tip.distance_to(at)]).is_less(1.0)
+			# No single-frame jump larger than the mouse moved (and 1 px of rounding): no snap onto it.
+			assert_float(tip.distance_to(last)).is_less_equal(12.0 + 1.0)
+			last = tip
+
+
+func test_a_held_lever_carries_the_hand_where_it_took_hold_as_it_swings() -> void:
+	var camera := _desk_camera()
+	var handle := _handles()[0]
+	var at := camera.unproject_position(handle.global_position) + Vector2(6, -4)
+	var took := Hand.handle_spot(handle, _on_ray(camera, at, handle.global_position.y), false)
+	var on_grip := handle.to_local(took)
+	var arm := handle.get_parent() as Node3D
+	arm.rotation.z = ChuteLever.lever_angle(true)  # Pulled down.
+	var held := Hand.handle_spot(handle, Vector3.ZERO, true)  # The mouse is ignored while held.
+	assert_vector(handle.to_local(held)).is_equal_approx(on_grip, Vector3.ONE * 0.0001)  # Same spot on the grip,
+	assert_float(held.distance_to(took)).is_greater(0.05)  # carried down with it.
