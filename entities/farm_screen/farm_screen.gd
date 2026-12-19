@@ -110,6 +110,8 @@ const STATUS_CARD := "farm_readout"
 ## (×SurveyTree.STEP.allot per ALLOTMENT YIELD step). tools/survey_sim.py sets it.
 const ALLOT_CARD := "allotments"
 const ALLOT_RATE := 0.01
+## The status row's ¶ figure, a little over the terminal's 32 like CH2's budget line (its Oswald is smaller).
+const FINDINGS_SIZE := 34
 ## Cursors over the screen: a pointer on what is clicked (the next locked square, the pack buttons
 ## in the scene), an open hand on what can be picked up or pulled (the seed box, a ripe cabbage), a
 ## closed one while holding a seed or pulling. FarmTv skins the three shapes with glove images.
@@ -362,6 +364,11 @@ var _seed_from := 0
 var _seed_left := 0.0
 ## The "$" figure at the top right: rolls while the TV is watched.
 var _money := RollingNumber.new()
+## The ¶ Findings total left of it, in the Findings counter's face and cream (findings_font,
+## findings_color, as on CH2's budget line); rolls the same way.
+var _findings := RollingNumber.new()
+@export var findings_font: Font
+@export var findings_color: Color
 ## Squares ripening and rotting on the screen now: square -> seconds since; and which squares were
 ## ripe and rotten at the last frame (to see the change).
 var _ripening := {}
@@ -380,6 +387,7 @@ func _ready() -> void:
 		ensure(SaveManager.save)  # The first draw comes before the first _process.
 	return_carried(SaveManager.save)
 	_money.follow(SaveManager.save.coins, self, false)  # The first draw comes before the first _process.
+	_findings.follow(SaveManager.save.findings, self, false)
 	restart_overdue(SaveManager.save)
 	for i in _seed_buttons.size():
 		_seed_buttons[i].pressed.connect(_buy_seeds.bind(i))
@@ -398,6 +406,7 @@ func _process(delta: float) -> void:
 	var tv := get_viewport() as SubViewport
 	var watched := tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED
 	_money.follow(save.coins, self, watched)
+	_findings.follow(save.findings, self, watched)
 	if not runs(save):
 		return
 	ensure(save)
@@ -1139,6 +1148,29 @@ static func status_shown(save: SaveGame) -> bool:
 	return save.stamped.has(STATUS_CARD)
 
 
+## The status row's cabbage count: "CABBAGES 120/500".
+static func stock_text(save: SaveGame) -> String:
+	return TranslationServer.translate("CABBAGES %s/%s") % [Num.text(save.stock), Num.text(save.storage_cap)]
+
+
+## The status row's Findings total, left of the money: "¶1.2K".
+static func findings_text(findings: int) -> String:
+	return "¶%s" % Num.text(findings)
+
+
+## The free stretch of the status row (x from, x to), between the seeds and cabbages on the left and
+## the ¶ figure and money on the right, three spaces kept from each; printed in `face` (findings in
+## `findings_face`). UNIVERSE YIELD is shrunk into it.
+static func yield_gap(save: SaveGame, face: Font, findings_face: Font, money: int, findings: int) -> Vector2:
+	var gap := face.get_string_size("   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	var seeds := TranslationServer.translate("SEEDS %d") % save.farm_seeds
+	var left := 36.0 + face.get_string_size(seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + gap \
+			+ face.get_string_size(stock_text(save), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + gap
+	var right := SIZE.x - 36 - face.get_string_size("$ %s" % Num.text(money), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x - gap \
+			- findings_face.get_string_size(findings_text(findings), HORIZONTAL_ALIGNMENT_LEFT, -1, FINDINGS_SIZE).x - gap
+	return Vector2(left, right)
+
+
 ## The STAGES sprite of a square grown `grown` of `ripe` seconds: 0 just planted, the last near ripe.
 static func growth_stage(grown: float, ripe: float) -> int:
 	return clampi(floori(grown / ripe * STAGES.size()), 0, STAGES.size() - 1)
@@ -1626,12 +1658,15 @@ func _draw() -> void:
 		var seeds := tr("SEEDS %d") % seeds_shown(save)
 		draw_string(_font, Vector2(36, 52), seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, DENIED_RED if blink else PHOSPHOR)
 		var after := 36.0 + _font.get_string_size(seeds + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-		draw_string(_font, Vector2(after, 52), tr("CABBAGES %s/%s") % [Num.text(save.stock), Num.text(save.storage_cap)], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PHOSPHOR)
+		draw_string(_font, Vector2(after, 52), stock_text(save), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PHOSPHOR)
 		var money := "$ %s" % Num.text(_money.value())
 		draw_string(_font, Vector2(0, 52), money, HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 36, 32, PHOSPHOR)
-		if save.stamped.has(ALLOT_CARD):  # ORBITAL ALLOTMENTS, left of the money.
-			var room := SIZE.x - 36 - _font.get_string_size(money + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-			draw_string(_font, Vector2(0, 52), universe_yield_text(save), HORIZONTAL_ALIGNMENT_RIGHT, room, 32, PHOSPHOR)
+		var room := SIZE.x - 36 - _font.get_string_size(money + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		draw_string(findings_font, Vector2(0, 52), findings_text(_findings.value()), HORIZONTAL_ALIGNMENT_RIGHT, room, FINDINGS_SIZE, findings_color)
+		if save.stamped.has(ALLOT_CARD):  # ORBITAL ALLOTMENTS, left of the Findings, shrunk to the room left.
+			var said := universe_yield_text(save)
+			var gaps := yield_gap(save, _font, findings_font, _money.value(), _findings.value())
+			draw_string(_font, Vector2(0, 52), said, HORIZONTAL_ALIGNMENT_RIGHT, gaps.y, Num.fit_size(_font, said, gaps.y - gaps.x, 32), PHOSPHOR)
 		draw_line(Vector2(36, 66), Vector2(SIZE.x - 36, 66), LINE, 2.0)
 	for i in MAX_PLOTS:
 		_draw_square(save, i)

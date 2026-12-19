@@ -447,8 +447,21 @@ signal purchased
 ## The budget line: one rich text line, so the ¶ figure (its bold font is the Findings counter's
 ## Oswald Bold) and the terminal words share a baseline whatever the fonts' ascents.
 @onready var _budget: RichTextLabel = $BudgetLine
+@onready var _title: Label = $Title
 @onready var _sfx: AudioStreamPlayer = $Sfx
+## The budget line as the scene sets it (font sizes, top): what every line that fits is printed at.
+@onready var _budget_px := _budget.get_theme_font_size("normal_font_size")
+@onready var _budget_bold_px := _budget.get_theme_font_size("bold_font_size")
+@onready var _budget_top := _budget.position.y
+## What the budget line was last fitted for (its length and the language): digits all print alike.
+var _fitted := ""
+## The cabbage sign for the stock at the end of the budget line (the icon prices paid in cabbages
+## carry, no word: the line is full in some languages), inked like the words, STOCK_ICON_HEIGHT px
+## high on the baseline, about the digits' height.
+@export var stock_icon: Texture2D
+const STOCK_ICON_HEIGHT := 24
 var _coins := RollingNumber.new()
+var _stock := RollingNumber.new()
 
 
 func _ready() -> void:
@@ -474,10 +487,40 @@ func _process(_delta: float) -> void:
 		_tree.home(settle, 0.0 if save.farm_tree_wide else WIDEN_TIME)
 		save.farm_tree_wide = true
 	_coins.follow(save.coins, self, watched)  # Rolls while the TV is watched.
+	_stock.follow(save.stock, self, watched)
 	var line := tr("BUDGET  $%s   |   FINDINGS") % Num.text(_coins.value()) \
-			+ " [b][color=%s]¶%s[/color][/b]" % [findings_color.to_html(false), Num.text(save.findings)]
+			+ " [b][color=%s]¶%s[/color][/b]" % [findings_color.to_html(false), Num.text(save.findings)] \
+			+ "   [img height=%d align=bottom,baseline color=#%s]%s[/img]%s" % [STOCK_ICON_HEIGHT, _budget.get_theme_color("default_color").to_html(false),
+					stock_icon.resource_path, Num.text(_stock.value())]
 	if _budget.text != line:
 		_budget.text = line
+		if _fitted != "%s %d" % [TranslationServer.get_locale(), line.length()]:
+			_fit_budget()
+			_fitted = "%s %d" % [TranslationServer.get_locale(), line.length()]
+
+
+## Keeps the budget line clear of the title (a two-space gap): at the scene's sizes, or a size smaller
+## until it fits (never under FitLabel.READABLE of it), its baseline kept level with the title's.
+func _fit_budget() -> void:
+	var title_face := _title.get_theme_font("font")
+	var title_px := _title.get_theme_font_size("font_size")
+	var room := _budget.size.x - (_title.position.x - _budget.position.x
+			+ title_face.get_string_size(tr(_title.text) + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, title_px).x)
+	var least := ceili(_budget_px * FitLabel.READABLE)
+	var px := _budget_px
+	while true:
+		_budget.add_theme_font_size_override("normal_font_size", px)
+		_budget.add_theme_font_size_override("bold_font_size", px + _budget_bold_px - _budget_px)
+		if px <= least or _budget.get_content_width() <= room:
+			break
+		px -= 1
+	_budget.position.y = _budget_top + _budget_ascent(_budget_px) - _budget_ascent(px)
+
+
+## The budget line's ascent with its words at `px` (its ¶ figure a little bigger, as in the scene).
+func _budget_ascent(px: int) -> float:
+	return maxf(_budget.get_theme_font("normal_font").get_ascent(px),
+			_budget.get_theme_font("bold_font").get_ascent(px + _budget_bold_px - _budget_px))
 
 
 func _approved(id: String, paid: int) -> void:

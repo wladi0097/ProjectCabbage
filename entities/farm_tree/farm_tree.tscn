@@ -6,6 +6,7 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="5_denied"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/farm_tree_widen.wav" id="7_widen"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="8_cabbage"]
 
 [sub_resource type="FontVariation" id="FindingsFace"]
 base_font = ExtResource("6_oswald")
@@ -23,6 +24,7 @@ script = ExtResource("1_script")
 denied_sound = ExtResource("5_denied")
 widen_sound = ExtResource("7_widen")
 findings_color = Color(0.886, 0.863, 0.776, 1)
+stock_icon = ExtResource("8_cabbage")
 
 [node name="Glass" type="ColorRect" parent="."]
 layout_mode = 0
@@ -44,7 +46,7 @@ text = "FARM ADMINISTRATION - CH 2"
 
 [node name="BudgetLine" type="RichTextLabel" parent="."]
 layout_mode = 0
-offset_left = 600.0
+offset_left = 36.0
 offset_top = 3.0
 offset_right = 1476.0
 offset_bottom = 62.0
