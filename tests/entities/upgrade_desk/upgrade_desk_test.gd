@@ -3568,8 +3568,9 @@ func test_unit_cards_just_name_the_new_unit() -> void:
 	for unit: String in WarRules.UNIT_CARD:
 		if unit != "field_associate":
 			var body: String = UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body
-			assert_str(body).starts_with("New staff in the personnel depot: %s." % DepotSheet.NAMES[unit])
-			assert_str(body.split("\n")[1]).starts_with("Opens on the projector: ").contains("On channel 2: ")
+			# One line, no flavour above it: the new unit first, then what it opens.
+			assert_str(body).starts_with("New staff in the personnel depot: %s. Opens on the projector: " % DepotSheet.NAMES[unit])
+			assert_str(body).not_contains("\n").contains("On channel 2: ")
 
 
 func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_filed() -> void:

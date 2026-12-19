@@ -1159,11 +1159,13 @@ func test_nothing_left_to_project_is_the_demos_only_and_never_in_the_full_game()
 	assert_str(demo.get("re", "")).is_equal("NOTHING LEFT TO PROJECT")
 
 
-func test_the_demos_projector_upgrades_are_the_chapter_1_ones_within_its_desk_limits() -> void:
+func test_the_demos_projector_upgrades_are_every_one_little_more_please_can_still_buy_past_the_farm() -> void:
 	var nodes := Projector.demo_nodes()
 	assert_bool(nodes.has("slogan_1") and nodes.has("pack_1") and nodes.has("conveyor_2")).is_true()
+	# Dearer than the desk limits, open once the farm lifts them: the demo plays on and sells them.
+	assert_bool(nodes.has("mat_5") and nodes.has("slogan_4") and nodes.has("target_shower")).is_true()
+	# Behind a chapter 2 card (UpgradeDesk.needs_farm) the demo never deals.
+	assert_bool(nodes.has("mat_6") or nodes.has("conveyor_3")).is_false()
 	for id in nodes:
-		var node := Projector.node_data(id)
-		assert_bool(node.get("dept", false)).override_failure_message(id).is_false()
-		assert_int(node.price).override_failure_message(id).is_less_equal(SaveGame.DESK_LIMITS[&"coins"])
+		assert_bool(Projector.node_data(id).get("dept", false)).override_failure_message(id).is_false()
 	assert_bool(nodes.has("slogan_6") or nodes.has("stock_100") or nodes.has("double_findings")).is_false()

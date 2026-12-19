@@ -370,26 +370,21 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	{id = "route_planning", price = 250000, also = {findings = 5000, stock = 10000}, farms = 6, title = "ISSUE PROJECTED ROUTE OVERLAYS", needs = ["world_map"],
 		body = "While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 600000, also = {findings = 15000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
-		body = "New staff in the personnel depot: RESTRUCTURING CHARGE.
-Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND."},
+		body = "New staff in the personnel depot: RESTRUCTURING CHARGE. Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND."},
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
 	{id = "tactics", price = 550000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
-		body = "The plan may now be revised while it fails.
-You can keep placing staff in a hatched zone after the attack has started."},
+		body = "You can keep placing staff in a hatched zone after the attack has started."},
 	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
-		body = "New staff in the personnel depot: SENIOR ASSET.
-Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION."},
+		body = "New staff in the personnel depot: SENIOR ASSET. Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION."},
 	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
-		body = "New staff in the personnel depot: CABBAGE-PULT CREW.
-Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III."},
+		body = "New staff in the personnel depot: CABBAGE-PULT CREW. Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III."},
 	{id = "retreat", price = 1600000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
 	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
-		body = "New staff in the personnel depot: EXPRESS COURIER.
-Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA."},
+		body = "New staff in the personnel depot: EXPRESS COURIER. Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
 	# a slot the sea lanes have not taken (they come first in the queue), and stamped only once the war
 	# line's last cards are too (`waits`: it prints the first one missing), so the end shows while the
