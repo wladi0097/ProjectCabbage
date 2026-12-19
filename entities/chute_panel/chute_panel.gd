@@ -1,7 +1,8 @@
 class_name ChutePanel
 extends Node3D
-## The chute's panel (desk card chute_panel): a cog switch (CogSwitch) on the desk at the chute's
-## front-right corner, under the stock counter's end, there once the card is stamped. Clicked, it opens the chute sheet
+## The chute's panel (desk card chute_panel): a cog switch (CogSwitch) bolted on the stock counter's
+## nameplate just left of its digits, facing the desk camera (on a short boss, no desk plate), there
+## once the card is stamped. Clicked, it opens the chute sheet
 ## (chute_sheet.tscn); its lamp is lit while the chute is open (not save.chute_blocked, the lever's
 ## own state). A child of the chute (worlds/components/cabbage_feeder.gd): the sheet reads the
 ## cabbages on the mat from it.

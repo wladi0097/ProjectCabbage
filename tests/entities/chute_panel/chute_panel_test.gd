@@ -55,3 +55,61 @@ func test_the_chute_cog_sits_on_the_chute_in_the_world_scene() -> void:
 		if str(state.get_node_path(i)) == "./CabbageFeeder/ChutePanel":
 			found = state.get_node_instance(i) == SCENE
 	assert_bool(found).is_true()
+
+
+## `node`'s transform in `top`'s space (the world is not in the tree: no global transforms).
+func _in(node: Node3D, top: Node) -> Transform3D:
+	var t := node.transform
+	var up := node.get_parent()
+	while up != top:
+		if up is Node3D:
+			t = (up as Node3D).transform * t
+		up = up.get_parent()
+	return t
+
+
+func test_the_chute_cog_is_mounted_just_left_of_the_counter_digits_facing_the_desk_camera_on_screen() -> void:
+	var world: Node = load("res://worlds/MainStoryWorld.tscn").instantiate()
+	var model: Node3D = world.get_node("CabbageFeeder/Model")
+	var face := _in(world.get_node("CabbageFeeder/ChutePanel/Switch/Pivot/Cog"), world)
+	var camera: Camera3D = world.get_node("Camera3D")
+	# The counter's own frame (the readout over the drums: x along the drums, z out of the front).
+	var counter := _in(world.get_node("CabbageFeeder/Model/Readout"), world)
+	var to_counter := counter.affine_inverse()
+	var low := Vector3.INF
+	var high := -Vector3.INF
+	var drums := (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	for v: Vector3 in drums.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:  # Surface 0: the six drums.
+		var p := to_counter * (_in(model, world) * v)
+		low = low.min(p)
+		high = high.max(p)
+	var cog := to_counter * face.origin
+	# Beside the digits: left of the first drum by at most a drum's width or two, level with them, on the front.
+	assert_float(cog.x).override_failure_message("cog x %.3f, drums %.3f..%.3f" % [cog.x, low.x, high.x]) \
+		.is_between(low.x - 0.1, low.x)
+	assert_float(cog.y).is_between(low.y - 0.03, high.y + 0.03)
+	assert_float(cog.z).is_greater(high.z - 0.02)
+	# Faces the desk camera (the cog's front, +Z, toward it).
+	var to_camera := (camera.transform.origin - face.origin).normalized()
+	assert_float(rad_to_deg(face.basis.z.normalized().angle_to(to_camera))).is_less(15.0)
+	# On screen at 1920x1080, clear of the edges.
+	var view := Projection.create_perspective(camera.fov, 1920.0 / 1080.0, camera.near, camera.far)
+	var eye := camera.transform.affine_inverse() * face.origin
+	var clip := view * Vector4(eye.x, eye.y, eye.z, 1.0)
+	var ndc := Vector2(clip.x, clip.y) / clip.w
+	assert_float(absf(ndc.x)).override_failure_message("ndc %s" % ndc).is_less(0.9)
+	assert_float(absf(ndc.y)).override_failure_message("ndc %s" % ndc).is_less(0.9)
+	world.free()
+
+
+func test_the_chute_cogs_click_box_hugs_the_cog_alone() -> void:
+	var panel: ChutePanel = auto_free(SCENE.instantiate())
+	var cog: MeshInstance3D = panel.get_node("Switch/Pivot/Cog")
+	var shape: CollisionShape3D = panel.get_node("Switch/Shape")
+	var box := (shape.shape as BoxShape3D).size
+	var reach := (cog.get_parent() as Node3D).transform * cog.mesh.get_aabb()  # The cog in the switch's space.
+	var hit := AABB(shape.position - box / 2.0, box)
+	assert_bool(hit.grow(0.001).encloses(reach)).override_failure_message("%s vs %s" % [hit, reach]).is_true()
+	assert_float(hit.get_volume()).is_less(reach.get_volume() * 1.6)
+	assert_bool((panel.get_node("Switch/Mount") as Node3D).visible).override_failure_message(
+		"the counter's plate holds it: no desk plate").is_false()
