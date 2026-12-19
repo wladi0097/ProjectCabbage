@@ -48,7 +48,10 @@ const WAIT_ICON := 24.0
 ## Under the price, a strip of its own names every sign on the bill (legend): "$ COINS", "¶ FINDINGS",
 ## the cabbage icon "CABBAGES", the farm icon "FARMS HELD", after LEGEND_HEAD, in LEGEND_SIZE print.
 const LEGEND_HEAD := "ACCEPTED TENDER:"
+## A bill in many currencies (the worst: all four) prints it smaller, down to LEGEND_MIN, so the line
+## stays inside the writing in every language (legend_size).
 const LEGEND_SIZE := 22
+const LEGEND_MIN := 14
 const LEGEND_GAP := 22.0
 const TENDER := {coins = "COINS", findings = "FINDINGS", stock = "CABBAGES", farms = "FARMS HELD", home_farms = "FARMS HELD"}
 
@@ -114,6 +117,24 @@ static func legend(bill: Dictionary) -> Array:
 		if not out.any(func(item: Array) -> bool: return item[2] == TENDER[paid_in]):
 			out.append([paid_in, mark, TENDER[paid_in]])
 	return out
+
+
+## The print size the legend of `bill` gets: LEGEND_SIZE, stepped down until the line fits the writing's width.
+static func legend_size(bill: Dictionary) -> int:
+	var print_size := LEGEND_SIZE
+	while print_size > LEGEND_MIN and legend_width(bill, print_size) > (TEXT_RIGHT - TEXT_LEFT) * SCALE:
+		print_size -= 1
+	return print_size
+
+
+## How wide the legend of `bill` prints at `size` (as _draw_legend lays it out), in today's language.
+static func legend_width(bill: Dictionary, print_size: int) -> float:
+	var head := TranslationServer.translate(LEGEND_HEAD)
+	var width := TITLE_FONT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size).x + LEGEND_GAP * 0.6
+	for item: Array in legend(bill):
+		width += UpgradeCard.price_width(item[1], item[0], print_size, 1.0) + print_size * 0.3
+		width += TITLE_FONT.get_string_size(TranslationServer.translate(item[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, print_size).x + LEGEND_GAP
+	return width - LEGEND_GAP  # No gap after the last name.
 
 
 ## An upgrade body split into its flavour line (the first, before a line break) and the
@@ -184,16 +205,17 @@ func _draw() -> void:
 ## The legend (legend) of the bill in one line from `at` (its baseline), in a quieter ink.
 func _draw_legend(at: Vector2) -> void:
 	var ink := Color(INK, 0.75)
+	var print_size := legend_size(_bill)
 	var head := tr(LEGEND_HEAD)
-	draw_string(TITLE_FONT, at, head, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE, ink)
-	at.x += TITLE_FONT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE).x + LEGEND_GAP * 0.6
+	draw_string(TITLE_FONT, at, head, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size, ink)
+	at.x += TITLE_FONT.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size).x + LEGEND_GAP * 0.6
 	for item: Array in legend(_bill):
-		var sign_width := UpgradeCard.price_width(item[1], item[0], LEGEND_SIZE, 1.0)
-		UpgradeCard.draw_price(self, TITLE_FONT, at + Vector2(sign_width, 0.0), item[1], item[0], LEGEND_SIZE, INK)
-		at.x += sign_width + LEGEND_SIZE * 0.3
+		var sign_width := UpgradeCard.price_width(item[1], item[0], print_size, 1.0)
+		UpgradeCard.draw_price(self, TITLE_FONT, at + Vector2(sign_width, 0.0), item[1], item[0], print_size, INK)
+		at.x += sign_width + print_size * 0.3
 		var word := tr(item[2])
-		draw_string(TITLE_FONT, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE, ink)
-		at.x += TITLE_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_SIZE).x + LEGEND_GAP
+		draw_string(TITLE_FONT, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size, ink)
+		at.x += TITLE_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size).x + LEGEND_GAP
 
 
 ## Draws texture piece `region` across the paper's width at height `y`; returns where it ends.
