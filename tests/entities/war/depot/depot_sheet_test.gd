@@ -201,7 +201,7 @@ func test_the_research_area_spans_the_sheet_below_the_columns_left_of_the_title_
 	assert_float(tree.size.x).is_greater(MapSheet.SIZE.x * MapSheet.PIXELS_PER_METRE * 0.6)
 
 
-func test_the_general_programme_holds_the_four_war_chains_off_its_department_paid_in_coins() -> void:
+func test_the_general_programme_holds_the_four_war_chains_off_its_department_paid_in_findings() -> void:
 	var chains := {war_time_ = 3, war_training_ = 4, war_cap_ = 5, war_retreat_ = 5}  # With chapter 4's steps.
 	for prefix: String in chains:
 		var parent := "dept_general"
@@ -210,7 +210,7 @@ func test_the_general_programme_holds_the_four_war_chains_off_its_department_pai
 			var node := DepotResearch.node_data("%s%d" % [prefix, step])
 			assert_str(node.parent).override_failure_message(node.id).is_equal(parent)
 			assert_int(node.price).override_failure_message(node.id).is_greater(price)
-			assert_str(UpgradeTree.currency_of(node)).is_equal("coins")
+			assert_str(UpgradeTree.currency_of(node)).override_failure_message(node.id).is_equal("findings")
 			parent = node.id
 			price = node.price
 		assert_dict(DepotResearch.node_data("%s%d" % [prefix, int(chains[prefix]) + 1])).is_empty()
@@ -225,7 +225,7 @@ func test_the_general_programme_holds_the_four_war_chains_off_its_department_pai
 
 func test_the_general_programme_shows_with_the_war_card_and_exit_interviews_need_the_withdrawal_protocol() -> void:
 	var save := SaveManager.save
-	save.coins = 100000000
+	save.findings = 100000000
 	assert_bool(DepotResearch.is_shown("war_time_1", save)).is_true()
 	save.stamped.erase("war_mode")
 	assert_bool(DepotResearch.is_shown("war_time_1", save)).is_false()
@@ -238,9 +238,10 @@ func test_the_general_programme_shows_with_the_war_card_and_exit_interviews_need
 	assert_bool(DepotResearch.buy("war_retreat_1", save)).is_true()
 
 
-func test_buying_a_general_node_pays_coins_into_tree_bought_and_war_rules_feel_it() -> void:
+func test_buying_a_general_node_pays_findings_into_tree_bought_and_war_rules_feel_it() -> void:
 	var save := SaveManager.save
 	save.coins = 100000000
+	save.findings = 100000000
 	var cap := WarRules.army_cap(save)
 	var fight := WarRules.fight_seconds(save)
 	var sheet := _sheet()
@@ -248,7 +249,8 @@ func test_buying_a_general_node_pays_coins_into_tree_bought_and_war_rules_feel_i
 	tree._holding = "war_cap_1"
 	tree._process(UpgradeTree.HOLD_TIME + 0.01)
 	assert_bool(save.tree_bought.has("war_cap_1")).is_true()
-	assert_int(save.coins).is_equal(100000000 - DepotResearch.price_of("war_cap_1", save))
+	assert_int(save.findings).is_equal(100000000 - DepotResearch.price_of("war_cap_1", save))
+	assert_int(save.coins).is_equal(100000000)  # The GENERAL programme never takes coins.
 	assert_int(WarRules.army_cap(save)).is_equal(cap + WarRules.NODE_CAP)
 	assert_bool(DepotResearch.buy("war_time_1", save)).is_true()
 	assert_float(WarRules.fight_seconds(save)).is_greater(fight)
@@ -390,14 +392,14 @@ func test_civil_unrest_nodes_stay_hidden_and_unbuyable_until_the_card_is_stamped
 	assert_int(WarRules.army_cap(save)).is_equal(WarRules.BASE_CAP + 4 * WarRules.NODE_CAP)
 
 
-func test_the_drill_chain_hangs_off_the_fight_time_chain_paid_in_coins_each_dearer() -> void:
+func test_the_drill_chain_hangs_off_the_fight_time_chain_paid_in_findings_each_dearer() -> void:
 	var parent := "war_time_3"
 	var price := 0
 	for step in range(1, 4):
 		var node := DepotResearch.node_data("war_drill_%d" % step)
 		assert_str(node.parent).is_equal(parent)
 		assert_int(node.price).is_greater(price)
-		assert_str(UpgradeTree.currency_of(node)).is_equal("coins")
+		assert_str(UpgradeTree.currency_of(node)).is_equal("findings")
 		parent = node.id
 		price = node.price
 	assert_dict(DepotResearch.node_data("war_drill_4")).is_empty()

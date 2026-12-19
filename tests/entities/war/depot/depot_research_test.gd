@@ -20,7 +20,7 @@ func _before_card(card: String) -> SaveGame:
 	return save
 
 
-## Buys the cheapest open GENERAL step, again and again, while the coins last: how many it got.
+## Buys the cheapest open GENERAL step, again and again, while the Findings last: how many it got.
 func _buy_programme(save: SaveGame) -> int:
 	var bought := 0
 	while true:
@@ -35,7 +35,7 @@ func _buy_programme(save: SaveGame) -> int:
 	return bought
 
 
-func test_a_full_purse_at_the_war_card_buys_at_most_three_programme_steps() -> void:
+func test_a_full_archive_at_the_war_card_buys_at_most_three_programme_steps() -> void:
 	var save := _before_card("war_mode")
 	UpgradeDesk.apply("cash_holding", save)
 	save.coins = 1000000000
@@ -44,13 +44,25 @@ func test_a_full_purse_at_the_war_card_buys_at_most_three_programme_steps() -> v
 		for node: Dictionary in Projector.NODES:
 			Projector.buy(node.id, save)
 	save.coins = save.coin_limit - UpgradeDesk.card_data("war_mode").price
+	save.findings = save.findings_limit
 	save.stamped.append("war_mode")
 	assert_int(_buy_programme(save)).is_less_equal(3)
 
 
-func test_each_war_chains_second_step_waits_for_tactics_and_its_third_for_the_pult_crews() -> void:
+func test_the_general_programme_is_paid_in_findings_not_coins() -> void:
 	var save := _before_card("tactics")
 	save.coins = 1000000000
+	save.findings = DepotResearch.price_of("war_time_1", save) - 1
+	assert_bool(DepotResearch.can_buy("war_time_1", save)).is_false()  # Coins alone buy nothing.
+	save.findings += 1
+	assert_bool(DepotResearch.buy("war_time_1", save)).is_true()
+	assert_int(save.findings).is_equal(0)
+	assert_int(save.coins).is_equal(1000000000)
+
+
+func test_each_war_chains_second_step_waits_for_tactics_and_its_third_for_the_pult_crews() -> void:
+	var save := _before_card("tactics")
+	save.findings = 1000000000
 	for chain: String in CHAINS:
 		assert_bool(DepotResearch.buy(chain + "1", save)).override_failure_message(chain).is_true()
 		assert_bool(DepotResearch.can_buy(chain + "2", save)).override_failure_message(chain).is_false()
