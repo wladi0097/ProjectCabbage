@@ -1088,7 +1088,7 @@ func _end() -> void:
 	var save := SaveManager.save
 	var camp := farm == BanditCamp.SITE
 	var coins := save.bandit_fee if camp else int(FarmRegister.war_bill(save, farm).get("coins", 0))  # What it cost (before the farm is ours).
-	var report := WarReport.summary(fight)
+	var report := WarReport.summary(fight, save.unit_research)
 	if not camp:
 		save.war_grades[farm] = report.grade
 	var home: Dictionary = fight.kept.duplicate()

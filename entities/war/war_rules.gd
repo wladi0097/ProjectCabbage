@@ -16,7 +16,15 @@ const UNIT_CARD := {
 ## Cabbages from stock per figure (field_associate paced in tools/pace.py ch3, war pass 2026-11-14:
 ## the figures lost in a war are its harvest drive; the others set in the balance pass 2026-11-15 so
 ## each is clearly cheaper than associates on the defences it counters: research/war-balance.md).
-const UNIT_PRICE := {field_associate = 1000, restructuring_charge = 500, senior_asset = 2500, pult_crew = 2000, courier = 1500}
+## The price with none of the unit's research. The senior asset's and the pult crew's set by the user
+## 2026-12-19 (a full store mid chapter 3 had nothing to go into); the associate's stays where the war's
+## opening is paced (doubled, chapter 3 ran 10 min longer: the store is short there).
+const UNIT_PRICE := {field_associate = 1000, restructuring_charge = 500, senior_asset = 5000, pult_crew = 4000, courier = 1500}
+## The price with the unit's whole chapter-3 chain (RESEARCH without a `card`) bought (the user: senior
+## asset 10K, pult crew 9K; the rest twice UNIT_PRICE). Each step of that chain adds an equal share
+## (hire_step), shown on its node; chapter 4's CIVIL UNREST steps add nothing. A figure is paid for when
+## it is hired: research bought later never bills the ones already hired.
+const UNIT_PRICE_FULL := {field_associate = 2000, restructuring_charge = 1000, senior_asset = 10000, pult_crew = 9000, courier = 3000}
 ## Seconds one figure trains before it joins save.army (WAR_TRAINING cuts it).
 const UNIT_TRAINING := {field_associate = 15.0, restructuring_charge = 10.0, senior_asset = 45.0, pult_crew = 30.0, courier = 25.0}
 ## Army places one figure takes under the cap (default 1).
@@ -165,8 +173,24 @@ static func training_seconds(save: SaveGame, unit: String) -> float:
 	return float(UNIT_TRAINING[unit]) * pow(NODE_TRAINING, _nodes(save, "war_training_", 4))
 
 
-static func unit_cabbage_price(unit: String) -> int:
-	return UNIT_PRICE[unit]
+## One figure of `unit`'s cabbages with depot nodes `research` (save.unit_research) bought: UNIT_PRICE
+## plus hire_step for each step of its chapter-3 chain bought.
+static func unit_cabbage_price(unit: String, research := PackedStringArray()) -> int:
+	var price: int = UNIT_PRICE[unit]
+	for node in RESEARCH:
+		if node.unit == unit and not node.has("card") and research.has(node.id):
+			price += hire_step(unit)
+	return price
+
+
+## What one step of `unit`'s chapter-3 chain adds to its hire price (a clean 100: the chain is five steps).
+static func hire_step(unit: String) -> int:
+	@warning_ignore("integer_division")
+	return (int(UNIT_PRICE_FULL[unit]) - int(UNIT_PRICE[unit])) / CHAIN
+
+
+## Steps in each unit's chapter-3 research chain.
+const CHAIN := 5
 
 
 ## The share of placed, living units a retreat brings home: 0 without the RETREAT card.
@@ -195,14 +219,14 @@ static func unit_stats(save: SaveGame, unit: String) -> Dictionary:
 ## out of the chute can't pay).
 static func can_buy(save: SaveGame, unit: String, out := Vector2i.ZERO) -> bool:
 	return unit_unlocked(save, unit) and fits(save, unit) \
-			and UpgradeDesk.spendable(save, "stock", out) >= unit_cabbage_price(unit)
+			and UpgradeDesk.spendable(save, "stock", out) >= unit_cabbage_price(unit, save.unit_research)
 
 
 ## Pays one figure's cabbages and queues its training; false (nothing changes) if it can't be bought.
 static func buy(save: SaveGame, unit: String, out := Vector2i.ZERO) -> bool:
 	if not can_buy(save, unit, out):
 		return false
-	UpgradeDesk.pay(save, "stock", unit_cabbage_price(unit), out)
+	UpgradeDesk.pay(save, "stock", unit_cabbage_price(unit, save.unit_research), out)
 	var seconds := training_seconds(save, unit)
 	save.army_training.append({unit = unit, left = seconds, total = seconds})  # total: the bar stays true if a training node is bought mid-way.
 	return true

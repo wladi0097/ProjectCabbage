@@ -74,7 +74,7 @@ func _ready() -> void:
 ## What the ended `fight` comes to: {deployed, lost (unit id -> figures, depot order), cabbages (what
 ## the lost figures cost), defences: Vector2i(down, all), won, retreat, grade, seconds, limit}. Lost
 ## is every figure placed that does not come home (WarFight.kept): the dead, and a retreat's rest.
-static func summary(fight: WarFight) -> Dictionary:
+static func summary(fight: WarFight, research := PackedStringArray()) -> Dictionary:
 	var deployed := {}
 	for u in fight.units:
 		deployed[u.unit] = int(deployed.get(u.unit, 0)) + 1
@@ -87,7 +87,7 @@ static func summary(fight: WarFight) -> Dictionary:
 			lost[unit] = maxi(int(deployed[unit]) - int(fight.kept.get(unit, 0)), 0)
 			sent += int(deployed[unit])
 			gone += int(lost[unit])
-			cabbages += int(lost[unit]) * WarRules.unit_cabbage_price(unit)
+			cabbages += int(lost[unit]) * WarRules.unit_cabbage_price(unit, research)
 	var defences := Vector2i.ZERO
 	for b in fight.buildings:
 		if b.kind in WarFight.DEFENCES:

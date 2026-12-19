@@ -630,6 +630,22 @@ func test_the_price_under_the_button_is_the_cabbage_icon_and_the_number() -> voi
 	assert_str((price.get_node("Amount") as Label).text).is_equal(Num.text(WarRules.unit_cabbage_price("field_associate")))
 
 
+func test_the_price_under_the_button_and_its_hint_rise_with_the_units_research() -> void:
+	SaveManager.save.stamped.append("unit_senior")
+	SaveManager.save.unit_research = PackedStringArray(["sa_hp_0", "sa_hp_1"])
+	var sheet := _sheet()
+	sheet.refresh()
+	assert_str((sheet._columns["senior_asset"].get_node("Price/Amount") as Label).text).is_equal("7K")
+	assert_str(sheet.hint(StringName(DepotSheet.BUY + "senior_asset"))).contains(": 7K cabbages,")
+
+
+func test_hiring_after_research_takes_the_raised_price_from_the_store() -> void:
+	SaveManager.save.unit_research = PackedStringArray(["fa_hp_0"])
+	var sheet := _sheet()
+	assert_bool(sheet.requisition("field_associate")).is_true()
+	assert_int(SaveManager.save.stock).is_equal(50000 - 1200)
+
+
 func test_a_trainee_waiting_behind_another_units_shows_no_seconds_and_an_empty_bar() -> void:
 	SaveManager.save.stamped.append("unit_senior")
 	var sheet := _sheet()

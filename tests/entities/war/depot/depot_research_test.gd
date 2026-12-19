@@ -174,3 +174,13 @@ func test_the_resurvey_button_waits_for_unrest_level_2_one_camp_recovered() -> v
 	assert_bool(WarRules.unrest_reached(save, DepotResearch.unrest_of(BanditCamp.RESURVEY_NODE))).is_false()
 	save.camps_recovered = 1
 	assert_bool(WarRules.unrest_reached(save, DepotResearch.unrest_of(BanditCamp.RESURVEY_NODE))).is_true()
+
+
+func test_every_chapter_3_unit_step_says_how_much_it_raises_its_units_hire_price() -> void:
+	for node: Dictionary in DepotResearch.ALL:
+		var unit := DepotResearch.unit_of(node.id)
+		var says := "Hire price +%s cabbages." % Num.text(WarRules.hire_step(unit), "en")
+		if WarRules.research_node(node.id).has("card"):  # CIVIL UNREST steps leave the price alone.
+			assert_str(node.body).override_failure_message(node.id).not_contains("Hire price")
+		else:
+			assert_str(node.body).override_failure_message(node.id).ends_with(says)
