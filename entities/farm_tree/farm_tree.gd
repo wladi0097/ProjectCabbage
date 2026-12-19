@@ -420,7 +420,7 @@ const THEMES := [
 	["SOIL", Vector2(-0.30, 0.24), ["fertiliser"],
 		"The ground is held to targets.\nSquares ripen sooner, and every harvest gives more cabbages.", null, "sprout"],
 	["SUPPLY", Vector2(0.30, 0.24), ["seed_contract"],
-		"Seeds, procured without questions.\nCheaper seed packs, and a standing order that buys sooner and in bulk.", null, "carton"],
+		"Seeds, procured without questions.\nCheaper seed packs, and a standing order that buys sooner and in bulk.", null, "sack"],
 	["BY HAND", Vector2(0.0, -0.55), ["thumb_yield"],
 		"Your own work, recognised in writing.\nSquares you pull by hand yield more and are replanted at once.", null, "hand"],
 	["GOLDEN", Vector2(0.0, 0.50), ["gold_chance_1"],

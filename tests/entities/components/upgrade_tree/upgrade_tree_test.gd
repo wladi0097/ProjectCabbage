@@ -1116,7 +1116,7 @@ func test_trees_without_family_colours_keep_the_single_accent_and_no_sub_heading
 
 
 ## The headings with no glyph, by tree: no one picture says what they hold.
-const ICONLESS := {"Projector": ["SALES EVENTS"]}
+const ICONLESS := {}
 
 
 func test_every_category_heading_but_the_listed_ones_carries_a_glyph_the_tree_draws() -> void:
@@ -1143,3 +1143,8 @@ func test_a_pill_with_a_glyph_has_the_wide_colour_block_and_sub_headings_the_nar
 		assert_int(sub.size()).override_failure_message(sub[0]).is_equal(4)  # No glyph field.
 		var bare := UpgradeTree.theme_plate([sub[0], UpgradeTree.sub_spot(Projector, sub)], unit, 30.0)
 		assert_that(UpgradeTree.sub_plate(Projector, sub, unit, 30.0)).override_failure_message(sub[0]).is_equal(bare)
+
+func test_zoomed_far_out_a_category_pill_shrinks_to_a_node_titles_smallest_type() -> void:
+	var far := UpgradeTree.plate("MARKETING", Vector2.ZERO, 5.0)
+	assert_float(far.size.y).is_equal(UpgradeTree.title_font(5.0) * 2.0)
+	assert_float(UpgradeTree.plate("MARKETING", Vector2.ZERO, 30.0).size.y).is_greater(far.size.y)

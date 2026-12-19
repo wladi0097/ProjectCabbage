@@ -114,7 +114,7 @@ const NOTCH_PITCH_MAX := 1.15
 @export var warn := Color(0.85, 0.35, 0.3)
 @export var glow := Color(0.846, 0.888, 0.888, 0.25)
 ## A category pill's body, the same for every category (its family colour is the block and the rim).
-@export var paper := Color(0.84, 0.84, 0.8)
+@export var paper := Color(0.62, 0.65, 0.62)
 ## The projector lamp's slow shimmer on the nodes (pulse).
 @export var shimmer := false
 ## The hover popup drawn this many times its size, about the node (a host seen from afar: the
@@ -1282,10 +1282,9 @@ func _draw_dept(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, sav
 	var open: bool = rules.is_open(node.id, save)
 	var locked: bool = rules.is_reachable(node.id, save) and not open
 	var alpha := 1.0 if open else 0.45 if locked else 0.3
-	# A category pill in its family colour (`tint`, else the muted accent) with a heavier, darker rim: the
-	# hub's departments.
+	# A category pill in its family colour (`tint`, else the muted accent), rimmed like every other pill.
 	_draw_pill(canvas, _plate(node.id, at, r), node.title, node.get("tint", pill_accent()), "padlock" if locked else node.icon,
-			_plate_font(r), BLOCK, alpha, 3.5 if open else 2.0, 0.45)
+			_plate_font(r), BLOCK, alpha)
 
 
 ## A node title's type size for node radius `r` (before Num.home_size shrinks a long translation).
@@ -1293,15 +1292,16 @@ static func title_font(r: float) -> int:
 	return int(clampf(r * 0.6, 9.0, 34.0))
 
 
-## A department plate's type size for node radius `r`.
+## A department plate's type size for node radius `r`: down to a node title's smallest when zoomed far
+## out, so the pills shrink with the wheel instead of piling over it.
 static func _plate_font(r: float) -> int:
-	return int(clampf(r * 0.7, 12.0, 32.0))
+	return int(clampf(r * 0.7, 9.0, 32.0))
 
 
 ## A pill's family colour where its tree has none (the dark screens): the hub's green, muted to about
-## half its saturation, so the hub stays the one bright green thing.
+## a third of its saturation, so the hub stays the one bright green thing.
 func pill_accent() -> Color:
-	return Color.from_hsv(accent.h, accent.s * 0.45, accent.v * 0.75)
+	return Color.from_hsv(accent.h, accent.s * 0.35, accent.v * 0.75)
 
 
 func _plate(id: String, at: Vector2, r: float) -> Rect2:
@@ -1497,11 +1497,12 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 			c.draw_colored_polygon(PackedVector2Array([at + Vector2(-s * 0.5, s * 0.05), at + Vector2(-s * 0.95, -s * 0.3),
 					at + Vector2(-s * 0.8, -s * 0.45), at + Vector2(-s * 0.5, -s * 0.2)]), color)
 		"belt":
-			for x: float in [-0.55, 0.55]:
-				c.draw_arc(at + Vector2(s * x, 0), s * 0.3, 0.0, TAU, 14, color, 2.5, true)
-			c.draw_line(at + Vector2(-s * 0.55, -s * 0.3), at + Vector2(s * 0.55, -s * 0.3), color, 2.5)
-			c.draw_line(at + Vector2(-s * 0.55, s * 0.3), at + Vector2(s * 0.55, s * 0.3), color, 2.5)
-			c.draw_rect(Rect2(at + Vector2(-s * 0.25, -s * 0.75), Vector2(s * 0.5, s * 0.4)), color)
+			# A conveyor side on: a long belt over three rollers, a box riding on it.
+			c.draw_line(at + Vector2(-s, s * 0.05), at + Vector2(s, s * 0.05), color, 2.5)
+			c.draw_line(at + Vector2(-s, s * 0.65), at + Vector2(s, s * 0.65), color, 2.5)
+			for x: float in [-0.7, 0.0, 0.7]:
+				c.draw_circle(at + Vector2(s * x, s * 0.35), s * 0.16, color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.4, -s * 0.75), Vector2(s * 0.8, s * 0.65)), color, false, 2.5)
 		"padlock":
 			c.draw_arc(at + Vector2(0, -s * 0.15), s * 0.42, PI, TAU, 12, color, 3.0, true)
 			for x: float in [-0.42, 0.42]:
@@ -1511,20 +1512,24 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 		"pilcrow":
 			c.draw_string(font, at + Vector2(-s, s * 0.6), "¶+", HORIZONTAL_ALIGNMENT_CENTER, s * 2.0, int(s * 1.5), color)
 		"desk":
-			# A desk top seen from above, with two units on it.
-			c.draw_rect(Rect2(at - Vector2(s * 0.9, s * 0.6), Vector2(s * 1.8, s * 1.2)), color, false, 2.5)
-			for x: float in [-0.4, 0.4]:
-				c.draw_circle(at + Vector2(s * x, 0), s * 0.28, color)
+			# An office desk side on: the top, a pedestal of two drawers, a leg.
+			c.draw_rect(Rect2(at + Vector2(-s, -s * 0.55), Vector2(s * 2.0, s * 0.3)), color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.85, -s * 0.25), Vector2(s * 0.75, s * 1.1)), color, false, 2.5)
+			c.draw_line(at + Vector2(-s * 0.85, s * 0.3), at + Vector2(-s * 0.1, s * 0.3), color, 2.0)
+			c.draw_line(at + Vector2(s * 0.8, -s * 0.25), at + Vector2(s * 0.8, s * 0.85), color, 3.0)
 		"puck":
 			# The coin unit: a disc with its lamp, and a coin beside it.
 			c.draw_arc(at + Vector2(-s * 0.15, 0), s * 0.7, 0.0, TAU, 20, color, 2.5, true)
 			c.draw_circle(at + Vector2(-s * 0.15, -s * 0.4), s * 0.14, color)
 			c.draw_circle(at + Vector2(s * 0.75, s * 0.55), s * 0.22, color)
 		"chair":
-			c.draw_rect(Rect2(at + Vector2(-s * 0.5, -s * 0.8), Vector2(s * 0.25, s * 1.0)), color)
-			c.draw_rect(Rect2(at + Vector2(-s * 0.5, 0), Vector2(s * 1.0, s * 0.22)), color)
-			for x: float in [-0.45, 0.4]:
-				c.draw_line(at + Vector2(s * x, s * 0.2), at + Vector2(s * x, s * 0.85), color, 2.5)
+			# An office swivel chair side on: back, seat, one post, a base on casters.
+			c.draw_colored_polygon(_glyph(at, s, [-0.6, -0.95, -0.25, -0.95, -0.2, 0.0, -0.55, 0.0]), color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.6, -s * 0.05), Vector2(s * 1.25, s * 0.28)), color)
+			c.draw_line(at + Vector2(0, s * 0.2), at + Vector2(0, s * 0.65), color, 3.0)
+			c.draw_line(at + Vector2(-s * 0.6, s * 0.7), at + Vector2(s * 0.6, s * 0.7), color, 2.5)
+			for x: float in [-0.6, 0.6]:
+				c.draw_circle(at + Vector2(s * x, s * 0.85), s * 0.13, color)
 		"tractor":
 			# Side on: a cab over a body, a big rear wheel and a small front one.
 			c.draw_rect(Rect2(at + Vector2(-s * 0.55, -s * 0.85), Vector2(s * 0.5, s * 0.55)), color, false, 2.5)
@@ -1564,9 +1569,11 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 			c.draw_line(at + Vector2(s * 0.62, -s * 0.45), at + Vector2(s * 0.62, s * 0.45), color, 3.5)
 		"shears":
 			# Shears: two blades crossed at a pivot over two finger rings.
+			# Strokes thin with the glyph so the rings stay open on a small pill.
+			var w := clampf(s * 0.22, 1.5, 3.0)
 			for side: float in [-1.0, 1.0]:
-				c.draw_line(at + Vector2(side * s * 0.38, s * 0.35), at + Vector2(-side * s * 0.35, -s * 0.95), color, 3.0)
-				c.draw_arc(at + Vector2(side * s * 0.5, s * 0.62), s * 0.27, 0.0, TAU, 12, color, 2.5, true)
+				c.draw_line(at + Vector2(side * s * 0.4, s * 0.38), at + Vector2(-side * s * 0.45, -s * 0.95), color, w)
+				c.draw_arc(at + Vector2(side * s * 0.52, s * 0.66), s * 0.3, 0.0, TAU, 12, color, w * 0.8, true)
 		"cabinet":
 			# A filing cabinet: three drawers, a pull on each.
 			c.draw_rect(Rect2(at + Vector2(-s * 0.7, -s * 0.9), Vector2(s * 1.4, s * 1.8)), color, false, 2.5)
@@ -1592,11 +1599,11 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 			c.draw_line(at + Vector2(-s * 0.4, -s * 0.9), at + Vector2(s * 0.4, -s * 0.9), color, 2.5)
 			c.draw_colored_polygon(_glyph(at, s, [-0.55, 0.35, 0.55, 0.35, 0.75, 0.8, -0.75, 0.8]), color)
 		"press":
-			# Squeezed from both sides: an arrow in on a block from each.
-			c.draw_rect(Rect2(at - Vector2(s, s) * 0.3, Vector2(s, s) * 0.6), color)
+			# Compressed: a big arrow down from above and up from below onto one flat slab.
+			c.draw_rect(Rect2(at + Vector2(-s * 0.95, -s * 0.15), Vector2(s * 1.9, s * 0.3)), color)
 			for side: float in [-1.0, 1.0]:
-				c.draw_line(at + Vector2(side * s, 0), at + Vector2(side * s * 0.6, 0), color, 3.5)
-				c.draw_colored_polygon(_glyph(at, s, [side * 0.38, 0.0, side * 0.72, -0.42, side * 0.72, 0.42]), color)
+				c.draw_line(at + Vector2(0, side * s), at + Vector2(0, side * s * 0.7), color, 3.5)
+				c.draw_colored_polygon(_glyph(at, s, [0.0, side * 0.24, -0.6, side * 0.75, 0.6, side * 0.75]), color)
 		"trefoil":
 			# The radiation mark: three solid blades round a dot.
 			c.draw_circle(at, s * 0.16, color)
@@ -1609,9 +1616,9 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 					blade.append(at + Vector2.from_angle(mid + PI / 6.0 - step * PI / 18.0) * s * 0.3)
 				c.draw_colored_polygon(blade, color)
 		"bulb":
-			# A bulb: the glass with its filament, a screw cap of two bands.
-			c.draw_arc(at + Vector2(0, -s * 0.3), s * 0.58, 0.0, TAU, 20, color, 2.5, true)
-			c.draw_polyline(_glyph(at, s, [-0.2, 0.2, -0.2, -0.3, 0.0, -0.45, 0.2, -0.3, 0.2, 0.2]), color, 2.0, true)
+			# A bulb: solid glass, its neck, a screw cap of two bands.
+			c.draw_circle(at + Vector2(0, -s * 0.3), s * 0.62, color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.26, s * 0.1), Vector2(s * 0.52, s * 0.25)), color)
 			for band in 2:
 				c.draw_rect(Rect2(at + Vector2(-s * 0.3, s * (0.36 + band * 0.27)), Vector2(s * 0.6, s * 0.18)), color)
 		"snowflake":
@@ -1631,6 +1638,79 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 			for row in 3:
 				for col in 2:
 					c.draw_rect(Rect2(at + Vector2(s * (-0.4 + col * 0.5), s * (-0.7 + row * 0.5)), Vector2(s * 0.3, s * 0.3)), color)
+		"tag":
+			# A price tag on its string: a punched label, cut to a point.
+			c.draw_polyline(_glyph(at, s, [-0.95, -0.5, 0.3, -0.5, 0.95, 0.0, 0.3, 0.5, -0.95, 0.5, -0.95, -0.5]), color, 2.5, true)
+			c.draw_circle(at + Vector2(s * 0.35, 0), s * 0.15, color)
+			c.draw_line(at + Vector2(-s * 0.7, 0), at + Vector2(-s * 0.05, 0), color, 2.0)
+		"lab_hand":
+			# A lab hand: the hand, and the test tube it is handing over.
+			_draw_icon("hand", at + Vector2(-s * 0.3, s * 0.1), s * 0.8, color, c)
+			for x: float in [0.55, 0.95]:
+				c.draw_line(at + Vector2(s * x, -s * 0.85), at + Vector2(s * x, s * 0.55), color, 2.0)
+			c.draw_line(at + Vector2(s * 0.45, -s * 0.85), at + Vector2(s * 1.05, -s * 0.85), color, 2.0)
+			c.draw_rect(Rect2(at + Vector2(s * 0.55, s * 0.05), Vector2(s * 0.4, s * 0.5)), color)
+			c.draw_circle(at + Vector2(s * 0.75, s * 0.55), s * 0.2, color)
+		"fleet":
+			# A fleet: three arrowheads flying in echelon, up and to the right.
+			for k in 3:
+				var spot := Vector2(-0.5 + k * 0.5, 0.45 - k * 0.45)
+				c.draw_colored_polygon(_glyph(at + spot * s, s, [0.45, -0.45, 0.3, 0.52, 0.0, 0.0, -0.52, -0.3]), color)
+		"stamp":
+			# A rubber stamp: the knob, its neck, the block, and the line it leaves.
+			c.draw_circle(at + Vector2(0, -s * 0.68), s * 0.28, color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.14, -s * 0.5), Vector2(s * 0.28, s * 0.45)), color)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.75, -s * 0.1), Vector2(s * 1.5, s * 0.5)), color)
+			c.draw_line(at + Vector2(-s * 0.9, s * 0.8), at + Vector2(s * 0.9, s * 0.8), color, 2.5)
+		"charge":
+			# A demolition charge: three round-topped sticks side by side, a fuse curling off the middle one.
+			for x: float in [-0.6, 0.0, 0.6]:
+				c.draw_rect(Rect2(at + Vector2(s * (x - 0.22), -s * 0.15), Vector2(s * 0.44, s * 1.05)), color)
+				c.draw_circle(at + Vector2(s * x, -s * 0.15), s * 0.22, color)
+			c.draw_polyline(_glyph(at, s, [0.0, -0.4, 0.15, -0.8, 0.5, -0.95, 0.7, -0.7]), color, 2.0)
+		"sack":
+			# A seed sack, tied at the neck.
+			c.draw_colored_polygon(_glyph(at, s, [-0.65, 0.9, 0.65, 0.9, 0.8, 0.2, 0.35, -0.45, -0.35, -0.45, -0.8, 0.2]), color)
+			c.draw_colored_polygon(_glyph(at, s, [-0.25, -0.6, -0.5, -0.95, 0.5, -0.95, 0.25, -0.6]), color)
+		"mini":
+			# A mini cabbage: a small head stood beside a full one on the same line.
+			c.draw_circle(at + Vector2(-s * 0.35, s * 0.05), s * 0.62, color)
+			c.draw_circle(at + Vector2(s * 0.62, s * 0.37), s * 0.3, color)
+			c.draw_line(at + Vector2(-s, s * 0.8), at + Vector2(s, s * 0.8), color, 2.5)
+		"cog":
+			# A machine's gear: eight teeth round a ring.
+			for k in 8:
+				var dir := Vector2.UP.rotated(k * TAU / 8.0)
+				c.draw_line(at + dir * s * 0.5, at + dir * s * 0.95, color, s * 0.38)
+			c.draw_arc(at, s * 0.44, 0.0, TAU, 20, color, s * 0.36, true)
+		"microscope":
+			# A lab microscope side on: the tube aslant, its arm, the stage and the foot.
+			c.draw_line(at + Vector2(-s * 0.5, -s * 0.95), at + Vector2(-s * 0.05, s * 0.05), color, s * 0.38)
+			c.draw_polyline(_glyph(at, s, [-0.15, -0.45, 0.45, -0.2, 0.45, 0.75]), color, 3.0)
+			c.draw_line(at + Vector2(-s * 0.55, s * 0.3), at + Vector2(s * 0.45, s * 0.3), color, 2.5)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.8, s * 0.72), Vector2(s * 1.6, s * 0.25)), color)
+		"catapult":
+			# A siege catapult side on: wheeled base, an A-frame, the arm up with a cabbage in its cup.
+			c.draw_line(at + Vector2(-s * 0.9, s * 0.55), at + Vector2(s * 0.9, s * 0.55), color, 3.0)
+			for x: float in [-0.55, 0.55]:
+				c.draw_circle(at + Vector2(s * x, s * 0.75), s * 0.2, color)
+			c.draw_polyline(_glyph(at, s, [-0.5, 0.55, -0.05, -0.05, 0.4, 0.55]), color, 2.5)
+			c.draw_line(at + Vector2(-s * 0.75, s * 0.35), at + Vector2(s * 0.55, -s * 0.55), color, 3.0)
+			c.draw_circle(at + Vector2(s * 0.68, -s * 0.72), s * 0.26, color)
+		"express":
+			# Express post: an envelope with speed lines trailing it.
+			c.draw_rect(Rect2(at + Vector2(-s * 0.45, -s * 0.55), Vector2(s * 1.4, s * 1.1)), color, false, 2.5)
+			c.draw_polyline(_glyph(at, s, [-0.45, -0.55, 0.25, 0.05, 0.95, -0.55]), color, 2.5)
+			for y: float in [-0.3, 0.0, 0.3]:
+				c.draw_line(at + Vector2(-s, s * y), at + Vector2(-s * (0.65 if y == 0.0 else 0.75), s * y), color, 2.5)
+		"armchair":
+			# An executive armchair, front on: a tall back, two rolled arms, the seat cushion, short legs.
+			c.draw_rect(Rect2(at + Vector2(-s * 0.5, -s * 0.9), Vector2(s * 1.0, s * 0.95)), color)
+			for x: float in [-0.8, 0.8]:
+				c.draw_rect(Rect2(at + Vector2(s * (x - 0.17), -s * 0.2), Vector2(s * 0.34, s * 0.9)), color)
+				c.draw_circle(at + Vector2(s * x, -s * 0.2), s * 0.2, color)
+				c.draw_line(at + Vector2(s * x, s * 0.7), at + Vector2(s * x, s * 0.95), color, 2.5)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.6, s * 0.2), Vector2(s * 1.2, s * 0.5)), color)
 
 
 ## Flat x, y pairs (in units of `s`) as points round `at`, for a glyph's outline.

@@ -83,10 +83,10 @@ const NODES := [
 	{id = "dept_manual", parent = "", tint = LEAF, at = Vector2(0.84, 0.00), icon = "hand", price = 0,
 		dept = true, title = "MANUAL HANDLING",
 		body = "Gets more out of your own hands: bigger packs, more room, minis, catches, the bin and quotas."},
-	{id = "dept_qa", parent = "", tint = LAB, at = Vector2(0.00, 0.77), icon = "lens", price = 0,
+	{id = "dept_qa", parent = "", tint = LAB, at = Vector2(0.00, 0.77), icon = "microscope", price = 0,
 		dept = true, needs = ["quality_assurance"], research = "research_inspection", title = "RESEARCH LAB",
 		body = "Every cabbage is a lesson.\nMore Findings (¶) from the lab: faster analysis,\nmore benches, research cabbages, lab hands."},
-	{id = "dept_automation", parent = "", tint = CARBON, at = Vector2(-0.61, 0.00), icon = "belt", price = 0,
+	{id = "dept_automation", parent = "", tint = CARBON, at = Vector2(-0.61, 0.00), icon = "cog", price = 0,
 		dept = true, needs = ["junior_associate"], title = "AUTOMATION",
 		body = "Work that no longer needs you.\nMachines and staff that do it for you: hired hands,\nconveyors, auto-buy, coin robots and the consultant."},
 	{id = "slogan_1", parent = "dept_marketing", at = Vector2(0.12, -1.03), icon = "megaphone", price = 35,
@@ -1317,8 +1317,7 @@ const MIXED := Color(0.67, 0.69, 0.68)
 ## (same units as a node's `at`; spots by tools/_theme_place.gd, on the branch line, clear of every
 ## node, edge and other heading in English and German). Last, its category's description for the
 ## heading's hover popup (UpgradeTree: a flavour line, then what the branch improves). Then its family
-## colour: the heading's pill (UpgradeTree.theme_tint). Last, the pill's glyph (UpgradeTree.theme_icon;
-## SALES EVENTS has none: combo, crates and bin share no one picture).
+## colour: the heading's pill (UpgradeTree.theme_tint). Last, the pill's glyph (UpgradeTree.theme_icon).
 const THEMES := [
 	["PROCUREMENT", Vector2(1.92, -0.57), ["pack_1"],
 		"Volume is policy.\nBigger packs from the supply console, and cheaper ones.", LEAF, "cart"],
@@ -1333,7 +1332,7 @@ const THEMES := [
 	["DESK SPACE", Vector2(1.77, -0.73), ["mat_4"],
 		"The mat is leased by the cabbage.\nOne more cabbage fits on the mat per step, up to 8.", LEAF, "desk"],
 	["SALES EVENTS", Vector2(1.66, 0.17), ["combo_window", "target_size", "bin_mouth"],
-		"Incidents at the window, monetised.\nThe catch combo, the lit crates in the street and what the bin pays for rot.", BRASS],
+		"Incidents at the window, monetised.\nThe catch combo, the lit crates in the street and what the bin pays for rot.", BRASS, "tag"],
 	["MANAGEMENT", Vector2(0.93, 0.52), ["manager_time"],
 		"The manager's visits, made survivable.\nLonger and lower quotas, bigger bonuses, and more for cabbages you sell yourself.", CARBON, "tie"],
 	["CONSULTANCY", Vector2(-0.99, -0.75), ["consultant_speed_1"],
@@ -1347,11 +1346,11 @@ const THEMES := [
 	["HEADCOUNT", Vector2(-0.95, 0.72), ["hands_bin", "hire_associate_2"],
 		"Staffing is a number, and it goes up.\nMore hired hands at the window, and a protocol for the bin.", CARBON, "people"],
 	["MINI CABBAGES", Vector2(1.08, -0.50), ["mini_rate_1"],
-		"Smaller cabbages, same paperwork.\nMinis drop more often, sell for more and grow into full cabbages in the growing station.", LEAF, "sprout"],
+		"Smaller cabbages, same paperwork.\nMinis drop more often, sell for more and grow into full cabbages in the growing station.", LEAF, "mini"],
 	["RESEARCH", Vector2(-0.33, 1.16), ["research_mult_1"],
 		"The blue ones are special. It says so here.\nMore blue research cabbages off the chute and more Findings from each.", LAB, "flask"],
 	["LAB HANDS", Vector2(0.41, 1.52), ["lab_hand_2"],
-		"The lab is staffed, eventually.\nMore lab hands throwing cabbages into the research lab.", LAB, "hand"],
+		"The lab is staffed, eventually.\nMore lab hands throwing cabbages into the research lab.", LAB, "lab_hand"],
 	["CONDENSATION", Vector2(2.30, 1.93), ["condense_2", "condense_research", "condense_gold"],
 		"Less air, more cabbage.\nHow many cabbages a condensed cabbage holds: one chain each for plain, research and golden cabbages.", MIXED, "press"],
 	["NUCLEAR", Vector2(4.92, 2.38), ["fission_1"],
