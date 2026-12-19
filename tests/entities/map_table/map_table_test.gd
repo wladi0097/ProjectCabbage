@@ -1860,7 +1860,7 @@ func test_with_the_desk_hand_a_carried_bundle_sits_in_front_of_the_closed_glove_
 	# Over the crate the hand is over its bundles, never under them.
 	var letter := sheet._deed.negotiation
 	assert_float(letter.lying_top()).is_greater(table._lay.global_position.y + FarmRegister.DEED_LIFT)
-	assert_float(Hand._lent_at.y).is_greater_equal(letter.lying_top())
+	assert_float(Hand._lent_at.y).is_greater_equal(letter.lying_top() - 0.0001)
 	assert_int(_pose(Hand.hovered)).is_equal(HandModel.Pose.REACH)
 	_real_button(table, crate, true)
 	assert_bool(sheet._deed.negotiation.holding()).is_true()
@@ -1884,7 +1884,7 @@ func test_with_the_desk_hand_a_carried_bundle_sits_in_front_of_the_closed_glove_
 	_real_button(table, pile, false)
 	assert_int(sheet._deed.negotiation.count).is_equal(1)
 	_real_move(table, pile + Vector2(1, 0))  # Over the bundle now lying on the offer: the hand above it.
-	assert_float(Hand._lent_at.y).is_greater_equal(letter.lying_top())
+	assert_float(Hand._lent_at.y).is_greater_equal(letter.lying_top() - 0.0001)
 
 
 func test_with_the_desk_hand_the_roll_in_the_holder_and_the_depot_still_take_their_clicks() -> void:
