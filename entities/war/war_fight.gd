@@ -426,7 +426,8 @@ func _act(u: Dictionary, dt: float) -> void:
 
 
 ## The building index `u` goes for by its rule: the nearest defence, then the farmhouse; for "wall"
-## units the first standing wall on their straight way there (walls at cost 1), if any; -1 if
+## units the first standing wall on the straight line there (they blast through, never around), or,
+## if terrain or a building cuts that line, the first on their path (walls at cost 1); -1 if
 ## nothing stands.
 func _pick(u: Dictionary) -> int:
 	var defence := _nearest(u.pos, DEFENCES)
@@ -434,6 +435,9 @@ func _pick(u: Dictionary) -> int:
 		defence = _nearest(u.pos, ["farmhouse"])
 	if defence < 0 or u.stats.target != "wall":
 		return defence
+	var across := _wall_across(u.pos, defence)
+	if across != -2:
+		return across if across >= 0 else defence
 	u.target = defence
 	for p: Vector2 in _path(u):
 		var wall := _wall_at(Vector2i(p.floor()))
@@ -450,6 +454,24 @@ func _nearest(p: Vector2, kinds: Array[String]) -> int:
 			best = i
 			best_d = reach(p, i)
 	return best
+
+
+## The first standing wall on the straight line from `from` to building `goal`'s centre; -1 if the
+## line reaches the goal without one, -2 if blocking terrain or another building cuts it first.
+## ponytail: sampled every 0.05 cells, so a line through a fence's exact corner can slip past it.
+func _wall_across(from: Vector2, goal: int) -> int:
+	var to := centre(goal)
+	var steps := maxi(ceili(from.distance_to(to) / 0.05), 1)
+	for k in steps + 1:
+		var cell := Vector2i(from.lerp(to, float(k) / steps).floor())
+		var wall := _wall_at(cell)
+		if wall >= 0:
+			return wall
+		if Rect2i(buildings[goal].cell, buildings[goal].size).has_point(cell):
+			return -1
+		if _astar.is_in_boundsv(cell) and _astar.is_point_solid(cell):
+			return -2
+	return -1
 
 
 ## The standing wall in the next cell of `u`'s path, or -1.
