@@ -293,3 +293,42 @@ func test_the_money_counter_cannot_be_grabbed() -> void:
 	var boxes := machine.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D and n.has_meta(&"interactable"))
 	assert_int(boxes.size()).is_equal(1)
 	assert_bool(_clicked_holds(Interactable.of(boxes[0]))).is_false()
+
+
+## The pose the desk hand takes with `thing` hovered (nothing held).
+func _pose_over(thing: Interactable) -> HandModel.Pose:
+	Hand.held = null
+	Hand.hovered = thing
+	var pose := Hand.pose_now()
+	Hand.hovered = null
+	return pose
+
+
+func test_hovering_an_info_only_display_keeps_the_hand_pointing() -> void:
+	var display: Node3D = auto_free(Node3D.new())
+	add_child(display)
+	var box := Interactable.hover_box(display, AABB(Vector3.ZERO, Vector3.ONE), "Coins: the money you have.")
+	assert_bool(box.info_only()).is_true()
+	assert_int(_pose_over(box)).is_equal(HandModel.Pose.POINT)
+
+
+func test_hovering_something_grabbable_still_opens_the_hand() -> void:
+	var cabbage: Node3D = auto_free(preload("res://entities/cabbage/cabbage.tscn").instantiate())
+	add_child(cabbage)
+	var touch := Interactable.of(cabbage)
+	assert_bool(touch.info_only()).is_false()
+	assert_int(_pose_over(touch)).is_equal(HandModel.Pose.OPEN)
+
+
+func test_the_coin_counter_the_gauge_and_the_chalkboard_price_are_info_only() -> void:
+	var machine: Node3D = auto_free(preload("res://entities/tally_machine/tally_machine.tscn").instantiate())
+	add_child(machine)
+	var counter := machine.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D and n.has_meta(&"interactable"))
+	var slate: Node3D = auto_free(preload("res://entities/price_slate/price_slate.tscn").instantiate())
+	add_child(slate)
+	var gauge := slate.get_node("Gauge").get_children().filter(func(n: Node) -> bool: return n is StaticBody3D and n.has_meta(&"interactable"))
+	for display: Interactable in [counter[0].get_meta(&"interactable"), gauge[0].get_meta(&"interactable"),
+			slate.get_node("Board/Interactable")]:
+		assert_bool(display.info_only()).override_failure_message(str(display.get_parent().get_path())).is_true()
+	# The slate's arrows are still pressed.
+	assert_bool((slate.get_node("Up/Interactable") as Interactable).info_only()).is_false()

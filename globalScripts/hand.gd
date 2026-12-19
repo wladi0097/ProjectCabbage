@@ -1,7 +1,7 @@
 extends Node
 ## The player's hand: finds the Interactable under the mouse, grabs it on press, lets go on
 ## release, and drives the 3D hand that replaces the OS cursor (pointing, open over
-## something, closed on what it holds). Over UI, while a menu in the "blocks_hand" group is
+## something to take, closed on what it holds). Over UI, while a menu in the "blocks_hand" group is
 ## open, or while the window is unfocused, the OS cursor comes back and the hand lets go of the mouse.
 ## A hovered Interactable with a `tooltip` gets a small paper slip beside it saying what it does:
 ## at once the first time that text is hovered (save.tooltips_seen), after TOOLTIP_DELAY from then on.
@@ -167,7 +167,7 @@ func _process(delta: float) -> void:
 	# projector's pull tab: carried and reach) is already pinched while hovered.
 	var carrying := is_instance_valid(touching) and touching.carried and (held != null or touching.reach)
 	var reaching := is_instance_valid(touching) and touching.reach
-	_model.pose = HandModel.pose_for(held != null, hovered != null, pressing, carrying, reaching)
+	_model.pose = pose_now()
 	if pressing:
 		# Only the fingertip goes onto a button, tapping while it hovers, so the hand doesn't cover it.
 		var lift := tap_lift(Time.get_ticks_msec() / 1000.0, held != null)
@@ -195,6 +195,16 @@ func _process(delta: float) -> void:
 		var stopped := mouse if lent else Vector3(mouse.x, mouse.y, maxf(mouse.z, WALL_Z))
 		_warp_to(mouse, stopped)
 		_model.move_to(stopped, delta)
+
+
+## The glove's pose for what it holds or hovers. A display that only explains itself
+## (Interactable.info_only: a counter, a gauge, the slate's price) leaves it pointing.
+func pose_now() -> HandModel.Pose:
+	var touching := held if is_instance_valid(held) else hovered
+	var real := is_instance_valid(touching)
+	var reaching := real and touching.reach
+	return HandModel.pose_for(held != null, is_instance_valid(hovered) and not hovered.info_only(), real and touching.pressable,
+			real and touching.carried and (held != null or reaching), reaching)
 
 
 func _unhandled_input(event: InputEvent) -> void:

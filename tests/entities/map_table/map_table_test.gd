@@ -1663,7 +1663,7 @@ func _step_tweens(seconds: float) -> void:
 func _pose(touch: Interactable) -> HandModel.Pose:
 	if touch == null:
 		return HandModel.pose_for(false, false)
-	return HandModel.pose_for(false, true, touch.pressable, touch.carried, touch.reach)
+	return HandModel.pose_for(false, not touch.info_only(), touch.pressable, touch.carried, touch.reach)
 
 
 ## Where on the screen deed or letter box `spot` of `sheet`'s laid-out deed is (it lies DEED_LIFT up).
@@ -1804,8 +1804,8 @@ func test_hovering_each_interactable_kind_gives_its_pose() -> void:
 	for what: StringName in [FarmRegister.STAMP, FarmRegister.HAGGLE, FarmRegister.SEND, FarmRegister.RETURN,
 			StringName(FarmDeed.STAFF_MORE + "field_associate"), &"K-2", HOME, WorldRegister.CAMP]:
 		assert_int(_pose(table.touch_for(what))).is_equal(HandModel.Pose.POINT)
-	# The clock's face only explains itself: the open hand. Bare paper: the idle pointing hand.
-	assert_int(_pose(table.touch_for(MapTable.CLOCK))).is_equal(HandModel.Pose.OPEN)
+	# The clock's face only explains itself, like bare paper: the idle pointing hand.
+	assert_int(_pose(table.touch_for(MapTable.CLOCK))).is_equal(HandModel.Pose.POINT)
 	assert_object(table.touch_for(&"")).is_null()
 	# Held, a handle (a bundle carried from the crate) closes the hand.
 	assert_int(HandModel.pose_for(true, true, false, false, true)).is_equal(HandModel.Pose.GRAB)
