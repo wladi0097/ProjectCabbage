@@ -1522,14 +1522,16 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 	TranslationServer.set_locale(was)
 
 
-const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "ops_review_1", "tactics", "unit_senior", "unit_pult", "retreat", "ops_review_2", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
 ## Chapter 3's main line as it is dealt: stamping each entry's first list (in that order) leaves its second on offer.
 const CHAPTER_3_DEALS := [[[], ["market_intelligence"]], [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"]],
 		[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]], [["condense"], ["structured_farm", "negotiation"]],
 		[["structured_farm", "negotiation"], ["bribery", "home_review"]], [["bribery", "home_review"], ["war_mode"]],
 		[["war_mode"], ["world_map"]], [["world_map"], ["no_taxes"]], [["no_taxes"], ["sea_lanes", "stars"]], [["sea_lanes", "stars"], []]]
 ## Its optional cards, beside the chain: nothing waits for them.
-const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+## The operations reviews: beside the war line, each before the unit card past it (Projector.GATE_CARDS).
+const CHAPTER_3_REVIEWS := ["ops_review_1", "ops_review_2"]
 ## The war line, beside the main line from the first law on, one card after the other; stars waits for it.
 const CHAPTER_3_WAR := ["route_planning", "unit_charge", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier"]
 ## The war line's card dealt by the boss's paper.
@@ -1718,7 +1720,7 @@ func test_chapter_threes_main_line_deals_two_or_three_cards_at_once_wherever_the
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal[0])
-	assert_array(chain + CHAPTER_3_OPTIONAL + CHAPTER_3_WAR + [WAR_EVENT_CARD]).contains_exactly_in_any_order(CHAPTER_3)
+	assert_array(chain + CHAPTER_3_OPTIONAL + CHAPTER_3_WAR + CHAPTER_3_REVIEWS + [WAR_EVENT_CARD]).contains_exactly_in_any_order(CHAPTER_3)
 	# The opening card, the war card (the boss's paper) and the world map still come alone: story beats.
 	assert_array(CHAPTER_3_DEALS.filter(func(deal: Array) -> bool: return deal[1].size() == 1).map(func(deal: Array) -> String: return deal[1][0])) \
 			.is_equal(["market_intelligence", "war_mode", "world_map", "no_taxes"])
@@ -1789,7 +1791,7 @@ func test_nothing_waits_on_the_holdings_indicator() -> void:
 		assert_bool(node.get("needs", []).has("map_readout")).override_failure_message(node.id + " waits for it").is_false()
 	# Left in the tray to the end, the chain still runs through beside it.
 	var save := _all_stamped_but(CHAPTER_3)
-	save.stamped.append_array(CHAPTER_3_WAR + [WAR_EVENT_CARD])  # The war line beside the chain, out of the way.
+	save.stamped.append_array(CHAPTER_3_WAR + CHAPTER_3_REVIEWS + [WAR_EVENT_CARD])  # The war line beside the chain, out of the way.
 	save.farms_owned = _home_farms(UpgradeDesk.Events.HOME_SELLERS)  # The war card's event.
 	for deal: Array in CHAPTER_3_DEALS:
 		for id: String in deal[0]:
@@ -3571,6 +3573,52 @@ func test_unit_cards_just_name_the_new_unit() -> void:
 			# One line, no flavour above it: the new unit first, then what it opens.
 			assert_str(body).starts_with("New staff in the personnel depot: %s. Opens on the projector: " % DepotSheet.NAMES[unit])
 			assert_str(body).not_contains("\n").contains("On channel 2: ")
+
+
+## Mid-war (a 2026-12-19 save): the pult crews stamped at 14 farms, OPERATIONS REVIEW I never was.
+func _mid_war() -> SaveGame:
+	var save := _all_stamped_but(["ops_review_1", "sea_lanes", "retreat", "ops_review_2", "unit_courier", "annexed_grid", "stars"]
+			+ NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE)
+	var size := -1
+	while size != save.stamped.size():  # Nothing stamped past what is missing (the review aside, as in that save).
+		size = save.stamped.size()
+		save.stamped = PackedStringArray(Array(save.stamped).filter(func(id: String) -> bool: return UpgradeDesk.card_data(id).get("needs", []) \
+				.all(func(need: String) -> bool: return save.stamped.has(need) or need == "ops_review_1")))
+	save.tray_unlocked = true
+	save.farms_owned = _home_farms(14)
+	return save
+
+
+func test_a_card_whose_conditions_are_met_is_dealt_even_when_the_war_line_keeps_the_tray_busy() -> void:
+	var save := _mid_war()
+	save.stamped.append("ops_review_1")  # Not open yet: the tray fills with forms still short of their farms.
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	assert_array(_ids(desk._offered)).contains_exactly_in_any_order(["sea_lanes", "retreat", "stars"])
+	assert_bool(UpgradeDesk.starved(save)).is_false()  # The sea lanes can be stamped; nothing else is open.
+	save.stamped.remove_at(save.stamped.find("ops_review_1"))  # Opens now: the tray is full.
+	assert_bool(UpgradeDesk.farms_short(UpgradeDesk.card_data("ops_review_1"), save)).is_false()
+	assert_bool(UpgradeDesk.starved(save)).is_true()
+	desk._shock_in = 0.0
+	desk._process(0.0)
+	assert_array(_ids(desk._offered)).contains(["ops_review_1", "sea_lanes"])  # One still short of its farms made way.
+	assert_int(desk._offered.size()).is_equal(UpgradeDesk.OFFERED)
+	assert_bool(UpgradeDesk.starved(save)).is_false()
+	desk._shock_in = 0.0
+	desk._process(0.0)  # And it stays: no card goes back and forth.
+	assert_array(_ids(desk._offered)).contains(["ops_review_1", "sea_lanes"])
+
+
+func test_an_old_save_past_ten_farms_without_operations_review_one_gets_it_offered() -> void:
+	var save := _mid_war()
+	save.offered = PackedStringArray(["sea_lanes", "stars", "retreat"])  # The tray it was saved with.
+	SaveManager.save = save
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	assert_array(_ids(desk._offered)).contains(["ops_review_1"])
+	assert_bool(save.stamped.has("ops_review_1")).is_false()  # Offered, not filed: it is paid for like any form.
+	assert_array(save.offered).contains(["ops_review_1"])
 
 
 func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_filed() -> void:

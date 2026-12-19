@@ -374,17 +374,28 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
+	# The operations reviews (Projector.GATE_CARDS; user 2026-12-18: condensing to 8 and most chains
+	# done by the first war made income explode and every card and node an instant buy). The war line's
+	# unit cards each open a batch of chain ends on the projector and channel 2 as well (their `needs`);
+	# these two open the batches where no unit card fits. The unit card after each review needs it
+	# (SENIOR ASSETS the first, EXPRESS COURIERS the second), so every tier a gate card names is buyable
+	# the moment it is stamped (a 2026-12-19 save had the pult crews stamped and REVIEW I never dealt:
+	# what they named stayed hidden). Priced in tools/pace.py `ch3`: 1-2 min of income when they come.
+	{id = "ops_review_1", kind = "office", price = 350000, also = {findings = 20000}, farms = 10, title = "OPERATIONS REVIEW I", needs = ["world_map"],
+		body = "Opens on the projector: COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR."},
 	{id = "tactics", price = 550000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
 		body = "You can keep placing staff in a hatched zone after the attack has started."},
-	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
+	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics", "ops_review_1"],
 		body = "New staff in the personnel depot: SENIOR ASSET. Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION."},
 	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
-		body = "New staff in the personnel depot: CABBAGE-PULT CREW. Opens on the projector: CONDENSE V, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III."},
+		body = "New staff in the personnel depot: CABBAGE-PULT CREW. Opens on the projector: CONDENSE III, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III."},
 	{id = "retreat", price = 1600000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
-	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat"],
-		body = "New staff in the personnel depot: EXPRESS COURIER. Opens on the projector: MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA."},
+	{id = "ops_review_2", kind = "office", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
+		body = "Opens on the projector: CONDENSE IV, REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III."},
+	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat", "ops_review_2"],
+		body = "New staff in the personnel depot: EXPRESS COURIER. Opens on the projector: CONDENSE V, MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
 	# a slot the sea lanes have not taken (they come first in the queue), and stamped only once the war
 	# line's last cards are too (`waits`: it prints the first one missing), so the end shows while the
@@ -559,17 +570,6 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# minute of income when DEGENERATE MATTER is stamped (~$1.1B/min, tools/pace.py ch4 at 79:51).
 	{id = "no_bad_cabbages", kind = "office", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
-	# The operations reviews (Projector.GATE_CARDS; user 2026-12-18: condensing to 8 and most chains
-	# done by the first war made income explode and every card and node an instant buy). The war line's
-	# unit cards each open a batch of chain ends on the projector and channel 2 as well (their `needs`);
-	# these two open the batches where no unit card fits: CONDENSE III and IV at 10 farms ("after 10
-	# farms", the user), and one in the gap between the cabbage-pult crews and the couriers. Optional
-	# (GameEvents.DRY_LEFT): behind the war line in the queue. Priced in tools/pace.py `ch3`: 1-2 min
-	# of income when they come.
-	{id = "ops_review_1", kind = "office", price = 350000, also = {findings = 20000}, farms = 10, title = "OPERATIONS REVIEW I", needs = ["world_map"],
-		body = "Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR."},
-	{id = "ops_review_2", kind = "office", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
-		body = "Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed
@@ -819,6 +819,9 @@ func _process(delta: float) -> void:
 		_deal()  # A card that just came due, into a free slot.
 	if _shock_in <= 0.0 and save.tray_unlocked and _leaving == null and _offered.size() >= OFFERED and pushes_in(save):
 		_make_room()  # The finale's papers never wait behind a tray of forms nobody wants.
+		_deal()
+	if _shock_in <= 0.0 and save.tray_unlocked and _leaving == null and starved(save):
+		_make_room(true)  # A form still short of its farms makes way for one that can be stamped.
 		_deal()
 	if _shock_in <= 0.0 and not _slip.visible and slip_shown(save):
 		_pop_slip()
@@ -1088,6 +1091,32 @@ static func due(card: Dictionary, save: SaveGame) -> bool:
 static func pushes_in(save: SaveGame) -> bool:
 	return next_cards(save.stamped, OFFERED, save).any(func(id: String) -> bool:
 		return not save.offered.has(id) and finale_paper(card_data(id)))
+
+
+## Whether the save owns fewer farms than `card` needs (`farms`, `home_farms`): it can lie in the
+## tray but not be stamped yet.
+static func farms_short(card: Dictionary, save: SaveGame) -> bool:
+	return ["farms", "home_farms"].any(func(owned: String) -> bool: return spendable(save, owned) < card.get(owned, 0))
+
+
+## Whether an open card the farms allow is kept out of a full tray (save.offered) while one still
+## short of its farms holds a slot: that one gives it up (_make_room), so a form waiting on wars never
+## starves one that can be stamped (a 2026-12-19 save: the sea lanes, the stars card and the next war
+## card held all three slots while OPERATIONS REVIEW I waited behind them).
+static func starved(save: SaveGame) -> bool:
+	return save.offered.size() >= OFFERED and Array(save.offered).any(func(id: String) -> bool: return farms_short(card_data(id), save)) \
+			and next_cards(save.stamped, CARDS.size(), save).any(func(id: String) -> bool:
+				return not save.offered.has(id) and not farms_short(card_data(id), save))
+
+
+## next_cards with the ones the farms allow first (queue order kept within each), so a free slot goes
+## to a card that can be stamped.
+static func deal_order(save: SaveGame) -> Array[String]:
+	var open := next_cards(save.stamped, CARDS.size(), save)
+	var allowed := open.filter(func(id: String) -> bool: return not farms_short(card_data(id), save))
+	var out: Array[String] = []
+	out.assign(allowed + open.filter(func(id: String) -> bool: return not allowed.has(id)))
+	return out
 
 
 ## Whether `card` is one of the finale's papers (`done` or `finale`): dealt before any other card.
@@ -1747,13 +1776,13 @@ func _pad() -> Vector3:
 
 ## A full tray when the finale's papers push in (pushes_in): the last card not on the press sinks
 ## out, so the pushed card is dealt in its place (it comes back once a slot is free). Never the card
-## in the player's hand.
-func _make_room() -> void:
+## in the player's hand. `short_only` (starved): only a card still short of its farms.
+func _make_room(short_only := false) -> void:
 	if _offered.size() < OFFERED:
 		return
 	for i in range(_offered.size() - 1, -1, -1):
 		var card := _offered[i]
-		if card != _on_press and not card._held:
+		if card != _on_press and not card._held and (not short_only or farms_short(card_data(card.id), SaveManager.save)):
 			_offered.remove_at(i)
 			_record_offered()
 			card.fly_to(Vector3(0, -10, 0), false).finished.connect(card.queue_free)
@@ -1780,9 +1809,10 @@ func _deal(animate := true) -> void:
 		if retired(old.id, SaveManager.save.stamped) and old != _on_press and not old._held:
 			_offered.remove_at(i)
 			old.fly_to(Vector3(0, -10, 0), false).finished.connect(old.queue_free)
-	# Cards on offer stay; the free slots take the next open ones (never more than OFFERED: an
-	# opened card earlier in the queue than one on offer waits for a slot).
-	for id in next_cards(SaveManager.save.stamped, CARDS.size(), SaveManager.save):
+	# Cards on offer stay; the free slots take the next open ones, the ones the farms allow first
+	# (deal_order; never more than OFFERED: an opened card earlier in the queue than one on offer waits
+	# for a slot).
+	for id in deal_order(SaveManager.save):
 		if _offered.size() >= OFFERED:
 			break
 		if _offered.any(func(other: UpgradeCard) -> bool: return other.id == id):

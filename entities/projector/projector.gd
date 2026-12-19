@@ -65,11 +65,13 @@ const GRID_CARD := "annexed_grid"
 ## The desk cards before it that open chain ends in `needs` (user 2026-12-18: condensing to 8 and
 ## most chains done by the first war broke the scaling), each a batch on the projector and channel 2
 ## (FarmTree), in farm order: RESTRUCTURING CHARGES (8 farms: SOVEREIGN COINAGE, FIFTH UNIT), REVIEW
-## I (10: CONDENSE III and IV, COMPACTED BULLION, PRESSED SAMPLES), SENIOR ASSETS (11: HIRE ASSOCIATE
-## IX), CABBAGE-PULT CREWS (14: CONDENSE V, PRESSED BULLION, CORE SAMPLES, HIRE ASSOCIATE X), REVIEW II
-## (15: REFERENCE SAMPLES, INDUSTRIAL NOZZLE, NATIONAL CAMPAIGN), EXPRESS COURIERS (17: MANDATORY
-## CONSUMPTION, TWO-HANDED POLICY, RECLASSIFIED CAPITAL). GRID_CARD the rest (INGOT STANDARD too). A
-## step a save bought before stays bought (is_shown). Paced in tools/pace.py ch3.
+## I (10: COMPACTED BULLION, PRESSED SAMPLES), SENIOR ASSETS (11: HIRE ASSOCIATE IX), CABBAGE-PULT
+## CREWS (14: CONDENSE III, PRESSED BULLION, CORE SAMPLES, HIRE ASSOCIATE X; user 2026-12-19: the pult
+## crews bring CONDENSE III), REVIEW II (15: CONDENSE IV, REFERENCE SAMPLES, INDUSTRIAL NOZZLE, NATIONAL
+## CAMPAIGN), EXPRESS COURIERS (17: CONDENSE V, MANDATORY CONSUMPTION, TWO-HANDED POLICY, RECLASSIFIED
+## CAPITAL): the golden and research chains a step ahead of the plain one. Their `needs` bring the
+## gate cards their tiers hang on (UpgradeDesk.CARDS), so what a card opens is buyable once stamped. GRID_CARD the rest (INGOT
+## STANDARD too). A step a save bought before stays bought (is_shown). Paced in tools/pace.py ch3.
 const GATE_CARDS := ["unit_charge", "ops_review_1", "unit_senior", "unit_pult", "ops_review_2", "unit_courier"]
 ## The two gate cards that are no unit card (UpgradeDesk.migrate files them for a save past chapter 3).
 const REVIEW_CARDS := ["ops_review_1", "ops_review_2"]
@@ -824,13 +826,13 @@ not 4: it takes 6 from your golden stock."},
 		needs = ["big_ideas", "condense"], add = {condense = 1}, title = "CONDENSE II",
 		body = "Three cabbages agree to share.\nA condensed cabbage holds 3 cabbages, not 2:\nit takes 3 from stock and counts as 3."},
 	{id = "condense_3", parent = "condense_2", at = Vector2(3.62, 4.56), icon = "crate", price = 600000, after = "coin_limit_2",
-		needs = ["ops_review_1"], add = {condense = 1}, title = "CONDENSE III",
+		needs = ["unit_pult"], add = {condense = 1}, title = "CONDENSE III",
 		body = "The cabbage is now mostly cabbage.\nA condensed cabbage holds 4 cabbages, not 3:\nit takes 4 from stock and counts as 4."},
 	{id = "condense_4", parent = "condense_3", at = Vector2(3.59, 5.08), icon = "crate", price = 800000,
-		needs = ["unit_senior"], add = {condense = 2}, title = "CONDENSE IV",
+		needs = ["ops_review_2"], add = {condense = 2}, title = "CONDENSE IV",
 		body = "Six to a cabbage. Nobody asked the cabbages.\nA condensed cabbage holds 6 cabbages, not 4:\nit takes 6 from stock and counts as 6."},
 	{id = "condense_5", parent = "condense_4", at = Vector2(3.78, 5.51), icon = "crate", price = 900000,
-		needs = ["unit_pult"], add = {condense = 2}, title = "CONDENSE V",
+		needs = ["unit_courier"], add = {condense = 2}, title = "CONDENSE V",
 		body = "It is heavier than it looks. So is the paperwork.\nA condensed cabbage holds 8 cabbages, not 6:\nit takes 8 from stock and counts as 8."},
 	{id = "condense_7", parent = "condense_5", at = Vector2(4.08, 5.74), icon = "crate", price = 3200000, after = "coin_limit_3",
 		needs = ["annexed_grid"], add = {condense = 4}, title = "CONDENSE VII",
