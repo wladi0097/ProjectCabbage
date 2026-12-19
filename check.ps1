@@ -72,8 +72,53 @@ try {
         "-s", "addons/gdUnit4/bin/GdUnitCmdTool.gd",
         "--add", $Only, "--continue", "--ignoreHeadlessMode"
     )
-    $p = Start-Process -FilePath $Godot -ArgumentList $godotArgs -NoNewWindow -Wait -PassThru
-    exit $p.ExitCode
+    if ($Only -ne "tests") {
+        $p = Start-Process -FilePath $Godot -ArgumentList $godotArgs -NoNewWindow -Wait -PassThru
+        exit $p.ExitCode
+    }
+
+    # Full run: gdUnit4 has no parallel runner, so the suites are split over $Shards Godot
+    # processes (biggest files first, each to the lightest shard). Each shard gets its own
+    # user:// and report folder (reports/check_shard_N) and log; any shard failing fails the check.
+    # ponytail: file size stands in for run time; balance by measured suite times if shards drift apart.
+    $Shards = [Math]::Max(1, [Math]::Min(4, [Environment]::ProcessorCount - 2))
+    $bins = @(for ($i = 0; $i -lt $Shards; $i++) { , [System.Collections.ArrayList]@() })
+    $load = New-Object long[] $Shards
+    Get-ChildItem -Recurse -Path tests -Filter *_test.gd | Sort-Object Length -Descending | ForEach-Object {
+        $i = 0
+        for ($j = 1; $j -lt $Shards; $j++) { if ($load[$j] -lt $load[$i]) { $i = $j } }
+        $load[$i] += $_.Length
+        [void]$bins[$i].Add("res://" + ($_.FullName.Substring($PSScriptRoot.Length + 1) -replace "\\", "/"))
+    }
+    $procs = @()
+    for ($i = 0; $i -lt $Shards; $i++) {
+        $env:APPDATA = "${run}_shard${i}_appdata"
+        New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+        $shardArgs = @("--headless", "--path", $PSScriptRoot, "-s", "addons/gdUnit4/bin/GdUnitCmdTool.gd",
+            "--continue", "--ignoreHeadlessMode", "-rd", "reports/check_shard_$i", "-rc", "1")
+        foreach ($suite in $bins[$i]) { $shardArgs += @("-a", $suite) }
+        $sp = Start-Process -FilePath $Godot -ArgumentList $shardArgs -NoNewWindow -PassThru `
+            -RedirectStandardOutput "${run}_shard$i.log" -RedirectStandardError "${run}_shard$i.err"
+        $null = $sp.Handle
+        $procs += $sp
+    }
+    $env:APPDATA = $testAppData
+    $worst = 0
+    for ($i = 0; $i -lt $Shards; $i++) {
+        $procs[$i].WaitForExit()
+        $code = $procs[$i].ExitCode
+        $log = (Get-Content "${run}_shard$i.log" -Raw) -replace "\x1b\[[0-9;]*m", ""
+        $summary = ($log -split "`n" | Where-Object { $_ -match "Overall Summary" } | Select-Object -Last 1)
+        Write-Output "Shard $i ($($bins[$i].Count) suites): exit $code  $summary"
+        if ($code -ne 0) {
+            if ($worst -eq 0) { $worst = $code }
+            $log -split "`n" | Where-Object { $_ -match "FAILED|SCRIPT ERROR" } | Select-Object -First 30 |
+                ForEach-Object { Write-Output "  $($_.Trim())" }
+            Copy-Item "${run}_shard$i.log" "reports/check_shard_$i.log" -Force
+            Write-Output "  full log: reports/check_shard_$i.log"
+        }
+    }
+    exit $worst
 } finally {
     $env:APPDATA = $realAppData
     Remove-Item -Recurse -Force "${run}_*" -ErrorAction SilentlyContinue
