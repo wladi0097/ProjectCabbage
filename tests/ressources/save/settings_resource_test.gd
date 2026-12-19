@@ -35,7 +35,7 @@ func test_the_war_sounds_follow_the_sfx_slider_and_mute() -> void:
 	var settings := SettingsResource.new()
 	settings.sfx_volume = 0.5
 	settings.sfx_muted = true
-	assert_float(AudioServer.get_bus_volume_db(sfx)).is_equal_approx(linear_to_db(0.5 * SettingsResource.MUSIC_BOOST), 0.01)
+	assert_float(AudioServer.get_bus_volume_db(sfx)).is_equal_approx(linear_to_db(0.5), 0.01)
 	assert_bool(AudioServer.is_bus_mute(sfx)).is_true()
 	settings.sfx_volume = 1.0
 	settings.sfx_muted = false
