@@ -156,6 +156,7 @@ func lay(to: Vector3) -> void:
 	_page.render_target_update_mode = SubViewport.UPDATE_ALWAYS  # The stamp moves on the page.
 	show()
 	shown = self
+	add_to_group(&"war_report_up")  # The memos look it up by group: the demo ships them without this script.
 	_slide_sound.cue(global_position)
 	_still()
 	_moving = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -206,11 +207,13 @@ func put_away() -> void:
 	_page.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if shown == self:
 		shown = null
+	remove_from_group(&"war_report_up")
 
 
 func _exit_tree() -> void:
 	if shown == self:
 		shown = null
+	remove_from_group(&"war_report_up")
 
 
 ## The paper's bounds on screen through `camera` (its four corners projected).

@@ -341,9 +341,10 @@ func point_on_height(height: float) -> Vector3:
 ## Whether the hand rides fixed handle `touching` (handle_spot): only a reach handle (phone, lever) not
 ## `carrying` and not a moving body. Anything else held (ledger, spike, telescope) keeps the hand on
 ## its grip, never on a spot taken on another handle.
-static func on_fixed_handle(touching: Interactable, carrying: bool) -> bool:
-	return is_instance_valid(touching) and touching.reach and not carrying \
-			and not touching.get_parent() is RigidBody3D
+static func on_fixed_handle(touching: Variant, carrying: bool) -> bool:
+	# Untyped on purpose: a handle freed this frame still comes in and must read as "not one".
+	return is_instance_valid(touching) and touching is Interactable and (touching as Interactable).reach \
+			and not carrying and not (touching as Interactable).get_parent() is RigidBody3D
 
 
 ## Where the hand goes on fixed handle `thing` (the phone, a lever; not a body that moves by itself):

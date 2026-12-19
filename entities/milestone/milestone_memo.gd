@@ -473,8 +473,9 @@ func _process(delta: float) -> void:
 	_paper.visible = true
 	# Never over the war's after-action report: beside it while it is up, eased over when it comes or goes.
 	var cover := Rect2()
-	if WarReport.shown != null and get_viewport().get_camera_3d() != null:
-		cover = WarReport.shown.screen_rect(get_viewport().get_camera_3d())
+	var report := get_tree().get_first_node_in_group(&"war_report_up")  # Not by class: the demo has no war.
+	if report != null and get_viewport().get_camera_3d() != null:
+		cover = report.call(&"screen_rect", get_viewport().get_camera_3d())
 	var target := rest_at(get_viewport().get_visible_rect().size, cover)
 	_rest = target if _t == 0.0 else _rest.lerp(target, 1.0 - exp(-ASIDE_RATE * delta))
 	_t += delta
