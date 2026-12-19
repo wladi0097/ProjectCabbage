@@ -96,3 +96,13 @@ func test_the_report_is_german_in_german() -> void:
 		keys.append_array(lines)
 	for key: String in keys:
 		assert_str(tr(key)).override_failure_message(key).is_not_equal(key)
+
+
+func test_the_report_counts_as_up_for_the_memos_from_laid_until_put_away() -> void:
+	var report: WarReport = auto_free(load("res://entities/map_table/war_report.tscn").instantiate())
+	add_child(report)
+	assert_object(WarReport.shown).is_null()
+	report.lay(Vector3.ZERO)
+	assert_object(WarReport.shown).is_same(report)
+	report.put_away()
+	assert_object(WarReport.shown).is_null()
