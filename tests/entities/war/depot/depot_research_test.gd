@@ -63,6 +63,7 @@ func test_the_general_programme_is_paid_in_findings_not_coins() -> void:
 func test_each_war_chains_second_step_waits_for_tactics_and_its_third_for_the_pult_crews() -> void:
 	var save := _before_card("tactics")
 	save.findings = 1000000000
+	save.stock = 1000000  # The headcount steps take cabbages too.
 	for chain: String in CHAINS:
 		assert_bool(DepotResearch.buy(chain + "1", save)).override_failure_message(chain).is_true()
 		assert_bool(DepotResearch.can_buy(chain + "2", save)).override_failure_message(chain).is_false()
@@ -79,6 +80,7 @@ func test_each_war_chains_second_step_waits_for_tactics_and_its_third_for_the_pu
 func test_field_headcount_is_padlocked_until_the_field_workforce_form_is_stamped() -> void:
 	var save := _before_card("bigger_armies")
 	save.findings = 1000000000  # The GENERAL programme is paid in Findings.
+	save.stock = 1000000  # FIELD HEADCOUNT takes cabbages too.
 	assert_bool(DepotResearch.is_reachable("war_cap_1", save)).is_true()
 	assert_bool(DepotResearch.can_buy("war_cap_1", save)).is_false()
 	assert_array(DepotResearch.requirement("war_cap_1", save)).contains(["LOCKED", "EXPAND THE FIELD WORKFORCE"])
@@ -86,6 +88,34 @@ func test_field_headcount_is_padlocked_until_the_field_workforce_form_is_stamped
 	save.stamped.append("bigger_armies")
 	assert_array(DepotResearch.requirement("war_cap_1", save)).is_empty()
 	assert_bool(DepotResearch.buy("war_cap_1", save)).is_true()
+
+
+func test_field_headcount_costs_60k_findings_and_25k_cabbages_regional_division_120k_and_35k() -> void:
+	for pinned: Array in [["war_cap_1", 60000, 25000], ["war_cap_2", 120000, 35000]]:
+		assert_dict(UpgradeTree.bill(DepotResearch.node_data(pinned[0]), DepotResearch.price_of(pinned[0], SaveGame.new()))) \
+				.override_failure_message(pinned[0]).is_equal({findings = pinned[1], stock = pinned[2]})
+
+
+func test_field_headcount_cannot_be_bought_without_its_cabbages_and_takes_both() -> void:
+	var save := _before_card("tactics")
+	save.findings = 60000
+	save.stock = 24999
+	assert_bool(DepotResearch.can_buy("war_cap_1", save)).is_false()
+	save.stock = 25000
+	assert_bool(DepotResearch.buy("war_cap_1", save)).is_true()
+	assert_int(save.findings).is_equal(0)
+	assert_int(save.stock).is_equal(0)
+
+
+func test_the_headcount_steps_cabbages_fit_the_storage_on_sale_before_their_forms() -> void:
+	# FIELD HEADCOUNT shows with EXPAND THE FIELD WORKFORCE ($1.4M), REGIONAL DIVISION with TACTICAL
+	# ADJUSTMENTS: by then the purse has passed PETTY CASH TIN, so OCEAN-GOING FREIGHTER (60K) is on sale.
+	var save := SaveGame.new()
+	for id: String in ["stock_40", "stock_50", "storage_1", "stock_100", "stock_125", "stock_160", "storage_2", "storage_3",
+			"stock_1000", "storage_4", "stock_2000", "stock_3000", "storage_5", "stock_6000", "storage_6", "stock_15000",
+			"stock_30000", "stock_60000"]:
+		UpgradeTree.apply_effect(Projector.node_data(id), save)
+	assert_int(save.storage_cap).is_greater_equal(DepotResearch.node_data("war_cap_2").also.stock)
 
 
 func test_field_headcount_bought_before_the_field_workforce_form_stays_bought() -> void:

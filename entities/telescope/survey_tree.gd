@@ -400,7 +400,7 @@ static func can_hold(id: String, save: SaveGame) -> bool:
 
 
 static func can_buy(id: String, save: SaveGame) -> bool:
-	return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+	return can_hold(id, save) and UpgradeTree.can_pay(node_data(id), price_of(id, save), save)
 
 
 ## Pays for node `id` in its currency and raises its chain's level; false (nothing changes) if it

@@ -457,7 +457,7 @@ func _look(node: Dictionary, save: SaveGame) -> int:
 	var state := _state(node.id, save)
 	if state < 2:
 		return state
-	return 3 if save.get(currency_of(node)) >= rules.price_of(node.id, save) else 2
+	return 3 if can_pay(node, rules.price_of(node.id, save), save) else 2
 
 
 ## How an upgrade going from look `from` to `to` (_look) lights up: 1 opened (it was out of reach or
@@ -590,6 +590,19 @@ static func currency_of(node: Dictionary) -> String:
 	return node.get("currency", "coins")
 
 
+## Every currency node `node` costs at `price`, {currency: amount}: its own first, then its `also`
+## (a second cost, as on a desk card: {stock = 25000}).
+static func bill(node: Dictionary, price: int) -> Dictionary:
+	var all := {currency_of(node): price}
+	all.merge(node.get("also", {}))
+	return all
+
+
+## The save holds every currency of node `node`'s bill at `price`.
+static func can_pay(node: Dictionary, price: int, save: SaveGame) -> bool:
+	return UpgradeDesk.affords(save, bill(node, price))
+
+
 ## A node's price tag beside it (show_prices), and the same short form for a balance.
 const PRICE_TAG := {coins = "$%s", findings = "¶%s", stock = "%s CABBAGES", commendations = "%s COMMENDATIONS"}
 
@@ -604,15 +617,34 @@ static func price_tag(currency: String, amount: int) -> String:
 const COST_LINE := {coins = "COST $%s", findings = "COST ¶%s FINDINGS", stock = "COST %s CABBAGES", commendations = "COST %s COMMENDATIONS"}
 
 
-## A popup's cost line for node `node` at `price`, in its currency.
+## A popup's cost line for node `node` at `price`, in its currency, then its `also` ("+ 25K CABBAGES").
 static func cost_text(node: Dictionary, price: int) -> String:
-	return TranslationServer.translate(COST_LINE.get(currency_of(node), COST_LINE.coins)) % Num.text(price)
+	var parts := cost_parts(node, price)
+	return "".join(parts.map(func(part: Array) -> String: return part[1]))
+
+
+## Node `node`'s cost line at `price` cut into [currency, text]: the COST line, then " + " and each `also`.
+static func cost_parts(node: Dictionary, price: int) -> Array:
+	var parts := []
+	var all := bill(node, price)
+	for currency: String in all:
+		parts.append([currency, " + " + price_tag(currency, all[currency]) if parts.size() > 0
+				else TranslationServer.translate(COST_LINE.get(currency, COST_LINE.coins)) % Num.text(price)])
+	return parts
+
+
+## Node `node`'s price tag beside it at `price` (show_prices): "¶60K + 25K CABBAGES".
+static func node_tag(node: Dictionary, price: int) -> String:
+	var all := bill(node, price)
+	return " + ".join(all.keys().map(func(currency: String) -> String: return price_tag(currency, all[currency])))
 
 
 ## Takes node `node`'s `price` from the save in its currency (cabbages come off the stock, plain ones
 ## first, as on the desk: UpgradeDesk.pay).
 static func pay(node: Dictionary, price: int, save: SaveGame) -> void:
-	UpgradeDesk.pay(save, currency_of(node), price)
+	var all := bill(node, price)
+	for currency: String in all:
+		UpgradeDesk.pay(save, currency, all[currency])
 
 
 ## Debug builds only (`debug`; a double-click on a node): node `id` of tree `tree` bought free through
@@ -621,12 +653,13 @@ static func pay(node: Dictionary, price: int, save: SaveGame) -> void:
 static func buy_free(tree: Script, id: String, save: SaveGame, debug: bool) -> bool:
 	if not debug or not tree.can_hold(id, save):
 		return false
-	var currency := currency_of(tree.node_data(id))
-	var price: int = tree.price_of(id, save)
-	save.set(currency, save.get(currency) + price)
+	var all := bill(tree.node_data(id), tree.price_of(id, save))
+	for currency: String in all:
+		save.set(currency, save.get(currency) + all[currency])
 	if tree.buy(id, save):
 		return true
-	save.set(currency, save.get(currency) - price)
+	for currency: String in all:
+		save.set(currency, save.get(currency) - all[currency])
 	return false
 
 
@@ -1275,7 +1308,7 @@ func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, 
 	# paid or waits, but never past reading (TAG_ALPHA).
 	if show_prices and not is_bought:
 		var tag_size := int(clampf(r * 0.55, 9.0, 30.0))
-		canvas.draw_string(font, at + Vector2(r + 6.0, tag_size * 0.36), price_tag(currency_of(node), rules.price_of(node.id, save)),
+		canvas.draw_string(font, at + Vector2(r + 6.0, tag_size * 0.36), node_tag(node, rules.price_of(node.id, save)),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, Color(ink, maxf(alpha, TAG_ALPHA) * fade))
 
 
@@ -1392,7 +1425,7 @@ static func next_pick(tree: Script, ids: Array, save: SaveGame) -> Dictionary:
 		return {state = "later"}
 	var open := shown.filter(func(id: String) -> bool: return tree.is_reachable(id, save) and tree.locked_by(id, save) == "")
 	var paid := open.filter(func(id: String) -> bool:
-		return save.get(currency_of(tree.node_data(id))) >= tree.price_of(id, save))
+		return can_pay(tree.node_data(id), tree.price_of(id, save), save))
 	for pool: Array in [[paid, "buy"], [open, "short"], [shown, "locked"]]:
 		if not pool[0].is_empty():
 			var best: String = pool[0][0]
@@ -1765,11 +1798,14 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 		return
 	var is_bought: bool = rules.is_bought(node.id, save)
 	var price: int = rules.price_of(node.id, save)
-	var cost := tr("APPROVED") if is_bought else cost_text(node, price)
-	var short: bool = not is_bought and save.get(currency_of(node)) < price
-	# Refused: the price flashes a brighter red ink, fading with the shake.
+	# Refused: the price flashes a brighter red ink, fading with the shake. Each currency short is
+	# red on its own, so a two-currency bill says which it lacks.
 	var flash := warn.lightened(0.45 * _shake / SHAKE_TIME)
-	_draw_cost(pos + Vector2(16, height - 16), cost, Color(flash, lit) if short else text)
+	var parts := [["", tr("APPROVED")]] if is_bought else cost_parts(node, price)
+	var x := 16.0
+	for part: Array in parts:
+		var short: bool = not is_bought and save.get(part[0]) < bill(node, price)[part[0]]
+		x += _draw_cost(pos + Vector2(x, height - 16), part[1], Color(flash, lit) if short else text)
 
 
 ## Node `node`'s count line while it is not bought (SurveyGate.line through LateGame: {text, icon, met}); {} for a
@@ -1789,16 +1825,17 @@ func _draw_gate(at: Vector2, gate: Dictionary, lit: float) -> void:
 
 
 ## A popup's cost line at `at` (its baseline): the ¶ figure in price_font (the Findings counter's
-## face), the words before it in `font`.
-func _draw_cost(at: Vector2, cost: String, color: Color) -> void:
+## face), the words before it in `font`. Its width.
+func _draw_cost(at: Vector2, cost: String, color: Color) -> float:
 	var sign_at := cost.find("¶")
 	if price_font == null or sign_at < 0:
 		_top.draw_string(font, at, cost, HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, 24, color)
-		return
+		return font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	var words := cost.left(sign_at)
 	_top.draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, color)
-	var figure_at := at + Vector2(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x, 0)
-	_top.draw_string(price_font, figure_at, cost.substr(sign_at), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, color)
+	var figure_x := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	_top.draw_string(price_font, at + Vector2(figure_x, 0), cost.substr(sign_at), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, color)
+	return figure_x + price_font.get_string_size(cost.substr(sign_at), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 
 
 ## The lines under a category's description for next_pick `pick`, each [text, size, warn?, cost?]:

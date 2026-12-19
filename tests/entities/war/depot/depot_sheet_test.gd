@@ -264,6 +264,7 @@ func test_buying_a_general_node_pays_findings_into_tree_bought_and_war_rules_fee
 	var save := SaveManager.save
 	save.coins = 100000000
 	save.findings = 100000000
+	save.stock = 100000  # FIELD HEADCOUNT takes cabbages too.
 	save.stamped.append("bigger_armies")  # FIELD HEADCOUNT waits for it.
 	var cap := WarRules.army_cap(save)
 	var fight := WarRules.fight_seconds(save)
@@ -273,6 +274,7 @@ func test_buying_a_general_node_pays_findings_into_tree_bought_and_war_rules_fee
 	tree._process(UpgradeTree.HOLD_TIME + 0.01)
 	assert_bool(save.tree_bought.has("war_cap_1")).is_true()
 	assert_int(save.findings).is_equal(100000000 - DepotResearch.price_of("war_cap_1", save))
+	assert_int(save.stock).is_equal(100000 - 25000)
 	assert_int(save.coins).is_equal(100000000)  # The GENERAL programme never takes coins.
 	assert_int(WarRules.army_cap(save)).is_equal(cap + WarRules.NODE_CAP)
 	assert_bool(DepotResearch.buy("war_time_1", save)).is_true()

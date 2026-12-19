@@ -63,13 +63,13 @@ const GENERAL := [
 	{id = "war_training_3", lock = "unit_pult", parent = "war_training_2", at = Vector2(-0.959, -0.212), icon = "hand", currency = "findings", price = 40000,
 		title = "ACCELERATED ONBOARDING",
 		body = "Hired on Monday, deployed on Monday.\nTraining takes another 25% less time."},
-	{id = "war_cap_1", lock = "bigger_armies", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", currency = "findings", price = 12000,
+	{id = "war_cap_1", lock = "bigger_armies", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", currency = "findings", price = 60000, also = {stock = 25000},
 		title = "FIELD HEADCOUNT",
 		body = "The field has been found to hold more staff.\nYour staff limit rises by 2."},
-	{id = "war_cap_2", lock = "tactics", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", currency = "findings", price = 30000,
+	{id = "war_cap_2", lock = "tactics", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", currency = "findings", price = 120000, also = {stock = 35000},
 		title = "REGIONAL DIVISION",
 		body = "A division needs a regional manager. You.\nYour staff limit rises by 2 more."},
-	{id = "war_cap_3", lock = "unit_pult", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", currency = "findings", price = 60000,
+	{id = "war_cap_3", lock = "unit_pult", parent = "war_cap_2", at = Vector2(0.959, -0.512), icon = "chair", currency = "findings", price = 150000,
 		title = "STANDING WORKFORCE",
 		body = "They are never sent home. There is no home.\nYour staff limit rises by 2 more."},
 	{id = "war_retreat_1", parent = "dept_general", at = Vector2(0.365, -0.212), icon = "belt", currency = "findings", price = 25000,
@@ -358,7 +358,7 @@ static func can_buy(id: String, save: SaveGame) -> bool:
 	if is_dept(id) or node_data(id).is_empty():
 		return false
 	if is_general(id):
-		return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+		return can_hold(id, save) and UpgradeTree.can_pay(node_data(id), price_of(id, save), save)
 	return WarRules.can_buy_research(save, id)
 
 
@@ -399,5 +399,5 @@ static func drawn_key(save: SaveGame) -> Array:
 	var covered := 0
 	for node: Dictionary in NODES:
 		if not is_dept(node.id):
-			covered += int(save.get(UpgradeTree.currency_of(node)) >= price_of(node.id, save))
+			covered += int(UpgradeTree.can_pay(node, price_of(node.id, save), save))
 	return [save.stamped.size(), save.unit_research.size(), save.tree_bought.size(), covered]
