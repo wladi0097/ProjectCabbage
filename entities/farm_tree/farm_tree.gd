@@ -604,15 +604,14 @@ static func can_hold(id: String, save: SaveGame) -> bool:
 
 ## Holdable, and the save has its price in its currency (coins or Findings).
 static func can_buy(id: String, save: SaveGame) -> bool:
-	return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+	return can_hold(id, save) and UpgradeTree.can_pay(node_data(id), price_of(id, save), save)
 
 
 ## Pays for node `id` in its currency and applies it; false (and nothing changes) if it can't be bought.
 static func buy(id: String, save: SaveGame) -> bool:
 	if not can_buy(id, save):
 		return false
-	var currency := UpgradeTree.currency_of(node_data(id))
-	save.set(currency, save.get(currency) - price_of(id, save))
+	UpgradeTree.pay(node_data(id), price_of(id, save), save)
 	save.farm_bought.append(id)
 	UpgradeTree.apply_effect(node_data(id), save)
 	return true

@@ -696,7 +696,7 @@ func test_holding_a_pan_key_never_loses_the_tree_off_the_view() -> void:
 	assert_float(tree._pan.x).is_greater(0.0)
 
 
-## A two-node tree paid in the newer currencies: one node in cabbages, one in commendations.
+## A tree paid in the newer currencies: one node in cabbages, one in commendations, one in Findings and cabbages.
 class OtherCurrencies:
 	const THEMES := []
 	const NODES := [
@@ -704,6 +704,8 @@ class OtherCurrencies:
 			title = "CRATE", body = "In cabbages."},
 		{id = "medal_node", parent = "", at = Vector2(0.5, 0.0), icon = "chair", price = 1000, currency = "commendations",
 			title = "MEDAL", body = "In commendations."},
+		{id = "pair_node", parent = "", at = Vector2(0.0, 0.5), icon = "chair", price = 500, currency = "findings", also = {stock = 300},
+			title = "PAIR", body = "In Findings and cabbages."},
 	]
 
 	static func node_data(id: String) -> Dictionary:
@@ -737,7 +739,7 @@ class OtherCurrencies:
 		return is_shown(id, save) and not is_bought(id, save)
 
 	static func can_buy(id: String, save: SaveGame) -> bool:
-		return can_hold(id, save) and save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+		return can_hold(id, save) and UpgradeTree.can_pay(node_data(id), price_of(id, save), save)
 
 	static func buy(id: String, save: SaveGame) -> bool:
 		if not can_buy(id, save):
@@ -785,6 +787,40 @@ func test_a_node_priced_in_commendations_is_paid_from_commendations() -> void:
 	assert_int(save.commendations).is_equal(500)
 	assert_int(save.coins).is_equal(5000)
 	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("medal_node"), 1000))).is_equal("COST 1K COMMENDATIONS")
+
+
+func test_a_node_with_a_second_cost_cannot_be_bought_while_either_is_short() -> void:
+	var save := SaveGame.new()
+	save.findings = 500
+	save.stock = 299
+	assert_bool(OtherCurrencies.can_buy("pair_node", save)).is_false()  # Cabbages short.
+	save.findings = 499
+	save.stock = 300
+	assert_bool(OtherCurrencies.can_buy("pair_node", save)).is_false()  # Findings short.
+	assert_int(_tree(OtherCurrencies, save)._look(OtherCurrencies.node_data("pair_node"), save)).is_equal(2)  # Greyed.
+	save.findings = 500
+	assert_bool(OtherCurrencies.can_buy("pair_node", save)).is_true()
+
+
+func test_buying_a_node_with_a_second_cost_takes_both_and_its_tag_shows_both() -> void:
+	var save := SaveGame.new()
+	save.findings = 800
+	save.stock = 1000
+	assert_bool(OtherCurrencies.buy("pair_node", save)).is_true()
+	assert_int(save.findings).is_equal(300)
+	assert_int(save.stock).is_equal(700)
+	var node := OtherCurrencies.node_data("pair_node")
+	assert_str(_in_english(UpgradeTree.node_tag.bind(node, 500))).is_equal("¶500 + 300 CABBAGES")
+	assert_str(_in_english(UpgradeTree.cost_text.bind(node, 500))).is_equal("COST ¶500 FINDINGS + 300 CABBAGES")
+
+
+func test_a_debug_double_click_hands_over_both_costs_of_a_two_currency_node() -> void:
+	var save := SaveGame.new()
+	var stock := save.stock
+	assert_bool(UpgradeTree.buy_free(OtherCurrencies, "pair_node", save, true)).is_true()
+	assert_bool(save.survey_tree.has("pair_node")).is_true()
+	assert_int(save.findings).is_equal(0)
+	assert_int(save.stock).is_equal(stock)
 
 
 ## What `text` returns with the game in English (the locale put back after).

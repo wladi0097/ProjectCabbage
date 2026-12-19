@@ -1653,7 +1653,7 @@ static func affordable(save: SaveGame) -> int:
 
 ## The save has node `id`'s price in its currency.
 static func covers(id: String, save: SaveGame) -> bool:
-	return save.get(UpgradeTree.currency_of(node_data(id))) >= price_of(id, save)
+	return UpgradeTree.can_pay(node_data(id), price_of(id, save), save)
 
 
 ## Whether the projector has been bought (desk card "projector").
@@ -1977,8 +1977,7 @@ static func requirement(id: String, save: SaveGame) -> Array:
 static func buy(id: String, save: SaveGame) -> bool:
 	if not can_buy(id, save):
 		return false
-	var currency := UpgradeTree.currency_of(node_data(id))
-	save.set(currency, save.get(currency) - price_of(id, save))
+	UpgradeTree.pay(node_data(id), price_of(id, save), save)
 	save.tree_bought.append(id)
 	apply(id, save)
 	return true
