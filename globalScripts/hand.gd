@@ -60,6 +60,8 @@ var locked_cursor := Input.MOUSE_MODE_VISIBLE
 var _model: HandModel
 ## Where the mouse ray last hit the hovered thing; frozen while it is held.
 var _point := Vector3.ZERO
+## Where the hand is on a fixed handle (the handle's own space): under the mouse while hovered, kept while held.
+var _on_handle := Vector3.ZERO
 ## The tooltip slip, the text it is waiting to show (or shows), and the hover left before it does.
 var _tip_slip := PanelContainer.new()
 var _tip_label := Label.new()
@@ -179,6 +181,9 @@ func _process(delta: float) -> void:
 		_model.move_to(_point + Basis(Vector3.UP, _model.heading) * Vector3(0.0, lift, back) * _model.size, delta)
 	elif (held != null or reaching) and (lent or _held_lent):
 		_model.move_to(_point + Vector3.UP * touching.grip_height, delta)  # On the lent point.
+	elif (held != null or reaching) and not carrying and not touching.get_parent() is RigidBody3D:
+		var thing := touching.get_parent() as Node3D
+		_model.move_to(handle_spot(thing, point_on_height(_point.y), held != null), delta)
 	elif held != null or reaching:
 		# On what it holds (held paper by its pinched corner) or on a hovered handle (half closed).
 		# A held physics body lags the mouse, so the mouse is reined in to it; elsewhere it stays put.
@@ -321,6 +326,16 @@ func point_on_height(height: float) -> Vector3:
 	var hit: Variant = Plane(Vector3.UP, height).intersects_ray(
 			camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
 	return hit if hit != null else Vector3(0.0, height, 0.0)
+
+
+## Where the hand goes on fixed handle `thing` (the phone, a lever; not a body that moves by itself):
+## hovered, `mouse` (where the mouse's ray meets the handle), so the hand stays under the mouse like the
+## map table's buttons instead of jumping onto the handle's centre; `holding`, the spot it took hold
+## of, riding with the handle as it swings.
+func handle_spot(thing: Node3D, mouse: Vector3, holding: bool) -> Vector3:
+	if not holding:
+		_on_handle = thing.global_transform.affine_inverse() * mouse
+	return thing.global_transform * _on_handle
 
 
 ## How high the fingertip floats over a button: tapping between TAP_LIFT.x and .y while

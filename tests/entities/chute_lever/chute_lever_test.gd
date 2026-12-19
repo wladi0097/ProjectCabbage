@@ -30,7 +30,8 @@ func test_the_chute_lever_only_appears_once_its_card_is_stamped() -> void:
 
 func test_a_hidden_lever_cannot_be_grabbed() -> void:
 	var lever := _lever(SaveGame.new())
-	assert_bool((lever.get_node("Arm/Handle/Shape") as CollisionShape3D).disabled).is_true()
+	for shape in _pick_shapes(lever):
+		assert_bool(shape.disabled).is_true()
 
 
 ## The hand grabs an Interactable at its body's centre: that is the black rubber grip at the arm's
@@ -38,6 +39,39 @@ func test_a_hidden_lever_cannot_be_grabbed() -> void:
 func test_the_hand_grabs_the_lever_by_its_rubber_grip_not_by_the_hub() -> void:
 	var handle := _lever(SaveGame.new()).get_node("Arm/Handle") as Node3D
 	assert_vector(handle.position).is_equal_approx(Vector3(0, 0.222, 0.037), Vector3.ONE * 0.01)
+
+
+func _pick_shapes(lever: ChuteLever) -> Array[CollisionShape3D]:
+	var out: Array[CollisionShape3D] = []
+	out.assign(lever.get_node("Arm/Handle").find_children("*", "CollisionShape3D", false, false))
+	return out
+
+
+## Whether arm point `at` (the Arm's frame) lies in one of the handle's pick shapes (cylinders).
+func _picks(lever: ChuteLever, at: Vector3) -> bool:
+	var arm := lever.get_node("Arm") as Node3D
+	for shape in _pick_shapes(lever):
+		var local := (arm.global_transform.affine_inverse() * shape.global_transform).affine_inverse() * at
+		var c := shape.shape as CylinderShape3D
+		if Vector2(local.x, local.z).length() <= c.radius and absf(local.y) <= c.height / 2.0:
+			return true
+	return false
+
+
+func test_the_levers_pick_area_is_its_grip_and_rod_a_centimetre_round_them_not_a_box_round_the_arm() -> void:
+	var lever := _lever(SaveGame.new())
+	var arm := lever.get_node("Arm") as Node3D
+	var mesh := lever.get_node("Arm/Lever") as MeshInstance3D
+	var drawn := arm.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+	for shape in _pick_shapes(lever):
+		var box := arm.global_transform.affine_inverse() * shape.global_transform * shape.shape.get_debug_mesh().get_aabb()
+		assert_bool(drawn.grow(0.013).encloses(box)).override_failure_message("%s reaches past the arm: %s" % [shape.name, box]).is_true()
+	# The rubber grip (chute_lever_geo.py: y 0.18..0.26, z -0.02..0.094) and the rod down to the hub are on it...
+	for at: Vector3 in [Vector3(0, 0.222, 0.037), Vector3(0.03, 0.222, -0.015), Vector3(0, 0.222, 0.09), Vector3(0, 0.1, 0)]:
+		assert_bool(_picks(lever, at)).override_failure_message("not picked at %s" % at).is_true()
+	# ...2 cm off the grip's round side, the corners a box round it held, and the hub are not.
+	for at: Vector3 in [Vector3(0.06, 0.222, 0.037), Vector3(0, 0.29, 0.037), Vector3(0.04, 0.27, 0.037), Vector3(0, -0.06, 0)]:
+		assert_bool(_picks(lever, at)).override_failure_message("picked at %s" % at).is_false()
 
 
 func test_pulling_the_lever_shuts_the_chute_and_pulling_again_opens_it() -> void:
