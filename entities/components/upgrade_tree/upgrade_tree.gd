@@ -32,6 +32,12 @@ const ZOOM_MAX := 2.5
 ## One wheel notch zooms by this factor, about the cursor.
 const ZOOM_STEP := 1.15
 const WIDEN := 1.6
+## A category pill's colour block, in pill heights (a sub-heading's narrower, it has no glyph), and the
+## air after it and after the title.
+const BLOCK := 1.1
+const BLOCK_SUB := 0.45
+const PILL_AIR := 0.3
+const PILL_END := 0.45
 ## A press that moves less than this (px) is a click (a hold), not a pan.
 const CLICK_PX := 8.0
 ## WASD / arrows (pan_* actions), held with the mouse on the tree, move the view this many view
@@ -107,6 +113,8 @@ const NOTCH_PITCH_MAX := 1.15
 @export var refused := Color(0.55, 0.12, 0.1)
 @export var warn := Color(0.85, 0.35, 0.3)
 @export var glow := Color(0.846, 0.888, 0.888, 0.25)
+## A category pill's body, the same for every category (its family colour is the block and the rim).
+@export var paper := Color(0.84, 0.84, 0.8)
 ## The projector lamp's slow shimmer on the nodes (pulse).
 @export var shimmer := false
 ## The hover popup drawn this many times its size, about the node (a host seen from afar: the
@@ -883,25 +891,20 @@ func _draw_headings(canvas: CanvasItem) -> void:
 	var wheel := _wheel()
 	var unit: Vector2 = wheel[1]
 	var r: float = wheel[2]
-	# Each theme's heading at the start of its branch: a green label plate like a department's (info
-	# only: no glyph, a thin rim, never held; hovered, it shows its category's popup).
+	# Each theme's heading at the start of its branch: a paper pill (info only, never held; hovered, it
+	# shows its category's popup) with its family colour as the block on its left and the rim.
 	for i in rules.THEMES.size():
 		if i >= _themes_shown.size() or not _themes_shown[i]:
 			continue
-		var heading := Num.home_size(rules.THEMES[i][0], _plate_font(r), font)
 		var box := theme_plate(rules.THEMES[i], unit, r, font)
-		_draw_plate(canvas, box, theme_tint(rules.THEMES[i], accent), Color(ink, 0.6), 2.0)
-		canvas.draw_string(font, Vector2(box.position.x, box.get_center().y + heading * 0.36), tr(rules.THEMES[i][0]),
-				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, heading, ink)
-	# A mixed branch's sub-headings, each in its part's colour, showing with its first node.
+		var icon := theme_icon(rules.THEMES[i])
+		_draw_pill(canvas, box, rules.THEMES[i][0], theme_tint(rules.THEMES[i], pill_accent()), icon, _plate_font(r), BLOCK if icon else BLOCK_SUB)
+	# A mixed branch's sub-headings, each in its part's colour, showing with its first node: a narrow
+	# colour block and no glyph.
 	for sub: Array in subheadings(rules):
 		if not _shown.has(sub[1]):
 			continue
-		var type_size := Num.home_size(sub[0], _plate_font(r), font)
-		var box := sub_plate(rules, sub, unit, r, font)
-		_draw_plate(canvas, box, sub[3], Color(ink, 0.6), 2.0)
-		canvas.draw_string(font, Vector2(box.position.x, box.get_center().y + type_size * 0.36), tr(sub[0]),
-				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, type_size, ink)
+		_draw_pill(canvas, sub_plate(rules, sub, unit, r, font), sub[0], sub[3], "", _plate_font(r), BLOCK_SUB)
 	# The hub: a cabbage cross-section, the one green thing on the tree.
 	canvas.draw_circle(Vector2.ZERO, r * 1.1, accent)
 	canvas.draw_circle(Vector2.ZERO, r * 1.1, ink, false, 3.0, true)
@@ -996,9 +999,14 @@ static func path_part(segments: Array, part: float) -> Array:
 	return out
 
 
-## A THEMES entry's family colour (its optional 5th field), else `fallback` (the tree's accent).
+## A THEMES entry's family colour (its optional 5th field; null for none), else `fallback` (the tree's accent).
 static func theme_tint(heading: Array, fallback: Color) -> Color:
-	return heading[4] if heading.size() > 4 else fallback
+	return heading[4] if heading.size() > 4 and heading[4] != null else fallback
+
+
+## A THEMES entry's glyph (its optional 6th field, a _draw_icon name), or "" for a heading with none.
+static func theme_icon(heading: Array) -> String:
+	return heading[5] if heading.size() > 5 else ""
 
 
 ## Tree `tree`'s sub-headings ([title, root, fraction, colour]: Projector.SUBHEADINGS), or none: pills
@@ -1015,7 +1023,7 @@ static func sub_spot(tree: Script, sub: Array) -> Vector2:
 
 ## A sub-heading's plate at wheel scale `unit` and node radius `r` (a heading's, on its spot).
 static func sub_plate(tree: Script, sub: Array, unit: Vector2, r: float, face: Font = FONT) -> Rect2:
-	return theme_plate([sub[0], sub_spot(tree, sub)], unit, r, face)
+	return theme_plate([sub[0], sub_spot(tree, sub)], unit, r, face, BLOCK_SUB)
 
 
 ## The index of the heading in `themes` whose first nodes include `id`, or -1.
@@ -1268,21 +1276,16 @@ func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, 
 				HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, Color(ink, maxf(alpha, TAG_ALPHA) * fade))
 
 
-## A department: info only, so a rounded plate in the hub's green with its glyph and name, never
+## A department: info only, so a pill like a category's with its glyph and name, never
 ## a circle (circles are bought). Closed (its cards or research missing) it is faded, a padlock for research.
 func _draw_dept(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, save: SaveGame) -> void:
 	var open: bool = rules.is_open(node.id, save)
 	var locked: bool = rules.is_reachable(node.id, save) and not open
 	var alpha := 1.0 if open else 0.45 if locked else 0.3
-	var line := Color(ink, alpha)
-	var box := _plate(node.id, at, r)
-	# Opaque (faded toward the ground, not see-through) so the edges under it stay hidden.
-	_draw_plate(canvas, box, ground.lerp(accent, alpha), line, 4.0 if open else 2.0)
-	var font_size := Num.home_size(node.title, _plate_font(r), font)
-	var icon_at := Vector2(box.position.x + box.size.y * 0.55, at.y)
-	_draw_icon("padlock" if locked else node.icon, icon_at, box.size.y * 0.3, line, canvas)
-	canvas.draw_string(font, Vector2(box.position.x + box.size.y, at.y + font_size * 0.36), tr(node.title),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, line)
+	# A category pill in its family colour (`tint`, else the muted accent) with a heavier, darker rim: the
+	# hub's departments.
+	_draw_pill(canvas, _plate(node.id, at, r), node.title, node.get("tint", pill_accent()), "padlock" if locked else node.icon,
+			_plate_font(r), BLOCK, alpha, 3.5 if open else 2.0, 0.45)
 
 
 ## A node title's type size for node radius `r` (before Num.home_size shrinks a long translation).
@@ -1295,24 +1298,32 @@ static func _plate_font(r: float) -> int:
 	return int(clampf(r * 0.7, 12.0, 32.0))
 
 
+## A pill's family colour where its tree has none (the dark screens): the hub's green, muted to about
+## half its saturation, so the hub stays the one bright green thing.
+func pill_accent() -> Color:
+	return Color.from_hsv(accent.h, accent.s * 0.45, accent.v * 0.75)
+
+
 func _plate(id: String, at: Vector2, r: float) -> Rect2:
 	return plate(rules.node_data(id).get("title", ""), at, r, font)
 
 
-## A department's plate around `at`, sized to its translated `title` with room for the glyph on its left.
+## A department's plate around `at`, sized to its translated `title` after its colour block (BLOCK).
 static func plate(title: String, at: Vector2, r: float, face: Font = FONT) -> Rect2:
 	var height := _plate_font(r) * 2.0
 	var font_size := Num.home_size(title, _plate_font(r), face)
-	var dims := Vector2(face.get_string_size(TranslationServer.translate(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + height * 1.45, height)
+	var dims := Vector2(face.get_string_size(TranslationServer.translate(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + height * (BLOCK + PILL_AIR + PILL_END), height)
 	return Rect2(at - dims / 2.0, dims)
 
 
 ## A theme's heading plate (`heading`: [title, spot, roots]) at wheel scale `unit` (px per unit) and
-## node radius `r`, sized to its translated title.
-static func theme_plate(heading: Array, unit: Vector2, r: float, face: Font = FONT) -> Rect2:
+## node radius `r`, sized to its translated title after its colour block (`block` heights wide: BLOCK
+## round its glyph; a sub-heading's, or a heading's with no glyph, BLOCK_SUB).
+static func theme_plate(heading: Array, unit: Vector2, r: float, face: Font = FONT, block := BLOCK) -> Rect2:
 	var height := _plate_font(r) * 2.0
 	var font_size := Num.home_size(heading[0], _plate_font(r), face)
-	var dims := Vector2(face.get_string_size(TranslationServer.translate(heading[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + height, height)
+	var pad := height * (minf(block, BLOCK if theme_icon(heading) else BLOCK_SUB) + PILL_AIR + PILL_END)
+	var dims := Vector2(face.get_string_size(TranslationServer.translate(heading[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + pad, height)
 	return Rect2(heading[1] * unit - dims / 2.0, dims)
 
 
@@ -1419,8 +1430,28 @@ static func flavour_lines(text: String, face: Font = FONT) -> int:
 	return 0 if flavour == "" else popup_lines(flavour, face).size()
 
 
-## A rounded box on `canvas`: `fill` inside, a `border` rim `width` wide.
-static func _draw_plate(canvas: CanvasItem, box: Rect2, fill: Color, border: Color, width: float) -> void:
+## A category pill `box` titled `title` (type `type_base` before a long title shrinks): paper, rimmed in `colour`, a block of
+## `colour` `block` heights wide on its left with glyph `icon` (if any) centred in it, the title in ink after it.
+## `fade` < 1 sinks it toward the ground (opaque, so edges under it stay hidden); `rim` px of rim,
+## `darken` of it darker than the block.
+func _draw_pill(canvas: CanvasItem, box: Rect2, title: String, colour: Color, icon: String, type_base: int, block: float,
+		fade := 1.0, rim := 2.0, darken := 0.0) -> void:
+	var h := box.size.y
+	var tint := ground.lerp(colour, fade)
+	var line := Color(ink, fade)
+	_draw_plate(canvas, box, ground.lerp(paper, fade), tint.darkened(darken), rim)
+	var left := Rect2(box.position, Vector2(h * block, h))
+	_draw_plate(canvas, left, tint, tint, rim, true)
+	if not icon.is_empty():
+		_draw_icon(icon, left.get_center(), h * 0.3, line, canvas)
+	var type_size := Num.home_size(title, type_base, font)
+	canvas.draw_string(font, Vector2(left.end.x + h * PILL_AIR, box.get_center().y + type_size * 0.36), tr(title),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, type_size, line)
+
+
+## A rounded box on `canvas`: `fill` inside, a `border` rim `width` wide (`left_only`: only its left
+## corners rounded, a pill's colour block).
+static func _draw_plate(canvas: CanvasItem, box: Rect2, fill: Color, border: Color, width: float, left_only := false) -> void:
 	# One stylebox, re-set per plate: draw() records its polygons at once, so reuse is safe.
 	if _plate_style == null:
 		_plate_style = StyleBoxFlat.new()
@@ -1429,7 +1460,11 @@ static func _draw_plate(canvas: CanvasItem, box: Rect2, fill: Color, border: Col
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(int(width))
-	style.set_corner_radius_all(int(box.size.y * 0.25))
+	var corner := int(box.size.y * 0.25)
+	style.set_corner_radius_all(corner)
+	if left_only:
+		style.corner_radius_top_right = 0
+		style.corner_radius_bottom_right = 0
 	style.draw(canvas.get_canvas_item(), box)
 
 
@@ -1504,6 +1539,106 @@ func _draw_icon(icon: String, at: Vector2, s: float, color: Color, canvas: Canva
 					at + Vector2(-s * 0.3, -s * 0.05)]), color)
 			c.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s * 0.2), at + Vector2(s * 0.7, -s * 0.85),
 					at + Vector2(s * 0.35, -s * 0.15)]), color)
+		"cart":
+			# A trolley: handle, basket, two wheels.
+			c.draw_polyline(_glyph(at, s, [-1.0, -0.7, -0.7, -0.7, -0.45, 0.3, 0.75, 0.3, 0.9, -0.4, -0.6, -0.4]), color, 2.5, true)
+			for x: float in [-0.3, 0.55]:
+				c.draw_circle(at + Vector2(s * x, s * 0.7), s * 0.2, color)
+		"ingot":
+			# Three gold bars, two under one.
+			for bar: Array in [[-0.95, 0.75, -0.05, 0.1], [0.05, 0.75, 0.95, 0.1], [-0.45, -0.05, 0.45, -0.7]]:
+				c.draw_colored_polygon(_glyph(at, s, [bar[0], bar[1], bar[2], bar[1], bar[2] - 0.15, bar[3], bar[0] + 0.15, bar[3]]), color)
+		"coin":
+			c.draw_arc(at, s * 0.85, 0.0, TAU, 24, color, 2.5, true)
+			c.draw_string(font, at + Vector2(-s, s * 0.45), "$", HORIZONTAL_ALIGNMENT_CENTER, s * 2.0, int(s * 1.3), color)
+		"carton":
+			# A taped carton: a lid seam and the tape over it.
+			c.draw_rect(Rect2(at + Vector2(-s * 0.85, -s * 0.7), Vector2(s * 1.7, s * 1.4)), color, false, 2.5)
+			c.draw_line(at + Vector2(-s * 0.85, -s * 0.25), at + Vector2(s * 0.85, -s * 0.25), color, 2.0)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.18, -s * 0.7), Vector2(s * 0.36, s * 0.75)), color)
+		"safe":
+			# A safe door: its dial and the handle.
+			c.draw_rect(Rect2(at - Vector2(s, s) * 0.85, Vector2(s, s) * 1.7), color, false, 2.5)
+			c.draw_arc(at + Vector2(-s * 0.12, 0), s * 0.55, 0.0, TAU, 18, color, 3.0, true)
+			c.draw_circle(at + Vector2(-s * 0.12, 0), s * 0.16, color)
+			c.draw_line(at + Vector2(s * 0.62, -s * 0.45), at + Vector2(s * 0.62, s * 0.45), color, 3.5)
+		"shears":
+			# Shears: two blades crossed at a pivot over two finger rings.
+			for side: float in [-1.0, 1.0]:
+				c.draw_line(at + Vector2(side * s * 0.38, s * 0.35), at + Vector2(-side * s * 0.35, -s * 0.95), color, 3.0)
+				c.draw_arc(at + Vector2(side * s * 0.5, s * 0.62), s * 0.27, 0.0, TAU, 12, color, 2.5, true)
+		"cabinet":
+			# A filing cabinet: three drawers, a pull on each.
+			c.draw_rect(Rect2(at + Vector2(-s * 0.7, -s * 0.9), Vector2(s * 1.4, s * 1.8)), color, false, 2.5)
+			for y: float in [-0.3, 0.3]:
+				c.draw_line(at + Vector2(-s * 0.7, s * y), at + Vector2(s * 0.7, s * y), color, 2.0)
+			for y: float in [-0.6, 0.0, 0.6]:
+				c.draw_line(at + Vector2(-s * 0.25, s * y), at + Vector2(s * 0.25, s * y), color, 2.5)
+		"tie":
+			c.draw_colored_polygon(_glyph(at, s, [-0.3, -0.95, 0.3, -0.95, 0.15, -0.55, -0.15, -0.55]), color)
+			c.draw_colored_polygon(_glyph(at, s, [-0.15, -0.45, 0.15, -0.45, 0.42, 0.6, 0.0, 0.95, -0.42, 0.6]), color)
+		"briefcase":
+			c.draw_rect(Rect2(at + Vector2(-s * 0.3, -s * 0.75), Vector2(s * 0.6, s * 0.4)), color, false, 2.5)
+			c.draw_rect(Rect2(at + Vector2(-s * 0.95, -s * 0.4), Vector2(s * 1.9, s * 1.2)), color)
+		"person":
+			# Head and shoulders, as on a staff pass.
+			c.draw_circle(at + Vector2(0, -s * 0.5), s * 0.35, color)
+			c.draw_colored_polygon(_glyph(at, s, [-0.75, 0.9, -0.65, 0.2, -0.3, 0.0, 0.3, 0.0, 0.65, 0.2, 0.75, 0.9]), color)
+		"people":
+			for x: float in [-0.5, 0.5]:
+				_draw_icon("person", at + Vector2(s * x, s * 0.2), s * 0.7, color, c)
+		"flask":
+			c.draw_polyline(_glyph(at, s, [-0.2, -0.9, -0.2, -0.3, -0.75, 0.8, 0.75, 0.8, 0.2, -0.3, 0.2, -0.9]), color, 2.5, true)
+			c.draw_line(at + Vector2(-s * 0.4, -s * 0.9), at + Vector2(s * 0.4, -s * 0.9), color, 2.5)
+			c.draw_colored_polygon(_glyph(at, s, [-0.55, 0.35, 0.55, 0.35, 0.75, 0.8, -0.75, 0.8]), color)
+		"press":
+			# Squeezed from both sides: an arrow in on a block from each.
+			c.draw_rect(Rect2(at - Vector2(s, s) * 0.3, Vector2(s, s) * 0.6), color)
+			for side: float in [-1.0, 1.0]:
+				c.draw_line(at + Vector2(side * s, 0), at + Vector2(side * s * 0.6, 0), color, 3.5)
+				c.draw_colored_polygon(_glyph(at, s, [side * 0.38, 0.0, side * 0.72, -0.42, side * 0.72, 0.42]), color)
+		"trefoil":
+			# The radiation mark: three solid blades round a dot.
+			c.draw_circle(at, s * 0.16, color)
+			for k in 3:
+				var blade := PackedVector2Array()
+				var mid := -PI / 2.0 + k * TAU / 3.0
+				for step in 7:
+					blade.append(at + Vector2.from_angle(mid - PI / 6.0 + step * PI / 18.0) * s * 0.95)
+				for step in 7:
+					blade.append(at + Vector2.from_angle(mid + PI / 6.0 - step * PI / 18.0) * s * 0.3)
+				c.draw_colored_polygon(blade, color)
+		"bulb":
+			# A bulb: the glass with its filament, a screw cap of two bands.
+			c.draw_arc(at + Vector2(0, -s * 0.3), s * 0.58, 0.0, TAU, 20, color, 2.5, true)
+			c.draw_polyline(_glyph(at, s, [-0.2, 0.2, -0.2, -0.3, 0.0, -0.45, 0.2, -0.3, 0.2, 0.2]), color, 2.0, true)
+			for band in 2:
+				c.draw_rect(Rect2(at + Vector2(-s * 0.3, s * (0.36 + band * 0.27)), Vector2(s * 0.6, s * 0.18)), color)
+		"snowflake":
+			for k in 6:
+				var arm := Vector2.UP.rotated(k * TAU / 6.0)
+				c.draw_line(at, at + arm * s * 0.95, color, 2.5)
+				for tick: float in [-0.7, 0.7]:
+					c.draw_line(at + arm * s * 0.55, at + (arm * 0.55 + arm.rotated(tick) * 0.3) * s, color, 2.0)
+		"chart":
+			c.draw_polyline(_glyph(at, s, [-0.9, -0.95, -0.9, 0.85, 0.95, 0.85]), color, 2.5)
+			for bar in 3:
+				var tall := 0.45 + bar * 0.4
+				c.draw_rect(Rect2(at + Vector2(s * (-0.6 + bar * 0.5), s * (0.7 - tall)), Vector2(s * 0.3, s * tall)), color)
+		"office":
+			# A block of the Head Office: windows in a grid.
+			c.draw_rect(Rect2(at + Vector2(-s * 0.65, -s * 0.95), Vector2(s * 1.3, s * 1.9)), color, false, 2.5)
+			for row in 3:
+				for col in 2:
+					c.draw_rect(Rect2(at + Vector2(s * (-0.4 + col * 0.5), s * (-0.7 + row * 0.5)), Vector2(s * 0.3, s * 0.3)), color)
+
+
+## Flat x, y pairs (in units of `s`) as points round `at`, for a glyph's outline.
+static func _glyph(at: Vector2, s: float, xy: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(0, xy.size(), 2):
+		out.append(at + Vector2(xy[i], xy[i + 1]) * s)
+	return out
 
 
 func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: float, area: Rect2) -> void:

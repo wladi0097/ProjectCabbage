@@ -2528,7 +2528,7 @@ static func _luminance(c: Color) -> float:
 
 func test_every_projector_theme_has_a_family_colour() -> void:
 	for theme: Array in Projector.THEMES:
-		assert_int(theme.size()).override_failure_message(theme[0]).is_equal(5)
+		assert_int(theme.size()).override_failure_message(theme[0]).is_greater_equal(5)
 		assert_bool(theme[4] is Color).override_failure_message(theme[0]).is_true()
 	assert_that(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "research_mult_1")][4]).is_equal(Projector.LAB)
 	assert_that(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "coin_limit_1")][4]).is_equal(Projector.BRASS)
@@ -2540,8 +2540,10 @@ func test_every_pill_colour_is_a_faded_paper_tint_far_below_the_cabbage_green() 
 		assert_float(colour.s).override_failure_message(str(colour)).is_less(tree.accent.s * 0.4)
 
 
-func test_every_theme_headings_ink_reads_on_its_plate() -> void:
+func test_every_pills_title_reads_in_ink_on_paper_and_its_glyph_in_ink_on_its_colour_block() -> void:
 	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
+	assert_float(_contrast(tree.paper, tree.ink)).is_greater_equal(4.5)
+	assert_float(tree.paper.s).is_less(0.1)  # Plain paper, the same for every category.
 	for theme: Array in Projector.THEMES:
 		assert_float(_contrast(UpgradeTree.theme_tint(theme, tree.accent), tree.ink)).override_failure_message(theme[0]) \
 				.is_greater_equal(4.5)
@@ -2617,3 +2619,12 @@ func test_a_branch_that_gives_two_things_is_split_into_sub_headings_in_each_thin
 	assert_that(tints["condense_2"]).is_equal(Projector.LEAF)
 	assert_that(tints["condense_research"]).is_equal(Projector.LAB)
 	assert_that(tints["condense_gold"]).is_equal(Projector.LAMP)
+
+
+func test_the_hubs_departments_wear_a_muted_family_colour_not_the_bright_green() -> void:
+	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
+	for node: Dictionary in Projector.NODES:
+		if node.get("dept", false):
+			var tint: Color = node.get("tint", tree.accent)
+			assert_float(tint.s).override_failure_message(node.id).is_less(tree.accent.s * 0.4)
+			assert_float(_contrast(tint, tree.ink)).override_failure_message(node.id).is_greater_equal(4.5)
