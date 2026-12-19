@@ -40,7 +40,7 @@ const NODES := [
 	# the yard (FarmScreen.SLOTS). ¶30,000, tractor ¶40,000; the fifth hand comes in the war with the
 	# restructuring charges, the fifth tractor with OPERATIONS REVIEW I (Projector.GATE_CARDS; user
 	# 2026-12-18: CH2 ran out before the war), ¶80,000 / ¶90,000 (tools/pace.py ch3: a few minutes of the war's ¶ each).
-	{id = "hand_4", parent = "hand_3", at = Vector2(-1.95, -1.32), icon = "hand", price = 30000, currency = "findings",
+	{id = "hand_4", parent = "hand_3", at = Vector2(-1.95, -1.32), icon = "hand", price = 150000, currency = "findings",
 		needs = ["structured_farm"], add = {farm_hands = 1}, title = "FOURTH FARM HAND",
 		body = "A second bunkhouse has been requisitioned. It was the first one's shed.\nOne more farm hand plants empty squares: 3 to 4 hands."},
 	{id = "hand_5", parent = "hand_4", at = Vector2(-2.4, -1.62), icon = "hand", price = 80000, currency = "findings",
@@ -81,8 +81,8 @@ Farm hands carry one more seed per trip and plant one more square before returni
 	{id = "estate_licence", parent = "tractor_route", at = Vector2(1.6, -0.45), icon = "lens", price = 2500,
 		currency = "findings", needs_farm = true, title = "ESTATE HARVEST LICENCE",
 		body = "Leased machinery may now enter leased land.\nTractors harvest farm squares too. Until then you pull them yourself."},
-	{id = "tractor_shift", parent = "tractor_2", at = Vector2(0.55, -0.95), icon = "clock", price = 1600, currency = "findings",
-		add = {farm_tractor_shift = 1}, title = "DOUBLE SHIFT",
+	{id = "tractor_shift", parent = "tractor_2", at = Vector2(0.55, -0.95), icon = "clock", price = 16000, currency = "findings",
+		needs = ["archive_capacity"], add = {farm_tractor_shift = 1}, title = "DOUBLE SHIFT",
 		body = "The night shift is the day shift, continued.
 Tractors harvest one more ripe square before returning to the yard."},
 	# Tractors take two more squares a trip, as the farm hands' SEED SATCHELS: with the express
@@ -142,7 +142,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	{id = "farm_hand_2", parent = "farm_hand_1", at = Vector2(0.5, -1.87), icon = "hand", price = 12000, currency = "findings",
 		needs = ["archive_capacity"], add = {farm_hand_share = 0.25}, title = "ESTATE WALKABOUT",
 		body = "You are seen in the fields. The fields are informed in advance.\nA farm square you pull by hand gets 50% of GREEN THUMB's bonus, not 25%."},
-	{id = "farm_hand_3", parent = "farm_hand_2", at = Vector2(0.95, -1.65), icon = "hand", price = 30000, currency = "findings",
+	{id = "farm_hand_3", parent = "farm_hand_2", at = Vector2(0.95, -1.65), icon = "hand", price = 350000, currency = "findings",
 		needs = ["archive_capacity"], add = {farm_hand_share = 0.5}, title = "FULL ENDORSEMENT",
 		body = "Head office has signed your thumb.\nA farm square you pull by hand gets all of GREEN THUMB's bonus, not 50%."},
 	# Golden squares (desk card golden_cabbage): how often one grows golden (save.golden_chance). What a
@@ -185,7 +185,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	{id = "farm_mult_1", parent = "", at = Vector2(-1.55, 0.05), icon = "sprout", price = 15000, currency = "findings",
 		needs = ["archive_capacity"], needs_farm = true, add = {farm_square_mult = 5.0}, title = "YIELD TARGETS",
 		body = "The farm has been informed of its potential.\nEvery farm square harvests 15× a plain square's cabbages, not 10×."},
-	{id = "farm_mult_2", parent = "farm_mult_1", at = Vector2(-1.6, 0.55), icon = "sprout", price = 60000, currency = "findings",
+	{id = "farm_mult_2", parent = "farm_mult_1", at = Vector2(-1.6, 0.55), icon = "sprout", price = 111000, currency = "findings",
 		needs = ["structured_farm"], add = {farm_square_mult = 5.0}, title = "SHARED SERVICES",
 		body = "Every farm now shares one accountant.\nEvery farm square harvests 20× a plain square's cabbages, not 15×."},
 	{id = "farm_mult_3", parent = "farm_mult_2", at = Vector2(-1.6, 1.05), icon = "sprout", price = 100000, currency = "findings",
