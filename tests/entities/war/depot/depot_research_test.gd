@@ -78,7 +78,7 @@ func test_each_war_chains_second_step_waits_for_tactics_and_its_third_for_the_pu
 
 func test_field_headcount_is_padlocked_until_the_field_workforce_form_is_stamped() -> void:
 	var save := _before_card("bigger_armies")
-	save.coins = 1000000000
+	save.findings = 1000000000  # The GENERAL programme is paid in Findings.
 	assert_bool(DepotResearch.is_reachable("war_cap_1", save)).is_true()
 	assert_bool(DepotResearch.can_buy("war_cap_1", save)).is_false()
 	assert_array(DepotResearch.requirement("war_cap_1", save)).contains(["LOCKED", "EXPAND THE FIELD WORKFORCE"])
