@@ -90,7 +90,8 @@ const World := preload("res://entities/map_table/world_register.gd")
 ## farms-first player of the 2026-11-15 playtest. The fourth $470,000 and the fifth $480,000 (2026-12-19,
 ## playtest: 20 min from the third farm to the fourth was too long, about 10 min wanted, and haggling
 ## the fourth should reach ~$300K): both haggled fit the first coin limit ($500K, no WALL SAFE needed);
-## tools/pace.py ch3: third to fourth ~11 min, fourth to fifth (BRIBERY's $350K too) ~11 min.
+## tools/pace.py ch3: third to fourth ~3.5 min, fourth to fifth (BRIBERY's $350K too) ~7.5 min; the 2026-12-19
+## playtester (~$50K a minute) ~7 and ~13 min.
 const PRICES: Array[Dictionary] = [
 	{coins = 60000},
 	{coins = 200000},
