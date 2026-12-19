@@ -107,9 +107,12 @@ func test_the_lettering_is_printed_on_the_paper_so_it_rolls_up_with_it() -> void
 		if id != "war":  # The war sheet is all battlefield: no lettering on its paper.
 			assert_int(_labels(sheet).size()).override_failure_message(id).is_greater(20)
 		# The only lettering off the paper is the name tag on its roll (and the war's control box, a desk prop,
-		# the world sheet's bandit camp marker, a pin stuck in it with its paper tag, and its unrest clock lying on it).
+		# the world sheet's bandit camp marker, a pin stuck in it with its paper tag, and its unrest clock lying on it,
+		# and the war's SPACE OCCUPIED warning, floating over a dragged figure, never printed).
 		var off_paper := sheet.find_children("*", "Label3D", true, false).filter(func(l: Node) -> bool:
-			for prop: String in ["Control", "Camp", "UnrestClock"]:
+			for prop: String in ["Control", "Camp", "UnrestClock", "Occupied"]:
+				if sheet.has_node(prop) and sheet.get_node(prop) == l:
+					return false
 				if sheet.has_node(prop) and sheet.get_node(prop).is_ancestor_of(l):
 					return false
 			return true)
