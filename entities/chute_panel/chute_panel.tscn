@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/chute_panel/chute_panel.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://entities/components/cog_switch.tscn" id="2_switch"]
+[ext_resource type="PackedScene" path="res://entities/chute_panel/chute_sheet.tscn" id="3_sheet"]
+
+[node name="ChutePanel" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Switch" parent="." instance=ExtResource("2_switch")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+visible = false
+tooltip = "Chute panel: cabbages by kind, the release rate, open or shut. The lamp is lit while the chute is open."
+
+[node name="Sheet" parent="." instance=ExtResource("3_sheet")]

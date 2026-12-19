@@ -606,6 +606,12 @@ Every 2 s the coins on the desk merge: 5 × $1 into a $5, 2 × $5 into a $10 and
 	{id = "token_merge", price = 3000, currency = "findings", title = "CONSOLIDATE THE FINDINGS", needs = ["big_ideas", "token_recovery"],
 		body = "Findings are filed by weight.
 The Findings tokens in front of the research lab merge like the coins: 5 × ¶1 into a ¶5, 2 × ¶5 into a ¶10 and so on, as fast and as far as the coins."},
+	# A cheap reading card (user 2026-12-19: $200K, coins only), dealt after PROMOTE SENIOR ASSETS;
+	# `kind` office, it hangs on the war line only for its timing. No effect here: entities/chute_panel/
+	# puts a cog on the chute once it is stamped. Optional (GameEvents.DRY_LEFT), last in the queue like
+	# the comforts, so it never holds back a chain card. tools/pace.py `ch3`: ~0.2 min of income.
+	{id = "chute_panel", kind = "office", price = 200000, title = "INSTALL A CHUTE OPERATIONS PANEL", needs = ["unit_senior"],
+		body = "Visibility is accountability.\nA cog on the chute opens its panel: cabbages by kind, how fast the chute releases them, and a switch to open or shut it."},
 ]
 const OFFERED := 3
 ## The least a stage 2 card or farm node paid in Findings costs (user 2026-12-09: ¶25 was nothing).

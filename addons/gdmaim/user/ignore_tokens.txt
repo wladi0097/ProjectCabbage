@@ -247,6 +247,17 @@ zh
 SaveGame
 SettingsResource
 chute_blocked
+chute_rate
+Analysed
+Binned
+GoldenStock
+MatGolden
+MatPlain
+MatResearch
+MatRotten
+Stock
+plain
+rotten
 farm_channel
 farm_first_harvest
 farm_hand_route

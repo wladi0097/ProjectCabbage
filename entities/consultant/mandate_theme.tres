@@ -3,6 +3,7 @@
 [ext_resource type="FontVariation" uid="uid://dv0750smem56r" path="res://assets/fonts/oswald_font.tres" id="1_font"]
 [ext_resource type="Texture2D" uid="uid://dchlqkan6d0w7" path="res://assets/sprites/ui/mandate_box_off.svg" id="2_box_off"]
 [ext_resource type="Texture2D" uid="uid://b8fu8hvqf7g1k" path="res://assets/sprites/ui/mandate_box_on.svg" id="3_box_on"]
+[ext_resource type="Texture2D" uid="uid://col4b8w6oyy1d" path="res://assets/sprites/ui/slider_grabber.svg" id="4_grab"]
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
 content_margin_left = 10.0
@@ -58,6 +59,16 @@ shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 2
 shadow_offset = Vector2(12, 12)
 
+[sub_resource type="StyleBoxFlat" id="SliderTrack"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.13, 0.14, 0.14, 0.2)
+
+[sub_resource type="StyleBoxFlat" id="SliderFill"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.13, 0.14, 0.14, 0.85)
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 18
@@ -93,6 +104,11 @@ CheckBox/styles/hover_pressed = SubResource("ButtonHover")
 CheckBox/styles/normal = SubResource("ButtonNormal")
 CheckBox/styles/pressed = SubResource("ButtonNormal")
 HSeparator/constants/separation = 14
+HSlider/icons/grabber = ExtResource("4_grab")
+HSlider/icons/grabber_highlight = ExtResource("4_grab")
+HSlider/styles/grabber_area = SubResource("SliderFill")
+HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+HSlider/styles/slider = SubResource("SliderTrack")
 HSeparator/styles/separator = SubResource("Rule")
 Label/colors/font_color = Color(0.13, 0.14, 0.14, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0)

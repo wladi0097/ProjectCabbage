@@ -393,3 +393,56 @@ func test_the_chute_drums_have_a_digital_readout_over_them_in_the_world_scene() 
 		if str(state.get_node_path(i)) == "./CabbageFeeder/Model/Readout":
 			found = state.get_node_instance(i) == load("res://entities/components/digital_readout.tscn")
 	assert_bool(found).is_true()
+
+
+## Cabbages rolled in `seconds` of steady stock and room, the chute at `rate` a minute (0: full speed).
+func _rolled_in(seconds: float, rate: float) -> int:
+	var save := SaveGame.new()
+	save.stock = 1000
+	save.desk_capacity = 8
+	save.dispense_interval = 0.5
+	save.chute_rate = rate
+	SaveManager.save = save
+	var feeder: TestFeeder = auto_free(TestFeeder.new())
+	for i in roundi(seconds / 0.05):
+		feeder._physics_process(0.05)
+	return feeder.rolled.size()
+
+
+func test_a_slower_release_rate_on_the_chute_panel_really_slows_the_chute() -> void:
+	assert_int(_rolled_in(10.0, 0.0)).is_between(19, 21)  # One every 0.5 s.
+	assert_int(_rolled_in(10.0, 30.0)).is_between(5, 6)  # One every 2 s.
+
+
+func test_the_chute_never_runs_faster_than_its_conveyors_nor_slower_than_the_panels_minimum() -> void:
+	var save := SaveGame.new()
+	save.dispense_interval = 0.5
+	Feeder.set_rate(save, 1000.0)
+	assert_float(save.chute_rate).override_failure_message("at the top it is the top").is_equal(0.0)
+	assert_float(Feeder.release_gap(save)).is_equal_approx(0.5, 0.0001)
+	Feeder.set_rate(save, 1.0)
+	assert_float(Feeder.rate_of(save)).is_equal(Feeder.MIN_RATE)
+	assert_float(Feeder.release_gap(save)).is_equal_approx(60.0 / Feeder.MIN_RATE, 0.0001)
+
+
+func test_a_conveyor_bought_sets_the_chute_back_to_its_new_top_speed() -> void:
+	var save := SaveGame.new()
+	save.chute_rate = 20.0
+	Projector.apply("conveyor_1", save)
+	assert_float(save.chute_rate).is_equal(0.0)
+	assert_float(Feeder.rate_of(save)).is_equal_approx(80.0, 0.001)  # One every 0.75 s.
+
+
+func test_the_chute_counts_the_cabbages_on_the_mat_by_kind() -> void:
+	SaveManager.save = SaveGame.new()
+	var feeder: TestFeeder = auto_free(TestFeeder.new())
+	var on_mat: Array[Cabbage] = []
+	for kind: String in ["plain", "plain", "golden", "research", "rotten"]:
+		var cabbage: Cabbage = auto_free(Cabbage.new())
+		cabbage.golden = kind == "golden"
+		cabbage.research = kind == "research"
+		cabbage.rotten = kind == "rotten"
+		on_mat.append(cabbage)
+	feeder._on_desk = on_mat
+	feeder._physics_process(0.016)
+	assert_dict(feeder.mat_kinds).is_equal({plain = 2, golden = 1, research = 1, rotten = 1})

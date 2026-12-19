@@ -15,6 +15,8 @@ extends Node3D
 ## the stock not on the mat yet (is_golden). Once the desk card condense is stamped a plain cabbage
 ## comes down condensed: one cabbage holding save.condense from stock (Cabbage.units), research and
 ## golden ones their own numbers after their projector chains (condensed); the last one in stock comes down single.
+## The chute panel (desk card chute_panel, entities/chute_panel/) may set it slower than the conveyors
+## allow (save.chute_rate, release_gap); it reads the cabbages on the mat by kind here (mat_kinds).
 
 const CABBAGE := preload("res://entities/cabbage/cabbage.tscn")
 const Events := preload("res://globalScripts/game_events.gd")
@@ -35,6 +37,8 @@ const ROLL_RATE := 8.0
 const CATCH_UP := 4.0
 const ROTTEN_EVERY := 8
 const MAX_ROTTEN := 2
+## The slowest release rate the chute panel offers (cabbages a minute).
+const MIN_RATE := 6.0
 
 ## Where the ramp starts, off-screen, relative to the lip.
 @export var ramp_top := Vector3(0.65, 0.3, 0.12)
@@ -51,6 +55,8 @@ var _drums := PackedInt32Array()
 ## The research share last seen (research_share); a rise owes the mat a research unit now.
 var _research_share := research_share(SaveManager.save)
 var _research_due := false
+## The cabbages from the chute on the mat now, by kind (counted each physics frame; the chute panel reads it).
+var mat_kinds := {plain = 0, golden = 0, research = 0, rotten = 0}
 
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 ## The green readout over the drums once PRINT LARGER NUMBERS is stamped (DigitalReadout); on the
@@ -88,6 +94,7 @@ func _physics_process(delta: float) -> void:
 	_rotten_on_desk = 0
 	_golden_on_desk = 0
 	_units_on_desk = 0
+	var kinds := {plain = 0, golden = 0, research = 0, rotten = 0}
 	for i in range(_on_desk.size() - 1, -1, -1):
 		var cabbage := _on_desk[i]
 		if not is_instance_valid(cabbage) or cabbage.sold:
@@ -95,10 +102,12 @@ func _physics_process(delta: float) -> void:
 			gone = true
 			continue
 		_units_on_desk += cabbage.units
+		kinds[kind_of(cabbage)] += 1
 		if cabbage.rotten:
 			_rotten_on_desk += 1
 		elif cabbage.golden:
 			_golden_on_desk += cabbage.units
+	mat_kinds = kinds
 	_cooldown -= delta
 	if gone:
 		_cooldown = maxf(_cooldown, restock_wait(save.restock_delay, randf()))
@@ -112,8 +121,35 @@ func _physics_process(delta: float) -> void:
 	clock(save, delta, _on_desk.size() - _rotten_on_desk >= mat_room(save))
 	if _cooldown > 0.0 or not should_dispense(_on_desk.size() - _rotten_on_desk, _units_on_desk, capacity, save.stock, chute_shut(save)):
 		return
-	_cooldown = save.dispense_interval
+	_cooldown = release_gap(save)
 	_roll()
+
+
+## A cabbage's kind as the chute panel counts it: rotten, golden, research or plain.
+static func kind_of(cabbage: Cabbage) -> String:
+	return "rotten" if cabbage.rotten else "golden" if cabbage.golden else "research" if cabbage.research else "plain"
+
+
+## The fastest the chute releases (cabbages a minute): one every save.dispense_interval (the conveyors).
+static func top_rate(save: SaveGame) -> float:
+	return 60.0 / save.dispense_interval
+
+
+## The release rate the chute runs at (cabbages a minute): the panel's save.chute_rate, or top_rate
+## when that is 0 or not below it.
+static func rate_of(save: SaveGame) -> float:
+	return top_rate(save) if save.chute_rate <= 0.0 else minf(save.chute_rate, top_rate(save))
+
+
+## The panel's slider set to `rate`: within MIN_RATE..top_rate; within half a cabbage of the top it is
+## the top itself (0), so the next conveyor speeds it up.
+static func set_rate(save: SaveGame, rate: float) -> void:
+	save.chute_rate = 0.0 if rate >= top_rate(save) - 0.5 else maxf(rate, MIN_RATE)
+
+
+## The wait between two cabbages off the chute (seconds): save.dispense_interval, longer at a slower rate_of.
+static func release_gap(save: SaveGame) -> float:
+	return maxf(save.dispense_interval, 60.0 / rate_of(save))
 
 
 ## Whether nothing comes down the chute: the lever's blocker is on, or the ending (the gun card
