@@ -643,7 +643,7 @@ func _art_to_local(pixel: Vector2) -> Vector3:
 
 ## A research node bought on the tree (held): logged and saved (the tree plays its stamp).
 func _approved(node_id: String, paid: int) -> void:
-	SaveManager.log_event("staff_research", node_id, paid, UpgradeTree.currency_of(DepotResearch.node_data(node_id)))
+	UpgradeTree.log_bought("staff_research", node_id, DepotResearch.node_data(node_id), paid)
 	SaveManager.autosave()
 	refresh()
 

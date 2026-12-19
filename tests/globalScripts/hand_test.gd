@@ -400,3 +400,13 @@ func test_a_held_lever_carries_the_hand_where_it_took_hold_as_it_swings() -> voi
 	var held := Hand.handle_spot(handle, Vector3.ZERO, true)  # The mouse is ignored while held.
 	assert_vector(handle.to_local(held)).is_equal_approx(on_grip, Vector3.ONE * 0.0001)  # Same spot on the grip,
 	assert_float(held.distance_to(took)).is_greater(0.05)  # carried down with it.
+
+
+func test_a_held_ledger_or_spike_keeps_the_hand_on_its_grip_and_only_a_reach_handle_rides_a_spot_on_it() -> void:
+	var body: Node3D = auto_free(StaticBody3D.new())
+	var ledger: Interactable = auto_free(Interactable.new())
+	body.add_child(ledger)
+	assert_bool(HandScript.on_fixed_handle(ledger, false)).is_false()  # Not a reach handle: no stale spot.
+	ledger.reach = true
+	assert_bool(HandScript.on_fixed_handle(ledger, false)).is_true()  # The phone, a lever.
+	assert_bool(HandScript.on_fixed_handle(ledger, true)).is_false()  # A carried handle rides its carry offset.

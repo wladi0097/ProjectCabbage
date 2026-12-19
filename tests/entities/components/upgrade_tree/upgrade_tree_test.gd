@@ -1183,3 +1183,32 @@ func test_zoomed_far_out_a_category_pill_shrinks_to_a_node_titles_smallest_type(
 	var far := UpgradeTree.plate("MARKETING", Vector2.ZERO, 5.0)
 	assert_float(far.size.y).is_equal(UpgradeTree.title_font(5.0) * 2.0)
 	assert_float(UpgradeTree.plate("MARKETING", Vector2.ZERO, 30.0).size.y).is_greater(far.size.y)
+
+
+func test_cabbages_out_on_the_mat_cannot_pay_a_tree_node_that_also_costs_cabbages() -> void:
+	var save := SaveGame.new()
+	var node := DepotResearch.node_data("war_cap_1")  # ¶60K + 25K cabbages.
+	save.findings = 60000
+	save.stock = 25010
+	assert_bool(UpgradeTree.can_pay(node, 60000, save, Vector2i.ZERO)).is_true()
+	assert_bool(UpgradeTree.can_pay(node, 60000, save, Vector2i(32, 0))).is_false()  # 32 on the mat: 24,978 in store.
+
+
+func test_cabbages_paid_on_a_tree_leave_no_more_golden_ones_in_the_store_than_cabbages_there() -> void:
+	var save := SaveGame.new()
+	var node := DepotResearch.node_data("war_cap_1")
+	save.findings = 60000
+	save.stock = 25040
+	save.golden_stock = 20
+	UpgradeTree.pay(node, 60000, save, Vector2i(30, 0))  # 30 plain ones out on the mat: 10 left in store.
+	assert_int(save.stock).is_equal(40)
+	assert_int(save.golden_stock).is_equal(10)
+
+
+func test_a_tree_node_bought_in_two_currencies_logs_a_line_for_each() -> void:
+	SaveManager.save = SaveGame.new()
+	UpgradeTree.log_bought("staff_research", "war_cap_1", DepotResearch.node_data("war_cap_1"), 60000)
+	var lines := SaveManager.save.playtest_log
+	assert_int(lines.size()).is_equal(2)
+	assert_array(lines.map(func(e: Dictionary) -> Array: return [e.currency, e.price])) \
+			.contains_exactly_in_any_order([["findings", 60000], ["stock", 25000]])

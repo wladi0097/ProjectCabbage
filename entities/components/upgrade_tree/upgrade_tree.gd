@@ -598,9 +598,16 @@ static func bill(node: Dictionary, price: int) -> Dictionary:
 	return all
 
 
-## The save holds every currency of node `node`'s bill at `price`.
-static func can_pay(node: Dictionary, price: int, save: SaveGame) -> bool:
-	return UpgradeDesk.affords(save, bill(node, price))
+## The save holds every currency of node `node`'s bill at `price`. Cabbages `out` of the store (on the
+## mat, in a hand; UpgradeDesk.units_out) can't pay, as on the desk; by default the ones out now.
+static func can_pay(node: Dictionary, price: int, save: SaveGame, out := units_out_now()) -> bool:
+	return UpgradeDesk.affords(save, bill(node, price), out)
+
+
+## The cabbages out of the store right now (UpgradeDesk.units_out over the scene's cabbages).
+static func units_out_now() -> Vector2i:
+	var tree := Engine.get_main_loop() as SceneTree
+	return UpgradeDesk.units_out(tree.get_nodes_in_group(&"cabbages")) if tree != null else Vector2i.ZERO
 
 
 ## A node's price tag beside it (show_prices), and the same short form for a balance.
@@ -641,10 +648,18 @@ static func node_tag(node: Dictionary, price: int) -> String:
 
 ## Takes node `node`'s `price` from the save in its currency (cabbages come off the stock, plain ones
 ## first, as on the desk: UpgradeDesk.pay).
-static func pay(node: Dictionary, price: int, save: SaveGame) -> void:
+static func pay(node: Dictionary, price: int, save: SaveGame, out := units_out_now()) -> void:
 	var all := bill(node, price)
 	for currency: String in all:
-		UpgradeDesk.pay(save, currency, all[currency])
+		UpgradeDesk.pay(save, currency, all[currency], out)
+
+
+## Node `id` (`node`) bought at `paid`: one log line of kind `kind` per currency of its bill, as a desk
+## card (SaveGame.LOG_COLUMNS: one price each).
+static func log_bought(kind: String, id: String, node: Dictionary, paid: int) -> void:
+	var all := bill(node, paid)
+	for currency: String in all:
+		SaveManager.log_event(kind, id, all[currency], currency)
 
 
 ## Debug builds only (`debug`; a double-click on a node): node `id` of tree `tree` bought free through

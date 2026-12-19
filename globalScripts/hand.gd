@@ -181,7 +181,7 @@ func _process(delta: float) -> void:
 		_model.move_to(_point + Basis(Vector3.UP, _model.heading) * Vector3(0.0, lift, back) * _model.size, delta)
 	elif (held != null or reaching) and (lent or _held_lent):
 		_model.move_to(_point + Vector3.UP * touching.grip_height, delta)  # On the lent point.
-	elif (held != null or reaching) and not carrying and not touching.get_parent() is RigidBody3D:
+	elif on_fixed_handle(touching, carrying):
 		var thing := touching.get_parent() as Node3D
 		_model.move_to(handle_spot(thing, point_on_height(_point.y), held != null), delta)
 	elif held != null or reaching:
@@ -336,6 +336,14 @@ func point_on_height(height: float) -> Vector3:
 	var hit: Variant = Plane(Vector3.UP, height).intersects_ray(
 			camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
 	return hit if hit != null else Vector3(0.0, height, 0.0)
+
+
+## Whether the hand rides fixed handle `touching` (handle_spot): only a reach handle (phone, lever) not
+## `carrying` and not a moving body. Anything else held (ledger, spike, telescope) keeps the hand on
+## its grip, never on a spot taken on another handle.
+static func on_fixed_handle(touching: Interactable, carrying: bool) -> bool:
+	return is_instance_valid(touching) and touching.reach and not carrying \
+			and not touching.get_parent() is RigidBody3D
 
 
 ## Where the hand goes on fixed handle `thing` (the phone, a lever; not a body that moves by itself):
