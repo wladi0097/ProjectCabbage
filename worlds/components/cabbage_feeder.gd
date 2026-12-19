@@ -12,7 +12,7 @@ extends Node3D
 ## once, even onto a full mat. While the chute lever is pulled (save.chute_blocked, card
 ## chute_control, entities/chute_lever/) nothing comes down: stock just piles up. Golden units in
 ## stock (save.golden_stock, from golden farm squares) come down gold, mixed in at their share of
-## the stock not on the mat yet (is_golden). Once the desk card condense is stamped a plain cabbage
+## the stock not on the mat yet, by the cabbages each takes (is_golden). Once the desk card condense is stamped a plain cabbage
 ## comes down condensed: one cabbage holding save.condense from stock (Cabbage.units), research and
 ## golden ones their own numbers after their projector chains (condensed); the last one in stock comes down single.
 ## The chute panel (desk card chute_panel, entities/chute_panel/) may set it slower than the conveyors
@@ -194,10 +194,22 @@ static func is_research(stamped: bool, roll: float, chance: float) -> bool:
 
 
 ## Whether the next unit is golden: `golden` of the `stock` units are golden, `golden_out` and `out`
-## of them already on the mat; `roll` is 0..1. Each unit still in stock is equally likely to be next.
-static func is_golden(golden: int, golden_out: int, stock: int, out: int, roll: float) -> bool:
+## of them already on the mat; `roll` is 0..1; a golden one holds `gold_holds`, any other `plain_holds`
+## (condensed). Each cabbage still in stock is equally likely to leave next (golden_share).
+static func is_golden(golden: int, golden_out: int, stock: int, out: int, roll: float, gold_holds := 1, plain_holds := 1) -> bool:
 	var left := stock - out
-	return left > 0 and roll * left < golden - golden_out
+	return left > 0 and golden > golden_out and roll < golden_share(golden - golden_out, left, gold_holds, plain_holds)
+
+
+## The share of releases that come down golden: `golden` of the `stock` cabbages are golden, a golden
+## release takes `gold_holds` of them, any other `plain_holds`. Weighed by releases so the cabbages they
+## take leave the store golden at its golden share: counted per cabbage, a golden one holding fewer
+## than a plain one (the BULLION chain lags CONDENSE) left gold piling up in the store.
+# ponytail: research releases counted as plain ones (research_condense ignored); its chain runs level with condense.
+static func golden_share(golden: int, stock: int, gold_holds := 1, plain_holds := 1) -> float:
+	var gold := maxf(golden, 0.0) / maxi(gold_holds, 1)
+	var rest := maxf(stock - golden, 0.0) / maxi(plain_holds, 1)
+	return gold / (gold + rest) if gold + rest > 0.0 else 0.0
 
 
 ## The share of units that come down research units: research_chance once the card is stamped, else 0.
@@ -214,7 +226,7 @@ static func expected_kinds(save: SaveGame) -> Dictionary:
 	if save.stock <= 0:
 		return {research = 0, rotten = 0}
 	var rot := 1.0 / ROTTEN_EVERY if rotten_comes(save) else 0.0
-	var gold := (1.0 - rot) * clampf(float(save.golden_stock) / save.stock, 0.0, 1.0)
+	var gold := (1.0 - rot) * golden_share(save.golden_stock, save.stock, save.golden_condense, save.condense)
 	var research := (1.0 - rot - gold) * research_share(save)
 	var plain := 1.0 - rot - gold - research
 	var per_release := rot + gold * maxi(save.golden_condense, 1) \
@@ -246,7 +258,8 @@ func _roll() -> void:
 	var save := SaveManager.save
 	cabbage.rotten = not _research_due and is_rotten(rotten_comes(save), randf(), _rotten_on_desk)
 	var owed := _research_due
-	cabbage.golden = not owed and not cabbage.rotten 			and is_golden(save.golden_stock, _golden_on_desk, save.stock, _units_on_desk, randf())
+	cabbage.golden = not owed and not cabbage.rotten and is_golden(save.golden_stock, _golden_on_desk,
+			save.stock, _units_on_desk, randf(), save.golden_condense, save.condense)
 	cabbage.research = owed or not cabbage.golden and (not cabbage.rotten and is_research(save.stamped.has("research_cabbage"), randf(), save.research_chance))
 	_research_due = false
 	var golden_left := save.golden_stock - _golden_on_desk

@@ -500,7 +500,7 @@ func _mixed(condense: int) -> SaveGame:
 
 ## What a fresh drop really holds on average, rolled the chute's way (Feeder.condensed).
 func _chute_holds(save: SaveGame) -> float:
-	var golden := float(save.golden_stock) / save.stock
+	var golden := Feeder.golden_share(save.golden_stock, save.stock, save.golden_condense, save.condense)
 	var research := (1.0 - golden) * save.research_chance
 	return golden * Feeder.condensed(save, false, true, false, 1000) \
 			+ research * Feeder.condensed(save, false, false, true, 1000) \
@@ -518,8 +518,9 @@ func test_a_quota_is_no_harder_to_meet_with_condensed_cabbages_than_without() ->
 
 
 func test_research_and_golden_drops_count_as_what_they_hold_not_as_the_plain_condense() -> void:
-	# 10% golden and 18% research hold 1 each, 72% plain hold 4: 3.16 a drop, not 4.
-	assert_float(Manager.drop_holds(_mixed(4))).is_equal_approx(3.16, 0.001)
+	# A tenth of the stock golden, holding 1 against a plain one's 4: 100 of 325 drops golden
+	# (Feeder.golden_share), a fifth of the rest research (1 each), the others plain: 2.66 a drop, not 4.
+	assert_float(Manager.drop_holds(_mixed(4))).is_equal_approx(2.6615, 0.001)
 	var save := _mixed(4)
 	save.research_condense = 4
 	save.golden_condense = 4

@@ -769,7 +769,7 @@ func test_a_node_priced_in_cabbages_is_paid_from_the_stock() -> void:
 	_hold(tree, "crate_node", UpgradeTree.HOLD_TIME + 0.05)
 	assert_bool(save.survey_tree.has("crate_node")).is_true()
 	assert_int(save.stock).is_equal(600)
-	assert_int(save.golden_stock).is_equal(600)  # Plain ones go first: what is left is golden.
+	assert_int(save.golden_stock).is_equal(600)  # Too few plain ones: golden ones pay the rest.
 	assert_int(save.coins).is_equal(5000)
 	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("crate_node"), 400))).is_equal("COST 400 CABBAGES")
 

@@ -724,15 +724,40 @@ func test_an_old_save_that_stamped_mechanisation_before_the_rot_keeps_it_and_its
 	assert_array(_next(old.stamped, UpgradeDesk.CARDS.size(), old)).not_contains(["mechanisation"])
 
 
-func test_paying_a_card_in_units_spends_plain_units_before_golden_ones() -> void:
+func test_paying_in_cabbages_takes_golden_ones_at_a_third_of_their_share_of_the_store() -> void:
 	var save := SaveGame.new()
 	save.stock = 150
 	save.golden_stock = 12
-	UpgradeDesk.pay(save, "stock", 120)
+	UpgradeDesk.pay(save, "stock", 120)  # 8 % golden: a third of that, 3.2 of the 120, rounds to 3.
 	assert_int(save.stock).is_equal(30)
-	assert_int(save.golden_stock).is_equal(12)
-	UpgradeDesk.pay(save, "stock", 25)
+	assert_int(save.golden_stock).is_equal(9)
+	UpgradeDesk.pay(save, "stock", 25)  # The plain ones run out: golden ones pay the rest.
 	assert_int(save.golden_stock).is_equal(5)
+
+
+func test_a_store_paid_down_bill_after_bill_does_not_end_up_mostly_golden() -> void:
+	var save := SaveGame.new()
+	save.stock = 100000
+	save.golden_stock = 10000
+	for i in 1000:  # Bills of 2,000, each refilled by a harvest a tenth golden: it settles near 30 %.
+		UpgradeDesk.pay(save, "stock", 2000)
+		save.stock += 2000
+		save.golden_stock += 200
+	assert_float(float(save.golden_stock) / save.stock).is_between(0.25, 0.32)
+
+
+func test_an_old_save_more_than_a_quarter_golden_turns_the_excess_plain_once() -> void:
+	var old := SaveGame.new()
+	old.migration = 17
+	old.storage_cap = 120000
+	old.stock = 56388
+	old.golden_stock = 24173
+	UpgradeDesk.migrate(old)
+	assert_int(old.stock).is_equal(56388)
+	assert_int(old.golden_stock).is_equal(14097)
+	old.golden_stock = 30000  # Migrated once: never again.
+	UpgradeDesk.migrate(old)
+	assert_int(old.golden_stock).is_equal(30000)
 
 
 func test_units_on_the_mat_cannot_pay_a_card_only_the_ones_still_in_the_store() -> void:
