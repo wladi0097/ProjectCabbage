@@ -433,16 +433,19 @@ func test_a_conveyor_bought_sets_the_chute_back_to_its_new_top_speed() -> void:
 	assert_float(Feeder.rate_of(save)).is_equal_approx(80.0, 0.001)  # One every 0.75 s.
 
 
-func test_the_chute_counts_the_cabbages_on_the_mat_by_kind() -> void:
-	SaveManager.save = SaveGame.new()
-	var feeder: TestFeeder = auto_free(TestFeeder.new())
-	var on_mat: Array[Cabbage] = []
-	for kind: String in ["plain", "plain", "golden", "research", "rotten"]:
-		var cabbage: Cabbage = auto_free(Cabbage.new())
-		cabbage.golden = kind == "golden"
-		cabbage.research = kind == "research"
-		cabbage.rotten = kind == "rotten"
-		on_mat.append(cabbage)
-	feeder._on_desk = on_mat
-	feeder._physics_process(0.016)
-	assert_dict(feeder.mat_kinds).is_equal({plain = 2, golden = 1, research = 1, rotten = 1})
+func test_the_research_and_rotten_expected_in_stock_follow_the_chutes_chances() -> void:
+	var save := SaveGame.new()
+	save.stock = 800
+	assert_dict(Feeder.expected_kinds(save)).override_failure_message("neither in yet").is_equal({research = 0, rotten = 0})
+	save.stamped.append("research_cabbage")
+	save.research_chance = 0.1
+	assert_dict(Feeder.expected_kinds(save)).is_equal({research = 80, rotten = 0})
+	save.rotten_unlocked = true  # One release in 8 rotten, the rest research at 10 %.
+	assert_dict(Feeder.expected_kinds(save)).is_equal({research = 70, rotten = 100})
+	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
+	assert_int(Feeder.expected_kinds(save).rotten).override_failure_message("discontinued").is_equal(0)
+	save.golden_stock = 400  # Half the releases golden: half as many research.
+	assert_int(Feeder.expected_kinds(save).research).is_equal(40)
+	save.golden_stock = 0
+	save.condense = 2  # A plain one takes 2: the stock lasts fewer releases.
+	assert_int(Feeder.expected_kinds(save).research).is_equal(roundi(800.0 / 1.9 * 0.1))

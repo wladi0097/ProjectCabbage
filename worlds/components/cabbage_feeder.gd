@@ -16,7 +16,7 @@ extends Node3D
 ## comes down condensed: one cabbage holding save.condense from stock (Cabbage.units), research and
 ## golden ones their own numbers after their projector chains (condensed); the last one in stock comes down single.
 ## The chute panel (desk card chute_panel, entities/chute_panel/) may set it slower than the conveyors
-## allow (save.chute_rate, release_gap); it reads the cabbages on the mat by kind here (mat_kinds).
+## allow (save.chute_rate, release_gap) and estimates the research and rotten ones among the stock (expected_kinds).
 
 const CABBAGE := preload("res://entities/cabbage/cabbage.tscn")
 const Events := preload("res://globalScripts/game_events.gd")
@@ -55,8 +55,6 @@ var _drums := PackedInt32Array()
 ## The research share last seen (research_share); a rise owes the mat a research unit now.
 var _research_share := research_share(SaveManager.save)
 var _research_due := false
-## The cabbages from the chute on the mat now, by kind (counted each physics frame; the chute panel reads it).
-var mat_kinds := {plain = 0, golden = 0, research = 0, rotten = 0}
 
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 ## The green readout over the drums once PRINT LARGER NUMBERS is stamped (DigitalReadout); on the
@@ -94,7 +92,6 @@ func _physics_process(delta: float) -> void:
 	_rotten_on_desk = 0
 	_golden_on_desk = 0
 	_units_on_desk = 0
-	var kinds := {plain = 0, golden = 0, research = 0, rotten = 0}
 	for i in range(_on_desk.size() - 1, -1, -1):
 		var cabbage := _on_desk[i]
 		if not is_instance_valid(cabbage) or cabbage.sold:
@@ -102,12 +99,10 @@ func _physics_process(delta: float) -> void:
 			gone = true
 			continue
 		_units_on_desk += cabbage.units
-		kinds[kind_of(cabbage)] += 1
 		if cabbage.rotten:
 			_rotten_on_desk += 1
 		elif cabbage.golden:
 			_golden_on_desk += cabbage.units
-	mat_kinds = kinds
 	_cooldown -= delta
 	if gone:
 		_cooldown = maxf(_cooldown, restock_wait(save.restock_delay, randf()))
@@ -123,11 +118,6 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = release_gap(save)
 	_roll()
-
-
-## A cabbage's kind as the chute panel counts it: rotten, golden, research or plain.
-static func kind_of(cabbage: Cabbage) -> String:
-	return "rotten" if cabbage.rotten else "golden" if cabbage.golden else "research" if cabbage.research else "plain"
 
 
 ## The fastest the chute releases (cabbages a minute): one every save.dispense_interval (the conveyors).
@@ -213,6 +203,24 @@ static func is_golden(golden: int, golden_out: int, stock: int, out: int, roll: 
 ## The share of units that come down research units: research_chance once the card is stamped, else 0.
 static func research_share(save: SaveGame) -> float:
 	return save.research_chance if save.stamped.has("research_cabbage") else 0.0
+
+
+## How many of the stock are expected to come down research and rotten ({research, rotten}, rounded),
+## by the chances _roll uses: each release rotten 1 in ROTTEN_EVERY (rotten_comes), else golden at the
+## golden share of the stock, else research at research_share. A release takes what its kind holds
+## (condensed) off the stock, so the stock lasts stock / (cabbages a release takes) releases.
+# ponytail: ignores the MAX_ROTTEN cap, owed research units and the single last cabbage; an estimate.
+static func expected_kinds(save: SaveGame) -> Dictionary:
+	if save.stock <= 0:
+		return {research = 0, rotten = 0}
+	var rot := 1.0 / ROTTEN_EVERY if rotten_comes(save) else 0.0
+	var gold := (1.0 - rot) * clampf(float(save.golden_stock) / save.stock, 0.0, 1.0)
+	var research := (1.0 - rot - gold) * research_share(save)
+	var plain := 1.0 - rot - gold - research
+	var per_release := rot + gold * maxi(save.golden_condense, 1) \
+			+ research * maxi(save.research_condense, 1) + plain * maxi(save.condense, 1)
+	var releases := save.stock / per_release
+	return {research = roundi(releases * research), rotten = roundi(releases * rot)}
 
 
 ## How many cabbages from stock the next cabbage down the chute holds, one number per kind (the
