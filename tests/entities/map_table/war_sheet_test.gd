@@ -122,6 +122,19 @@ func test_the_figures_taken_stand_on_the_desk_left_of_the_sheet_and_the_paper_ha
 	assert_bool(sheet.busy()).is_true()  # The table does not roll it up under the war.
 
 
+func test_a_figure_beside_the_map_stands_on_the_desk_its_feet_on_the_surface_not_sunk_in_it() -> void:
+	var table := _table_at_war({field_associate = 2, senior_asset = 1, courier = 1})
+	var desk := (table.get_node("Depot") as Node3D).global_position.y  # The hut stands on the desk top.
+	var sheet: WarSheet = table.sheet_of(&"war")
+	assert_int(sheet.figures().size()).is_equal(4)
+	for holder in sheet.figures():
+		assert_bool(sheet.on_desk(holder)).is_true()
+		var lowest := INF
+		for mesh: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+			lowest = minf(lowest, (mesh.global_transform * mesh.get_aabb()).position.y)
+		assert_float(lowest).is_between(desk - 0.001, desk + 0.005)
+
+
 func test_the_home_wars_fight_on_their_maps_in_order_and_a_war_without_one_on_the_test_map() -> void:
 	assert_str(_sheet({field_associate = 1}, &"K-7")._map.scene_file_path).is_equal("res://entities/war/maps/K-6.tscn")  # The first, whichever farm.
 	_owning(6)
