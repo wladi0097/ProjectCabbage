@@ -107,7 +107,6 @@ var _fit_key := ""
 @onready var _alpha_end: AlphaEnd = $AlphaEnd
 ## The end paper's WISHLIST, LITTLE MORE, PLEASE and DONE.
 @onready var _buttons: Control = $Paper/Buttons
-@onready var _more: Button = $Paper/Buttons/More
 ## The transfer paper's TRANSFER FILE and OPEN NEW FILE.
 @onready var _transfer: Control = $Paper/Transfer
 
@@ -163,7 +162,6 @@ func _process(delta: float) -> void:
 		_backdrop.visible = true
 		_buttons.visible = _id == "demo_end"
 		_transfer.visible = _id == "transfer"
-		_more.visible = Events.Demo.extra_allowed(SaveManager.save)
 		up = true
 		$Land.play()
 	_t += delta

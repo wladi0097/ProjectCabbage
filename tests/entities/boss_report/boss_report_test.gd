@@ -403,7 +403,7 @@ func test_little_more_please_files_the_end_paper_and_the_demo_plays_on() -> void
 	SaveManager.save = real
 
 
-func test_little_more_please_is_offered_only_until_chapter_1s_last_form_then_the_demo_ends_for_good() -> void:
+func test_little_more_please_keeps_the_demo_going_even_after_chapter_1s_last_form() -> void:
 	var save := SaveGame.new()
 	save.stamped.append("family_farm")
 	ProjectSettings.set_setting("game/demo", true)
@@ -412,8 +412,9 @@ func test_little_more_please_is_offered_only_until_chapter_1s_last_form_then_the
 	for card: Dictionary in UpgradeDesk.CARDS:
 		if not UpgradeDesk.needs_farm(card) and not save.stamped.has(card.id):
 			save.stamped.append(card.id)  # Every form the demo deals.
+	assert_bool(Events.Demo.over(save)).is_false()
+	Events.Demo.extra = false
 	assert_bool(Events.Demo.over(save)).is_true()
-	assert_bool(Events.Demo.extra_allowed(save)).is_false()
 	assert_str(SaveGame.DESK_CARD).is_equal(UpgradeDesk.FARM_CARD)
 
 

@@ -1,8 +1,8 @@
 extends RefCounted
 ## The demo build, in one place. The demo is the full game's chapter 1 with the full game's pacing,
 ## prices and upgrades (no numbers of its own): it ends when the family farm card is stamped (`over`,
-## BossReport's demo_end paper; DONE there quits, LITTLE MORE, PLEASE plays on: extra,
-## chapter 1's leftover forms only, UpgradeDesk.next_cards).
+## BossReport's demo_end paper; DONE there quits, LITTLE MORE, PLEASE always plays on: extra,
+## chapter 1's leftover forms, if any, UpgradeDesk.next_cards).
 ## The demo is the "demo" export preset (feature tag `demo`, export_presets.cfg); in the editor the
 ## project setting game/demo turns it on. The demo export also leaves out every file matching
 ## FULL_ONLY (exclude_filter), so the later chapters are not in the demo's .pck at all: a demo whose
@@ -54,14 +54,4 @@ static var extra := false
 
 ## Whether the demo is over in `save`: the demo build, the family farm (SaveGame.DESK_CARD) bought and no extra play on.
 static func over(save: SaveGame) -> bool:
-	return active() and save.stamped.has(SaveGame.DESK_CARD) and not (extra and extra_allowed(save))
-
-
-## Whether the end paper still offers LITTLE MORE, PLEASE in `save`: while chapter 1 has a form left
-## to stamp. The demo never deals a card that needs the farm (UpgradeDesk.needs_farm), so once the
-## last chapter-1 form is stamped the paper comes back with WISHLIST and DONE only.
-## (Loaded when asked: a class reference here would close a loop through SaveManager, which preloads this.)
-static func extra_allowed(save: SaveGame) -> bool:
-	var desk: Script = load("res://entities/upgrade_desk/upgrade_desk.gd")
-	return (desk.CARDS as Array).any(func(card: Dictionary) -> bool:
-		return not save.stamped.has(card.id) and not desk.needs_farm(card) and not desk.retired(card.id, save.stamped))
+	return active() and save.stamped.has(SaveGame.DESK_CARD) and not extra

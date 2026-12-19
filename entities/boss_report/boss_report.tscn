@@ -7,6 +7,11 @@
 [ext_resource type="PackedScene" path="res://ui/sub/alpha_end.tscn" id="5_alpha"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/pen_scribble_1.wav" id="6_pen"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="7_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/nunito_font.tres" id="8_nunito"]
+
+[sub_resource type="FontVariation" id="hint_italic"]
+base_font = ExtResource("8_nunito")
+variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
 
 [sub_resource type="StyleBoxFlat" id="wish_normal"]
 bg_color = Color(0.4, 0.6, 0.1, 1)
@@ -137,6 +142,19 @@ theme_override_styles/hover = SubResource("done_hover")
 theme_override_styles/pressed = SubResource("done_pressed")
 theme_override_styles/normal = SubResource("done_normal")
 text = "DONE"
+
+[node name="DoneHint" type="Label" parent="Paper/Buttons"]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 374.0
+offset_right = 610.0
+offset_bottom = 396.0
+theme_override_colors/font_color = Color(0.48, 0.5, 0.47, 1)
+theme_override_fonts/font = SubResource("hint_italic")
+theme_override_font_sizes/font_size = 13
+text = "(exit game)"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Transfer" type="Control" parent="Paper"]
 visible = false
