@@ -14,9 +14,9 @@ script = ExtResource("1_7p6go")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 4,
-&"cabbages": 2500,
+&"cabbages": 3500,
 &"k": 1.2,
-&"style": "seniors"
+&"style": "tank"
 }
 site_name = "THE LAST NEIGHBOUR"
 briefing = "The last address here that is not ours. A yard, a mailing list."

@@ -177,7 +177,7 @@ func test_a_charge_behind_associates_opens_a_fenced_tower_cheaper_than_associate
 
 
 func test_senior_assets_take_the_cctv_mast_cheaper_than_associates() -> void:
-	_counters(_pair("cctv"), "tank")
+	_counters(_pair("cctv"), "tank", 0.8)  # 0.8, not 0.75, since the 2026-12-19 nerf to 860 hp (tank 5500 vs associates 7000).
 
 
 func test_a_senior_asset_in_front_takes_a_tower_cheaper_than_associates() -> void:

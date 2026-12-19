@@ -52,7 +52,7 @@ func test_a_senior_asset_leading_two_associates_takes_the_heights_for_less_than_
 func test_a_crowd_gets_past_the_front_desk_where_a_lone_senior_asset_is_shredded() -> void:
 	assert_bool(_sg_won("grauland-1", {field_associate = 10}, [0])).is_true()
 	assert_bool(_sg_won("grauland-1", {senior_asset = 1}, [0])).is_false()
-	assert_bool(_sg_won("grauland-1", {senior_asset = 1, pult_crew = 1, field_associate = 1}, [0], true)).is_true()
+	assert_bool(_sg_won("grauland-1", {senior_asset = 1, pult_crew = 2, field_associate = 1}, [0], true)).is_true()  # 2 pults since the 2026-12-19 nerf (860 hp seniors, fa_hp_2 +16%).
 	assert_bool(_sg_won("grauland-1", {field_associate = 5}, [0], true)).is_false()
 
 
@@ -118,13 +118,15 @@ func test_the_retention_ponds_wash_out_one_crowd_but_not_two_halves() -> void:
 # --- Lower Provinces, Morrow, Nordhal and Endmark Isle (lower_provinces-1..2, morrow-1..2, nordhal-1..2, endmark-1) ---
 
 ## Whether `army` (unit id -> figures) takes map `id` from zones `use`; `full`: every research node;
-## `seconds`: the fight's time limit (0: the one the player has there, _seconds).
-func _late_won(id: String, army: Dictionary, use: Array, full := false, seconds := 0.0) -> bool:
+## `seconds`: the fight's time limit (0: the one the player has there, _seconds); `research`: depot nodes
+## bought when not `full`.
+func _late_won(id: String, army: Dictionary, use: Array, full := false, seconds := 0.0, research := PackedStringArray()) -> bool:
 	var map: WarMap = load(WarMap.MAPS + id + ".tscn").instantiate()
 	var layout := map.layout()
 	var grid := map.grid_size
 	map.free()
-	var research := BattleSim.research_for("full") if full else PackedStringArray()
+	if full:
+		research = BattleSim.research_for("full")
 	return BattleSim.trial(layout, grid, army, use, {research = research, seconds = seconds if seconds > 0.0 else WarRules.FIGHT_STEPS[2] if full else _seconds(id)}).won
 
 
@@ -142,8 +144,10 @@ func test_pults_empty_the_redundant_vaults_from_the_top_right_but_not_from_the_b
 
 
 func test_at_the_single_point_of_failure_slow_seniors_need_most_of_the_clock() -> void:
-	assert_bool(_late_won("morrow-1", {senior_asset = 4, field_associate = 2}, [0])).is_true()
-	assert_bool(_late_won("morrow-1", {senior_asset = 4, field_associate = 2}, [0], false, 75.0)).is_false()
+	# With their first HP node (sa_hp_0): since the 2026-12-19 nerf to 860 hp, four bare seniors die at the choke.
+	var armour := PackedStringArray(["sa_hp_0"])
+	assert_bool(_late_won("morrow-1", {senior_asset = 4, field_associate = 2}, [0], false, 0.0, armour)).is_true()
+	assert_bool(_late_won("morrow-1", {senior_asset = 4, field_associate = 2}, [0], false, 75.0, armour)).is_false()
 	assert_bool(_late_won("morrow-1", {field_associate = 14}, [0], false, 60.0)).is_true()
 
 
@@ -169,8 +173,8 @@ func test_pults_along_the_south_wall_clear_the_open_plan_office_without_entering
 
 
 func test_the_heart_takes_associates_from_both_quays_or_a_smaller_army_of_every_unit() -> void:
-	assert_bool(_late_won("endmark-1", {field_associate = 10}, [0, 1], true)).is_true()
-	assert_bool(_late_won("endmark-1", {field_associate = 9}, [0, 1], true)).is_false()
+	assert_bool(_late_won("endmark-1", {field_associate = 11}, [0, 1], true)).is_true()  # 11, not 10, since fa_hp_2 went to +16% (2026-12-19).
+	assert_bool(_late_won("endmark-1", {field_associate = 10}, [0, 1], true)).is_false()
 	assert_bool(_late_won("endmark-1", {field_associate = 11}, [0], true)).is_false()
 	var every := {senior_asset = 1, field_associate = 1, pult_crew = 2, restructuring_charge = 2, courier = 1}
 	assert_bool(_late_won("endmark-1", every, [0], true)).is_true()

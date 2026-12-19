@@ -14,9 +14,9 @@ script = ExtResource("1_abest")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 10,
-&"cabbages": 8500,
+&"cabbages": 10000,
 &"k": 2.17,
-&"style": "mixed"
+&"style": "seniors"
 }
 site_name = "THE FRONT DESK"
 briefing = "All applications go through the front desk. The front desk is a shredder."
