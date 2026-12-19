@@ -131,7 +131,7 @@ const ALL := [
 		body = "The clipboard is now a weapon. It always was.\nField associates hit 30% harder."},
 	{id = "fa_hp_2", parent = "fa_damage_1", at = Vector2(-1.477, 1.138), icon = "hand", currency = "coins",
 		title = "HAZARD BRIEFING",
-		body = "The hazards were briefed. The briefing was mandatory.\nField associates take another 30% more damage before they fall."},
+		body = "The hazards were briefed. The briefing was mandatory.\nField associates take another 16% more damage before they fall."},
 	{id = "rc_hp_0", parent = "dept_restructuring_charge", at = Vector2(-0.807, 0.538), icon = "hand", currency = "findings",
 		title = "BUBBLE WRAP",
 		body = "Fragile. Handle as such.\nRestructuring charges take 22% more damage before they fall."},

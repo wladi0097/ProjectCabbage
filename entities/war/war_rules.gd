@@ -30,7 +30,7 @@ const UNIT_SPACE := {senior_asset = 2, pult_crew = 2}
 const BASE_STATS := {
 	field_associate = {hp = 150.0, damage = 25.0, interval = 1.0, speed = 1.2, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
 	restructuring_charge = {hp = 60.0, damage = 30.0, interval = 1.0, speed = 1.2, range = 0.6, splash = 1.2, wall_mult = 20.0, hops = false, target = "wall"},
-	senior_asset = {hp = 960.0, damage = 18.0, interval = 1.0, speed = 0.9, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
+	senior_asset = {hp = 860.0, damage = 18.0, interval = 1.0, speed = 0.9, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
 	pult_crew = {hp = 110.0, damage = 30.0, interval = 1.5, speed = 1.0, range = 3.0, splash = 1.0, wall_mult = 1.0, hops = false, target = "defence"},
 	courier = {hp = 110.0, damage = 40.0, interval = 1.2, speed = 2.0, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = true, target = "defence"},
 }
@@ -53,7 +53,7 @@ const RESEARCH: Array[Dictionary] = [
 	{id = "fa_hp_1", unit = "field_associate", stat = "hp", step = 1.1402, price = 250000, parent = "fa_hp_0"},
 	{id = "fa_speed_1", unit = "field_associate", stat = "speed", step = 1.25, price = 400000, parent = "fa_hp_1"},
 	{id = "fa_damage_1", unit = "field_associate", stat = "damage", step = 1.3, price = 600000, parent = "fa_speed_1"},
-	{id = "fa_hp_2", unit = "field_associate", stat = "hp", step = 1.3, price = 900000, parent = "fa_damage_1"},
+	{id = "fa_hp_2", unit = "field_associate", stat = "hp", step = 1.16, price = 900000, parent = "fa_damage_1"},
 	{id = "rc_hp_0", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 30000, parent = ""},
 	{id = "rc_wall_0", unit = "restructuring_charge", stat = "wall_mult", step = 1.2248, price = 50000, parent = "rc_hp_0"},
 	{id = "rc_hp_1", unit = "restructuring_charge", stat = "hp", step = 1.2248, price = 75000, parent = "rc_wall_0"},

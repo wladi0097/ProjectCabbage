@@ -65,8 +65,8 @@ func test_a_pult_crew_throws_3_squares_and_outranges_sprinklers_and_shredders() 
 		assert_float(reach + 0.5).override_failure_message(kind).is_greater(WarFight.BUILDINGS[kind].range)
 
 
-func test_a_senior_asset_starts_with_960_hp() -> void:
-	assert_float(float(WarRules.unit_stats(_save(), "senior_asset").hp)).is_equal_approx(960.0, 0.0001)
+func test_a_senior_asset_starts_with_860_hp() -> void:
+	assert_float(float(WarRules.unit_stats(_save(), "senior_asset").hp)).is_equal_approx(860.0, 0.0001)
 
 
 func test_research_raises_only_its_own_units_stats() -> void:
