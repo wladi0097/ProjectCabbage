@@ -667,12 +667,14 @@ func test_the_thinning_quota_nodes_wait_for_the_thinning_card_and_raise_the_cap_
 		assert_float(float(save.thinning_cap) / was).override_failure_message(step[0]).is_greater_equal(1.25)  # Each step felt.
 
 
-func test_the_harvest_quota_waits_for_the_express_couriers_and_sends_tractors_for_two_more_squares() -> void:
+func test_the_harvest_quota_waits_for_operations_review_two_and_sends_tractors_for_two_more_squares() -> void:
 	var save := _ring_save()
 	for id: String in ["tractor_2", "tractor_shift"]:
 		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
 	assert_bool(FarmTree.is_shown("tractor_shift_2", save)).is_false()
-	save.stamped.append("unit_courier")
+	save.stamped.append("unit_courier")  # The express couriers open their unit only (user 2026-12-19).
+	assert_bool(FarmTree.is_shown("tractor_shift_2", save)).is_false()
+	save.stamped.append("ops_review_2")
 	var was := save.farm_tractor_shift
 	assert_bool(FarmTree.buy("tractor_shift_2", save)).is_true()
 	assert_int(save.farm_tractor_shift).is_equal(was + 2)

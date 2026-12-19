@@ -58,8 +58,8 @@ const MAT_MAX := 8
 ## 11th unit, then three a step to 14, 17 and 20 (MAT_OLD_STEPS: the size reached, its price).
 ## migrate_mat brings an old save down to MAT_MAX and gives the coins of those steps back.
 const MAT_OLD_STEPS := [[9, 11300], [10, 15800], [11, 22150], [14, 100000], [17, 300000], [20, 700000]]
-## The desk card that takes a plain condensed cabbage past CONDENSE V (8) to 12 and opens CONDENSE
-## VII to IX (their `needs`). It replaced CONDENSE VI (CAPPED_CONDENSE, the old 8 to 12 step, $3.5M):
+## The desk card that takes a plain condensed cabbage 2 further (6 to 8 after CONDENSE IV) and opens
+## CONDENSE V (8 to 12) and VII to IX (their `needs`; user 2026-12-19: REVIEW II opens IV, the grid V). It replaced CONDENSE VI (CAPPED_CONDENSE, the old 8 to 12 step, $3.5M):
 ## migrate_condense_cap files the card for a save that bought it.
 const GRID_CARD := "annexed_grid"
 ## The desk cards before it that open chain ends in `needs` (user 2026-12-18: condensing to 8 and
@@ -68,11 +68,11 @@ const GRID_CARD := "annexed_grid"
 ## ASSETS (11: HIRE ASSOCIATE IX), REVIEW I (12, after SENIOR ASSETS: CONDENSE III, COMPACTED and
 ## PRESSED BULLION, PRESSED and CORE SAMPLES, HIRE ASSOCIATE X; user 2026-12-19: all the pult crews had
 ## besides their unit, on the review), REVIEW II (15: CONDENSE IV, REFERENCE SAMPLES, INDUSTRIAL NOZZLE, NATIONAL
-## CAMPAIGN), EXPRESS COURIERS (17: CONDENSE V, MANDATORY CONSUMPTION, TWO-HANDED POLICY, RECLASSIFIED
-## CAPITAL): the golden and research chains a step ahead of the plain one. Their `needs` bring the
-## gate cards their tiers hang on (UpgradeDesk.CARDS), so what a card opens is buyable once stamped. GRID_CARD the rest (INGOT
-## STANDARD too). A step a save bought before stays bought (is_shown). Paced in tools/pace.py ch3.
-const GATE_CARDS := ["unit_charge", "unit_senior", "ops_review_1", "ops_review_2", "unit_courier"]
+## CAMPAIGN, MANDATORY CONSUMPTION, TWO-HANDED POLICY, RECLASSIFIED CAPITAL; user 2026-12-19: the express
+## couriers open their unit only): the golden and research chains a step ahead of the plain one. Their `needs` bring the
+## gate cards their tiers hang on (UpgradeDesk.CARDS), so what a card opens is buyable once stamped. GRID_CARD the rest (CONDENSE V,
+## INGOT STANDARD too). A step a save bought before stays bought (is_shown). Paced in tools/pace.py ch3.
+const GATE_CARDS := ["unit_charge", "unit_senior", "ops_review_1", "ops_review_2"]
 ## The two gate cards that are no unit card (UpgradeDesk.migrate files them for a save past chapter 3).
 const REVIEW_CARDS := ["ops_review_1", "ops_review_2"]
 const CAPPED_CONDENSE := "condense_6"
@@ -229,7 +229,7 @@ Storage holds 60K cabbages instead of 30K."},
 		body = "The town drinks less. The town was not asked.
 Storage holds 120K cabbages instead of 60K."},
 	{id = "stock_250000", parent = "stock_120000", at = Vector2(3.66, -4.81), icon = "crate", price = 3500000, after = "coin_limit_3",
-		needs = ["unit_courier"], add = {storage_cap = 130000}, title = "RECLASSIFIED CAPITAL",
+		needs = ["ops_review_2"], add = {storage_cap = 130000}, title = "RECLASSIFIED CAPITAL",
 		body = "The capital has been rezoned as a warehouse.
 Storage holds 250K cabbages instead of 120K."},
 	{id = "stock_500000", parent = "stock_250000", at = Vector2(3.66, -4.19), icon = "crate", price = 4500000, after = "coin_limit_4",
@@ -755,7 +755,7 @@ when the consultant's target is at least $10 away."},
 		needs = ["ops_review_2"], mul = {marketing = 1.25}, title = "NATIONAL CAMPAIGN",
 		body = "Every wall, every wireless, every hour.\nThe street accepts prices 25% higher.\nRaise your price to collect it."},
 	{id = "mandatory_consumption", parent = "slogan_8", at = Vector2(0.12, -4.47), icon = "megaphone", price = 2000000, after = "coin_limit_3",
-		needs = ["unit_courier"], title = "MANDATORY CONSUMPTION",
+		needs = ["ops_review_2"], title = "MANDATORY CONSUMPTION",
 		body = "Demand is no longer a matter of opinion.\nBad street moods no longer cut its price: it pays\nat least its normal price, more in a good mood."},
 	# HEADCOUNT II, off HIRE ASSOCIATE VII: two hands at once (past Associate.MAX_VISIBLE the visible
 	# ones work faster), then every money hand throws save.hand_trip cabbages a trip (Associate.throws_again).
@@ -763,7 +763,7 @@ when the consultant's target is at least $10 away."},
 		needs = ["big_ideas", "cash_holding"], add = {hands = 2}, title = "DEPARTMENTAL HEADCOUNT",
 		body = "A second department is opened to manage the first.\nTwo more hired hands throw cabbages out of the\nwindow."},
 	{id = "two_handed", parent = "headcount_2", at = Vector2(-0.72, 4.60), icon = "hand", price = 2000000, after = "coin_limit_3",
-		needs = ["unit_courier"], add = {hand_trip = 1}, title = "TWO-HANDED POLICY",
+		needs = ["ops_review_2"], add = {hand_trip = 1}, title = "TWO-HANDED POLICY",
 		body = "The other hand was idle. This has been corrected.\nEvery hired hand throws two cabbages out of the\nwindow per trip before it goes back, not one."},
 	# CONDENSATION (desk card condense): how many cabbages from stock a condensed one holds, one chain
 	# per kind (CabbageFeeder.condensed): plain ones save.condense (2 from the card, CONDENSE II..IX
@@ -817,9 +817,9 @@ not 3: it takes 4 from your golden stock."},
 		body = "The cabbage is now legal tender in three districts.
 A condensed golden cabbage holds 6 cabbages,
 not 4: it takes 6 from your golden stock."},
-	# The ladder (2 from the card): 3, 4, 6, 8, then the desk card GRID_CARD (12, at 20 farms: a
-	# playtest's x12 with conveyors and slogans jumped income twelvefold, so the chain stops at 8 until
-	# the war is nearly won), then 16, 24, 32, each +33% or +50%. The mat stops at
+	# The ladder (2 from the card): 3, 4, 6, then the desk card GRID_CARD (8, at 20 farms), which opens
+	# V (12; a playtest's x12 with conveyors and slogans jumped income twelvefold, so the chain stops at 6
+	# until the war is nearly won), then 16, 24, 32, each +33% or +50%. The mat stops at
 	# MAT_MAX cabbages and the chute at CONVEYOR III, so what follows a bigger harvest (the farms, CH2's
 	# SEED BEDS) is what each cabbage holds; the first three steps cost what the mat's old steps to
 	# 14, 17 and 20 did. Paced in tools/pace.py (`ch3`, `flow`): at the end the desk moves what the farm
@@ -836,8 +836,8 @@ not 4: it takes 6 from your golden stock."},
 		needs = ["ops_review_2"], add = {condense = 2}, title = "CONDENSE IV",
 		body = "Six to a cabbage. Nobody asked the cabbages.\nA condensed cabbage holds 6 cabbages, not 4:\nit takes 6 from stock and counts as 6."},
 	{id = "condense_5", parent = "condense_4", at = Vector2(3.78, 5.51), icon = "crate", price = 4000000, after = "coin_limit_4",
-		needs = ["unit_courier"], add = {condense = 2}, title = "CONDENSE V",
-		body = "It is heavier than it looks. So is the paperwork.\nA condensed cabbage holds 8 cabbages, not 6:\nit takes 8 from stock and counts as 8."},
+		needs = ["annexed_grid"], add = {condense = 4}, title = "CONDENSE V",
+		body = "It is heavier than it looks. So is the paperwork.\nA condensed cabbage holds 12 cabbages, not 8:\nit takes 12 from stock and counts as 12."},
 	{id = "condense_7", parent = "condense_5", at = Vector2(4.08, 5.74), icon = "crate", price = 3200000, after = "coin_limit_3",
 		needs = ["annexed_grid"], add = {condense = 4}, title = "CONDENSE VII",
 		body = "The cabbage has been asked not to expand.
@@ -1916,15 +1916,19 @@ static func migrate_condense(save: SaveGame, root: String, stat: String) -> void
 
 ## A save that bought CONDENSE VI before the chain stopped at V (2026-11-17): the node is dropped and
 ## the desk card GRID_CARD that replaced it counts as stamped, so CONDENSE VII to IX stay open and
-## save.condense keeps what it had (12 or more: nothing lost, nothing added). Safe to rerun.
+## save.condense keeps what it had (12 or more: nothing lost, nothing added). And a save that bought
+## CONDENSE V (+2, to 8) while the express couriers opened it, before the grid card: V is +4 now and the
+## card the other +2, so it holds what V gives today (10) and the card still takes it to 12. Safe to rerun.
 static func migrate_condense_cap(save: SaveGame) -> void:
+	if save.tree_bought.has("condense_5") and not save.stamped.has(GRID_CARD):
+		save.condense = maxi(save.condense, 10)
 	var at := save.tree_bought.find(CAPPED_CONDENSE)
 	if at < 0:
 		return
 	save.tree_bought.remove_at(at)
 	if not save.stamped.has(GRID_CARD):
 		save.stamped.append(GRID_CARD)
-	UpgradeDesk.apply(GRID_CARD, save)
+	save.condense = maxi(save.condense, 12)
 
 
 ## The chute's wait after a sale (save.restock_delay) with the nodes `bought`: a new save's, times

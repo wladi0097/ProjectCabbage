@@ -362,7 +362,7 @@ func test_everything_bought_fills_the_mat_to_eight_and_hires_two_hands_more_than
 	assert_int(full.desk_capacity).is_equal(8)
 	assert_int(full.hands).is_equal(Associate.MAX_VISIBLE + 2)  # DEPARTMENTAL HEADCOUNT's two speed up the visible ten.
 	assert_int(full.hand_trip).is_equal(2)
-	assert_int(full.condense).is_equal(379)  # CONDENSE II to V, VII to XVI on a save without the cards' own steps (2, 12).
+	assert_int(full.condense).is_equal(381)  # CONDENSE II to V, VII to XVI on a save without the cards' own steps (2, +2).
 	assert_int(full.research_condense).is_equal(16)
 	assert_int(full.golden_condense).is_equal(12)
 	assert_float(full.restock_delay).is_equal_approx(SaveGame.new().restock_delay / 4.0, 0.0001)  # CONVEYOR III to VI.
@@ -1715,10 +1715,9 @@ func test_the_plain_condense_chain_needs_no_research_switch_and_climbs_to_thirty
 	assert_int(save.condense).is_equal(4)
 	# Each of II and III is felt: +50%, then +33% on what a condensed cabbage holds.
 	assert_float(4.0 / 3.0).is_greater_equal(1.25)
-	# IV to IX (the mat stops at ten, so what follows the farm is what a cabbage holds): +50% and +33% in turn.
 	# IV to IX (the mat stops at ten, so what follows the farm is what a cabbage holds): +50% and +33% in
-	# turn, the annexed grid card taking 8 to 12 between V and VII.
-	for step: Array in [["condense_4", 6], ["condense_5", 8], [Projector.GRID_CARD, 12], ["condense_7", 16], ["condense_8", 24], ["condense_9", 32]]:
+	# turn, the annexed grid card taking 6 to 8 between IV and V.
+	for step: Array in [["condense_4", 6], [Projector.GRID_CARD, 8], ["condense_5", 12], ["condense_7", 16], ["condense_8", 24], ["condense_9", 32]]:
 		var was := save.condense
 		if step[0] == Projector.GRID_CARD:
 			UpgradeDesk.apply(step[0], save)
@@ -1776,26 +1775,39 @@ func test_condense_three_waits_for_a_treasury_step_above_the_cash_card_purse() -
 	assert_int(Projector.price_of("condense_3", SaveGame.new())).is_greater(purse)
 
 
-func test_the_plain_condense_chain_stops_at_eight_until_the_annexed_grid_card_is_stamped() -> void:
+func test_the_plain_condense_chain_stops_at_six_until_the_annexed_grid_card_is_stamped() -> void:
 	var save := _stamped_but([Projector.GRID_CARD, "stars"])
 	save.coins = 100000000
 	save.coin_limit = 1000000000
 	save.tree_bought = PackedStringArray(TREASURY)
 	UpgradeDesk.apply("condense", save)
-	for id: String in ["condense_2", "condense_3", "condense_4", "condense_5"]:
+	for id: String in ["condense_2", "condense_3", "condense_4"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
-	assert_int(save.condense).is_equal(8)
+	assert_int(save.condense).is_equal(6)
 	assert_bool(Projector.node_data(Projector.CAPPED_CONDENSE).is_empty()).is_true()  # CONDENSE VI is gone.
-	for id: String in ["condense_7", "condense_8", "condense_9"]:
+	for id: String in ["condense_5", "condense_7", "condense_8", "condense_9"]:
 		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
-	assert_bool(Projector.buy("condense_7", save)).is_false()
-	assert_int(save.condense).is_equal(8)
+	assert_bool(Projector.buy("condense_5", save)).is_false()
+	assert_int(save.condense).is_equal(6)
 	save.stamped.append(Projector.GRID_CARD)
 	UpgradeDesk.apply(Projector.GRID_CARD, save)
-	assert_int(save.condense).is_equal(12)
-	assert_bool(Projector.is_reachable("condense_7", save)).is_true()
-	assert_bool(Projector.buy("condense_7", save)).is_true()
-	assert_int(save.condense).is_equal(16)
+	assert_int(save.condense).is_equal(8)
+	for step: Array in [["condense_5", 12], ["condense_7", 16]]:
+		assert_bool(Projector.buy(step[0], save)).override_failure_message(step[0]).is_true()
+		assert_int(save.condense).is_equal(step[1])
+
+
+func test_the_annexed_grid_card_stamped_before_condense_four_still_ends_the_plain_chain_at_thirty_two() -> void:
+	# The grid card adds, so its place in the chain changes nothing at the top.
+	var save := _stamped_but(["stars"])
+	save.coins = 100000000
+	save.coin_limit = 1000000000
+	save.tree_bought = PackedStringArray(TREASURY)
+	UpgradeDesk.apply("condense", save)
+	UpgradeDesk.apply(Projector.GRID_CARD, save)
+	for id: String in ["condense_2", "condense_3", "condense_4", "condense_5", "condense_7", "condense_8", "condense_9"]:
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	assert_int(save.condense).is_equal(32)
 
 
 ## A save past the war with every card but the ones that open chain ends (and what follows them), rich.
@@ -1828,7 +1840,7 @@ func test_condense_three_and_the_golden_and_research_steps_wait_for_operations_r
 	assert_int(save.research_condense).is_equal(6)
 
 
-func test_condense_four_waits_for_operations_review_two_and_five_for_the_express_couriers() -> void:
+func test_condense_four_waits_for_operations_review_two_and_five_for_the_annexed_grid_not_the_express_couriers() -> void:
 	var save := _before_the_gates()
 	save.stamped.append_array(["unit_senior", "ops_review_1", "unit_pult"])
 	for id: String in ["condense_2", "condense_3", "condense_gold", "condense_gold_3", "condense_gold_4", "condense_research",
@@ -1841,13 +1853,16 @@ func test_condense_four_waits_for_operations_review_two_and_five_for_the_express
 	for id: String in ["condense_4", "condense_research_8"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
 	assert_int(save.condense).is_equal(6)
-	assert_bool(Projector.is_shown("condense_5", save)).is_false()
+	# The express couriers open their unit only (user 2026-12-19): V, INGOT STANDARD and VII wait for the grid.
 	save.stamped.append("unit_courier")
-	assert_bool(Projector.buy("condense_5", save)).is_true()
-	assert_int(save.condense).is_equal(8)
-	# INGOT STANDARD and CONDENSE VII still wait for the annexed grid.
-	for id: String in ["condense_gold_6", "condense_7"]:
+	for id: String in ["condense_5", "condense_gold_6", "condense_7"]:
 		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
+	assert_array(_opened_by("unit_courier")).is_empty()
+	save.stamped.append(Projector.GRID_CARD)
+	UpgradeDesk.apply(Projector.GRID_CARD, save)
+	for id: String in ["condense_5", "condense_gold_6", "condense_7"]:
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	assert_int(save.condense).is_equal(16)
 
 
 func test_a_save_that_condensed_to_eight_before_the_gates_keeps_every_step_it_bought() -> void:
@@ -1968,13 +1983,17 @@ func test_an_old_save_that_bought_condense_six_and_seven_keeps_sixteen_with_the_
 	assert_int(six.condense).is_equal(12)
 	assert_bool(six.stamped.has(Projector.GRID_CARD)).is_true()
 	assert_bool(Projector.is_reachable("condense_7", six)).is_true()
-	# A save that never bought it gets no card.
+	# A save that never bought it gets no card; one that bought V at +2 before the grid opened it (+4)
+	# holds what V gives today, and the card still takes it to 12.
 	var five := SaveGame.new()
 	five.condense = 8
 	five.tree_bought = PackedStringArray(["condense_5"])
 	UpgradeDesk.migrate(five)
+	UpgradeDesk.migrate(five)  # Safe to rerun.
 	assert_bool(five.stamped.has(Projector.GRID_CARD)).is_false()
-	assert_int(five.condense).is_equal(8)
+	assert_int(five.condense).is_equal(10)
+	UpgradeDesk.apply(Projector.GRID_CARD, five)
+	assert_int(five.condense).is_equal(12)
 
 
 func test_every_wide_sheet_node_is_dearer_than_the_big_ideas_card_itself() -> void:

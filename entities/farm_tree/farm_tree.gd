@@ -85,10 +85,10 @@ Farm hands carry one more seed per trip and plant one more square before returni
 		needs = ["archive_capacity"], add = {farm_tractor_shift = 1}, title = "DOUBLE SHIFT",
 		body = "The night shift is the day shift, continued.
 Tractors harvest one more ripe square before returning to the yard."},
-	# Tractors take two more squares a trip, as the farm hands' SEED SATCHELS: with the express
-	# couriers (tools/pace.py ch3: a few minutes of the war's ¶).
+	# Tractors take two more squares a trip, as the farm hands' SEED SATCHELS: with OPERATIONS REVIEW
+	# II (user 2026-12-19: the express couriers open their unit only; tools/pace.py ch3).
 	{id = "tractor_shift_2", parent = "tractor_shift", at = Vector2(1.25, -1.4), icon = "crate", price = 100000, currency = "findings",
-		needs = ["unit_courier"], add = {farm_tractor_shift = 2}, title = "HARVEST QUOTA",
+		needs = ["ops_review_2"], add = {farm_tractor_shift = 2}, title = "HARVEST QUOTA",
 		body = "Tractors harvest two more ripe squares before returning to the yard."},
 	# The old one-off farm upgrades, same ids: FarmScreen reads them from farm_bought.
 	{id = "fertiliser", parent = "", at = Vector2(-0.6, 0.48), icon = "sprout", price = 250, currency = "findings",
