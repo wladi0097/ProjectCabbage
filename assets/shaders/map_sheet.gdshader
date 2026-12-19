@@ -33,13 +33,15 @@ uniform float show_through = 0.12;
 uniform float end_shade = 0.3;
 // The print stays alive, quietly (MapSheet.alive_mask, built by tools/make_map_alive.gd from the art):
 // R open sea; G river water, 1 on its centre line and 0 at its banks; B how far along its river (one
-// flow cycle, growing towards the coast), or in a ship's lane the ship's heading; A a ship's lane and
-// hull, with how far it steams. The sea's engraved wave hatching drifts under slow swell bands, the
-// rivers' water runs to the coast in short engraved strokes and the freighters steam ahead along their
-// lanes with a wake astern, fading out at the lane's end and in again where they are printed.
+// flow cycle, growing towards the coast), or round a ship its heading; A a ship's hull (1) and the room
+// round it and astern (0.5). The sea's engraved wave hatching drifts under slow swell bands, the
+// rivers' water runs to the coast in short engraved strokes and the freighters lie where they are
+// printed, rocking gently, a wake running astern as if under way.
 // Only the paper-light print takes the hatching and the flow: lettering and ink stay as printed.
-uniform sampler2D alive_mask : hint_default_black, filter_linear, repeat_disable;
-uniform sampler2D alive_phase : hint_default_black, filter_nearest, repeat_disable;
+// A sheet without a mask (depot, war sheets, slips) reads transparent black: A = 0, so no ship.
+// (hint_default_black is OPAQUE black: its A = 1 made the whole page a hull, read off and doubled.)
+uniform sampler2D alive_mask : hint_default_transparent, filter_linear, repeat_disable;
+uniform sampler2D alive_phase : hint_default_transparent, filter_nearest, repeat_disable;
 // How dark the sea's wave hatching, the river's running dashes and a ship's wake print at most (0..1).
 uniform float sea_ink = 0.55;
 uniform float river_ink = 0.55;
@@ -48,12 +50,10 @@ uniform float wake_ink = 0.5;
 uniform float swell = 0.12;
 // Flow cycles per second along a river (a cycle is 36 px of art).
 uniform float river_speed = 0.45;
-// How far a ship steams at most ahead from where it is printed (tools/make_map_alive.gd SHIP_LANE:
-// each ship's own reach is in its lane's A), how fast (art px per second; a pass takes at least 8 s) and
-// how far it rocks across its lane (art px).
-uniform float ship_lane = 120.0;
-uniform float ship_speed = 8.0;
+// How far a ship rocks across its heading (art px, inside its room), and wake cycles per second (a
+// cycle is 14 px of art).
 uniform float ship_sway = 1.5;
+uniform float wake_speed = 1.2;
 
 const vec2 ART = vec2(3200.0, 1800.0);
 
@@ -86,46 +86,30 @@ vec3 alive_print(vec2 uv, float t) {
 	vec3 c;
 	float wake = 0.0;
 	if (m.a > 0.003) {
-		// Ships: the hull (A = 1, its footprint) is read off along the ship's heading, so it steams ahead
-		// along its lane from where it is printed to its reach ahead, fading out at the
-		// lane's end and in again at its start, and rocks gently across it; where it is printed, the
-		// paper beside it shows. Each ship keeps its own beat (from its heading). Astern: two thin wake
-		// lines off the hull's sides, fading behind it.
+		// Ships: each lies where it is printed and rocks gently across its heading inside its room (the
+		// rock fades out towards the room's edge, so the sea round it never tears), on its own beat. Astern:
+		// two thin wake lines off the hull's sides, fading behind it, their dashes running away from it.
 		vec2 size = vec2(textureSize(alive_phase, 0));
 		vec4 here = texelFetch(alive_phase, ivec2(uv * size), 0);
 		float ang = (here.b - 0.5) * TAU;
 		vec2 head = vec2(cos(ang), sin(ang));
 		vec2 side = vec2(-head.y, head.x);
-		float reach = 8.0 * round(ship_lane / 8.0 * (here.a > 0.75 ? (here.a - 0.8) / 0.2 : (here.a - 0.1) / 0.6));  // whole 8 px
-		float run = fract(t / max(reach / ship_speed, 8.0) + here.b * 7.3);
-		float show = smoothstep(0.0, 0.2, run) * (1.0 - smoothstep(0.8, 1.0, run));
-		vec2 off = head * reach * run + side * ship_sway * sin(t * 1.1 + ang * 3.1);
-		vec2 at = uv - off / ART;
-		vec3 under;
-		if (here.a > 0.75) {  // where the hull is printed: the paper either side of it, off the hull
-			vec2 l = uv + side * 15.0 / ART;
-			vec2 r = uv - side * 15.0 / ART;
-			bool l_hull = texelFetch(alive_phase, ivec2(l * size), 0).a > 0.75;
-			bool r_hull = texelFetch(alive_phase, ivec2(r * size), 0).a > 0.75;
-			under = l_hull == r_hull ? 0.5 * (texture(sheet_tex, l).rgb + texture(sheet_tex, r).rgb) : texture(sheet_tex, l_hull ? r : l).rgb;
-		} else {
-			under = texture(sheet_tex, uv).rgb;
-		}
-		if (texelFetch(alive_phase, ivec2(at * size), 0).a > 0.75) {
-			c = mix(under, texture(sheet_tex, at).rgb, show);
-		} else {
-			c = under;
+		vec2 at = uv - side * ship_sway * sin(t * 1.1 + ang * 3.1) * smoothstep(0.0, 0.5, m.a) / ART;
+		c = texture(sheet_tex, at).rgb;
+		if (here.a < 0.75) {
 			for (float k = 3.0; k <= 39.0; k += 3.0) {
 				vec2 q = at + head * k / ART;
 				vec2 spread = side * (2.0 + 0.12 * k) / ART;
 				if (texelFetch(alive_phase, ivec2(q * size), 0).a > 0.75
 						&& (texelFetch(alive_phase, ivec2((q + spread) * size), 0).a < 0.75
 						|| texelFetch(alive_phase, ivec2((q - spread) * size), 0).a < 0.75)) {
-					wake = max(wake, 1.0 - k / 42.0);
+					float run = fract(k / 14.0 - t * wake_speed);
+					wake = (1.0 - k / 42.0) * smoothstep(0.0, 0.15, run) * (1.0 - smoothstep(0.55, 0.7, run));
+					break;
 				}
 			}
-			wake *= show;
-		}	} else {
+		}
+	} else {
 		c = texture(sheet_tex, uv).rgb;
 	}
 	float paper = paper_light(c);
