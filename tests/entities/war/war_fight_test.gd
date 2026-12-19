@@ -605,7 +605,7 @@ func test_the_silo_burst_takes_most_of_every_attacker_beside_it() -> void:
 
 
 func test_pult_crews_take_the_silo_from_outside_the_burst() -> void:
-	var r := _sim("silo@7,3; " + OPEN, "pc x2")
+	var r := _sim("silo@7,3; " + OPEN, "pc x3")  # Three since the 2026-12-19 pult nerf (24 damage, 80 hp): two die and it stands.
 	assert_bool(_standing(r, "silo")).is_false()
 	assert_array(_deaths(r, "pult_crew")).is_empty()
 

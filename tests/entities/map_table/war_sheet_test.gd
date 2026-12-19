@@ -963,7 +963,7 @@ func test_a_unit_cannot_be_placed_inside_another_units_blocking_circle() -> void
 const ZONE_LOADS := {"K-6": [3], "K-7": [4], "K-8": [4, 4], "veldmark-1": [4, 4], "veldmark-2": [6, 6],
 		"ostrevia-1": [5, 5, 5], "ostrevia-2": [7, 7], "sulvania-1": [7, 7, 7], "sulvania-2": [6, 8],
 		"sulvania-3": [10, 3, 10], "grauland-1": [10], "grauland-2": [4, 10], "lower_provinces-1": [4, 11, 4],
-		"lower_provinces-2": [5, 5], "morrow-1": [14], "morrow-2": [15, 15], "nordhal-1": [16, 4, 16, 4],
+		"lower_provinces-2": [5, 5], "morrow-1": [14], "morrow-2": [15, 15], "nordhal-1": [16, 4, 16, 7],
 		"nordhal-2": [3, 3], "endmark-1": [11, 10]}
 
 
@@ -978,24 +978,28 @@ func test_each_campaign_maps_zones_still_fit_the_unit_counts_its_win_tests_use()
 					.is_greater_equal(int(ZONE_LOADS[id][z]))
 
 
-## Every win test's army with senior assets in it (map, seniors, the rest, the first zone it uses),
-## all of it in that one zone (the sim deals it round the zones, so this is the worst case).
-const SENIOR_ARMIES := [["sulvania-2", 1, 5, 0], ["sulvania-3", 1, 2, 1], ["grauland-1", 1, 2, 0],
-		["lower_provinces-1", 1, 3, 2], ["morrow-1", 4, 2, 0], ["morrow-2", 2, 1, 0], ["nordhal-1", 2, 2, 3],
-		["endmark-1", 1, 6, 0]]
+## Every win test's army with senior assets or pult crews in it (map, seniors, pult crews, the rest, the
+## first zone it uses), all of it in that one zone (the sim deals it round the zones, so this is the worst case).
+const BIG_RING_ARMIES := [["sulvania-2", 1, 0, 5, 0], ["sulvania-3", 1, 0, 2, 1], ["grauland-1", 1, 2, 1, 0],
+		["grauland-2", 1, 1, 2, 0], ["lower_provinces-1", 1, 0, 3, 2], ["lower_provinces-2", 1, 2, 1, 1],
+		["morrow-1", 4, 0, 2, 0], ["morrow-2", 2, 1, 0, 0], ["nordhal-1", 1, 2, 4, 3], ["nordhal-2", 1, 2, 0, 1],
+		["endmark-1", 2, 1, 3, 0]]
 
 
-func test_each_campaign_maps_zones_still_fit_the_senior_assets_its_win_tests_use_with_their_bigger_rings() -> void:
-	for entry: Array in SENIOR_ARMIES:
+func test_each_campaign_maps_zones_still_fit_the_senior_assets_and_pult_crews_its_win_tests_use_with_their_bigger_rings() -> void:
+	for entry: Array in BIG_RING_ARMIES:
 		var map: WarMap = auto_free((load("res://entities/war/maps/%s.tscn" % entry[0]) as PackedScene).instantiate())
-		var zone: Dictionary = map.layout().filter(func(e: Dictionary) -> bool: return e.kind == "zone")[entry[3]]
+		var zone: Dictionary = map.layout().filter(func(e: Dictionary) -> bool: return e.kind == "zone")[entry[4]]
 		var rect := Rect2(zone.cell, zone.size)
 		var seniors := _pack(rect, [], WarSheet.ring_radius("senior_asset"))
 		var placed := seniors.slice(0, mini(seniors.size(), entry[1]))
+		var pults := _pack(rect, placed, WarSheet.ring_radius("pult_crew"))
+		placed = pults.slice(0, mini(pults.size(), placed.size() + int(entry[2])))
 		var rest := _pack(rect, placed, WarSheet.BLOCK_RADIUS)  # The rest round them, ringed as associates.
-		assert_int(rest.size()).override_failure_message("%s: %d seniors, %d others" % [entry[0], placed.size(), rest.size() - placed.size()]) \
-				.is_greater_equal(int(entry[1]) + int(entry[2]))
-		assert_int(placed.size()).is_equal(int(entry[1]))
+		assert_int(placed.size()).override_failure_message("%s: %d of %d seniors and pult crews" % [entry[0], placed.size(), int(entry[1]) + int(entry[2])]) \
+				.is_equal(int(entry[1]) + int(entry[2]))
+		assert_int(rest.size()).override_failure_message("%s: %d big, %d others" % [entry[0], placed.size(), rest.size() - placed.size()]) \
+				.is_greater_equal(int(entry[1]) + int(entry[2]) + int(entry[3]))
 
 
 ## Points of `rect` packed row by row onto `placed`, each as close as the rings allow, ringed at `radius`.
@@ -1011,13 +1015,13 @@ func _pack(rect: Rect2, placed: Array, radius: float) -> Array[Vector3]:
 	return out
 
 
-func test_a_senior_assets_ring_is_one_and_a_half_times_a_field_associates_and_a_restructuring_charges_half() -> void:
+func test_a_senior_assets_ring_is_2_25_times_a_field_associates_a_pult_crews_twice_and_a_restructuring_charges_half() -> void:
 	var associate := WarSheet.ring_radius("field_associate")
 	assert_float(associate).is_equal(WarSheet.BLOCK_RADIUS)
-	assert_float(WarSheet.ring_radius("senior_asset")).is_equal_approx(associate * 1.5, 0.0001)
+	assert_float(WarSheet.ring_radius("senior_asset")).is_equal_approx(associate * 2.25, 0.0001)
+	assert_float(WarSheet.ring_radius("pult_crew")).is_equal_approx(associate * 2.0, 0.0001)
 	assert_float(WarSheet.ring_radius("restructuring_charge")).is_equal_approx(associate * 0.5, 0.0001)
 	assert_float(WarSheet.ring_radius("courier")).is_equal(associate)
-	assert_float(WarSheet.ring_radius("pult_crew")).is_equal(associate)
 
 
 ## The figure of `unit` on sheet `sheet`.
@@ -1052,7 +1056,7 @@ func test_a_drop_inside_a_senior_assets_larger_ring_is_refused() -> void:
 	var ink: WarInk = sheet.get_node("Page/Sheet/Ink")
 	assert_float(ink.block_radii[0]).is_equal_approx(WarSheet.BLOCK_RADIUS * WarMap.CELL * WarSheet.PIXELS_PER_METRE, 0.01)
 	sheet.drop(_at(at))
-	sheet.pick_up(associate)  # And the senior's at one and a half times it.
+	sheet.pick_up(associate)  # And the senior's at 2.25 times it.
 	sheet._process(0.016)
 	assert_float(ink.block_radii[0]).is_equal_approx(WarSheet.ring_radius("senior_asset") * WarMap.CELL * WarSheet.PIXELS_PER_METRE, 0.01)
 

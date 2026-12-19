@@ -161,7 +161,7 @@ func test_a_plan_puts_tanks_in_front_and_pults_behind_inside_the_zone() -> void:
 
 
 func test_pults_take_a_shredder_cheaper_than_associates() -> void:
-	_counters(_pair("shredder"), "pults", 0.6)
+	_counters(_pair("shredder"), "pults", 0.75)  # 0.75, not 0.6, since the 2026-12-19 pult nerf (80 hp, 24 damage, 0.8 speed): 3 pults vs 8 associates.
 
 
 func test_pults_take_a_sprinkler_cheaper_than_associates() -> void:
@@ -169,7 +169,7 @@ func test_pults_take_a_sprinkler_cheaper_than_associates() -> void:
 
 
 func test_pults_take_a_silo_cheaper_than_associates() -> void:
-	_counters(_pair("silo"), "pults", 0.6, {})
+	_counters(_pair("silo"), "pults", 0.8, {})  # 0.8 since the 2026-12-19 pult nerf: 2 pults vs 5 associates.
 
 
 func test_a_charge_behind_associates_opens_a_fenced_tower_cheaper_than_associates_alone() -> void:
@@ -202,7 +202,7 @@ func test_couriers_pay_more_than_associates_at_the_silo() -> void:
 
 func test_pults_take_a_silo_cheaper_than_senior_assets() -> void:
 	var seniors := _cost(_pair("silo"), "seniors", {})  # The burst takes a share of a parked tank's health.
-	assert_float(float(_cost(_pair("silo"), "pults", {}))).is_less_equal(0.75 * seniors)
+	assert_float(float(_cost(_pair("silo"), "pults", {}))).is_less_equal(0.8 * seniors)  # 0.8 since the 2026-12-19 pult nerf: 4000 vs 5000.
 	assert_float(float(_cost(_pair("silo"), "pults"))).is_less_equal(0.75 * _cost(_pair("silo"), "seniors"))
 
 

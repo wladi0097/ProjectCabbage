@@ -97,7 +97,7 @@ const FIGURE_LIFT_TIME := 0.12
 const BLOCK_RADIUS := 0.6
 ## Units whose ring is bigger or smaller than BLOCK_RADIUS (scale); the rest ring at 1.0. A drop is
 ## refused inside the placed figure's own ring: the rings inked are the placed ones, so what is drawn decides.
-const RING_SCALE := {senior_asset = 1.5, restructuring_charge = 0.5}
+const RING_SCALE := {senior_asset = 2.25, pult_crew = 2.0, restructuring_charge = 0.5}
 ## The glove eases onto START and ABORT at this rate (1/s) instead of jumping, and never sits further
 ## than the desk hand's lead (DeskHand.LEAD_SLACK) from the mouse.
 const GLOVE_EASE := 14.0
