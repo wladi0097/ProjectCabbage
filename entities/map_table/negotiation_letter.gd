@@ -194,6 +194,23 @@ func grab(at: Vector2) -> bool:
 	return true
 
 
+## The highest point (world y) of the bundles lying on the letter (the crate's and the offer's, not the
+## one in the hand), or -INF: the desk hand goes over them (MapTable).
+func lying_top() -> float:
+	var top := -INF
+	var lying: Array[Node] = _crate_bundles.duplicate()
+	lying.append_array(_pile)
+	for node: Node in lying:
+		var lying_one := node as OfferBundle
+		if lying_one == null or lying_one == _held or not lying_one.is_visible_in_tree():
+			continue
+		for part: Node in lying_one.find_children("*", "MeshInstance3D", true, false):
+			var mesh := part as MeshInstance3D
+			if mesh.is_visible_in_tree():
+				top = maxf(top, (mesh.global_transform * mesh.get_aabb()).end.y)
+	return top
+
+
 ## Whether a bundle is in the hand.
 func holding() -> bool:
 	return _held != null

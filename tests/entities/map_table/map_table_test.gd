@@ -1857,6 +1857,10 @@ func test_with_the_desk_hand_a_carried_bundle_sits_in_front_of_the_closed_glove_
 	var crate := _box_on_screen(sheet, FarmRegister.CRATE)
 	_real_move(table, crate)
 	assert_str(table._hovered).is_equal(FarmRegister.CRATE)
+	# Over the crate the hand is over its bundles, never under them.
+	var letter := sheet._deed.negotiation
+	assert_float(letter.lying_top()).is_greater(table._lay.global_position.y + FarmRegister.DEED_LIFT)
+	assert_float(Hand._lent_at.y).is_greater_equal(letter.lying_top())
 	assert_int(_pose(Hand.hovered)).is_equal(HandModel.Pose.REACH)
 	_real_button(table, crate, true)
 	assert_bool(sheet._deed.negotiation.holding()).is_true()
@@ -1875,10 +1879,12 @@ func test_with_the_desk_hand_a_carried_bundle_sits_in_front_of_the_closed_glove_
 	assert_int(HandModel.pose_for(true, true, false, Hand.held.carried, Hand.held.reach)).is_equal(HandModel.Pose.GRAB)
 	assert_vector(tips).is_equal(MapTable.hold_point(sheet._deed.negotiation._held, HandScript.heading_of(_camera.global_basis)))
 	assert_float(tips.y).is_equal_approx(box.end.y, 0.0001)  # On top of it, never inside.
-	assert_float(Vector2(tips.x, tips.z).distance_to(Vector2(box.get_center().x, box.get_center().z))).is_equal_approx(box.size.x * MapTable.HOLD_BACK, 0.001)
+	assert_float(Vector2(tips.x, tips.z).distance_to(Vector2(box.get_center().x, box.get_center().z))).is_equal_approx(cabbage.get_aabb().size.x * cabbage.global_basis.get_scale().x * MapTable.HOLD_BACK, 0.001)
 	assert_float(_camera.unproject_position(tips).y).is_greater(_camera.unproject_position(box.get_center()).y)
 	_real_button(table, pile, false)
 	assert_int(sheet._deed.negotiation.count).is_equal(1)
+	_real_move(table, pile + Vector2(1, 0))  # Over the bundle now lying on the offer: the hand above it.
+	assert_float(Hand._lent_at.y).is_greater_equal(letter.lying_top())
 
 
 func test_with_the_desk_hand_the_roll_in_the_holder_and_the_depot_still_take_their_clicks() -> void:

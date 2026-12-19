@@ -576,6 +576,9 @@ func _touch_up(at: Vector2) -> void:
 		height = (_depot.global_transform * _depot._box.end).y
 	elif on_deed(_hovered):
 		height += FarmRegister.DEED_LIFT + FarmDeed.HAGGLE_LIFT
+		var open := sheet_of(shown) as FarmRegister
+		if open != null and open.deed_site() != &"" and open._deed.haggling:
+			height = maxf(height, open._deed.negotiation.lying_top())  # Over the bundles lying on the letter, never under them.
 	var hit: Variant = Plane(Vector3.UP, height).intersects_ray(_camera.project_ray_origin(at), _camera.project_ray_normal(at))
 	if hit != null:
 		_touch_at = hit
@@ -595,7 +598,10 @@ func _carried_bundle() -> Node3D:
 static func hold_point(bundle: Node3D, heading: float) -> Vector3:
 	var cabbage := bundle.get_node(^"Cabbage") as MeshInstance3D
 	var box := cabbage.global_transform * cabbage.get_aabb()
-	return Vector3(box.get_center().x, box.end.y, box.get_center().z) + Basis(Vector3.UP, heading) * Vector3.BACK * box.size.x * HOLD_BACK
+	# Its width from its own (unturned) box: every cabbage mesh is turned at random, and a turned box
+	# is wider than the cabbage.
+	var width := cabbage.get_aabb().size.x * cabbage.global_basis.get_scale().x
+	return Vector3(box.get_center().x, box.end.y, box.get_center().z) + Basis(Vector3.UP, heading) * Vector3.BACK * width * HOLD_BACK
 
 
 ## The glove's size with the camera `eye` m above the paper, `home` at the map's own view.
