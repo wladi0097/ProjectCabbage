@@ -99,3 +99,22 @@ func test_no_upgrade_shows_one_of_its_effects_as_the_grey_flavour_line() -> void
 				assert_bool(parts[0].contains("%") or parts[0].contains("×")).override_failure_message(why).is_false()
 				assert_bool(effects.has(parts[0])).override_failure_message(why).is_false()
 	TranslationServer.set_locale(locale)
+
+
+func test_the_payment_line_fits_the_card_in_every_language_for_every_card() -> void:
+	var locale := TranslationServer.get_locale()
+	var width := (PaperNote.TEXT_RIGHT - PaperNote.TEXT_LEFT) * PaperNote.SCALE
+	var worst := {coins = 1, findings = 1, stock = 1, farms = 1}  # All four currencies (tactics).
+	var bills: Array = [worst]
+	for card: Dictionary in UpgradeDesk.CARDS:
+		bills.append(UpgradeDesk.costs(card))
+	for lang: String in TranslationServer.get_loaded_locales():
+		TranslationServer.set_locale(lang)
+		for bill: Dictionary in bills:
+			var size := PaperNote.legend_size(bill)
+			var why := "%s %s: %d px at %d" % [lang, bill.keys(), PaperNote.legend_width(bill, size), size]
+			assert_float(PaperNote.legend_width(bill, size)).override_failure_message(why).is_less_equal(width)
+			assert_int(size).override_failure_message(why).is_greater_equal(16)  # Still readable.
+	TranslationServer.set_locale(locale)
+	# A short bill keeps the full print.
+	assert_int(PaperNote.legend_size({coins = 1})).is_equal(PaperNote.LEGEND_SIZE)
