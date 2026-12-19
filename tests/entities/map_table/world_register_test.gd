@@ -521,6 +521,19 @@ func test_the_recovery_operation_names_the_camp_and_its_level_never_a_country() 
 		assert_str(text.to_lower()).not_contains(point.title.to_lower())
 
 
+func test_the_recovery_operation_lying_open_counts_as_paper_all_over_and_nowhere_else() -> void:
+	SaveManager.save = _camp_save()
+	var sheet := _sheet()
+	sheet._process(0.0)
+	assert_bool(sheet.on_laid_paper(Vector2(1600, 900))).is_false()  # Nothing lies out yet.
+	sheet.press(&"camp")
+	var corner: Vector2 = sheet._deed_corner
+	var size := FarmDeed.SIZE * FarmDeed.PIXELS_PER_METRE * FarmDeed.WAR_SCALE
+	assert_bool(sheet.on_laid_paper(corner + size * 0.5)).is_true()
+	assert_str(sheet.spot_at(corner + Vector2(size.x * 0.5, size.y * 0.04))).is_equal(&"")  # Paper, but no box.
+	assert_bool(sheet.on_laid_paper(corner - Vector2(40, 40))).is_false()
+
+
 func test_stamping_the_recovery_operation_pays_its_fee_and_sends_the_staff_to_the_camp() -> void:
 	var save := _camp_save()
 	save.bandit_fee = 5000

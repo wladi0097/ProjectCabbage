@@ -530,9 +530,10 @@ func _input(event: InputEvent) -> void:
 			_hint.text = _resurvey_hint()
 		elif _hovered == CLOCK:
 			pass  # The clock only tells the time.
-		else:
+		elif _hovered != &"" or not on_laid_paper(mouse.position):
 			# A spot on the open sheet (a farm site, its deed's stamp box), or a click on nothing,
-			# which the sheet hears too (it puts a farm's deed away).
+			# which the sheet hears too (it puts a farm's deed away). An empty part of a paper lying
+			# open is the paper's: it stays.
 			sheet_of(shown).press(_hovered)
 
 
@@ -574,7 +575,7 @@ func _touch_up(at: Vector2) -> void:
 		height = _slot.global_position.y + MapSheet.roll_radius(0.0) + HOVER_LIFT  # On the roll's top, lifted while hovered.
 	elif _hovered == DEPOT:
 		height = (_depot.global_transform * _depot._box.end).y
-	elif on_deed(_hovered):
+	elif on_deed(_hovered) or (_hovered == &"" and on_laid_paper(at)):  # On the paper, not under it.
 		height += FarmRegister.DEED_LIFT + FarmDeed.HAGGLE_LIFT
 		var open := sheet_of(shown) as FarmRegister
 		if open != null and open.deed_site() != &"" and open._deed.haggling:
@@ -905,6 +906,13 @@ func sheet_pixel(from: Vector3, dir: Vector3) -> Vector2:
 		return Vector2(-1, -1)
 	var pixel := sheet_of(shown).pixel_at(hit as Vector3)
 	return pixel if MapSheet.on_paper(pixel) else Vector2(-1, -1)
+
+
+## Whether screen point `at` is on a paper lying open on the open sheet (MapSheet.on_laid_paper), its
+## empty parts too, even where it reaches past the sheet's edge. Never during a swap.
+func on_laid_paper(at: Vector2) -> bool:
+	var hit: Variant = Plane(Vector3.UP, _lay.global_position.y).intersects_ray(_camera.project_ray_origin(at), _camera.project_ray_normal(at))
+	return hit != null and not swapping and sheet_of(shown).on_laid_paper(sheet_of(shown).pixel_at(hit as Vector3))
 
 
 ## Where a rolled-up sheet rests in the holder: its roll's middle on the saddle.

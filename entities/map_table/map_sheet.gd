@@ -229,6 +229,12 @@ func press(_spot: StringName) -> void:
 	pass
 
 
+## Whether art pixel `pixel` is on a paper lying open on the sheet (a deed, a declaration of war, the
+## negotiation letter): a click there is the paper's (MapTable), never one on the bare sheet that puts it away.
+func on_laid_paper(_pixel: Vector2) -> bool:
+	return false
+
+
 ## The mouse moved over the open sheet, to art pixel `pixel` ((-1, -1): off it): what is dragged
 ## follows (FarmRegister: a bundle onto the negotiation letter).
 func drag(_pixel: Vector2) -> void:
