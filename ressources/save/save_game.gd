@@ -333,6 +333,9 @@ extends Resource
 ## The grade of the last war on each farm (WarReport: "EXEMPLARY", "ACCEPTABLE", "REGRETTABLE"), set as
 ## its after-action report is written: farm id -> grade.
 @export var war_grades := {}
+## Fights lost (a retreat counts) on each farm since it was last won, never camps: farm id -> count.
+## Secret mercy: from the 2nd fail on its enemies hit softer (WarFight.mercy). Cleared on a win.
+@export var war_fails := {}
 ## Chapter 3 memo counters (MilestoneMemo; counted by WarSheet.tally and FarmRegister): wars won,
 ## wars lost (a retreat too), countries abroad wholly taken by a win, wars graded EXEMPLARY, wars won
 ## with one figure, wars won with field associates only once pult crews are hired, retreats within

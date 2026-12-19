@@ -89,6 +89,8 @@ var terrain: Array[Dictionary] = []
 var units: Array[Dictionary] = []
 ## After the end: unit id -> figures that come home (a win's survivors, a retreat's share).
 var kept := {}
+## Every hit the player's figures take is scaled by this (mercy(); 1 for camps and BattleSim).
+var enemy_damage_mult := 1.0
 
 var _events: Array[Dictionary] = []
 ## Shots in the air: {left, hits_units, index, to, damage, splash, wall_mult, walls (a unit's splash
@@ -125,6 +127,16 @@ func _init(layout: Array, size: Vector2i, seconds: float, place_mid_round := fal
 	for cell: Vector2i in _blocked:
 		if _astar.is_in_boundsv(cell):
 			_astar.set_point_solid(cell, true)
+
+
+## The secret mercy rule (never shown to the player): the share of their damage a farm's enemies deal after
+## `fails` fights lost on it: full for the first two attempts, then 10% less, 17% from the 4th, 22% from the 7th on.
+static func mercy(fails: int) -> float:
+	if fails >= 6:
+		return 0.78
+	if fails >= 3:
+		return 0.83
+	return 0.90 if fails >= 2 else 1.0
 
 
 ## The cells `layout`'s blocking terrain covers, less its bridges' (cell -> true).
@@ -366,7 +378,7 @@ func _strike(shot: Dictionary) -> void:
 
 
 func _wound(u: Dictionary, damage: float) -> void:
-	u.hp -= damage
+	u.hp -= damage * enemy_damage_mult
 	if u.hp <= 0.0:
 		u.hp = 0.0
 		u.alive = false

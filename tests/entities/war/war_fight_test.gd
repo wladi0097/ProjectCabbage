@@ -680,3 +680,37 @@ func test_no_figure_is_set_down_on_a_pond_even_inside_a_zone() -> void:
 	var fight := _fight(BattleSim.parse_layout("zone@0,0,4x4; pond@1,1"))
 	assert_bool(fight.place_at("field_associate", _stats("field_associate"), Vector2(1.5, 1.5))).is_false()
 	assert_bool(fight.place_at("field_associate", _stats("field_associate"), Vector2(0.5, 0.5))).is_true()
+
+
+func test_the_first_two_attempts_on_a_farm_take_full_enemy_damage() -> void:
+	assert_float(WarFight.mercy(0)).is_equal(1.0)
+	assert_float(WarFight.mercy(1)).is_equal(1.0)
+
+
+func test_a_third_attempt_after_two_lost_fights_takes_ten_percent_less_enemy_damage() -> void:
+	assert_float(WarFight.mercy(2)).is_equal_approx(0.90, 0.0001)
+
+
+func test_the_fourth_to_sixth_attempts_take_seventeen_percent_less_enemy_damage() -> void:
+	for fails in [3, 4, 5]:
+		assert_float(WarFight.mercy(fails)).override_failure_message(str(fails)).is_equal_approx(0.83, 0.0001)
+
+
+func test_from_the_seventh_attempt_on_enemy_damage_stays_twenty_two_percent_lower_and_never_less() -> void:
+	for fails in [6, 7, 20, 1000]:
+		assert_float(WarFight.mercy(fails)).override_failure_message(str(fails)).is_equal_approx(0.78, 0.0001)
+
+
+func test_a_fight_set_up_plainly_like_the_battle_simulator_takes_full_enemy_damage() -> void:
+	assert_float(_fight([]).enemy_damage_mult).is_equal(1.0)
+
+
+func test_every_hit_a_figure_takes_is_scaled_by_the_fights_enemy_damage_multiplier() -> void:
+	var fight := _fight([{kind = "zone", cell = Vector2i(0, 4), size = Vector2i(9, 1)}, {kind = "sprinkler", cell = Vector2i(8, 4)},
+			{kind = "farmhouse", cell = Vector2i(10, 0), size = Vector2i(2, 2)}])
+	fight.enemy_damage_mult = WarFight.mercy(2)
+	var still := _stats("senior_asset", {speed = 0.0, damage = 0.0})
+	fight.place_at("senior_asset", still, Vector2(6.6, 4.5))
+	fight.start()
+	fight.tick(WarFight.STEP)
+	assert_float(fight.units[0].hp).is_equal_approx(still.hp - WarFight.BUILDINGS.sprinkler.damage * 0.9, 0.001)

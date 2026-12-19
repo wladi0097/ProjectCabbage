@@ -1494,3 +1494,34 @@ func test_every_how_to_line_has_its_words_in_every_language() -> void:
 			assert_str(rows[line][column].strip_edges()).override_failure_message("%s: no %s" % [line, head[column]]).is_not_empty()
 	TranslationServer.set_locale("de")
 	assert_str(tr(lines[1])).is_equal("In der grünen Zone abstellen")
+
+
+func test_every_lost_fight_on_a_farm_counts_a_fail_and_a_retreat_does_too() -> void:
+	var save := SaveGame.new()
+	WarSheet.tally(save, &"K-6", _ended(false, {field_associate = 2}))
+	WarSheet.tally(save, &"K-6", _ended(false, {field_associate = 2}, 0, true))
+	WarSheet.tally(save, &"K-7", _ended(false, {field_associate = 2}))
+	assert_int(int(save.war_fails[&"K-6"])).is_equal(2)
+	assert_int(int(save.war_fails[&"K-7"])).is_equal(1)
+
+
+func test_winning_a_farm_clears_its_fail_count() -> void:
+	var save := SaveGame.new()
+	save.war_fails = {&"K-6": 4, &"K-7": 1}
+	WarSheet.tally(save, &"K-6", _ended(true, {field_associate = 2}))
+	assert_bool(save.war_fails.has(&"K-6")).is_false()
+	assert_int(int(save.war_fails[&"K-7"])).is_equal(1)
+
+
+func test_a_farm_war_after_two_lost_fights_has_its_enemies_hit_ten_percent_softer() -> void:
+	var save := _at_war()
+	save.war_fails = {&"K-6": 2}
+	SaveManager.save = save
+	assert_float(_sheet().fight.enemy_damage_mult).is_equal_approx(0.90, 0.0001)
+
+
+func test_a_camp_fight_never_gets_the_mercy_rule_however_often_it_was_lost() -> void:
+	SaveManager.save = _camp()
+	SaveManager.save.war_fails = {BanditCamp.SITE: 9}
+	var sheet := _sheet({field_associate = 3}, BanditCamp.SITE)
+	assert_float(sheet.fight.enemy_damage_mult).is_equal(1.0)
