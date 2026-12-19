@@ -155,3 +155,14 @@ func test_hovering_the_lever_ticks_and_nudges_it_and_it_settles_back_when_the_ha
 	handle.unhovered.emit()
 	await await_millis(int(Interactable.HOVER_OUT * 1000.0) + 250)
 	assert_float(arm.rotation.z).is_equal_approx(0.0, 0.001)
+
+
+func test_the_lever_swings_to_follow_the_chute_panels_open_switch() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("chute_control")
+	var lever := _lever(save)
+	save.chute_blocked = true  # Shut on the chute panel, not by the lever.
+	lever._process(0.016)
+	await get_tree().create_timer(ChuteLever.SWING_TIME + 0.5).timeout
+	assert_float((lever.get_node("Arm") as Node3D).rotation.z).is_equal_approx(ChuteLever.lever_angle(true), 0.01)
+	assert_float((lever.get_node("Flap") as Node3D).rotation.z).is_equal_approx(ChuteLever.flap_angle(true), 0.01)

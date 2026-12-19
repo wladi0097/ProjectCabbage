@@ -391,6 +391,10 @@ extends Resource
 ## The chute lever (card chute_control) is pulled: a metal blocker sits on the chute and no unit
 ## comes down it; stock only piles up.
 @export var chute_blocked := false
+## The release rate set on the chute's panel (desk card chute_panel): at most this many cabbages a
+## minute; 0 is as fast as the conveyors allow (an old save's, too). Anything that speeds the chute
+## up sets it back to 0 (UpgradeTree.apply_effect), so a new conveyor runs at once.
+@export var chute_rate := 0.0
 ## Big events whose boss report has been shown or filed (entities/boss_report/), GameEvents ids.
 @export var reports := PackedStringArray()
 ## When each boss report in `reports` was signed (id -> unix seconds), shown in the FILES. One signed

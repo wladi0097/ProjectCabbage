@@ -8,6 +8,8 @@ extends Node3D
 ## Hovered, the lever takes up its slack: it eases a little toward the way it will swing, with a
 ## quiet metal tick, and settles back when the hand leaves or pulls it.
 ## Its own frame: x up the chute, y world up, z across it (front +z); the world scene places it.
+## The chute panel's open switch (entities/chute_panel/) flips the same save.chute_blocked: the lever
+## swings to follow it.
 
 const CARD := "chute_control"
 ## The arm's turn about the hub (rad): up while open, pulled down to level (toward the mat) while
@@ -32,6 +34,8 @@ const HOVER_NUDGE := 0.06
 
 var _tween: Tween
 var _nudging: Tween
+## The state the arm and flap show (save.chute_blocked as last swung to).
+var _blocked := false
 
 @onready var _arm: Node3D = $Arm
 @onready var _lever: Node3D = $Arm/Lever
@@ -51,13 +55,16 @@ func _ready() -> void:
 	handle.unhovered.connect(_hover.bind(false))
 	var save := SaveManager.save
 	_show(bought(save))
-	_arm.rotation.z = lever_angle(save.chute_blocked)
-	_flap.rotation.z = flap_angle(save.chute_blocked)
+	_blocked = save.chute_blocked
+	_arm.rotation.z = lever_angle(_blocked)
+	_flap.rotation.z = flap_angle(_blocked)
 
 
 func _process(_delta: float) -> void:
 	if not visible and bought(SaveManager.save):
 		_arrive()
+	if _blocked != SaveManager.save.chute_blocked:  # Switched on the chute panel.
+		_swing(SaveManager.save.chute_blocked)
 
 
 static func bought(save: SaveGame) -> bool:
@@ -97,7 +104,12 @@ func pull() -> void:
 	_nudge(0.0, Interactable.PRESS_DOWN)  # The swing takes the slack.
 	var save := SaveManager.save
 	save.chute_blocked = not save.chute_blocked
-	var blocked := save.chute_blocked
+	_swing(save.chute_blocked)
+
+
+## Swings the arm and drops or lifts the flap to `blocked`, with their sounds.
+func _swing(blocked: bool) -> void:
+	_blocked = blocked
 	if _tween != null:
 		_tween.kill()
 	# One file per direction, timed to the tween below: shut = latch at the swing's end, slam at

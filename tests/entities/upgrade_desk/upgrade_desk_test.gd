@@ -1522,14 +1522,14 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 	TranslationServer.set_locale(was)
 
 
-const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier", "stars", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge", "chute_panel"]
 ## Chapter 3's main line as it is dealt: stamping each entry's first list (in that order) leaves its second on offer.
 const CHAPTER_3_DEALS := [[[], ["market_intelligence"]], [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"]],
 		[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]], [["condense"], ["structured_farm", "negotiation"]],
 		[["structured_farm", "negotiation"], ["bribery", "home_review"]], [["bribery", "home_review"], ["war_mode"]],
 		[["war_mode"], ["world_map"]], [["world_map"], ["no_taxes"]], [["no_taxes"], ["sea_lanes", "stars"]], [["sea_lanes", "stars"], []]]
 ## Its optional cards, beside the chain: nothing waits for them.
-const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge"]
+const CHAPTER_3_OPTIONAL := ["map_readout", "research_light", "ops_review_1", "ops_review_2", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge", "chute_panel"]
 ## The war line, beside the main line from the first law on, one card after the other; stars waits for it.
 const CHAPTER_3_WAR := ["route_planning", "unit_charge", "tactics", "unit_senior", "unit_pult", "retreat", "unit_courier"]
 ## The war line's card dealt by the boss's paper.
@@ -2415,7 +2415,7 @@ func test_stamping_a_card_paid_in_cabbages_takes_them_from_the_store_and_its_coi
 
 ## The cards dealt once the war has started: the war card (dealt by the boss's THIS MEANS WAR paper)
 ## and every card that waits on it, however far down the chain, to chapter 3's end (chapter 4's
-## NUCLEAR and ROCKET cards are a new chapter's).
+## NUCLEAR and ROCKET cards are a new chapter's). Not the coins-only reading cards (COINS_ONLY).
 func _war_phase_cards() -> Array[Dictionary]:
 	var dealt := [FarmRegister.WAR_CARD]
 	var out: Array[Dictionary] = [UpgradeDesk.card_data(FarmRegister.WAR_CARD)]
@@ -2425,9 +2425,14 @@ func _war_phase_cards() -> Array[Dictionary]:
 		for card: Dictionary in UpgradeDesk.CARDS:
 			if card.id not in dealt and card.id not in NUCLEAR + ROCKET and card.get("needs", []).any(func(n: String) -> bool: return n in dealt):
 				dealt.append(card.id)
-				out.append(card)
+				if card.id not in COINS_ONLY:
+					out.append(card)
 				grew = true
 	return out
+
+
+## War-phase cards the user priced in coins only (2026-12-19): the chute panel, a cheap reading card.
+const COINS_ONLY := ["chute_panel"]
 
 
 func test_after_the_war_starts_every_new_desk_card_costs_findings_on_top_of_its_coins_or_cabbages() -> void:
@@ -3588,3 +3593,13 @@ func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_
 
 func test_bribery_costs_350k_so_the_fifth_farm_follows_the_fourth_within_about_ten_minutes() -> void:
 	assert_int(UpgradeDesk.card_data("bribery").price).is_equal(350000)  # The user's pick (2026-12-19 playtest).
+
+
+func test_the_chute_panel_card_is_dealt_after_promote_senior_assets_for_200k_coins_as_an_office_form() -> void:
+	var save := _all_stamped_but(["unit_senior", "chute_panel"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["chute_panel"])
+	save.stamped.append("unit_senior")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["chute_panel"])
+	var card := UpgradeDesk.card_data("chute_panel")
+	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = 200000})
+	assert_int(UpgradeCard.kind_of(card)).is_equal(UpgradeCard.Kind.OFFICE)

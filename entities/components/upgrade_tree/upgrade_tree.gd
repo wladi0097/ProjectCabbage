@@ -637,6 +637,8 @@ static func apply_effect(node: Dictionary, save: SaveGame) -> void:
 		save.set(stat, roundi(value) if save.get(stat) is int else value)
 	for stat: String in node.get("add", {}):
 		save.set(stat, save.get(stat) + node.add[stat])
+	if node.get("mul", {}).has("dispense_interval"):
+		save.chute_rate = 0.0  # A faster chute: its panel's slider jumps to the new top.
 
 
 ## Whether the mouse is on this tree: inside it, shown, and it heard mouse event `frame` (the window's
