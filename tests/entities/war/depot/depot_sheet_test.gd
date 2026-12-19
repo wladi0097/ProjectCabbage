@@ -542,17 +542,18 @@ func test_the_title_block_stands_beside_the_programme_as_tall_as_it() -> void:
 			assert_bool(DepotSheet.fits(staff, staff.get_theme_font_size(&"font_size"))).override_failure_message(locale + " " + part).is_true()
 
 
-func test_the_staff_block_shows_the_staff_glyph_the_word_and_the_count_as_three_centred_lines_in_every_language() -> void:
+func test_the_staff_block_shows_the_staff_pictogram_the_word_and_the_count_as_three_centred_lines_in_every_language() -> void:
 	SaveManager.save.army = {field_associate = 2}
 	var sheet := _sheet()
 	var block := sheet.get_node("Page/Sheet/StaffBlock") as Control
-	var icon := block.get_node("StaffIcon") as Control
+	var icon := block.get_node("StaffIcon") as TextureRect
 	var word := block.get_node("StaffWord") as Label
 	var count := block.get_node("Staff") as Label
 	await get_tree().process_frame  # The block lays its lines out.
 	assert_str(count.text).is_equal("2 / %d" % WarRules.army_cap(SaveManager.save))
 	assert_str(word.text).is_equal("STAFF")
-	assert_bool(icon.is_connected(&"draw", sheet._draw_staff_icon)).is_true()  # The tree's staff hand.
+	assert_str(icon.texture.resource_path).is_equal("res://assets/sprites/icons/staff_icon.svg")  # The staff pictogram...
+	assert_that(icon.modulate).is_equal(word.get_theme_color(&"font_color"))  # ...in the word's ink.
 	assert_float(icon.position.y).is_less(word.position.y)  # Glyph, then word, then count...
 	assert_float(word.position.y).is_less(count.position.y)
 	var middle := block.size.x / 2.0

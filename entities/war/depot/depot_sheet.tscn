@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://entities/map_table/map_sheet.tscn" id="1_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/maps/depot_map.svg" id="2_art"]
 [ext_resource type="Script" path="res://entities/war/depot/depot_sheet.gd" id="3_depot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/staff_icon.svg" id="staff_icon"]
 [ext_resource type="Script" path="res://entities/components/sound_cue.gd" id="sfx_cue"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_refuse_1.wav" id="sfx_refuse_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_refuse_2.wav" id="sfx_refuse_2"]
@@ -143,10 +144,14 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="StaffIcon" type="Control" parent="Page/Sheet/StaffBlock"]
+[node name="StaffIcon" type="TextureRect" parent="Page/Sheet/StaffBlock"]
+modulate = Color(0.11, 0.125, 0.118, 1)
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 mouse_filter = 2
+texture = ExtResource("staff_icon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="StaffWord" type="Label" parent="Page/Sheet/StaffBlock"]
 layout_mode = 2
@@ -214,4 +219,3 @@ stream = ExtResource("sfx_hop")
 bus = &"SfxMap"
 script = ExtResource("sfx_cue")
 
-[connection signal="draw" from="Page/Sheet/StaffBlock/StaffIcon" to="." method="_draw_staff_icon"]

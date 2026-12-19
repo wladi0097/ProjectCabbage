@@ -143,7 +143,6 @@ var _tree_in: UpgradeTree
 
 @onready var _staff: Label = $Page/Sheet/StaffBlock/Staff
 @onready var _staff_word: Label = $Page/Sheet/StaffBlock/StaffWord
-@onready var _staff_icon: Control = $Page/Sheet/StaffBlock/StaffIcon
 @onready var _sheet_root: Control = $Page/Sheet
 @onready var _tree: UpgradeTree = $Page/Sheet/Tree
 @onready var _hub: Vector2 = _tree.hub_at
@@ -292,11 +291,6 @@ func refresh() -> void:
 		_train(unit, false)  # The trainee on its place, as the queue stands.
 		_print_column(save, unit, column, out)
 	reprint()
-
-
-## The staff block's glyph: the tree's staff hand (UpgradeTree "hand"), in the block's ink (StaffIcon's draw).
-func _draw_staff_icon() -> void:
-	_tree._draw_icon("hand", _staff_icon.size / 2.0, _staff_icon.size.y * 0.45, _staff_word.get_theme_color(&"font_color"), _staff_icon)
 
 
 ## Whether one of `unit`'s research nodes can be bought for `save` now (its column's + mark).
