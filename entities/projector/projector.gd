@@ -1299,50 +1299,74 @@ You can hold up to ¶900K instead of ¶600K."},
 		add = {golden_sale = 11.0}, title = "ISOMER PREMIUM IV",
 		body = "Each golden cabbage is issued with its own decay schedule.\nA golden cabbage sold pays 85× your price, not 74×."},
 ]
+## The THEMES families' pill colours, by what a branch gives: faded file-folder tints a shade off the
+## plate grey, told apart by hue on a second look (only the heading pills are coloured; lines and nodes
+## stay ink). LEAF cabbages (pale sage), LAB research and Findings (a faint slate teal), BRASS money
+## (grey kraft), LAMP golden cabbages and the Golden Age (pale straw), CARBON staff and
+## management (grey-mauve carbon copies), HAZARD nuclear (terracotta dust).
+const LEAF := Color(0.68, 0.75, 0.64)
+const LAB := Color(0.64, 0.72, 0.74)
+const BRASS := Color(0.66, 0.61, 0.53)
+const LAMP := Color(0.85, 0.83, 0.65)
+const CARBON := Color(0.65, 0.62, 0.71)
+const HAZARD := Color(0.74, 0.63, 0.57)
+## A heading whose branch gives more than one thing: plain plate grey; its SUBHEADINGS carry the tints.
+const MIXED := Color(0.8, 0.81, 0.8)
 ## Each theme's heading on the slide, part of its branch: the edges from its first nodes' (the roots,
 ## the last entry) parent run through it to them (UpgradeTree), so it names the branch as it opens
 ## (same units as a node's `at`; spots by tools/_theme_place.gd, on the branch line, clear of every
 ## node, edge and other heading in English and German). Last, its category's description for the
-## heading's hover popup (UpgradeTree: a flavour line, then what the branch improves).
+## heading's hover popup (UpgradeTree: a flavour line, then what the branch improves). Then its family
+## colour: the heading's pill (UpgradeTree.theme_tint).
 const THEMES := [
 	["PROCUREMENT", Vector2(1.85, -0.63), ["pack_1"],
-		"Volume is policy.\nBigger packs from the supply console, and cheaper ones."],
+		"Volume is policy.\nBigger packs from the supply console, and cheaper ones.", LEAF],
 	["STORAGE", Vector2(2.25, -0.43), ["stock_40"],
-		"Every cupboard is a warehouse in waiting.\nHow many cabbages storage holds."],
+		"Every cupboard is a warehouse in waiting.\nHow many cabbages storage holds.", LEAF],
 	["GOLDEN", Vector2(6.69, -0.63), ["gold_sale_1", "gold_lab_1"],
-		"Some cabbages are more equal than others.\nWhat golden cabbages earn at the window and in the lab, and which hands may touch them."],
+		"Some cabbages are more equal than others.\nWhat golden cabbages earn at the window and in the lab, and which hands may touch them.", LAMP],
 	["TREASURY", Vector2(6.70, -2.85), ["coin_limit_1"],
-		"Money needs somewhere to be kept.\nThe most coins ($) you can hold."],
+		"Money needs somewhere to be kept.\nThe most coins ($) you can hold.", BRASS],
 	["ARCHIVE", Vector2(7.53, -1.78), ["archive_1"],
-		"Findings need somewhere to be kept.\nThe most Findings (¶) you can hold."],
+		"Findings need somewhere to be kept.\nThe most Findings (¶) you can hold.", LAB],
 	["DESK SPACE", Vector2(1.50, -0.62), ["mat_4"],
-		"The mat is leased by the cabbage.\nOne more cabbage fits on the mat per step, up to 8."],
+		"The mat is leased by the cabbage.\nOne more cabbage fits on the mat per step, up to 8.", LEAF],
 	["SALES EVENTS", Vector2(1.66, 0.17), ["combo_window", "target_size", "bin_mouth"],
-		"Incidents at the window, monetised.\nThe catch combo, the lit crates in the street and what the bin pays for rot."],
+		"Incidents at the window, monetised.\nThe catch combo, the lit crates in the street and what the bin pays for rot.", BRASS],
 	["MANAGEMENT", Vector2(0.93, 0.52), ["manager_time"],
-		"The manager's visits, made survivable.\nLonger and lower quotas, bigger bonuses, and more for cabbages you sell yourself."],
+		"The manager's visits, made survivable.\nLonger and lower quotas, bigger bonuses, and more for cabbages you sell yourself.", CARBON],
 	["CONSULTANCY", Vector2(-0.99, -0.75), ["consultant_speed_1"],
-		"Pricing, outsourced and billed by the tap.\nHow fast the consultant sets your price, and how far ahead it reads the street."],
+		"Pricing, outsourced and billed by the tap.\nHow fast the consultant sets your price, and how far ahead it reads the street.", CARBON],
 	["SUPPLY CHAIN", Vector2(-1.67, -1.02), ["auto_reserve_1", "conveyor_1"],
-		"Logistics nobody has to think about.\nWhen and at what price auto-buy orders, and how fast the chute rolls out cabbages."],
+		"Logistics nobody has to think about.\nWhen and at what price auto-buy orders, and how fast the chute rolls out cabbages.", LEAF],
 	["COIN UNITS", Vector2(-1.07, 0.00), ["vacuum_speed_1"],
-		"Coins are collected, not picked up.\nMore coin robots, faster, with bigger bags, wider nozzles and shorter charging."],
+		"Coins are collected, not picked up.\nMore coin robots, faster, with bigger bags, wider nozzles and shorter charging.", BRASS],
 	["ASSOCIATES", Vector2(-1.08, 0.30), ["associate_1"],
-		"Productivity, measured in footsteps.\nHired hands and lab hands walk faster and set off more often."],
+		"Productivity, measured in footsteps.\nHired hands and lab hands walk faster and set off more often.", CARBON],
 	["HEADCOUNT", Vector2(-0.95, 0.72), ["hands_bin", "hire_associate_2"],
-		"Staffing is a number, and it goes up.\nMore hired hands at the window, and a protocol for the bin."],
+		"Staffing is a number, and it goes up.\nMore hired hands at the window, and a protocol for the bin.", CARBON],
 	["MINI CABBAGES", Vector2(1.09, -0.50), ["mini_rate_1"],
-		"Smaller cabbages, same paperwork.\nMinis drop more often, sell for more and grow into full cabbages in the growing station."],
+		"Smaller cabbages, same paperwork.\nMinis drop more often, sell for more and grow into full cabbages in the growing station.", LEAF],
 	["RESEARCH", Vector2(-0.33, 1.16), ["research_mult_1"],
-		"The blue ones are special. It says so here.\nMore blue research cabbages off the chute and more Findings from each."],
+		"The blue ones are special. It says so here.\nMore blue research cabbages off the chute and more Findings from each.", LAB],
 	["LAB HANDS", Vector2(0.40, 1.51), ["lab_hand_2"],
-		"The lab is staffed, eventually.\nMore lab hands throwing cabbages into the research lab."],
+		"The lab is staffed, eventually.\nMore lab hands throwing cabbages into the research lab.", LAB],
 	["CONDENSATION", Vector2(2.30, 1.93), ["condense_2", "condense_research", "condense_gold"],
-		"Less air, more cabbage.\nHow many cabbages a condensed cabbage holds: one chain each for plain, research and golden cabbages."],
+		"Less air, more cabbage.\nHow many cabbages a condensed cabbage holds: one chain each for plain, research and golden cabbages.", MIXED],
 	["NUCLEAR", Vector2(4.92, 2.38), ["fission_1"],
-		"Splitting things is a growth strategy.\nThe street's price, Findings per cabbage, research and golden cabbages, and your own handling."],
+		"Splitting things is a growth strategy.\nThe street's price, Findings per cabbage, research and golden cabbages, and your own handling.", HAZARD],
 	["LIGHTING SCHEDULE", Vector2(1.01, 2.30), ["lamp_mult", "lab_lamp_mult"],
-		"Prosperity and insight, switched on by Facilities.\nThe Golden Age and the research light: how strong, how long, how often, and for golden cabbages too."],
+		"Prosperity and insight, switched on by Facilities.\nThe Golden Age and the research light: how strong, how long, how often, and for golden cabbages too.", MIXED],
+]
+## Sub-headings in a branch that gives more than one thing (a MIXED heading): [title, root, fraction,
+## colour]. Each names the part under `root` (one of its heading's first nodes) on a pill in its own
+## colour, on that root's edge `fraction` of the way from the heading to it.
+const SUBHEADINGS := [
+	["GOLDEN", "lamp_mult", 0.35, LAMP],
+	["RESEARCH", "lab_lamp_mult", 0.55, LAB],
+	["PLAIN", "condense_2", 0.4, LEAF],
+	["RESEARCH", "condense_research", 0.8, LAB],
+	["GOLDEN", "condense_gold", 0.85, LAMP],
 ]
 ## The screen's rect as fractions of the view: centred, 70% wide, unrolled down to 88% of the height;
 ## SCREEN_WIDE once the desk card BIG_IDEAS is stamped (screen_for): nearly the whole view, the

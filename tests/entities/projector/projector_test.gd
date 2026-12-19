@@ -2496,3 +2496,108 @@ func test_the_pulls_first_swing_eases_out_and_has_ended_four_seconds_after_it_tu
 	assert_float(peak).is_greater(0.03)
 	assert_float(absf(bob.x)).is_less(peak * 0.1)
 	assert_float(bob.distance_to(last)).is_less(0.0005)
+
+
+## WCAG contrast of two colours (sRGB): 4.5 and up reads as body text.
+static func _contrast(a: Color, b: Color) -> float:
+	var la := _luminance(a)
+	var lb := _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _luminance(c: Color) -> float:
+	var lin := c.srgb_to_linear()
+	return 0.2126 * lin.r + 0.7152 * lin.g + 0.0722 * lin.b
+
+
+func test_every_projector_theme_has_a_family_colour() -> void:
+	for theme: Array in Projector.THEMES:
+		assert_int(theme.size()).override_failure_message(theme[0]).is_equal(5)
+		assert_bool(theme[4] is Color).override_failure_message(theme[0]).is_true()
+	assert_that(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "research_mult_1")][4]).is_equal(Projector.LAB)
+	assert_that(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "coin_limit_1")][4]).is_equal(Projector.BRASS)
+
+
+func test_every_pill_colour_is_a_faded_paper_tint_far_below_the_cabbage_green() -> void:
+	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
+	for colour: Color in [Projector.LEAF, Projector.LAB, Projector.BRASS, Projector.LAMP, Projector.CARBON, Projector.HAZARD, Projector.MIXED]:
+		assert_float(colour.s).override_failure_message(str(colour)).is_less(tree.accent.s * 0.4)
+
+
+func test_every_theme_headings_ink_reads_on_its_plate() -> void:
+	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
+	for theme: Array in Projector.THEMES:
+		assert_float(_contrast(UpgradeTree.theme_tint(theme, tree.accent), tree.ink)).override_failure_message(theme[0]) \
+				.is_greater_equal(4.5)
+	for sub: Array in Projector.SUBHEADINGS:
+		assert_float(_contrast(sub[3], tree.ink)).override_failure_message(sub[0]).is_greater_equal(4.5)
+
+
+## What sub-heading `sub`'s plate covers that it must not, at the test scale, in the current language:
+## a node, the hub, a heading, an edge other than its own root's, or (`others`) another sub-heading.
+func _sub_clashes(sub: Array, others: Array) -> Array[String]:
+	var unit := Vector2(480.0, 300.0)
+	var r := 30.0
+	var box := UpgradeTree.sub_plate(Projector, sub, unit, r)
+	var out: Array[String] = []
+	if box.intersects(Rect2(-Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2)):
+		out.append("the hub")
+	for node: Dictionary in Projector.NODES:
+		if box.intersects(_node_box(node, unit, r)):
+			out.append(node.id)
+	for edge: Array in _edges(unit):
+		if edge[2] != sub[1] and _segment_hits_rect(edge[0], edge[1], box):
+			out.append("edge to " + edge[2])
+	for theme: Array in Projector.THEMES:
+		if box.intersects(UpgradeTree.theme_plate(theme, unit, r)):
+			out.append(theme[0])
+	for other: Array in others:
+		if other != sub and box.intersects(UpgradeTree.sub_plate(Projector, other, unit, r)):
+			out.append("sub " + other[1])
+	return out
+
+
+func test_sub_headings_cover_no_node_edge_or_heading_in_every_language() -> void:
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for sub: Array in Projector.SUBHEADINGS:
+			assert_array(_sub_clashes(sub, Projector.SUBHEADINGS)).override_failure_message("%s %s (%s): %s" \
+					% [sub[0], sub[1], locale, _sub_clashes(sub, Projector.SUBHEADINGS)]).is_empty()
+
+
+func test_sub_headings_stay_clear_of_each_other_and_every_heading_zoomed_right_out() -> void:
+	# The wide sheet zoomed right out at 1920x1080 (Projector.ZOOM_WIDE): the whole tree, the smallest type.
+	var unit := Vector2(102.46, 64.04)
+	var r := 6.4
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for i in Projector.SUBHEADINGS.size():
+			var sub: Array = Projector.SUBHEADINGS[i]
+			var box := UpgradeTree.sub_plate(Projector, sub, unit, r)
+			for theme: Array in Projector.THEMES:
+				assert_bool(box.intersects(UpgradeTree.theme_plate(theme, unit, r))) \
+						.override_failure_message("%s %s over %s (%s)" % [sub[0], sub[1], theme[0], locale]).is_false()
+			for j in range(i + 1, Projector.SUBHEADINGS.size()):
+				assert_bool(box.intersects(UpgradeTree.sub_plate(Projector, Projector.SUBHEADINGS[j], unit, r))) \
+						.override_failure_message("%s and %s overlap (%s)" % [sub[1], Projector.SUBHEADINGS[j][1], locale]).is_false()
+
+
+func test_a_branch_that_gives_two_things_is_split_into_sub_headings_in_each_things_colour() -> void:
+	var tints := {}
+	for sub: Array in Projector.SUBHEADINGS:
+		tints[sub[1]] = sub[3]
+	for i in Projector.THEMES.size():
+		var roots: Array = Projector.THEMES[i][2]
+		var subs := Projector.SUBHEADINGS.filter(func(sub: Array) -> bool: return sub[1] in roots)
+		if Projector.THEMES[i][4] == Projector.MIXED:
+			# Every first node of a mixed branch has its sub-heading.
+			assert_int(subs.size()).override_failure_message(Projector.THEMES[i][0]).is_equal(roots.size())
+		else:
+			assert_array(subs).override_failure_message(Projector.THEMES[i][0]).is_empty()
+	for sub: Array in Projector.SUBHEADINGS:
+		assert_int(UpgradeTree.theme_of(Projector.THEMES, sub[1])).is_greater_equal(0)
+	assert_that(tints["lamp_mult"]).is_equal(Projector.LAMP)
+	assert_that(tints["lab_lamp_mult"]).is_equal(Projector.LAB)
+	assert_that(tints["condense_2"]).is_equal(Projector.LEAF)
+	assert_that(tints["condense_research"]).is_equal(Projector.LAB)
+	assert_that(tints["condense_gold"]).is_equal(Projector.LAMP)
