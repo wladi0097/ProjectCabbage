@@ -307,6 +307,16 @@ func test_catching_a_cabbage_in_flight_counts_a_catch_and_ends_the_flight() -> v
 	assert_bool((cabbage.get_node("Interactable") as Interactable).catchable).is_false()
 
 
+func test_a_cabbage_grabbed_near_the_top_of_its_toss_at_the_hands_height_counts_a_catch() -> void:
+	var cabbage := spawn()
+	cabbage.set_physics_process(false)
+	cabbage.global_position = Vector3(1.0, 1.5, 0.45)  # About the toss's apex (CabbageFeeder.FLIGHT_TIME).
+	cabbage.in_flight = true
+	(cabbage.get_node("Interactable") as Interactable).grabbed.emit()
+
+	assert_int(SaveManager.save.catches).is_equal(1)
+
+
 func test_a_cabbage_caught_mid_air_and_put_down_rolls_like_any_other() -> void:
 	var cabbage := spawn()
 	cabbage.set_physics_process(false)

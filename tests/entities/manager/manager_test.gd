@@ -96,8 +96,8 @@ func _stocked(capacity: int) -> SaveGame:
 
 
 func test_head_office_never_asks_for_more_cabbages_than_the_chute_can_drop_in_the_deadline() -> void:
-	# One mat slot, 1 s chute: a cabbage every 2.87 s at best (restock 0.67 + roll 0.4 + flight 0.8 +
-	# a 1 s flick), so 1 on the mat + 15 more in 45 s and the walk-in. A player already selling every
+	# One mat slot, 1 s chute: a cabbage every 2.77 s at best (restock 0.67 + roll 0.4 + flight 0.7 +
+	# a 1 s flick), so 1 on the mat + 16 more in 45 s and the walk-in. A player already selling every
 	# one (104 in 5 minutes) would be asked 20 by the pace alone.
 	var save := _stocked(1)
 	var samples := PackedInt32Array()
@@ -106,9 +106,9 @@ func test_head_office_never_asks_for_more_cabbages_than_the_chute_can_drop_in_th
 	var asked := Manager.quota_for(samples, 104, save.manager_time, save.manager_raise)
 	var can := Manager.deliverable(save, 1)
 
-	assert_int(can).is_equal(16)
+	assert_int(can).is_equal(17)
 	assert_int(asked).is_greater(can)
-	assert_int(Manager.capped(asked, can)).is_equal(14)
+	assert_int(Manager.capped(asked, can)).is_equal(15)
 
 
 func test_a_sell_off_burst_does_not_make_the_next_quota_impossible() -> void:
@@ -183,7 +183,7 @@ func test_coins_for_a_pack_that_pays_for_itself_count_as_stock_to_come() -> void
 	save.coins = 100
 
 	assert_int(SupplyConsole.pack_cost(save)).is_less_equal(save.pack_size * save.sale_price)
-	assert_int(Manager.deliverable(save, 1)).is_equal(16)
+	assert_int(Manager.deliverable(save, 1)).is_equal(17)
 
 
 func test_in_the_squeeze_only_the_packs_the_tally_can_pay_for_count() -> void:
