@@ -23,7 +23,6 @@ mouse_filter = 2
 script = ExtResource("1_script")
 denied_sound = ExtResource("5_denied")
 widen_sound = ExtResource("7_widen")
-findings_color = Color(0.886, 0.863, 0.776, 1)
 stock_icon = ExtResource("8_cabbage")
 
 [node name="Glass" type="ColorRect" parent="."]
@@ -47,16 +46,14 @@ text = "FARM ADMINISTRATION - CH 2"
 [node name="BudgetLine" type="RichTextLabel" parent="."]
 layout_mode = 0
 offset_left = 36.0
-offset_top = 3.0
+offset_top = 20.0
 offset_right = 1476.0
-offset_bottom = 62.0
+offset_bottom = 79.0
 mouse_filter = 2
 auto_translate_mode = 2
 theme_override_colors/default_color = Color(0.88, 0.94, 0.89, 1)
 theme_override_fonts/normal_font = ExtResource("3_font")
-theme_override_fonts/bold_font = SubResource("FindingsFace")
 theme_override_font_sizes/normal_font_size = 32
-theme_override_font_sizes/bold_font_size = 34
 bbcode_enabled = true
 scroll_active = false
 autowrap_mode = 0

@@ -2480,13 +2480,6 @@ func test_the_fields_channel_shows_the_findings_total_beside_the_money_and_follo
 	assert_bool(screen._findings.rolling()).is_true()  # Rolls like the money, no jump.
 	screen._findings._roll.custom_step(1.0)
 	assert_int(screen._findings.value()).is_equal(5000)
-	# Printed like the Findings counter and CH2's budget line: its Oswald Bold, its cream (not a saturated colour).
-	var tree: FarmTree = auto_free(load("res://entities/farm_tree/farm_tree.tscn").instantiate())
-	var face := screen.findings_font as FontVariation
-	assert_str(face.base_font.resource_path).is_equal("res://assets/fonts/oswald_font.tres")
-	assert_int(face.variation_opentype.get(TextServerManager.get_primary_interface().name_to_tag("wght"))).is_equal(700)
-	assert_that(screen.findings_color).is_equal(tree.findings_color)
-	assert_float(screen.findings_color.s).is_less(0.2)
 
 
 func test_the_status_row_with_the_findings_total_fits_in_every_language() -> void:
@@ -2497,11 +2490,10 @@ func test_the_status_row_with_the_findings_total_fits_in_every_language() -> voi
 	save.storage_cap = 999_900
 	save.bodies_converted = 999
 	var face := FarmScreen.screen_font()
-	var screen := _screen(save)
 	var least := ceili(32 * FitLabel.READABLE)
 	for lang: String in GameLocales.all():
 		TranslationServer.set_locale(lang)
-		var gap := FarmScreen.yield_gap(save, face, screen.findings_font, 999_900_000, 999_900)
+		var gap := FarmScreen.yield_gap(save, face, 999_900_000, 999_900)
 		var said := FarmScreen.universe_yield_text(save)
 		var px := Num.fit_size(face, said, gap.y - gap.x, 32)
 		assert_int(px).override_failure_message("%s: %s at %d px" % [lang, said, px]).is_greater_equal(least)

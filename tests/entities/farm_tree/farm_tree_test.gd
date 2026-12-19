@@ -208,7 +208,7 @@ func _is_counter_face(font: Font) -> bool:
 			and face.variation_opentype.get(TextServerManager.get_primary_interface().name_to_tag("wght")) == 700
 
 
-func test_findings_on_channel_two_read_in_the_findings_counters_face_while_the_rest_stays_terminal() -> void:
+func test_every_figure_on_channel_twos_budget_line_shares_the_screen_font_size_and_ink() -> void:
 	var save := SaveGame.new()
 	save.coins = 120
 	save.findings = 345
@@ -217,11 +217,14 @@ func test_findings_on_channel_two_read_in_the_findings_counters_face_while_the_r
 	add_child(screen)
 	screen._process(0.0)
 	var budget: RichTextLabel = screen.get_node("BudgetLine")
-	# The figure, and only the figure, is the bold span: bold is the counter's face, normal the terminal's.
-	assert_str(budget.text).contains("]¶345[/color][/b]   ")
-	assert_bool(budget.text.get_slice("[b]", 0).contains("¶")).is_false()
-	assert_bool(_is_counter_face(budget.get_theme_font("bold_font"))).is_true()
+	# Words, $, ¶ and stock: plain text in the one terminal face, no span restyling a figure.
+	assert_str(budget.text).contains(" ¶345   ")
+	for tag: String in ["[b]", "[i]", "[color", "[font", "[outline"]:
+		assert_bool(budget.text.contains(tag)).override_failure_message(tag).is_false()
+	assert_bool(budget.has_theme_font_override("bold_font")).is_false()
+	assert_bool(budget.has_theme_font_size_override("bold_font_size")).is_false()
 	assert_bool(_is_counter_face(budget.get_theme_font("normal_font"))).is_false()
+	# The tree's price tags keep the counter's face (not part of the budget line).
 	var tree: UpgradeTree = screen.get_node("Tree")
 	assert_bool(_is_counter_face(tree.price_font)).is_true()
 	assert_bool(_is_counter_face(tree.font)).is_false()
@@ -238,9 +241,7 @@ func test_the_findings_number_and_its_word_sit_on_one_baseline_level_with_the_ti
 	# One rich text line lays every span on the tallest font's ascent: that is its baseline (the ascent of
 	# the faces its letters are printed in, not of the CJK fallbacks they never reach).
 	var shown := "BUDGET FINDINGS ¶0123456789"
-	var baseline := budget.position.y + maxf(
-			_ascent(budget.get_theme_font("normal_font"), budget.get_theme_font_size("normal_font_size"), shown),
-			_ascent(budget.get_theme_font("bold_font"), budget.get_theme_font_size("bold_font_size"), shown))
+	var baseline := budget.position.y + _ascent(budget.get_theme_font("normal_font"), budget.get_theme_font_size("normal_font_size"), shown)
 	var title_baseline := title.position.y + _ascent(title.get_theme_font("font"), title.get_theme_font_size("font_size"), title.text)
 	assert_float(baseline).is_equal_approx(title_baseline, 1.0)
 	var was := TranslationServer.get_locale()

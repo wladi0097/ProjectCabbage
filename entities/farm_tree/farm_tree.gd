@@ -442,16 +442,13 @@ signal purchased
 
 @onready var _tree: UpgradeTree = $Tree
 @onready var _locked: Control = $Locked
-## The cream of the Findings counter, for the budget line's ¶ figure.
-@export var findings_color: Color
-## The budget line: one rich text line, so the ¶ figure (its bold font is the Findings counter's
-## Oswald Bold) and the terminal words share a baseline whatever the fonts' ascents.
+## The budget line: one rich text line (words, $, ¶ and the stock all in the screen font, one size
+## and ink), so the cabbage icon sits on the text's baseline.
 @onready var _budget: RichTextLabel = $BudgetLine
 @onready var _title: Label = $Title
 @onready var _sfx: AudioStreamPlayer = $Sfx
 ## The budget line as the scene sets it (font sizes, top): what every line that fits is printed at.
 @onready var _budget_px := _budget.get_theme_font_size("normal_font_size")
-@onready var _budget_bold_px := _budget.get_theme_font_size("bold_font_size")
 @onready var _budget_top := _budget.position.y
 ## What the budget line was last fitted for (its length and the language): digits all print alike.
 var _fitted := ""
@@ -489,7 +486,7 @@ func _process(_delta: float) -> void:
 	_coins.follow(save.coins, self, watched)  # Rolls while the TV is watched.
 	_stock.follow(save.stock, self, watched)
 	var line := tr("BUDGET  $%s   |   FINDINGS") % Num.text(_coins.value()) \
-			+ " [b][color=%s]¶%s[/color][/b]" % [findings_color.to_html(false), Num.text(save.findings)] \
+			+ " ¶%s" % Num.text(save.findings) \
 			+ "   [img height=%d align=bottom,baseline color=#%s]%s[/img]%s" % [STOCK_ICON_HEIGHT, _budget.get_theme_color("default_color").to_html(false),
 					stock_icon.resource_path, Num.text(_stock.value())]
 	if _budget.text != line:
@@ -510,17 +507,11 @@ func _fit_budget() -> void:
 	var px := _budget_px
 	while true:
 		_budget.add_theme_font_size_override("normal_font_size", px)
-		_budget.add_theme_font_size_override("bold_font_size", px + _budget_bold_px - _budget_px)
 		if px <= least or _budget.get_content_width() <= room:
 			break
 		px -= 1
-	_budget.position.y = _budget_top + _budget_ascent(_budget_px) - _budget_ascent(px)
-
-
-## The budget line's ascent with its words at `px` (its ¶ figure a little bigger, as in the scene).
-func _budget_ascent(px: int) -> float:
-	return maxf(_budget.get_theme_font("normal_font").get_ascent(px),
-			_budget.get_theme_font("bold_font").get_ascent(px + _budget_bold_px - _budget_px))
+	var face := _budget.get_theme_font("normal_font")
+	_budget.position.y = _budget_top + face.get_ascent(_budget_px) - face.get_ascent(px)
 
 
 func _approved(id: String, paid: int) -> void:

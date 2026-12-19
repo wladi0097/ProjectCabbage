@@ -9,7 +9,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/farm_harvest_3.wav" id="fh3"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/farm_buy.wav" id="4_buy"]
 [ext_resource type="SystemFont" path="res://assets/fonts/terminal_font.tres" id="5_font"]
-[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_oswald"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="6_denied"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_1.wav" id="7_grip"]
 [ext_resource type="Texture2D" path="res://assets/sprites/farm/pack_button_normal.svg" id="8_pack_normal"]
@@ -38,12 +37,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_1.wav" id="tt1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="tt2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_3.wav" id="tt3"]
-
-[sub_resource type="FontVariation" id="FindingsFace"]
-base_font = ExtResource("6_oswald")
-variation_opentype = {
-2003265652: 700
-}
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_Plant"]
 random_pitch = 1.08
@@ -221,8 +214,6 @@ offset_bottom = 768.0
 texture_filter = 1
 theme = SubResource("Terminal")
 script = ExtResource("1_script")
-findings_font = SubResource("FindingsFace")
-findings_color = Color(0.886, 0.863, 0.776, 1)
 
 [node name="Plant" type="AudioStreamPlayer" parent="."]
 stream = SubResource("Rand_Plant")
