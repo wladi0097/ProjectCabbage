@@ -70,16 +70,25 @@ func test_every_sales_event_tree_node_changes_a_real_save_number() -> void:
 			assert_bool(save.get(stat) != was[stat]).override_failure_message("node %s stat %s" % [id, stat]).is_true()
 
 
-func test_disposal_rebate_tiers_pay_2_3_5_8_12_dollars_each_a_felt_step() -> void:
+func test_disposal_rebate_tiers_pay_2_3_5_8_dollars_each_a_felt_step() -> void:
 	var save := SaveGame.new()
 	var tiers: Array[int] = []
-	for id in ["bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4", "bin_rebate_5"]:
+	for id in ["bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4"]:
 		Projector.apply(id, save)
 		tiers.append(save.bin_coins)
 
-	assert_array(tiers).is_equal([2, 3, 5, 8, 12])
+	assert_array(tiers).is_equal([2, 3, 5, 8])
 	for i in range(1, tiers.size()):
 		assert_float(float(tiers[i]) / tiers[i - 1]).is_greater_equal(1.25)
+
+
+func test_spoilage_premium_pays_15_percent_of_the_price_on_top_of_the_flat_8_dollars() -> void:
+	var save := SaveGame.new()
+	for id in ["bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4", "bin_rebate_5"]:
+		Projector.apply(id, save)
+
+	assert_int(save.bin_coins).is_equal(8)
+	assert_float(save.bin_share).is_equal_approx(0.15, 0.0001)
 
 
 func test_a_node_is_found_by_its_id_and_an_unknown_id_finds_nothing() -> void:

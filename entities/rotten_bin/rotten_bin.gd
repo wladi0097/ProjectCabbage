@@ -8,7 +8,7 @@ extends Node3D
 ## console: a unit the player lets go of (or a hired hand lobs) near its mouth is
 ## lifted over the rim and dropped in (Cabbage.drop_into), and is gone (stock −1). One that only
 ## rolled or was bumped in (Cabbage.meant_for_bin false) is popped back out onto the desk. A rotten one pays
-## a rebate once DISPOSAL REBATE is bought: save.bin_coins dollars, whatever the price, popped out of
+## a rebate once DISPOSAL REBATE is bought: save.bin_coins dollars (SPOILAGE PREMIUM: a share of the price, see rebate), popped out of
 ## the mouth as coins onto the mat (counted in save.binned); a fresh one is simply
 ## wasted, for nothing. The mouth grows with save.bin_mouth. Hired hands sell rotten units too
 ## (fined) until save.hands_bin, then lob them at hand_aim(); they never bin fresh ones (bin_for).
@@ -207,6 +207,15 @@ static func in_mouth(bin: Vector3, at: Vector3, reach: float) -> bool:
 	return at.y < TOP_Y and Vector2(at.x - bin.x, at.z - bin.z).length() < reach
 
 
+## What a binned rotten cabbage pops out: save.bin_coins dollars, or once SPOILAGE PREMIUM is bought
+## save.bin_share of what a fresh cabbage sells for now (the chalked price with the window's `boosts`),
+## never below the flat dollars.
+static func rebate(save: SaveGame, boosts := {}) -> int:
+	if save.bin_share <= 0.0:
+		return save.bin_coins
+	return maxi(save.bin_coins, SaleWindow.payout(save.sale_price * save.bin_share, boosts))
+
+
 ## The rebate tiers bought in `bought` (projector ids), summed: what save.bin_coins should be.
 static func bin_coins_for(bought: PackedStringArray) -> int:
 	var total := 0
@@ -225,7 +234,8 @@ func _take(cabbage: Cabbage) -> void:
 		if save.bin_coins > 0 and coins != null:
 			var mouth: Vector3 = global_position + Vector3.UP * RIM * (1.0 - SINK)
 			var spot := global_position + Vector3(randf_range(-0.3, 0.0), 0.0, randf_range(-0.32, -0.22))
-			coins.pop_out_after(FALL_TIME, mouth, spot, save.bin_coins)
+			var window := get_tree().get_first_node_in_group(&"sale_window") as SaleWindow
+			coins.pop_out_after(FALL_TIME, mouth, spot, rebate(save, window.boosts if window else {}))
 	var breath := EXHALE_ROTTEN if cabbage.rotten else EXHALE_FRESH
 	get_tree().create_timer(FALL_TIME * 0.9).timeout.connect(func() -> void:
 		var mouth: Vector3 = global_position + Vector3.UP * RIM * (1.0 - SINK) * $Model.scale.y

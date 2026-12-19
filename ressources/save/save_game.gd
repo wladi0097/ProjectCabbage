@@ -132,11 +132,13 @@ extends Resource
 ## node free_carry).
 @export var carry_weight := 1.0
 ## Rotten units come down the chute once the bin card has been offered. The bin's mouth size (×),
-## the rebate per binned rotten unit in dollars (whatever the price), whether hired hands bin rotten units (0/1),
+## the rebate per binned rotten unit in dollars (whatever the price), the share of the cabbage price
+## it pays instead once larger (0, SPOILAGE PREMIUM 0.15), whether hired hands bin rotten units (0/1),
 ## and the fines paid and units binned so far.
 @export var rotten_unlocked := false
 @export var bin_mouth := 1.0
 @export var bin_coins := 0
+@export var bin_share := 0.0
 @export var hands_bin := 0
 @export var fines := 0
 @export var binned := 0
