@@ -149,6 +149,8 @@ const KIND_ICONS := {
 	Kind.SPACE: preload("res://assets/sprites/icons/card_space_icon.svg"),
 	Kind.PRIORITY: preload("res://assets/sprites/icons/card_priority_icon.svg"),
 }
+## A card's own `kind` (kind_of), as written in CARDS.
+const KIND_NAMES := {"office": Kind.OFFICE, "research": Kind.RESEARCH, "war": Kind.WAR, "space": Kind.SPACE}
 
 var id := ""
 var price := 0
@@ -710,11 +712,16 @@ static func paper_tint(card: Dictionary) -> Color:
 	return PRIORITY_TINT if kind_of(card) == Kind.PRIORITY else Color.WHITE
 
 
-## Card `card`'s type (a CARDS entry): a priority form first (whatever line it is on), then space
-## (before war: every chapter 4 card also counts as a war card), war, research, else a plain office form.
+## Card `card`'s type (a CARDS entry): a priority form first (whatever line it is on), then its own
+## `kind` where the line it hangs on says wrong (KIND_NAMES: a card that needs the war card only for its
+## timing but does office work, the taxes, the nuclear hour), then space (before war: every chapter 4
+## card also counts as a war card), war, research, else a plain office form. Shown type only:
+## war_card / space_card stay the lines by `needs`.
 static func kind_of(card: Dictionary) -> Kind:
 	if card.get("priority", false):
 		return Kind.PRIORITY
+	if card.has("kind"):
+		return KIND_NAMES[card.kind]
 	if space_card(card):
 		return Kind.SPACE
 	if war_card(card):
@@ -724,7 +731,7 @@ static func kind_of(card: Dictionary) -> Kind:
 
 ## Whether `card` (a CARDS entry) belongs to the war: AUTHORISE HOSTILE ACQUISITIONS (WAR_CARD) and
 ## every card that needs it, directly or through another (the war line: units, tactics, world map...).
-## The one rule for the war's orange header (paper_of, PaperNote).
+## What the war's orange header follows (kind_of), unless the card names its own `kind`.
 static func war_card(card: Dictionary) -> bool:
 	if card.get("id", "") == WAR_CARD:
 		return true
@@ -735,7 +742,7 @@ static func war_card(card: Dictionary) -> bool:
 
 
 ## Whether `card` (a CARDS entry) belongs to space: the rocket's first part (SPACE_CARD) and every card that
-## needs it, directly or through another. The one rule for the blue header (paper_of, PaperNote).
+## needs it, directly or through another. What the blue header follows (kind_of), unless the card names its own `kind`.
 static func space_card(card: Dictionary) -> bool:
 	if card.get("id", "") == SPACE_CARD:
 		return true

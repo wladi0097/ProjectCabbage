@@ -338,7 +338,7 @@ Opens the 16 farms abroad, each taken by war. A world chart arrives in the holde
 	# street's full-sale price is 19% higher (save.marketing x TAX_FREE) and the chalked price goes up
 	# with it. The home farms past the fifth are taken by war on the country sheet (the war card,
 	# FarmRegister.WAR_CARD). PROVISIONAL price, paced in tools/pace.py (`python tools/pace.py ch3`).
-	{id = "no_taxes", price = 1800000, also = {findings = 120000}, home_farms = 8, title = "NO MORE TAXES ON CABBAGES", needs = ["world_map"],
+	{id = "no_taxes", kind = "office", price = 1800000, also = {findings = 120000}, home_farms = 8, title = "NO MORE TAXES ON CABBAGES", needs = ["world_map"],
 		body = "Taxing cabbages was found to be an oversight. It has been corrected.
 The 19% tax on cabbages is abolished and the company keeps it: every cabbage sells for 19% more."},
 	# The sea (plain stock: it opens no chapter). A farm abroad can be attacked only in a country next
@@ -411,32 +411,32 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# tools/pace.py (`python tools/pace.py ch4`). ----
 	# Every mechanical number display turns into a green digital readout (entities/tally_machine/ and
 	# the other counters read save.stamped), and the purse holds NUMBERS_RAISE times as much (apply).
-	{id = "print_numbers", price = 6000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
+	{id = "print_numbers", kind = "office", price = 6000000, title = "PRINT LARGER NUMBERS", needs = ["stars"],
 		body = "You can hold up to $40M instead of $16M. Every counter becomes a digital readout that shows big sums short (4.5B)."},
 	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
-	{id = "critical_mass", price = 7000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
+	{id = "critical_mass", kind = "office", price = 7000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
 		body = "Payouts come in fewer, heavier coins: seven new coins, from $50K to $1B."},
-	{id = "nuclear_research", price = 7500000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
+	{id = "nuclear_research", kind = "office", price = 7500000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
 		body = "Higher prices, more Findings per cabbage and bigger harvests: NUCLEAR opens on the projector, ENRICHED SOIL on the farm tree."},
-	{id = "half_life", price = 46000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
+	{id = "half_life", kind = "office", price = 46000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
 		body = "New projector upgrades: stronger research cabbages, a higher Findings limit, golden cabbages worth more in the lab, and merges past the $10K coin."},
-	{id = "isotope_seed", price = 120000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
+	{id = "isotope_seed", kind = "office", price = 120000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
 		body = "New farm tree upgrades: squares ripen sooner (FORCED RIPENING) and more of them grow golden (MUTATION)."},
-	{id = "lead_storage", price = 155000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
+	{id = "lead_storage", kind = "office", price = 155000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
 		body = "New projector upgrades: storage past 999.9K cabbages (LEAD LINING) and golden cabbages that sell for more (DECAY PREMIUM: SALE)."},
-	{id = "reactor_machinery", price = 160000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
+	{id = "reactor_machinery", kind = "office", price = 160000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
 		body = "Faster farm hands and tractors (REACTOR DRIVES, farm tree). Your own sales and research pay more (HANDLED WITH TONGS, projector)."},
-	{id = "enrichment_cascade", price = 300000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
+	{id = "enrichment_cascade", kind = "office", price = 300000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
 		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
 	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
-	{id = "pressure_vessel", price = 350000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
+	{id = "pressure_vessel", kind = "office", price = 350000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
 		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	{id = "nuclear_family", price = 300000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
+	{id = "nuclear_family", kind = "office", price = 300000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
 		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
-	{id = "degenerate_matter", price = 800000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
+	{id = "degenerate_matter", kind = "office", price = 800000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
 		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
 	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
 	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
@@ -557,7 +557,7 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only
 	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). About half a
 	# minute of income when DEGENERATE MATTER is stamped (~$1.1B/min, tools/pace.py ch4 at 79:51).
-	{id = "no_bad_cabbages", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
+	{id = "no_bad_cabbages", kind = "office", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The operations reviews (Projector.GATE_CARDS; user 2026-12-18: condensing to 8 and most chains
 	# done by the first war made income explode and every card and node an instant buy). The war line's
@@ -566,12 +566,10 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# farms", the user), and one in the gap between the cabbage-pult crews and the couriers. Optional
 	# (GameEvents.DRY_LEFT): behind the war line in the queue. Priced in tools/pace.py `ch3`: 1-2 min
 	# of income when they come.
-	{id = "ops_review_1", price = 350000, also = {findings = 20000}, farms = 10, title = "OPERATIONS REVIEW I", needs = ["world_map"],
-		body = "The farms have been counted. The next tier is approved.
-Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR."},
-	{id = "ops_review_2", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
-		body = "Growth has been noted. Growth has been budgeted.
-Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III."},
+	{id = "ops_review_1", kind = "office", price = 350000, also = {findings = 20000}, farms = 10, title = "OPERATIONS REVIEW I", needs = ["world_map"],
+		body = "Opens on the projector: CONDENSE III, CONDENSE IV, COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR."},
+	{id = "ops_review_2", kind = "office", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
+		body = "Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed
@@ -582,7 +580,7 @@ Opens on the projector: REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAI
 	# dealt at the first farm would sit in the tray for two hours). A reward, so cheap in coins: half a
 	# minute of income at 20 farms; its Findings are the courier card's (the war ramp only climbs), about
 	# 2.5 min of research (tools/pace.py `ch3`).
-	{id = "annexed_grid", price = 2000000, also = {findings = 200000}, farms = 20, title = "ANNEXED POWER GRID: COMPACTOR SUPPLY", needs = ["condense", "retreat"],
+	{id = "annexed_grid", kind = "office", price = 2000000, also = {findings = 200000}, farms = 20, title = "ANNEXED POWER GRID: COMPACTOR SUPPLY", needs = ["condense", "retreat"],
 		body = "The annexed countries had a power grid. It now has one customer.
 Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX and INGOT STANDARD open on the projector."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: the map table puts TO
