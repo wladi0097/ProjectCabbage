@@ -396,9 +396,9 @@ Your staff limit in every war goes up by 2."},
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
 	{id = "ops_review_2", kind = "office", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
-		body = "Opens on the projector: CONDENSE IV, REFERENCE SAMPLES, INDUSTRIAL NOZZLE and NATIONAL CAMPAIGN. On channel 2: THINNING QUOTA III."},
+		body = "Opens on the projector: CONDENSE IV, REFERENCE SAMPLES, INDUSTRIAL NOZZLE, NATIONAL CAMPAIGN, MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: THINNING QUOTA III and HARVEST QUOTA."},
 	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat", "ops_review_2"],
-		body = "New staff in the personnel depot: EXPRESS COURIER. Opens on the projector: CONDENSE V, MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: HARVEST QUOTA."},
+		body = "New staff in the personnel depot: EXPRESS COURIER."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
 	# a slot the sea lanes have not taken (they come first in the queue), and stamped only once the war
 	# line's last cards are too (`waits`: it prints the first one missing), so the end shows while the
@@ -575,17 +575,17 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
-	# CONDENSE chain stops at V (8 to a cabbage), and at 20 farms this one takes a plain condensed
-	# cabbage to 12 and opens CONDENSE VII to IX (16, 24, 32). It replaced CONDENSE VI: a save that
+	# CONDENSE chain stops at IV (6 to a cabbage), and at 20 farms this one takes a plain condensed
+	# cabbage 2 further (8) and opens CONDENSE V (12) and VII to IX (16, 24, 32). It replaced CONDENSE VI: a save that
 	# bought that node has it filed (Projector.migrate_condense_cap). Optional (GameEvents.DRY_LEFT),
-	# dealt with the courier card, after the chain's end in the queue so it never holds
-	# back a chain card (needs STRATEGIC WITHDRAWAL, not just CONDENSE: a 20-farm card
+	# dealt after OPERATIONS REVIEW II (user 2026-12-19), after the chain's end in the queue so it never holds
+	# back a chain card (needs STRATEGIC WITHDRAWAL and the review, not just CONDENSE: a 20-farm card
 	# dealt at the first farm would sit in the tray for two hours). A reward, so cheap in coins: half a
 	# minute of income at 20 farms; its Findings are the courier card's (the war ramp only climbs), about
 	# 2.5 min of research (tools/pace.py `ch3`).
-	{id = "annexed_grid", kind = "office", price = 2000000, also = {findings = 200000}, farms = 20, title = "ANNEXED POWER GRID: COMPACTOR SUPPLY", needs = ["condense", "retreat"],
+	{id = "annexed_grid", kind = "office", price = 2000000, also = {findings = 200000}, farms = 20, title = "ANNEXED POWER GRID: COMPACTOR SUPPLY", needs = ["condense", "retreat", "ops_review_2"],
 		body = "The annexed countries had a power grid. It now has one customer.
-Every plain cabbage from the chute now holds 12 cabbages. CONDENSE VII, VIII and IX and INGOT STANDARD open on the projector."},
+A condensed cabbage holds 2 more cabbages. CONDENSE V, VII, VIII and IX and INGOT STANDARD open on the projector."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT). No effect here: the map table puts TO
 	# FARM over TO DESK and the farm TV splits its back key into TO DESK / TO MAP
 	# (MapTable.SHORTCUT_CARD). Dealt as soon as both ends exist: the farm TV (chapter 2) and the map
@@ -1451,8 +1451,8 @@ static func apply(id: String, save: SaveGame) -> void:
 			save.own_lab += 0.2
 		"condense":  # A plain cabbage off the chute holds 2 from stock (CabbageFeeder.condensed).
 			save.condense = maxi(save.condense, 2)
-		Projector.GRID_CARD:  # A plain condensed cabbage holds 12, past the projector's CONDENSE V.
-			save.condense = maxi(save.condense, 12)
+		Projector.GRID_CARD:  # A plain condensed cabbage holds 2 more (6 to 8 after CONDENSE IV); it opens V (8 to 12).
+			save.condense += 2
 		"cash_holding":  # The purse holds five times as much (SaveGame.earn).
 			save.coin_limit *= LIMIT_RAISE
 		"archive_capacity":

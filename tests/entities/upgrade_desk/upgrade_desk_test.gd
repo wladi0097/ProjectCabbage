@@ -1661,10 +1661,10 @@ func test_stamping_the_world_map_card_takes_its_cabbages_and_findings_and_no_far
 	assert_int(save.farms_owned.size()).is_equal(5)
 
 
-func test_the_annexed_grid_card_needs_twenty_farms_and_makes_a_condensed_cabbage_hold_twelve() -> void:
+func test_the_annexed_grid_card_comes_after_operations_review_two_at_twenty_farms_and_opens_condense_five() -> void:
 	var card := UpgradeDesk.card_data(Projector.GRID_CARD)
 	assert_int(card.farms).is_equal(20)
-	assert_array(card.needs).contains(["condense"])
+	assert_array(card.needs).contains(["condense", "ops_review_2"])  # User 2026-12-19: only after REVIEW II.
 	assert_array(UpgradeDesk.Events.DRY_LEFT).contains([Projector.GRID_CARD])  # A reward: nothing waits for it.
 	var save := SaveGame.new()
 	save.coin_limit = card.price * 2
@@ -1676,13 +1676,11 @@ func test_the_annexed_grid_card_needs_twenty_farms_and_makes_a_condensed_cabbage
 	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card))).is_false()
 	save.farms_owned.append("F-19")
 	assert_bool(UpgradeDesk.affords(save, UpgradeDesk.costs(card))).is_true()
-	save.condense = 8
+	save.condense = 6  # After CONDENSE IV (REVIEW II's).
 	UpgradeDesk.apply(Projector.GRID_CARD, save)
-	assert_int(save.condense).is_equal(12)
-	save.condense = 16  # Never lowers what a save already holds.
-	UpgradeDesk.apply(Projector.GRID_CARD, save)
-	assert_int(save.condense).is_equal(16)
-	# It opens CONDENSE VII to IX: 16, 24, 32.
+	assert_int(save.condense).is_equal(8)
+	# It opens CONDENSE V (12) and VII to IX: 16, 24, 32.
+	assert_array(Projector.node_data("condense_5").needs).is_equal([Projector.GRID_CARD])
 	assert_str(Projector.node_data("condense_7").parent).is_equal("condense_5")
 	assert_array(Projector.node_data("condense_7").needs).contains([Projector.GRID_CARD])
 	assert_str(Projector.node_data("condense_8").parent).is_equal("condense_7")
