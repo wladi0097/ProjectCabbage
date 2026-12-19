@@ -60,7 +60,7 @@ func test_a_refused_hire_at_the_army_cap_buys_nothing_and_says_why() -> void:
 	assert_int(SaveManager.save.stock).is_equal(stock)
 	assert_bool(SaveManager.save.army_training.is_empty()).is_true()
 	assert_bool((sheet.get_node("Jam") as SoundCue).playing).is_true()
-	assert_str((sheet.get_node("Page/Sheet/Staff") as Label).text).is_equal("STAFF %d / %d" % [WarRules.army_cap(SaveManager.save), WarRules.army_cap(SaveManager.save)])
+	assert_str((sheet.get_node("Page/Sheet/StaffBlock/Staff") as Label).text).is_equal("%d / %d" % [WarRules.army_cap(SaveManager.save), WarRules.army_cap(SaveManager.save)])
 
 
 func test_the_grey_trainees_bar_fills_with_its_training_says_the_seconds_left_and_counts_the_rest_of_the_queue() -> void:
@@ -241,6 +241,7 @@ func test_the_general_programme_shows_with_the_war_card_and_exit_interviews_need
 func test_buying_a_general_node_pays_coins_into_tree_bought_and_war_rules_feel_it() -> void:
 	var save := SaveManager.save
 	save.coins = 100000000
+	save.stamped.append("bigger_armies")  # FIELD HEADCOUNT waits for it.
 	var cap := WarRules.army_cap(save)
 	var fight := WarRules.fight_seconds(save)
 	var sheet := _sheet()
@@ -492,7 +493,7 @@ func test_the_column_starts_top_left_and_the_title_block_bottom_right_carries_th
 	assert_float(column.position.x).is_equal(DepotSheet.COLUMN_LEFT)
 	assert_float(DepotSheet.COLUMN_LEFT).is_less(200.0)  # A paper margin, not a gap.
 	assert_float(column.position.y).is_less(200.0)  # Nothing above the column.
-	for part: String in ["Title", "FormLine", "Staff", "StaffNote"]:
+	for part: String in ["Title", "FormLine", "StaffBlock", "StaffNote"]:
 		var label := sheet.get_node("Page/Sheet/" + part) as Control
 		assert_bool(Rect2(2490, 840, 600, 880).encloses(Rect2(label.position, label.size))).override_failure_message(part).is_true()
 
@@ -510,8 +511,36 @@ func test_the_title_block_stands_beside_the_programme_as_tall_as_it() -> void:
 		TranslationServer.set_locale(locale)
 		SaveManager.save.army = {field_associate = 10}
 		sheet.refresh()
-		var staff := sheet.get_node("Page/Sheet/Staff") as Label
-		assert_bool(DepotSheet.fits(staff, staff.get_theme_font_size(&"font_size"))).override_failure_message(locale).is_true()
+		for part: String in ["StaffWord", "Staff"]:
+			var staff := sheet.get_node("Page/Sheet/StaffBlock/" + part) as Label
+			assert_bool(DepotSheet.fits(staff, staff.get_theme_font_size(&"font_size"))).override_failure_message(locale + " " + part).is_true()
+
+
+func test_the_staff_block_shows_the_staff_glyph_the_word_and_the_count_as_three_centred_lines_in_every_language() -> void:
+	SaveManager.save.army = {field_associate = 2}
+	var sheet := _sheet()
+	var block := sheet.get_node("Page/Sheet/StaffBlock") as Control
+	var icon := block.get_node("StaffIcon") as Control
+	var word := block.get_node("StaffWord") as Label
+	var count := block.get_node("Staff") as Label
+	await get_tree().process_frame  # The block lays its lines out.
+	assert_str(count.text).is_equal("2 / %d" % WarRules.army_cap(SaveManager.save))
+	assert_str(word.text).is_equal("STAFF")
+	assert_bool(icon.is_connected(&"draw", sheet._draw_staff_icon)).is_true()  # The tree's staff hand.
+	assert_float(icon.position.y).is_less(word.position.y)  # Glyph, then word, then count...
+	assert_float(word.position.y).is_less(count.position.y)
+	var middle := block.size.x / 2.0
+	for line: Control in [icon, word, count]:  # ...each centred in the block.
+		assert_float(line.position.x + line.size.x / 2.0).is_equal_approx(middle, 1.0)
+	for label: Label in [word, count]:
+		assert_int(label.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_CENTER)
+	var note := sheet.get_node("Page/Sheet/StaffNote") as Label
+	assert_int(note.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_CENTER)
+	assert_float(block.position.y + block.size.y).is_less_equal(note.position.y)  # The footnote under it.
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		sheet.refresh()
+		assert_bool(DepotSheet.fits(word, word.get_theme_font_size(&"font_size"))).override_failure_message(locale).is_true()
 
 
 func test_hovering_the_figure_lifts_it_and_leaving_settles_it_back() -> void:

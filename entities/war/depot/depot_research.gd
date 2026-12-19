@@ -36,7 +36,7 @@ const DEPTS := [
 ## share; they came over from the projector, ids unchanged). Shown with the war card (WAR_CARD);
 ## each chain's second step waits on the tactics form and its third on the pult crews' (`lock`), so a
 ## full purse at the war card buys only the first three; EXIT INTERVIEWS waits on the withdrawal
-## protocol (the RETREAT card). Chapter 4's CIVIL UNREST card (`card`) adds two cap steps, a training
+## protocol (the RETREAT card), FIELD HEADCOUNT on the EXPAND THE FIELD WORKFORCE form (bigger_armies). Chapter 4's CIVIL UNREST card (`card`) adds two cap steps, a training
 ## step and the DRILL chain (every unit type's damage, WarRules.DRILL_STEP) off the fight-time chain;
 ## its later steps wait for the rebel camps' UNREST LEVEL (WarRules.UNREST_LEVEL).
 const GENERAL := [
@@ -60,7 +60,7 @@ const GENERAL := [
 	{id = "war_training_3", lock = "unit_pult", parent = "war_training_2", at = Vector2(-0.959, -0.212), icon = "hand", price = 1000000,
 		title = "ACCELERATED ONBOARDING",
 		body = "Hired on Monday, deployed on Monday.\nTraining takes another 25% less time."},
-	{id = "war_cap_1", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", price = 420000,
+	{id = "war_cap_1", lock = "bigger_armies", parent = "dept_general", at = Vector2(0.365, -0.512), icon = "chair", price = 420000,
 		title = "FIELD HEADCOUNT",
 		body = "The field has been found to hold more staff.\nYour staff limit rises by 2."},
 	{id = "war_cap_2", lock = "tactics", parent = "war_cap_1", at = Vector2(0.662, -0.365), icon = "chair", price = 850000,
