@@ -65,13 +65,14 @@ func test_the_tally_prints_its_numbers_as_the_price_tags_and_the_field_line_do()
 func test_the_tally_changes_when_a_farm_is_bought() -> void:
 	var tally := _tally()
 	tally.live = true
+	var left: int = SaveManager.save.coins - FarmRegister.asking(SaveManager.save, &"K-2").coins
 	assert_bool(FarmRegister.buy(SaveManager.save, &"K-2")).is_true()
 	tally.show_save(SaveManager.save)
 	tally._coins._roll.custom_step(0.05)
 	tally.show_save(SaveManager.save)
 	tally._coins._roll.custom_step(1.0)
 	tally.show_save(SaveManager.save)
-	assert_array(_shown(tally)).is_equal(["24.2K", "1.2K", "3.1K", "1/24"])
+	assert_array(_shown(tally)).is_equal([Num.text(left), "1.2K", "3.1K", "1/24"])
 	# What the farm cost (coins only) and the farm itself flick over; what it did not touch stays still.
 	assert_array([0, 1, 2, 3].map(tally.flicking)).is_equal([true, false, false, true])
 

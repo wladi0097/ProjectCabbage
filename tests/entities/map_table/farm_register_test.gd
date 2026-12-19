@@ -244,13 +244,13 @@ func test_the_price_tag_prints_the_sites_price_as_the_next_farm_in_coins() -> vo
 	for site: String in SITES:
 		var bill := FarmRegister.asking(SaveManager.save, StringName(site))
 		assert_str(_tag(sheet, site).text).is_equal("$" + Num.text(bill.coins))
-	assert_str(_tag(sheet, "K-2").text).is_equal("$60K")
-	assert_str(_tag(sheet, "K-1").text).is_equal("$84K")  # Beside the head office.
-	assert_str(_tag(sheet, "K-8").text).is_equal("$42K")  # The furthest from the head office.
+	assert_str(_tag(sheet, "K-2").text).is_equal("$58K")
+	assert_str(_tag(sheet, "K-1").text).is_equal("$81K")  # Beside the head office.
+	assert_str(_tag(sheet, "K-8").text).is_equal("$41K")  # The furthest from the head office.
 	_buy(sheet, "K-4")
 	assert_str(_tag(sheet, "K-4").text).is_equal("ACQUIRED")
-	assert_str(_tag(sheet, "K-2").text).is_equal("$200K")
-	assert_str(_tag(sheet, "K-1").text).is_equal("$280K")
+	assert_str(_tag(sheet, "K-2").text).is_equal("$180K")
+	assert_str(_tag(sheet, "K-1").text).is_equal("$252K")
 	assert_int((sheet.get_node("Page") as SubViewport).render_target_update_mode).is_equal(SubViewport.UPDATE_ONCE)
 
 
@@ -315,7 +315,7 @@ func test_clicking_a_farm_lays_out_its_deed_and_buys_nothing() -> void:
 	assert_str(deed.site).is_equal(&"K-5")
 	assert_str((deed.get_node("Page/Form/Title") as Label).text).is_equal(_building(sheet, "K-5").title)
 	assert_str((deed.get_node("Page/Form/Site") as Label).text).is_equal("FARM SITE K-5")
-	assert_str((deed.get_node("Page/Form/Coins") as Label).text).is_equal("$75K")
+	assert_str((deed.get_node("Page/Form/Coins") as Label).text).is_equal("$73K")
 	assert_str((deed.get_node("Page/Form/Cabbages") as Label).text).is_equal("")  # A farm costs coins only.
 	assert_dict(deed.bill).is_equal(FarmRegister.asking(SaveManager.save, &"K-5"))
 	assert_bool(deed.stamped).is_false()
@@ -328,7 +328,7 @@ func test_stamping_the_deed_buys_the_farm() -> void:
 	assert_str(sheet.spot_at(_box(sheet))).is_equal(FarmRegister.STAMP)
 	sheet.press(FarmRegister.STAMP)
 	assert_array(Array(SaveManager.save.farms_owned)).is_equal(["K-5"])
-	assert_int(SaveManager.save.coins).is_equal(10000000 - 75000)
+	assert_int(SaveManager.save.coins).is_equal(10000000 - FarmRegister.asking(SaveGame.new(), &"K-5").coins)
 	assert_int(SaveManager.save.stock).is_equal(30000)
 	_play_out(sheet)
 	assert_bool(_building(sheet, "K-5").get_node("Owned").visible).is_true()
@@ -338,7 +338,7 @@ func test_stamping_the_deed_buys_the_farm() -> void:
 	assert_bool((sheet.get_node("Deed") as FarmDeed).stamped).is_true()
 	sheet.press(&"K-5")  # Ours already: no deed, nothing more is paid.
 	assert_str(sheet.deed_site()).is_equal(&"")
-	assert_int(SaveManager.save.coins).is_equal(10000000 - 75000)
+	assert_int(SaveManager.save.coins).is_equal(10000000 - FarmRegister.asking(SaveGame.new(), &"K-5").coins)
 
 
 func test_the_token_and_the_land_change_when_the_stamp_has_landed_and_the_pattern_spreads_from_the_token() -> void:
@@ -346,7 +346,7 @@ func test_the_token_and_the_land_change_when_the_stamp_has_landed_and_the_patter
 	sheet.press(&"K-5")
 	sheet.press(FarmRegister.STAMP)
 	assert_bool(_building(sheet, "K-5").owned).is_false()  # Paid for; the stamp is still falling.
-	assert_str(_tag(sheet, "K-5").text).is_equal("$75K")
+	assert_str(_tag(sheet, "K-5").text).is_equal("$73K")
 	assert_float(_reach(sheet)["K-5"]).is_equal(0.0)
 	sheet._dealing.custom_step(FarmRegister.STAMP_DROP_TIME + FarmRegister.HIT_PAUSE + 0.01)
 	assert_bool(_building(sheet, "K-5").owned).is_true()
@@ -447,7 +447,7 @@ func test_the_stamp_stays_up_when_the_price_cannot_be_paid() -> void:
 	var sheet := _register()
 	var deed := sheet.get_node("Deed") as FarmDeed
 	sheet.press(&"K-2")
-	assert_str((deed.get_node("Page/Form/CoinsShort") as Label).text).is_equal("SHORT $59.9K")
+	assert_str((deed.get_node("Page/Form/CoinsShort") as Label).text).is_equal("SHORT $57.9K")
 	assert_str((deed.get_node("Page/Form/CabbagesShort") as Label).text).is_equal("")
 	sheet.press(FarmRegister.STAMP)
 	assert_array(Array(SaveManager.save.farms_owned)).is_empty()
@@ -457,21 +457,21 @@ func test_the_stamp_stays_up_when_the_price_cannot_be_paid() -> void:
 	assert_bool(deed.stamped).is_false()
 	assert_bool(_building(sheet, "K-2").owned).is_false()
 	assert_bool(sheet.get_node("Flash").visible).is_false()
-	assert_str(_tag(sheet, "K-2").text).is_equal("$60K")
+	assert_str(_tag(sheet, "K-2").text).is_equal("$58K")
 	assert_bool(sheet._moving.has(&"K-2")).is_true()  # It shakes its head.
 	assert_object(deed._blinking).is_not_null()  # What is short flashes.
 	assert_str(sheet.deed_site()).is_equal(&"K-2")  # The deed stays.
 
 
 func test_the_deed_marks_what_is_short_as_the_save_changes() -> void:
-	SaveManager.save.coins = 59000
+	SaveManager.save.coins = 57000
 	SaveManager.save.stock = 0  # Cabbages do not matter: a farm costs coins only.
 	var sheet := _register()
 	var deed := sheet.get_node("Deed") as FarmDeed
 	sheet.press(&"K-2")
 	assert_str((deed.get_node("Page/Form/CoinsShort") as Label).text).is_equal("SHORT $1K")
 	assert_str((deed.get_node("Page/Form/CabbagesShort") as Label).text).is_equal("")
-	SaveManager.save.coins = 60000
+	SaveManager.save.coins = 58000
 	sheet._process(0.0)
 	assert_str((deed.get_node("Page/Form/CoinsShort") as Label).text).is_equal("")
 
@@ -615,7 +615,7 @@ func test_a_bought_farm_shows_as_owned_when_the_save_is_loaded_without_the_momen
 		assert_bool(_building(sheet, site).owned).is_equal(ours)
 		var bill := FarmRegister.asking(SaveManager.save, StringName(site))  # The third farm, at each site's worth.
 		assert_str(_tag(sheet, site).text).is_equal("ACQUIRED" if ours else "$" + Num.text(bill.coins))
-	assert_str(_tag(sheet, "K-2").text).is_equal("$450K")
+	assert_str(_tag(sheet, "K-2").text).is_equal("$405K")
 	assert_bool(sheet.get_node("Flash").visible).is_false()
 	assert_bool(sheet._moving.is_empty()).is_true()
 	# The company's ink on what is ours.
@@ -628,7 +628,7 @@ func test_a_farm_that_arrives_any_other_way_shows_as_owned_too() -> void:
 	DebugKeys.press(KEY_5, SaveManager.save)
 	sheet._process(0.0)
 	assert_bool(_building(sheet, "K-1").owned).is_true()
-	assert_str(_tag(sheet, "K-2").text).is_equal("$200K")
+	assert_str(_tag(sheet, "K-2").text).is_equal("$180K")
 
 
 func test_once_five_are_owned_the_other_sites_are_not_for_sale_and_a_click_buys_nothing() -> void:
@@ -658,9 +658,9 @@ func test_the_hint_of_a_farm_not_for_sale_gives_the_same_reason_as_its_deed() ->
 func test_the_hint_names_the_site_with_its_price_and_what_is_ours_never_what_is_short() -> void:
 	var sheet := _register()
 	var called := _building(sheet, "K-2").title
-	assert_str(sheet.hint(&"K-2")).is_equal(called + ". Price: $60K. Click for the deed.")
-	SaveManager.save.coins = 59000
-	assert_str(sheet.hint(&"K-2")).is_equal(called + ". Price: $60K. Click for the deed.")
+	assert_str(sheet.hint(&"K-2")).is_equal(called + ". Price: $58K. Click for the deed.")
+	SaveManager.save.coins = 57000
+	assert_str(sheet.hint(&"K-2")).is_equal(called + ". Price: $58K. Click for the deed.")
 	SaveManager.save.farms_owned.append("K-2")
 	assert_str(sheet.hint(&"K-2")).is_equal(called + ". Company property.")
 
@@ -704,7 +704,7 @@ func test_every_farm_name_fits_its_deed_on_one_line_and_its_war_report_in_every_
 func test_the_tags_and_the_hint_are_german_in_german() -> void:
 	TranslationServer.set_locale("de")
 	var sheet := _register()
-	assert_str(sheet.hint(&"K-2")).is_equal("Holding Kohlrabach. Preis: $60K. Klicken für die Urkunde.")  # The name in German too.
+	assert_str(sheet.hint(&"K-2")).is_equal("Holding Kohlrabach. Preis: $58K. Klicken für die Urkunde.")  # The name in German too.
 	_buy(sheet, "K-1")
 	assert_str(_tag(sheet, "K-1").text).is_equal("ERWORBEN")
 	SaveManager.save.farms_owned = PackedStringArray(["K-1", "K-2", "K-3", "K-4", "K-5"])
@@ -811,7 +811,7 @@ func test_the_fifth_farm_needs_bribery() -> void:
 	assert_bool(FarmRegister.buy(save, &"K-5")).is_false()
 	assert_str(FarmRegister.tag_text(save, &"K-5")).is_equal("NOT FOR SALE")
 	save.stamped.append("bribery")
-	assert_dict(FarmRegister.price(save, &"K-5")).is_equal({coins = 600000})  # 480,000 at K-5's worth.
+	assert_dict(FarmRegister.price(save, &"K-5")).is_equal({coins = 540000})  # 432,000 at K-5's worth.
 	assert_bool(FarmRegister.buy(save, &"K-5")).is_true()
 
 
@@ -891,7 +891,7 @@ func test_the_first_farm_is_bought_without_haggling() -> void:
 	assert_str(sheet.spot_at(_spot(sheet, FarmRegister.HAGGLE))).is_equal(&"")
 	assert_str(_form(sheet, "SmallPrint").text).is_equal(FarmDeed.SMALL_PRINT)
 	sheet.press(FarmRegister.STAMP)
-	assert_int(SaveManager.save.coins).is_equal(10000000 - 84000)
+	assert_int(SaveManager.save.coins).is_equal(10000000 - FarmRegister.asking(SaveGame.new(), &"K-1").coins)
 
 
 func test_a_farm_behind_a_card_can_be_stamped_at_the_asking_price_without_any_offer() -> void:
@@ -922,21 +922,21 @@ func test_too_few_cabbages_raise_the_coin_price() -> void:
 func test_enough_cabbages_lower_the_coin_price_and_the_farm_is_paid_in_coins_only() -> void:
 	var save := _haggling()
 	FarmRegister.offer(save, &"K-2", FarmRegister.wanted(save, 0, &"K-2"))
-	assert_dict(FarmRegister.price(save, &"K-2")).is_equal({coins = 176000})  # 12% off the $200,000 asked.
+	assert_dict(FarmRegister.price(save, &"K-2")).is_equal({coins = 158400})  # 12% off the $180,000 asked.
 	var stock := save.stock
 	assert_bool(FarmRegister.buy(save, &"K-2")).is_true()
-	assert_int(save.coins).is_equal(10000000 - 176000)
+	assert_int(save.coins).is_equal(10000000 - 158400)
 	assert_int(save.stock).is_equal(stock)
 
 
 func test_each_reply_prints_how_far_the_price_moved_replayed_from_the_moods() -> void:
 	var save := _haggling()
 	var wants := FarmRegister.wanted(save, 0, &"K-2")
-	FarmRegister.offer(save, &"K-2", 1)  # Insulted: +10% of the $200,000 asked.
+	FarmRegister.offer(save, &"K-2", 1)  # Insulted: +10% of the $180,000 asked.
 	FarmRegister.offer(save, &"K-2", wants)  # Lands: -12%.
-	assert_array(FarmRegister.steps(save, &"K-2")).is_equal([20000, -24000])
-	assert_str(FarmRegister.step_text(20000)).is_equal("+$20K")
-	assert_str(FarmRegister.step_text(-24000)).is_equal("-$24K")
+	assert_array(FarmRegister.steps(save, &"K-2")).is_equal([18000, -21600])
+	assert_str(FarmRegister.step_text(18000)).is_equal("+$18K")
+	assert_str(FarmRegister.step_text(-21600)).is_equal("-$21.6K")
 	assert_str(FarmRegister.step_text(0)).is_equal("price unchanged")
 	TranslationServer.set_locale("de")
 	assert_str(FarmRegister.step_text(0)).is_equal("Preis unverändert")
@@ -959,11 +959,11 @@ func test_a_reply_at_the_ceiling_or_the_floor_says_the_price_is_unchanged() -> v
 	var careless := _haggling()
 	for nth in FarmRegister.ROUNDS:
 		FarmRegister.offer(careless, &"K-2", 1)  # +10% each: the ceiling (+40%) after four.
-	assert_array(FarmRegister.steps(careless, &"K-2")).is_equal([20000, 20000, 20000, 20000, 0])
+	assert_array(FarmRegister.steps(careless, &"K-2")).is_equal([18000, 18000, 18000, 18000, 0])
 	var lucky := _haggling()
 	for nth in 4:
 		FarmRegister.offer(lucky, &"K-2", 2000)  # -12% each: the floor (-40%) on the fourth.
-	assert_array(FarmRegister.steps(lucky, &"K-2")).is_equal([-24000, -24000, -24000, -8000])
+	assert_array(FarmRegister.steps(lucky, &"K-2")).is_equal([-21600, -21600, -21600, -7200])
 
 
 func test_the_reply_slip_prints_the_step_in_oxblood_when_the_price_went_up() -> void:
@@ -1034,7 +1034,7 @@ func test_the_owners_mood_goes_by_the_offer_as_a_share_of_his_number() -> void:
 
 func test_the_owners_mood_is_the_only_clue_and_never_the_number() -> void:
 	SaveManager.save = _haggling()
-	SaveManager.save.created = 7
+	SaveManager.save.created = 8
 	var sheet := _register()
 	sheet.press(&"K-2")
 	var numbers: Array[String] = []
@@ -1084,13 +1084,13 @@ func test_the_fifth_offer_is_the_last() -> void:
 	assert_int(FarmRegister.offers_left(save, &"K-2")).is_equal(0)
 	assert_int(FarmRegister.offer(save, &"K-2", 10000)).is_equal(-1)
 	assert_int(save.stock).is_equal(30000 - 5)
-	assert_int(FarmRegister.price(save, &"K-2").coins).is_equal(280000)  # Careless to the end: the ceiling, 40% on top.
+	assert_int(FarmRegister.price(save, &"K-2").coins).is_equal(252000)  # Careless to the end: the ceiling, 40% on top.
 	assert_bool(FarmRegister.buy(save, &"K-2")).is_true()  # And still for sale at that.
 
 
 func test_the_price_stops_forty_percent_under_the_asking_price_and_no_offer_is_heard_there() -> void:
 	var save := _haggling()
-	for price: int in [176000, 152000, 128000, 120000]:
+	for price: int in [158400, 136800, 115200, 108000]:
 		FarmRegister.offer(save, &"K-2", 2000)
 		assert_int(FarmRegister.price(save, &"K-2").coins).is_equal(price)
 	assert_int(FarmRegister.offers_left(save, &"K-2")).is_equal(0)  # A fifth offer could only be lost.
@@ -1163,14 +1163,14 @@ func test_the_fourth_and_fifth_farm_and_bribery_need_no_wall_safe_at_a_middling_
 	assert_int(UpgradeDesk.card_data("bribery").price).is_less_equal(limit)
 
 
-func test_a_middling_fourth_farm_can_be_haggled_down_to_about_300k() -> void:
+func test_a_middling_fourth_farm_can_be_haggled_down_to_about_240k() -> void:
 	var save := _haggling(3)
-	assert_int(FarmRegister.floor_price(save, &"K-7")).is_between(250000, 300000)
-	# The playtest's haggle (28% off: three offers landed, one fell short) now ends about $320K, not $410K.
+	assert_int(FarmRegister.floor_price(save, &"K-7")).is_between(220000, 270000)
+	# The playtest's haggle (28% off: three offers landed, one fell short) now ends about $290K.
 	var asked: int = FarmRegister.asking(save, &"K-7").coins
 	var moved := 3 * FarmRegister.MOOD_STEP[FarmRegister.Mood.INTRIGUED] + FarmRegister.MOOD_STEP[FarmRegister.Mood.UNIMPRESSED]
 	assert_int(moved).is_equal(-28)
-	assert_int(roundi(asked * (100 + moved) / 100.0)).is_between(300000, 340000)
+	assert_int(roundi(asked * (100 + moved) / 100.0)).is_between(270000, 310000)
 
 
 func test_an_offer_and_a_stamped_purchase_are_written_to_the_save_at_once() -> void:
@@ -1279,15 +1279,15 @@ func test_a_negotiation_in_progress_survives_closing_the_deed_and_a_reload() -> 
 	sheet.press(FarmRegister.SEND)
 	_play_out(sheet)
 	var price: int = FarmRegister.price(SaveManager.save, &"K-2").coins
-	assert_int(price).is_not_equal(200000)
+	assert_int(price).is_not_equal(FarmRegister.asking(SaveManager.save, &"K-2").coins)
 	sheet.press(&"")  # The deed away.
 	assert_str(sheet.deed_site()).is_equal(&"")
 	var loaded := _register()  # The same save, a fresh sheet.
 	assert_str(_tag(loaded, "K-2").text).is_equal("$" + Num.text(price))
-	assert_str(_tag(loaded, "K-3").text).is_equal("$230K")  # Another owner: still his own asking price.
+	assert_str(_tag(loaded, "K-3").text).is_equal("$207K")  # Another owner: still his own asking price.
 	loaded.press(&"K-2")
 	assert_str(_form(loaded, "Coins").text).is_equal("$" + Num.text(price))
-	assert_str(_form(loaded, "Asked").text).is_equal("ASKED $200K")
+	assert_str(_form(loaded, "Asked").text).is_equal("ASKED $180K")
 	assert_bool(_form(loaded, "Asked").visible).is_true()
 	assert_str(_record(loaded, "Pile/Head").text).is_equal("OFFER 2 OF 5")
 	assert_int(_slips(loaded).get_child_count()).is_equal(1)
@@ -1706,13 +1706,13 @@ func test_a_sent_offer_brings_his_reply_slip_and_the_stamp_comes_down_on_his_moo
 	sheet.press(FarmRegister.SEND)  # 25 cabbages: a miss.
 	assert_int(SaveManager.save.stock).is_equal(30000 - 25)  # Gone at once.
 	assert_int(_slips(sheet).get_child_count()).is_equal(0)  # The pile goes first; his reply follows.
-	assert_str(_form(sheet, "Coins").text).is_equal("$200K")
+	assert_str(_form(sheet, "Coins").text).is_equal("$180K")
 	sheet.press(FarmRegister.STAMP)  # No click meanwhile.
 	assert_array(Array(SaveManager.save.farms_owned)).is_equal(["K-1"])
 	sheet._dealing.custom_step(FarmRegister.SEND_TIME + 0.01)
 	assert_int(_slips(sheet).get_child_count()).is_equal(1)
 	var price: int = FarmRegister.price(SaveManager.save, &"K-2").coins
-	assert_int(price).is_greater(200000)
+	assert_int(price).is_greater(FarmRegister.asking(SaveManager.save, &"K-2").coins)
 	assert_str(_form(sheet, "Coins").text).is_equal("$" + Num.text(price))
 	var stamp := deed.get_node("Stamp") as Node3D
 	assert_bool(stamp.visible).is_true()
@@ -1797,7 +1797,7 @@ func test_the_tags_print_not_for_sale_until_the_card_is_stamped_and_the_price_ri
 	sheet.press(&"")
 	SaveManager.save.stamped.append("negotiation")
 	sheet._process(0.0)
-	assert_str(_tag(sheet, "K-2").text).is_equal("$200K")
+	assert_str(_tag(sheet, "K-2").text).is_equal("$180K")
 	_buy(sheet, "K-2")
 	assert_str(_tag(sheet, "K-2").text).is_equal("ACQUIRED")
 

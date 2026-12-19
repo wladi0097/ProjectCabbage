@@ -91,17 +91,17 @@ const World := preload("res://entities/map_table/world_register.gd")
 
 ## What the 1st .. 5th farm costs, in coins only (round 2 point 10: a farm is bought with money,
 ## haggled over with cabbages). Paced in tools/pace.py (`python tools/pace.py ch3`) against the
-## farms-first player of the 2026-11-15 playtest. The fourth $470,000 and the fifth $480,000 (2026-12-19,
+## farms-first player of the 2026-11-15 playtest. Farms 2 to 5 10% lower again later that day (playtest: cleaner pacing; the first only to $58K, so even K-8 still needs CASH HOLDING over the $40K start limit). The fourth $423,000 and the fifth $432,000 (2026-12-19,
 ## playtest: 20 min from the third farm to the fourth was too long, about 10 min wanted, and haggling
 ## the fourth should reach ~$300K): both haggled fit the first coin limit ($500K, no WALL SAFE needed);
 ## tools/pace.py ch3: third to fourth ~3.5 min, fourth to fifth (BRIBERY's $350K too) ~7.5 min; the 2026-12-19
 ## playtester (~$50K a minute) ~7 and ~13 min.
 const PRICES: Array[Dictionary] = [
-	{coins = 60000},
-	{coins = 200000},
-	{coins = 450000},
-	{coins = 470000},
-	{coins = 480000},
+	{coins = 58000},
+	{coins = 180000},
+	{coins = 405000},
+	{coins = 423000},
+	{coins = 432000},
 ]
 ## Each home site's price, times PRICES: by the head office or on a big parcel
 ## dearer, far out cheaper. A player who buys the cheapest site first pays 0.7 to 1.0 for

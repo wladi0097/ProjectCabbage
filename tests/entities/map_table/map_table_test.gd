@@ -890,7 +890,7 @@ func test_a_click_on_a_farm_site_at_the_map_lays_out_its_deed_and_a_click_on_its
 	table._input(move)
 	assert_str(table._hovered).is_equal(&"K-1")
 	assert_str(table._hint.text).contains(country.hint(&"K-1").get_slice(".", 0))
-	assert_str(table._hint.text).contains("84K")  # K-1, beside the head office (FarmRegister.WORTH)
+	assert_str(table._hint.text).contains("81K")  # K-1, beside the head office (FarmRegister.WORTH)
 	var click := InputEventMouseButton.new()
 	click.position = at
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -904,7 +904,7 @@ func test_a_click_on_a_farm_site_at_the_map_lays_out_its_deed_and_a_click_on_its
 	table._input(click)
 	assert_str(table._hovered).is_equal(FarmRegister.STAMP)
 	assert_array(Array(SaveManager.save.farms_owned)).is_equal(["K-1"])
-	assert_int(SaveManager.save.coins).is_equal(1000000 - roundi(FarmRegister.PRICES[0].coins * FarmRegister.worth(&"K-1")))
+	assert_int(SaveManager.save.coins).is_equal(1000000 - FarmRegister.asking(SaveGame.new(), &"K-1").coins)
 	country._dealing.custom_step(10.0)
 	move.position = at
 	table._input(move)
