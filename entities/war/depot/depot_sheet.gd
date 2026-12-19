@@ -25,7 +25,7 @@ extends MapSheet
 ##   (it fills oxblood), it dismisses one figure (WarRules.dismiss: a ready one, else the newest
 ##   trainee; no refund). Faint while there is nobody to dismiss.
 ## The mouse on a column (its figure, name or plates: spot "figure:<unit>") shows its personnel file
-## in the table's hint slip beside the column (file_text): what the unit does and how best to use it.
+## in the table's hint slip beside the column (file_text): what the unit is and what it is best for.
 ## Below the columns, the one DEVELOPMENT PROGRAMME, beside the title block of the same height (bottom
 ## right: PERSONNEL DEPOT, the form line, then centred the staff glyph, STAFF and n / cap): the shared upgrade tree
 ## (UpgradeTree, `Tree`, rules DepotResearch: an org chart, the hub on top, a department per hired
@@ -80,19 +80,19 @@ const DISMISS_HOVER := 1.15
 const HOVER_INK := Color(0.86, 0.86, 0.84)
 ## The trash circle hovered: a touch of oxblood, so it reads under the glove.
 const DISMISS_INK := Color(0.85, 0.62, 0.58)
-## Each unit's personnel file (card): a flavour line, then what it does and how best to use it
-## (WarRules.BASE_STATS, WarFight; the counters of research/war-balance.md).
+## Each unit's personnel file (card): what it is, then what it is best used for. Two short
+## sentences, no mechanics (WarRules.BASE_STATS, WarFight; the counters of research/war-balance.md).
 const FILES := {
-	field_associate = ["Keen, interchangeable and covered by the standard waiver.",
-		"Walks to the nearest defence and hits it until it falls. The cheapest answer to a lone tower, a mailing unit or a single shredder. Send several together so the fire is shared. Fences slow them down: they walk round, or hack through when the way round is long."],
-	restructuring_charge = ["Delivers one restructuring, in person.",
-		"Ignores the defences and runs for the first fence on its way, then goes off, hitting fences twenty times harder. Fragile: send it behind associates so they take the fire. Against picket it saves nothing. Against masonry and security grade, bring two."],
-	senior_asset = ["Thirty years with the company. Nobody remembers what for.",
-		"Very tough, slow, hits lightly and takes two places on the staff. Put it in front: towers lock on to it while the rest do the work. Good against towers, the CCTV mast and the mailing unit. Keep it away from shredders and silos; a silo burst takes most of its health."],
-	pult_crew = ["Communicates exclusively by cabbage, at range.",
-		"Lobs cabbages 3 squares, hurting everything where they land, and takes two places on the staff. It outranges sprinklers and shredders and stands clear when a silo bursts, so it takes all three cheaply. Towers and the CCTV mast reach further, and the mailing unit is out of the question. Keep something in front of it."],
-	courier = ["Next-day delivery. Fencing is not considered an obstacle.",
-		"Nearly twice as fast as anyone else, and hops over fences without breaking them. Goes straight for the nearest defence: the answer to a tower or a mailing unit behind masonry. Fragile, so keep it away from sprinklers and silos."],
+	field_associate = ["Cheap, keen and fully replaceable.",
+		"Best against a lone tower, shredder or mailing unit."],
+	restructuring_charge = ["Delivers one restructuring to the first fence in its way.",
+		"Best for breaking through masonry and security fences."],
+	senior_asset = ["Thirty years with the company and very hard to dent.",
+		"Best up front, drawing tower fire away from the rest."],
+	pult_crew = ["Communicates by cabbage, from three squares away.",
+		"Best against sprinklers, shredders and silos."],
+	courier = ["Next-day delivery, straight over the fence.",
+		"Best against a tower or mailing unit behind a wall."],
 }
 ## The grey trainee's figure on the art round its Trainee mark (px): it stands up from its feet.
 const TRAINEE_BOX := Rect2(-45.0, -120.0, 90.0, 125.0)
@@ -358,8 +358,8 @@ func dismiss(unit: String) -> bool:
 	return true
 
 
-## The personnel file of `unit` as its hint slip prints it: its name, its flavour line and how best
-## to use it, translated.
+## The personnel file of `unit` as its hint slip prints it: its name, what it is and what it is best
+## for, translated.
 static func file_text(unit: String) -> String:
 	var said: Array = FILES[unit]
 	return "%s. %s %s" % [TranslationServer.translate(NAMES[unit]), TranslationServer.translate(said[0]), TranslationServer.translate(said[1])]
