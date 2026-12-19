@@ -68,37 +68,36 @@ func _in(node: Node3D, top: Node) -> Transform3D:
 	return t
 
 
-func test_the_chute_cog_is_mounted_just_left_of_the_counter_digits_facing_the_desk_camera_on_screen() -> void:
-	var world: Node = load("res://worlds/MainStoryWorld.tscn").instantiate()
+## The six counter drums' vertices (surface 0 of the feeder model) in world space.
+func _drums(world: Node) -> PackedVector3Array:
 	var model: Node3D = world.get_node("CabbageFeeder/Model")
+	var drums := (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	var out := PackedVector3Array()
+	for v: Vector3 in drums.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		out.append(_in(model, world) * v)
+	return out
+
+
+func test_the_chute_cog_is_mounted_just_right_of_the_counter_digits_facing_the_desk_camera_on_screen() -> void:
+	var world: Node = load("res://worlds/MainStoryWorld.tscn").instantiate()
 	var face := _in(world.get_node("CabbageFeeder/ChutePanel/Switch/Pivot/Cog"), world)
 	var camera: Camera3D = world.get_node("Camera3D")
 	# The counter's own frame (the readout over the drums: x along the drums, z out of the front).
-	var counter := _in(world.get_node("CabbageFeeder/Model/Readout"), world)
-	var to_counter := counter.affine_inverse()
+	var to_counter := _in(world.get_node("CabbageFeeder/Model/Readout"), world).affine_inverse()
 	var low := Vector3.INF
 	var high := -Vector3.INF
-	var drums := (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	for v: Vector3 in drums.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:  # Surface 0: the six drums.
-		var p := to_counter * (_in(model, world) * v)
-		low = low.min(p)
-		high = high.max(p)
+	for v in _drums(world):
+		low = low.min(to_counter * v)
+		high = high.max(to_counter * v)
 	var cog := to_counter * face.origin
-	# Beside the digits: left of the first drum by at most a drum's width or two, level with them, on the front.
+	# After the last drum by at most a drum's width or so, level with the digit row, on the front.
 	assert_float(cog.x).override_failure_message("cog x %.3f, drums %.3f..%.3f" % [cog.x, low.x, high.x]) \
-		.is_between(low.x - 0.1, low.x)
+		.is_between(high.x, high.x + 0.05)
 	assert_float(cog.y).is_between(low.y - 0.03, high.y + 0.03)
 	assert_float(cog.z).is_greater(high.z - 0.02)
 	# Faces the desk camera (the cog's front, +Z, toward it).
 	var to_camera := (camera.transform.origin - face.origin).normalized()
 	assert_float(rad_to_deg(face.basis.z.normalized().angle_to(to_camera))).is_less(15.0)
-	# On screen at 1920x1080, clear of the edges.
-	var view := Projection.create_perspective(camera.fov, 1920.0 / 1080.0, camera.near, camera.far)
-	var eye := camera.transform.affine_inverse() * face.origin
-	var clip := view * Vector4(eye.x, eye.y, eye.z, 1.0)
-	var ndc := Vector2(clip.x, clip.y) / clip.w
-	assert_float(absf(ndc.x)).override_failure_message("ndc %s" % ndc).is_less(0.9)
-	assert_float(absf(ndc.y)).override_failure_message("ndc %s" % ndc).is_less(0.9)
 	world.free()
 
 
@@ -110,24 +109,43 @@ func _on_screen(camera: Camera3D, p: Vector3) -> Vector2:
 	return Vector2(clip.x, -clip.y) / clip.w * Vector2(960.0, 540.0) + Vector2(960.0, 540.0)
 
 
-func test_the_chute_cog_hangs_below_the_nameplate_and_leaves_its_lettering_readable() -> void:
+## The screen box (1920x1080, desk camera) around world points `points`.
+func _box(camera: Camera3D, points: PackedVector3Array) -> Rect2:
+	var box := Rect2(_on_screen(camera, points[0]), Vector2.ZERO)
+	for p in points:
+		box = box.expand(_on_screen(camera, p))
+	return box
+
+
+func test_the_chute_cog_covers_neither_the_counter_digits_nor_the_nameplate_lettering() -> void:
 	var world: Node = load("res://worlds/MainStoryWorld.tscn").instantiate()
 	var camera: Camera3D = world.get_node("Camera3D")
+	var cog: MeshInstance3D = world.get_node("CabbageFeeder/ChutePanel/Switch/Pivot/Cog")
+	var face := _in(cog, world)
+	var corners := PackedVector3Array()
+	for k in 8:
+		corners.append(face * cog.mesh.get_aabb().get_endpoint(k))
+	var cog_box := _box(camera, corners)
+	var digits := _box(camera, _drums(world))
 	var plate: Label3D = world.get_node("CabbageFeeder/PlateLine")
 	var at := _in(plate, world)
 	var half := Vector2(0.082, plate.font_size * plate.pixel_size) / 2.0  # The lettering's box (FitLabel3D.box).
-	var text_low := -INF
+	var lettering := PackedVector3Array()
 	for c: Vector2 in [half, -half, Vector2(half.x, -half.y), Vector2(-half.x, half.y)]:
-		text_low = maxf(text_low, _on_screen(camera, at * Vector3(c.x, c.y, 0.0)).y)
-	var cog: MeshInstance3D = world.get_node("CabbageFeeder/ChutePanel/Switch/Pivot/Cog")
-	var face := _in(cog, world)
-	var box := cog.mesh.get_aabb()
-	var cog_top := INF
-	for k in 8:
-		cog_top = minf(cog_top, _on_screen(camera, face * box.get_endpoint(k)).y)
-	# Screen y grows downward: the cog's top edge sits below the lettering's bottom edge.
-	assert_float(cog_top).override_failure_message("cog top %.1f px, lettering bottom %.1f px" % [cog_top, text_low]) \
-		.is_greater(text_low)
+		lettering.append(at * Vector3(c.x, c.y, 0.0))
+	var text := _box(camera, lettering)
+	# No drum vertex inside the cog's disc on screen (its box's short side across).
+	var centre := cog_box.get_center()
+	var radius := minf(cog_box.size.x, cog_box.size.y) / 2.0
+	var nearest := INF
+	for v in _drums(world):
+		nearest = minf(nearest, _on_screen(camera, v).distance_to(centre))
+	assert_float(nearest).override_failure_message("cog disc r %.1f px, nearest drum %.1f px" % [radius, nearest]) \
+		.is_greater(radius)
+	assert_bool(cog_box.intersects(text)).override_failure_message("cog %s, lettering %s" % [cog_box, text]).is_false()
+	# Right of the digits, not under the plate at the far end, and wholly on a 1920x1080 screen.
+	assert_float(cog_box.get_center().x).is_greater(digits.end.x)
+	assert_bool(Rect2(20.0, 20.0, 1880.0, 1040.0).encloses(cog_box)).override_failure_message("cog %s" % cog_box).is_true()
 	world.free()
 
 
