@@ -196,6 +196,37 @@ func test_a_charge_goes_for_the_first_fence_on_its_straight_path_not_the_nearest
 	assert_bool(fight.take_events().any(func(e: Dictionary) -> bool: return e.kind == "explode" and e.by == "restructuring_charge")).is_true()
 
 
+## A fence across the slant to the cannon: an equally short path walks round its end, the charge
+## doesn't.
+func _slant_fight(fence_y: int) -> WarFight:
+	var layout := [{kind = "zone", cell = Vector2i(0, 7)}, {kind = "cannon", cell = Vector2i(10, 1)},
+			{kind = "farmhouse", cell = Vector2i(10, 5), size = Vector2i(2, 2)}]
+	for x in range(4, 7):
+		layout.append({kind = "wall_wood", cell = Vector2i(x, fence_y)})
+	var fight := _fight(layout)
+	fight.place("restructuring_charge", _stats("restructuring_charge", {hp = 1000.0}), 0)
+	fight.start()
+	return fight
+
+
+func test_a_restructuring_charge_blasts_the_wall_in_its_way_instead_of_walking_around_it() -> void:
+	var fight := _slant_fight(4)
+	fight.tick(0.1)
+	var wall: int = fight.units[0].target
+	assert_str(fight.buildings[wall].kind).is_equal("wall_wood")
+	fight.tick(8.0)
+	assert_bool(fight.buildings[wall].alive).is_false()
+	assert_float(fight.buildings[_index(fight, "cannon")].hp).is_equal(WarFight.BUILDINGS.cannon.hp)
+
+
+func test_a_restructuring_charge_with_a_free_line_keeps_the_defence_as_its_target() -> void:
+	var fight := _slant_fight(0)  # The fence stands off the line, above the zone.
+	fight.tick(0.1)
+	assert_int(fight.units[0].target).is_equal(_index(fight, "cannon"))
+	fight.tick(8.0)
+	assert_int(_walls(fight).filter(func(b: Dictionary) -> bool: return b.alive).size()).is_equal(3)
+
+
 func test_a_charge_with_no_fence_on_its_way_blows_up_at_the_defence_for_its_small_damage() -> void:
 	var fight := _fight([{kind = "zone", cell = Vector2i(0, 4)}, {kind = "wall_wood", cell = Vector2i(1, 6)},
 			{kind = "cannon", cell = Vector2i(5, 4)}, {kind = "farmhouse", cell = Vector2i(10, 6), size = Vector2i(2, 2)}])
