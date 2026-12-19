@@ -530,7 +530,7 @@ func test_every_category_popup_fits_in_every_language() -> void:
 func test_a_popup_title_keeps_its_size_unless_it_is_too_long_for_one_line_then_shrinks_but_stays_over_the_body() -> void:
 	var face := UpgradeTree.FONT
 	assert_int(UpgradeTree.title_size("STREET POSTERS", face)).is_equal(UpgradeTree.TITLE_SIZE)
-	var long := "ДОГОВОР НА ОПТОВУЮ ЗАКУПКУ СЕМЯН"
+	var long := "Ð”ÐžÐ“ÐžÐ’ÐžÐ  ÐÐ ÐžÐŸÐ¢ÐžÐ’Ð£Ð® Ð—ÐÐšÐ£ÐŸÐšÐ£ Ð¡Ð•ÐœÐ¯Ð"
 	assert_float(face.get_string_size(long, HORIZONTAL_ALIGNMENT_LEFT, -1, UpgradeTree.TITLE_SIZE).x).is_greater(UpgradeTree.POPUP_TEXT)
 	var px := UpgradeTree.title_size(long, face)
 	assert_int(px).is_less(UpgradeTree.TITLE_SIZE)
@@ -542,7 +542,7 @@ func test_a_popup_title_keeps_its_size_unless_it_is_too_long_for_one_line_then_s
 func test_a_wrapped_popup_line_drawn_on_its_own_never_runs_past_the_popup() -> void:
 	# Shaped again by itself, a line can come out a pixel wider than inside its paragraph (Japanese has no
 	# spaces, so its lines fill to the last pixel).
-	var text := "デスクの申請書「研究室の設置」を承認してください。"
+	var text := "ãƒ‡ã‚¹ã‚¯ã®ç”³è«‹æ›¸ã€Œç ”ç©¶å®¤ã®è¨­ç½®ã€ã‚’æ‰¿èªã—ã¦ãã ã•ã„ã€‚"
 	for face: Font in [UpgradeTree.FONT, FARM_FONT]:
 		for line in UpgradeTree.popup_lines(text, face):
 			assert_float(face.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, UpgradeTree.POPUP_BODY).x).override_failure_message(line).is_less_equal(UpgradeTree.POPUP_TEXT)
@@ -1112,4 +1112,39 @@ func test_trees_without_family_colours_keep_the_single_accent_and_no_sub_heading
 	for rules: Script in [FarmTree, SurveyTree, DepotResearch, OtherCurrencies]:
 		assert_array(UpgradeTree.subheadings(rules)).override_failure_message(str(rules)).is_empty()
 		for heading: Array in rules.THEMES:
-			assert_int(heading.size()).override_failure_message(heading[0]).is_less_equal(4)
+			assert_that(UpgradeTree.theme_tint(heading, Color.MAGENTA)).override_failure_message(heading[0]).is_equal(Color.MAGENTA)
+
+
+## The headings with no glyph, by tree: no one picture says what they hold.
+const ICONLESS := {}
+
+
+func test_every_category_heading_but_the_listed_ones_carries_a_glyph_the_tree_draws() -> void:
+	var drawn: String = (UpgradeTree as Script).source_code
+	for rules: Script in [Projector, FarmTree, SurveyTree]:
+		var tree_name := rules.get_global_name()
+		for heading: Array in rules.THEMES:
+			var icon := UpgradeTree.theme_icon(heading)
+			var said := "%s %s" % [tree_name, heading[0]]
+			if heading[0] in ICONLESS.get(tree_name, []):
+				assert_str(icon).override_failure_message(said).is_empty()
+			else:
+				assert_str(icon).override_failure_message(said).is_not_empty()
+				assert_bool(drawn.contains('\t\t"%s":' % icon)).override_failure_message("%s: no glyph %s" % [said, icon]).is_true()
+
+
+func test_a_pill_with_a_glyph_has_the_wide_colour_block_and_sub_headings_the_narrow_one() -> void:
+	var unit := Vector2(480.0, 300.0)
+	var treasury: Array = Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "coin_limit_1")]
+	var with_glyph := UpgradeTree.theme_plate(treasury, unit, 30.0)
+	var without := UpgradeTree.theme_plate(treasury.slice(0, 5), unit, 30.0)
+	assert_float(with_glyph.size.x - without.size.x).is_equal_approx(with_glyph.size.y * (UpgradeTree.BLOCK - UpgradeTree.BLOCK_SUB), 0.01)
+	for sub: Array in Projector.SUBHEADINGS:
+		assert_int(sub.size()).override_failure_message(sub[0]).is_equal(4)  # No glyph field.
+		var bare := UpgradeTree.theme_plate([sub[0], UpgradeTree.sub_spot(Projector, sub)], unit, 30.0)
+		assert_that(UpgradeTree.sub_plate(Projector, sub, unit, 30.0)).override_failure_message(sub[0]).is_equal(bare)
+
+func test_zoomed_far_out_a_category_pill_shrinks_to_a_node_titles_smallest_type() -> void:
+	var far := UpgradeTree.plate("MARKETING", Vector2.ZERO, 5.0)
+	assert_float(far.size.y).is_equal(UpgradeTree.title_font(5.0) * 2.0)
+	assert_float(UpgradeTree.plate("MARKETING", Vector2.ZERO, 30.0).size.y).is_greater(far.size.y)

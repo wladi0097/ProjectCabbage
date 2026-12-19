@@ -15,19 +15,19 @@ extends RefCounted
 
 ## The departments: one per unit type the depot deals in (Depot.IN_SERVICE).
 const DEPTS := [
-	{id = "dept_field_associate", parent = "", at = Vector2(-1.340, 0.239), icon = "hand", dept = true,
+	{id = "dept_field_associate", parent = "", at = Vector2(-1.340, 0.239), icon = "person", dept = true,
 		unit = "field_associate", title = "FIELD ASSOCIATE",
 		body = "The backbone of every hostile acquisition.\nField associate research, paid in coins."},
-	{id = "dept_restructuring_charge", parent = "", at = Vector2(-0.670, 0.239), icon = "megaphone", dept = true,
+	{id = "dept_restructuring_charge", parent = "", at = Vector2(-0.670, 0.239), icon = "charge", dept = true,
 		unit = "restructuring_charge", title = "RESTRUCTURING CHARGE",
 		body = "Single use. Highly effective. Fully deductible.\nRestructuring charge research, paid in Findings."},
-	{id = "dept_senior_asset", parent = "", at = Vector2(0.000, 0.239), icon = "desk", dept = true,
+	{id = "dept_senior_asset", parent = "", at = Vector2(0.000, 0.239), icon = "armchair", dept = true,
 		unit = "senior_asset", title = "SENIOR ASSET",
 		body = "Expensive to keep, impossible to dismiss.\nSenior asset research, paid in coins."},
-	{id = "dept_pult_crew", parent = "", at = Vector2(0.670, 0.239), icon = "crate", dept = true,
+	{id = "dept_pult_crew", parent = "", at = Vector2(0.670, 0.239), icon = "catapult", dept = true,
 		unit = "pult_crew", title = "CABBAGE-PULT CREW",
 		body = "Produce, delivered at speed.\nCabbage-pult crew research, paid in Findings."},
-	{id = "dept_courier", parent = "", at = Vector2(1.340, 0.239), icon = "clock", dept = true,
+	{id = "dept_courier", parent = "", at = Vector2(1.340, 0.239), icon = "express", dept = true,
 		unit = "courier", title = "EXPRESS COURIER",
 		body = "Always on time. Never signed for.\nExpress courier research, paid in Findings."},
 ]

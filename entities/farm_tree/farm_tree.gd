@@ -410,26 +410,27 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 ]
 ## Each theme's heading: [title, spot (as a node's `at`), its first nodes], part of its branch (the
 ## edges to its first nodes run through it; spots by tools/_theme_place.gd), and its category's
-## description for the heading's hover popup (a flavour line, then what the branch improves).
+## description for the heading's hover popup (a flavour line, then what the branch improves); then no
+## family colour (null: the tree's accent) and the pill's glyph (UpgradeTree.theme_icon).
 const THEMES := [
 	["FARM HANDS", Vector2(-0.30, -0.21), ["hand_2"],
-		"Seasonal in name only.\nMore farm hands planting empty squares, faster and further per trip."],
+		"Seasonal in name only.\nMore farm hands planting empty squares, faster and further per trip.", null, "people"],
 	["TRACTORS", Vector2(0.30, -0.21), ["tractor_2"],
-		"Harvesting, mechanised and leased.\nMore tractors harvesting ripe squares, faster and more squares per trip."],
+		"Harvesting, mechanised and leased.\nMore tractors harvesting ripe squares, faster and more squares per trip.", null, "tractor"],
 	["SOIL", Vector2(-0.30, 0.24), ["fertiliser"],
-		"The ground is held to targets.\nSquares ripen sooner, and every harvest gives more cabbages."],
+		"The ground is held to targets.\nSquares ripen sooner, and every harvest gives more cabbages.", null, "sprout"],
 	["SUPPLY", Vector2(0.30, 0.24), ["seed_contract"],
-		"Seeds, procured without questions.\nCheaper seed packs, and a standing order that buys sooner and in bulk."],
+		"Seeds, procured without questions.\nCheaper seed packs, and a standing order that buys sooner and in bulk.", null, "sack"],
 	["BY HAND", Vector2(0.0, -0.55), ["thumb_yield"],
-		"Your own work, recognised in writing.\nSquares you pull by hand yield more and are replanted at once."],
-	["GOLDEN", Vector2(0.0, 0.55), ["gold_chance_1"],
-		"Some seeds are more promising than others.\nMore squares grow golden."],
+		"Your own work, recognised in writing.\nSquares you pull by hand yield more and are replanted at once.", null, "hand"],
+	["GOLDEN", Vector2(0.0, 0.50), ["gold_chance_1"],
+		"Some seeds are more promising than others.\nMore squares grow golden.", null, "ingot"],
 	["COLD CHAIN", Vector2(0.77, 0.00), ["cold_frames"],
-		"Spoilage is a scheduling issue.\nRipe squares wait longer before they rot."],
+		"Spoilage is a scheduling issue.\nRipe squares wait longer before they rot.", null, "snowflake"],
 	["FARM OUTPUT", Vector2(-0.77, 0.00), ["farm_mult_1"],
-		"Acquired farms are held to the same targets.\nEvery farm square harvests more cabbages."],
+		"Acquired farms are held to the same targets.\nEvery farm square harvests more cabbages.", null, "chart"],
 	["THINNING", Vector2(0.33, 0.70), ["thinning_cap_1"],
-		"The field is thinned for its own good.\nMore mini cabbages from farm harvests out at once."],
+		"The field is thinned for its own good.\nMore mini cabbages from farm harvests out at once.", null, "shears"],
 ]
 
 ## A node was approved here: the set flashes its glass (FarmTv).

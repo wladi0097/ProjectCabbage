@@ -171,21 +171,21 @@ A body with an overflow route keeps no reserve. Every intern goes on."},
 		card = STALK_CARD, systems = 4500000000, title = "OPEN DOOR POLICY",
 		body = "When idle, the Head Office keeps its outer leaves a crack open, showing lit desks."},
 ]
-## Each branch's heading: [title, spot, its first nodes, its category's description]
-## (UpgradeTree.THEMES).
+## Each branch's heading: [title, spot, its first nodes, its category's description, no family colour
+## (null: the tree's accent), the pill's glyph] (UpgradeTree.THEMES, theme_icon).
 const THEMES := [
 	["FLEET", Vector2(-0.42, -0.36), ["fleet_1"],
-		"Staff are produced on site.\nEvery body we own builds more drones."],
+		"Staff are produced on site.\nEvery body we own builds more drones.", null, "fleet"],
 	["ACQUISITIONS", Vector2(0.42, -0.36), ["onboard_1"],
-		"Every body is a prospect.\nDrones convert grey bodies faster."],
+		"Every body is a prospect.\nDrones convert grey bodies faster.", null, "stamp"],
 	["DISPATCH", Vector2(-0.6, -0.04), ["transit_1"],
-		"Movement is a line item.\nDrones fly faster."],
+		"Movement is a line item.\nDrones fly faster.", null, "belt"],
 	["HUMAN RESOURCES", Vector2(-0.62, 0.38), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
-		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out."],
+		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out.", null, "person"],
 	["SUPPLY LINE", Vector2(0.0, 0.42), ["allot_1"],
-		"Every converted acre is a company allotment.\nThe farm grows more cabbages for every body converted."],
+		"Every converted acre is a company allotment.\nThe farm grows more cabbages for every body converted.", null, "sack"],
 	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "open_door"],
-		"All departments report to the Head Office.\nIt charges sooner."],
+		"All departments report to the Head Office.\nIt charges sooner.", null, "office"],
 ]
 
 @export var approve_sound: AudioStream

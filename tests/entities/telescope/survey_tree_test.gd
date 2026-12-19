@@ -655,3 +655,10 @@ func test_the_cash_on_hand_rolls_to_a_new_total_and_ends_exactly_on_it() -> void
 	sheet._process(0.0)
 	assert_str((sheet.get_node("%Balance") as Label).text).is_equal(SurveyTree.balance_text(save))
 	assert_str((sheet.get_node("%Balance") as Label).text).contains("$" + Num.text(1234))
+
+
+func test_a_survey_pills_title_reads_in_ink_on_its_paper() -> void:
+	var tree: UpgradeTree = auto_free(SHEET.instantiate()).get_node("Tree")
+	var light := maxf(tree.paper.get_luminance(), tree.ink.get_luminance())
+	var dark := minf(tree.paper.get_luminance(), tree.ink.get_luminance())
+	assert_float((light + 0.05) / (dark + 0.05)).is_greater_equal(4.5)

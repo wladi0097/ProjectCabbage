@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const SCENE := preload("res://entities/farm_tree/farm_tree.tscn")
+const GameLocales := preload("res://tests/game_locales.gd")
 ## The farm's old one-off upgrades whose effects FarmScreen reads from farm_bought.
 const CARRIED := ["seed_contract", "fertiliser", "irrigation", "greenhouse"]
 const WORKER_NUMBERS := ["farm_hands", "farm_tractors", "farm_hand_speed", "farm_tractor_speed",
@@ -775,3 +776,45 @@ func test_the_budget_line_rolls_to_a_new_total_and_ends_exactly_on_it() -> void:
 	screen._coins._roll.custom_step(1.0)
 	screen._process(0.0)
 	assert_str(screen.get_node("BudgetLine").text).contains("$" + Num.text(1234))
+
+
+## The TV tree's wheel (1440×620 px, UpgradeTree._wheel) at its first zoom and opened up (ZOOM_WIDE):
+## [px per unit, node radius].
+func _tv_views() -> Array:
+	var out := []
+	for zoom: float in [1.0, FarmTree.ZOOM_WIDE]:
+		var unit := Vector2(minf(1440.0 / 2.1, 248.0 * UpgradeTree.WIDEN), 248.0)
+		out.append([unit * zoom, clampf(unit.y * 0.1, 20.0, 42.0) * zoom])
+	return out
+
+
+func test_farm_heading_pills_with_their_glyphs_cover_no_node_or_other_heading_in_every_language() -> void:
+	var was := TranslationServer.get_locale()
+	var hits: Array[String] = []
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for view: Array in _tv_views():
+			var unit: Vector2 = view[0]
+			var r: float = view[1]
+			var plates := FarmTree.THEMES.map(func(theme: Array) -> Rect2: return UpgradeTree.theme_plate(theme, unit, r))
+			for i in plates.size():
+				var box: Rect2 = plates[i]
+				var said := "%s (%s, r %d)" % [FarmTree.THEMES[i][0], locale, r]
+				if box.intersects(Rect2(-Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2)):
+					hits.append("%s covers the hub" % said)
+				for node: Dictionary in FarmTree.NODES:
+					var at: Vector2 = node.at * unit
+					if at.distance_to(at.clamp(box.position, box.end)) < r:
+						hits.append("%s covers %s" % [said, node.id])
+				for j in range(i + 1, plates.size()):
+					if box.intersects(plates[j]):
+						hits.append("%s and %s overlap" % [said, FarmTree.THEMES[j][0]])
+	TranslationServer.set_locale(was)
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
+
+
+func test_a_farm_pills_title_reads_in_ink_on_its_paper() -> void:
+	var tree: UpgradeTree = auto_free(SCENE.instantiate()).get_node("Tree")
+	var light := maxf(tree.paper.get_luminance(), tree.ink.get_luminance())
+	var dark := minf(tree.paper.get_luminance(), tree.ink.get_luminance())
+	assert_float((light + 0.05) / (dark + 0.05)).is_greater_equal(4.5)
