@@ -41,7 +41,7 @@ func test_the_wait_after_a_sale_spreads_over_half_to_one_and_a_half_times_the_de
 
 func test_at_best_a_one_slot_mat_gets_a_cabbage_per_restock_roll_flight_and_flick() -> void:
 	# 0.67 restock + 0.4 roll + 0.8 flight + 1 s flick; a big mat is held to the chute's interval or the restock wait.
-	assert_float(Feeder.best_gap(1.0, 0.67, 1, 1.0)).is_equal_approx(2.87, 0.001)
+	assert_float(Feeder.best_gap(1.0, 0.67, 1, 1.0)).is_equal_approx(2.77, 0.001)
 	assert_float(Feeder.best_gap(1.0, 0.67, 10, 1.0)).is_equal_approx(1.0, 0.001)
 	assert_float(Feeder.best_gap(0.224, 0.67, 10, 1.0)).is_equal_approx(0.67, 0.001)
 
@@ -137,6 +137,32 @@ func test_a_flung_cabbage_lands_on_its_target_after_the_flight_time() -> void:
 	var velocity := Feeder.ballistic_velocity(from, to, t)
 	var gravity := Vector3.DOWN * float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 	assert_vector(from + velocity * t + 0.5 * gravity * t * t).is_equal_approx(to, Vector3.ONE * 0.0001)
+
+
+## The chute's lip (its global position) in the main world.
+func _lip() -> Vector3:
+	var state := (load("res://worlds/MainStoryWorld.tscn") as PackedScene).get_state()
+	for i in state.get_node_count():
+		if state.get_node_name(i) == &"CabbageFeeder":
+			for p in state.get_node_property_count(i):
+				if state.get_node_property_name(i, p) == &"transform":
+					return (state.get_node_property_value(i, p) as Transform3D).origin
+	return Vector3.ZERO
+
+
+func test_a_toss_off_the_chute_lands_on_the_mat_and_peaks_low_enough_to_catch_at_the_hand() -> void:
+	var lip := _lip()
+	var feeder: BareFeeder = auto_free(BareFeeder.new())
+	var area := feeder.landing_area
+	var g := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+	var t := Feeder.FLIGHT_TIME
+	for corner: Vector3 in [area.position, area.position + Vector3(area.size.x, 0, 0),
+			area.position + Vector3(0, 0, area.size.z), area.end]:
+		var v := Feeder.ballistic_velocity(lip, corner, t)
+		assert_vector(lip + v * t + 0.5 * Vector3.DOWN * g * t * t).is_equal_approx(corner, Vector3.ONE * 0.0001)
+		var apex := lip.y + v.y * v.y / (2.0 * g)
+		assert_float(apex - 0.76).is_less(0.8)  # Over the desk top (DeskMat at y 0.76).
+		assert_float(apex - preload("res://globalScripts/hand.gd").HOVER_HEIGHT).is_less(0.5)
 
 
 ## The chute's script with nothing of its scene running, to fling units by hand.

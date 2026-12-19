@@ -20,7 +20,9 @@ const CABBAGE := preload("res://entities/cabbage/cabbage.tscn")
 const Events := preload("res://globalScripts/game_events.gd")
 const PLAY_AREA_LAYER := 2
 const ROLL_TIME := 0.4
-const FLIGHT_TIME := 0.8
+## A toss off the lip takes this long (s). Its apex is g·t²/8 over the lip-to-landing line: at 0.7 about
+## 0.77 m over the desk, ~0.5 m over the hand's hover plane (Hand.HOVER_HEIGHT), so a catch meets the hand.
+const FLIGHT_TIME := 0.7
 ## Until then a tossed cabbage ignores the screen-edge walls (the ramp starts off-screen).
 const ENTER_TIME := 0.3
 ## Number drums on the stock counter (Drum0 = ones): it shows up to 10^DRUMS - 1 (999,999) with
