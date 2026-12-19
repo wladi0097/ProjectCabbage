@@ -1605,7 +1605,7 @@ func test_the_stars_card_needs_the_top_vault_step_and_under_half_the_full_archiv
 			UpgradeTree.apply_effect(node, top)
 	var card := UpgradeDesk.card_data("stars")
 	var below_top: int = top.coin_limit - int(Projector.node_data("coin_limit_5").add.coin_limit)
-	assert_int(int(card.price)).is_greater(below_top).is_less_equal(top.coin_limit)  # $14M of $16M.
+	assert_int(int(card.price)).is_greater(below_top).is_less_equal(top.coin_limit)  # $9M of $16M.
 	assert_int(int(card.also.findings)).is_less_equal(roundi(top.findings_limit * 0.5))  # ¶400K of ¶900K.
 
 
@@ -2478,6 +2478,9 @@ func test_the_war_cards_findings_climb_card_by_card_from_a_few_thousand() -> voi
 	var last := 0
 	for id: String in WAR_RAMP:
 		var findings: int = UpgradeDesk.costs(UpgradeDesk.card_data(id)).findings
+		if id == "ops_review_1":  # Pacing review 2026-12-19: ¶75K plus 15,000 cabbages, a dip on purpose.
+			assert_int(findings).is_less(last)
+			continue
 		assert_int(findings).override_failure_message(id).is_greater_equal(last)
 		last = findings
 	assert_int(UpgradeDesk.costs(UpgradeDesk.card_data(WAR_RAMP[0])).findings).is_less_equal(5000)

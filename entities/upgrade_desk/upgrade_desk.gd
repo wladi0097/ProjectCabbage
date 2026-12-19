@@ -386,8 +386,9 @@ Your staff limit in every war goes up by 2."},
 	# only after the senior assets); the pult crews only hire their unit. The unit card after each review
 	# needs it (CABBAGE-PULT CREWS the first, EXPRESS COURIERS the second) so the war line cannot run past
 	# a review. Priced in tools/pace.py `ch3`: 1-2 min of income when they come (REVIEW I's Findings 3.5
-	# min, as much as SENIOR ASSETS': the war cards' Findings only climb).
-	{id = "ops_review_1", kind = "office", price = 500000, also = {findings = 100000}, farms = 12, title = "OPERATIONS REVIEW I", needs = ["unit_senior"],
+	# min, as much as SENIOR ASSETS': the war cards' Findings only climb). Pacing review 2026-12-19: REVIEW I
+	# ¶100K -> ¶75K plus 15,000 cabbages (a 218 s wait on ¶ while the store sat full at 60K for minutes).
+	{id = "ops_review_1", kind = "office", price = 500000, also = {findings = 75000, stock = 15000}, farms = 12, title = "OPERATIONS REVIEW I", needs = ["unit_senior"],
 		body = "Opens on the projector: CONDENSE III, COMPACTED BULLION, PRESSED BULLION, PRESSED SAMPLES, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: FIFTH TRACTOR and SEED BEDS III."},
 	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["ops_review_1"],
 		body = "New staff in the personnel depot: CABBAGE-PULT CREW."},
@@ -406,13 +407,13 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# (costs, spendable, pay). Stamped, chapter 4 begins: its nuclear hour's cards follow below.
 	# The farms are the wall (the last one is the final island); the coins and Findings on top are a
 	# last lap. Chapter 4 starts with everything bought (designer 2026-11-19): every chapter 3 card,
-	# projector, depot and farm tree node first. So it costs most of the vault ($14M of the top
+	# projector, depot and farm tree node first. So it costs over half the vault ($9M of the top
 	# TREASURY step's $16M): out of reach before CENTRAL RESERVE, and the purse is emptied by the last
 	# big nodes until those are bought. ¶400K, not more: the war line's last Findings (the courier's
 	# research, the grid card) empty the archive just before. tools/pace.py ch3 (2026-12-17): the final
 	# island at 154:49, the grid card 156:25, then the last condense and storage nodes (condense_9 the
 	# last, 159:35, ~$6.2M/min) and stars at 162:07, 2.5 min later.
-	{id = "stars", price = 14000000, also = {findings = 400000}, farms = 24, priority = true, title = "THE WORLD IS OURS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
+	{id = "stars", price = 9000000, also = {findings = 400000}, farms = 24, priority = true, title = "THE WORLD IS OURS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "Starts chapter 4: a telescope is clamped to the window at once and nuclear forms arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
 	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains

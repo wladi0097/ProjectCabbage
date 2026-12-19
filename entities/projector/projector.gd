@@ -830,10 +830,12 @@ not 4: it takes 6 from your golden stock."},
 	{id = "condense_3", parent = "condense_2", at = Vector2(3.62, 4.56), icon = "crate", price = 600000, after = "coin_limit_2",
 		needs = ["ops_review_1"], add = {condense = 1}, title = "CONDENSE III",
 		body = "The cabbage is now mostly cabbage.\nA condensed cabbage holds 4 cabbages, not 3:\nit takes 4 from stock and counts as 4."},
-	{id = "condense_4", parent = "condense_3", at = Vector2(3.59, 5.08), icon = "crate", price = 800000,
+	# CONDENSE IV and V $2M and $4M (pacing review 2026-12-19: at $800K/$900K they went within a minute
+	# of income, the "everything instant" complaint again).
+	{id = "condense_4", parent = "condense_3", at = Vector2(3.59, 5.08), icon = "crate", price = 2000000, after = "coin_limit_3",
 		needs = ["ops_review_2"], add = {condense = 2}, title = "CONDENSE IV",
 		body = "Six to a cabbage. Nobody asked the cabbages.\nA condensed cabbage holds 6 cabbages, not 4:\nit takes 6 from stock and counts as 6."},
-	{id = "condense_5", parent = "condense_4", at = Vector2(3.78, 5.51), icon = "crate", price = 900000,
+	{id = "condense_5", parent = "condense_4", at = Vector2(3.78, 5.51), icon = "crate", price = 4000000, after = "coin_limit_4",
 		needs = ["unit_courier"], add = {condense = 2}, title = "CONDENSE V",
 		body = "It is heavier than it looks. So is the paperwork.\nA condensed cabbage holds 8 cabbages, not 6:\nit takes 8 from stock and counts as 8."},
 	{id = "condense_7", parent = "condense_5", at = Vector2(4.08, 5.74), icon = "crate", price = 3200000, after = "coin_limit_3",
@@ -850,7 +852,7 @@ it takes 16 from stock and counts as 16."},
 	# TREASURY: the most coins the save holds (save.coin_limit, SaveGame.earn), $200,000 from the desk
 	# card cash_holding (stamped before big_ideas), up to $16M. Each step costs less than the limit
 	# before it and at least doubles it, so the ladder stays ahead of what chapter 3 charges (the farms
-	# to $750K, BRIBERY $600K, NO MORE TAXES $2.5M, the stars card $14M). Paced in tools/pace.py (`ch3`).
+	# to $750K, BRIBERY $600K, NO MORE TAXES $2.5M, the stars card $9M). Paced in tools/pace.py (`ch3`).
 	# Since the street memo pays +25%, not x2 (2026-12-17), chapter 3's coin nodes from minute ~80 cost
 	# about 0.6x what they did (the depot's GENERAL programme too), so the archive never sits full while
 	# coins are short. The three limits
