@@ -1169,3 +1169,24 @@ func test_the_demos_projector_upgrades_are_every_one_little_more_please_can_stil
 	for id in nodes:
 		assert_bool(Projector.node_data(id).get("dept", false)).override_failure_message(id).is_false()
 	assert_bool(nodes.has("slogan_6") or nodes.has("stock_100") or nodes.has("double_findings")).is_false()
+
+
+func test_a_memo_never_covers_the_war_result_paper() -> void:
+	var view := Vector2(1920, 1080)
+	var report := Rect2(520, 230, 565, 750)  # The after-action report on the map table at 1080p.
+	var rest := Memo.rest_at(view, report)
+	var paper := Rect2(rest - Memo.SIZE / 2.0, Memo.SIZE)
+	assert_bool(paper.intersects(report)).is_false()
+	assert_bool(Rect2(Vector2.ZERO, view).encloses(paper)).is_true()
+	assert_float(rest.x).is_greater(report.end.x)  # Beside it on the right, where there is room.
+
+
+func test_a_memo_steps_left_of_a_war_result_paper_with_no_room_on_its_right() -> void:
+	var view := Vector2(1920, 1080)
+	var report := Rect2(1000, 230, 800, 750)
+	var rest := Memo.rest_at(view, report)
+	assert_bool(Rect2(rest - Memo.SIZE / 2.0, Memo.SIZE).intersects(report)).is_false()
+
+
+func test_with_no_war_result_paper_up_a_memo_rests_bottom_centre() -> void:
+	assert_vector(Memo.rest_at(Vector2(1920, 1080))).is_equal(Vector2(960, 1080 - Memo.SIZE.y / 2.0 - 40.0))

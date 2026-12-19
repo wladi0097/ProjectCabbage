@@ -320,6 +320,9 @@ const NO_BONUS := "No action is required. None will be taken."
 const CHECK_EVERY := 0.5
 const SIZE := Vector2(560, 250)
 const IN_TIME := 0.35
+## Px kept between the paper and what it steps aside from (rest_at), and how fast it eases there (1/s).
+const MARGIN := 24.0
+const ASIDE_RATE := 10.0
 ## Seconds the paper takes to fly into the folder, and its scale on arrival.
 const FLY_TIME := 0.55
 const FLY_SCALE := 0.08
@@ -468,9 +471,13 @@ func _process(delta: float) -> void:
 		_t = 0.0
 		$Land.play()
 	_paper.visible = true
+	# Never over the war's after-action report: beside it while it is up, eased over when it comes or goes.
+	var cover := Rect2()
+	if WarReport.shown != null and get_viewport().get_camera_3d() != null:
+		cover = WarReport.shown.screen_rect(get_viewport().get_camera_3d())
+	var target := rest_at(get_viewport().get_visible_rect().size, cover)
+	_rest = target if _t == 0.0 else _rest.lerp(target, 1.0 - exp(-ASIDE_RATE * delta))
 	_t += delta
-	var view := get_viewport().get_visible_rect().size
-	_rest = Vector2(view.x * 0.5, view.y - SIZE.y * 0.5 - 40.0)
 	var centre := _rest.lerp(_rest + Vector2(0, SIZE.y + 70.0), 1.0 - slide_at(_t))
 	var p := clampf((_t - _memo.get("hold", HOLD)) / FLY_TIME, 0.0, 1.0)
 	if p > 0.0:
@@ -889,6 +896,19 @@ static func body_size(body: String, width: float) -> int:
 	while size > BODY_MIN and FONT.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, width, size).y > BODY_BOTTOM - BODY_TOP:
 		size -= 1
 	return size
+
+
+## Where the paper's centre rests in a `view` px screen: bottom centre, or with something up there
+## to keep clear of (`cover`, screen px; the war's after-action report) beside it, right if it fits,
+## else left, MARGIN from it and the screen edge.
+static func rest_at(view: Vector2, cover := Rect2()) -> Vector2:
+	var rest := Vector2(view.x * 0.5, view.y - SIZE.y * 0.5 - 40.0)
+	if not cover.has_area() or not Rect2(rest - SIZE * 0.5, SIZE).intersects(cover):
+		return rest
+	var right := cover.end.x + MARGIN + SIZE.x * 0.5
+	if right + SIZE.x * 0.5 + MARGIN <= view.x:
+		return Vector2(right, rest.y)
+	return Vector2(maxf(cover.position.x - MARGIN - SIZE.x * 0.5, SIZE.x * 0.5 + MARGIN), rest.y)
 
 
 ## 0 hidden .. 1 fully up: eases up over IN_TIME.

@@ -49,6 +49,10 @@ const HOT := Color(3.6, 1.4, 1.3)
 ## The page's pixels per metre (1 px = 1 mm).
 const PAGE_PER_METRE := 1000.0
 
+## The report on the table now (laid, not yet put away), or null: the memos step aside from it
+## (MilestoneMemo.rest_at).
+static var shown: WarReport
+
 ## Filed by a click: the grade is on the paper and it has not been filed yet.
 var waiting := false
 var _moving: Tween
@@ -151,6 +155,7 @@ func lay(to: Vector3) -> void:
 	waiting = false
 	_page.render_target_update_mode = SubViewport.UPDATE_ALWAYS  # The stamp moves on the page.
 	show()
+	shown = self
 	_slide_sound.cue(global_position)
 	_still()
 	_moving = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -199,6 +204,21 @@ func put_away() -> void:
 	hover(false)
 	hide()
 	_page.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if shown == self:
+		shown = null
+
+
+func _exit_tree() -> void:
+	if shown == self:
+		shown = null
+
+
+## The paper's bounds on screen through `camera` (its four corners projected).
+func screen_rect(camera: Camera3D) -> Rect2:
+	var out := Rect2(camera.unproject_position(to_global(Vector3(-SIZE.x / 2.0, 0.0, 0.0))), Vector2.ZERO)
+	for corner: Vector3 in [Vector3(SIZE.x / 2.0, 0.0, 0.0), Vector3(-SIZE.x / 2.0, 0.0, SIZE.y), Vector3(SIZE.x / 2.0, 0.0, SIZE.y)]:
+		out = out.expand(camera.unproject_position(to_global(corner)))
+	return out
 
 
 ## The grade has landed: the thud, the paper gives a little, and it may be filed.
