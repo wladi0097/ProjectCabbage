@@ -5,14 +5,14 @@
 [resource]
 script = ExtResource("1_g42ro")
 version = "0.1.0"
-migration = 17
+migration = 19
 created = 1794071459
 last_played = 1794130071
 play_seconds = 23212
 coins = 16000000
 coin_limit = 16000000
 findings_limit = 900000
-stock = 50000
+stock = 80000
 storage_cap = 999999
 sold = 224043
 catches = 60

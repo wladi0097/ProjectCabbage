@@ -1307,6 +1307,9 @@ static func migrate(save: SaveGame) -> void:
 	if save.migration < 8:
 		Projector.migrate_round_two(save)  # ARCHIVE moved to the projector, the consultant's steps, one condensing chain per kind.
 	Projector.migrate_condense_cap(save)  # CONDENSE VI bought before the chain stopped at V: its card is filed.
+	if save.migration < 19 and save.stamped.has(Projector.GRID_CARD) and not save.tree_bought.has("condense_5") \
+			and save.condense >= 12:  # The grid card once set 12 (V's level): V counts as bought, condense unchanged.
+		save.tree_bought.append("condense_5")
 	migrate_gold_hands(save)  # The golden hand clearances, once projector nodes, are desk cards.
 	if save.migration < 9:
 		migrate_schedule(save)

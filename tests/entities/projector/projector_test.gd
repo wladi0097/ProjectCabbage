@@ -1996,6 +1996,43 @@ func test_an_old_save_that_bought_condense_six_and_seven_keeps_sixteen_with_the_
 	assert_int(five.condense).is_equal(12)
 
 
+func test_an_old_save_with_the_grid_stamped_and_no_condense_v_gets_v_counted_as_bought() -> void:
+	# The old grid card set 12 (V's level): V filed, nothing added, so VII to IX still end at 32.
+	var grid := SaveGame.new()
+	grid.migration = 18
+	grid.stamped = PackedStringArray(["condense", Projector.GRID_CARD])
+	grid.condense = 12
+	grid.tree_bought = PackedStringArray(["condense_2", "condense_3", "condense_4"])
+	# And one that bought CONDENSE VI without V on its list: the card filed, then V.
+	var six := SaveGame.new()
+	six.migration = 18
+	six.stamped = PackedStringArray(["condense"])
+	six.condense = 12
+	six.tree_bought = PackedStringArray(["condense_2", "condense_3", "condense_4", Projector.CAPPED_CONDENSE])
+	for save: SaveGame in [grid, six]:
+		UpgradeDesk.migrate(save)
+		UpgradeDesk.migrate(save)  # Safe to rerun.
+		assert_int(save.condense).is_equal(12)
+		assert_int(Array(save.tree_bought).count("condense_5")).is_equal(1)
+		assert_bool(Projector.is_reachable("condense_7", save)).is_true()
+		for step: Array in [["condense_7", 16], ["condense_8", 24], ["condense_9", 32]]:
+			Projector.apply(step[0], save)
+			assert_int(save.condense).override_failure_message(step[0]).is_equal(step[1])
+
+
+func test_a_save_on_todays_grid_card_still_has_condense_v_to_buy() -> void:
+	# Stamped today the card adds 2 (6 to 8): V is still for sale, old migration number or new.
+	for migration: int in [18, SaveGame.MIGRATION]:
+		var save := SaveGame.new()
+		save.migration = migration
+		save.stamped = PackedStringArray(["condense", Projector.GRID_CARD])
+		save.condense = 8
+		save.tree_bought = PackedStringArray(["condense_2", "condense_3", "condense_4"])
+		UpgradeDesk.migrate(save)
+		assert_bool(save.tree_bought.has("condense_5")).override_failure_message(str(migration)).is_false()
+		assert_int(save.condense).is_equal(8)
+
+
 func test_every_wide_sheet_node_is_dearer_than_the_big_ideas_card_itself() -> void:
 	var card: int = UpgradeDesk.card_data("big_ideas").price
 	for id: String in WIDE_ONLY:
