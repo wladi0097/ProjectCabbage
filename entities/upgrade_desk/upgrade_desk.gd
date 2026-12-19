@@ -413,7 +413,7 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# research, the grid card) empty the archive just before. tools/pace.py ch3 (2026-12-17): the final
 	# island at 154:49, the grid card 156:25, then the last condense and storage nodes (condense_9 the
 	# last, 159:35, ~$6.2M/min) and stars at 162:07, 2.5 min later.
-	{id = "stars", price = 9000000, also = {findings = 250000}, farms = 24, priority = true, title = "THE WORLD IS OURS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
+	{id = "stars", price = 9000000, also = {findings = 250000, stock = 65000}, farms = 24, priority = true, title = "THE WORLD IS OURS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "Starts chapter 4: a telescope is clamped to the window at once and nuclear forms arrive in your tray. The farms are counted, not spent."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
 	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains

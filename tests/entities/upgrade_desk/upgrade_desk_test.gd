@@ -1578,6 +1578,9 @@ func test_the_press_refuses_the_stars_card_one_farm_short_and_stamping_it_takes_
 	save.coins = price + 100000
 	save.findings_limit = findings * 2
 	save.findings = findings + 50
+	var stock: int = UpgradeDesk.card_data("stars").also.stock  # 65K cabbages too (user 2026-12-19).
+	save.storage_cap = Projector.cap_at("stock_120000")  # The desk's load clamps stock to the store: DRAINED RESERVOIR holds it.
+	save.stock = stock + 10
 	for i in UpgradeDesk.Events.FARMS:
 		save.farms_owned.append("F-%d" % i)
 	SaveManager.save = save
@@ -1598,6 +1601,7 @@ func test_the_press_refuses_the_stars_card_one_farm_short_and_stamping_it_takes_
 	assert_bool(save.stamped.has("stars")).is_true()
 	assert_int(save.coins).is_equal(100000)
 	assert_int(save.findings).is_equal(50)
+	assert_int(save.stock).is_equal(10)
 	assert_int(save.farms_owned.size()).is_equal(UpgradeDesk.Events.FARMS)
 
 
