@@ -51,6 +51,8 @@
 [ext_resource type="Material" path="res://assets/sprites/particles/glint.tres" id="pk_glint"]
 [ext_resource type="Material" path="res://assets/sprites/particles/ink_splat.tres" id="pk_ink_splat"]
 [ext_resource type="Material" path="res://assets/sprites/particles/stink_wisp.tres" id="pk_stink_wisp"]
+[ext_resource type="Material" path="res://assets/sprites/particles/radio_note.tres" id="pk_radio_note"]
+[ext_resource type="ParticleProcessMaterial" path="res://entities/radio/radio_notes_drift.tres" id="pk_radio_notes_drift"]
 [ext_resource type="Material" path="res://entities/cabbage/returned_goods.tres" id="g2_returned_goods"]
 [ext_resource type="Mesh" path="res://assets/meshes/Tokens/findings_token_2.obj" id="45_findings_token_2"]
 [ext_resource type="Material" path="res://assets/materials/findings_token_500.tres" id="46_token_500"]
@@ -236,6 +238,9 @@ size = Vector2(0.01, 0.01)
 [sub_resource type="QuadMesh" id="Fx_strip"]
 material = ExtResource("2_cabbage")
 size = Vector2(0.01, 0.01)
+
+[sub_resource type="QuadMesh" id="Fx_radio_note"]
+material = ExtResource("pk_radio_note")
 
 [sub_resource type="QuadMesh" id="Fx_mote"]
 material = SubResource("FxMote")
@@ -554,6 +559,15 @@ lifetime = 0.5
 explosiveness = 1.0
 process_material = SubResource("FxMoteDrift")
 draw_pass_1 = SubResource("Fx_mote")
+
+[node name="FxRadioNotes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0980, -0.0340, 0)
+cast_shadow = 0
+amount = 2
+lifetime = 0.5
+explosiveness = 1.0
+process_material = ExtResource("pk_radio_notes_drift")
+draw_pass_1 = SubResource("Fx_radio_note")
 
 [node name="ReturnedGoods" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, -0.0840, 0.0260, 0)

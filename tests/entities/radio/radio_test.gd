@@ -112,3 +112,45 @@ func test_skipping_rolls_the_track_number_over_and_it_lands_upright_on_the_next_
 	assert_str(window.text).is_equal("%02d" % (SaveManager.save.radio_track + 1))
 	assert_float(window.scale.y).is_equal_approx(1.0, 0.0001)
 	SaveManager.save = real
+
+
+func test_music_notes_only_drift_off_the_radio_while_it_is_heard() -> void:
+	assert_bool(Radio.notes_show(1.0, 0.0)).is_true()  # Playing at full.
+	assert_bool(Radio.notes_show(0.0, 0.0)).is_false()  # Stopped, paused or faded out for a war.
+	assert_bool(Radio.notes_show(1.0, -INF)).is_false()  # Muted.
+	assert_bool(Radio.notes_show(1.0, linear_to_db(0.0))).is_false()  # Music slider at 0.
+	assert_bool(Radio.notes_show(1.0, -80.0)).is_false()  # Ducked to silence (the ending, a trailer capture).
+
+
+func test_a_muted_or_slid_down_music_bus_silences_the_radio_but_master_does_not_count() -> void:
+	var music := AudioServer.get_bus_index(&"Music")
+	var master := AudioServer.get_bus_index(&"Master")
+	var was_db := AudioServer.get_bus_volume_db(music)
+	var master_muted := AudioServer.is_bus_mute(master)
+	AudioServer.set_bus_volume_db(music, 0.0)
+	assert_float(Radio.bus_gain_db(&"Radio")).is_greater(Radio.NOTES_DB)
+	AudioServer.set_bus_mute(master, true)
+	assert_float(Radio.bus_gain_db(&"Radio")).is_greater(Radio.NOTES_DB)
+	AudioServer.set_bus_mute(master, master_muted)
+	AudioServer.set_bus_volume_db(music, linear_to_db(0.0))
+	assert_float(Radio.bus_gain_db(&"Radio")).is_less(Radio.NOTES_DB)
+	AudioServer.set_bus_volume_db(music, was_db)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Radio"), true)
+	assert_float(Radio.bus_gain_db(&"Radio")).is_equal(-INF)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Radio"), false)
+
+
+func test_the_notes_emit_while_the_radio_plays_and_stop_when_it_is_switched_off() -> void:
+	var real := SaveManager.save
+	SaveManager.save = SaveGame.new()
+	SaveManager.save.radio_on = true
+	SaveManager.save.stamped.append("radio")
+	var radio: Radio = auto_free(load("res://entities/radio/radio.tscn").instantiate())
+	add_child(radio)
+	var notes := radio.get_node("Notes") as GPUParticles3D
+	await await_millis(int(Radio.FADE * 1000.0) + 200)
+	assert_bool(notes.emitting).is_true()
+	SaveManager.save.radio_on = false
+	await await_millis(int(Radio.FADE * 1000.0) + 200)
+	assert_bool(notes.emitting).is_false()
+	SaveManager.save = real

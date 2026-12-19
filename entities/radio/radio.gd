@@ -7,6 +7,7 @@ extends Node3D
 ## into the next one at its end and on a skip. The amber window shows the track number, dim while
 ## stopped. Bought and stopped, the silence is counted (save.radio_silent). While a war is on it fades
 ## out and pauses (the fight has its own songs) and picks the song up again afterwards, only if it was on.
+## While it is heard, a few faint music notes drift up off the grille (Notes), a touch more on loud bits.
 
 
 const MUSIC_DIR := "res://assets/audio/music/radio/"
@@ -28,6 +29,13 @@ const WARM_DELAY := 0.1
 const ROLL_OUT := 0.06
 const ROLL_IN := 0.09
 const DIP := 0.06
+## The notes show while the play/stop fade is above NOTES_LEVEL and the Radio bus (with the buses it
+## sends into, Master aside) is louder than NOTES_DB: a stopped, paused, muted or slid-down radio has none.
+const NOTES_LEVEL := 0.05
+const NOTES_DB := -50.0
+## The notes' rate follows the Radio bus's peak (dB): quiet bits at NOTES_RATE.x, loud ones at y.
+const NOTES_RATE := Vector2(0.5, 1.0)
+const NOTES_PEAK := Vector2(-40.0, -12.0)
 
 var _tracks: Array[AudioStream] = []
 ## The player the current song is on; the other one fades out the song before.
@@ -46,6 +54,7 @@ var _flipping: Tween
 @onready var _players: Array[AudioStreamPlayer] = [$SongA, $SongB]
 @onready var _skeleton: Skeleton3D = $Model/Armature/Skeleton3D
 @onready var _window: Label3D = $Track
+@onready var _notes: GPUParticles3D = $Notes
 @onready var _rest := position
 
 
@@ -96,6 +105,38 @@ func _process(delta: float) -> void:
 		_change(next_track(save.radio_track, _tracks.size()), false)
 	song.volume_db = linear_to_db(maxf(fade_gain(_mix) * _level, QUIET))
 	old.volume_db = linear_to_db(maxf(fade_gain(1.0 - _mix) * _level, QUIET))
+	_show_notes(delta)
+
+
+## Notes on while it is heard; off, the ones in the air finish their drift.
+func _show_notes(delta: float) -> void:
+	_notes.emitting = notes_show(_level if not _tracks.is_empty() else 0.0, bus_gain_db(&"Radio"))
+	var bus := AudioServer.get_bus_index(&"Radio")
+	var peak := AudioServer.get_bus_peak_volume_left_db(bus, 0) if bus >= 0 else -200.0
+	var rate := remap(clampf(peak, NOTES_PEAK.x, NOTES_PEAK.y), NOTES_PEAK.x, NOTES_PEAK.y, NOTES_RATE.x, NOTES_RATE.y)
+	_notes.amount_ratio = move_toward(_notes.amount_ratio, rate, delta)
+
+
+## Whether the notes show: the radio faded in (`level`, 0..1) and its bus heard (`gain_db`).
+static func notes_show(level: float, gain_db: float) -> bool:
+	return level > NOTES_LEVEL and gain_db > NOTES_DB
+
+
+## How loud bus `bus_name` reaches Master (dB): its volume and every bus it sends into, each one's
+## Duck (Mix's Amplify) while on; -INF if any of them is muted. Master is the player's whole game.
+static func bus_gain_db(bus_name: StringName) -> float:
+	var gain := 0.0
+	var bus := AudioServer.get_bus_index(bus_name)
+	while bus > 0:
+		if AudioServer.is_bus_mute(bus):
+			return -INF
+		gain += AudioServer.get_bus_volume_db(bus)
+		for i in AudioServer.get_bus_effect_count(bus):
+			var effect := AudioServer.get_bus_effect(bus, i)
+			if effect is AudioEffectAmplify and AudioServer.is_bus_effect_enabled(bus, i):
+				gain += (effect as AudioEffectAmplify).volume_db
+		bus = AudioServer.get_bus_index(AudioServer.get_bus_send(bus))
+	return gain
 
 
 ## Whether the radio is heard: switched on and no war on (a war only pauses it, never switches it on).
