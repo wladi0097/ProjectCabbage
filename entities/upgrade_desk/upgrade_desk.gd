@@ -627,6 +627,13 @@ const FARM_FEE_SHARE := 0.5
 const FARM_FEE_MIN := 100
 const FARM_FEE_LINE := "¶50% +"
 const FARM_FEE_NOTE := "ACQUISITION FEE: 50%% OF RESEARCH HOLDINGS (%s)"
+## A bill paid in cabbages takes golden ones at this share of their share of the store (pay): a store
+## refilled by harvests golden_chance golden and paid down by bills alone settles at golden_chance /
+## this (0.1 -> 30 %); with the chute drawing too, a war-heavy chapter 3 store sits near a fifth golden
+## (the 2026-12-19 playtest save: 43 % under the old plain-first rule).
+const GOLD_PAY_SHARE := 0.33
+## Migration 18 turns golden cabbages past this share of the stock plain, once (pay's old plain-first rule).
+const GOLD_CAP_ONCE := 0.25
 const Events := preload("res://globalScripts/game_events.gd")
 const Demo := preload("res://globalScripts/demo.gd")
 const TRAY_COINS := 15
@@ -1318,6 +1325,8 @@ static func migrate(save: SaveGame) -> void:
 		refund_rejected_goods(save)
 	if save.migration < 15 and save.milestones.has(MEMO_STREET):  # Filed at x2: re-derived at today's bonus.
 		save.marketing *= MEMO_NOW / MEMO_WAS
+	if save.migration < 18:  # Plain ones once paid every bill first: gold piled up to half the store.
+		save.golden_stock = mini(save.golden_stock, floori(save.stock * GOLD_CAP_ONCE))
 	if save.migration < 17 and save.haggles.size() > 1:  # Haggled with several owners at once: one deal
 		var last: String = save.haggles.keys()[-1]  # at a time now (FarmRegister.keep_one_deal; not named
 		save.haggles = {last: save.haggles[last]}  # here: the demo leaves the farm register out).
@@ -1530,14 +1539,23 @@ static func spendable(save: SaveGame, currency: String, out := Vector2i.ZERO) ->
 
 
 ## Takes `price` in `currency` from the save. Paid in units, they come from the store (not the `out`
-## ones, x of them, y golden) and plain ones go first: golden units in the store are kept as long as
-## there are plain ones to pay with. "farms" are only needed, never taken.
+## ones, x of them, y golden), golden ones at GOLD_PAY_SHARE of their share of it (golden_paid): mostly
+## plain, so gold is kept for the chute, but not all of it, or a store paid down card after card ends
+## up mostly golden. "farms" are only needed, never taken.
 static func pay(save: SaveGame, currency: String, price: int, out := Vector2i.ZERO) -> void:
 	if currency in ["farms", "home_farms"]:
 		return
+	var gold := save.golden_stock - out.y
+	var paid_gold := golden_paid(price, gold, save.stock - out.x) if currency == "stock" else 0
 	save.set(currency, save.get(currency) - price)
 	if currency == "stock":
-		save.golden_stock = out.y + maxi(clamp_stock(save.golden_stock - out.y, save.stock - out.x), 0)
+		save.golden_stock = out.y + maxi(clamp_stock(gold - paid_gold, save.stock - out.x), 0)
+
+
+## The golden ones among `price` cabbages paid from a store of `store` holding `golden`: GOLD_PAY_SHARE
+## of their share, rounded (clamp_stock in pay takes more once the plain ones run out).
+static func golden_paid(price: int, golden: int, store: int) -> int:
+	return clampi(roundi(price * GOLD_PAY_SHARE * golden / maxf(store, 1.0)), 0, maxi(golden, 0))
 
 
 ## The stock units out of the chute among `cabbages`: x all of them, y the golden ones (see

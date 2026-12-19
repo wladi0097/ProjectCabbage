@@ -265,6 +265,16 @@ func test_golden_units_come_down_at_their_share_of_the_stock_left_off_the_mat() 
 	assert_bool(Feeder.is_golden(0, 0, 10, 0, 0.0)).is_false()
 
 
+func test_the_chute_releases_golden_cabbages_in_proportion_to_their_share_of_the_store() -> void:
+	# 40 of 100 golden, a golden one holding 4 and a plain one 8: 10 golden releases to 7.5 plain, so
+	# the cabbages taken off the store are golden 40 % of the time, as the store is.
+	var share := Feeder.golden_share(40, 100, 4, 8)
+	assert_float(share).is_equal_approx(10.0 / 17.5, 0.0001)
+	assert_float(share * 4 / (share * 4 + (1.0 - share) * 8)).is_equal_approx(0.4, 0.0001)
+	assert_bool(Feeder.is_golden(40, 0, 100, 0, 0.56, 4, 8)).is_true()
+	assert_bool(Feeder.is_golden(40, 0, 100, 0, 0.58, 4, 8)).is_false()
+
+
 func test_golden_units_already_on_the_mat_are_not_sent_again() -> void:
 	assert_bool(Feeder.is_golden(1, 1, 10, 1, 0.0)).is_false()
 	assert_bool(Feeder.is_golden(3, 0, 3, 3, 0.0)).is_false()

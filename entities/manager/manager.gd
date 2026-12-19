@@ -187,11 +187,11 @@ static func deliverable(save: SaveGame, on_mat: int) -> int:
 
 
 ## The cabbages a fresh drop off the chute holds on average (CabbageFeeder.condensed): golden ones
-## (their share of the stock) save.golden_condense, research ones (research_share of the rest)
+## (Feeder.golden_share of the drops) save.golden_condense, research ones (research_share of the rest)
 ## save.research_condense, plain ones save.condense. Their chains lag the plain one, so counting
 ## every drop as save.condense asked for more than the chute brings once condensing starts.
 static func drop_holds(save: SaveGame) -> float:
-	var golden := clampf(float(save.golden_stock) / save.stock, 0.0, 1.0) if save.stock > 0 else 0.0
+	var golden := Feeder.golden_share(save.golden_stock, save.stock, save.golden_condense, save.condense)
 	var research := (1.0 - golden) * Feeder.research_share(save)
 	return golden * maxi(save.golden_condense, 1) + research * maxi(save.research_condense, 1) \
 			+ (1.0 - golden - research) * maxi(save.condense, 1)
