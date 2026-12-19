@@ -16,9 +16,9 @@ script = ExtResource("1_oupfn")
 grid_size = Vector2i(20, 11)
 difficulty = {
 &"associates": 15,
-&"cabbages": 9500,
+&"cabbages": 12500,
 &"k": 2.82,
-&"style": "mixed"
+&"style": "seniors"
 }
 site_name = "DOUBLE INDEMNITY"
 briefing = "Two silos, insured against each other. Approach from the east; the lake is not negotiable."

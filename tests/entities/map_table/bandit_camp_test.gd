@@ -260,14 +260,14 @@ func _wins(source: String, army: Dictionary, k: float, level: String) -> bool:
 
 func test_the_first_level_is_won_by_a_chapter_3_army_under_its_cap() -> void:
 	# tools/_camp_ladder.gd's cheapest winner on morrow-2 with chapter 3's research and cap 11.
-	var army := {senior_asset = 2, pult_crew = 3, field_associate = 1}
+	var army := {senior_asset = 2, pult_crew = 3}
 	assert_int(BattleSim.army_cost(army).places).is_less_equal(BattleSim.cap_for("full"))
 	assert_bool(_wins("morrow-2", army, BanditCamp.buff_at("morrow-2", 1), "full")).is_true()
 
 
 func test_the_top_level_is_won_only_with_every_war_upgrade_and_lost_without_them() -> void:
 	# The calculator's winner on morrow-2 at the strongest buff it still takes with everything (cap 15).
-	var army := {pult_crew = 5, courier = 1, senior_asset = 2}
+	var army := {senior_asset = 3, pult_crew = 4, field_associate = 1}
 	var top := BanditCamp.buff_at("morrow-2", BanditCamp.MAX_LEVEL)
 	assert_int(BattleSim.army_cost(army).places).is_less_equal(BattleSim.cap_for("nuclear"))
 	assert_bool(_wins("morrow-2", army, top, "nuclear")).is_true()

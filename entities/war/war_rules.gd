@@ -39,7 +39,7 @@ const BASE_STATS := {
 	field_associate = {hp = 150.0, damage = 25.0, interval = 1.0, speed = 1.2, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
 	restructuring_charge = {hp = 60.0, damage = 30.0, interval = 1.0, speed = 1.2, range = 0.6, splash = 1.2, wall_mult = 20.0, hops = false, target = "wall"},
 	senior_asset = {hp = 860.0, damage = 18.0, interval = 1.0, speed = 0.9, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = false, target = "defence"},
-	pult_crew = {hp = 110.0, damage = 30.0, interval = 1.5, speed = 1.0, range = 3.0, splash = 1.0, wall_mult = 1.0, hops = false, target = "defence"},
+	pult_crew = {hp = 80.0, damage = 24.0, interval = 1.5, speed = 0.8, range = 3.0, splash = 1.0, wall_mult = 1.0, hops = false, target = "defence"},
 	courier = {hp = 110.0, damage = 40.0, interval = 1.2, speed = 2.0, range = 0.8, splash = 0.0, wall_mult = 1.0, hops = true, target = "defence"},
 }
 ## Depot research, one chain of five per unit, bought top down: each node multiplies one stat by

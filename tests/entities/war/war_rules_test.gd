@@ -65,6 +65,13 @@ func test_a_pult_crew_throws_3_squares_and_outranges_sprinklers_and_shredders() 
 		assert_float(reach + 0.5).override_failure_message(kind).is_greater(WarFight.BUILDINGS[kind].range)
 
 
+func test_a_pult_crew_starts_with_80_hp_24_damage_and_0_8_speed() -> void:
+	var stats := WarRules.unit_stats(_save(), "pult_crew")
+	assert_float(float(stats.hp)).is_equal_approx(80.0, 0.0001)
+	assert_float(float(stats.damage)).is_equal_approx(24.0, 0.0001)  # 20% under the old 30.
+	assert_float(float(stats.speed)).is_equal_approx(0.8, 0.0001)
+
+
 func test_a_senior_asset_starts_with_860_hp() -> void:
 	assert_float(float(WarRules.unit_stats(_save(), "senior_asset").hp)).is_equal_approx(860.0, 0.0001)
 

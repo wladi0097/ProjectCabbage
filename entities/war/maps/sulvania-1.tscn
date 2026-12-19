@@ -17,7 +17,7 @@ difficulty = {
 &"associates": 7,
 &"cabbages": 7000,
 &"k": 1.73,
-&"style": "associates"
+&"style": "mixed"
 }
 site_name = "THE RECEPTION LINE"
 briefing = "A straight wall, a row of guns. The budget ran out at one end."

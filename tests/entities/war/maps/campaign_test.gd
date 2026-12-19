@@ -56,8 +56,9 @@ func test_a_crowd_gets_past_the_front_desk_where_a_lone_senior_asset_is_shredded
 	assert_bool(_sg_won("grauland-1", {field_associate = 5}, [0], true)).is_false()
 
 
-func test_pults_take_the_corner_office_from_the_bottom_left_with_every_research() -> void:
-	assert_bool(_sg_won("grauland-2", {pult_crew = 4}, [0], true)).is_true()
+## Four pults alone no longer do since the 2026-12-19 pult nerf (80 hp, 24 damage, 0.8 speed): eight would, over the cap.
+func test_a_pult_behind_a_senior_asset_takes_the_corner_office_from_the_bottom_left_with_every_research() -> void:
+	assert_bool(_sg_won("grauland-2", {senior_asset = 1, pult_crew = 1, field_associate = 2}, [0], true)).is_true()
 	assert_bool(_sg_won("grauland-2", {field_associate = 10}, [1])).is_true()
 	assert_bool(_sg_won("grauland-2", {field_associate = 9}, [1])).is_false()
 
@@ -138,9 +139,11 @@ func test_the_strongroom_is_breached_right_of_centre_and_associates_hack_in_at_t
 	assert_bool(_late_won("lower_provinces-1", {field_associate = 11}, [0])).is_false()
 
 
-func test_pults_empty_the_redundant_vaults_from_the_top_right_but_not_from_the_bottom_left() -> void:
-	assert_bool(_late_won("lower_provinces-2", {pult_crew = 5}, [1])).is_true()
-	assert_bool(_late_won("lower_provinces-2", {pult_crew = 5}, [0])).is_false()
+## Five pults alone no longer do since the 2026-12-19 pult nerf; a senior asset in front soaks for them.
+func test_pults_behind_a_senior_asset_empty_the_redundant_vaults_from_the_top_right_but_not_from_the_bottom_left() -> void:
+	var army := {senior_asset = 1, pult_crew = 2, field_associate = 1}
+	assert_bool(_late_won("lower_provinces-2", army, [1])).is_true()
+	assert_bool(_late_won("lower_provinces-2", army, [0])).is_false()
 
 
 func test_at_the_single_point_of_failure_slow_seniors_need_most_of_the_clock() -> void:
@@ -163,21 +166,24 @@ func test_double_indemnity_is_taken_by_splitting_over_both_roads() -> void:
 func test_layered_security_is_opened_from_the_north_by_associates_and_the_south_by_a_mixed_army() -> void:
 	assert_bool(_late_won("nordhal-1", {field_associate = 16}, [2])).is_true()
 	assert_bool(_late_won("nordhal-1", {field_associate = 16}, [0])).is_false()
-	assert_bool(_late_won("nordhal-1", {senior_asset = 2, pult_crew = 1, field_associate = 1}, [3], true)).is_true()
-	assert_bool(_late_won("nordhal-1", {senior_asset = 2, pult_crew = 1, field_associate = 1}, [0], true)).is_false()
+	var mixed := {senior_asset = 1, pult_crew = 2, field_associate = 4}  # Since the 2026-12-19 pult nerf (was 2 sa, 1 pc, 1 fa).
+	assert_bool(_late_won("nordhal-1", mixed, [3], true)).is_true()
+	assert_bool(_late_won("nordhal-1", mixed, [0], true)).is_false()
 
 
-func test_pults_along_the_south_wall_clear_the_open_plan_office_without_entering() -> void:
-	assert_bool(_late_won("nordhal-2", {pult_crew = 3}, [1], true)).is_true()
-	assert_bool(_late_won("nordhal-2", {pult_crew = 3}, [0], true)).is_false()
+## Three pults alone no longer do since the 2026-12-19 pult nerf (not even six); a senior asset leads them.
+func test_pults_behind_a_senior_asset_along_the_south_wall_clear_the_open_plan_office() -> void:
+	assert_bool(_late_won("nordhal-2", {senior_asset = 1, pult_crew = 2}, [1], true)).is_true()
+	assert_bool(_late_won("nordhal-2", {senior_asset = 1, pult_crew = 2}, [0], true)).is_false()
 
 
 func test_the_heart_takes_associates_from_both_quays_or_a_smaller_army_of_every_unit() -> void:
 	assert_bool(_late_won("endmark-1", {field_associate = 11}, [0, 1], true)).is_true()  # 11, not 10, since fa_hp_2 went to +16% (2026-12-19).
 	assert_bool(_late_won("endmark-1", {field_associate = 10}, [0, 1], true)).is_false()
 	assert_bool(_late_won("endmark-1", {field_associate = 11}, [0], true)).is_false()
-	var every := {senior_asset = 1, field_associate = 1, pult_crew = 2, restructuring_charge = 2, courier = 1}
-	assert_bool(_late_won("endmark-1", every, [0], true)).is_true()
+	# Since the 2026-12-19 pult nerf no army of every unit under the cap takes it from one quay; split over both, this one does.
+	var every := {senior_asset = 2, field_associate = 1, pult_crew = 1, restructuring_charge = 1, courier = 1}
+	assert_bool(_late_won("endmark-1", every, [0, 1], true)).is_true()
 	assert_int(BattleSim.army_cost(every).places).is_less(BattleSim.cap_for("full"))
 
 
