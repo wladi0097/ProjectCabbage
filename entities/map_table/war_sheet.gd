@@ -75,8 +75,9 @@ const FIGURE_AT := Vector2(-110.0, 200.0)
 const FIGURE_STEP := Vector2(-115.0, 150.0)
 const FIGURES_PER_ROW := 3
 const DESK := Rect2(-400.0, 100.0, 370.0, 820.0)
-## The desk lies this much lower than the paper (m, sheet frame).
-const DESK_Y := -0.018
+## The desk lies this much lower than the paper (m, sheet frame): the table lays its sheets on `Lay`
+## 2 mm over the desk top its props stand on (a test checks the figures stand on the desk, not in it).
+const DESK_Y := -0.002
 ## A figure is picked up with the mouse this close to it (px).
 const PICK_RADIUS := 70.0
 ## A figure held is carried this high (m), swaying with the mouse like the glove's hold (HandModel's
