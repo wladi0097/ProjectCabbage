@@ -241,9 +241,11 @@ Storage holds 999.9K cabbages instead of 500K."},
 	# The chute's speed in six small steps (decision 2026-12-18: the old three were too big for a player
 	# flicking by hand): every step rolls cabbages out faster, from III on the chute also waits less
 	# after a sale (save.restock_delay: at volume that wait, not the mat's size, holds the desk back,
-	# tools/pace.py RESTOCK_SHARE). I and II in chapter 2, III to VI through chapter 3 (each shown once
-	# the purse can hold it), paced in tools/pace.py. VI ends where the old CONVEYOR III did (0.22 s, a
-	# quarter of the wait); migrate_conveyors maps an old save's steps onto these.
+	# tools/pace.py RESTOCK_SHARE). I and II in chapter 2, III and IV in chapter 3 (IV is chapter 3's
+	# top, user 2026-12-19); V and VI wait for the nuclear cards (NUCLEAR RESEARCH, REACTOR-POWERED
+	# MACHINERY) and cost a couple of minutes of chapter 4 income, paced in tools/pace.py ch4. VI ends
+	# where the old CONVEYOR III did (0.22 s, a quarter of the wait); migrate_conveyors maps an old
+	# save's steps onto these.
 	{id = "conveyor_1", parent = "dept_automation", at = Vector2(-2.69, -1.50), icon = "belt", price = 775,
 		research = "research_materials", mul = {dispense_interval = 0.75}, title = "CONVEYOR RETROFIT",
 		body = "The chute rolls out a cabbage every 0.75 s, not every 1 s."},
@@ -256,11 +258,11 @@ Storage holds 999.9K cabbages instead of 500K."},
 	{id = "conveyor_4", parent = "conveyor_3", at = Vector2(-4.60, -2.10), icon = "belt", price = 150000,
 		mul = {dispense_interval = 0.8375, restock_delay = 0.7143}, title = "CONVEYOR IV",
 		body = "Breaks are rescheduled around the belt.\nThe chute rolls out a cabbage every 0.33 s, not every 0.4 s,\nand waits 30% less after a cabbage leaves the mat."},
-	{id = "conveyor_5", parent = "conveyor_4", at = Vector2(-4.60, -2.75), icon = "belt", price = 300000,
-		after = "coin_limit_1", mul = {dispense_interval = 0.8, restock_delay = 0.7}, title = "CONVEYOR V",
+	{id = "conveyor_5", parent = "conveyor_4", at = Vector2(-4.60, -2.75), icon = "belt", price = 6000000,
+		needs = ["nuclear_research"], mul = {dispense_interval = 0.8, restock_delay = 0.7}, title = "CONVEYOR V",
 		body = "The motor is rated for twice this. Allegedly.\nThe chute rolls out a cabbage every 0.27 s, not every 0.33 s,\nand waits 30% less after a cabbage leaves the mat."},
-	{id = "conveyor_6", parent = "conveyor_5", at = Vector2(-4.10, -3.20), icon = "belt", price = 800000,
-		after = "coin_limit_2", mul = {dispense_interval = 0.8375, restock_delay = 0.7143}, title = "CONVEYOR VI",
+	{id = "conveyor_6", parent = "conveyor_5", at = Vector2(-4.10, -3.20), icon = "belt", price = 120000000,
+		needs = ["reactor_machinery"], mul = {dispense_interval = 0.8375, restock_delay = 0.7143}, title = "CONVEYOR VI",
 		body = "Safety guards removed.\nThe chute rolls out a cabbage every 0.22 s, not every 0.27 s,\nand waits 30% less after a cabbage leaves the mat."},
 	{id = "associate_1", parent = "dept_automation", at = Vector2(-1.56, 0.60), icon = "clock", price = 180,
 		needs = ["junior_associate"], mul = {associate_speed = 1.5}, title = "BRISK WALK I",

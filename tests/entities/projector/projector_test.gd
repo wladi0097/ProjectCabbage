@@ -469,7 +469,6 @@ func test_the_first_two_chute_steps_are_chapter_two_buys_inside_the_desk_limits(
 func test_the_conveyor_retrofits_two_and_three_are_priced_for_mid_chapter_three() -> void:
 	# The old CONVEYOR II and III (decision 2026-12-18): their speeds are now IV and VI, and from III on
 	# every step waits for chapter 3's cash card and costs a few minutes of mid-chapter-3 income.
-	var save := _stamped_but(["stars"])
 	for id: String in ["conveyor_3", "conveyor_4", "conveyor_5", "conveyor_6"]:
 		assert_int(Projector.node_data(id).price).override_failure_message(id).is_greater_equal(50000)
 	assert_array(Projector.node_data("conveyor_3").needs).contains(["big_ideas", "cash_holding"])
@@ -477,14 +476,34 @@ func test_the_conveyor_retrofits_two_and_three_are_priced_for_mid_chapter_three(
 	for id in _conveyors():
 		assert_int(Projector.node_data(id).price).override_failure_message(id).is_greater(last)
 		last = Projector.node_data(id).price
-	# Nothing is shown at a price the purse cannot hold: the dear steps wait for their treasury step.
-	save.tree_bought = PackedStringArray(_conveyors())
+	# Nothing is shown at a price the purse cannot hold: III and IV fit the cash card's purse.
+	for id: String in ["conveyor_3", "conveyor_4"]:
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_less_equal(_purse_after("coin_limit_1"))
+
+
+func test_no_conveyor_step_past_iv_shows_before_the_nuclear_research_card() -> void:
+	# CONVEYOR IV is chapter 3's top (user 2026-12-19): the chapter ends with nuclear_research unstamped.
+	var save := _stamped_but(["stars"])
+	save.tree_bought = PackedStringArray(["conveyor_1", "conveyor_2", "conveyor_3", "conveyor_4"])
+	save.tree_bought.append_array(TREASURY)
+	assert_bool(Projector.is_shown("conveyor_4", save)).is_true()
 	for id: String in ["conveyor_5", "conveyor_6"]:
-		var step: String = Projector.node_data(id).after
-		assert_int(Projector.node_data(id).price).override_failure_message(id).is_less_equal(_purse_after(step))
-		save.tree_bought.remove_at(save.tree_bought.find(id))
-		assert_str(Projector.locked_by(id, save)).override_failure_message(id).is_equal(step)
-		save.tree_bought.append(id)
+		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
+		assert_bool(Projector.can_buy(id, save)).override_failure_message(id).is_false()
+
+
+func test_conveyor_v_and_vi_show_once_their_nuclear_card_is_stamped() -> void:
+	var save := _stamped_but(["stars"])
+	save.tree_bought = PackedStringArray(["conveyor_1", "conveyor_2", "conveyor_3", "conveyor_4"])
+	for pair: Array in [["conveyor_5", "nuclear_research"], ["conveyor_6", "reactor_machinery"]]:
+		assert_array(Projector.node_data(pair[0]).needs).override_failure_message(pair[0]).is_equal([pair[1]])
+		assert_bool(Projector.is_shown(pair[0], _stamped_but([pair[1]]))).override_failure_message(pair[0]).is_false()
+	save.stamped.append_array(["stars", "print_numbers", "critical_mass", "nuclear_research"])
+	assert_bool(Projector.is_shown("conveyor_5", save)).is_true()
+	assert_bool(Projector.is_shown("conveyor_6", save)).override_failure_message("VI waits for the reactor card").is_false()
+	save.tree_bought.append("conveyor_5")
+	save.stamped.append_array(["half_life", "lead_storage", "reactor_machinery"])
+	assert_bool(Projector.is_shown("conveyor_6", save)).is_true()
 
 
 ## The coin limit once treasury step `step` is bought (the cash card's purse, raised by each step to it).
