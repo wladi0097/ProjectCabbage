@@ -600,6 +600,36 @@ func test_a_weightless_unit_closes_the_gap_to_the_hand_in_one_step_up_to_its_top
 	assert_float(Cabbage.free_velocity(Vector3(10, 0, 0), 0.02).length()).is_equal_approx(Cabbage.FREE_SPEED, 0.001)
 
 
+## The furthest a held unit trails the hand while the hand drags it 1 m at 5 m/s (60 fps, the
+## cabbage's own follow / max_accel / max_speed).
+func flick_lag(weight: float) -> float:
+	var delta := 1.0 / 60.0
+	var x := 0.0
+	var v := Vector3.ZERO
+	var lag := 0.0
+	for i in range(1, 61):
+		var hand := minf(i * delta * 5.0, 1.0)
+		v = Cabbage.held_velocity(weight, v, Vector3(hand - x, 0, 0), delta, 18.0, 60.0, 5.5)
+		x += v.x * delta
+		lag = maxf(lag, hand - x)
+	return lag
+
+
+func test_a_held_cabbage_with_lightened_carry_lags_less_than_a_full_weight_one_and_more_than_a_weightless_one() -> void:
+	var heavy := flick_lag(1.0)
+	var light := flick_lag(0.4)
+	var weightless := flick_lag(0.0)
+	assert_float(light).is_less(heavy * 0.5)
+	assert_float(light).is_greater(weightless + 0.005)
+
+
+func test_full_and_no_carry_weight_move_a_held_cabbage_as_before() -> void:
+	var v := Vector3(1, 0, 0)
+	var gap := Vector3(0.3, 0, 0.1)
+	assert_vector(Cabbage.held_velocity(1.0, v, gap, 0.02, 18.0, 60.0, 5.5)).is_equal(Cabbage.carry_velocity(v, gap, 0.02, 18.0, 60.0, 5.5))
+	assert_vector(Cabbage.held_velocity(0.0, v, gap, 0.02, 18.0, 60.0, 5.5)).is_equal(Cabbage.free_velocity(gap, 0.02))
+
+
 func test_a_mid_air_catch_turns_the_cabbage_only_a_quarter_turn_fast_then_settling() -> void:
 	assert_float(Cabbage.catch_spin_at(0.0)).is_equal(0.0)
 	assert_float(Cabbage.catch_spin_at(1.0)).is_equal_approx(TAU / 4.0, 0.0001)

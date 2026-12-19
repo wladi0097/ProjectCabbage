@@ -128,8 +128,8 @@ extends Resource
 @export var miss_keep := 0.0
 @export var combo_cap := 1.5
 @export var combo_step := 0.1
-## How heavily a held unit lags the hand: 1 heavy (Cabbage.follow, max_accel), 0 none (projector
-## node free_carry).
+## How heavily a held unit lags the hand: 1 heavy (Cabbage.follow, max_accel), 0 none, 0.4 after the
+## projector node free_carry (Cabbage.held_velocity blends the two).
 @export var carry_weight := 1.0
 ## Rotten units come down the chute once the bin card has been offered. The bin's mouth size (×),
 ## the rebate per binned rotten unit in dollars (whatever the price), the share of the cabbage price

@@ -435,10 +435,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var target := Hand.point_on_height(HOLD_HEIGHT)
 	target.z = maxf(target.z, NEAREST_WALL_Z)
-	if SaveManager.save.carry_weight <= 0.0:
-		linear_velocity = free_velocity(target - global_position, delta)
-	else:
-		linear_velocity = carry_velocity(linear_velocity, target - global_position, delta, follow, max_accel, max_speed)
+	linear_velocity = held_velocity(SaveManager.save.carry_weight, linear_velocity, target - global_position,
+			delta, follow, max_accel, max_speed)
 
 
 ## Its fuse is burning: rotten, out on the desk and in nobody's hand (the player's, or a hired hand
@@ -585,7 +583,17 @@ static func carry_velocity(velocity: Vector3, to_target: Vector3, delta: float, 
 	return velocity.move_toward((to_target * pull).limit_length(top_speed), accel * delta)
 
 
-## Weightless (FRICTIONLESS HANDLING): the speed that closes `to_target` in one step, up to FREE_SPEED.
+## A held unit's velocity at carry weight `weight`: 1 the full lag (carry_velocity), 0 none
+## (free_velocity), and in between a blend of the two (FRICTIONLESS HANDLING leaves 0.4).
+static func held_velocity(weight: float, velocity: Vector3, to_target: Vector3, delta: float, pull: float,
+		accel: float, top_speed: float) -> Vector3:
+	if weight <= 0.0:
+		return free_velocity(to_target, delta)
+	var heavy := carry_velocity(velocity, to_target, delta, pull, accel, top_speed)
+	return heavy if weight >= 1.0 else free_velocity(to_target, delta).lerp(heavy, weight)
+
+
+## Weightless (no carry weight): the speed that closes `to_target` in one step, up to FREE_SPEED.
 static func free_velocity(to_target: Vector3, delta: float) -> Vector3:
 	return (to_target / maxf(delta, 0.001)).limit_length(FREE_SPEED)
 

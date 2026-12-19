@@ -1262,6 +1262,8 @@ static func migrate(save: SaveGame) -> void:
 		save.farm_sold = save.sold  # Bought before the farm clocked the shock: it counts from today.
 	if save.stamped.has("golden_cabbage") and save.golden_at < 0.0:
 		save.golden_at = save.farm_seconds  # Stamped without a clock: the overripe event comes a minute from now.
+	if save.tree_bought.has("free_carry") and save.carry_weight == 0.0:  # FRICTIONLESS HANDLING, once weightless, now 0.4.
+		save.carry_weight = 0.4
 	if save.tree_bought.has("combo_window"):  # GRACE PERIOD, once a longer combo timer, now keeps half on a miss.
 		save.miss_keep = maxf(save.miss_keep, 0.5)
 	if save.migration < 4:

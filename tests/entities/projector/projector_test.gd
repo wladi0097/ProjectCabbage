@@ -1257,10 +1257,10 @@ func test_a_save_from_before_any_merge_with_the_first_two_old_discounts_gets_the
 	assert_float(first.pack_discount).is_equal_approx(0.7, 0.0001)
 
 
-func test_frictionless_handling_takes_all_the_weight_off_a_held_unit() -> void:
+func test_frictionless_handling_takes_60_percent_of_the_weight_off_a_held_unit() -> void:
 	var save := SaveGame.new()
 	Projector.apply("free_carry", save)
-	assert_float(save.carry_weight).is_equal(0.0)
+	assert_float(save.carry_weight).is_equal_approx(0.4, 0.0001)
 
 
 func test_each_theme_heading_sits_on_its_branch_between_the_parent_and_its_first_nodes() -> void:

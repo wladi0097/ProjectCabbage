@@ -596,6 +596,14 @@ func test_a_save_that_bought_grace_period_as_a_timer_gets_its_new_half_kept_on_a
 	assert_float(save.miss_keep).is_equal(0.5)
 
 
+func test_a_save_that_bought_frictionless_handling_as_weightless_keeps_its_new_light_carry() -> void:
+	var save := SaveGame.new()
+	save.tree_bought.append("free_carry")
+	save.carry_weight = 0.0
+	UpgradeDesk.migrate(save)
+	assert_float(save.carry_weight).is_equal_approx(0.4, 0.0001)
+
+
 func _farmed(first_harvest: float, seconds: float) -> SaveGame:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(["family_farm"])
