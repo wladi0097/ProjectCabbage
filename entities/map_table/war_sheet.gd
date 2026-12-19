@@ -95,6 +95,9 @@ const FIGURE_LIFT_TIME := 0.12
 ## blocking ring, inked while a figure is held), so a zone cannot be crammed; a drop inside a ring is
 ## refused like a drop nowhere. Every campaign map's zones still hold the armies its win tests use.
 const BLOCK_RADIUS := 0.6
+## Units whose ring is bigger or smaller than BLOCK_RADIUS (scale); the rest ring at 1.0. A drop is
+## refused inside the placed figure's own ring: the rings inked are the placed ones, so what is drawn decides.
+const RING_SCALE := {senior_asset = 1.5, restructuring_charge = 0.5}
 ## The glove eases onto START and ABORT at this rate (1/s) instead of jumping, and never sits further
 ## than the desk hand's lead (DeskHand.LEAD_SLACK) from the mouse.
 const GLOVE_EASE := 14.0
@@ -505,37 +508,45 @@ func _planning_ink(delta: float) -> void:
 func _block_ink() -> void:
 	var rings := PackedVector2Array()
 	var hot := PackedInt32Array()
+	var radii := PackedFloat32Array()
 	if _held != null and _dealing == null:
 		var spot := fight.snap(cell_at(_mouse_pixel)) if on_paper(_mouse_pixel) else Vector2.INF
 		for at in taken(_held):
-			if spot != Vector2.INF and at.distance_to(spot) < BLOCK_RADIUS:
+			if spot != Vector2.INF and spot.distance_to(Vector2(at.x, at.y)) < at.z:
 				hot.append(rings.size())
-			rings.append(pixel_of_cell(at))
+			rings.append(pixel_of_cell(Vector2(at.x, at.y)))
+			radii.append(at.z * WarMap.CELL * PIXELS_PER_METRE)
 	_occupied.visible = not hot.is_empty()
 	if _occupied.visible:
 		_occupied.position = _held.position
 	if rings != _ink.blocks or hot != _ink.block_hot:
-		_ink.block(rings, BLOCK_RADIUS * WarMap.CELL * PIXELS_PER_METRE, hot)
+		_ink.block(rings, radii, hot)
 		reprint()
 
 
+## The blocking ring of a figure of `unit` (cells).
+static func ring_radius(unit: String) -> float:
+	return BLOCK_RADIUS * float(RING_SCALE.get(unit, 1.0))
+
+
 ## The cell-space points the figures standing in a zone hold (all but `except`), and the placed
-## fighters still in a zone once the fight runs.
-func taken(except: Node3D = null) -> Array[Vector2]:
-	var out: Array[Vector2] = []
+## fighters still in a zone once the fight runs: x, y and the ring's radius as z.
+func taken(except: Node3D = null) -> Array[Vector3]:
+	var out: Array[Vector3] = []
 	for holder in figures():
 		if holder != except and in_zone(holder):
-			out.append(cell_at(pixel_of(holder.position)))
+			var at := cell_at(pixel_of(holder.position))
+			out.append(Vector3(at.x, at.y, ring_radius(holder.get_meta(&"unit"))))
 	if fight != null and fight.state == WarFight.State.RUNNING:
 		for u: Dictionary in fight.units:
 			if u.alive and fight.in_zone(u.pos):
-				out.append(u.pos)
+				out.append(Vector3(u.pos.x, u.pos.y, ring_radius(u.unit)))
 	return out
 
 
-## Whether cell-space point `at` lies inside the blocking ring of a point in `others`.
-static func crowded(at: Vector2, others: Array[Vector2]) -> bool:
-	return others.any(func(o: Vector2) -> bool: return o.distance_to(at) < BLOCK_RADIUS)
+## Whether cell-space point `at` lies inside the blocking ring of one of `others` (x, y, radius).
+static func crowded(at: Vector2, others: Array[Vector3]) -> bool:
+	return others.any(func(o: Vector3) -> bool: return at.distance_to(Vector2(o.x, o.y)) < o.z)
 
 
 ## The free point of zone `zone` nearest its middle (outside every blocking ring), or Vector2.INF if
@@ -547,7 +558,7 @@ func free_spot(zone: int, except: Node3D = null) -> Vector2:
 	if not crowded(mid, others):
 		return mid
 	var best := Vector2.INF
-	var step := BLOCK_RADIUS / 2.0
+	var step := BLOCK_RADIUS * minf(1.0, RING_SCALE.values().min()) / 2.0  # The smallest ring.
 	for j in ceili(rect.size.y / step) + 1:
 		for i in ceili(rect.size.x / step) + 1:
 			var p := (rect.position + Vector2(i, j) * step).clamp(rect.position, rect.end - Vector2.ONE * 0.001)

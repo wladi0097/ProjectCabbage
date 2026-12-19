@@ -21,9 +21,9 @@ var ring_radius := 0.0
 var dead_radius := 0.0
 ## The pencil line's points (px), from the figure to its target; empty: none.
 var path := PackedVector2Array()
-## The blocking rings' centres and radius (px), and which of them the held figure is inside.
+## The blocking rings' centres and radii (px, one each), and which of them the held figure is inside.
 var blocks := PackedVector2Array()
-var block_radius := 0.0
+var block_radii := PackedFloat32Array()
 var block_hot := PackedInt32Array()
 
 
@@ -41,10 +41,11 @@ func line(points: PackedVector2Array) -> void:
 	queue_redraw()
 
 
-## Rings every point `at` (px) at `radius`, the ones listed in `hot` bolder; empty rubs them out.
-func block(at: PackedVector2Array, radius: float, hot := PackedInt32Array()) -> void:
+## Rings every point `at` (px) at its own radius in `radii`, the ones listed in `hot` bolder; empty
+## rubs them out.
+func block(at: PackedVector2Array, radii: PackedFloat32Array, hot := PackedInt32Array()) -> void:
 	blocks = at
-	block_radius = radius
+	block_radii = radii
 	block_hot = hot
 	queue_redraw()
 
@@ -52,13 +53,13 @@ func block(at: PackedVector2Array, radius: float, hot := PackedInt32Array()) -> 
 func clear() -> void:
 	ring(Vector2.ZERO, 0.0)
 	line(PackedVector2Array())
-	block(PackedVector2Array(), 0.0)
+	block(PackedVector2Array(), PackedFloat32Array())
 
 
 func _draw() -> void:
 	for i in blocks.size():
 		var hot := block_hot.has(i)
-		draw_arc(blocks[i], block_radius, 0.0, TAU, 96, block_hot_ink if hot else block_ink, ring_width * (1.5 if hot else 1.0), true)
+		draw_arc(blocks[i], block_radii[i], 0.0, TAU, 96, block_hot_ink if hot else block_ink, ring_width * (1.5 if hot else 1.0), true)
 	if ring_radius > 0.0:
 		draw_arc(ring_at, ring_radius, 0.0, TAU, 128, ink, ring_width, true)
 	if dead_radius > 0.0:
