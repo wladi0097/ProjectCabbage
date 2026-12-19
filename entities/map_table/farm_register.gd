@@ -87,15 +87,16 @@ const World := preload("res://entities/map_table/world_register.gd")
 
 ## What the 1st .. 5th farm costs, in coins only (round 2 point 10: a farm is bought with money,
 ## haggled over with cabbages). Paced in tools/pace.py (`python tools/pace.py ch3`) against the
-## farms-first player of the 2026-11-15 playtest: the fourth and fifth fit the WALL SAFE limit ($1.5M).
-## The fourth $600,000 and the fifth $750,000 since the street memo pays +25%, not x2 (2026-12-17;
-## tools/pace.py ch3: ~$180K a minute at the fourth (91 min), ~$210K at the fifth (96 min)).
+## farms-first player of the 2026-11-15 playtest. The fourth $470,000 and the fifth $480,000 (2026-12-19,
+## playtest: 20 min from the third farm to the fourth was too long, about 10 min wanted, and haggling
+## the fourth should reach ~$300K): both haggled fit the first coin limit ($500K, no WALL SAFE needed);
+## tools/pace.py ch3: third to fourth ~11 min, fourth to fifth (BRIBERY's $350K too) ~11 min.
 const PRICES: Array[Dictionary] = [
 	{coins = 60000},
 	{coins = 200000},
 	{coins = 450000},
-	{coins = 600000},
-	{coins = 750000},
+	{coins = 470000},
+	{coins = 480000},
 ]
 ## Each home site's price, times PRICES: by the head office or on a big parcel
 ## dearer, far out cheaper. A player who buys the cheapest site first pays 0.7 to 1.0 for
@@ -125,14 +126,15 @@ const BRIBE := UpgradeDesk.BRIBE_CARD
 ## bundles of `bundle` (a cabbage on the letter showing that count; a stack of coins), at most
 ## NegotiationLetter.MOST of them: a typical offer is 3 to 10 bundles.
 ## Paced in tools/pace.py haggle: a share of what one step off the coin price is worth in cabbages
-## at the slate's price then, wider with every farm; a middling player ends about a fifth under the
-## asking price (the bribe: over a third, for about $160K of envelopes; tools/pace.py haggle 2026-12-17).
+## at the slate's price then, wider with every farm; a middling player ends a tenth to a fifth under the
+## asking price, a sharp one the fourth at ~$340K (the bribe: over a third, for ~$85K of envelopes;
+## tools/pace.py haggle 2026-12-19).
 const HAGGLES: Array[Dictionary] = [
 	{},
 	{low = 70, high = 120, bundle = 25},
 	{low = 130, high = 230, bundle = 50},
-	{low = 260, high = 500, bundle = 75},
-	{low = 15000, high = 30000, bundle = 7500},
+	{low = 135, high = 250, bundle = 50},
+	{low = 8000, high = 16000, bundle = 4000},
 ]
 ## Who owns each home site and answers the letters: one name per site, the same every time.
 const OWNERS: Dictionary[StringName, String] = {

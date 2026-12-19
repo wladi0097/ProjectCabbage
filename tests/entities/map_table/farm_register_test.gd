@@ -810,7 +810,7 @@ func test_the_fifth_farm_needs_bribery() -> void:
 	assert_bool(FarmRegister.buy(save, &"K-5")).is_false()
 	assert_str(FarmRegister.tag_text(save, &"K-5")).is_equal("NOT FOR SALE")
 	save.stamped.append("bribery")
-	assert_dict(FarmRegister.price(save, &"K-5")).is_equal({coins = 938000})  # 750,000 at K-5's worth.
+	assert_dict(FarmRegister.price(save, &"K-5")).is_equal({coins = 600000})  # 480,000 at K-5's worth.
 	assert_bool(FarmRegister.buy(save, &"K-5")).is_true()
 
 
@@ -1139,6 +1139,37 @@ func test_no_farm_or_war_costs_more_coins_than_the_highest_coin_limit_holds() ->
 			assert_int(bill.coins).override_failure_message(str(bill)).is_less_equal(top)
 	for bill: Dictionary in FarmRegister.PRICES:  # Even the dearest site after five careless offers.
 		assert_int(roundi(bill.coins * FarmRegister.WORTH.values().max() * (100 + FarmRegister.PRICE_CEILING) / 100.0)).is_less_equal(top)
+
+
+## The coin limit a save holds before WALL SAFE (the projector's coin_limit_2).
+func _limit_before_wall_safe() -> int:
+	var limit: int = SaveGame.new().coin_limit * UpgradeDesk.LIMIT_RAISE
+	for node: Dictionary in Projector.NODES:
+		if node.id == "coin_limit_2":
+			break
+		limit += node.get("add", {}).get("coin_limit", 0)
+	return limit
+
+
+func test_the_fourth_and_fifth_farm_and_bribery_need_no_wall_safe_at_a_middling_site() -> void:
+	var limit := _limit_before_wall_safe()
+	for owned in [3, 4]:
+		var save := _rich()
+		save.farms_owned = PackedStringArray(["K-8", "K-6", "K-4", "K-7"].slice(0, owned))  # The cheapest bought first.
+		for site: String in SITES:
+			if FarmRegister.worth(StringName(site)) <= 1.0 and not save.farms_owned.has(site):
+				assert_int(FarmRegister.asking(save, StringName(site)).coins).override_failure_message("farm %d at %s" % [owned + 1, site]).is_less_equal(limit)
+	assert_int(UpgradeDesk.card_data("bribery").price).is_less_equal(limit)
+
+
+func test_a_middling_fourth_farm_can_be_haggled_down_to_about_300k() -> void:
+	var save := _haggling(3)
+	assert_int(FarmRegister.floor_price(save, &"K-7")).is_between(250000, 300000)
+	# The playtest's haggle (28% off: three offers landed, one fell short) now ends about $320K, not $410K.
+	var asked: int = FarmRegister.asking(save, &"K-7").coins
+	var moved := 3 * FarmRegister.MOOD_STEP[FarmRegister.Mood.INTRIGUED] + FarmRegister.MOOD_STEP[FarmRegister.Mood.UNIMPRESSED]
+	assert_int(moved).is_equal(-28)
+	assert_int(roundi(asked * (100 + moved) / 100.0)).is_between(300000, 340000)
 
 
 func test_an_offer_and_a_stamped_purchase_are_written_to_the_save_at_once() -> void:

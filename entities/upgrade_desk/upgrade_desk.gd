@@ -292,8 +292,9 @@ Three more farms are for sale. Offer cabbages on their deeds to bring the price 
 	{id = "research_light", price = 25000, currency = "findings", title = "COMMISSION A RESEARCH LIGHT", needs = ["structured_farm", "negotiation"],
 		body = "Insight is scheduled. The schedule is lit.
 About every 150 s the ring light at the left of the desk glows cyan for 20 s. While it does, every cabbage taken into the research lab gives 2.5× the Findings (golden cabbages excluded). More on the projector."},
-	# $600,000: about 2.6 min of income at four farms (~$230K/min at 94 min, tools/pace.py `ch3`).
-	{id = "bribery", price = 600000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
+	# $350,000 (the user's pick, 2026-12-19 playtest: $600K made the fifth farm too long a wait); with the
+	# fifth farm's bribe ~11 min from the fourth farm (tools/pace.py `ch3`).
+	{id = "bribery", price = 350000, also = {stock = 6000}, farms = 4, title = "BRIBERY", needs = ["negotiation"],
 		body = "Entered in the books as hospitality.
 The fifth farm on the country map is for sale. Its owner does not eat cabbage: its deed takes coins in an envelope. Same rules."},
 	# The war phase's trigger: dealt once NEGOTIATION is stamped (after BRIBERY in the queue, so it takes
