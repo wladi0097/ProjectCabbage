@@ -27,7 +27,7 @@ extends MapSheet
 ## The mouse on a column (its figure, name or plates: spot "figure:<unit>") shows its personnel file
 ## in the table's hint slip beside the column (file_text): what the unit does and how best to use it.
 ## Below the columns, the one DEVELOPMENT PROGRAMME, beside the title block of the same height (bottom
-## right: PERSONNEL DEPOT, the form line, STAFF n / cap): the shared upgrade tree
+## right: PERSONNEL DEPOT, the form line, then centred the staff glyph, STAFF and n / cap): the shared upgrade tree
 ## (UpgradeTree, `Tree`, rules DepotResearch: an org chart, the hub on top, a department per hired
 ## unit in a row below it, each unit's research going down under its plate, the GENERAL programme
 ## above the hub; Findings or coins, parent first, held to buy; panned and zoomed and hovered like the
@@ -141,7 +141,9 @@ var _held_for := 0.0
 ## The research tree when the mouse is in it (null: not).
 var _tree_in: UpgradeTree
 
-@onready var _staff: Label = $Page/Sheet/Staff
+@onready var _staff: Label = $Page/Sheet/StaffBlock/Staff
+@onready var _staff_word: Label = $Page/Sheet/StaffBlock/StaffWord
+@onready var _staff_icon: Control = $Page/Sheet/StaffBlock/StaffIcon
 @onready var _sheet_root: Control = $Page/Sheet
 @onready var _tree: UpgradeTree = $Page/Sheet/Tree
 @onready var _hub: Vector2 = _tree.hub_at
@@ -267,7 +269,8 @@ func refresh() -> void:
 		_tree.hub_at = UNREST_HUB if unrest else _hub
 		_tree.home(zoom, 0.0)
 	var shown := Depot.units(save)
-	_staff.text = tr("STAFF %d / %d") % [WarRules.army_size(save), WarRules.army_cap(save)]
+	_staff.text = "%d / %d" % [WarRules.army_size(save), WarRules.army_cap(save)]
+	fit(_staff_word)
 	fit(_staff)
 	var x := COLUMN_LEFT
 	for unit: String in _columns:
@@ -289,6 +292,11 @@ func refresh() -> void:
 		_train(unit, false)  # The trainee on its place, as the queue stands.
 		_print_column(save, unit, column, out)
 	reprint()
+
+
+## The staff block's glyph: the tree's staff hand (UpgradeTree "hand"), in the block's ink (StaffIcon's draw).
+func _draw_staff_icon() -> void:
+	_tree._draw_icon("hand", _staff_icon.size / 2.0, _staff_icon.size.y * 0.45, _staff_word.get_theme_color(&"font_color"), _staff_icon)
 
 
 ## Whether one of `unit`'s research nodes can be bought for `save` now (its column's + mark).

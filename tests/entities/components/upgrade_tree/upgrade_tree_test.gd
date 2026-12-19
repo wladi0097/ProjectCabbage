@@ -818,8 +818,8 @@ func test_a_debug_double_click_buys_a_farm_upgrade_for_free() -> void:
 func test_a_debug_double_click_buys_a_depot_node_and_a_survey_step_for_free() -> void:
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray([DepotResearch.WAR_CARD])
-	assert_bool(UpgradeTree.buy_free(DepotResearch, "war_cap_1", save, true)).is_true()
-	assert_bool(DepotResearch.is_bought("war_cap_1", save)).is_true()
+	assert_bool(UpgradeTree.buy_free(DepotResearch, "war_time_1", save, true)).is_true()
+	assert_bool(DepotResearch.is_bought("war_time_1", save)).is_true()
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD])
 	save.universe_owned = SurveyTree.place_pct(80.0)
 	assert_bool(UpgradeTree.buy_free(SurveyTree, "transit_1", save, true)).is_true()

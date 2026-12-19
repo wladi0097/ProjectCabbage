@@ -64,6 +64,25 @@ func test_each_war_chains_second_step_waits_for_tactics_and_its_third_for_the_pu
 		assert_bool(DepotResearch.buy(chain + "3", save)).override_failure_message(chain).is_true()
 
 
+func test_field_headcount_is_padlocked_until_the_field_workforce_form_is_stamped() -> void:
+	var save := _before_card("bigger_armies")
+	save.coins = 1000000000
+	assert_bool(DepotResearch.is_reachable("war_cap_1", save)).is_true()
+	assert_bool(DepotResearch.can_buy("war_cap_1", save)).is_false()
+	assert_array(DepotResearch.requirement("war_cap_1", save)).contains(["LOCKED", "EXPAND THE FIELD WORKFORCE"])
+	assert_bool(DepotResearch.buy("war_cap_1", save)).is_false()
+	save.stamped.append("bigger_armies")
+	assert_array(DepotResearch.requirement("war_cap_1", save)).is_empty()
+	assert_bool(DepotResearch.buy("war_cap_1", save)).is_true()
+
+
+func test_field_headcount_bought_before_the_field_workforce_form_stays_bought() -> void:
+	var save := _before_card("bigger_armies")
+	save.tree_bought = PackedStringArray(["war_cap_1"])
+	assert_bool(DepotResearch.is_bought("war_cap_1", save)).is_true()
+	assert_array(DepotResearch.requirement("war_cap_1", save)).is_empty()
+
+
 func test_a_step_bought_before_its_lock_stays_bought() -> void:
 	var save := _before_card("tactics")
 	save.tree_bought = PackedStringArray(["war_time_1", "war_time_2"])

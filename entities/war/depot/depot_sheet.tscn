@@ -133,17 +133,37 @@ text = "FORM 7-P  PERSONNEL REQUISITION"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Staff" type="Label" parent="Page/Sheet"]
+[node name="StaffBlock" type="VBoxContainer" parent="Page/Sheet"]
 layout_mode = 0
 offset_left = 2510.0
-offset_top = 1314.0
+offset_top = 1180.0
 offset_right = 3070.0
-offset_bottom = 1462.0
+offset_bottom = 1590.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="StaffIcon" type="Control" parent="Page/Sheet/StaffBlock"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StaffWord" type="Label" parent="Page/Sheet/StaffBlock"]
+layout_mode = 2
+theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
+theme_override_font_sizes/font_size = 64
+text = "STAFF"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Staff" type="Label" parent="Page/Sheet/StaffBlock"]
+layout_mode = 2
 auto_translate_mode = 2
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 84
-text = "STAFF 0 / 3"
+text = "0 / 3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -193,3 +213,5 @@ script = ExtResource("sfx_cue")
 stream = ExtResource("sfx_hop")
 bus = &"SfxMap"
 script = ExtResource("sfx_cue")
+
+[connection signal="draw" from="Page/Sheet/StaffBlock/StaffIcon" to="." method="_draw_staff_icon"]
