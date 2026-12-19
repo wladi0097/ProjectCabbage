@@ -46,13 +46,13 @@ const SOURCES: Array[String] = ["lower_provinces-1", "lower_provinces-2", "morro
 		"nordhal-1", "nordhal-2", "endmark-1", "grauland-1", "grauland-2"]
 ## LOW is 0.85 times the strongest buff an army under chapter 3's cap (11) wins with chapter 3's research
 ## (BattleSim level "full"), TOP 0.95 times the strongest one under the top cap (15) wins with every
-## unit and war upgrade (level "nuclear"); tools/_camp_ladder.gd, rerun 2026-11-27 after the pult
-## crew took two places and the senior asset lost 20% of its hp.
-## MAX_LEVEL: TOP is 2.0 to 3.0 times LOW (2.5 on average), about 9% a level over 12 levels.
-const LOW: Dictionary[String, float] = {"lower_provinces-1": 2.1, "lower_provinces-2": 2.44, "morrow-1": 1.51, "morrow-2": 1.89,
-		"nordhal-1": 1.49, "nordhal-2": 1.62, "endmark-1": 1.49, "grauland-1": 1.89, "grauland-2": 1.67}
-const TOP: Dictionary[String, float] = {"lower_provinces-1": 6.23, "lower_provinces-2": 6.23, "morrow-1": 4.42, "morrow-2": 4.22,
-		"nordhal-1": 3.27, "nordhal-2": 4.16, "endmark-1": 3.06, "grauland-1": 4.54, "grauland-2": 4.28}
+## unit and war upgrade (level "nuclear"); tools/_camp_ladder.gd, rerun 2026-12-19 after the senior
+## asset fell to 860 hp and HAZARD BRIEFING to +16%.
+## MAX_LEVEL: TOP is 2.2 to 3.5 times LOW (2.5 on average), about 9% a level over 12 levels.
+const LOW: Dictionary[String, float] = {"lower_provinces-1": 2.44, "lower_provinces-2": 2.42, "morrow-1": 1.43, "morrow-2": 1.89,
+		"nordhal-1": 1.57, "nordhal-2": 1.54, "endmark-1": 1.09, "grauland-1": 1.73, "grauland-2": 1.67}
+const TOP: Dictionary[String, float] = {"lower_provinces-1": 5.31, "lower_provinces-2": 5.67, "morrow-1": 4.99, "morrow-2": 4.1,
+		"nordhal-1": 3.89, "nordhal-2": 4.13, "endmark-1": 2.91, "grauland-1": 4.39, "grauland-2": 3.98}
 const MAX_LEVEL := 12
 ## What the declaration and the war sheet print (keys).
 const NAME := "REBEL CAMP"
