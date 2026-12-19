@@ -2467,6 +2467,48 @@ func test_the_money_on_the_tv_rolls_to_a_new_total_and_ends_exactly_on_it() -> v
 	assert_int(screen._money.value()).is_equal(1234)
 
 
+func test_the_fields_channel_shows_the_findings_total_beside_the_money_and_follows_it() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("family_farm")
+	save.findings = 4200
+	var screen := _screen(save)
+	assert_int(screen._findings.value()).is_equal(4200)  # The first draw: no roll up from 0.
+	assert_str(FarmScreen.findings_text(4200)).is_equal("¶" + Num.text(4200))
+	screen._process(0.0)
+	save.findings = 5000
+	screen._process(0.0)
+	assert_bool(screen._findings.rolling()).is_true()  # Rolls like the money, no jump.
+	screen._findings._roll.custom_step(1.0)
+	assert_int(screen._findings.value()).is_equal(5000)
+	# Printed like the Findings counter and CH2's budget line: its Oswald Bold, its cream (not a saturated colour).
+	var tree: FarmTree = auto_free(load("res://entities/farm_tree/farm_tree.tscn").instantiate())
+	var face := screen.findings_font as FontVariation
+	assert_str(face.base_font.resource_path).is_equal("res://assets/fonts/oswald_font.tres")
+	assert_int(face.variation_opentype.get(TextServerManager.get_primary_interface().name_to_tag("wght"))).is_equal(700)
+	assert_that(screen.findings_color).is_equal(tree.findings_color)
+	assert_float(screen.findings_color.s).is_less(0.2)
+
+
+func test_the_status_row_with_the_findings_total_fits_in_every_language() -> void:
+	var save := _farm()
+	save.stamped.append_array([FarmScreen.STATUS_CARD, FarmScreen.ALLOT_CARD])
+	save.farm_seeds = 9999
+	save.stock = 999_900
+	save.storage_cap = 999_900
+	save.bodies_converted = 999
+	var face := FarmScreen.screen_font()
+	var screen := _screen(save)
+	var least := ceili(32 * FitLabel.READABLE)
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		var gap := FarmScreen.yield_gap(save, face, screen.findings_font, 999_900_000, 999_900)
+		var said := FarmScreen.universe_yield_text(save)
+		var px := Num.fit_size(face, said, gap.y - gap.x, 32)
+		assert_int(px).override_failure_message("%s: %s at %d px" % [lang, said, px]).is_greater_equal(least)
+		assert_float(face.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) \
+				.override_failure_message("%s: %s" % [lang, said]).is_less_equal(gap.y - gap.x)
+
+
 func test_ripening_flashes_faintly_and_briefly_and_the_cabbage_settles_to_full_size() -> void:
 	assert_float(FarmScreen.ripe_flash(0.0)).is_less_equal(0.5)  # Faint: never the full phosphor.
 	assert_float(FarmScreen.RIPE_FLASH_TIME).is_less_equal(0.25)  # Short.

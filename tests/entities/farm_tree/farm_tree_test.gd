@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const SCENE := preload("res://entities/farm_tree/farm_tree.tscn")
+const GameLocales := preload("res://tests/game_locales.gd")
 ## The farm's old one-off upgrades whose effects FarmScreen reads from farm_bought.
 const CARRIED := ["seed_contract", "fertiliser", "irrigation", "greenhouse"]
 const WORKER_NUMBERS := ["farm_hands", "farm_tractors", "farm_hand_speed", "farm_tractor_speed",
@@ -217,7 +218,7 @@ func test_findings_on_channel_two_read_in_the_findings_counters_face_while_the_r
 	screen._process(0.0)
 	var budget: RichTextLabel = screen.get_node("BudgetLine")
 	# The figure, and only the figure, is the bold span: bold is the counter's face, normal the terminal's.
-	assert_str(budget.text).ends_with("]¶345[/color][/b]")
+	assert_str(budget.text).contains("]¶345[/color][/b]   ")
 	assert_bool(budget.text.get_slice("[b]", 0).contains("¶")).is_false()
 	assert_bool(_is_counter_face(budget.get_theme_font("bold_font"))).is_true()
 	assert_bool(_is_counter_face(budget.get_theme_font("normal_font"))).is_false()
@@ -251,7 +252,53 @@ func test_the_findings_number_and_its_word_sit_on_one_baseline_level_with_the_ti
 			var said := "%s %d" % [locale, findings]
 			assert_int(budget.get_line_count()).override_failure_message(said).is_equal(1)
 			assert_str(budget.get_parsed_text()).override_failure_message(said) \
-					.ends_with(" %s ¶%s" % ["FINDINGS" if locale == "en" else "BEFUNDE", Num.text(findings)])
+					.contains(" %s ¶%s   " % ["FINDINGS" if locale == "en" else "BEFUNDE", Num.text(findings)])
+	TranslationServer.set_locale(was)
+
+
+func test_the_farm_tree_shows_the_cabbage_stock_after_the_findings_and_follows_it() -> void:
+	var save := SaveGame.new()
+	save.stock = 3100
+	SaveManager.save = save
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	screen._process(0.0)
+	var budget: RichTextLabel = screen.get_node("BudgetLine")
+	# The cabbage icon prices paid in cabbages carry, inked like the words, then the count.
+	assert_object(screen.stock_icon).is_same(UpgradeCard.ICON)
+	var ink := budget.get_theme_color("default_color").to_html(false)
+	assert_str(budget.text).ends_with("color=#%s]%s[/img]%s" % [ink, UpgradeCard.ICON.resource_path, Num.text(3100)])
+	assert_int(screen._stock.value()).is_equal(3100)
+	save.stock = 5000
+	screen._process(0.0)
+	assert_bool(screen._stock.rolling()).is_true()  # Rolls like the budget, no jump.
+	screen._stock._roll.custom_step(1.0)
+	screen._process(0.0)
+	assert_str(budget.text).ends_with("[/img]" + Num.text(5000))
+
+
+func test_the_budget_line_with_the_stock_stays_on_one_line_clear_of_the_title_in_every_language() -> void:
+	var save := SaveGame.new()
+	save.coins = 999_900_000
+	save.findings = 999_900
+	save.stock = 999_900
+	SaveManager.save = save
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	var budget: RichTextLabel = screen.get_node("BudgetLine")
+	var title: Label = screen.get_node("Title")
+	var face := title.get_theme_font("font")
+	var gap := face.get_string_size("  ", HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
+	var was := TranslationServer.get_locale()
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		screen._process(0.0)
+		var title_end := title.position.x + face.get_string_size(TranslationServer.translate(title.text), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				title.get_theme_font_size("font_size")).x
+		assert_int(budget.get_line_count()).override_failure_message(lang).is_equal(1)
+		assert_int(budget.get_content_height()).override_failure_message(lang).is_less_equal(int(budget.size.y))  # The icon at text height.
+		assert_float(budget.position.x + budget.size.x - budget.get_content_width()) \
+				.override_failure_message("%s: the budget line runs into the title" % lang).is_greater_equal(title_end + gap)
 	TranslationServer.set_locale(was)
 
 
