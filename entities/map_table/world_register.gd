@@ -392,7 +392,7 @@ func _spread_done() -> void:
 func spot_at(pixel: Vector2) -> StringName:
 	if _deed_camp != 0:
 		var on := (lifted(pixel, FarmRegister.DEED_LIFT) - _deed_corner) / FarmDeed.WAR_SCALE
-		if FarmDeed.on_paper(on):  # The paper covers what lies under it; only its boxes are spots.
+		if on_laid_paper(pixel):  # The paper covers what lies under it; only its boxes are spots.
 			if _dealing != null:
 				return &""
 			if FarmRegister.has_staff(SaveManager.save):
@@ -408,6 +408,10 @@ func spot_at(pixel: Vector2) -> StringName:
 		if Geometry2D.is_point_in_polygon(pixel, _outline(country).points):
 			return country
 	return &""
+
+
+func on_laid_paper(pixel: Vector2) -> bool:
+	return _deed_camp != 0 and FarmDeed.on_paper((lifted(pixel, FarmRegister.DEED_LIFT) - _deed_corner) / FarmDeed.WAR_SCALE)
 
 
 ## A country's token, its count tag and its name: the hint slip lies beside them, never over them.

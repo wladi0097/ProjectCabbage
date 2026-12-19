@@ -945,10 +945,57 @@ func test_a_click_on_the_bare_sheet_at_the_map_puts_the_deed_away() -> void:
 	click.pressed = true
 	table._input(click)
 	assert_str(country.deed_site()).is_equal(&"K-1")
-	click.position = _camera.unproject_position(country.point_at(Vector2(2600, 1000)))  # The sea.
+	click.position = _camera.unproject_position(country.point_at(Vector2(3000, 250)))  # The sea, clear of the deed (it lies right of K-1).
 	table._input(click)
 	assert_str(table._hovered).is_equal(&"")
 	assert_str(country.deed_site()).is_equal(&"")
+
+
+## Lays out K-1's deed on the home sheet at the map with a click on its token: the open country sheet.
+func _deed_at_map(table: MapTable) -> FarmRegister:
+	table.go_to_map()
+	table._pan_tween.custom_step(10.0)
+	var country := table.sheet_of(HOME) as FarmRegister
+	_click(table, _camera.unproject_position(country.point_at(_k1(country))))
+	assert_str(country.deed_site()).is_equal(&"K-1")
+	return country
+
+
+## Where deed pixel `on` (from the deed's top left corner) of the deed lying on `country` shows on the screen.
+func _on_deed_screen(country: FarmRegister, on: Vector2) -> Vector2:
+	var point := country.point_at(country._deed_corner + on * country._deed_scale) + Vector3.UP * FarmRegister.DEED_LIFT
+	return _camera.unproject_position(point)
+
+
+func test_a_click_on_an_empty_part_of_an_open_paper_at_the_map_keeps_it_open() -> void:
+	var table := _table()
+	var country := _deed_at_map(table)
+	var size := FarmDeed.SIZE * FarmDeed.PIXELS_PER_METRE
+	for on: Vector2 in [Vector2(size.x * 0.5, size.y * 0.06), Vector2(size.x * 0.05, size.y * 0.5), Vector2(size.x * 0.95, size.y * 0.3)]:
+		var at := _on_deed_screen(country, on)
+		assert_bool(table.on_laid_paper(at)).is_true()
+		_click(table, at)
+		assert_str(table._hovered).is_equal(&"")  # No box there.
+		assert_str(country.deed_site()).override_failure_message("put away by a click at %s" % on).is_equal(&"K-1")
+		assert_float(table._touch_at.y).is_greater(table._lay.global_position.y + FarmRegister.DEED_LIFT / 2.0)  # The hand on the paper, not under it.
+
+
+func test_a_click_outside_an_open_paper_at_the_map_puts_it_away() -> void:
+	var table := _table()
+	var country := _deed_at_map(table)
+	var at := _camera.unproject_position(country.point_at(Vector2(3000, 250)))  # The sea, off the deed.
+	assert_bool(table.on_laid_paper(at)).is_false()
+	_click(table, at)
+	assert_str(country.deed_site()).is_equal(&"")
+
+
+func test_a_click_on_an_open_papers_box_at_the_map_still_does_what_the_box_does() -> void:
+	SaveManager.save.coins = 1000000
+	var table := _table()
+	var country := _deed_at_map(table)
+	_click(table, _on_deed_screen(country, FarmDeed.STAMP_BOX.get_center()))
+	assert_str(table._hovered).is_equal(FarmRegister.STAMP)
+	assert_array(Array(SaveManager.save.farms_owned)).is_equal(["K-1"])
 
 
 func test_every_sound_moment_of_the_map_table_has_its_sound() -> void:

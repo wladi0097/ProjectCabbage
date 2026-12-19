@@ -742,7 +742,7 @@ func spot_at(pixel: Vector2) -> StringName:
 	if _deed_site != &"":
 		# The deed lies DEED_LIFT over the sheet (the record a little more): the mouse is on the
 		# pixel of the paper it shows there, not on the sheet's pixel under it.
-		var on := (lifted(pixel, DEED_LIFT + (FarmDeed.HAGGLE_LIFT if _deed.haggling else 0.0)) - _deed_corner) / _deed_scale
+		var on := _on_deed(pixel)
 		if FarmDeed.covers(on, _deed.haggling):
 			# The papers cover what lies under them; only their boxes are spots: the stamp box of a
 			# farm for sale, START HAGGLING where its owner haggles, the letter's crate, offer and
@@ -766,6 +766,15 @@ func spot_at(pixel: Vector2) -> StringName:
 		if HIT.has_point(pixel - _pixel(site)) and not SaveManager.save.farms_owned.has(site):
 			return site
 	return &""
+
+
+## The deed's pixel (from its top left corner) under sheet pixel `pixel` (MapTable.sheet_pixel).
+func _on_deed(pixel: Vector2) -> Vector2:
+	return (lifted(pixel, DEED_LIFT + (FarmDeed.HAGGLE_LIFT if _deed.haggling else 0.0)) - _deed_corner) / _deed_scale
+
+
+func on_laid_paper(pixel: Vector2) -> bool:
+	return _deed_site != &"" and FarmDeed.covers(_on_deed(pixel), _deed.haggling)
 
 
 ## Sheet pixel `pixel` (where the mouse's ray meets the sheet: MapTable.sheet_pixel) moved to the
