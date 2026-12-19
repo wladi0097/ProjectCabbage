@@ -52,6 +52,9 @@ const TAG_FACE := preload("res://assets/fonts/oswald_font.tres")
 @export var id: StringName
 @export var title := ""
 @export var roll_name := ""
+## Where its print stays alive, barely (map_sheet.gdshader): the sea, the rivers and the ships of the
+## art (assets/textures/map_alive/<sheet>.png, tools/make_map_alive.gd). None: the print lies still.
+@export var alive_mask: Texture2D
 
 ## 1 lies flat, 0 is all rolled up at the top edge.
 var open := 0.0:
@@ -84,6 +87,8 @@ var _moving: Dictionary[StringName, Tween] = {}
 
 func _ready() -> void:
 	_paper.set_shader_parameter(&"sheet_tex", _page.get_texture())
+	_paper.set_shader_parameter(&"alive_mask", alive_mask)
+	_paper.set_shader_parameter(&"alive_phase", alive_mask)
 	open = open  # The paper, the core and the roll's tag as `open` has them (rolled up), before anyone sets it.
 	lift = lift
 	for child in $Things.get_children():

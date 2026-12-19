@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://entities/map_table/map_sheet.tscn" id="1_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/maps/world_map.svg" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/textures/map_alive/world.png" id="alive_mask"]
 [ext_resource type="PackedScene" path="res://entities/map_table/props/site_token.tscn" id="3_thing"]
 [ext_resource type="Texture2D" path="res://assets/sprites/maps/world_owned/kohlmark.svg" id="layer_kohlmark"]
 [ext_resource type="Script" path="res://entities/map_table/world_register.gd" id="4_register"]
@@ -74,6 +75,7 @@ script = ExtResource("4_register")
 id = &"world"
 title = "World markets chart"
 roll_name = "WORLD"
+alive_mask = ExtResource("alive_mask")
 
 [node name="Art" parent="Page/Sheet" index="0"]
 texture = ExtResource("2_art")
