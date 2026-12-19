@@ -584,6 +584,17 @@ func _count(mask: Image, channel: int) -> int:
 	return n
 
 
+func test_a_sheet_without_living_water_prints_its_page_once() -> void:
+	# No alive mask (the depot, the war sheets, the slips): the shader's fallback must read A = 0, or
+	# the whole page counts as a ship's hull and is read off, doubled and sliding.
+	var code: String = (load("res://assets/shaders/map_sheet.gdshader") as Shader).code
+	for uniform: String in ["alive_mask", "alive_phase"]:
+		var hint := RegEx.create_from_string("uniform sampler2D %s : (\\w+)" % uniform).search(code)
+		assert_str(hint.get_string(1)).override_failure_message(uniform).is_equal("hint_default_transparent")
+	var depot := auto_free((load("res://entities/war/depot/depot_sheet.tscn") as PackedScene).instantiate()) as MapSheet
+	assert_object(depot.alive_mask).is_null()
+
+
 func test_the_world_and_every_country_sheet_keep_their_sea_alive_and_only_off_the_land() -> void:
 	for id: String in SHEETS:
 		var sheet := _sheet(id)
@@ -614,29 +625,31 @@ func test_rivers_flow_on_the_country_sheets_and_only_in_their_water() -> void:
 	assert_int(_count(_alive(_sheet("world")), 1)).is_equal(0)  # The world sheet prints no rivers.
 
 
-func test_ships_steam_along_their_lanes_on_the_world_sea_and_nowhere_else() -> void:
+func test_ships_stay_on_their_printed_spot_with_a_wake_running_behind_them() -> void:
 	var sheet := _sheet("world")
 	var mask := _alive(sheet)
-	var hulls := 0  # A over 0.75: the nine freighters' hulls; above 0: their lanes.
-	var lanes := 0
+	var hulls := 0  # A over 0.75: the nine freighters' hulls; above 0: the room round them and astern.
+	var room := 0
 	for y in range(0, mask.get_height(), 2):
 		for x in range(0, mask.get_width(), 2):
 			var a := mask.get_pixel(x, y).a
 			if a > 0.75:
 				hulls += 1
 			if a > 0.0:
-				lanes += 1
+				room += 1
 	assert_int(hulls).is_between(9 * 20, 9 * 200)
-	assert_int(lanes).is_greater(hulls * 3)  # Each hull has a lane well beyond it to steam along.
-	var paper: ShaderMaterial = sheet.get_node("Paper").material_override
-	# Each ship's reach is in its lane's A, scaled by the shader's ship_lane: the generator's SHIP_LANE.
-	var lane := RegEx.create_from_string("uniform float ship_lane = ([0-9.]+);").search(paper.shader.code)
-	assert_float(float(lane.get_string(1))).is_equal(120.0)
+	assert_int(room).is_greater(hulls)  # Room for the wake astern.
+	assert_int(room).is_less(hulls * 5)  # But no lane to steam along.
+	var code: String = (sheet.get_node("Paper").material_override as ShaderMaterial).shader.code
+	assert_str(code).not_contains("ship_lane")  # The hull is never read off along a lane.
+	assert_str(code).contains("uniform float wake_speed")  # Its wake runs.
+	var sway := RegEx.create_from_string("uniform float ship_sway = ([0-9.]+);").search(code)
+	assert_float(float(sway.get_string(1))).is_less_equal(2.0)  # It only rocks, inside its room.
 	for id: String in SHEETS.slice(2):
 		assert_int(_count(_alive(_sheet(id)), 3)).override_failure_message(id).is_equal(0)  # No ships there.
 
 
-func test_no_lettering_or_click_spot_moves_with_a_bobbing_ship() -> void:
+func test_no_lettering_or_click_spot_moves_with_a_rocking_ship() -> void:
 	for id: String in SHEETS:
 		if id == "war":
 			continue
@@ -648,7 +661,7 @@ func test_no_lettering_or_click_spot_moves_with_a_bobbing_ship() -> void:
 		for place: Dictionary in (_holdings() if id == "world" else _farm_sites(id)):
 			spots.append(Rect2(place.x - 60, place.y - 60, 120, 120))
 		var scale := MapSheet.SIZE * MapSheet.PIXELS_PER_METRE / Vector2(mask.get_size())
-		for y in mask.get_height():  # Every mask pixel a ship may bob in lies clear of them all.
+		for y in mask.get_height():  # Every mask pixel a ship may rock or wake in lies clear of them all.
 			for x in mask.get_width():
 				if mask.get_pixel(x, y).a > 0.0:
 					var room := Rect2(Vector2(x, y) * scale, scale)
