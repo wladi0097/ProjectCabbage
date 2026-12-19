@@ -88,6 +88,12 @@ func grabbable() -> bool:
 	return grabbed.get_connections().any(func(c: Dictionary) -> bool: return (c.callable as Callable).get_object() != self)
 
 
+## Only explains itself (a counter, a gauge, the price slate's board, the reminder slip, the map's clock):
+## nothing to press, reach for, carry or grab, so the hand keeps pointing over it.
+func info_only() -> bool:
+	return not (pressable or reach or carried or grabbable())
+
+
 ## Hovered, held or neither, the feel's target: (lift, press).
 func feel_target() -> Vector2:
 	if _held and (pressable or feel_hover) and not reach:
