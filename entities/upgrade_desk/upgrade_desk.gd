@@ -374,21 +374,23 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
+	{id = "tactics", price = 550000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
+		body = "You can keep placing staff in a hatched zone after the attack has started."},
+	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics"],
+		body = "New staff in the personnel depot: SENIOR ASSET. Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION."},
 	# The operations reviews (Projector.GATE_CARDS; user 2026-12-18: condensing to 8 and most chains
 	# done by the first war made income explode and every card and node an instant buy). The war line's
 	# unit cards each open a batch of chain ends on the projector and channel 2 as well (their `needs`);
-	# these two open the batches where no unit card fits. The unit card after each review needs it
-	# (SENIOR ASSETS the first, EXPRESS COURIERS the second), so every tier a gate card names is buyable
-	# the moment it is stamped (a 2026-12-19 save had the pult crews stamped and REVIEW I never dealt:
-	# what they named stayed hidden). Priced in tools/pace.py `ch3`: 1-2 min of income when they come.
-	{id = "ops_review_1", kind = "office", price = 350000, also = {findings = 20000}, farms = 10, title = "OPERATIONS REVIEW I", needs = ["world_map"],
-		body = "Opens on the projector: COMPACTED BULLION and PRESSED SAMPLES. On channel 2: FIFTH TRACTOR."},
-	{id = "tactics", price = 550000, also = {findings = 20000, stock = 15000}, farms = 10, title = "AUTHORISE TACTICAL ADJUSTMENTS", needs = ["unit_charge"],
-		body = "You can keep placing staff in a hatched zone after the attack has started."},
-	{id = "unit_senior", price = 900000, also = {findings = 100000}, farms = 11, title = "PROMOTE SENIOR ASSETS", needs = ["tactics", "ops_review_1"],
-		body = "New staff in the personnel depot: SENIOR ASSET. Opens on the projector: HIRE ASSOCIATE IX. On channel 2: VERTICAL INTEGRATION."},
-	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["unit_senior"],
-		body = "New staff in the personnel depot: CABBAGE-PULT CREW. Opens on the projector: CONDENSE III, PRESSED BULLION, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: SEED BEDS III."},
+	# these two open the batches where no unit card fits. REVIEW I comes after SENIOR ASSETS and holds
+	# what the pult crews used to open (user 2026-12-19: CONDENSE III and the rest on the review, dealt
+	# only after the senior assets); the pult crews only hire their unit. The unit card after each review
+	# needs it (CABBAGE-PULT CREWS the first, EXPRESS COURIERS the second) so the war line cannot run past
+	# a review. Priced in tools/pace.py `ch3`: 1-2 min of income when they come (REVIEW I's Findings 3.5
+	# min, as much as SENIOR ASSETS': the war cards' Findings only climb).
+	{id = "ops_review_1", kind = "office", price = 500000, also = {findings = 100000}, farms = 12, title = "OPERATIONS REVIEW I", needs = ["unit_senior"],
+		body = "Opens on the projector: CONDENSE III, COMPACTED BULLION, PRESSED BULLION, PRESSED SAMPLES, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: FIFTH TRACTOR and SEED BEDS III."},
+	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["ops_review_1"],
+		body = "New staff in the personnel depot: CABBAGE-PULT CREW."},
 	{id = "retreat", price = 1600000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},

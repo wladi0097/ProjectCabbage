@@ -1522,7 +1522,7 @@ func test_the_stamp_tag_stays_on_a_16_by_9_screen_in_every_language() -> void:
 	TranslationServer.set_locale(was)
 
 
-const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "ops_review_1", "tactics", "unit_senior", "unit_pult", "retreat", "ops_review_2", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge", "chute_panel"]
+const CHAPTER_3 := ["market_intelligence", "cash_holding", "big_ideas", "archive_capacity", "map_readout", "condense", "structured_farm", "negotiation", "research_light", "bribery", "home_review", "war_mode", "world_map", "no_taxes", "sea_lanes", "route_planning", "unit_charge", "bigger_armies", "tactics", "unit_senior", "ops_review_1", "unit_pult", "retreat", "ops_review_2", "unit_courier", "stars", "annexed_grid", "farm_shortcut", "coin_merge", "token_merge", "chute_panel"]
 ## Chapter 3's main line as it is dealt: stamping each entry's first list (in that order) leaves its second on offer.
 const CHAPTER_3_DEALS := [[[], ["market_intelligence"]], [["market_intelligence"], ["cash_holding", "big_ideas", "archive_capacity"]],
 		[["cash_holding", "big_ideas", "archive_capacity"], ["condense", "structured_farm"]], [["condense"], ["structured_farm", "negotiation"]],
@@ -2232,9 +2232,11 @@ func test_nothing_waits_on_faster_to_our_farms() -> void:
 ## one card after the other beside the first law and the sea lanes, never behind them, each needing
 ## more farms; stars waits for its end.
 func test_the_war_line_starts_with_the_world_map_and_deals_one_card_at_a_time_without_waiting_for_the_first_law() -> void:
-	var save := _all_stamped_but(["no_taxes", "sea_lanes", "stars", WAR_EVENT_CARD] + CHAPTER_3_WAR)
+	var save := _all_stamped_but(["no_taxes", "sea_lanes", "stars", WAR_EVENT_CARD, "ops_review_1"] + CHAPTER_3_WAR)
 	save.farms_owned = _home_farms(UpgradeDesk.Events.HOME_SITES)  # Every home farm: no paper for bigger armies yet.
-	for id: String in CHAPTER_3_WAR:  # NO MORE TAXES left on the desk: the war line goes on without it.
+	var line := CHAPTER_3_WAR.duplicate()
+	line.insert(line.find("unit_pult"), "ops_review_1")  # The review between the senior assets and the pult crews.
+	for id: String in line:  # NO MORE TAXES left on the desk: the war line goes on without it.
 		assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).override_failure_message(id).is_equal(["no_taxes", id])
 		save.stamped.append(id)
 	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).is_equal(["no_taxes"])
@@ -2467,8 +2469,8 @@ func test_every_war_phase_card_fits_the_biggest_findings_archive_and_the_biggest
 
 
 ## The war cards in the order they come (the war line, then the laws and the end).
-const WAR_RAMP := ["war_mode", "world_map", "route_planning", "unit_charge", "ops_review_1", "tactics",
-		"unit_senior", "unit_pult", "retreat", "ops_review_2", "no_taxes", "bigger_armies", "sea_lanes", "unit_courier", "annexed_grid", "stars"]
+const WAR_RAMP := ["war_mode", "world_map", "route_planning", "unit_charge", "tactics",
+		"unit_senior", "ops_review_1", "unit_pult", "retreat", "ops_review_2", "no_taxes", "bigger_armies", "sea_lanes", "unit_courier", "annexed_grid", "stars"]
 
 
 func test_the_war_cards_findings_climb_card_by_card_from_a_few_thousand() -> void:
@@ -3570,14 +3572,20 @@ func _step(seconds: float) -> void:
 
 
 ## A unit card names the new staff first, exactly as the depot spells it (the depot explains what it
-## does), then what it opens on the projector and channel 2 (user 2026-12-18), no flavour.
+## does), then what it opens on the projector and channel 2 (user 2026-12-18), no flavour. The pult
+## crews open nothing more (user 2026-12-19: what they opened is OPERATIONS REVIEW I's).
 func test_unit_cards_just_name_the_new_unit() -> void:
 	for unit: String in WarRules.UNIT_CARD:
 		if unit != "field_associate":
-			var body: String = UpgradeDesk.card_data(WarRules.UNIT_CARD[unit]).body
+			var card: String = WarRules.UNIT_CARD[unit]
+			var body: String = UpgradeDesk.card_data(card).body
 			# One line, no flavour above it: the new unit first, then what it opens.
-			assert_str(body).starts_with("New staff in the personnel depot: %s. Opens on the projector: " % DepotSheet.NAMES[unit])
-			assert_str(body).not_contains("\n").contains("On channel 2: ")
+			assert_str(body).not_contains("\n").starts_with("New staff in the personnel depot: %s." % DepotSheet.NAMES[unit])
+			if card in Projector.GATE_CARDS:
+				assert_str(body).contains(". Opens on the projector: ").contains("On channel 2: ")
+			else:
+				assert_str(body).is_equal("New staff in the personnel depot: %s." % DepotSheet.NAMES[unit])
+	assert_array(Projector.GATE_CARDS).not_contains(["unit_pult"])
 
 
 ## Mid-war (a 2026-12-19 save): the pult crews stamped at 14 farms, OPERATIONS REVIEW I never was.
@@ -3615,7 +3623,7 @@ func test_a_card_whose_conditions_are_met_is_dealt_even_when_the_war_line_keeps_
 	assert_array(_ids(desk._offered)).contains(["ops_review_1", "sea_lanes"])
 
 
-func test_an_old_save_past_ten_farms_without_operations_review_one_gets_it_offered() -> void:
+func test_an_old_save_with_the_pult_crews_but_without_operations_review_one_gets_it_offered() -> void:
 	var save := _mid_war()
 	save.offered = PackedStringArray(["sea_lanes", "stars", "retreat"])  # The tray it was saved with.
 	SaveManager.save = save
@@ -3637,6 +3645,17 @@ func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_
 	mid.stamped = PackedStringArray(["war_mode", "world_map"])
 	UpgradeDesk.migrate(mid)
 	assert_bool(mid.stamped.has("ops_review_1")).is_false()
+
+
+func test_operations_review_one_is_dealt_only_after_promote_senior_assets_and_the_pult_crews_wait_for_it() -> void:
+	# User 2026-12-19: the review holds what the pult crews opened, and comes after the senior assets.
+	var save := _all_stamped_but(["unit_senior", "ops_review_1", "unit_pult"])
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).not_contains(["ops_review_1", "unit_pult"])
+	save.stamped.append("unit_senior")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["ops_review_1"]).not_contains(["unit_pult"])
+	save.stamped.append("ops_review_1")
+	assert_array(_next(save.stamped, UpgradeDesk.CARDS.size(), save)).contains(["unit_pult"])
+	assert_array(UpgradeDesk.card_data("unit_senior").needs).not_contains(["ops_review_1"])
 
 
 func test_bribery_costs_350k_so_the_fifth_farm_follows_the_fourth_within_about_ten_minutes() -> void:

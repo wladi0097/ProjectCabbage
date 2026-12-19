@@ -1800,7 +1800,7 @@ func test_the_plain_condense_chain_stops_at_eight_until_the_annexed_grid_card_is
 
 ## A save past the war with every card but the ones that open chain ends (and what follows them), rich.
 func _before_the_gates() -> SaveGame:
-	var save := _stamped_but(Projector.GATE_CARDS + [Projector.GRID_CARD, "stars"])
+	var save := _stamped_but(Projector.GATE_CARDS + ["unit_pult", Projector.GRID_CARD, "stars"])
 	save.coins = 100000000
 	save.coin_limit = 1000000000
 	save.findings = 10000000
@@ -1810,22 +1810,18 @@ func _before_the_gates() -> SaveGame:
 	return save
 
 
-func test_the_golden_and_research_steps_wait_for_the_ten_farm_review_and_condense_three_for_the_cabbage_pult_crews() -> void:
+func test_condense_three_and_the_golden_and_research_steps_wait_for_operations_review_one_not_the_pult_crews() -> void:
+	# User 2026-12-19: OPERATIONS REVIEW I holds everything the pult crews had besides their unit.
 	var save := _before_the_gates()
 	for id: String in ["condense_2", "condense_gold", "condense_research", "condense_research_3"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
 	assert_int(save.condense).is_equal(3)
-	for id: String in ["condense_3", "condense_gold_3", "condense_research_4"]:
+	save.stamped.append_array(["unit_senior", "unit_pult"])  # A save from before: the pult crews alone open nothing.
+	for id: String in ["condense_3", "condense_gold_3", "condense_gold_4", "condense_research_4", "condense_research_6"]:
 		assert_bool(Projector.is_shown(id, save)).override_failure_message(id).is_false()
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_false()
-	assert_int(UpgradeDesk.card_data("ops_review_1").farms).is_equal(10)
-	save.stamped.append_array(["ops_review_1", "unit_senior"])
-	for id: String in ["condense_gold_3", "condense_research_4"]:
-		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
-	# CONDENSE III is the pult crews' (user 2026-12-19: it made the pacing better).
-	assert_bool(Projector.is_shown("condense_3", save)).is_false()
-	save.stamped.append("unit_pult")
-	for id: String in ["condense_3", "condense_gold_4", "condense_research_6"]:
+	save.stamped.append("ops_review_1")
+	for id: String in ["condense_3", "condense_gold_3", "condense_gold_4", "condense_research_4", "condense_research_6"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
 	assert_int(save.condense).is_equal(4)
 	assert_int(save.golden_condense).is_equal(4)
@@ -1834,7 +1830,7 @@ func test_the_golden_and_research_steps_wait_for_the_ten_farm_review_and_condens
 
 func test_condense_four_waits_for_operations_review_two_and_five_for_the_express_couriers() -> void:
 	var save := _before_the_gates()
-	save.stamped.append_array(["ops_review_1", "unit_senior", "unit_pult"])
+	save.stamped.append_array(["unit_senior", "ops_review_1", "unit_pult"])
 	for id: String in ["condense_2", "condense_3", "condense_gold", "condense_gold_3", "condense_gold_4", "condense_research",
 			"condense_research_3", "condense_research_4", "condense_research_6"]:
 		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
@@ -1877,7 +1873,7 @@ func _opened_by(card: String) -> Array:
 
 
 func test_the_war_phase_keeps_projector_and_farm_tree_unlocks_coming() -> void:
-	# A save had most strands done by the first war (user 2026-12-18): every unit card of the war line
+	# A save had most strands done by the first war (user 2026-12-18): the war line's gate cards (Projector.GATE_CARDS)
 	# and the two operations reviews, each at more farms than the last, opens a batch on both trees; the
 	# coin limit steps wait for war cards too.
 	var farms := 0
@@ -1931,10 +1927,15 @@ func test_every_tier_a_gate_card_names_is_buyable_right_after_stamping_it() -> v
 				.contains_exactly_in_any_order(projector.map(func(id: String) -> String: return Projector.node_data(id).title))
 		assert_array(_named(data.body, "On channel 2: ")).override_failure_message(card) \
 				.contains_exactly_in_any_order(channel_2.map(func(id: String) -> String: return FarmTree.node_data(id).title))
+		# A card may name a step and the next one in its chain (REVIEW I: COMPACTED, then PRESSED BULLION):
+		# all of them can be bought, one after the other, with no other gate card stamped.
+		save.coins = 1 << 40
+		save.findings = 1 << 40
+		_buy_all(save)
 		for id: String in projector:
-			assert_bool(Projector.can_hold(id, save)).override_failure_message("%s: %s %s" % [card, id, Projector.requirement(id, save)]).is_true()
+			assert_bool(Projector.is_bought(id, save)).override_failure_message("%s: %s %s" % [card, id, Projector.requirement(id, save)]).is_true()
 		for id: String in channel_2:
-			assert_bool(FarmTree.can_hold(id, save)).override_failure_message("%s: %s %s" % [card, id, FarmTree.requirement(id, save)]).is_true()
+			assert_bool(FarmTree.is_bought(id, save)).override_failure_message("%s: %s %s" % [card, id, FarmTree.requirement(id, save)]).is_true()
 
 
 ## Every desk card `card` needs, directly or through its needs.

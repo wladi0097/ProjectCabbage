@@ -353,7 +353,7 @@ func test_the_mat_never_holds_more_than_eight_cabbages() -> void:
 
 func test_the_plain_condense_chain_starts_off_the_department_and_raises_what_a_cabbage_holds_to_three_then_four() -> void:
 	var save := _condensing()
-	save.stamped = PackedStringArray(["projector", "family_farm", "big_ideas", "condense", "unit_pult"])  # III: the cabbage-pult crews.
+	save.stamped = PackedStringArray(["projector", "family_farm", "big_ideas", "condense", "ops_review_1"])  # III: OPERATIONS REVIEW I.
 	save.coins = 100000000
 	save.tree_bought.append("coin_limit_2")  # III waits for WALL SAFE: dearer than the cash card's purse.
 	for step: Array in [["condense_2", 3], ["condense_3", 4]]:
