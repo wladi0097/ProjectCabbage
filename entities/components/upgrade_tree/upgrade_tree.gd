@@ -652,6 +652,9 @@ static func mouse_left(page: SubViewport) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_heard = Engine.get_process_frames()
+		# What hears the mouse has it. On a page (depot, TV) whose host let go (mouse_left) the page
+		# still thinks the mouse is on the tree and sends no second MOUSE_ENTER on the way back.
+		_mouse_in = true
 	var button := event as InputEventMouseButton
 	var save: SaveGame = SaveManager.save
 	var lit := light > 0.9

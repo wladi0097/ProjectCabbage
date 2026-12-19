@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/war/depot/depot_sheet.tscn")
+const HandScript := preload("res://globalScripts/hand.gd")
 
 var _real_save: SaveGame
 var _locale: String
@@ -153,6 +154,25 @@ func test_hovering_a_research_node_shows_the_trees_own_popup_and_no_hint_slip() 
 	assert_str(sheet.hint(&"research:fa_hp_1")).is_empty()
 	_mouse_on_node(sheet, "")
 	assert_str(tree._hovered).is_equal("")
+
+
+## The map table's mouse moving to art pixel `at` on the sheet: the window hears it, then the sheet.
+func _map_mouse(sheet: DepotSheet, at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	get_window().window_input.emit(motion)
+	sheet.take_mouse(motion, at)
+
+
+func test_over_the_depot_sheets_tree_the_desk_hand_steps_aside_for_the_system_cursor_every_time() -> void:
+	var sheet := _sheet()
+	var tree := sheet.get_node("Page/Sheet/Tree") as UpgradeTree
+	var on_tree: Vector2 = sheet._art_rect(tree).get_center()
+	for visit in 3:  # Onto the tree, off it (the columns), and back: each time again.
+		_map_mouse(sheet, on_tree)
+		assert_object(Hand.tree_under_mouse()).is_same(tree)
+		assert_bool(HandScript.shows_hand(true, Hand.tree_under_mouse())).is_false()
+		_map_mouse(sheet, _hire(sheet))
+		assert_object(Hand.tree_under_mouse()).is_null()
 
 
 func test_short_of_cabbages_the_requisition_box_says_so() -> void:
