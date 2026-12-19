@@ -1099,3 +1099,17 @@ func test_the_ink_line_runs_along_the_edge_by_length() -> void:
 	assert_int(half.size()).is_equal(2)
 	assert_vector(half[1][1]).is_equal_approx(Vector2(10, 10), Vector2.ONE * 0.01)
 	assert_vector(UpgradeTree.path_part(path, 1.0)[-1][1]).is_equal_approx(Vector2(10, 30), Vector2.ONE * 0.01)
+
+
+func test_a_heading_pill_takes_its_themes_colour_else_the_trees_accent() -> void:
+	var tree := _tree(Projector, SaveGame.new())
+	var archive: Array = Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "archive_1")]
+	assert_that(UpgradeTree.theme_tint(archive, tree.accent)).is_equal(Projector.LAB)
+	assert_that(UpgradeTree.theme_tint(["PLAIN", Vector2.ZERO, []], tree.accent)).is_equal(tree.accent)
+
+
+func test_trees_without_family_colours_keep_the_single_accent_and_no_sub_headings() -> void:
+	for rules: Script in [FarmTree, SurveyTree, DepotResearch, OtherCurrencies]:
+		assert_array(UpgradeTree.subheadings(rules)).override_failure_message(str(rules)).is_empty()
+		for heading: Array in rules.THEMES:
+			assert_int(heading.size()).override_failure_message(heading[0]).is_less_equal(4)

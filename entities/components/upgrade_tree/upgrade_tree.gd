@@ -890,9 +890,18 @@ func _draw_headings(canvas: CanvasItem) -> void:
 			continue
 		var heading := Num.home_size(rules.THEMES[i][0], _plate_font(r), font)
 		var box := theme_plate(rules.THEMES[i], unit, r, font)
-		_draw_plate(canvas, box, accent, Color(ink, 0.6), 2.0)
+		_draw_plate(canvas, box, theme_tint(rules.THEMES[i], accent), Color(ink, 0.6), 2.0)
 		canvas.draw_string(font, Vector2(box.position.x, box.get_center().y + heading * 0.36), tr(rules.THEMES[i][0]),
 				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, heading, ink)
+	# A mixed branch's sub-headings, each in its part's colour, showing with its first node.
+	for sub: Array in subheadings(rules):
+		if not _shown.has(sub[1]):
+			continue
+		var type_size := Num.home_size(sub[0], _plate_font(r), font)
+		var box := sub_plate(rules, sub, unit, r, font)
+		_draw_plate(canvas, box, sub[3], Color(ink, 0.6), 2.0)
+		canvas.draw_string(font, Vector2(box.position.x, box.get_center().y + type_size * 0.36), tr(sub[0]),
+				HORIZONTAL_ALIGNMENT_CENTER, box.size.x, type_size, ink)
 	# The hub: a cabbage cross-section, the one green thing on the tree.
 	canvas.draw_circle(Vector2.ZERO, r * 1.1, accent)
 	canvas.draw_circle(Vector2.ZERO, r * 1.1, ink, false, 3.0, true)
@@ -912,7 +921,8 @@ func _queue_nodes(save: SaveGame, unit: Vector2) -> void:
 			_layer.add_child(item)
 			item.draw.connect(_draw_item.bind(node, item))
 			_items[node.id] = item
-	var headings: Array = [unit, TranslationServer.get_locale(), _themes_shown]
+	var headings: Array = [unit, TranslationServer.get_locale(), _themes_shown,
+			subheadings(rules).map(func(sub: Array) -> bool: return _shown.has(sub[1]))]
 	if headings != _headings_key:
 		_headings_key = headings
 		_headings.queue_redraw()
@@ -984,6 +994,28 @@ static func path_part(segments: Array, part: float) -> Array:
 		out.append([segment[0], (segment[0] as Vector2).move_toward(segment[1], left)])
 		left -= length
 	return out
+
+
+## A THEMES entry's family colour (its optional 5th field), else `fallback` (the tree's accent).
+static func theme_tint(heading: Array, fallback: Color) -> Color:
+	return heading[4] if heading.size() > 4 else fallback
+
+
+## Tree `tree`'s sub-headings ([title, root, fraction, colour]: Projector.SUBHEADINGS), or none: pills
+## naming and colouring the parts of a branch that gives more than one thing.
+static func subheadings(tree: Script) -> Array:
+	return tree.get_script_constant_map().get("SUBHEADINGS", [])
+
+
+## A sub-heading's spot (as a node's `at`): `fraction` of the way from its heading to its root.
+static func sub_spot(tree: Script, sub: Array) -> Vector2:
+	var heading: Array = tree.THEMES[theme_of(tree.THEMES, sub[1])]
+	return (heading[1] as Vector2).lerp(tree.node_data(sub[1]).at, sub[2])
+
+
+## A sub-heading's plate at wheel scale `unit` and node radius `r` (a heading's, on its spot).
+static func sub_plate(tree: Script, sub: Array, unit: Vector2, r: float, face: Font = FONT) -> Rect2:
+	return theme_plate([sub[0], sub_spot(tree, sub)], unit, r, face)
 
 
 ## The index of the heading in `themes` whose first nodes include `id`, or -1.
