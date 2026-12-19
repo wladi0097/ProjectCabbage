@@ -1001,8 +1001,8 @@ func test_start_haggling_and_its_icon_fit_their_box_in_every_language() -> void:
 	var font := word.get_theme_font(&"font")
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
-		for key: String in ["START HAGGLING", "RESUME HAGGLING", "NEGOTIATION RECORD"]:
-			var text := tr(key)
+		for key: String in ["START HAGGLING", "RESUME HAGGLING", "NEGOTIATION RECORD"] + FarmDeed.BUSY.values():
+			var text := tr(key).replace("%s", "K-8")
 			var size := (word as FitLabel).size_for(text)  # A long line shrinks onto one line.
 			var lines := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, word.size.x, size, -1, TextServer.BREAK_WORD_BOUND)
 			assert_float(lines.y).override_failure_message("%s in %s" % [text, locale]).is_less_equal(word.size.y)
@@ -1416,31 +1416,80 @@ func test_a_farm_we_own_does_not_react_to_the_mouse() -> void:
 	assert_str(sheet.deed_site()).is_equal(&"")  # No deed.
 
 
-func test_each_farm_keeps_its_own_negotiation() -> void:
+func test_a_second_haggle_is_refused_while_one_is_open() -> void:
 	SaveManager.save = _haggling()
 	var save := SaveManager.save
 	FarmRegister.offer(save, &"K-2", 10000)
-	assert_str(FarmRegister.tender(save, &"K-7")).is_equal("stock")  # Every other owner still hears offers.
-	FarmRegister.offer(save, &"K-7", 1)
-	FarmRegister.offer(save, &"K-7", 1)
-	assert_array(Array(FarmRegister.offers(save, &"K-2"))).is_equal([10000])
-	assert_array(Array(FarmRegister.offers(save, &"K-7"))).is_equal([1, 1])
-	assert_int(FarmRegister.offers_left(save, &"K-2")).is_equal(FarmRegister.ROUNDS - 1)
-	assert_int(FarmRegister.offers_left(save, &"K-7")).is_equal(FarmRegister.ROUNDS - 2)
-	assert_int(FarmRegister.price(save, &"K-2").coins).is_less(200000)
-	assert_int(FarmRegister.price(save, &"K-7").coins).is_greater(FarmRegister.asking(save, &"K-7").coins)  # The bad offers stick to his farm.
+	assert_str(FarmRegister.open_deal(save, &"K-7")).is_equal(&"K-2")
+	assert_str(FarmRegister.open_deal(save, &"K-2")).is_equal(&"")  # His own deal does not block him.
+	var stock := save.stock
+	assert_int(FarmRegister.offer(save, &"K-7", 100)).is_equal(-1)
+	assert_int(save.stock).is_equal(stock)  # Nothing taken.
+	assert_array(Array(FarmRegister.offers(save, &"K-7"))).is_empty()
+	assert_dict(FarmRegister.price(save, &"K-7")).is_equal(FarmRegister.asking(save, &"K-7"))
 	var sheet := _register()
 	sheet.press(&"K-7")
-	assert_bool((sheet.get_node("Deed/Page/Form/Start") as Control).visible).is_true()
+	assert_str(_form(sheet, "Start/Word").text).is_equal("ALREADY NEGOTIATING FOR K-2")
+	sheet.press(FarmRegister.HAGGLE)
+	var deed := sheet.get_node("Deed") as FarmDeed
+	assert_bool(deed.haggling).is_false()  # The letter stays away.
+	assert_object(deed._blinking).is_not_null()
+	assert_bool((sheet.get_node("Deed/Denied") as SoundCue).playing).is_true()
+	assert_bool((sheet.get_node("Flash/Refuse") as SoundCue).playing).is_true()  # Its token shakes its head.
+	sheet.press(&"K-2")  # His own deal opens as ever.
 	assert_str(_form(sheet, "Start/Word").text).is_equal("RESUME HAGGLING")
-	assert_str(sheet.spot_at(_spot(sheet, FarmRegister.HAGGLE))).is_equal(FarmRegister.HAGGLE)
-	assert_int(_slips(sheet).get_child_count()).is_equal(2)
-	sheet.press(&"K-2")  # Another owner's letter: his own replies.
-	assert_int(_slips(sheet).get_child_count()).is_equal(1)
-	assert_str(_record(sheet, "Owner").text).is_equal("Owner: " + FarmRegister.owner_of(&"K-2"))
-	assert_bool(FarmRegister.buy(save, &"K-7")).is_true()  # A farm bought: every owner starts over.
-	assert_dict(save.haggles).is_empty()
+	sheet.press(FarmRegister.HAGGLE)
+	assert_bool(deed.haggling).is_true()
+
+
+func test_a_second_bribe_is_refused_while_one_is_open() -> void:
+	SaveManager.save = _haggling(4)
+	var save := SaveManager.save
+	assert_str(FarmRegister.tender(save, &"K-2")).is_equal("coins")
+	FarmRegister.offer(save, &"K-2", 15000)
+	var coins := save.coins
+	assert_int(FarmRegister.offer(save, &"K-7", 15000)).is_equal(-1)
+	assert_int(save.coins).is_equal(coins)
+	var sheet := _register()
+	sheet.press(&"K-7")
+	assert_str(_form(sheet, "Start/Word").text).is_equal("ENVELOPE ALREADY OUT FOR K-2")
+	sheet.press(FarmRegister.HAGGLE)
+	assert_bool((sheet.get_node("Deed") as FarmDeed).haggling).is_false()
+
+
+func test_a_deal_whose_owner_hears_no_more_offers_frees_the_next_and_its_price_lapses() -> void:
+	var save := _haggling()
+	for i in FarmRegister.ROUNDS:
+		FarmRegister.offer(save, &"K-2", 25)
+	assert_int(FarmRegister.offers_left(save, &"K-2")).is_equal(0)
+	assert_str(FarmRegister.open_deal(save, &"K-7")).is_equal(&"")
+	assert_int(FarmRegister.offer(save, &"K-7", 25)).is_not_equal(-1)
+	assert_array(save.haggles.keys()).is_equal(["K-7"])  # One deal on file: K-2 is at his asking price again.
 	assert_dict(FarmRegister.price(save, &"K-2")).is_equal(FarmRegister.asking(save, &"K-2"))
+	assert_str(FarmRegister.open_deal(save, &"K-2")).is_equal(&"K-7")
+
+
+func test_buying_any_farm_frees_the_open_deal() -> void:
+	var save := _haggling()
+	FarmRegister.offer(save, &"K-2", 10000)
+	assert_bool(FarmRegister.buy(save, &"K-7")).is_true()  # Another farm at its asking price.
+	assert_str(FarmRegister.open_deal(save, &"K-8")).is_equal(&"")
+	assert_int(FarmRegister.offer(save, &"K-8", 50)).is_not_equal(-1)
+
+
+func test_an_old_save_with_several_open_haggles_keeps_only_the_last_one_started() -> void:
+	var old := _haggling()
+	old.migration = 16
+	old.haggles = {"K-2": {price = 0, offers = PackedInt32Array([10000])}, "K-7": {price = 0, offers = PackedInt32Array([1, 1])}, "K-8": {price = 0, offers = PackedInt32Array([50])}}
+	var path := "user://haggles_several_test.tres"
+	assert_int(ResourceSaver.save(old, path)).is_equal(OK)
+	var loaded: SaveGame = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	UpgradeDesk.migrate(loaded)
+	assert_array(loaded.haggles.keys()).is_equal(["K-8"])
+	assert_array(Array(FarmRegister.offers(loaded, &"K-8"))).is_equal([50])
+	assert_dict(FarmRegister.price(loaded, &"K-2")).is_equal(FarmRegister.asking(loaded, &"K-2"))
+	assert_str(FarmRegister.open_deal(loaded, &"K-2")).is_equal(&"K-8")
 
 
 func test_haggling_with_one_owner_leaves_another_owners_price_alone() -> void:

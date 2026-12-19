@@ -292,7 +292,8 @@ extends Resource
 @export var farms_owned := PackedStringArray()
 ## The negotiations for the next farm (FarmRegister.haggle), one per owner: site id -> {price = the
 ## coin price his offers have left it at (0: still the asking price), offers = every offer made to
-## him, in order (PackedInt32Array: cabbages, or coins for a bribe)}. All start over when a farm is
+## him, in order (PackedInt32Array: cabbages, or coins for a bribe)}. One deal at a time: at most
+## one owner is on file (FarmRegister.open_deal). All start over when a farm is
 ## bought. What an owner has in mind is never saved: it follows from `created`, the farms owned and
 ## the site, so reloading cannot change it.
 @export var haggles := {}
@@ -540,7 +541,7 @@ extends Resource
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
 
-const MIGRATION := 16
+const MIGRATION := 17
 ## The save field that caps each capped one (room, earn).
 const LIMITS := {&"coins": &"coin_limit", &"findings": &"findings_limit"}
 
