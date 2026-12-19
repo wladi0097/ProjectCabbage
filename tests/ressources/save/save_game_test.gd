@@ -565,3 +565,12 @@ func test_the_first_golden_throws_of_chapter_3_still_pay_in_full() -> void:
 	assert_float(early[0]).is_equal(early[2])
 	assert_float(early[1]).is_equal(early[3])
 	assert_float(early[2]).is_greater(0.02)  # More than a fiftieth of the purse, untouched.
+
+
+func test_a_farms_lost_fight_count_survives_a_save_and_a_reload_and_a_new_game_has_none() -> void:
+	var save := SaveGame.new()
+	assert_dict(save.war_fails).is_empty()
+	save.war_fails = {&"K-6": 3}
+	assert_int(ResourceSaver.save(save, ROUND_TRIP_PATH)).is_equal(OK)
+	var loaded := SafeResourceLoader.load(ROUND_TRIP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	assert_int(int(loaded.war_fails[&"K-6"])).is_equal(3)

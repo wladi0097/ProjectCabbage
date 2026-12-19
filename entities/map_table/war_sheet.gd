@@ -322,6 +322,7 @@ static func win(save: SaveGame, farm_id: StringName) -> bool:
 ## in `save`'s memo counters (wars_won...).
 static func tally(save: SaveGame, site: StringName, report: Dictionary) -> void:
 	if report.won:
+		save.war_fails.erase(site)
 		save.wars_won += 1
 		var country := World.country_of(site)
 		save.countries_annexed += int(country != World.HOME and World.owns_all(save, country))
@@ -331,6 +332,7 @@ static func tally(save: SaveGame, site: StringName, report: Dictionary) -> void:
 		save.associate_wins += int(sent.size() == 1 and sent.has("field_associate") and save.stamped.has(WarRules.UNIT_CARD.pult_crew))
 		return
 	save.wars_lost += 1
+	save.war_fails[site] = int(save.war_fails.get(site, 0)) + 1
 	if report.retreat:
 		save.quick_retreats += int(report.seconds <= QUICK_RETREAT)
 	else:
@@ -373,6 +375,8 @@ func begin(farm_id: StringName, chosen: Dictionary) -> void:
 	for b in fight.buildings:  # A camp's defences: stronger by its buff (1 on a farm).
 		b.hp *= _buff
 		b.max_hp *= _buff
+	if not camp:
+		fight.enemy_damage_mult = WarFight.mercy(int(save.war_fails.get(farm, 0)))
 	for k in units.size():
 		var holder := FightView.figure(units[k])
 		_view.figures.add_child(holder)
