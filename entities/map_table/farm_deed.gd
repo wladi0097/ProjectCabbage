@@ -50,6 +50,8 @@ const HAGGLE_TURN := 0.03
 const HAGGLE_LIFT := 0.006
 ## The record's page to the deed's pixels.
 const HAGGLE_PAGE := Transform2D(HAGGLE_TURN, HAGGLE_AT)
+## START HAGGLING while a deal with another farm is open (print_haggle), by what is offered.
+const BUSY := {"stock": "ALREADY NEGOTIATING FOR %s", "coins": "ENVELOPE ALREADY OUT FOR %s"}
 ## The small print of a deed nobody haggles over.
 const SMALL_PRINT := "The seller confirms that the transfer is voluntary."
 ## The paper's forms (letter; translation keys): the deed of transfer, and the WAR ORDER for a farm
@@ -401,9 +403,10 @@ func count_tick() -> void:
 ## far (`replies`: each {offered, mood, line} in words, NegotiationLetter.print_letter), how many more
 ## offers he hears (`left`), the coin price first `asked` (ASKED beside the price once it has moved),
 ## what is in stock or the purse (`have`) and the letter's small print, `note` (a key). The deed's
-## band says START HAGGLING, after an offer how it stands. Call it after print_price: the letter
-## prints the price as it stands.
-func print_haggle(paid_in := "", size := 0, owner_name := "", replies: Array = [], left := 0, asked := 0, have := 0, note := "Cabbages offered are not returned.") -> void:
+## band says START HAGGLING, after an offer how it stands; while a deal with another farm is open
+## (`elsewhere`: its code, FarmRegister.open_deal) that one is named instead. Call it after
+## print_price: the letter prints the price as it stands.
+func print_haggle(paid_in := "", size := 0, owner_name := "", replies: Array = [], left := 0, asked := 0, have := 0, note := "Cabbages offered are not returned.", elsewhere := "") -> void:
 	var on := paid_in != ""
 	_start.visible = on
 	var moved: bool = on and bill.get("coins", asked) != asked
@@ -411,6 +414,8 @@ func print_haggle(paid_in := "", size := 0, owner_name := "", replies: Array = [
 	if not on:
 		return
 	_start_word.text = tr("START HAGGLING" if replies.is_empty() else ("RESUME HAGGLING" if left > 0 else "NEGOTIATION RECORD"))
+	if elsewhere != "":
+		_start_word.text = tr(BUSY[paid_in]) % elsewhere
 	_start_envelope.visible = paid_in == "coins"  # The bribe's sign; a handshake for cabbages.
 	_start_handshake.visible = paid_in != "coins"
 	_asked.text = tr("ASKED %s") % ("$" + Num.text(asked))

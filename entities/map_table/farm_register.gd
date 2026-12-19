@@ -56,9 +56,13 @@ extends MapSheet
 ## it is coins in an envelope (tender). The owner (OWNERS names him) has a number in mind (wanted:
 ## drawn per site between HAGGLES' `low` and `high`, dearer farms higher and wider, times the site's
 ## WORTH: a dear site is harder to talk down; never shown, and fixed by the save's `created`, so a
-## reload cannot change it). Every owner keeps his own negotiation (haggle: the price his offers
-## left, the offers made), so all of them can be haggled with at once and a bad offer stays with
-## his farm. What is offered is gone either way (offer). At least his number: the
+## reload cannot change it). Only one deal is open at a time (open_deal; the user, 2026-12-19:
+## haggling everyone at once and buying later skipped the haggle -> bribery -> war order): while one
+## owner still hears offers, START HAGGLING on any other deed prints who is being talked to and a
+## press on it is refused; an offer to another owner is refused too. A deal closes when its farm
+## (any farm) is bought or when its owner hears no more offers (offers_left: all ROUNDS made, or the
+## floor); the first offer to the next owner then lets the old one's price lapse, so the save holds
+## at most one negotiation (haggle: the price his offers left, the offers made). What is offered is gone either way (offer). At least his number: the
 ## price drops; less: it goes up (MOOD_STEP, in percent of the asking price, between PRICE_FLOOR
 ## and PRICE_CEILING; the ceiling may be more than the purse holds, the next TREASURY step holds it).
 ## Each reply slip prints that step (step_text, replayed from the moods: steps). His mood is stamped on
@@ -490,22 +494,40 @@ static func step_text(step: int) -> String:
 
 ## Puts `amount` (cabbages from the store, or coins: tender) to `site`'s owner: it is gone whether it
 ## lands or not, the price moves
-## (price_after) and the offer is on file with his negotiation (haggle; no other owner's changes).
+## (price_after) and the offer is on file with his negotiation (haggle), the only one on file: a
+## closed one with another owner lapses (open_deal).
 ## The mood it leaves him in (Mood), or -1 when no offer is taken and nothing changes: nobody
-## haggles, no offer left, or `save` does not hold `amount` (`out`: UpgradeDesk.units_out).
+## haggles, no offer left, another owner's deal is still open, or `save` does not hold `amount`
+## (`out`: UpgradeDesk.units_out).
 static func offer(save: SaveGame, site: StringName, amount: int, out := Vector2i.ZERO) -> int:
 	var paid_in := tender(save, site)
-	if offers_left(save, site) <= 0 or amount <= 0 or UpgradeDesk.spendable(save, paid_in, out) < amount:
+	if offers_left(save, site) <= 0 or amount <= 0 or open_deal(save, site) != &"" or UpgradeDesk.spendable(save, paid_in, out) < amount:
 		return -1
 	var mood := mood_of(amount, wanted(save, moods(save, site).filter(landed).size(), site))
 	UpgradeDesk.pay(save, paid_in, amount, out)
 	save.owners_insulted += int(mood == Mood.INSULTED)
 	var made := offers(save, site)
 	made.append(amount)
-	var haggles := save.haggles.duplicate()
-	haggles[String(site)] = {price = price_after(save, site, mood), offers = made}
-	save.haggles = haggles
+	save.haggles = {String(site): {price = price_after(save, site, mood), offers = made}}
 	return mood
+
+
+## The site of the deal `save` has open with another owner than `site`'s (&"": none): one whose
+## owner still hears offers (offers_left). Only one is open at a time.
+static func open_deal(save: SaveGame, site: StringName = &"") -> StringName:
+	haggle(save, &"")  # An old save's one negotiation is moved first.
+	for other: String in save.haggles:
+		if StringName(other) != site and offers_left(save, StringName(other)) > 0:
+			return StringName(other)
+	return &""
+
+
+## An old save may hold open negotiations with several owners (before open_deal): the one started
+## last stays, the others close (migration 17).
+static func keep_one_deal(save: SaveGame) -> void:
+	if save.haggles.size() > 1:
+		var last: String = save.haggles.keys()[-1]
+		save.haggles = {last: save.haggles[last]}
 
 
 ## Every negotiation starts over: no offer on file with anyone, every asking price again.
@@ -810,6 +832,9 @@ func press(spot: StringName) -> void:
 		return
 	if spot == STAMP and _deed_site != &"":
 		_stamp_deed()
+	elif spot == HAGGLE and _deed_site != &"" and open_deal(SaveManager.save, _deed_site) != &"":
+		_refuse(_deed_site)  # Another owner's deal is still open: its band says which.
+		_deed.blink()
 	elif spot in [HAGGLE, RETURN] and _deed_site != &"":
 		_deed.lay_haggle(spot == HAGGLE, deed_side(_pixel(_deed_site), _deed_scale) * DEED_FROM / PIXELS_PER_METRE, DEED_SLIDE_TIME)
 	elif spot == CRATE and _deed_site != &"":
@@ -900,7 +925,8 @@ func _print_deed() -> void:
 			replies.append({offered = made[i], mood = tr(FarmDeed.MOODS[what][said[i]]), line = tr(reply(save, _deed_site, i, said[i], what)),
 					step = step_text(moved[i]), up = moved[i] > 0})
 		_deed.print_haggle(what, bundle(save), owner_of(_deed_site), replies, offers_left(save, _deed_site),
-				asking(save, _deed_site).coins, UpgradeDesk.spendable(save, what, _out()), haggle_note(save, _deed_site))
+				asking(save, _deed_site).coins, UpgradeDesk.spendable(save, what, _out()), haggle_note(save, _deed_site),
+				FarmDeed.code(open_deal(save, _deed_site)))
 	elif _deed.haggling:
 		_deed.shut_haggle()  # Nobody haggles over it any more (a farm came some other way).
 	_deed_army = save.army.duplicate()

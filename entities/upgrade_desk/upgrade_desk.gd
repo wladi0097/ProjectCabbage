@@ -1284,6 +1284,8 @@ static func migrate(save: SaveGame) -> void:
 		refund_rejected_goods(save)
 	if save.migration < 15 and save.milestones.has(MEMO_STREET):  # Filed at x2: re-derived at today's bonus.
 		save.marketing *= MEMO_NOW / MEMO_WAS
+	if save.migration < 17:
+		FarmRegister.keep_one_deal(save)  # Haggled with several owners at once: one deal at a time now.
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
