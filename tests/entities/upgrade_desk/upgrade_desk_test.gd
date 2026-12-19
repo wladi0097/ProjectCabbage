@@ -3583,3 +3583,7 @@ func test_a_save_past_chapter_three_from_before_the_operations_reviews_has_them_
 	mid.stamped = PackedStringArray(["war_mode", "world_map"])
 	UpgradeDesk.migrate(mid)
 	assert_bool(mid.stamped.has("ops_review_1")).is_false()
+
+
+func test_bribery_costs_350k_so_the_fifth_farm_follows_the_fourth_within_about_ten_minutes() -> void:
+	assert_int(UpgradeDesk.card_data("bribery").price).is_equal(350000)  # The user's pick (2026-12-19 playtest).

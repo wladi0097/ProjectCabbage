@@ -162,7 +162,7 @@ func test_a_card_in_several_currencies_prints_its_units_in_the_box_and_the_other
 func test_units_stand_in_the_box_with_their_icon_even_on_a_card_priced_in_coins() -> void:
 	var bill := UpgradeDesk.costs(UpgradeDesk.card_data("bribery"))
 	assert_str(UpgradeCard.boxed_in(bill, "coins")).is_equal("stock")
-	assert_str(UpgradeCard.also_text(bill, "stock")).is_equal("+ $600K +")
+	assert_str(UpgradeCard.also_text(bill, "stock")).is_equal("+ $350K +")
 	assert_str(UpgradeCard.boxed_in({coins = 75}, "coins")).is_equal("coins")
 	assert_str(UpgradeCard.boxed_in({farms = 1, coins = 30000}, "coins")).is_equal("coins")
 
