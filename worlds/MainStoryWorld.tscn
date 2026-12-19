@@ -370,7 +370,7 @@ script = ExtResource("13_cue")
 min_interval = 0.03
 
 [node name="ChutePanel" parent="CabbageFeeder" instance=ExtResource("chute_panel_1")]
-transform = Transform3D(-0.8881, 0.33, -0.2507, -0.404, -0.8215, 0.3497, -0.0924, 0.4201, 0.8805, -0.0115, -0.1983, 0.2812)
+transform = Transform3D(-0.8881, 0.33, -0.2507, -0.404, -0.8215, 0.3497, -0.0924, 0.4201, 0.8805, 0.005, -0.2435, 0.3203)
 
 [node name="Readout" parent="CabbageFeeder/Model" instance=ExtResource("digital_readout_1")]
 transform = Transform3D(0.9062, -0.3367, -0.2558, 0.4122, 0.8383, 0.3568, 0.0943, -0.4287, 0.8985, 0.1978, -0.1169, 0.3275)

@@ -102,6 +102,35 @@ func test_the_chute_cog_is_mounted_just_left_of_the_counter_digits_facing_the_de
 	world.free()
 
 
+## Where `p` (world space) lands on a 1920x1080 screen from the desk camera.
+func _on_screen(camera: Camera3D, p: Vector3) -> Vector2:
+	var view := Projection.create_perspective(camera.fov, 1920.0 / 1080.0, camera.near, camera.far)
+	var eye := camera.transform.affine_inverse() * p
+	var clip := view * Vector4(eye.x, eye.y, eye.z, 1.0)
+	return Vector2(clip.x, -clip.y) / clip.w * Vector2(960.0, 540.0) + Vector2(960.0, 540.0)
+
+
+func test_the_chute_cog_hangs_below_the_nameplate_and_leaves_its_lettering_readable() -> void:
+	var world: Node = load("res://worlds/MainStoryWorld.tscn").instantiate()
+	var camera: Camera3D = world.get_node("Camera3D")
+	var plate: Label3D = world.get_node("CabbageFeeder/PlateLine")
+	var at := _in(plate, world)
+	var half := Vector2(0.082, plate.font_size * plate.pixel_size) / 2.0  # The lettering's box (FitLabel3D.box).
+	var text_low := -INF
+	for c: Vector2 in [half, -half, Vector2(half.x, -half.y), Vector2(-half.x, half.y)]:
+		text_low = maxf(text_low, _on_screen(camera, at * Vector3(c.x, c.y, 0.0)).y)
+	var cog: MeshInstance3D = world.get_node("CabbageFeeder/ChutePanel/Switch/Pivot/Cog")
+	var face := _in(cog, world)
+	var box := cog.mesh.get_aabb()
+	var cog_top := INF
+	for k in 8:
+		cog_top = minf(cog_top, _on_screen(camera, face * box.get_endpoint(k)).y)
+	# Screen y grows downward: the cog's top edge sits below the lettering's bottom edge.
+	assert_float(cog_top).override_failure_message("cog top %.1f px, lettering bottom %.1f px" % [cog_top, text_low]) \
+		.is_greater(text_low)
+	world.free()
+
+
 func test_the_chute_cogs_click_box_hugs_the_cog_alone() -> void:
 	var panel: ChutePanel = auto_free(SCENE.instantiate())
 	var cog: MeshInstance3D = panel.get_node("Switch/Pivot/Cog")

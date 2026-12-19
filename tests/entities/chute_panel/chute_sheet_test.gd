@@ -42,7 +42,7 @@ func test_the_sheet_shows_only_the_stock_its_golden_share_and_the_expected_resea
 	var expected := Feeder.expected_kinds(save)
 	assert_int(expected.research).override_failure_message("follows the chute's chances").is_greater(0)
 	for case: Array in [["Stock", Num.grouped(1200)], ["GoldenStock", "7"],
-			["ExpectedResearch", "≈ " + Num.grouped(expected.research)], ["ExpectedRotten", "≈ " + Num.grouped(expected.rotten)]]:
+			["ExpectedResearch", "~ " + Num.grouped(expected.research)], ["ExpectedRotten", "~ " + Num.grouped(expected.rotten)]]:
 		assert_str(_text(sheet, case[0])).override_failure_message(case[0]).is_equal(case[1])
 	var shown := sheet.find_children("*", "Label", true, false) \
 			.filter(func(label: Label) -> bool: return label.unique_name_in_owner and label.get_parent().name.ends_with("Row") and label.name != "Top")

@@ -2,7 +2,7 @@ class_name ChuteSheet
 extends Control
 ## The chute's sheet: opens from the cog on the chute (ChutePanel). It shows the stock only: the
 ## cabbages in stock, the golden ones among them and the research and rotten ones expected to come
-## down from it (CabbageFeeder.expected_kinds, marked ≈). It sets how fast the chute releases them (save.chute_rate, up to what the
+## down from it (CabbageFeeder.expected_kinds, marked ~). It sets how fast the chute releases them (save.chute_rate, up to what the
 ## conveyors allow) and opens or shuts the chute (save.chute_blocked: the lever's state, both show it).
 ## Mouse only; X, Esc or a click beside the paper closes it. The game keeps running behind it.
 
@@ -60,7 +60,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## The counts each label shows: unique name -> number (the Expected ones are estimates, shown with ≈).
+## The counts each label shows: unique name -> number (the Expected ones are estimates, shown with ~).
 static func counts(save: SaveGame) -> Dictionary:
 	var expected := Feeder.expected_kinds(save)
 	return {Stock = save.stock, GoldenStock = save.golden_stock, ExpectedResearch = expected.research,
@@ -76,7 +76,7 @@ func _show(save: SaveGame) -> void:
 		var roll: RollingNumber = _rolls[key]
 		roll.follow(all[key], self, visible)
 		var figure := Num.grouped(roll.value())  # A ledger: every cabbage.
-		(get_node("%" + key) as Label).text = "≈ " + figure if key in ESTIMATES else figure
+		(get_node("%" + key) as Label).text = "~ " + figure if key in ESTIMATES else figure
 	_rate.min_value = Feeder.MIN_RATE
 	_rate.max_value = Feeder.top_rate(save)
 	_rate.set_value_no_signal(Feeder.rate_of(save))
