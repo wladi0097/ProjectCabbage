@@ -253,3 +253,57 @@ func test_a_new_map_with_as_many_buildings_keeps_its_own_building_spots() -> voi
 	second.add_child(house)
 	view.setup(second)
 	assert_vector(second.buildings()[0].position).is_equal(spot)
+
+
+## part() for `seconds` at 60 frames a second: the figures at `at` (all walking), their nudges.
+func _parted(fight: WarFight, at: Array[Vector2], seconds: float) -> Array[Vector2]:
+	var push: Array[Vector2] = []
+	var free: Array[bool] = []
+	var core: Array[float] = []
+	for p in at:
+		push.append(Vector2.ZERO)
+		free.append(true)
+		core.append(FightView.CORE.field_associate)
+	for frame in int(seconds * 60.0):
+		FightView.part(fight, at, push, free, core, 1.0 / 60.0)
+	return push
+
+
+func test_two_figures_on_the_same_spot_end_at_least_a_radius_apart_within_half_a_second() -> void:
+	var fight := WarFight.new(BattleSim.parse_layout("zone@0,0,3x3"), Vector2i(10, 10), 90.0)
+	var at: Array[Vector2] = [Vector2(5.0, 5.0), Vector2(5.0, 5.0)]
+	var push := _parted(fight, at, 0.5)
+	assert_float((at[0] + push[0]).distance_to(at[1] + push[1])).is_greater_equal(FightView.CORE.field_associate * 0.95)
+
+
+func test_figures_overlapping_by_less_than_half_stay_where_they_walk() -> void:
+	var fight := WarFight.new(BattleSim.parse_layout("zone@0,0,3x3"), Vector2i(10, 10), 90.0)
+	var at: Array[Vector2] = [Vector2(5.0, 5.0), Vector2(5.0 + FightView.CORE.field_associate * 1.01, 5.0)]
+	var push := _parted(fight, at, 1.0)
+	assert_vector(push[0]).is_equal(Vector2.ZERO)
+	assert_vector(push[1]).is_equal(Vector2.ZERO)
+
+
+func test_a_crowd_in_a_corner_is_parted_without_leaving_the_map_or_entering_a_building() -> void:
+	var fight := WarFight.new(BattleSim.parse_layout("zone@0,0,3x3; wall_stone@1,0,1x2"), Vector2i(10, 10), 90.0)
+	var at: Array[Vector2] = []
+	for i in 8:
+		at.append(Vector2(0.8, 0.5))
+	var push := _parted(fight, at, 2.0)
+	for i in at.size():
+		var p := at[i] + push[i]
+		assert_bool(Rect2(Vector2.ZERO, Vector2(10, 10)).has_point(p) or p.x == 10.0 or p.y == 10.0).is_true()
+		assert_bool(Rect2(Vector2(1, 0), Vector2(1, 2)).has_point(p)).is_false()
+		assert_float(push[i].length()).is_less_equal(FightView.PART_MAX + 0.0001)
+
+
+func test_parting_figures_settles_without_jitter() -> void:
+	var fight := WarFight.new(BattleSim.parse_layout("zone@0,0,3x3"), Vector2i(10, 10), 90.0)
+	var at: Array[Vector2] = [Vector2(5.0, 5.0), Vector2(5.05, 5.0), Vector2(5.0, 5.05)]
+	var push := _parted(fight, at, 2.0)
+	var settled: Array[Vector2] = push.duplicate()
+	var free: Array[bool] = [true, true, true]
+	var core: Array[float] = [0.3, 0.3, 0.3]
+	FightView.part(fight, at, push, free, core, 1.0 / 60.0)
+	for i in at.size():
+		assert_float(push[i].distance_to(settled[i])).is_less(0.001)

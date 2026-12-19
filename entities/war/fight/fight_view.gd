@@ -74,6 +74,18 @@ const REST_AIM := PI * 0.75
 ## each; the spread grows in over SPREAD_IN cells walked, so a figure first stands where it was set down.
 const SPREAD := 0.3
 const SPREAD_IN := 1.0
+## Figures may crowd up to half their footprint into each other, but their cores never meet: two
+## walking figures closer than their cores (cells, centre to centre: the mean of their CORE, about
+## one figure's radius, half its base) are nudged apart along the line between them, PART_RATE of
+## the missing gap a second, at most PART_MAX off their way. Once nothing is within core x PART_HOLD
+## the nudge eases back by PART_BACK cells a second. Only the view moves: WarFight (targeting, damage,
+## the balance sims) never sees it.
+const CORE := {field_associate = 0.3, courier = 0.3, senior_asset = 0.42, pult_crew = 0.37, restructuring_charge = 0.26}
+const CORE_OF := 0.3
+const PART_RATE := 8.0
+const PART_MAX := 0.4
+const PART_HOLD := 1.3
+const PART_BACK := 0.5
 ## A thrown cabbage flies this high over its way (m: base + per metre of way), and keeps this much
 ## of its speed when it lands, to roll a little.
 const ARC := 0.05
@@ -136,6 +148,8 @@ var _hop_from: Array[Vector2] = []
 var _time := 0.0
 ## Where each placed figure was set down (cell space; INF until the fight has it).
 var _from: Array[Vector2] = []
+## Each figure's nudge off its way (cell space, part()).
+var _push: Array[Vector2] = []
 ## Cabbages in the air: {body, from, to, t, travel, height, splash, tower}; a mortar shell has
 ## radius (its impact's, m) instead of splash.
 var _flying: Array[Dictionary] = []
@@ -190,6 +204,7 @@ func clear() -> void:
 	_hop.clear()
 	_lunge.clear()
 	_from.clear()
+	_push.clear()
 	_knock.clear()
 	_lean.clear()
 	_hop_seen.clear()
@@ -223,6 +238,7 @@ func add_unit(holder: Node3D) -> void:
 	_hop.append(0.0)
 	_lunge.append(0.0)
 	_from.append(Vector2.INF)
+	_push.append(Vector2.ZERO)
 	_knock.append(0.0)
 	_lean.append(0.0)
 	_hop_seen.append(Vector2i(-1, -1))
@@ -234,8 +250,17 @@ func follow(fight: WarFight, delta: float) -> void:
 	_time += delta
 	for e in fight.take_events():
 		_event(fight, e)
-	for i in mini(units.size(), fight.units.size()):
-		_unit(fight, i, delta)
+	var count := mini(units.size(), fight.units.size())
+	var at: Array[Vector2] = []
+	var free: Array[bool] = []
+	var core: Array[float] = []
+	for i in count:
+		at.append(_spread(fight, i))
+		free.append(fight.units[i].alive and _from[i] != fight.units[i].pos)  # Set down where placed until it walks.
+		core.append(CORE.get(fight.units[i].unit, CORE_OF))
+	part(fight, at, _push, free, core, delta)
+	for i in count:
+		_unit(fight, i, delta, at[i] + _push[i])
 	_towers(fight, delta)
 	_fly(delta)
 	for mesh: Variant in _flash.keys():
@@ -256,23 +281,84 @@ func shots_thrown() -> int:
 	return _shots.size()
 
 
-func _unit(fight: WarFight, i: int, delta: float) -> void:
+## Where figure `i` walks before part(): its place in the fight, spread out in its ring (SPREAD).
+func _spread(fight: WarFight, i: int) -> Vector2:
 	var u := fight.units[i]
-	var holder := units[i]
-	var soldier: Node3D = holder.get_node("Soldier")
-	var gait: Dictionary = GAITS.get(u.unit, GAIT)
 	var ring := int(i / 6.0)
 	if _from[i] == Vector2.INF:
 		_from[i] = u.pos
 	var off := Vector2.ZERO if i == 0 else Vector2.from_angle(i * TAU / 6.0 + ring) * SPREAD * (1 + ring)
-	off *= minf(u.pos.distance_to(_from[i]) / SPREAD_IN, 1.0)
+	return u.pos + off * minf(u.pos.distance_to(_from[i]) / SPREAD_IN, 1.0)
+
+
+## Nudges `push` (one per figure, cell space) so that no two `free` figures at `at` + push stand
+## closer than the mean of their `core`: each close pair moves apart PART_RATE of the missing gap a second (half each),
+## never past PART_MAX off its way, off the grid, or into a blocked or built cell of `fight`.
+## Pairs that far or farther apart are left as they are.
+## ponytail: every pair, O(n^2); fine for the army cap (15 figures), bucket by cell if armies grow past ~100.
+static func part(fight: WarFight, at: Array[Vector2], push: Array[Vector2], free: Array[bool], core: Array[float], delta: float) -> void:
+	var n := at.size()
+	var nudge: Array[Vector2] = []
+	nudge.resize(n)
+	nudge.fill(Vector2.ZERO)
+	var near: Array[bool] = []
+	near.resize(n)
+	near.fill(false)
+	var k := minf(PART_RATE * delta, 1.0)
+	for i in n:
+		if not free[i]:
+			continue
+		for j in range(i + 1, n):
+			if not free[j]:
+				continue
+			var d := (at[j] + push[j]) - (at[i] + push[i])
+			var dist := d.length()
+			var gap := (core[i] + core[j]) / 2.0
+			if dist >= gap * PART_HOLD:
+				continue
+			near[i] = true
+			near[j] = true
+			if dist < gap:
+				var dir := d / dist if dist > 0.0001 else Vector2.from_angle(i * 2.39996)  # The same spot: a fixed way per figure.
+				var step := dir * (gap - dist) * 0.5 * k
+				nudge[i] -= step
+				nudge[j] += step
+	for i in n:
+		if not free[i]:
+			continue
+		if not near[i]:
+			push[i] = push[i].move_toward(Vector2.ZERO, PART_BACK * delta)
+			continue
+		var was := at[i] + push[i]
+		var to := (at[i] + (push[i] + nudge[i]).limit_length(PART_MAX)).clamp(Vector2.ZERO, Vector2(fight.grid_size))
+		if _solid(fight, to) and not _solid(fight, was):
+			continue
+		push[i] = to - at[i]
+
+
+## Whether a figure can't stand at cell-space point `p`: blocked terrain or a standing building.
+static func _solid(fight: WarFight, p: Vector2) -> bool:
+	var cell := Vector2i(p.floor())
+	if fight.blocked(cell):
+		return true
+	for b in fight.buildings:
+		if b.alive and Rect2i(b.cell, b.size).has_point(cell):
+			return true
+	return false
+
+
+func _unit(fight: WarFight, i: int, delta: float, walk: Vector2) -> void:
+	var u := fight.units[i]
+	var holder := units[i]
+	var soldier: Node3D = holder.get_node("Soldier")
+	var gait: Dictionary = GAITS.get(u.unit, GAIT)
 	if u.hop_cell != _hop_seen[i]:  # A new fence to hop: from where it stands now.
 		_hop_seen[i] = u.hop_cell
 		_hop_from[i] = u.pos
 	var jump := Vector3.ZERO
 	if u.alive and u.hop_cell != Vector2i(-1, -1):
 		jump = hop_arc(_hop_from[i], u.pos, u.hop_cell, 1.0 - u.hop_left / WarFight.HOP)
-	var at := WarMap.point(u.pos + off + Vector2(jump.x, jump.z))
+	var at := WarMap.point(walk + Vector2(jump.x, jump.z))
 	var step := at - Vector3(holder.position.x, 0.0, holder.position.z)
 	holder.position = at
 	if u.hp < _unit_hp[i] - 0.001 and _unit_hp[i] != INF:
