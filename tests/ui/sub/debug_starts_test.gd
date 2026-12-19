@@ -36,6 +36,17 @@ func test_every_prepared_start_point_still_loads_as_a_save() -> void:
 		assert_object(save).override_failure_message("%s does not load" % path).is_not_null()
 
 
+func test_no_start_point_holds_a_condense_step_whose_desk_card_is_not_stamped() -> void:
+	var paths: Array = Array(DebugStarts.entries())
+	paths.append_array(ChapterSelect.STARTS.filter(func(path: String) -> bool: return path != ""))
+	for path: String in paths:
+		var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+		UpgradeDesk.migrate(save)
+		for id: String in save.tree_bought:
+			if id.begins_with("condense_"):
+				assert_bool(Projector._stamped(Projector.node_data(id), save)).override_failure_message("%s: %s" % [path, id]).is_true()
+
+
 func test_a_start_points_label_keeps_its_number_and_reads_as_words() -> void:
 	assert_str(DebugStarts.label_of("res://x/20_farm_just_bought.tres")).is_equal("20  Farm Just Bought")
 	assert_str(DebugStarts.label_of("res://x/late_game.tres")).is_equal("Late Game")
