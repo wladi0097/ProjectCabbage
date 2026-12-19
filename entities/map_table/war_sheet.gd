@@ -221,6 +221,7 @@ var _tutorial_fade: Tween
 @onready var _final_rest := _final.position
 @onready var _beat_sound: SoundCue = $Beat
 @onready var _glove: HandModel = $Glove
+@onready var _occupied: Label3D = $Occupied
 @onready var _pencil: WarInk = $PencilPage/Sheet/Pencil
 @onready var _pencil_page: SubViewport = $PencilPage
 @onready var _pencil_overlay: MeshInstance3D = $PencilOverlay
@@ -499,7 +500,7 @@ func _planning_ink(delta: float) -> void:
 
 
 ## While a figure is held, the blocking ring round every figure standing in a zone; the ones the
-## held figure would land inside bolder.
+## held figure would land inside bolder, and SPACE OCCUPIED over the held figure while it is inside one.
 func _block_ink() -> void:
 	var rings := PackedVector2Array()
 	var hot := PackedInt32Array()
@@ -509,6 +510,9 @@ func _block_ink() -> void:
 			if spot != Vector2.INF and at.distance_to(spot) < BLOCK_RADIUS:
 				hot.append(rings.size())
 			rings.append(pixel_of_cell(at))
+	_occupied.visible = not hot.is_empty()
+	if _occupied.visible:
+		_occupied.position = _held.position
 	if rings != _ink.blocks or hot != _ink.block_hot:
 		_ink.block(rings, BLOCK_RADIUS * WarMap.CELL * PIXELS_PER_METRE, hot)
 		reprint()
@@ -719,6 +723,7 @@ func drop(pixel: Vector2) -> bool:
 		return false
 	var holder := _held
 	_held = null
+	_occupied.hide()
 	holder.rotation = Vector3.ZERO
 	var spot := fight.snap(cell_at(pixel)) if on_paper(pixel) else Vector2.INF
 	var to := _held_from

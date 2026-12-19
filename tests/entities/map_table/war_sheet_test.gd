@@ -993,6 +993,34 @@ func test_the_red_rings_show_while_dragging() -> void:
 	assert_int(ink.blocks.size()).is_equal(0)
 
 
+func test_over_a_red_ring_space_occupied_shows_above_the_dragged_figure_and_on_a_free_spot_it_is_gone() -> void:
+	var sheet := _sheet()
+	var warning: Label3D = sheet.get_node("Occupied")
+	var at := Vector2(1.3, 4.6)
+	sheet.move(_figure(sheet, 0), _at(at))
+	var held := _figure(sheet, 1)
+	sheet.pick_up(held)
+	sheet._point(_at(at + Vector2(2.0, 0.0)), &"")
+	sheet._process(0.016)
+	assert_bool(warning.visible).is_false()  # A free spot: no warning.
+	sheet._point(_at(at + Vector2(0.2, 0.0)), &"")
+	for i in 30:
+		sheet._process(0.016)
+	assert_bool(warning.visible).is_true()
+	assert_str(warning.text).is_equal("SPACE OCCUPIED")
+	assert_vector(warning.position).is_equal_approx(held.position, Vector3.ONE * 0.001)  # It follows the figure...
+	assert_float(warning.offset.y).is_greater(0.0)  # ...drawn above it, never over it.
+	sheet._point(_at(at + Vector2(2.0, 0.0)), &"")
+	sheet._process(0.016)
+	assert_bool(warning.visible).is_false()  # Free again: gone.
+	sheet._point(_at(at + Vector2(0.2, 0.0)), &"")
+	sheet._process(0.016)
+	sheet.drop(_at(at + Vector2(0.2, 0.0)))
+	assert_bool(warning.visible).is_false()  # The drag ended: gone.
+	TranslationServer.set_locale("de")
+	assert_str(tr(warning.text)).is_equal("PLATZ BELEGT")
+
+
 func test_the_glove_is_hidden_away_from_the_war_table() -> void:
 	var sheet := _sheet()
 	var glove: HandModel = sheet.get_node("Glove")
