@@ -686,6 +686,22 @@ script = ExtResource("sfx_cue")
 visible = false
 size = 0.65
 
+[node name="Occupied" type="Label3D" parent="."]
+visible = false
+pixel_size = 0.0011
+offset = Vector2(0, 110)
+billboard = 1
+no_depth_test = true
+shaded = false
+render_priority = 12
+outline_render_priority = 11
+modulate = Color(0.62, 0.11, 0.08, 1)
+outline_modulate = Color(0.875, 0.886, 0.859, 1)
+text = "SPACE OCCUPIED"
+font = SubResource("GreenInk")
+font_size = 40
+outline_size = 14
+
 [node name="PencilPage" type="SubViewport" parent="."]
 disable_3d = true
 transparent_bg = true
