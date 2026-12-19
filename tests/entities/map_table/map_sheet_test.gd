@@ -614,14 +614,24 @@ func test_rivers_flow_on_the_country_sheets_and_only_in_their_water() -> void:
 	assert_int(_count(_alive(_sheet("world")), 1)).is_equal(0)  # The world sheet prints no rivers.
 
 
-func test_ships_bob_on_the_world_sea_inside_their_room_and_nowhere_else() -> void:
+func test_ships_steam_along_their_lanes_on_the_world_sea_and_nowhere_else() -> void:
 	var sheet := _sheet("world")
 	var mask := _alive(sheet)
-	assert_int(_count(mask, 3)).is_between(9 * 20, 9 * 200)  # Nine freighters, each in a little room of its own.
+	var hulls := 0  # A over 0.75: the nine freighters' hulls; above 0: their lanes.
+	var lanes := 0
+	for y in range(0, mask.get_height(), 2):
+		for x in range(0, mask.get_width(), 2):
+			var a := mask.get_pixel(x, y).a
+			if a > 0.75:
+				hulls += 1
+			if a > 0.0:
+				lanes += 1
+	assert_int(hulls).is_between(9 * 20, 9 * 200)
+	assert_int(lanes).is_greater(hulls * 3)  # Each hull has a lane well beyond it to steam along.
 	var paper: ShaderMaterial = sheet.get_node("Paper").material_override
-	# A hull bobs less than the 5 px of room round it, so it never leaves the room's still edge.
-	var bob := RegEx.create_from_string("uniform float ship_bob = ([0-9.]+);").search(paper.shader.code)
-	assert_float(float(bob.get_string(1))).is_between(1.0, 4.0)
+	# Each ship's reach is in its lane's A, scaled by the shader's ship_lane: the generator's SHIP_LANE.
+	var lane := RegEx.create_from_string("uniform float ship_lane = ([0-9.]+);").search(paper.shader.code)
+	assert_float(float(lane.get_string(1))).is_equal(120.0)
 	for id: String in SHEETS.slice(2):
 		assert_int(_count(_alive(_sheet(id)), 3)).override_failure_message(id).is_equal(0)  # No ships there.
 
