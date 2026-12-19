@@ -31,6 +31,51 @@ uniform float grain_depth = 1.0;
 // How much of the print shows through the back (0..1), and how much darker the roll's ends are.
 uniform float show_through = 0.12;
 uniform float end_shade = 0.3;
+// The print stays alive, barely (MapSheet.alive_mask, built by tools/make_map_alive.gd from the art):
+// R open sea, G river water, B how far along its river (one flow cycle), A room round a ship hull.
+// The sea's engraved wave hatching drifts, the rivers' water runs towards the coast and the ships bob.
+// Only the paper-light print moves under the hatching and the flow: lettering and ink stay as printed.
+uniform sampler2D alive_mask : hint_default_black, filter_linear, repeat_disable;
+uniform sampler2D alive_phase : hint_default_black, filter_nearest, repeat_disable;
+// How dark the sea's wave hatching and the river's running streaks print at most (0..1).
+uniform float sea_ink = 0.22;
+uniform float river_ink = 0.5;
+// Flow cycles per second along a river (a cycle is 80 px of art), and how far a ship bobs (art px).
+uniform float river_speed = 0.3;
+uniform float ship_bob = 3.5;
+
+const vec2 ART = vec2(3200.0, 1800.0);
+
+// How much the hatching and the flow print over this print colour: paper only, never the ink.
+float paper_light(vec3 c) {
+	return smoothstep(0.55, 0.72, dot(c, vec3(0.299, 0.587, 0.114)));
+}
+
+vec3 alive_print(vec2 uv, float t) {
+	vec4 m = texture(alive_mask, uv);
+	vec2 px = uv * ART;
+	// Ships: the print round a hull is read a little off, so the hull drifts in its room; the phase
+	// varies so slowly across the sheet that each ship moves whole, out of step with the others.
+	vec2 bob = vec2(sin(t * 0.55 + px.x * 0.0031 + px.y * 0.0017), 0.6 * sin(t * 0.83 + px.y * 0.0042 + 1.3));
+	vec3 c = texture(sheet_tex, uv - m.a * bob * ship_bob / ART).rgb;
+	float paper = paper_light(c);
+	// Sea: broken wave strokes, an engraver's hatching, lying a little wavy and drifting very slowly.
+	if (m.r > 0.003) {
+		vec2 drift = px + vec2(t * 9.0, 6.0 * sin(t * 0.6));
+		float wave = drift.y + 5.0 * sin(drift.x * 0.011 + t * 0.09) + 3.0 * sin(drift.x * 0.031 - t * 0.13);
+		float line = smoothstep(0.68, 0.9, 1.0 - abs(fract(wave / 30.0) - 0.5) * 2.0);
+		float broken = smoothstep(0.44, 0.6, texture(grain_tex, drift * vec2(0.0011, 0.0042) + vec2(t * 0.0021, 0.0)).r);
+		float sheen = texture(grain_tex, px * 0.0004 + vec2(-t * 0.0013, t * 0.0007)).r - 0.5;
+		c *= 1.0 - m.r * paper * (sea_ink * line * broken - 0.05 * sheen);
+	}
+	// Rivers: short streaks running along the water towards the coast.
+	if (m.g > 0.003) {
+		float along = fract(texture(alive_phase, uv).b + t * river_speed);
+		float streak = smoothstep(0.0, 0.08, along) * (1.0 - smoothstep(0.3, 0.4, along));
+		c *= 1.0 - m.g * paper * river_ink * streak;
+	}
+	return c;
+}
 
 void vertex() {
 	float line = clamp(open, 0.0, 1.0) * sheet_length;
@@ -53,7 +98,7 @@ void vertex() {
 void fragment() {
 	vec3 print = texture(sheet_tex, UV).rgb;
 	if (FRONT_FACING) {
-		ALBEDO = print;
+		ALBEDO = alive_print(UV, TIME);
 		ROUGHNESS = 0.92;
 	} else {
 		vec2 paper = UV * vec2(sheet_width, sheet_length) / grain_tile;

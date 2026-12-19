@@ -557,3 +557,87 @@ func test_map_lettering_keeps_its_drawn_size_in_english_and_german_and_a_longer_
 	assert_int(px).is_less(drawn)
 	assert_int(px).is_greater_equal(ceili(drawn * Num.HOME_LEAST))
 	TranslationServer.set_locale("en")
+
+
+## The sheet's alive mask (MapSheet.alive_mask) as its paper's shader reads it, and its value at art pixel `pixel`.
+func _alive(sheet: MapSheet) -> Image:
+	var paper: ShaderMaterial = sheet.get_node("Paper").material_override
+	var mask: Texture2D = paper.get_shader_parameter("alive_mask")
+	assert_object(mask).override_failure_message(String(sheet.id)).is_not_null()
+	assert_object(paper.get_shader_parameter("alive_phase")).is_same(mask)
+	return mask.get_image()
+
+
+func _at(mask: Image, pixel: Vector2) -> Color:
+	return mask.get_pixelv(Vector2i(pixel * Vector2(mask.get_size()) / (MapSheet.SIZE * MapSheet.PIXELS_PER_METRE)))
+
+
+func _count(mask: Image, channel: int) -> int:
+	var n := 0
+	for y in range(0, mask.get_height(), 2):
+		for x in range(0, mask.get_width(), 2):
+			if mask.get_pixel(x, y)[channel] > 0.5:
+				n += 1
+	return n
+
+
+func test_the_world_and_every_country_sheet_keep_their_sea_alive_and_only_off_the_land() -> void:
+	for id: String in SHEETS:
+		var sheet := _sheet(id)
+		if id == "war":  # The battlefield lies still.
+			assert_object(sheet.alive_mask).is_null()
+			continue
+		var mask := _alive(sheet)
+		assert_int(_count(mask, 0)).override_failure_message(id).is_greater(5000)  # Open sea moves.
+		assert_float(_at(mask, Vector2(30, 30)).r).override_failure_message(id).is_equal(0.0)  # Never the margin outside the frame.
+	var world := _alive(_sheet("world"))
+	assert_float(_at(world, MapSheet.HINT_PIXEL).r).is_greater(0.5)  # The sea at the top left.
+	for country: Dictionary in _world().countries:  # Each country's middle is land: still.
+		assert_float(_at(world, Vector2(country.x, country.y)).r).override_failure_message(country.id).is_equal(0.0)
+	for id: String in SHEETS.slice(2):
+		var capital: Dictionary = _labels_json().country_maps[id].capital
+		assert_float(_at(_alive(_sheet(id)), Vector2(capital.x, capital.y)).r).override_failure_message(id).is_equal(0.0)
+
+
+func test_rivers_flow_on_the_country_sheets_and_only_in_their_water() -> void:
+	for id: String in SHEETS.slice(2):
+		var mask := _alive(_sheet(id))
+		assert_int(_count(mask, 1)).override_failure_message(id).is_greater(100)
+		for y in range(0, mask.get_height(), 3):  # The flow's place along its river is only set in the water.
+			for x in range(0, mask.get_width(), 3):
+				var c := mask.get_pixel(x, y)
+				if c.b > 0.0:
+					assert_float(c.g).override_failure_message("%s %d,%d" % [id, x, y]).is_greater(0.0)
+	assert_int(_count(_alive(_sheet("world")), 1)).is_equal(0)  # The world sheet prints no rivers.
+
+
+func test_ships_bob_on_the_world_sea_inside_their_room_and_nowhere_else() -> void:
+	var sheet := _sheet("world")
+	var mask := _alive(sheet)
+	assert_int(_count(mask, 3)).is_between(9 * 20, 9 * 200)  # Nine freighters, each in a little room of its own.
+	var paper: ShaderMaterial = sheet.get_node("Paper").material_override
+	# A hull bobs less than the 5 px of room round it, so it never leaves the room's still edge.
+	var bob := RegEx.create_from_string("uniform float ship_bob = ([0-9.]+);").search(paper.shader.code)
+	assert_float(float(bob.get_string(1))).is_between(1.0, 4.0)
+	for id: String in SHEETS.slice(2):
+		assert_int(_count(_alive(_sheet(id)), 3)).override_failure_message(id).is_equal(0)  # No ships there.
+
+
+func test_no_lettering_or_click_spot_moves_with_a_bobbing_ship() -> void:
+	for id: String in SHEETS:
+		if id == "war":
+			continue
+		var sheet := _sheet(id)
+		var mask := _alive(sheet)
+		var spots: Array[Rect2] = []
+		for label in _labels(sheet):
+			spots.append(MapSheet.lettering(label))
+		for place: Dictionary in (_holdings() if id == "world" else _farm_sites(id)):
+			spots.append(Rect2(place.x - 60, place.y - 60, 120, 120))
+		var scale := MapSheet.SIZE * MapSheet.PIXELS_PER_METRE / Vector2(mask.get_size())
+		for y in mask.get_height():  # Every mask pixel a ship may bob in lies clear of them all.
+			for x in mask.get_width():
+				if mask.get_pixel(x, y).a > 0.0:
+					var room := Rect2(Vector2(x, y) * scale, scale)
+					for spot in spots:
+						assert_bool(spot.intersects(room)).override_failure_message("%s at %s" % [id, room.position]).is_false()

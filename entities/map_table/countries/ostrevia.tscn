@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://entities/map_table/map_sheet.tscn" id="1_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/maps/countries/ostrevia.svg" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/textures/map_alive/ostrevia.png" id="alive_mask"]
 [ext_resource type="PackedScene" path="res://entities/map_table/props/farm_token.tscn" id="3_thing"]
 [ext_resource type="Script" path="res://entities/map_table/farm_register.gd" id="4_register"]
 [ext_resource type="PackedScene" path="res://entities/map_table/map_flash.tscn" id="5_flash"]
@@ -17,6 +18,7 @@ shader_parameter/parcels = ExtResource("8_parcels")
 script = ExtResource("4_register")
 id = &"ostrevia"
 title = "Ostrevia"
+alive_mask = ExtResource("alive_mask")
 
 [node name="Art" parent="Page/Sheet" index="0"]
 texture = ExtResource("2_art")
