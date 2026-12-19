@@ -1218,6 +1218,9 @@ static func migrate(save: SaveGame) -> void:
 	Projector.migrate_vacuums(save)  # The coin units, once 5 steps, now with bag steps on the path.
 	if save.bin_coins == 0:  # The bin rebate, once a share of the price, now flat dollars per tier.
 		save.bin_coins = RottenBin.bin_coins_for(save.tree_bought)
+	if save.tree_bought.has("bin_rebate_5") and save.bin_share == 0.0:  # SPOILAGE PREMIUM, once +$4, now a share of the price.
+		save.bin_coins = RottenBin.bin_coins_for(save.tree_bought)
+		Projector.apply("bin_rebate_5", save)
 	Projector.migrate_storage(save)  # The storage chain, once 6 steps; container orders from before the cap.
 	if save.tree_bought.has("storage_2") and not save.stamped.has("offsite_storage"):
 		save.stamped.append("offsite_storage")  # Bought past the stock room before the card gated it.

@@ -25,6 +25,7 @@ auto_reserve_2
 auto_smart_2
 bin_mouth
 bin_coins
+bin_share
 binned
 body
 body_y

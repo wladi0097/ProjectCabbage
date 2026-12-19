@@ -2385,36 +2385,36 @@ Shnilá hlávka v koši vyhodí $8 v mincích
 (раніше $5), хоч яка ваша ціна."
 SPOILAGE PREMIUM,SPOILAGE PREMIUM,VERDERBSZUSCHLAG,НАДБАВКА ЗА ПОРЧУ,变质溢价,PRIMA POR MERMA,腐敗プレミアム,ÁGIO DE DETERIORAÇÃO,PREMIA ZA ZEPSUCIE,PRIME À L'AVARIE,부패 프리미엄,ÇÜRÜKLÜK PRİMİ,PREMIO DETERIORAMENTO,PRÉMIE ZA HNILOBU,НАДБАВКА ЗА ПСУВАННЯ
 "A rotten cabbage is worth more than a fresh one.
-A rotten cabbage in the bin pops out $12 in coins
-($8 before), whatever your price.","A rotten cabbage is worth more than a fresh one.
-A rotten cabbage in the bin pops out $12 in coins
-($8 before), whatever your price.","Ein fauler Kohlkopf ist mehr wert als ein frischer.
-Ein fauler Kohlkopf im Eimer wirft $12 in Münzen aus
-(vorher $8), egal bei welchem Preis.","Гнилой кочан стоит дороже свежего.
-Гнилой кочан в урне выдаёт $12 монетами
-(раньше $8), при любой вашей цене.","烂卷心菜比新鲜的更值钱。
-废料桶里的每颗烂卷心菜弹出 $12 硬币
-（之前 $8），与您的定价无关。","Una col podrida vale más que una fresca.
-Una col podrida en el cubo suelta $12 en monedas
-(antes $8), sea cual sea su precio.","腐ったキャベツは新鮮なものより価値があります。
-ゴミ箱の腐ったキャベツ1個から、価格に関係なく
-$12分のコインが出ます（以前は$8）。","Um repolho podre vale mais que um fresco.
-Um repolho podre na lixeira solta $12 em moedas
-(antes $8), seja qual for seu preço.","Zgniła kapusta jest warta więcej niż świeża.
-Zgniła kapusta w koszu wyrzuca $12 w monetach
-(wcześniej $8), niezależnie od ceny.","Un chou pourri vaut plus qu'un frais.
-Un chou pourri dans le bac fait sortir $12 en pièces
-($8 avant), quel que soit votre prix.","썩은 양배추가 신선한 것보다 값집니다.
-수거통에 넣은 썩은 양배추가 가격과 관계없이
-동전 $12를 뱉어 냅니다(전에는 $8).","Çürük lahana tazesinden daha değerlidir.
-Kovadaki çürük bir lahana fiyatınız ne olursa olsun
-$12 para çıkarır (önceden $8).","Un cavolo marcio vale più di uno fresco.
-Un cavolo marcio nel cestino fa uscire $12 in monete
-(prima $8), qualunque sia il Suo prezzo.","Shnilá hlávka má větší cenu než čerstvá.
-Shnilá hlávka v koši vyhodí $12 v mincích
-(předtím $8), bez ohledu na vaši cenu.","Гнилий качан коштує більше за свіжий.
-Гнилий качан у смітнику вибиває $12 монетами
-(раніше $8), хоч яка ваша ціна."
+A rotten cabbage in the bin pays 15% of your cabbage price
+($8 before).","A rotten cabbage is worth more than a fresh one.
+A rotten cabbage in the bin pays 15% of your cabbage price
+($8 before).","Ein fauler Kohlkopf ist mehr wert als ein frischer.
+Ein fauler Kohlkopf im Eimer bringt 15% Ihres Kohlpreises
+(vorher $8).","Гнилой кочан стоит дороже свежего.
+Гнилой кочан в урне приносит 15% вашей цены за кочан
+(раньше $8).","烂卷心菜比新鲜的更值钱。
+废料桶里的每颗烂卷心菜带来您卷心菜售价的 15%
+（之前 $8）。","Una col podrida vale más que una fresca.
+Una col podrida en el cubo paga el 15% de su precio por col
+(antes $8).","腐ったキャベツは新鮮なものより価値があります。
+ゴミ箱の腐ったキャベツ1個が、キャベツ価格の15%になります
+（以前は$8）。","Um repolho podre vale mais que um fresco.
+Um repolho podre na lixeira rende 15% do seu preço do repolho
+(antes $8).","Zgniła kapusta jest warta więcej niż świeża.
+Zgniła kapusta w koszu daje 15% ceny kapusty
+(wcześniej $8).","Un chou pourri vaut plus qu'un frais.
+Un chou pourri dans le bac rapporte 15 % de votre prix du chou
+($8 avant).","썩은 양배추가 신선한 것보다 값집니다.
+수거통에 넣은 썩은 양배추가 양배추 가격의 15%를 냅니다
+(전에는 $8).","Çürük lahana tazesinden daha değerlidir.
+Kovadaki çürük bir lahana, lahana fiyatınızın %15'ini getirir
+(önceden $8).","Un cavolo marcio vale più di uno fresco.
+Un cavolo marcio nel cestino rende il 15% del Suo prezzo del cavolo
+(prima $8).","Shnilá hlávka má větší cenu než čerstvá.
+Shnilá hlávka v koši vynese 15% vaší ceny hlávky
+(předtím $8).","Гнилий качан коштує більше за свіжий.
+Гнилий качан у смітнику приносить 15% вашої ціни за качан
+(раніше $8)."
 WASTE HANDLING PROTOCOL,WASTE HANDLING PROTOCOL,ABFALLPROTOKOLL,ПРОТОКОЛ ОБРАЩЕНИЯ С ОТХОДАМИ,废料处理规程,PROTOCOLO DE RESIDUOS,廃棄物処理規程,PROTOCOLO DE RESÍDUOS,PROTOKÓŁ ODPADOWY,PROTOCOLE DE GESTION DES DÉCHETS,폐기물 처리 규정,ATIK İŞLEME PROTOKOLÜ,PROTOCOLLO GESTIONE RIFIUTI,PROTOKOL NAKLÁDÁNÍ S ODPADEM,ПРОТОКОЛ ПОВОДЖЕННЯ З ВІДХОДАМИ
 "Associates are shown where the bin is.
 Hired hands throw rotten cabbages into the bin

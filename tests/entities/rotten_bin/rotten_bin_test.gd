@@ -57,6 +57,42 @@ func test_an_old_save_with_rebate_tiers_bought_gets_their_flat_dollars() -> void
 	assert_int(save.bin_coins).is_equal(3)
 
 
+## A save with the rebate tiers up to `last` bought (projector ids) and the chalked `price`.
+func _rebated(last: String, price: int) -> SaveGame:
+	var save := SaveGame.new()
+	save.sale_price = price
+	for id in ["bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4", "bin_rebate_5"]:
+		Projector.apply(id, save)
+		if id == last:
+			break
+	return save
+
+
+func test_the_earlier_rebate_tiers_pay_flat_dollars_whatever_the_price() -> void:
+	assert_int(Bin.rebate(_rebated("bin_rebate_4", 40))).is_equal(8)
+	assert_int(Bin.rebate(_rebated("bin_rebate_4", 4000))).is_equal(8)
+	assert_int(Bin.rebate(_rebated("bin_rebate_2", 4000), {lamp = 2.0})).is_equal(3)
+
+
+func test_with_spoilage_premium_a_rotten_cabbage_pays_15_percent_of_the_price() -> void:
+	assert_int(Bin.rebate(_rebated("bin_rebate_5", 200))).is_equal(30)
+	assert_int(Bin.rebate(_rebated("bin_rebate_5", 200), {lamp = 2.0})).is_equal(60)  # What a fresh one sells for now.
+
+
+func test_with_spoilage_premium_a_rotten_cabbage_never_pays_less_than_8_dollars() -> void:
+	assert_int(Bin.rebate(_rebated("bin_rebate_5", 20))).is_equal(8)
+
+
+func test_an_old_save_with_the_flat_spoilage_premium_gets_the_price_share_over_8_dollars() -> void:
+	var save := SaveGame.new()
+	save.tree_bought = PackedStringArray(["bin_mouth", "bin_rebate", "bin_rebate_2", "bin_rebate_3", "bin_rebate_4", "bin_rebate_5"])
+	save.bin_coins = 12
+	UpgradeDesk.migrate(save)
+	UpgradeDesk.migrate(save)
+	assert_int(save.bin_coins).is_equal(8)
+	assert_float(save.bin_share).is_equal_approx(0.15, 0.0001)
+
+
 func test_a_binned_rotten_unit_pops_its_rebate_out_as_coins_whatever_the_price() -> void:
 	var pile: CoinPile = auto_free(CoinPile.new())
 	pile.multimesh = MultiMesh.new()
