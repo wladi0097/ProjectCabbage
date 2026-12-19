@@ -167,117 +167,37 @@ theme_type_variation = &"MandateValue"
 text = "0"
 horizontal_alignment = 2
 
-[node name="MatHead" type="Label" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-theme_type_variation = &"MandateSmall"
-text = "ON THE MAT"
-
-[node name="MatPlainRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
+[node name="ExpectedResearchRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Sheet/Paper/Stack/MatPlainRow"]
+[node name="Label" type="Label" parent="Sheet/Paper/Stack/ExpectedResearchRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Plain"
+text = "Expected research"
 
-[node name="MatPlain" type="Label" parent="Sheet/Paper/Stack/MatPlainRow"]
+[node name="ExpectedResearch" type="Label" parent="Sheet/Paper/Stack/ExpectedResearchRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 theme_type_variation = &"MandateValue"
-text = "0"
+text = "≈ 0"
 horizontal_alignment = 2
 
-[node name="MatGoldenRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
+[node name="ExpectedRottenRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Sheet/Paper/Stack/MatGoldenRow"]
+[node name="Label" type="Label" parent="Sheet/Paper/Stack/ExpectedRottenRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Golden"
+text = "Expected rotten"
 
-[node name="MatGolden" type="Label" parent="Sheet/Paper/Stack/MatGoldenRow"]
+[node name="ExpectedRotten" type="Label" parent="Sheet/Paper/Stack/ExpectedRottenRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 theme_type_variation = &"MandateValue"
-text = "0"
+text = "≈ 0"
 horizontal_alignment = 2
-
-[node name="MatResearchRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Sheet/Paper/Stack/MatResearchRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Research"
-
-[node name="MatResearch" type="Label" parent="Sheet/Paper/Stack/MatResearchRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MandateValue"
-text = "0"
-horizontal_alignment = 2
-
-[node name="MatRottenRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Sheet/Paper/Stack/MatRottenRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Rotten"
-
-[node name="MatRotten" type="Label" parent="Sheet/Paper/Stack/MatRottenRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MandateValue"
-text = "0"
-horizontal_alignment = 2
-
-[node name="LedgerHead" type="Label" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-theme_type_variation = &"MandateSmall"
-text = "TO DATE"
-
-[node name="AnalysedRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Sheet/Paper/Stack/AnalysedRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Research cabbages analysed"
-
-[node name="Analysed" type="Label" parent="Sheet/Paper/Stack/AnalysedRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MandateValue"
-text = "0"
-horizontal_alignment = 2
-
-[node name="BinnedRow" type="HBoxContainer" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Sheet/Paper/Stack/BinnedRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Rotten cabbages binned"
-
-[node name="Binned" type="Label" parent="Sheet/Paper/Stack/BinnedRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MandateValue"
-text = "0"
-horizontal_alignment = 2
-
-[node name="Foot" type="Label" parent="Sheet/Paper/Stack"]
-layout_mode = 2
-theme_type_variation = &"MandateSmall"
-text = "Research and rotten cabbages are decided on the way down. They are never in stock."
-autowrap_mode = 3
 
 [node name="Click" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_click")

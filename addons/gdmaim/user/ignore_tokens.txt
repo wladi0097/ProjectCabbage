@@ -248,13 +248,9 @@ SaveGame
 SettingsResource
 chute_blocked
 chute_rate
-Analysed
-Binned
+ExpectedResearch
+ExpectedRotten
 GoldenStock
-MatGolden
-MatPlain
-MatResearch
-MatRotten
 Stock
 plain
 rotten

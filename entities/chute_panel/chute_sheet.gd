@@ -1,15 +1,16 @@
 class_name ChuteSheet
 extends Control
-## The chute's sheet: opens from the cog on the chute (ChutePanel). It counts the cabbages in stock
-## and on the mat by kind, sets how fast the chute releases them (save.chute_rate, up to what the
+## The chute's sheet: opens from the cog on the chute (ChutePanel). It shows the stock only: the
+## cabbages in stock, the golden ones among them and the research and rotten ones expected to come
+## down from it (CabbageFeeder.expected_kinds, marked ≈). It sets how fast the chute releases them (save.chute_rate, up to what the
 ## conveyors allow) and opens or shuts the chute (save.chute_blocked: the lever's state, both show it).
 ## Mouse only; X, Esc or a click beside the paper closes it. The game keeps running behind it.
 
 const Feeder := preload("res://worlds/components/cabbage_feeder.gd")
 const RATE := "%s a minute"
+## The labels that show an estimate.
+const ESTIMATES := ["ExpectedResearch", "ExpectedRotten"]
 
-## The cabbages from the chute on the mat by kind (CabbageFeeder.mat_kinds), kept fresh by the panel.
-var mat := {plain = 0, golden = 0, research = 0, rotten = 0}
 ## One rolling figure per count label (unique name -> RollingNumber).
 var _rolls := {}
 
@@ -59,22 +60,23 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## The counts each label shows: unique name -> number.
-static func counts(save: SaveGame, on_mat: Dictionary) -> Dictionary:
-	return {Stock = save.stock, GoldenStock = save.golden_stock, MatPlain = on_mat.plain,
-		MatGolden = on_mat.golden, MatResearch = on_mat.research, MatRotten = on_mat.rotten,
-		Analysed = save.research_units, Binned = save.binned}
+## The counts each label shows: unique name -> number (the Expected ones are estimates, shown with ≈).
+static func counts(save: SaveGame) -> Dictionary:
+	var expected := Feeder.expected_kinds(save)
+	return {Stock = save.stock, GoldenStock = save.golden_stock, ExpectedResearch = expected.research,
+		ExpectedRotten = expected.rotten}
 
 
 func _show(save: SaveGame) -> void:
 	_open.set_pressed_no_signal(not save.chute_blocked)
-	var all := counts(save, mat)
+	var all := counts(save)
 	for key: String in all:
 		if not _rolls.has(key):
 			_rolls[key] = RollingNumber.new(all[key])
 		var roll: RollingNumber = _rolls[key]
 		roll.follow(all[key], self, visible)
-		(get_node("%" + key) as Label).text = Num.grouped(roll.value())  # A ledger: every cabbage.
+		var figure := Num.grouped(roll.value())  # A ledger: every cabbage.
+		(get_node("%" + key) as Label).text = "≈ " + figure if key in ESTIMATES else figure
 	_rate.min_value = Feeder.MIN_RATE
 	_rate.max_value = Feeder.top_rate(save)
 	_rate.set_value_no_signal(Feeder.rate_of(save))

@@ -31,18 +31,23 @@ func _text(sheet: ChuteSheet, label: String) -> String:
 	return (sheet.get_node("%" + label) as Label).text
 
 
-func test_the_sheet_counts_the_cabbages_of_each_kind() -> void:
+func test_the_sheet_shows_only_the_stock_its_golden_share_and_the_expected_research_and_rotten_among_it() -> void:
 	var save := SaveManager.save
 	save.stock = 1200
 	save.golden_stock = 7
-	save.research_units = 40
-	save.binned = 3
+	save.stamped.append("research_cabbage")
+	save.rotten_unlocked = true
 	var sheet := _sheet()
-	sheet.mat = {plain = 4, golden = 1, research = 2, rotten = 1}
 	sheet.open()
-	for case: Array in [["Stock", Num.grouped(1200)], ["GoldenStock", "7"], ["MatPlain", "4"], ["MatGolden", "1"],
-			["MatResearch", "2"], ["MatRotten", "1"], ["Analysed", "40"], ["Binned", "3"]]:
+	var expected := Feeder.expected_kinds(save)
+	assert_int(expected.research).override_failure_message("follows the chute's chances").is_greater(0)
+	for case: Array in [["Stock", Num.grouped(1200)], ["GoldenStock", "7"],
+			["ExpectedResearch", "≈ " + Num.grouped(expected.research)], ["ExpectedRotten", "≈ " + Num.grouped(expected.rotten)]]:
 		assert_str(_text(sheet, case[0])).override_failure_message(case[0]).is_equal(case[1])
+	var shown := sheet.find_children("*", "Label", true, false) \
+			.filter(func(label: Label) -> bool: return label.unique_name_in_owner and label.get_parent().name.ends_with("Row") and label.name != "Top")
+	assert_array(shown.map(func(label: Label) -> String: return label.name)) \
+			.override_failure_message("no other figures").contains_exactly(["RateValue", "Stock", "GoldenStock", "ExpectedResearch", "ExpectedRotten"])
 
 
 func test_the_counts_roll_to_a_new_total_while_the_sheet_is_open() -> void:
@@ -125,9 +130,9 @@ func test_the_sheet_clicks_and_slides_like_the_pricing_mandate() -> void:
 func test_the_sheet_fits_on_a_1080p_screen_in_every_language() -> void:
 	var save := SaveManager.save
 	save.stock = 999999
-	save.golden_stock = 999999
-	save.research_units = 9999999
-	save.binned = 9999999
+	save.golden_stock = 99999
+	save.stamped.append("research_cabbage")
+	save.research_chance = 0.9
 	save.dispense_interval = 0.22445
 	var sheet := _sheet()
 	var paper: Control = sheet.get_node("Paper")
