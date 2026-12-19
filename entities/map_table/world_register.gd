@@ -9,7 +9,7 @@ extends MapSheet
 ## At the map: a country is hovered (its outline shows, its token lifts, the hint slip names it and
 ## its farms: no price, nothing is bought here) and clicked: its own sheet rolls out. A country not
 ## yet reachable (closed: none of it ours and its farms out of reach) shows a faded outline, the slip
-## says why, and a click is refused (`Flash/Refuse`): its border glows red once, then what blocks it
+## says why, and a click is refused (`Flash/Refuse`): its border glows red once, and what blocks it
 ## (`Page/Sheet/Warning`: the sea lane to open, or the neighbour to take first) (`sheet_wanted`,
 ## MapTable), where its farms are taken one at a time (FarmRegister). A country shows one of three
 ## looks (share): plain while none of its farms is ours, patches of the cabbage pattern once some
@@ -506,24 +506,22 @@ static func blockers(save: SaveGame, country: StringName) -> Dictionary:
 	return {shores = [first] if shut else [], country = first}
 
 
-## A refused click: the country's border glows red once (WARN_IN, WARN_HOLD, WARN_OUT: one slow pulse,
-## never a flicker), then what blocks it (blockers) glows the same way: the sea lane, the neighbour.
+## A refused click: the country's border and what blocks it (blockers: the sea lane, the neighbour) glow
+## red together, once (WARN_IN, WARN_HOLD, WARN_OUT: one slow pulse, never a flicker).
 func _warn(country: StringName) -> void:
 	if _warning != null:
 		_warning.kill()
 	_end_warning()
 	var why := blockers(SaveManager.save, country)
 	_warn_border.points = _outline(country).points
-	var after: Array[Line2D] = []
+	var lines: Array[Line2D] = [_warn_border]
 	if why.country != &"":
 		_warn_blocker.points = _outline(why.country).points
-		after.append(_warn_blocker)
+		lines.append(_warn_blocker)
 	for shore: StringName in why.shores:
-		after.append(lane(country, shore))
+		lines.append(lane(country, shore))
 	_warning = create_tween()
-	_pulse([_warn_border])
-	if not after.is_empty():
-		_pulse(after)
+	_pulse(lines)
 	_warning.tween_callback(_end_warning)
 
 

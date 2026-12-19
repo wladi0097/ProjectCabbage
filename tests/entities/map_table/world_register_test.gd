@@ -626,7 +626,7 @@ func test_clicking_an_unreachable_country_pulses_its_border_red_once() -> void:
 	assert_object(sheet._warning).is_null()
 
 
-func test_clicking_an_unreachable_country_then_highlights_the_sea_lane_that_unlocks_it() -> void:
+func test_clicking_an_unreachable_country_highlights_it_and_the_sea_lane_that_unlocks_it_together() -> void:
 	_own(SaveManager.save, [WorldRegister.HOME, &"sulvania"])
 	var sheet := _sheet()
 	sheet.press(&"grauland")
@@ -636,9 +636,8 @@ func test_clicking_an_unreachable_country_then_highlights_the_sea_lane_that_unlo
 	var samples := _glows(sheet, [border, lane])
 	assert_int(_times_lit(samples, 0)).is_equal(1)
 	assert_int(_times_lit(samples, 1)).is_equal(1)
-	var border_out := samples.rfind(samples.filter(func(s: Array) -> bool: return s[0] > 0.0).back())
-	var lane_in := samples.find(samples.filter(func(s: Array) -> bool: return s[1] > 0.0).front())
-	assert_int(lane_in).is_greater(border_out)  # Right after the border, not over it.
+	for sample: Array in samples:  # One pulse for both: lit together, as bright as each other.
+		assert_float(sample[1]).is_equal_approx(sample[0], 0.001)
 	assert_bool(lane.visible).is_false()
 
 

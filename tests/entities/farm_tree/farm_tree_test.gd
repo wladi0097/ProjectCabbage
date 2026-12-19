@@ -114,7 +114,7 @@ func test_a_farm_tree_node_bought_with_findings_sets_the_tractor_route() -> void
 
 
 func test_overtime_and_double_shift_let_hands_and_tractors_do_one_more_job_a_trip() -> void:
-	var save := _save(["farm_terminal", "seasonal_workforce", "mechanisation"], 0, 1000000)
+	var save := _save(["farm_terminal", "seasonal_workforce", "mechanisation", "archive_capacity"], 0, 1000000)  # DOUBLE SHIFT waits for the archive card.
 	save.farm_bought = PackedStringArray(["hand_2", "tractor_2"])
 	assert_bool(FarmTree.buy("hand_shift", save)).is_true()
 	assert_bool(FarmTree.buy("tractor_shift", save)).is_true()
