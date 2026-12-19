@@ -255,7 +255,7 @@ func _on_observe() -> void:
 
 
 func _approved(id: String, paid: int) -> void:
-	SaveManager.log_event("survey", id, paid, UpgradeTree.currency_of(node_data(id)))  # The tree stamps it.
+	UpgradeTree.log_bought("survey", id, node_data(id), paid)  # The tree stamps it.
 
 
 func _play(stream: AudioStream) -> void:

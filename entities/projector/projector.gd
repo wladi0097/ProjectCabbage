@@ -1629,7 +1629,7 @@ func _move_pull(delta: float) -> void:
 
 ## A node bought on the tree (a hold): logged (the tree plays its approval stamp).
 func _approved(id: String, paid: int) -> void:
-	SaveManager.log_event("node", id, paid, UpgradeTree.currency_of(node_data(id)))
+	UpgradeTree.log_bought("node", id, node_data(id), paid)
 
 
 ## Besides zoom and size, what changes the tree's drawing (UpgradeTree): cards, nodes bought, the mat,

@@ -515,7 +515,7 @@ func _fit_budget() -> void:
 
 
 func _approved(id: String, paid: int) -> void:
-	SaveManager.log_event("farm", id, paid, UpgradeTree.currency_of(node_data(id)))  # The tree stamps it.
+	UpgradeTree.log_bought("farm", id, node_data(id), paid)  # The tree stamps it.
 	purchased.emit()
 
 
