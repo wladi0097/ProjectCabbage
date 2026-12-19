@@ -199,6 +199,21 @@ func test_a_node_revealed_by_your_own_purchase_is_not_new() -> void:
 	assert_array(tree.new_tags()).is_empty()
 
 
+func test_buying_a_new_node_clears_its_new_tag() -> void:
+	var save := _slogan_save()
+	save.coins = 1000000
+	var tree := _tree(Projector, save)
+	assert_array(tree.new_tags()).is_equal(["slogan_2"])
+	var at: Vector2 = tree._wheel()[0] + Projector.node_data("slogan_2").at * tree._wheel()[1]
+	tree._pan += tree.size / 2.0 - at  # Centred, to hold it.
+	_hold(tree, "slogan_2", UpgradeTree.HOLD_TIME + 0.05)
+	assert_bool(save.tree_bought.has("slogan_2")).is_true()
+	assert_array(tree.new_tags()).not_contains(["slogan_2"])
+	assert_bool(save.tree_seen.has("slogan_2")).is_true()
+	tree._pan += Vector2(tree.size.x * 4.0, 0.0)  # Far off screen: no edge marker for it either.
+	assert_array(tree.edge_marks().map(func(mark: Array) -> String: return mark[0])).not_contains(["slogan_2"])
+
+
 func test_a_purchase_marks_new_what_it_unlocks_far_off_screen_but_not_its_own_children() -> void:
 	var save := SaveGame.new()
 	var cards := PackedStringArray([SaveGame.DESK_CARD])

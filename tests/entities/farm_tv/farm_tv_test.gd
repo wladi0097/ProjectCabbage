@@ -194,6 +194,25 @@ func test_every_screen_cursor_has_a_glove_image() -> void:
 		assert_object(FarmTv.CURSORS[shape][0]).is_not_null()
 
 
+## Like the desk's 3D hand: the bottom of each glove is a black sleeve, a light cuff line above it,
+## and the hotspot stays on the glove itself.
+func test_every_glove_cursor_wears_a_black_sleeve_under_a_light_cuff() -> void:
+	for shape: Input.CursorShape in FarmTv.CURSORS:
+		var image: Image = (FarmTv.CURSORS[shape][0] as Texture2D).get_image()
+		var bottom := image.get_height() - 1
+		while bottom > 0 and image.get_pixel(16, bottom).a == 0.0:
+			bottom -= 1
+		assert_float(image.get_pixel(16, bottom).get_luminance()).override_failure_message("no black sleeve").is_less(0.15)
+		var y := bottom
+		while y > 0 and image.get_pixel(16, y).get_luminance() < 0.15:
+			y -= 1
+		assert_int(bottom - y).override_failure_message("sleeve too thin").is_greater_equal(4)
+		assert_float(image.get_pixel(16, y).get_luminance()).override_failure_message("no light cuff").is_greater(0.8)
+		var hot: Vector2 = FarmTv.CURSORS[shape][1]
+		assert_float(hot.y).is_less(y)
+		assert_int(maxi(image.get_width(), image.get_height())).is_less_equal(256)
+
+
 func test_on_the_tv_table_the_glove_cursor_is_not_used_over_the_farm_tree() -> void:
 	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
 	assert_bool(FarmTv.gloves_wanted(true, tree)).is_false()
