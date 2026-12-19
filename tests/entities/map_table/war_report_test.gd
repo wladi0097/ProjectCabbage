@@ -66,6 +66,13 @@ func test_the_report_lists_the_staff_lost_per_type_and_the_cabbages_they_cost() 
 	assert_array(WarReport.REMARKS["WITHDRAWN"]).contains([form.get_node("Page/Form/Remark").text])
 
 
+func test_the_staff_lost_cost_what_their_research_made_them_cost_to_hire() -> void:
+	var fight := _fight()
+	fight.retreat(0.5)
+	var report := WarReport.summary(fight, PackedStringArray(["sa_hp_0", "sa_hp_1", "fa_hp_0"]))
+	assert_int(report.cabbages).is_equal(1200 + 7000)
+
+
 func test_a_won_war_reports_its_time_on_site_of_the_limit_and_comes_home_whole() -> void:
 	var fight := _fight()
 	fight.tick(90.0)

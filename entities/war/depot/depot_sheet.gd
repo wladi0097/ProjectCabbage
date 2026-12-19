@@ -215,7 +215,7 @@ static func _state(save: SaveGame, out: Vector2i) -> String:
 static func refusal(save: SaveGame, unit: String, out := Vector2i.ZERO) -> String:
 	if not WarRules.fits(save, unit):
 		return "STAFF AT CAPACITY"
-	if UpgradeDesk.spendable(save, "stock", out) < WarRules.unit_cabbage_price(unit):
+	if UpgradeDesk.spendable(save, "stock", out) < WarRules.unit_cabbage_price(unit, save.unit_research):
 		return "NOT ENOUGH CABBAGES"
 	return ""
 
@@ -331,7 +331,7 @@ func requisition(unit: String) -> bool:
 		_jam_sound.cue(global_position)
 		_refused(_columns[unit].get_node("Note"), _columns[unit].get_node("Hire"))
 		return false
-	SaveManager.log_event("staff", unit, WarRules.unit_cabbage_price(unit), "stock")
+	SaveManager.log_event("staff", unit, WarRules.unit_cabbage_price(unit, SaveManager.save.unit_research), "stock")
 	SaveManager.autosave()
 	_hire_sound.cue(global_position)
 	_train(unit, true)
@@ -400,12 +400,12 @@ func hint(spot: StringName) -> String:
 		return ""
 	var unit := what.trim_prefix(BUY)
 	var text := tr("Hire one %s: %s cabbages, %d s of training.") % [tr(CALLED[unit]),
-			Num.text(WarRules.unit_cabbage_price(unit)), ceili(WarRules.training_seconds(save, unit))]
+			Num.text(WarRules.unit_cabbage_price(unit, save.unit_research)), ceili(WarRules.training_seconds(save, unit))]
 	var why := refusal(save, unit, _out())
 	if why == "STAFF AT CAPACITY":
 		text += " " + tr("Staff at capacity: %d / %d.") % [WarRules.army_size(save), WarRules.army_cap(save)]
 	elif why != "":
-		text += " " + tr("Short: %s cabbages.") % Num.text(WarRules.unit_cabbage_price(unit) - UpgradeDesk.spendable(save, "stock", _out()))
+		text += " " + tr("Short: %s cabbages.") % Num.text(WarRules.unit_cabbage_price(unit, save.unit_research) - UpgradeDesk.spendable(save, "stock", _out()))
 	return text
 
 
@@ -683,7 +683,7 @@ func _print_column(save: SaveGame, unit: String, column: Control, out: Vector2i)
 	(column.get_node("Speed/Row/Text") as Label).text = Num.dec(stats.speed, 1)
 	(column.get_node("Staff/Row/Text") as Label).text = str(WarRules.unit_space(unit))
 	(column.get_node("Ready") as Label).text = "%d×" % int(save.army.get(unit, 0))  # Ready, under the figure: a count on a game piece.
-	(column.get_node("Price/Amount") as Label).text = Num.text(WarRules.unit_cabbage_price(unit))  # After the cabbage icon.
+	(column.get_node("Price/Amount") as Label).text = Num.text(WarRules.unit_cabbage_price(unit, save.unit_research))  # After the cabbage icon.
 	var why := refusal(save, unit, out)
 	(column.get_node("Note") as Label).text = tr(why) if why != "" else ""
 	(column.get_node("Dismiss") as Control).modulate.a = 1.0 if WarRules.can_dismiss(save, unit) else DISMISS_FAINT

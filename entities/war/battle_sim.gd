@@ -172,6 +172,12 @@ const PLAYSTYLES := {
 	seniors = [["senior_asset", 1.0]],
 	pults = [["pult_crew", 1.0]],
 }
+## What the calculator counts a figure as worth, in cabbages: the balance pass's hire prices
+## (2026-11-15), the yardstick every counter, playstyle and stored difficulty is measured in. The hire
+## prices (WarRules.unit_cabbage_price) left it on 2026-12-19, the senior asset and the pult crew doubled
+## and all climbing with research, to give a full store somewhere to go; what a figure does in a fight,
+## and so the yardstick, did not change. The associate's worth stays its bare hire price.
+const WORTH := {field_associate = 1000, restructuring_charge = 500, senior_asset = 2500, pult_crew = 2000, courier = 1500}
 ## Cells from the zone's middle toward the enemy, per unit: tanks in front, charges and pults behind.
 const DEPTH := {senior_asset = 1.2, courier = 0.5, field_associate = 0.0, restructuring_charge = -1.0, pult_crew = -1.2}
 ## Cells between figures of one row.
@@ -251,12 +257,12 @@ static func plan_for(army: Dictionary, layout: Array, use: Array) -> Array:
 	return plan
 
 
-## {cabbages, places} of `army` (unit id -> figures).
+## {cabbages (its WORTH), places} of `army` (unit id -> figures).
 static func army_cost(army: Dictionary) -> Dictionary:
 	var cabbages := 0
 	var places := 0
 	for unit: String in army:
-		cabbages += int(army[unit]) * WarRules.unit_cabbage_price(unit)
+		cabbages += int(army[unit]) * int(WORTH[unit])
 		places += int(army[unit]) * WarRules.unit_space(unit)
 	return {cabbages = cabbages, places = places}
 
@@ -279,7 +285,7 @@ static func trial(layout: Array, grid: Vector2i, army: Dictionary, use: Array, o
 	for e: Dictionary in r.events:
 		if e.what == "died" and (not won or e.t <= until + 0.0001):
 			lost[e.kind] = int(lost.get(e.kind, 0)) + 1
-			lost_cabbages += WarRules.unit_cabbage_price(e.kind)
+			lost_cabbages += int(WORTH[e.kind])
 	return {won = won, seconds = until if won else r.seconds, lost = lost, lost_cabbages = lost_cabbages}
 
 
@@ -407,7 +413,7 @@ static func assess(layout: Array, grid: Vector2i, options := {}) -> Dictionary:
 			r *= float(node.step)
 	for id: String in opts.research:
 		r *= WarRules.DRILL_STEP if id.begins_with("war_drill_") else 1.0
-	var price := float(WarRules.unit_cabbage_price("field_associate"))
+	var price := float(WORTH.field_associate)
 	var associates: Array = won.filter(func(e: Dictionary) -> bool: return e.style == "associates")
 	return {styles = won + lost, best = best, cap = opts.cap, level = level,
 			k_associates = strength(associates[0].cabbages / price, r) if not associates.is_empty() else INF,

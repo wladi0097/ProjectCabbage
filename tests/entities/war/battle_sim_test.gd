@@ -253,6 +253,12 @@ func test_a_drop_due_after_the_time_limit_does_not_keep_a_wiped_army_in_the_figh
 	assert_int(r.refused).is_equal(1)
 
 
+func test_the_calculator_weighs_a_figure_by_its_fight_worth_not_its_raised_hire_price() -> void:
+	assert_int(BattleSim.army_cost({senior_asset = 1, pult_crew = 1}).cabbages).is_equal(4500)
+	assert_int(WarRules.unit_cabbage_price("senior_asset") + WarRules.unit_cabbage_price("pult_crew")).is_equal(9000)
+	assert_int(BattleSim.WORTH.field_associate).is_equal(WarRules.unit_cabbage_price("field_associate"))
+
+
 func test_drill_nodes_in_the_research_list_make_the_army_hit_harder() -> void:
 	var layout := BattleSim.parse_layout("farmhouse@14,4; zone@10,4")
 	var plan := BattleSim.parse_plan("fa")

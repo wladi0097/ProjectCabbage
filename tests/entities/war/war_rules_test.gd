@@ -276,6 +276,76 @@ func test_every_unit_has_one_research_chain_of_five_and_civil_unrest_carries_it_
 			assert_str(chain[i].get("card", "")).override_failure_message(chain[i].id).is_equal("civil_unrest" if i >= 5 else "")
 
 
+## `unit`'s research ids, the first `n` of its chain.
+func _bought(unit: String, n: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for node: Dictionary in _chain(unit).slice(0, n):
+		out.append(node.id)
+	return out
+
+
+func test_a_senior_asset_hires_for_5k_and_for_10k_with_its_whole_chapter_3_research() -> void:
+	assert_int(WarRules.unit_cabbage_price("senior_asset")).is_equal(5000)
+	assert_int(WarRules.unit_cabbage_price("senior_asset", _bought("senior_asset", 5))).is_equal(10000)
+
+
+func test_a_pult_crew_hires_for_4k_and_for_9k_with_its_whole_chapter_3_research() -> void:
+	assert_int(WarRules.unit_cabbage_price("pult_crew")).is_equal(4000)
+	assert_int(WarRules.unit_cabbage_price("pult_crew", _bought("pult_crew", 5))).is_equal(9000)
+
+
+func test_each_chapter_3_research_step_adds_the_same_clean_hundred_to_its_units_hire_price() -> void:
+	for unit: String in WarRules.UNITS:
+		var step := WarRules.hire_step(unit)
+		assert_int(step % 100).override_failure_message(unit).is_equal(0)
+		assert_int(step).override_failure_message(unit).is_greater(0)
+		for n in 6:
+			assert_int(WarRules.unit_cabbage_price(unit, _bought(unit, n))).override_failure_message("%s %d" % [unit, n]) \
+					.is_equal(int(WarRules.UNIT_PRICE[unit]) + n * step)
+		assert_int(WarRules.unit_cabbage_price(unit, _bought(unit, 5))).is_equal(WarRules.UNIT_PRICE_FULL[unit])
+
+
+func test_fully_researched_every_unit_costs_about_twice_its_bare_price() -> void:
+	for unit: String in WarRules.UNITS:
+		var rise := float(WarRules.UNIT_PRICE_FULL[unit]) / float(WarRules.UNIT_PRICE[unit])
+		assert_float(rise).override_failure_message(unit).is_between(1.9, 2.3)
+
+
+func test_civil_unrest_research_leaves_the_hire_price_where_chapter_3_put_it() -> void:
+	for unit: String in WarRules.UNITS:
+		assert_int(WarRules.unit_cabbage_price(unit, _bought(unit, 9))).override_failure_message(unit) \
+				.is_equal(WarRules.UNIT_PRICE_FULL[unit])
+
+
+func test_another_units_research_does_not_raise_a_units_hire_price() -> void:
+	assert_int(WarRules.unit_cabbage_price("pult_crew", _bought("senior_asset", 5))).is_equal(4000)
+
+
+func test_hiring_after_research_pays_the_raised_price() -> void:
+	var save := _save(["war_mode", "unit_senior"], [], 100000)
+	save.unit_research = _bought("senior_asset", 2)
+	assert_bool(WarRules.buy(save, "senior_asset")).is_true()
+	assert_int(save.stock).is_equal(100000 - 7000)
+
+
+func test_research_bought_after_hiring_never_bills_the_figures_already_hired() -> void:
+	var save := _save(["war_mode", "unit_senior"], [], 100000)
+	save.coins = 10000000
+	assert_bool(WarRules.buy(save, "senior_asset")).is_true()
+	save.army = {senior_asset = 1}
+	assert_bool(WarRules.buy_research(save, "sa_hp_0")).is_true()
+	WarRules.tick_training(save, 1000.0)
+	assert_int(save.stock).is_equal(100000 - 5000)
+	assert_int(save.army.senior_asset).is_equal(2)
+
+
+func test_a_dearer_unit_cannot_be_hired_with_the_old_price_in_the_store() -> void:
+	var save := _save(["war_mode", "unit_pult"], [], 4000)
+	assert_bool(WarRules.can_buy(save, "pult_crew")).is_true()
+	save.unit_research = _bought("pult_crew", 1)
+	assert_bool(WarRules.can_buy(save, "pult_crew")).is_false()
+
+
 func test_each_research_step_raises_its_stat_by_a_tenth_to_under_a_third() -> void:
 	var all := _save(["war_mode", "unit_charge", "unit_senior", "unit_pult", "unit_courier"])
 	for node in WarRules.RESEARCH:
@@ -392,15 +462,16 @@ func test_research_for_a_unit_not_hired_cannot_be_bought() -> void:
 	assert_bool(WarRules.buy_research(save, "sa_hp_0")).is_false()
 
 
-## A war's cabbages are its soldiers: one figure always fits the biggest store with a full mat of
-## condensed cabbages out (the mat's cabbages can't pay).
+## A war's cabbages are its soldiers: one figure of any type, fully researched, always fits the biggest
+## store with a full mat of condensed cabbages out (the mat's cabbages can't pay).
 func test_a_soldiers_cabbages_fit_the_biggest_store_with_a_full_mat_of_condensed_cabbages_out() -> void:
 	var biggest := SaveGame.new().storage_cap
 	var condensed := 2  # The card CONDENSE CABBAGES.
 	for node: Dictionary in Projector.NODES:
 		biggest += int(node.get("add", {}).get("storage_cap", 0))
 		condensed += int(node.get("add", {}).get("condense", 0))
-	assert_int(WarRules.unit_cabbage_price("field_associate") + Projector.MAT_MAX * condensed).is_less_equal(biggest)
+	for unit: String in WarRules.UNITS:  # The dearest: fully researched.
+		assert_int(int(WarRules.UNIT_PRICE_FULL[unit]) + Projector.MAT_MAX * condensed).override_failure_message(unit).is_less_equal(biggest)
 
 
 func test_dismissing_takes_a_ready_figure_first_frees_its_place_and_pays_nothing_back() -> void:
