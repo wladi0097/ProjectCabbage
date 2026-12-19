@@ -181,7 +181,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	# FarmScreen.harvest_yield): 10× to 15×, 20×, 30×. Shown once a farm is owned (needs_farm).
 	# ¶15,000 / ¶60,000 (tools/pace.py ch3): chapter 3's Findings sink, each bought a few minutes
 	# before a farm whose cabbages it helps to bring in; the third (¶100,000) and SEED BEDS III
-	# (¶120,000) come in the war, with the senior assets and the cabbage-pult crews.
+	# (¶120,000) come in the war, with the senior assets and OPERATIONS REVIEW I.
 	{id = "farm_mult_1", parent = "", at = Vector2(-1.55, 0.05), icon = "sprout", price = 15000, currency = "findings",
 		needs = ["archive_capacity"], needs_farm = true, add = {farm_square_mult = 5.0}, title = "YIELD TARGETS",
 		body = "The farm has been informed of its potential.\nEvery farm square harvests 15× a plain square's cabbages, not 10×."},
@@ -203,7 +203,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 		add = {farm_slots = 1}, title = "SEED BEDS II",
 		body = "The paths between the beds were found to be unproductive.\nEvery farm square holds 4 seeds instead of 3."},
 	{id = "farm_slots_3", parent = "farm_slots_2", at = Vector2(-2.42, 0.55), icon = "sprout", price = 120000, currency = "findings",
-		needs = ["unit_pult"], add = {farm_slots = 2}, title = "SEED BEDS III",
+		needs = ["ops_review_1"], add = {farm_slots = 2}, title = "SEED BEDS III",
 		body = "A second layer has been approved.\nEvery farm square holds 6 seeds instead of 4."},
 	# The farm hands follow: farm squares first (save.farm_hand_route 2, FarmScreen.target_for), then
 	# more seeds a trip (farm_hand_shift), so the beds above are filled.

@@ -490,7 +490,7 @@ func test_an_old_save_keeps_a_farm_tree_node_that_moved_behind_structured_farm()
 
 
 func test_seed_beds_raise_a_farm_squares_seeds_from_two_to_three_four_then_six() -> void:
-	var save := _ring_save(["structured_farm", "unit_pult"])
+	var save := _ring_save(["structured_farm", "ops_review_1"])
 	assert_int(save.farm_slots).is_equal(2)
 	for step: Array in [["farm_slots_1", 3], ["farm_slots_2", 4], ["farm_slots_3", 6]]:
 		var was := save.farm_slots
@@ -679,7 +679,7 @@ func test_the_harvest_quota_waits_for_the_express_couriers_and_sends_tractors_fo
 	assert_float(float(save.farm_tractor_shift) / was).is_greater_equal(1.25)
 
 
-func test_farm_output_three_waits_for_the_senior_assets_and_seed_beds_three_for_the_cabbage_pult_crews() -> void:
+func test_farm_output_three_waits_for_the_senior_assets_and_seed_beds_three_for_operations_review_one() -> void:
 	var save := _ring_save()
 	save.stamped.append("structured_farm")
 	for id: String in ["farm_mult_2", "farm_slots_1", "farm_slots_2"]:
@@ -687,7 +687,9 @@ func test_farm_output_three_waits_for_the_senior_assets_and_seed_beds_three_for_
 	for id: String in ["farm_mult_3", "farm_slots_3"]:
 		assert_bool(FarmTree.is_shown(id, save)).override_failure_message(id).is_false()
 	save.stamped.append("unit_senior")
-	save.stamped.append("unit_pult")
+	save.stamped.append("unit_pult")  # The pult crews alone open nothing here (user 2026-12-19).
+	assert_bool(FarmTree.is_shown("farm_slots_3", save)).is_false()
+	save.stamped.append("ops_review_1")
 	for id: String in ["farm_mult_3", "farm_slots_3"]:
 		assert_bool(FarmTree.buy(id, save)).override_failure_message(id).is_true()
 
