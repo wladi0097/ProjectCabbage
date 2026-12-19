@@ -697,6 +697,7 @@ func test_every_farm_name_fits_its_deed_on_one_line_and_its_war_report_in_every_
 					var px := title.size_for(called)
 					var wide := title.get_theme_font(&"font").get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 					assert_float(wide).override_failure_message("%s %s: %s (%d px)" % [title.owner.name, locale, called, wide]).is_less(title.size.x)
+		remove_child(sheet)  # Done with it: the next countries' language changes don't reprint it.
 	TranslationServer.set_locale("en")
 
 

@@ -336,6 +336,7 @@ func _assert_fits(title_min: int) -> void:
 	var wheel: Array = tree._wheel()
 	var r: float = wheel[2]
 	var title_size := UpgradeTree.title_font(r)  # As UpgradeTree._draw_node prints a node's title (before Num.home_size).
+	var hits: Array[String] = []  # One assert at the end: one per pair of boxes costs seconds.
 	for locale: String in GameLocales.all():
 		TranslationServer.set_locale(locale)
 		var boxes: Array[Rect2] = [Rect2(wheel[0] - Vector2.ONE * r * 1.1, Vector2.ONE * r * 2.2)]  # The hub.
@@ -353,12 +354,15 @@ func _assert_fits(title_min: int) -> void:
 				var wide := UpgradeTree.FONT.get_string_size(tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1, shown).x
 				own.append(Rect2(at.x - wide / 2.0, at.y - r - 8.0 - shown * 0.95, wide, shown * 0.95))
 			for box in own:
-				assert_bool(Rect2(Vector2.ZERO, tree.size).encloses(box)).override_failure_message(locale + " " + node.id).is_true()
+				if not Rect2(Vector2.ZERO, tree.size).encloses(box):
+					hits.append("%s %s leaves the box" % [locale, node.id])
 				for i in boxes.size():
-					assert_bool(boxes[i].grow(r * 0.2).intersects(box)).override_failure_message("%s %s meets %s" % [locale, node.id, ids[i]]).is_false()
+					if boxes[i].grow(r * 0.2).intersects(box):
+						hits.append("%s %s meets %s" % [locale, node.id, ids[i]])
 			for box in own:
 				boxes.append(box)
 				ids.append(node.id)
+	assert_array(hits).override_failure_message("\n".join(hits)).is_empty()
 	assert_int(title_size).is_greater_equal(title_min)
 
 

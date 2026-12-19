@@ -10,6 +10,12 @@ static func _area(points: PackedVector2Array) -> float:
 	return absf(sum) * 0.5
 
 
+## Steps every running tween `seconds` of game time at once: no frame drops in between.
+func _step(seconds: float) -> void:
+	for tween in get_tree().get_processed_tweens():
+		tween.custom_step(seconds)
+
+
 func _card() -> BossCard:
 	var card: BossCard = auto_free(load(SCENE).instantiate())
 	add_child(card)
@@ -85,7 +91,9 @@ func test_a_card_goes_by_itself_once_its_time_is_up() -> void:
 	(func() -> void:
 		await card.show_card("MORE CABBAGES.", 1, 0)
 		state.done = true).call()
-	await await_millis(int((BossCard.MIN_HOLD + BossCard.OUT_TIME) * 1000) + 400)
+	card._process(BossCard.MIN_HOLD)  # Its whole hold of game time in one frame: no real-time wait.
+	await await_idle_frame()  # The card sees its time is up and slides out,
+	_step(BossCard.OUT_TIME + 0.01)  # and is gone once the slide has run.
 	assert_bool(state.done).is_true()
 
 
@@ -168,7 +176,9 @@ func test_no_text_on_the_paper_is_red_but_the_no_signature_note() -> void:
 		var ink := body.get_theme_color("default_color")
 		assert_float(ink.r - ink.g).is_less(0.1)
 		card.dismiss()
-		await await_millis(int(BossCard.OUT_TIME * 1000) + 200)
+		await await_idle_frame()  # It sees the dismissal and slides out,
+		_step(BossCard.OUT_TIME + 0.01)  # gone before the next card.
+		assert_bool(card.up).is_false()
 
 
 func test_the_prompt_sits_on_a_dark_strip_so_it_reads_on_a_fully_green_screen() -> void:
