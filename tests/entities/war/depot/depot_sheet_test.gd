@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 const GameLocales := preload("res://tests/game_locales.gd")
 const SCENE := preload("res://entities/war/depot/depot_sheet.tscn")
 const HandScript := preload("res://globalScripts/hand.gd")
+## The stat plates under each figure: HP, damage, speed, staff places.
+const PLATES: Array[String] = ["Hp", "Damage", "Speed", "Staff"]
 
 var _real_save: SaveGame
 var _locale: String
@@ -462,11 +464,15 @@ func test_every_column_word_fits_its_box_in_every_language_and_short_ones_keep_t
 		TranslationServer.set_locale(locale)
 		sheet.refresh()
 		for unit: String in Depot.IN_SERVICE:
-			for path: String in ["Name", "Hire/Word", "Note", "Hp/Text", "Damage/Text", "Speed/Text", "Target/Text"]:
+			for path: String in ["Name", "Hire/Word", "Note"]:
 				var label := sheet._columns[unit].get_node(path) as Label
 				var size := label.get_theme_font_size(&"font_size")
 				assert_bool(DepotSheet.fits(label, size)).override_failure_message("%s %s %s" % [locale, unit, path]).is_true()
 				assert_int(size).override_failure_message("%s %s %s" % [locale, unit, path]).is_greater(DepotSheet.MIN_FIT)
+			for plate: String in PLATES:  # Icon and number stay inside their plate.
+				var row := sheet._columns[unit].get_node(plate + "/Row") as Control
+				assert_float(row.get_combined_minimum_size().x).override_failure_message("%s %s %s" % [locale, unit, plate]) \
+						.is_less_equal((sheet._columns[unit].get_node(plate) as Control).size.x - 16.0)
 			# A long name must not stretch its box into the next column (it did in German: the label grew).
 			var title := sheet._columns[unit].get_node("Name") as Label
 			assert_float(title.size.x).override_failure_message("%s %s" % [locale, unit]).is_equal(DepotSheet.COLUMN_WIDTH)
@@ -487,8 +493,29 @@ func test_the_columns_figure_stands_on_its_stage_and_the_plates_print_its_stats(
 	var stage: Vector2 = column.position + (column.get_node("Stage") as Control).position
 	assert_vector(sheet.pixel_at(figure.global_position)).is_equal_approx(stage, Vector2.ONE * 0.5)
 	var stats := WarRules.unit_stats(SaveManager.save, "field_associate")
-	assert_str((column.get_node("Hp/Text") as Label).text).is_equal("HP %d" % roundi(stats.hp))
-	assert_str((column.get_node("Target/Text") as Label).text).is_equal("NEAREST DEFENCE")
+	assert_str((column.get_node("Hp/Row/Text") as Label).text).is_equal(str(roundi(stats.hp)))
+
+
+func test_every_unit_shows_its_hp_damage_speed_and_staff_places_as_an_icon_and_a_number() -> void:
+	SaveManager.save.stamped.append_array(["unit_charge", "unit_senior", "unit_pult", "unit_courier"])
+	var sheet := _sheet()
+	for unit: String in Depot.IN_SERVICE:
+		var stats := WarRules.unit_stats(SaveManager.save, unit)
+		var shown := {Hp = str(roundi(stats.hp)), Damage = str(roundi(stats.damage)), Speed = Num.dec(stats.speed, 1),
+				Staff = str(WarRules.unit_space(unit))}
+		for plate: String in PLATES:
+			var icon := sheet._columns[unit].get_node(plate + "/Row/Icon") as TextureRect
+			assert_object(icon.texture).override_failure_message("%s %s" % [unit, plate]).is_not_null()
+			assert_str((sheet._columns[unit].get_node(plate + "/Row/Text") as Label).text) \
+					.override_failure_message("%s %s" % [unit, plate]).is_equal(shown[plate])
+
+
+func test_the_staff_plate_counts_the_places_a_unit_takes_under_the_cap() -> void:
+	SaveManager.save.stamped.append_array(["unit_charge", "unit_senior", "unit_pult", "unit_courier"])
+	var sheet := _sheet()
+	assert_str((sheet._columns["field_associate"].get_node("Staff/Row/Text") as Label).text).is_equal("1")
+	assert_str((sheet._columns["senior_asset"].get_node("Staff/Row/Text") as Label).text).is_equal("2")
+	assert_str((sheet._columns["pult_crew"].get_node("Staff/Row/Text") as Label).text).is_equal("2")
 
 
 func test_research_is_bought_on_the_shared_upgrade_tree_by_holding_parent_first_in_its_units_currency() -> void:

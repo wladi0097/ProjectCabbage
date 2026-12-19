@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Two crossed swords, flat white, the front one cut free of the back one by a gap: a modulate
+       inks it to the print around it. The depot's damage plate. -->
+  <defs>
+    <mask id="behind">
+      <rect width="64" height="64" fill="#fff"/>
+      <g transform="rotate(-45 32 32)" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"><path d="M26.5 11 L32 2 L37.5 11 V38 H26.5 Z"/><rect x="19" y="38" width="26" height="7" rx="2"/><rect x="28.5" y="45" width="7" height="10"/><circle cx="32" cy="57.5" r="5"/></g>
+    </mask>
+  </defs>
+  <g fill="#fff">
+    <g mask="url(#behind)"><g transform="rotate(45 32 32)"><path d="M26.5 11 L32 2 L37.5 11 V38 H26.5 Z"/><rect x="19" y="38" width="26" height="7" rx="2"/><rect x="28.5" y="45" width="7" height="10"/><circle cx="32" cy="57.5" r="5"/></g></g>
+    <g transform="rotate(-45 32 32)"><path d="M26.5 11 L32 2 L37.5 11 V38 H26.5 Z"/><rect x="19" y="38" width="26" height="7" rx="2"/><rect x="28.5" y="45" width="7" height="10"/><circle cx="32" cy="57.5" r="5"/></g>
+  </g>
+</svg>

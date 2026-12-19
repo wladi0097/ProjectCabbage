@@ -6547,7 +6547,6 @@ No retreat yet. A later desk form allows it.,No retreat yet. A later desk form a
 %d%% of staff placed return,%d%% of staff placed return,%d%% des eingesetzten Personals kehren zurück,Вернётся %d%% состава,%d%% 的派出人员返回,Vuelve el %d%% del personal colocado,配置人員の%d%%が帰還,%d%% do pessoal alocado retorna,Wraca %d%% rozmieszczonych,%d %% du personnel engagé revient,배치 인력의 %d%% 귀환,Dönen personel: %%%d,Torna il %d%% del personale schierato,Vrátí se %d%% nasazeného personálu,Повертається %d%% розміщеного персоналу
 ACQUISITION UNSUCCESSFUL,ACQUISITION UNSUCCESSFUL,ÜBERNAHME GESCHEITERT,ПОГЛОЩЕНИЕ НЕ УДАЛОСЬ,收购未成功,ADQUISICIÓN FALLIDA,取得失敗,AQUISIÇÃO MALSUCEDIDA,PRZEJĘCIE NIEUDANE,ACQUISITION INFRUCTUEUSE,인수 실패,DEVRALMA BAŞARISIZ,ACQUISIZIONE NON RIUSCITA,AKVIZICE NEÚSPĚŠNÁ,ПОГЛИНАННЯ НЕ ВДАЛОСЯ
 WITHDRAWN,WITHDRAWN,ZURÜCKGEZOGEN,ОТОЗВАНО,已撤离,RETIRADOS,撤退済,RETIRADO,WYCOFANO,RETIRÉ,철수,GERİ ÇEKİLDİ,RITIRATO,STAŽENO,ВІДКЛИКАНО
-HP %d  ·  DAMAGE %d  ·  SPEED %s,HP %d  ·  DAMAGE %d  ·  SPEED %s,LP %d  ·  SCHADEN %d  ·  TEMPO %s,ОЗ %d  ·  УРОН %d  ·  СКОРОСТЬ %s,生命 %d  ·  伤害 %d  ·  速度 %s,PV %d  ·  DAÑO %d  ·  VELOCIDAD %s,HP %d  ·  攻撃力 %d  ·  速度 %s,PV %d  ·  DANO %d  ·  VELOCIDADE %s,HP %d  ·  OBRAŻENIA %d  ·  PRĘDKOŚĆ %s,PV %d  ·  DÉGÂTS %d  ·  VITESSE %s,HP %d  ·  피해 %d  ·  속도 %s,CAN %d  ·  HASAR %d  ·  HIZ %s,PV %d  ·  DANNO %d  ·  VELOCITÀ %s,ŽIVOTY %d  ·  POŠKOZENÍ %d  ·  RYCHLOST %s,HP %d  ·  ШКОДА %d  ·  ШВИДКІСТЬ %s
 TARGET: %s,TARGET: %s,ZIEL: %s,ЦЕЛЬ: %s,目标：%s,OBJETIVO: %s,目標：%s,ALVO: %s,CEL: %s,CIBLE : %s,목표: %s,HEDEF: %s,BERSAGLIO: %s,CÍL: %s,ЦІЛЬ: %s
 DEFENCES,DEFENCES,VERTEIDIGUNG,ОБОРОНА,防御,DEFENSAS,防衛設備,DEFESAS,OBRONA,DÉFENSES,방어 시설,SAVUNMALAR,DIFESE,OBRANA,ОБОРОНА
 TOWERS,TOWERS,TÜRME,БАШНИ,塔楼,TORRES,塔,TORRES,WIEŻE,TOURS,포탑,KULELER,TORRI,VĚŽE,ВЕЖІ
@@ -6568,16 +6567,7 @@ FIELD ASSOCIATE,FIELD ASSOCIATE,AUSSENDIENSTMITARBEITER,ПОЛЕВОЙ СОТР�
 field associate,field associate,Außendienstmitarbeiter,полевой сотрудник,一线专员,auxiliar de campo,現場社員,associado de campo,pracownik terenowy,collaborateur de terrain,현장 사원,saha elemanı,collaboratore sul campo,polní referent,польовий співробітник
 REQUISITION,REQUISITION,ANFORDERN,ЗАЯВКА,申领,SOLICITAR,申請,REQUISITAR,ZAPOTRZEBOWANIE,DEMANDE,지급 요청,TALEP ET,RICHIEDI,ŽÁDANKA,ЗАЯВКА
 DEVELOPMENT PROGRAMME,DEVELOPMENT PROGRAMME,FÖRDERPROGRAMM,ПРОГРАММА РАЗВИТИЯ,发展计划,PROGRAMA DE DESARROLLO,育成プログラム,PROGRAMA DE DESENVOLVIMENTO,PROGRAM ROZWOJU,PROGRAMME DE DÉVELOPPEMENT,역량 개발 프로그램,GELİŞİM PROGRAMI,PROGRAMMA DI SVILUPPO,ROZVOJOVÝ PROGRAM,ПРОГРАМА РОЗВИТКУ
-HP %d,HP %d,LP %d,ОЗ %d,生命 %d,PV %d,HP %d,PV %d,HP %d,PV %d,HP %d,CAN %d,PV %d,ŽIVOTY %d,HP %d
-DAMAGE %d,DAMAGE %d,SCHADEN %d,УРОН %d,伤害 %d,DAÑO %d,攻撃力 %d,DANO %d,OBRAŻENIA %d,DÉGÂTS %d,피해 %d,HASAR %d,DANNO %d,POŠKOZENÍ %d,ШКОДА %d
-SPEED %s,SPEED %s,TEMPO %s,СКОРОСТЬ %s,速度 %s,VELOCIDAD %s,速度 %s,VELOCIDADE %s,PRĘDKOŚĆ %s,VITESSE %s,속도 %s,HIZ %s,VELOCITÀ %s,RYCHLOST %s,ШВИДКІСТЬ %s
-HP,HP,LP,ОЗ,生命,PV,HP,PV,HP,PV,HP,CAN,PV,ŽIVOTY,HP
-DAMAGE,DAMAGE,SCHADEN,УРОН,伤害,DAÑO,攻撃力,DANO,OBRAŻENIA,DÉGÂTS,피해,HASAR,DANNO,POŠKOZENÍ,ШКОДА
 SPEED,SPEED,TEMPO,СКОРОСТЬ,速度,VELOCIDAD,速度,VELOCIDADE,PRĘDKOŚĆ,VITESSE,속도,HIZ,VELOCITÀ,RYCHLOST,ШВИДКІСТЬ
-RANGE,RANGE,REICHWEITE,ДАЛЬНОСТЬ,射程,ALCANCE,射程,ALCANCE,ZASIĘG,PORTÉE,사거리,MENZİL,GITTATA,DOSAH,ДАЛЬНІСТЬ
-SPLASH,SPLASH,STREUUNG,ПО ПЛОЩАДИ,溅射,ÁREA,範囲攻撃,ÁREA,OBSZAR,ZONE,범위 피해,ALAN HASARI,AREA,PLOŠNÝ ÚČINEK,ПО ПЛОЩІ
-NEAREST DEFENCE,NEAREST DEFENCE,NÄCHSTE VERTEIDIGUNG,БЛИЖАЙШАЯ ОБОРОНА,最近的防御,DEFENSA MÁS CERCANA,最寄りの防衛設備,DEFESA MAIS PRÓXIMA,NAJBLIŻSZA OBRONA,DÉFENSE LA PLUS PROCHE,가장 가까운 방어 시설,EN YAKIN SAVUNMA,DIFESA PIÙ VICINA,NEJBLIŽŠÍ OBRANA,НАЙБЛИЖЧА ОБОРОНА
-WALLS FIRST,WALLS FIRST,MAUERN ZUERST,СНАЧАЛА СТЕНЫ,优先城墙,MUROS PRIMERO,壁優先,MURALHAS PRIMEIRO,NAJPIERW MURY,MURS D'ABORD,울타리 우선,ÖNCE DUVARLAR,PRIMA LE MURA,NEJDŘÍV ZDI,СПЕРШУ СТІНИ
 READY %d,READY %d,BEREIT %d,ГОТОВЫ %d,就绪 %d,LISTOS %d,待機 %d,PRONTOS %d,GOTOWI %d,PRÊTS %d,준비 완료 %d,HAZIR %d,PRONTI %d,PŘIPRAVENO %d,ГОТОВІ %d
 IN TRAINING %d,IN TRAINING %d,IN AUSBILDUNG %d,НА ОБУЧЕНИИ %d,训练中 %d,EN FORMACIÓN %d,訓練中 %d,EM TREINAMENTO %d,W SZKOLENIU %d,EN FORMATION %d,훈련 중 %d,EĞİTİMDE %d,IN ADDESTRAMENTO %d,VE VÝCVIKU %d,НА НАВЧАННІ %d
 NO ONE IN TRAINING,NO ONE IN TRAINING,NIEMAND IN AUSBILDUNG,НИКТО НЕ ОБУЧАЕТСЯ,无人训练,NADIE EN FORMACIÓN,訓練中の人員なし,NINGUÉM EM TREINAMENTO,NIKT SIĘ NIE SZKOLI,PERSONNE EN FORMATION,훈련 중인 인력 없음,EĞİTİMDE KİMSE YOK,NESSUNO IN ADDESTRAMENTO,NIKDO VE VÝCVIKU,НІХТО НЕ НАВЧАЄТЬСЯ
