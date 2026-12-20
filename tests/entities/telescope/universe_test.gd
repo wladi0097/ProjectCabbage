@@ -201,6 +201,9 @@ func test_each_board_weighs_exactly_its_tier() -> void:
 ## unless `taught` is false.
 func _survey(universe: Universe, cards: Array[String] = [], taught := true) -> Survey:
 	var save := SaveGame.new()
+	save.coins = 1_000_000_000_000_000  # Hand sends cost from GALAXY on (Survey.send_price).
+	save.findings = 1_000_000_000
+	save.findings_limit = 2_000_000_000
 	save.rocket_launched = true
 	save.survey_taught = taught
 	save.stamped = PackedStringArray(cards)
@@ -497,6 +500,26 @@ func test_drone_ones_name_tag_never_covers_a_bodys_count_or_status_tag_in_any_la
 		assert_str(waiting + leaving).override_failure_message(lang + ": " + waiting + leaving).is_empty()
 
 
+## User 2026-12-20: "INTERN 1 / EMPLOYEE OF THE MONTH" sat on SPUDUM-CENTAURUS A's name while a drag
+## hovered it from home.
+func test_drone_ones_name_tag_never_covers_a_bodys_name() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.save.survey_tree["employee_month"] = 1
+	survey.drones[0] = 17400.0
+	var home := universe.board(1)[0]
+	var clashes := ""
+	for next: int in home.lanes:  # Each neighbour named in turn, as a drag hovering it names it.
+		universe.hover(universe.board(1)[next])
+		universe.sync(survey)
+		universe._process(0.1)
+		universe.sync(survey)
+		assert_bool((universe.get_node("DroneTag") as Label3D).visible).is_true()
+		clashes += _drone_tag_clashes(universe, 1)
+	universe.hover(null)
+	assert_str(clashes).is_empty()
+
+
 # ---------------------------------------------------------------- GALAXY (slice 2)
 
 ## GALAXY as the survey tests run it (tools/survey_sim.py GALAXY_NODES): titles, each target's rank in
@@ -565,6 +588,9 @@ func test_the_tier_turn_backs_the_camera_off_twenty_times_without_changing_its_p
 ## A launched survey on the GALAXY board, opened.
 func _galaxy_survey(universe: Universe) -> Survey:
 	var save := SaveGame.new()
+	save.coins = 1_000_000_000_000_000  # Hand sends cost from GALAXY on (Survey.send_price).
+	save.findings = 1_000_000_000
+	save.findings_limit = 2_000_000_000
 	save.rocket_launched = true
 	save.survey_tier = 1
 	var survey := Survey.new()
@@ -649,17 +675,22 @@ func test_a_galaxy_body_shows_overstaffed_with_the_headcount_at_work() -> void:
 	TranslationServer.set_locale(was)
 
 
-func test_a_grey_body_whose_count_seems_stuck_says_it_is_understaffed_and_what_it_needs() -> void:
+func test_a_grey_bodys_count_reads_interns_spent_over_interns_it_takes_like_its_ring() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
-	var cap := Survey.headcount(survey.save, survey.r0(34))
-	survey.drones[34] = 600.0 if cap > 1.0e5 else cap / 100.0  # Far too few: hours to convert.
-	var was := TranslationServer.get_locale()
-	TranslationServer.set_locale("en")
-	assert_str(Universe.status_tag(survey, 34)).is_equal("UNDERSTAFFED · NEEDS %s" % Num.big(ceilf(cap)))
-	survey.drones[34] = cap
-	assert_str(Universe.status_tag(survey, 34)).is_empty()  # Staffed: it converts in seconds, nothing to explain.
-	TranslationServer.set_locale(was)
+	var i := -1
+	for j in survey.size():
+		if i < 0 and survey.owner[j] == Survey.GREY and survey.eligible(j) and not survey.is_holding(j):
+			i = j
+	survey.resist[i] = survey.r0(i) * 0.25  # Three quarters worn down.
+	survey.drones[i] = 1.0
+	universe.sync(survey)
+	var planet := universe.board(1)[i]
+	assert_str(planet.count_shown()).is_equal(Num.big(floorf(survey.spent(i))))
+	assert_str(planet.needs_shown()).is_equal("/ " + Num.big(ceilf(survey.needs(i))))
+	assert_float(survey.spent(i) / survey.needs(i)).is_equal_approx(survey.progress(i), 1e-6)
+	assert_float(survey.progress(i)).is_equal_approx(0.75, 1e-6)
+	assert_str(Universe.status_tag(survey, i)).is_empty()  # No UNDERSTAFFED any more.
 
 
 func test_a_galaxy_fleet_flies_along_its_lanes_hop_by_hop() -> void:
@@ -778,6 +809,7 @@ func _universe_survey(universe: Universe, survey: Survey) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 2
+	save.coins = 1_000_000_000_000_000
 	survey.load_from(save)
 	survey.load_board(universe.board(2))
 	survey.step(0.0)

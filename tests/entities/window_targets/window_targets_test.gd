@@ -166,3 +166,27 @@ func test_the_lit_lamp_sways_a_little_on_its_cable_and_more_after_a_sale() -> vo
 func _step(seconds: float) -> void:
 	for tween in get_tree().get_processed_tweens():
 		tween.custom_step(seconds)
+
+
+func test_a_cabbage_that_never_touched_the_table_pays_double_in_a_light() -> void:
+	var save := SaveGame.new()
+	save.target_shower = 20
+	save.tree_bought.append(Targets.DIRECT_NODE)
+
+	assert_int(Targets.shower(false, true, save)).is_equal(40)
+	assert_int(Targets.shower(true, true, save)).is_equal(20)
+
+
+func test_before_untouched_goods_a_cabbage_straight_off_the_chute_pays_the_normal_light_bonus() -> void:
+	var save := SaveGame.new()
+	save.target_shower = 20
+
+	assert_int(Targets.shower(false, true, save)).is_equal(20)
+
+
+func test_only_the_players_own_untouched_throw_pays_double_not_the_tubes_minis() -> void:
+	var save := SaveGame.new()
+	save.target_shower = 20
+	save.tree_bought.append(Targets.DIRECT_NODE)
+
+	assert_int(Targets.shower(false, false, save)).is_equal(20)

@@ -358,12 +358,12 @@ func test_the_rocket_holds_on_the_pad_through_the_count_and_climbs_on_zero() -> 
 	assert_float(stack.position.y).is_greater(RocketSite.PAD_TOP + 0.05)
 
 
-func test_the_slip_counts_down_with_its_notes_and_says_lift_off_on_zero() -> void:
+func test_the_slip_shows_only_the_count_and_says_lift_off_on_zero() -> void:
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
+	assert_str(RocketSite.countdown_line(3)).is_equal("T-MINUS 3")
 	assert_str(RocketSite.countdown_line(2)).is_equal("T-MINUS 2")
-	assert_str(RocketSite.countdown_line(3)).is_equal("T-MINUS 3\n" + RocketSite.COUNT_NOTES[3])
-	assert_str(RocketSite.countdown_line(1)).is_equal("T-MINUS 1\n" + RocketSite.COUNT_NOTES[1])
+	assert_str(RocketSite.countdown_line(1)).is_equal("T-MINUS 1")
 	assert_str(RocketSite.countdown_line(0)).is_equal(RocketSite.LIFT_OFF_LINE)
 	TranslationServer.set_locale(was)
 
@@ -546,7 +546,7 @@ func test_the_to_desk_sign_is_under_the_mouse_where_it_stands_and_its_lettering_
 	SaveManager.save = kept
 
 
-func test_the_to_desk_sign_lifts_and_slides_its_arrow_toward_the_desk_while_the_mouse_is_on_it() -> void:
+func test_the_to_desk_sign_slides_its_arrow_toward_the_desk_while_the_mouse_is_on_it_and_stays_planted() -> void:
 	var kept := SaveManager.save
 	var site := await _seen_site(_save(["rocket_engine"]))
 	var camera := site.get_viewport().get_camera_3d()
@@ -557,10 +557,44 @@ func test_the_to_desk_sign_lifts_and_slides_its_arrow_toward_the_desk_while_the_
 	var arrow_rest := arrow.position
 	_aim(site, camera.unproject_position((site.get_node("DeskSign") as Node3D).to_global(Vector3(0.1, 0.6, 0))))
 	hover.advance(1.0)
-	assert_float(plate.position.y).is_greater(rest.y)
+	assert_vector(plate.position).is_equal_approx(rest, Vector3.ONE * 0.001)  # The posts never leave the turf.
 	assert_float(arrow.position.x).is_less(arrow_rest.x)  # The arrow points left, toward the desk.
-	_aim(site, Vector2(5, 5))  # The mouse leaves it: the sign settles back.
+	_aim(site, Vector2(5, 5))  # The mouse leaves it: the arrow settles back.
 	hover.advance(1.0)
-	assert_vector(plate.position).is_equal_approx(rest, Vector3.ONE * 0.001)
 	assert_vector(arrow.position).is_equal_approx(arrow_rest, Vector3.ONE * 0.001)
+	SaveManager.save = kept
+
+
+func test_the_mouse_coming_onto_the_to_desk_sign_ticks_once_like_the_desk_buttons() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var tick := site.get_node("SignTick") as AudioStreamPlayer
+	assert_str(String(tick.bus)).is_equal("SfxSpace")
+	var ticks := [0]
+	tick.finished.connect(func() -> void: ticks[0] += 1)  # A tick is short: count the ones that ran out, not the ones still playing.
+	var on_sign := camera.unproject_position((site.get_node("DeskSign") as Node3D).to_global(Vector3(0.1, 0.6, 0)))
+	_aim(site, on_sign)
+	_aim(site, on_sign)  # Resting on it: no second tick.
+	await get_tree().create_timer(1.0).timeout
+	assert_int(ticks[0]).is_equal(1)
+	SaveManager.save = kept
+
+
+func test_clicking_the_to_desk_sign_clacks_like_the_desk_button_and_asks_for_the_desk() -> void:
+	var kept := SaveManager.save
+	var site := await _seen_site(_save(["rocket_engine"]))
+	var camera := site.get_viewport().get_camera_3d()
+	var asked := [0]
+	site.to_desk.connect(func() -> void: asked[0] += 1)
+	var clacks := [0]
+	(site.get_node("Press") as AudioStreamPlayer).finished.connect(func() -> void: clacks[0] += 1)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = camera.unproject_position((site.get_node("DeskSign") as Node3D).to_global(Vector3(0.1, 0.6, 0)))
+	site._unhandled_input(click)
+	assert_int(asked[0]).is_equal(1)
+	await get_tree().create_timer(1.5).timeout
+	assert_int(clacks[0]).is_equal(1)
 	SaveManager.save = kept

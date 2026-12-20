@@ -192,3 +192,21 @@ func test_the_field_line_counts_the_seconds_it_rings_unanswered() -> void:
 	rang = SaveManager.save.line_rang
 	_exchange._process(1.5)
 	assert_float(SaveManager.save.line_rang).is_equal(rang)
+
+
+func test_the_phone_screen_says_whether_rebels_are_on_the_map_once_the_rebel_upgrade_is_stamped() -> void:
+	_desk(["consolidation", "market_intelligence"])
+	var screen := _line.get_node("RebelScreen") as Node3D
+	var status := _line.get_node("RebelScreen/Status") as Label3D
+	_exchange._process(0.016)
+	assert_bool(screen.visible).is_false()  # No screen before the card.
+	SaveManager.save.stamped.append(BanditCamp.CARD)
+	BanditCamp.tick(SaveManager.save, 0.016)  # The first camp comes at once.
+	_exchange._process(0.016)
+	assert_bool(screen.visible).is_true()
+	assert_str(status.text).is_equal(FieldLine.REBELS_TEXT)
+	BanditCamp.win(SaveManager.save)
+	_exchange._process(0.016)
+	assert_bool(screen.visible).is_true()
+	assert_str(status.text).is_equal(FieldLine.NO_REBELS_TEXT)
+	assert_bool(_line.rebels_shown()).is_false()

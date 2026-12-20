@@ -60,6 +60,7 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 ## A point moved (BOOST + / -) and OVERFLOW switched: their clicks (the telescope's clear bus).
 @onready var _tick: AudioStreamPlayer = $Tick
 @onready var _switch: AudioStreamPlayer = $Switch
+@onready var _bought: AudioStreamPlayer = $Bought
 @onready var _points: Label = %Points
 @onready var _free: Label = %Free
 @onready var _buy: Button = %Buy
@@ -126,6 +127,7 @@ func _on_buy() -> void:
 	var price := price_of(bought(save) + 1)
 	if buy_point(save):
 		SaveManager.log_event("survey", "autonomy_%d" % bought(save), price, "findings")
+		_bought.play()
 		point_bought.emit(bought(save))
 
 
@@ -330,7 +332,7 @@ static func bonus_text(save: SaveGame, stat: String) -> String:
 ## The rates are the sim's (Survey), build counted as if SELF-REPLICATION CLAUSE were stamped.
 static func bodies_per_minute(save: SaveGame) -> float:
 	var build := Survey.BUILD * Survey.build_mult(save) * Survey.spec_mult(save, "replication")
-	var flight := Survey.HOP[1] / Survey.flight_speed(save)
+	var flight := Survey.HOP[1] / Survey.flight_speed(save, save.survey_tier)
 	var ratio: float = STEP_RATIO[mini(save.survey_tier, STEP_RATIO.size() - 1)]
 	return 60.0 / (sqrt(2.0 * ratio / (Survey.conversion_rate(save) * build)) + flight)
 
@@ -347,7 +349,7 @@ static func drones_total(save: SaveGame) -> float:
 ## Seconds a drone takes across the SYSTEM chart, or per lane hop on GALAXY and UNIVERSE.
 static func travel_seconds(save: SaveGame) -> float:
 	var widths := 1.0 if save.survey_tier == 0 else Survey.HOP[mini(save.survey_tier, Survey.HOP.size() - 1)]
-	return widths / Survey.flight_speed(save)
+	return widths / Survey.flight_speed(save, save.survey_tier)
 
 
 ## Drones built and grey bodies converted against standard issue: the tree steps times the points.

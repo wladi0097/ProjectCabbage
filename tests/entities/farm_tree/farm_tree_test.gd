@@ -22,7 +22,7 @@ const THINNING := ["thinning_cap"]
 ## How long a square takes to ripen (chapter 4's ACCELERATED RIPENING).
 const GROWTH := ["farm_grow_mult"]
 ## Chapter 4's NUCLEAR cards, which open the farm tree's furthest runs.
-const NUCLEAR_CARDS := ["nuclear_research", "isotope_seed", "reactor_machinery", "nuclear_family"]
+const NUCLEAR_CARDS := ["nuclear_research", "isotope_seed", "nuclear_family"]
 ## The outer ring: what only shows once the desk card STRUCTURED FARM is stamped. Its own nodes, and
 ## the late steps that moved behind it.
 const RING: Array[String] = ["farm_slots_1", "farm_slots_2", "farm_slots_3", "hand_route_2", "hand_shift_2"]
@@ -724,7 +724,7 @@ func _levels(save: SaveGame, ids: Array, stat: String) -> Array:
 
 func test_each_nuclear_run_waits_for_its_card() -> void:
 	for pair: Array in [["soil_1", "nuclear_research"], ["ripening_1", "isotope_seed"], ["mutation_1", "isotope_seed"],
-			["hand_drive_1", "reactor_machinery"], ["tractor_drive_1", "reactor_machinery"], ["hand_6", "nuclear_family"], ["tractor_6", "nuclear_family"]]:
+			["hand_drive_1", "isotope_seed"], ["tractor_drive_1", "isotope_seed"], ["hand_6", "nuclear_family"], ["tractor_6", "nuclear_family"]]:
 		var save := _nuclear_save()
 		assert_bool(FarmTree.can_buy(pair[0], save)).override_failure_message(pair[0]).is_true()
 		save.stamped.remove_at(save.stamped.find(pair[1]))
@@ -732,34 +732,34 @@ func test_each_nuclear_run_waits_for_its_card() -> void:
 		assert_bool(FarmTree.is_shown(pair[0], save)).override_failure_message(pair[0]).is_false()
 
 
-func test_enriched_soil_takes_a_farm_square_from_thirty_to_293_times_a_plain_square_in_sixteen_steps() -> void:
-	var levels := _levels(_nuclear_save(), _run("soil", 16), "farm_square_mult")
+func test_enriched_soil_takes_a_farm_square_from_thirty_to_293_times_a_plain_square_in_eight_steps() -> void:
+	var levels := _levels(_nuclear_save(), _run("soil", 8), "farm_square_mult")
 	assert_float(levels[0]).is_equal(30.0)
 	assert_float(levels[-1]).is_equal(293.0)
 	for i in range(1, levels.size()):
-		assert_float(levels[i] / levels[i - 1]).override_failure_message("step %d" % i).is_greater_equal(1.1)  # Small steps (user 2026-11-19).
+		assert_float(levels[i] / levels[i - 1]).override_failure_message("step %d" % i).is_greater_equal(1.25)  # Each felt (2026-12-20).
 
 
 func test_accelerated_ripening_takes_a_square_from_fifteen_seconds_to_under_four() -> void:
 	var save := _nuclear_save()
 	assert_float(FarmScreen.grow_time(save)).is_equal(15.0)
-	_levels(save, _run("ripening", 10), "farm_grow_mult")
+	_levels(save, _run("ripening", 5), "farm_grow_mult")
 	assert_float(FarmScreen.grow_time(save)).is_equal_approx(15.0 * pow(0.75, 5), 0.01)
 	assert_float(FarmScreen.grow_time(save)).is_less(3.6)
 
 
-func test_mutation_takes_the_golden_chance_from_one_in_ten_to_one_in_four_in_eight_steps() -> void:
-	var levels := _levels(_nuclear_save(), _run("mutation", 8), "golden_chance")
+func test_mutation_takes_the_golden_chance_from_one_in_ten_to_one_in_four_in_four_steps() -> void:
+	var levels := _levels(_nuclear_save(), _run("mutation", 4), "golden_chance")
 	assert_float(levels[0]).is_equal_approx(0.1, 0.0001)
 	assert_float(levels[-1]).is_equal_approx(0.25, 0.0001)
 	for i in range(1, levels.size()):
-		assert_float(levels[i] / levels[i - 1]).override_failure_message("step %d" % i).is_greater_equal(1.1)
+		assert_float(levels[i] / levels[i - 1]).override_failure_message("step %d" % i).is_greater_equal(1.25)
 
 
-func test_reactor_drives_make_farm_hands_and_tractors_about_four_times_as_fast_in_eight_steps() -> void:
+func test_reactor_drives_make_farm_hands_and_tractors_about_four_times_as_fast_in_four_steps() -> void:
 	var save := _nuclear_save()
-	var hands := _levels(save, _run("hand_drive", 8), "farm_hand_speed")
-	var tractors := _levels(save, _run("tractor_drive", 8), "farm_tractor_speed")
+	var hands := _levels(save, _run("hand_drive", 4), "farm_hand_speed")
+	var tractors := _levels(save, _run("tractor_drive", 4), "farm_tractor_speed")
 	assert_float(hands[-1] / hands[0]).is_equal_approx(pow(1.4, 4), 0.01)
 	assert_float(tractors[-1] / tractors[0]).is_equal_approx(pow(1.4, 4), 0.01)
 
@@ -774,11 +774,19 @@ func test_the_nuclear_family_brings_the_sixth_to_eighth_farm_hand_and_tractor_fi
 
 
 ## The ids of run `prefix` from its first step to step `count`.
+## Run `prefix` from its first step, parent to child (the trim of 2026-12-20 kept odd ids: soil_1, soil_3...),
+## `count` steps and no further.
 func _run(prefix: String, count: int) -> Array:
-	var out := []
-	for i in range(1, count + 1):
-		out.append("%s_%d" % [prefix, i])
-	assert_dict(FarmTree.node_data("%s_%d" % [prefix, count + 1])).override_failure_message(prefix).is_empty()  # And no further.
+	var out := ["%s_1" % prefix]
+	var more := true
+	while more:
+		more = false
+		for node: Dictionary in FarmTree.NODES:
+			if node.get("parent", "") == out[-1] and node.id.begins_with(prefix + "_"):
+				out.append(node.id)
+				more = true
+				break
+	assert_int(out.size()).override_failure_message(prefix).is_equal(count)
 	return out
 
 
@@ -869,3 +877,12 @@ func test_a_farm_pills_title_reads_in_ink_on_its_paper() -> void:
 	var light := maxf(tree.paper.get_luminance(), tree.ink.get_luminance())
 	var dark := minf(tree.paper.get_luminance(), tree.ink.get_luminance())
 	assert_float((light + 0.05) / (dark + 0.05)).is_greater_equal(4.5)
+
+
+## User 2026-12-20: the farm tree's runs from NUCLEAR RESEARCH and ISOTOPE-ENRICHED SEED glow green like
+## the projector's; the later nuclear cards' runs and the early tree do not.
+func test_the_runs_of_nuclear_research_and_the_isotope_seed_glow_green() -> void:
+	for id: String in ["soil_1", "soil_15", "ripening_1", "ripening_9", "mutation_1", "mutation_7", "hand_drive_1", "tractor_drive_7"]:
+		assert_bool(UpgradeTree.is_nuclear(FarmTree, id)).override_failure_message(id).is_true()
+	for id: String in ["hand_2", "farm_mult_3", "greenhouse", "hand_6"]:
+		assert_bool(UpgradeTree.is_nuclear(FarmTree, id)).override_failure_message(id).is_false()

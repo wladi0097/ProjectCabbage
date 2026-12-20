@@ -49,17 +49,26 @@ static func text(entry: Dictionary, save: SaveGame) -> String:
 	var unit := unit_of(entry)
 	if unit == "":
 		return ""
-	var need: int = entry[unit]
-	var got := floori(minf(have(unit, save) * (1.0 + 1e-9), need))
-	return TranslationServer.translate(LABEL[unit]) % ("%s/%s" % [Num.text(got), Num.text(need)])
+	return TranslationServer.translate(LABEL[unit]) % count(entry, save)
 
 
-## `entry`'s requirement line in `save`: {text, icon, met}; {} for an entry with none.
+## `entry`'s requirement line in `save`: {text, icon, met}; {} for an entry with none. The icon names
+## the unit, so the line's text is the bare count ("3/5").
 static func line(entry: Dictionary, save: SaveGame) -> Dictionary:
 	var unit := unit_of(entry)
 	if unit == "":
 		return {}
-	return {text = text(entry, save), icon = ICON[unit], met = met(entry, save)}
+	return {text = count(entry, save), icon = ICON[unit], met = met(entry, save)}
+
+
+## "3/5": how far `save` is toward what `entry` needs, never past the need ("" with none).
+static func count(entry: Dictionary, save: SaveGame) -> String:
+	var unit := unit_of(entry)
+	if unit == "":
+		return ""
+	var need: int = entry[unit]
+	var got := floori(minf(have(unit, save) * (1.0 + 1e-9), need))
+	return "%s/%s" % [Num.text(got), Num.text(need)]
 
 
 ## The box a requirement line starts with: ticked once met.

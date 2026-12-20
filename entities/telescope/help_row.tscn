@@ -1,23 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="1_oswald"]
+[ext_resource type="PackedScene" path="res://entities/telescope/help_new_tag.tscn" id="2_new"]
 
 [sub_resource type="FontVariation" id="Bold"]
 base_font = ExtResource("1_oswald")
 variation_opentype = {
 2003265652: 700
 }
-
-[sub_resource type="StyleBoxFlat" id="NewTag"]
-content_margin_left = 6.0
-content_margin_top = 1.0
-content_margin_right = 6.0
-content_margin_bottom = 2.0
-bg_color = Color(0.13, 0.15, 0.14, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [node name="HelpRow" type="HBoxContainer"]
 mouse_filter = 2
@@ -45,11 +35,6 @@ theme_override_font_sizes/font_size = 20
 text = "Click your body, pick 100, 50 or 25 % and drag onto another body."
 autowrap_mode = 3
 
-[node name="New" type="Label" parent="."]
+[node name="New" parent="." instance=ExtResource("2_new")]
 visible = false
 layout_mode = 2
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.72, 0.73, 0.69, 1)
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("NewTag")
-text = "NEW"

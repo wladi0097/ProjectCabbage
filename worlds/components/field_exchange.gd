@@ -10,6 +10,7 @@ extends Node
 ## The moments, each on its own for the sound pass: the console lifted away (SupplyConsole), the
 ## machine landing (FieldLine Land), the handset (Lift, LineOpen, HangUp), a lamp relay per farm (Relay).
 ## Until the line is first answered (save.field_line_answered) the handset rings (FieldLine.ringing).
+## With chapter 4's camps card stamped its rebel screen says whether a camp stands (BanditCamp.is_open).
 
 const Events := preload("res://globalScripts/game_events.gd")
 
@@ -47,6 +48,7 @@ func _process(delta: float) -> void:
 	if not _installed and SupplyConsole.retired(save):
 		_installed = true
 		get_tree().create_timer(SupplyConsole.LIFT_TIME).timeout.connect(_install)
+	line.show_rebels(BanditCamp.active(save), BanditCamp.is_open(save))
 	if line.visible and save.farms_owned.size() != _shown and not FarmRegister.lamp_held:
 		_show(true)
 	if _calling and not map.is_away():

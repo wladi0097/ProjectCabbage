@@ -76,18 +76,16 @@ const EVENTS := {
 	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
 	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached. Every survey
 	## paper is a milestone and comes `centred` (user 2026-11-28), never docked in the corner.
-	## The survey's instructions, once, as the survey first opens (save.rocket_launched; the paper waits for
+	## The survey's instructions, only the basics (the rest comes one thing at a time: TelescopeView.status_note), once, as the survey first opens (save.rocket_launched; the paper waits for
 	## the refocus, TelescopeView.rocket_launched), before the first open's lesson, so they are read before
 	## they are needed; big in the middle (`centred`: BossReport never docks it over the board);
 	## stale once the survey is past SYSTEM (a chapter start further on never shows them).
 	survey_open = {flag = "rocket_launched", until = "survey_tier", report = {re = "THE SURVEY: OPERATING INSTRUCTIONS", centred = true,
-		body = "The telescope has been reassigned to survey duty. Grey bodies are not cabbage yet; interns on a grey body convert it. Click a body of ours and three handles fan out: 100, 50 and 25 %. Drag one onto another body and that share of its interns goes there. An intern sent somewhere unwise can be dragged somewhere else, home included. Drag empty space to move the view, turn the wheel to zoom, double-click a body to look closer. For now, the interns you have are all you get. The controls are on file under the HELP tab, bottom right."}},
+		body = "Interns turn grey bodies into cabbage, and the work uses them up. Drag from a body of ours onto a grey one; the slider at the bottom sets how many go. The rest is explained as it comes up and filed under the HELP tab."}},
 	moon_acquired = {survey_owns = 1, report = {re = "THE MOON IS AN ASSET", centred = true,
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
 	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET", centred = true,
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
-	galaxy_open = {survey_tier = 1, report = {re = "THE MILKY WAY (HOLDINGS)", centred = true,
-		body = "The solar system has filed itself. The survey now covers the galaxy, at a coarser scale: 1 node = about 40 billion star systems. Please file accordingly. A scaffold now hangs in the foreground. Its purpose will be explained on a need-to-know basis."}},
 	## GALAXY's first opposition (`opposition`): the first works council announced (save.survey_walk_at,
 	## WALK_WARN s before the walkout) or any walkout on record, so it comes before the first clash.
 	first_opposition = {survey_tier = 1, opposition = true, report = {re = "COMPETING CLAIMS", centred = true,

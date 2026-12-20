@@ -287,6 +287,12 @@ func test_each_hire_adds_one_hand_and_costs_over_thirty_percent_more_than_the_la
 	save.tree_bought = PackedStringArray(TREASURY)
 	var last := 0
 	for n in range(2, 11):
+		if n == 10:  # HIRE ASSOCIATE X is nuclear (user 2026-12-20), priced for chapter 4's purse.
+			save.stamped.append("nuclear_research")
+			save.coin_limit = 1000000000
+			save.coins = 100000000
+			save.storage_cap = 1000000
+			save.stock = 100000  # Nuclear steps cost cabbages too.
 		var id := "hire_associate_%d" % n
 		var hands := save.hands
 		var price: int = Projector.node_data(id).price
@@ -495,14 +501,14 @@ func test_no_conveyor_step_past_iv_shows_before_the_nuclear_research_card() -> v
 func test_conveyor_v_and_vi_show_once_their_nuclear_card_is_stamped() -> void:
 	var save := _stamped_but(["stars"])
 	save.tree_bought = PackedStringArray(["conveyor_1", "conveyor_2", "conveyor_3", "conveyor_4"])
-	for pair: Array in [["conveyor_5", "nuclear_research"], ["conveyor_6", "reactor_machinery"]]:
+	for pair: Array in [["conveyor_5", "nuclear_research"], ["conveyor_6", "isotope_seed"]]:
 		assert_array(Projector.node_data(pair[0]).needs).override_failure_message(pair[0]).is_equal([pair[1]])
 		assert_bool(Projector.is_shown(pair[0], _stamped_but([pair[1]]))).override_failure_message(pair[0]).is_false()
 	save.stamped.append_array(["stars", "print_numbers", "critical_mass", "nuclear_research"])
 	assert_bool(Projector.is_shown("conveyor_5", save)).is_true()
-	assert_bool(Projector.is_shown("conveyor_6", save)).override_failure_message("VI waits for the reactor card").is_false()
+	assert_bool(Projector.is_shown("conveyor_6", save)).override_failure_message("VI waits for the seed card").is_false()
 	save.tree_bought.append("conveyor_5")
-	save.stamped.append_array(["half_life", "lead_storage", "reactor_machinery"])
+	save.stamped.append("isotope_seed")
 	assert_bool(Projector.is_shown("conveyor_6", save)).is_true()
 
 
@@ -637,8 +643,9 @@ func test_storage_past_the_stock_room_shows_with_a_padlock_until_the_off_site_st
 func test_the_off_site_lock_sits_between_the_stock_room_and_the_basement_annex() -> void:
 	var chain := _storage_chain()
 	var locked := chain.filter(func(id: String) -> bool: return Projector.node_data(id).has("lock"))
-	assert_array(locked).has_size(1)
 	assert_str(Projector.node_data(locked[0]).lock).is_equal("offsite_storage")
+	for id: String in locked.slice(1):  # The rest wait for the rocket (LEAD LINING, user 2026-12-20).
+		assert_bool(UpgradeDesk.ROCKET_PARTS.has(Projector.node_data(id).lock)).override_failure_message(id).is_true()
 	assert_int(chain.find(locked[0])).is_greater(chain.find("storage_1"))
 	assert_int(chain.find(locked[0])).is_less_equal(chain.find("storage_2"))
 	assert_bool(UpgradeDesk.card_data("golden_cabbage").has("tree")).is_false()  # It waits for a card, not a node.
@@ -1569,7 +1576,7 @@ func test_late_game_nodes_stay_hidden_until_big_ideas() -> void:
 		assert_bool(Projector.is_shown(id, early)).override_failure_message(id).is_false()
 		assert_bool(Projector.is_shown(id, later)).override_failure_message(id).is_true()
 	# The runs past them go with them.
-	for id: String in ["hire_associate_8", "hire_associate_10", "storage_5", "stock_15000"]:
+	for id: String in ["hire_associate_8", "hire_associate_9", "storage_5", "stock_15000"]:
 		assert_bool(Projector.is_shown(id, early)).override_failure_message(id).is_false()
 		assert_bool(Projector.is_shown(id, later)).override_failure_message(id).is_true()
 
@@ -2039,19 +2046,27 @@ func test_every_wide_sheet_node_is_dearer_than_the_big_ideas_card_itself() -> vo
 		assert_int(Projector.node_data(id).price).override_failure_message(id).is_greater(card)
 
 
+## Zoomed right out the tree shown fits the wide sheet: before NUCLEAR RESEARCH at ZOOM_WIDE, after it
+## (its runs above MARKETING and along the bottom) at ZOOM_NUCLEAR, the sheet's zoom_out from then on.
 func test_zoomed_right_out_the_whole_wheel_fits_the_wide_sheet() -> void:
 	assert_float(Projector.ZOOM_WIDE).is_less(UpgradeTree.ZOOM_MIN)
+	assert_float(Projector.ZOOM_NUCLEAR).is_less(Projector.ZOOM_WIDE)
+	var pre_nuclear := _stamped_but([Projector.NUCLEAR_CARD])
+	assert_float(Projector.zoom_out(pre_nuclear)).is_equal(Projector.ZOOM_WIDE)
+	assert_float(Projector.zoom_out(_stamped_but([]))).is_equal(Projector.ZOOM_NUCLEAR)
 	# The tree's rect on a 1920 x 1080 view (Projector._tree_rect), and the wheel's scale on it (UpgradeTree._wheel).
 	var sheet := Vector2(1920.0, 1080.0) * Projector.SCREEN_WIDE.size
 	var area := Vector2(sheet.x - 24.0, (sheet.y - Projector.ROLLER_H) * 0.87 - Projector.BAR_H)
 	var uy := area.y / 2.0 / 1.25
-	var unit := Vector2(minf(area.x / 2.0 / 1.05, uy * UpgradeTree.WIDEN), uy) * Projector.ZOOM_WIDE
-	var span := Rect2(Projector.NODES[0].at, Vector2.ZERO)
-	for node: Dictionary in Projector.NODES:
-		span = span.expand(node.at)
-	var room := 60.0  # A node's circle and its name above it.
-	assert_float(span.size.x * unit.x + room * 2.0).is_less(area.x)
-	assert_float(span.size.y * unit.y + room * 2.0).is_less(area.y)
+	for zoom: float in [Projector.ZOOM_WIDE, Projector.ZOOM_NUCLEAR]:
+		var unit := Vector2(minf(area.x / 2.0 / 1.05, uy * UpgradeTree.WIDEN), uy) * zoom
+		var span := Rect2(Projector.NODES[0].at, Vector2.ZERO)
+		for node: Dictionary in Projector.NODES:
+			if zoom == Projector.ZOOM_NUCLEAR or Projector.is_shown(node.id, pre_nuclear):
+				span = span.expand(node.at)
+		var room := 60.0  # A node's circle and its name above it.
+		assert_float(span.size.x * unit.x + room * 2.0).override_failure_message(str(zoom)).is_less(area.x)
+		assert_float(span.size.y * unit.y + room * 2.0).override_failure_message(str(zoom)).is_less(area.y)
 
 
 func test_the_wide_sheet_sounds_when_it_starts_to_run_out_after_the_pause_not_when_it_comes_down() -> void:
@@ -2086,8 +2101,8 @@ func test_the_biggest_store_before_lead_lining_still_fits_the_chutes_stock_count
 	assert_int(top).is_greater(9999)
 	assert_int(top).is_less_equal(int(pow(10, Associate.Feeder.DRUMS)) - 1)
 	# Past it the store needs the readout PRINT LARGER NUMBERS brings, stamped long before.
-	assert_array(Projector.node_data("lead_lining_1").needs).contains(["lead_storage"])
-	assert_array(_ahead_of("lead_storage")).contains(["print_numbers"])
+	assert_array(Projector.node_data("lead_lining_1").needs).contains(["nuclear_research"])
+	assert_array(_ahead_of("nuclear_research")).contains(["print_numbers"])
 
 
 ## Every desk card that must be stamped before `card` can be (its needs, and theirs).
@@ -2329,7 +2344,7 @@ func test_the_pull_tab_is_gone_once_the_gun_is_bought() -> void:
 ## The first node of each of chapter 4's projector chains.
 const NUCLEAR_ROOTS: Array[String] = ["capital_1", "decay_archive_1", "lead_lining_1", "condense_10", "merge_top_5", "merge_speed_4",
 		"fission_1", "isotope_1", "chain_reaction_1", "decay_sale_1", "decay_lab_1", "tongs_1", "condense_research_12", "condense_gold_8",
-		"critical_pricing_1", "isomer_premium_1"]
+		"critical_pricing_1", "isomer_premium_1", "manager_reward_3", "own_sale_4", "hands_on_contact"]
 
 
 ## The chain from `root` on (each step the child named like it), in order.
@@ -2347,7 +2362,7 @@ func _nuclear_chain(root: String) -> Array[String]:
 
 
 ## Every card stamped, every node before chapter 4 bought, chapter 3's ends of the chains it goes on
-## from as the save holds them then, and coins and Findings without end.
+## from as the save holds them then, coins and Findings without end and a full store.
 func _rich() -> SaveGame:
 	var save := _stamped_but([])
 	var nuclear := []
@@ -2361,6 +2376,7 @@ func _rich() -> SaveGame:
 	save.coin_limit = 40000000
 	save.findings_limit = 900000
 	save.storage_cap = 999999
+	save.stock = 999999  # The nuclear steps cost cabbages too.
 	save.merge_top = 10000
 	save.merge_every = 0.25
 	save.condense = 32
@@ -2382,33 +2398,89 @@ func _levels(save: SaveGame, ids: Array, stat: String) -> Array:
 	return out
 
 
-func test_the_nuclear_rows_have_their_own_heading_and_wait_for_nuclear_research() -> void:
+## User 2026-12-20: no NUCLEAR heading; each nuclear row goes on from the ladder it extends, in that
+## ladder's own branch (department or heading).
+func test_the_nuclear_rows_sit_on_the_ladders_they_extend_with_no_heading_of_their_own() -> void:
+	for heading: Array in Projector.THEMES:
+		assert_str(heading[0]).is_not_equal("NUCLEAR")
 	var without := _stamped_but(["nuclear_research"])
 	var stamped := _stamped_but([])
 	for id: String in ["fission_1", "isotope_1"]:
 		assert_bool(Projector.is_shown(id, without)).override_failure_message(id).is_false()
 		assert_bool(Projector.is_shown(id, stamped)).override_failure_message(id).is_true()
-	assert_str(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "fission_1")][0]).is_equal("NUCLEAR")
-	# The other rows hang off FISSION PRICING I, the first step every nuclear row starts from.
-	for root: String in ["isotope_1", "chain_reaction_1", "decay_lab_1", "decay_sale_1", "tongs_1", "critical_pricing_1", "isomer_premium_1"]:
-		assert_str(Projector.node_data(root).parent).override_failure_message(root).is_equal("fission_1")
+	var on := {fission_1 = "mandatory_consumption", critical_pricing_1 = "fission_15", isotope_1 = "double_findings",
+			chain_reaction_1 = "research_mult_4", decay_sale_1 = "gold_sale_2", isomer_premium_1 = "decay_sale_5",
+			decay_lab_1 = "gold_lab_2", tongs_1 = "own_sale_5", own_sale_4 = "own_sale_3", manager_reward_3 = "manager_reward_2",
+			hands_on_contact = "two_handed"}
+	for root: String in on:
+		assert_str(Projector.node_data(root).parent).override_failure_message(root).is_equal(on[root])
+		assert_int(UpgradeTree.theme_of(Projector.THEMES, root)).override_failure_message(root) \
+				.is_equal(UpgradeTree.theme_of(Projector.THEMES, on[root]))
+
+
+## What NUCLEAR RESEARCH brings glows green on the projector: its own rows, HALF-LIFE ACCOUNTING's and
+## LEAD-LINED STORAGE's old ones, the steps moved behind it (FIFTH UNIT, INDUSTRIAL NOZZLE, HIRE ASSOCIATE X, CONVEYOR V)
+## and the ISOTOPE-ENRICHED SEED's (REACTOR-POWERED MACHINERY's old CONVEYOR VI and TONGS).
+## The later nuclear cards' rows and every earlier step do not.
+func test_the_steps_nuclear_research_brings_glow_green_and_no_others() -> void:
+	for id: String in ["fission_1", "fission_15", "isotope_15", "chain_reaction_9", "decay_lab_5", "decay_archive_9",
+			"merge_top_10", "merge_speed_5", "vacuum_5", "vacuum_nozzle_2", "hire_associate_10", "conveyor_5", "decay_sale_5", "lead_lining_7",
+			"conveyor_6", "tongs_1"]:
+		assert_bool(UpgradeTree.is_nuclear(Projector, id)).override_failure_message(id).is_true()
+	for id: String in ["conveyor_4", "hire_associate_9", "vacuum_4", "slogan_8", "mandatory_consumption",
+			"critical_pricing_1", "isomer_premium_1", "capital_1", "decay_archive_11", "dept_qa"]:
+		assert_bool(UpgradeTree.is_nuclear(Projector, id)).override_failure_message(id).is_false()
+
+
+## FIFTH UNIT (with INDUSTRIAL NOZZLE), HIRE ASSOCIATE X and CONVEYOR V wait for NUCLEAR RESEARCH (user
+## 2026-12-20), priced for chapter 4; a save that bought them before keeps them on show.
+func test_the_fifth_unit_its_nozzle_and_the_tenth_hand_wait_for_nuclear_research_and_old_saves_keep_them() -> void:
+	var without := _stamped_but(["nuclear_research"])
+	without.tree_bought = PackedStringArray(_ancestors("vacuum_5") + _ancestors("hire_associate_10") + _ancestors("conveyor_5"))
+	for id: String in ["vacuum_5", "vacuum_nozzle_2", "hire_associate_10", "conveyor_5"]:
+		assert_bool(Projector.is_shown(id, without)).override_failure_message(id).is_false()
+		assert_bool(Projector.is_shown(id, _stamped_but([]))).override_failure_message(id).is_true()
+		assert_int(Projector.node_data(id).price).override_failure_message(id).is_greater_equal(6000000)
+	var old := _stamped_but(["nuclear_research"])
+	old.tree_bought = PackedStringArray(["vacuum_5", "vacuum_nozzle_2", "hire_associate_10"])
+	for id: String in old.tree_bought:
+		assert_bool(Projector.is_shown(id, old)).override_failure_message(id).is_true()
+		assert_bool(Projector.is_bought(id, old)).override_failure_message(id).is_true()
+
+
+func test_half_life_accounting_and_lead_lined_storage_are_gone_and_nuclear_research_opens_their_rows() -> void:
+	for card: String in ["half_life", "lead_storage"]:
+		assert_bool(UpgradeDesk.card_data(card).is_empty()).override_failure_message(card).is_true()
+		for node: Dictionary in Projector.NODES:
+			assert_bool(node.get("needs", []).has(card)).override_failure_message(node.id).is_false()
+	for root: String in ["decay_archive_1", "merge_top_5", "merge_speed_4", "chain_reaction_1", "decay_lab_1", "lead_lining_1", "decay_sale_1"]:
+		assert_array(Projector.node_data(root).needs).override_failure_message(root).is_equal(["nuclear_research"])
+
+
+## User 2026-12-20: the nuclear steps cost cabbages from the store on top of their coins or Findings,
+## felt but never a wall (at most a tenth of the store chapter 4 starts with).
+func test_every_step_nuclear_research_brings_also_costs_cabbages_but_never_a_wall() -> void:
+	for node: Dictionary in Projector.NODES:
+		if UpgradeTree.is_nuclear(Projector, node.id):
+			var stock: int = UpgradeTree.bill(node, node.price).get("stock", 0)
+			assert_int(stock).override_failure_message(node.id).is_between(500, 30000)
 
 
 func test_each_nuclear_chain_waits_for_its_own_card() -> void:
-	for pair: Array in [["capital_1", "print_numbers"], ["chain_reaction_1", "half_life"], ["decay_archive_1", "half_life"],
-			["decay_lab_1", "half_life"], ["merge_top_5", "half_life"], ["merge_speed_4", "half_life"],
-			["lead_lining_1", "lead_storage"], ["decay_sale_1", "lead_storage"], ["tongs_1", "reactor_machinery"],
+	for pair: Array in [["capital_1", "print_numbers"], ["chain_reaction_1", "nuclear_research"], ["decay_archive_1", "nuclear_research"],
+			["decay_lab_1", "nuclear_research"], ["merge_top_5", "nuclear_research"], ["merge_speed_4", "nuclear_research"],
+			["lead_lining_1", "nuclear_research"], ["decay_sale_1", "nuclear_research"], ["tongs_1", "isotope_seed"],
 			["condense_10", "enrichment_cascade"]]:
 		assert_bool(Projector.is_shown(pair[0], _stamped_but([pair[1]]))).override_failure_message(pair[0]).is_false()
 		assert_bool(Projector.is_shown(pair[0], _stamped_but([]))).override_failure_message(pair[0]).is_true()
 
 
-func test_capital_takes_the_money_limit_from_forty_million_to_ten_billion_in_fourteen_steps_of_a_third_or_more() -> void:
+func test_capital_takes_the_money_limit_from_forty_million_to_ten_billion_in_ten_steps_of_a_third_or_more() -> void:
 	var save := _rich()
 	var chain := _nuclear_chain("capital_1")
 	var levels := _levels(save, chain, "coin_limit")
 	assert_int(levels[-1]).is_equal(10000000000)
-	assert_int(chain.size()).is_equal(14)
+	assert_int(chain.size()).is_equal(10)  # 2026-12-20: fourteen trimmed to ten (chapter 4 ran two hours).
 	for i in chain.size():
 		assert_float(float(levels[i + 1]) / levels[i]).is_greater_equal(1.3)
 		assert_int(Projector.node_data(chain[i]).price).override_failure_message(chain[i]).is_less(levels[i])
@@ -2420,22 +2492,125 @@ func test_the_decay_archive_takes_the_findings_limit_from_nine_hundred_thousand_
 	var levels := _levels(save, chain, "findings_limit")
 	assert_int(levels[-2]).is_equal(10000000)
 	assert_int(levels[-1]).is_equal(100000000)
-	assert_int(chain.size()).is_equal(11)
+	assert_int(chain.size()).is_equal(6)  # 2026-12-20: eleven trimmed to six, each a felt step.
 	for i in chain.size():
-		assert_float(float(levels[i + 1]) / levels[i]).is_greater_equal(1.2)  # Small steps (user 2026-11-19).
+		assert_float(float(levels[i + 1]) / levels[i]).is_greater_equal(1.25)
 		assert_str(UpgradeTree.currency_of(Projector.node_data(chain[i]))).is_equal("findings")
 		assert_int(Projector.node_data(chain[i]).price).override_failure_message(chain[i]).is_less(levels[i])
+
+
+## Every card stamped but `missing`, chapter 3's limit cards and PRINT LARGER NUMBERS applied, and every
+## projector node bought that the limits allow, each from a full purse, archive and store.
+func _limits_reached(missing: Array) -> SaveGame:
+	var save := _stamped_but(missing)
+	for card: String in ["cash_holding", "archive_capacity"]:
+		if save.stamped.has(card):
+			UpgradeDesk.apply(card, save)
+	var printed := save.stamped.has("print_numbers")
+	if printed:  # Stamped once chapter 3's TREASURY is full.
+		save.stamped.remove_at(save.stamped.find("print_numbers"))
+	_buy_what_fits(save)
+	if printed:
+		save.stamped.append("print_numbers")
+		UpgradeDesk.apply("print_numbers", save)
+	return _buy_what_fits(save)
+
+
+## Every projector node bought that the limits allow, each from a full purse, archive and store.
+func _buy_what_fits(save: SaveGame) -> SaveGame:
+	var more := true
+	while more:
+		more = false
+		for node: Dictionary in Projector.NODES:
+			save.coins = save.coin_limit
+			save.findings = save.findings_limit
+			save.stock = save.storage_cap
+			more = Projector.buy(node.id, save) or more
+	return save
+
+
+func _held(save: SaveGame) -> Dictionary:
+	return {coins = save.coin_limit, findings = save.findings_limit, stock = save.storage_cap}
+
+
+## User 2026-12-20: the rocket comes first and STORAGE, TREASURY and ARCHIVE wait for it: the nuclear
+## steps snowball until a limit binds, and the next rocket part lifts all three.
+func test_from_the_lower_tank_on_each_rocket_part_lifts_the_store_the_purse_and_the_archive_one_tier() -> void:
+	for tier: Array in [["rocket_tank_lower", 200000000, 1500000, 1500000], ["rocket_tank_upper", 600000000, 2500000, 3000000],
+			["rocket_guidance", 1500000000, 4000000, 5500000], ["rocket_nose", 3000000000, 6500000, 7000000],
+			["degenerate_matter", 10000000000, 10000000, 10000000]]:
+		var save := _limits_reached([tier[0]] + _behind(tier[0]))
+		assert_dict(_held(save)).override_failure_message("without %s: %s" % [tier[0], _held(save)]) \
+				.is_equal({coins = tier[1], findings = tier[2], stock = tier[3]})
+
+
+## User 2026-12-20 (the real save held ¶900K when ISOTOPE-ENRICHED SEED asked ¶3.7M): from the stars card
+## on, buying what the limits allow and stamping each chapter 4 card once its bill fits (the rocket parts
+## among them) reaches every card and every step on show: no price stays above the limits for good.
+func test_every_chapter_4_price_fits_under_the_limits_reachable_when_it_is_offered() -> void:
+	var ch4 := (["stars"] + _behind("stars")).filter(func(id: String) -> bool:
+		var card := UpgradeDesk.card_data(id)
+		return not card.get("survey", false) and not UpgradeDesk.timed(card))
+	var save := _limits_reached(["stars"])
+	var more := true
+	while more:
+		more = false
+		for id: String in ch4:
+			var card := UpgradeDesk.card_data(id)
+			var bill := UpgradeDesk.costs(card)
+			var fits := _held(save).keys().all(func(paid_in: String) -> bool: return bill.get(paid_in, 0) <= _held(save)[paid_in])
+			if not save.stamped.has(id) and fits and card.get("needs", []).all(func(need: String) -> bool: return save.stamped.has(need)):
+				save.stamped.append(id)
+				UpgradeDesk.apply(id, save)
+				more = true
+		if more:
+			save = _buy_what_fits(save)
+	for id: String in ch4:
+		assert_bool(save.stamped.has(id)).override_failure_message("card %s %s over %s" % [id, UpgradeDesk.costs(UpgradeDesk.card_data(id)), _held(save)]).is_true()
+	for node: Dictionary in Projector.NODES:
+		if not node.get("dept", false) and Projector.is_shown(node.id, save):
+			assert_bool(Projector.is_bought(node.id, save)).override_failure_message("node %s" % node.id).is_true()
+	for node: Dictionary in FarmTree.NODES:
+		if FarmTree.is_shown(node.id, save):
+			var costs := UpgradeTree.bill(node, node.get("price", 0))
+			for paid_in: String in _held(save):
+				assert_int(costs.get(paid_in, 0)).override_failure_message("farm node %s" % node.id).is_less_equal(_held(save)[paid_in])
+
+
+## The next coin step of `id`'s green ladder (its first child that opens with it), or "".
+func _next_rung(id: String) -> String:
+	for node: Dictionary in Projector.NODES:
+		if node.get("parent", "") == id and not node.has("needs") and node.get("currency", "coins") == "coins" and UpgradeTree.is_nuclear(Projector, node.id):
+			return node.id
+	return ""
+
+
+func test_from_the_launch_on_a_full_hundred_million_purse_buys_at_most_three_steps_of_a_green_ladder_in_a_row() -> void:
+	# The user's real save at the launch (2026-12-20): $100M purse, ~$6.2M a minute. Steps of $20M and
+	# more (3+ min of that income) are the ones met from there on; FISSION at 2.4M..8.8M bought "about 5
+	# in a row", so no four in a row may fit the purse.
+	for node: Dictionary in Projector.NODES:
+		if node.get("currency", "coins") != "coins" or node.get("price", 0) < 20000000 or not UpgradeTree.is_nuclear(Projector, node.id):
+			continue
+		var run: Array = [node.id]
+		while run.size() < 4 and _next_rung(run[-1]) != "":
+			run.append(_next_rung(run[-1]))
+		if run.size() == 4:
+			var total := 0
+			for id: String in run:
+				total += Projector.node_data(id).price
+			assert_int(total).override_failure_message(str(run)).is_greater(100000000)
 
 
 func test_the_hundred_million_drawer_waits_for_degenerate_matter_civil_unrest_and_the_ten_million_one_and_costs_less_than_ten_million() -> void:
 	var save := _rich()
 	save.findings_limit = 10000000
-	save.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 10))
+	save.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 5))
 	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["degenerate_matter"]))).is_false()
 	# CIVIL UNREST's 20 depot nodes (¶34M) can't be hoarded for past ¶10M and bought at once.
 	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["civil_unrest"]))).is_false()
 	var short := _rich()
-	short.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 9))
+	short.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 4))
 	assert_bool(Projector.is_reachable("decay_archive_11", short)).is_false()  # PERMANENT RECORD first.
 	assert_bool(Projector.is_reachable("decay_archive_11", save)).is_true()
 	assert_int(Projector.node_data("decay_archive_11").price).is_less(10000000)
@@ -2446,9 +2621,9 @@ func test_the_hundred_million_drawer_waits_for_degenerate_matter_civil_unrest_an
 func test_lead_lining_takes_storage_from_999999_to_ten_million() -> void:
 	var levels := _levels(_rich(), _nuclear_chain("lead_lining_1"), "storage_cap")
 	assert_int(levels[-1]).is_equal(10000000)
-	assert_int(levels.size()).is_equal(9)
+	assert_int(levels.size()).is_equal(6)  # Five steps (2026-12-20: eight trimmed to five).
 	for i in range(1, levels.size()):
-		assert_float(float(levels[i]) / levels[i - 1]).is_greater_equal(1.15)
+		assert_float(float(levels[i]) / levels[i - 1]).is_greater_equal(1.25)
 
 
 func test_merge_top_steps_from_ten_thousand_to_a_billion_each_landing_on_a_minted_coin_and_merges_come_four_times_as_often() -> void:
@@ -2459,15 +2634,15 @@ func test_merge_top_steps_from_ten_thousand_to_a_billion_each_landing_on_a_minte
 	assert_float(every[-1]).is_equal_approx(0.0625, 0.0001)
 
 
-func test_fission_pricing_and_isotope_analysis_each_lift_about_fifteen_percent_a_step_about_ten_times_in_sixteen() -> void:
+func test_fission_pricing_and_isotope_analysis_each_lift_a_third_a_step_about_ten_times_in_eight() -> void:
 	var save := _rich()
 	var street := _levels(save, _nuclear_chain("fission_1"), "marketing")
-	assert_int(street.size()).is_equal(17)
+	assert_int(street.size()).is_equal(9)
 	assert_float(street[-1] / street[0]).is_between(9.0, 11.0)
 	var lab := _levels(save, _nuclear_chain("isotope_1"), "findings_per_cabbage")
-	assert_int(lab.size()).is_equal(17)
+	assert_int(lab.size()).is_equal(9)
 	for i in range(1, lab.size()):
-		assert_float(float(lab[i]) / lab[i - 1]).override_failure_message("isotope step %d" % i).is_greater(1.05)
+		assert_float(float(lab[i]) / lab[i - 1]).override_failure_message("isotope step %d" % i).is_greater(1.3)
 	assert_float(float(lab[-1]) / lab[0]).is_between(9.0, 11.5)
 
 
@@ -2483,13 +2658,83 @@ func test_chain_reaction_and_the_decay_premiums_lift_what_they_name_by_a_tenth_o
 			assert_float(levels[i] / levels[i - 1]).override_failure_message("%s step %d" % [root, i]).is_greater_equal(1.1)
 
 
-func test_handled_with_tongs_multiplies_your_own_sales_and_research_by_about_five_in_eight_steps() -> void:
+## 2026-12-20: chapter 4 ran two hours, so its longest ladders were trimmed by merging pairs of small
+## steps into one: what is left of each must be felt, +25% or more on what it names, in every currency.
+const TRIMMED := ["fission_1", "critical_pricing_1", "isotope_1", "chain_reaction_1", "decay_sale_1", "decay_lab_1",
+		"tongs_1", "capital_1", "decay_archive_1", "lead_lining_1"]
+
+
+func test_every_green_ladder_step_left_is_felt() -> void:
+	for root: String in TRIMMED:
+		var save := _rich()
+		if root != "fission_1":  # Every row hangs off FISSION PRICING; CRITICAL PRICING off its last step.
+			for id: String in _nuclear_chain("fission_1"):
+				assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+		if root == "tongs_1":  # The tongs hang off EXECUTIVE HANDLING's last step.
+			for id: String in _nuclear_chain("own_sale_4"):
+				assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+			save.own_sale = 1.8  # What the card and EXECUTIVE HANDLING give (_rich buys without effects).
+			save.own_lab = 1.6
+		for id: String in _nuclear_chain(root):
+			var node := Projector.node_data(id)
+			var stats: Array = node.get("mul", {}).keys() + node.get("add", {}).keys()
+			var was_at := {}
+			for stat: String in stats:
+				was_at[stat] = float(save.get(stat))
+			assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+			for stat: String in stats:
+				assert_float(float(save.get(stat)) / was_at[stat]).override_failure_message("%s %s" % [id, stat]).is_greater_equal(1.25)
+
+
+## An old save that owns steps the trim dropped (fission_2, capital_14, ...) loads as before: the dropped
+## ids stay in tree_bought, read by nothing; the numbers they baked in are kept; the kept step before
+## them reads as bought and the next one left is the one on offer.
+func test_an_old_save_owning_trimmed_steps_keeps_what_they_gave_and_goes_on_from_the_next_step_left() -> void:
+	var save := _rich()
+	for id: String in ["fission_1", "fission_2", "fission_3", "fission_4", "isotope_1", "isotope_2", "isotope_3"]:
+		save.tree_bought.append(id)
+	save.marketing = 4.0
+	save.findings_per_cabbage = 2
+	save.migration = SaveGame.MIGRATION  # A current save: only what every load runs.
+	UpgradeDesk.migrate(save)
+	assert_bool(Projector.node_data("fission_2").is_empty()).is_true()
+	assert_float(save.marketing).is_equal(4.0)
+	assert_int(save.findings_per_cabbage).is_equal(2)
+	assert_bool(Projector.is_bought("fission_3", save)).is_true()
+	assert_bool(Projector.is_reachable("fission_5", save)).is_true()
+	assert_bool(Projector.is_bought("isotope_3", save)).is_true()  # isotope_3 kept: it was bought.
+	assert_bool(Projector.is_reachable("isotope_5", save)).is_true()
+	assert_bool(Projector.buy("fission_5", save)).is_true()
+	assert_float(save.marketing).is_equal_approx(4.0 * 1.3301, 0.001)
+
+
+## User 2026-12-20: EXECUTIVE HANDLING's ladder goes on with NUCLEAR RESEARCH, 60% to 70% to 80%.
+func test_executive_handling_goes_on_to_eighty_percent_with_nuclear_research() -> void:
+	var save := _rich()
+	save.own_sale = 1.6  # The card's 20% and EXECUTIVE HANDLING's ladder (_rich buys without effects).
+	var steps := _levels(save, _nuclear_chain("own_sale_4"), "own_sale")
+	assert_array(steps.map(func(v: float) -> int: return roundi(v * 100))).is_equal([160, 170, 180])
+	assert_bool(Projector.is_shown("own_sale_4", _stamped_but(["nuclear_research"]))).is_false()
+
+
+func test_bonus_pool_makes_a_met_quota_pay_half_as_much_again() -> void:
+	var save := _rich()
+	save.manager_reward = 2.25  # PERFORMANCE BONUS and EMPLOYEE OF THE QUARTER (_rich buys without effects).
+	assert_array(_levels(save, ["manager_reward_3"], "manager_reward")).is_equal([2.25, 3.375])
+
+
+func test_handled_with_tongs_takes_your_own_sales_and_research_from_eighty_and_sixty_percent_to_eight_times_in_four_steps() -> void:
 	var save := _rich()
 	assert_bool(Projector.buy("fission_1", save)).is_true()
-	var sale: float = save.own_sale
+	save.own_sale = 1.6  # The card's 20% and EXECUTIVE HANDLING's ladder (_rich buys without effects).
+	save.own_lab = 1.6
+	for id: String in _nuclear_chain("own_sale_4"):
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
+	assert_float(save.own_sale).is_equal_approx(1.8, 0.001)
 	var lab: float = save.own_lab
+	assert_float(lab).is_equal_approx(1.6, 0.001)
 	_levels(save, _nuclear_chain("tongs_1"), "own_sale")
-	assert_float(save.own_sale).is_equal_approx(sale * pow(1.5, 4), 0.01)
+	assert_float(save.own_sale).is_equal_approx(8.1, 0.01)
 	assert_float(save.own_lab).is_equal_approx(lab * pow(1.5, 4), 0.01)
 
 
@@ -2510,11 +2755,13 @@ func test_research_and_golden_cabbages_condense_further_but_research_stays_far_b
 
 func test_critical_pricing_and_the_isomer_premium_pay_off_the_denser_cabbages_in_small_steps() -> void:
 	var save := _rich()
+	# CRITICAL PRICING goes on from FISSION PRICING VIII, ISOMER PREMIUM from DECAY PREMIUM: SALE III.
+	for id: String in _nuclear_chain("fission_1") + _nuclear_chain("decay_sale_1"):
+		assert_bool(Projector.buy(id, save)).override_failure_message(id).is_true()
 	save.golden_sale = 50.0
-	assert_bool(Projector.buy("fission_1", save)).is_true()
 	var street := _levels(save, _nuclear_chain("critical_pricing_1"), "marketing")
 	for i in range(1, street.size()):
-		assert_float(street[i] / street[i - 1]).is_equal_approx(sqrt(1.33), 0.0001)
+		assert_float(street[i] / street[i - 1]).is_equal_approx(1.33, 0.001)
 	assert_array(_levels(save, _nuclear_chain("isomer_premium_1"), "golden_sale")).is_equal([50.0, 57.0, 65.0, 74.0, 85.0])
 	for pair: Array in [["critical_pricing_1", "pressure_vessel"], ["isomer_premium_1", "degenerate_matter"]]:
 		assert_bool(Projector.is_shown(pair[0], _stamped_but([pair[1]]))).override_failure_message(pair[0]).is_false()
@@ -2667,7 +2914,7 @@ func test_every_projector_theme_has_a_family_colour() -> void:
 
 func test_every_pill_colour_is_a_faded_paper_tint_far_below_the_cabbage_green() -> void:
 	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
-	for colour: Color in [Projector.LEAF, Projector.LAB, Projector.BRASS, Projector.LAMP, Projector.CARBON, Projector.HAZARD, Projector.MIXED]:
+	for colour: Color in [Projector.LEAF, Projector.LAB, Projector.BRASS, Projector.LAMP, Projector.CARBON, Projector.MIXED]:
 		assert_float(colour.s).override_failure_message(str(colour)).is_less(tree.accent.s * 0.4)
 
 

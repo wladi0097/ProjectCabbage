@@ -3,7 +3,9 @@ extends Control
 ## The manager's speech bubble: a paper bubble hanging from the top screen edge over the window,
 ## its tail pointing up at him. It says the quota, counts the cabbages moved against it in big figures
 ## and drains a bar with the time left;
-## at the verdict it pops again with his praise or scorn. Drawn only while he is there; never takes the mouse.
+## at the verdict it pops again with his praise or scorn. Drawn only while he is there. It takes the
+## mouse only on itself and only while a gift can be given (Manager.can_gift): its last line then
+## offers it, and a click hands it over (Manager.give).
 ## A fixed spot on the screen (no 3D anchor): while he is there it redraws every frame (the bar drains,
 ## the clock and the count run, the pop eases); once he goes it clears itself and stops processing
 ## until the next pop.
@@ -28,8 +30,33 @@ var _pop := 1.0
 
 
 func _ready() -> void:
-	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_preset(PRESET_FULL_RECT)
+
+
+## Only the bubble itself, and only while it offers a gift, is under the mouse; elsewhere clicks pass to the desk.
+func _has_point(point: Vector2) -> bool:
+	return shown() and offering() and box_on_screen(get_viewport_rect().size).has_point(point)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and manager.give(SaveManager.save):
+		accept_event()
+
+
+## A gift can be handed over now (its line shows, a click gives it).
+func offering() -> bool:
+	return manager.can_gift(SaveManager.save, Manager.stored_now(SaveManager.save))
+
+
+## The bubble's rect on a view of `view` px, as drawn when fully popped.
+static func box_on_screen(view: Vector2) -> Rect2:
+	return Rect2(Vector2(centre_x(view.x) - SIZE.x * SCALE / 2.0, TOP), SIZE * SCALE)
+
+
+## The gift line: "CLICK: GIVE 1,200 CABBAGES FOR +10 S".
+static func gift_text(count: int, seconds: float) -> String:
+	return TranslationServer.translate("CLICK: GIVE %s CABBAGES FOR +%d S") % [Num.text(count), roundi(seconds)]
 
 
 func pop() -> void:
@@ -83,11 +110,15 @@ func _draw() -> void:
 		hot = Color(URGENT, alpha)
 	var bar := Rect2(x, 96, w - 70.0, 18)
 	draw_rect(bar, Color(ink, alpha * 0.12))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * time_fraction(manager.left, SaveManager.save.manager_time), bar.size.y)),
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * time_fraction(manager.left, manager.deadline(SaveManager.save)), bar.size.y)),
 			Color(hot, alpha * 0.8))
 	draw_rect(bar, ink, false, 1.5)
 	draw_string(FONT, Vector2(bar.end.x, 112), clock_text(manager.left), HORIZONTAL_ALIGNMENT_RIGHT, x + w - bar.end.x, 20, hot)
-	if manager.was_on_hold and manager.phase == Manager.Phase.QUOTA:
+	if offering():
+		var gift := Manager.gift_for(SaveManager.save)
+		draw_string(FONT, Vector2(x, 130), gift_text(Manager.gift_size(Manager.stored_now(SaveManager.save), gift[1]), gift[2]),
+				HORIZONTAL_ALIGNMENT_LEFT, w, 13, ink)
+	elif manager.was_on_hold and manager.phase == Manager.Phase.QUOTA:
 		draw_string(FONT, Vector2(x, 130), tr("QUOTA WAS ON HOLD. The war took precedence."), HORIZONTAL_ALIGNMENT_LEFT, w, 13, Color(ink, alpha * 0.6))
 	elif manager.revised and manager.phase == Manager.Phase.QUOTA:
 		draw_string(FONT, Vector2(x, 130), tr("Head office has revised the target."), HORIZONTAL_ALIGNMENT_LEFT, w, 13, Color(ink, alpha * 0.6))

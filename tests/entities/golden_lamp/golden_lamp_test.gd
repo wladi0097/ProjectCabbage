@@ -249,3 +249,59 @@ func test_the_research_light_strikes_like_a_tube_and_dies_quickly_ending_exactly
 	assert_float(Lamp.STRIKE[1] + Lamp.STRIKE[2]).is_greater(1.0 / 6.0)  # Its one flash is slower than 3 Hz.
 	await _eases_on_and_off(light, SaveManager.save.lab_lamp_time)
 
+
+
+## Both lamps on the desk (golden lamp and research light), run frame by frame for `seconds`; returns
+## [seconds lit together, golden seconds lit, research seconds lit, glow starts in order ("g"/"r")].
+func _run_both(seconds: float) -> Array:
+	SaveManager.save.stamped.append(Lamp.CARD)
+	SaveManager.save.stamped.append("research_light")
+	var lamp := spawn()
+	var light := _light()
+	var together := 0.0
+	var lit := [0.0, 0.0]
+	var starts := ""
+	var was := [false, false]
+	var dt := 1.0 / 10.0
+	for i in int(seconds / dt):
+		lamp._process(dt)
+		light._process(dt)
+		var now := [lamp.glowing, light.glowing]
+		for k in 2:
+			if now[k] and not was[k]:
+				starts += "gr"[k]
+			lit[k] += dt if now[k] else 0.0
+		together += dt if now[0] and now[1] else 0.0
+		was = now
+	return [together, lit[0], lit[1], starts]
+
+
+func test_with_the_lighting_plan_the_two_lights_are_never_lit_together() -> void:
+	var run := _run_both(2000.0)
+
+	assert_float(run[0]).is_equal(0.0)
+
+
+func test_with_both_lamps_out_they_take_turns_in_a_clean_rhythm() -> void:
+	var run := _run_both(2000.0)
+	var starts: String = run[3]
+
+	assert_int(starts.length()).is_greater(10)
+	for i in starts.length() - 1:
+		assert_str(starts[i]).is_not_equal(starts[i + 1])
+
+
+func test_taking_turns_keeps_each_lamps_share_of_lit_time() -> void:
+	var save: SaveGame = SaveManager.save
+	var run := _run_both(3400.0)
+	# Alone, a lamp glows lamp_time of every lamp_every + lamp_time on average (20 of 170 s).
+	var alone := 3400.0 * save.lamp_time / (save.lamp_every + save.lamp_time)
+
+	assert_float(run[1]).is_equal_approx(alone, 25.0)
+	assert_float(run[2]).is_equal_approx(alone, 25.0)
+
+
+func test_the_gap_between_turns_splits_the_mean_cycle_and_never_drops_below_the_minimum() -> void:
+	assert_float(Lamp.turn_gap(150.0, 20.0, 150.0, 20.0)).is_equal_approx(65.0, 0.0001)
+	assert_float(Lamp.turn_gap(90.0, 30.0, 150.0, 20.0)).is_equal_approx(47.5, 0.0001)
+	assert_float(Lamp.turn_gap(1.0, 30.0, 1.0, 30.0)).is_equal(Lamp.MIN_GAP)

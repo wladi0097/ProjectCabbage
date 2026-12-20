@@ -168,6 +168,8 @@ var golden := false
 ## CabbageFeeder.condensed): it leaves the stock, sells, is analysed and is counted as that many, and
 ## shows a number (2) on its leaves. Set before it enters the tree, like rotten. Minis and rotten ones: always 1.
 var units := 1
+## The number shown on its leaves (shown_count): its units, or for a rotten one the condense it stakes.
+var _shown := 1
 ## Last thrown by a hired hand (Associate._throw), not the player: SaleWindow counts its sale as the hand's.
 var lobbed := false
 ## Sent by the mini tube (MiniDrop), into the window gap or the research lab, not thrown by the player.
@@ -182,6 +184,9 @@ var in_flight := false:
 		in_flight = flying
 		_still = 0.0
 		$Interactable.catchable = flying
+## It has touched the desk (lands_on) or come to rest somewhere (settled) since it left the chute:
+## a lit-crate hit before that pays double once WindowTargets.DIRECT_NODE is bought.
+var touched_desk := false
 ## Seconds in a row a flying unit has been nearly still (settled).
 var _still := 0.0
 var _held := false
@@ -236,12 +241,13 @@ func _ready() -> void:
 	var size := randf_range(1.0 - SIZE_SPREAD, 1.0 + SIZE_SPREAD) * (MINI_SCALE if mini else 1.0)
 	mass *= size * size * size * heft(units)
 	max_accel /= pow(heft(units), CONDENSED_WEIGHT)
-	_number.visible = units > 1
-	set_process(units > 1)
-	if units > 1:
-		_number.texture_albedo = count_texture(units)
+	_shown = shown_count(units, rotten, SaveManager.save.condense)
+	_number.visible = _shown > 1
+	set_process(_shown > 1)
+	if _shown > 1:
+		_number.texture_albedo = count_texture(_shown)
 		_number.texture_emission = _number.texture_albedo
-		_number.modulate = count_colour(units)
+		_number.modulate = count_colour(_shown)
 	_look = Basis.from_euler(Vector3(randf(), randf(), randf()) * TAU).scaled(Vector3.ONE * 1.5 * size)
 	if rotten:
 		$Mesh.material_override = ROTTEN_MATERIAL
@@ -268,8 +274,10 @@ func _ready() -> void:
 	$Interactable.hovered.connect(_on_hovered.bind(true))
 	$Interactable.unhovered.connect(_on_hovered.bind(false))
 	body_entered.connect(func(body: Node) -> void:
-		if in_flight and lands_on(body, global_position.y):
-			_land()
+		if lands_on(body, global_position.y):
+			touched_desk = true
+			if in_flight:
+				_land()
 		bumped.emit(linear_velocity.length()))
 	$Bump.pitch_scale = heavy_pitch(units)
 	$Grab.pitch_scale = heavy_pitch(units)
@@ -278,6 +286,12 @@ func _ready() -> void:
 	$Interactable.grabbed.connect(func() -> void: $Grab.cue(global_position))
 	if SaveManager.save.stamped.has(SHIELD_CARD):
 		quarantine()
+
+
+## The number a cabbage holding `count` shows: `count`; a `rotten` one save.`condense`, the stake its fine
+## (SaleWindow.fine_for) and its bin rebate (RottenBin.rebate) are counted in, though it holds one.
+static func shown_count(count: int, is_rotten: bool, condense: int) -> int:
+	return maxi(condense, 1) if is_rotten else count
 
 
 ## The cabbages a cabbage holding `count` weighs and sounds like: `count`, at most HEFT_MAX.
@@ -328,7 +342,7 @@ static func number_basis(view: Basis) -> Basis:
 ## while it is being handled (grip, lean, stretch, bump, hover lift) its shape; once all of that has
 ## settled a plain cabbage stops processing until the next touch (_wake).
 func _process(delta: float) -> void:
-	if units > 1:
+	if _shown > 1:
 		var camera := get_viewport().get_camera_3d()
 		var level := Basis.IDENTITY if camera == null else number_basis(camera.global_basis)
 		_number.global_transform = Transform3D(level, global_position + level.y * NUMBER_LIFT)
@@ -346,7 +360,7 @@ func _process(delta: float) -> void:
 		_lift = 0.0
 	_pose()
 	if resting:
-		set_process(units > 1)
+		set_process(_shown > 1)
 
 
 ## Something started shaping it: process until it has settled again.
@@ -404,6 +418,7 @@ func resize(factor: float) -> void:
 ## a rotten one once ROT_EXEMPT is bought.
 func _land() -> void:
 	in_flight = false
+	touched_desk = true
 	if not mini and not (rotten and SaveManager.save.tree_bought.has(ROT_EXEMPT)):
 		for combo: CatchCombo in get_tree().get_nodes_in_group(&"catch_combo"):
 			combo.missed()
@@ -735,6 +750,7 @@ func _on_grabbed() -> void:
 	_wake()
 	lobbed = false
 	tubed = false
+	SaveManager.save.hands_off = 0.0  # The player's hand touched a cabbage: the patience clock starts over.
 	var puff := get_tree().get_first_node_in_group(&"grab_puff") as GrabPuff
 	if puff != null:
 		puff.fire(global_position, in_flight)

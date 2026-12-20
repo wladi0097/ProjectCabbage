@@ -25,6 +25,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voice/launch_countdown.wav" id="23_voice"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ending_hum.wav" id="24_rumble"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_1.wav" id="25_lift_off"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/gear_hover_1.wav" id="28_tick_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/gear_hover_2.wav" id="29_tick_2"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Telescope/launch_sign.res" id="26_sign"]
 [ext_resource type="Script" path="res://entities/components/fit_label_3d.gd" id="27_fit"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/Rocket/rocket_arm_low.res" id="28_arm_low"]
@@ -170,6 +172,13 @@ colors = PackedColorArray(1, 0.97, 0.86, 1, 1, 0.78, 0.45, 0.7, 0.45, 0.42, 0.4,
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2.2), 0.0, 0.0, 0, 0]
 point_count = 2
 
+[sub_resource type="AudioStreamRandomizer" id="Rand_sign_tick"]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 2
+stream_0/stream = ExtResource("28_tick_1")
+stream_1/stream = ExtResource("29_tick_2")
+
 [sub_resource type="BoxShape3D" id="Shape_sign"]
 size = Vector3(1.44, 1.05, 0.15)
 
@@ -191,22 +200,10 @@ length = 0.15
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Plate:position")
+tracks/0/path = NodePath("Plate/Arrow:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.15),
-"transitions": PackedFloat32Array(0.5, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, 0.05, 0)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Plate/Arrow:position")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.15),
 "transitions": PackedFloat32Array(0.5, 1),
 "update": 0,
@@ -572,6 +569,11 @@ bus = &"SfxSpace"
 
 [node name="Voice" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("23_voice")
+bus = &"SfxSpace"
+
+[node name="SignTick" type="AudioStreamPlayer" parent="."]
+stream = SubResource("Rand_sign_tick")
+volume_db = -10.0
 bus = &"SfxSpace"
 
 [node name="DeskSign" type="StaticBody3D" parent="."]

@@ -25,6 +25,22 @@ const DAMP_OUT := 0.6
 ## every full body on one beat) at most once every STANDING_GAP s.
 const SOUND_GAP := 0.06
 const STANDING_GAP := 1.5
+## Fleets landing (Arrive) at most once every ARRIVE_GAP s: OVERFLOW sets many down on one beat.
+const ARRIVE_GAP := 0.12
+## The converting loop (ConvertLoop) runs while interns wear a body down, and CONVERT_HOLD s after.
+const CONVERT_HOLD := 0.15
+## After a fight's result: commendations (Commendations) and a raid's lost staff (Taken) this much later.
+const AFTER_FIGHT := 0.25
+## Survey.noted's names and the sound each plays under `Sounds` (LANDED: Arrive; FIRST_CAPTURE: on_captured).
+const NOTE_SOUNDS := {
+	Survey.NOTE_LANDED: &"Arrive",
+	Survey.NOTE_ONE_PERCENT: &"OnePercent",
+	Survey.NOTE_SEALED: &"Sealed",
+	Survey.NOTE_COMPLETE: &"Complete",
+	Survey.NOTE_WORKS_COUNCIL: &"WorksCouncil",
+	Survey.NOTE_WALKOUT: &"Walkout",
+	Survey.NOTE_PICKETS_CLEARED: &"PicketCleared",
+}
 ## The refocus: the iris shuts over CLOSE_TIME (TICKS focus-ring ticks), stays shut HOLD_TIME while
 ## the view swaps, then opens over OPEN_TIME.
 const CLOSE_TIME := 1.0
@@ -46,23 +62,24 @@ const HINT_PAYLOAD := "NO INTERN AT EARTH RIGHT NOW. A NEW ONE ARRIVES SHORTLY."
 const LESSON_OUT := 1.5
 ## The one-time hint slip after SELF-REPLICATION CLAUSE, in the hover slip; seen (save.tooltips_seen)
 ## once a drag sends.
-const HINT_SEND := "GREEN BODIES HIRE INTERNS. CLICK ONE, PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY."
+const HINT_SEND := "GREEN BODIES HIRE INTERNS. DRAG FROM ONE ONTO ANOTHER BODY. THE SLIDER AT THE BOTTOM SETS HOW MANY GO."
 ## OVERFLOW's lesson (Survey.overflow_teaching: the first GALAXY look once OVERFLOW is stamped), in
 ## `Lesson`, the board locked to its steps like the Moon's: the view sits close on home (Universe.lesson),
-## which pulses (Survey.flagged) under HINT_CLICK; with home's handles out a ghost drag runs from its
-## OVERFLOW handle onto the target (Survey.overflow_target, pulsing) under HINT_OVERFLOW. The route drawn
-## ends it for good (Survey.OVERFLOW_SEEN) and blinks under HINT_ROUTED (SurveyInput.routed_left).
-const HINT_CLICK := "CLICK YOUR BRANCH OFFICE."
-const HINT_OVERFLOW := "DRAG OVERFLOW ONTO %s. ITS SPARE INTERNS WILL GO THERE."
+## and the OVERFLOW toggle (`OverflowMode`), which pulses under HINT_CLICK; with it on, home and the target
+## (Survey.overflow_target) pulse (Survey.flagged) and a ghost drag runs from home onto it under
+## HINT_OVERFLOW. The route drawn ends it for good (Survey.OVERFLOW_SEEN) and blinks under HINT_ROUTED
+## (SurveyInput.routed_left).
+const HINT_CLICK := "PRESS OVERFLOW, BOTTOM CENTRE."
+const HINT_OVERFLOW := "DRAG FROM YOUR BRANCH OFFICE ONTO %s. ITS SPARE INTERNS WILL GO THERE."
 const HINT_ROUTED := "ITS SPARE INTERNS NOW GO THERE."
 ## The gestures the HELP tab's panel lists (there is no line of them on the board): the three core ones
 ## from the first look, then each further one only once it works (controls): the cancel with
 ## SELF-REPLICATION CLAUSE, the redirect on SYSTEM once a body is converted, OVERFLOW (its
-## handle on a pressed body) on a lane tier with OVERFLOW, and the directive once the HEAD OFFICE is up.
+## toggle, bottom centre) on a lane tier with OVERFLOW, and the directive once the HEAD OFFICE is up.
 ## Each says in plain words which button, from where, to where, and what
-## it does. A new gesture is announced on the tape by its short HELP name only (CONTROL_TAPE: one line,
-## the rule itself is the HELP row marked NEW) for ANNOUNCE_TIME s while the HELP tab pulses for NEW_TIME
-## s; seen once (save.tooltips_seen), it never is again.
+## it does. A new gesture is introduced on the memo line (`Note`, CONTROL_TAPE: its short HELP name, the
+## rule itself is the HELP row marked NEW) like every other introduction (status_note: one at a time)
+## while the HELP tab pulses for NEW_TIME s; seen once (save.tooltips_seen), it never is again.
 const CONTROLS_CORE: Array[String] = ["CLICK YOUR BODY: PICK 100 / 50 / 25 % AND DRAG TO ANOTHER BODY",
 		"DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT", "DRAG EMPTY SPACE: MOVE THE VIEW"]
 const CONTROLS_SHIFT := "HOLD SHIFT WHILE DRAGGING: SEND HALF"
@@ -70,27 +87,24 @@ const CONTROLS_CANCEL := "RIGHT-CLICK OR ESC: CANCEL A DRAG"
 ## The HELP panel's row of each gesture: [the gesture, bold caps; what it does, sentence case].
 const CONTROLS_HELP := {
 	CONTROLS_CORE[0]:
-			["DRAG FROM A HANDLE", "Click your body, pick 100, 50 or 25 % and drag it onto another body."],
+			["DRAG FROM YOUR BODY", "Drag onto another body. The slider at the bottom sets how many go."],
 	CONTROLS_CORE[1]: ["DOUBLE-CLICK / WHEEL", "Zoom in on a body, or back out."],
 	CONTROLS_CORE[2]: ["DRAG EMPTY SPACE", "Move the view."],
 	CONTROLS_SHIFT: ["SHIFT + DRAG", "Send half of the body's interns."],
 	CONTROLS_CANCEL: ["ESC / RIGHT-CLICK", "Cancel a drag."],
 	CONTROLS_REDIRECT: ["DRAG A FLIGHT", "Turn interns in flight toward another body."],
 	CONTROLS_ROUTE:
-			["OVERFLOW HANDLE", "Click your body, drag it onto another. Interns above its reserve go there."],
+			["OVERFLOW BUTTON", "Press it, then drag between bodies: spare interns go along. Click the arrow to stop."],
 	CONTROLS_DIRECTIVE:
 			["CLICK A CLUSTER", "Queue it for the Head Office's beam. Right-click its number to take it back."],
 }
 const HELP_ROW := preload("res://entities/telescope/help_row.tscn")
-## How long a newly unlocked gesture stays marked NEW in the HELP panel (s).
-const HELP_NEW_TIME := 90.0
 const CONTROLS_REDIRECT := "DRAG INTERNS IN FLIGHT ONTO A BODY: CHANGE THEIR TARGET"
-## OVERFLOW on a lane tier: the pressed body's OVERFLOW handle dragged onto another body draws its
-## route (SurveyInput).
+## OVERFLOW on a lane tier: with the OVERFLOW toggle on, a drag from a body onto another draws its
+## route (SurveyInput). The keys are the gestures' ids (save.tooltips_seen), kept from the old handles.
 const CONTROLS_ROUTE := "OVERFLOW: CLICK YOUR BODY, DRAG FROM THE OVERFLOW HANDLE"
 const CONTROLS_DIRECTIVE := "CLICK A CLUSTER: QUEUE IT FOR THE HEAD OFFICE'S BEAM · RIGHT-CLICK ITS NUMBER: REMOVE IT"
 const CONTROL_TAPE := "NEW CONTROL: %s · SEE HELP"
-const ANNOUNCE_TIME := 9.0
 const NEW_TIME := 6.0
 ## How much brighter the pulsing HELP tab gets at its peak.
 const PULSE_GLOW := 0.35
@@ -98,10 +112,32 @@ const PULSE_GLOW := 0.35
 ## slip for this long. The tape is one line of news (`TapeLine`) and at most one memo line (`Note`):
 ## neither wraps, a longer line ends in an ellipsis, and every memo is written to fit.
 const TAPE_TIME := 4.0
-## The first time each status word shows on the board, its one-line memo stands under the tape
-## (`Note`) for NOTE_TIME s, once per save (save.tooltips_seen holds the memo).
+## The survey is taught one thing at a time: the opening memo and HELP hold only the basics, and the
+## first time each further thing shows on the board, its one-line memo stands under the tape (`Note`)
+## for NOTE_TIME s, once per save (save.tooltips_seen holds the memo), one memo at a time (the next due
+## waits for the line to clear). A memo with a LEGEND entry also unlocks that row of HELP's ON THE BOARD,
+## marked NEW until HELP is next closed.
 const NOTE_TIME := 10.0
+const NOTE_COMING := "MEMO: AN ARROW AND A NUMBER ON A BODY MEANS INTERNS ARE ON THEIR WAY."
+const NOTE_DONE := "MEMO: A GREEN TICK MEANS CONVERTED. THE INTERNS MOVE ON. THE BODY KEEPS HIRING."
+const NOTE_SUFFIX := "MEMO: A LETTER AFTER A COUNT IS ITS SCALE. EACH LETTER IS 1,000 TIMES THE LAST."
 const NOTE_OVERSTAFFED := "MEMO: OVERSTAFFED. MORE INTERNS THAN WORK. THE REST STAND AROUND. SEND THEM ELSEWHERE."
+const NOTE_PICKETS := "MEMO: A RUST TRIANGLE MEANS RIVAL PICKETS. OUTNUMBER THEM TO TAKE THE BODY."
+const NOTE_CLEARED := "MEMO: PICKETS CLEARED MEANS WE WON. THE BODY IS GREY AGAIN. CONVERT IT."
+const NOTE_RAID := "MEMO: RAID. RIVALS ARE COMING FOR ONE OF YOURS. MORE INTERNS THERE WILL HOLD IT."
+## HELP's ON THE BOARD rows each memo unlocks: [chip node, line node, the tier it is taught on]. The line's
+## NEW tag is its node + "New". A save already past a row's tier, or loading with the thing already on
+## the board (a save from before this), gets the row without the memo (catch_up). Rows not here are the
+## basics, there from the start.
+const LEGEND := {
+	NOTE_COMING: ["ComingChip", "Coming", 0],
+	NOTE_DONE: ["TickChip", "Done", 0],
+	NOTE_SUFFIX: ["SuffixChip", "Suffixes", 0],
+	NOTE_OVERSTAFFED: ["StaffChip", "Staff", 1],
+	NOTE_PICKETS: ["PicketChip", "Pickets", 1],
+	NOTE_CLEARED: ["ClearedChip", "Cleared", 1],
+	NOTE_RAID: ["RaidChip", "Raid", 1],
+}
 const NOTE_CHARGE := "MEMO: THE CHARGE FILLS BY ITSELF. AT 100% THE HEAD OFFICE FIRES ON THE NEXT QUEUED CLUSTER."
 const NOTE_EMPLOYEE := "MEMO: INTERN 1 IS EMPLOYEE OF THE MONTH. THE NAME TAG IS THE ENTIRE REWARD."
 
@@ -132,9 +168,11 @@ var _hold_until := -1.0
 var _held: Array = []
 ## Gestures new on the bottom line: key -> seconds left of their NEW_TIME.
 var _new_left := {}
-## Gestures the HELP panel marks NEW: key -> seconds left of HELP_NEW_TIME.
+## What the HELP panel marks NEW (gestures and LEGEND memos introduced since HELP was last closed): key -> true.
 var _help_new := {}
-## What the HELP panel's rows were built for ([gestures, NEW keys, locale]): rebuilt when it changes.
+## catch_up has run on the loaded save.
+var _caught_up := false
+## What the HELP panel's rows were built for ([gestures, legend rows, NEW keys, locale]): rebuilt when it changes.
 var _help_state: Array = []
 
 var _fade: Tween
@@ -150,6 +188,8 @@ var _damped := 0.0
 ## raid was already warned of.
 var _sound_clock := 0.0
 var _sound_next := {}
+var _first_capture := false
+var _convert_left := 0.0
 var _raid_warned := false
 
 @onready var _back: Button = %Back
@@ -164,9 +204,17 @@ var _raid_warned := false
 @onready var _owned_label: Label = %OwnedLabel
 @onready var _stage: Label = %Stage
 @onready var _owned_bar: ProgressBar = %OwnedBar
+## The purse on the slip under the share owned: coins, Findings and cabbages in store, live.
+@onready var _purse: Array[Label] = [%PurseCoins, %PurseFindings, %PurseCabbages]
+## Bottom centre: the share every drag sends (save.survey_send_share, in %) and the OVERFLOW toggle.
+@onready var _send_bar: Control = %SendBar
+@onready var _send_label: Label = %SendLabel
+@onready var _send_share: HSlider = %SendShare
+@onready var _overflow_mode: Button = %OverflowMode
 @onready var _tape_line: Label = %TapeLine
 @onready var _note: Label = %Note
 @onready var _tick: AudioStreamPlayer = $Tick
+@onready var _convert_loop: AudioStreamPlayer = $ConvertLoop
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
 @onready var _tab: Button = %SurveyTab
 ## The SURVEY tab's look while the sheet is out: it reads UNIVERSE (back to the board) with these icons.
@@ -178,6 +226,20 @@ var _raid_warned := false
 @onready var _help: Control = %HelpPanel
 @onready var _help_rows: VBoxContainer = %HelpControls
 @onready var _lesson: Label = %Lesson
+## What a drag says at the cursor (SurveyInput.cursor_text), in a pill like the projector's: the send's
+## price ($ in ink, ¶ in the Findings cyan), OVERFLOW with its icon, or a refusal in REFUSED_INK.
+@onready var _pill: Control = %CursorPill
+@onready var _pill_text: RichTextLabel = %CursorPill/Row/Text
+@onready var _pill_icon: TextureRect = %CursorPill/Row/Icon
+const FINDINGS_INK := Color(0.1, 0.5, 0.62)
+const REFUSED_INK := Color(0.55, 0.12, 0.1)
+## The pill's corner off the cursor (px): right of it and above, clear of the body under it.
+const PILL_OFFSET := Vector2(26, -58)
+## A send the company cannot pay (SurveyInput.cursor_missing) reads like a refused desk stamp: what is
+## missing blinks DENIED red and ink (UpgradeCard.BLINK_TIME a beat), with the hint to send fewer under it.
+const MISSING := "MISSING %s"
+const SEND_FEWER := "TRY SENDING FEWER"
+const AFFORDABLE := "AFFORDABLE: %d %%"
 @onready var _sounds: Node = $Sounds
 
 
@@ -196,6 +258,14 @@ func _ready() -> void:
 	_tab.pressed.connect(func() -> void: open_sheet(not sheet_open()))
 	_help_button.pressed.connect(func() -> void: show_help(not help_open()))
 	_mouse.gestured.connect(play_sound)
+	_send_share.min_value = Survey.SEND_MIN * 100.0
+	_send_share.step = Survey.SEND_STEP * 100.0
+	_send_share.value = SaveManager.save.survey_send_share * 100.0
+	_send_share.value_changed.connect(func(pct: float) -> void: SaveManager.save.survey_send_share = pct / 100.0)
+	_overflow_mode.toggled.connect(func(on: bool) -> void:
+		_mouse.overflow_on = on
+		_mouse.cancel()
+		play_sound(&"OverflowOn" if on else &"OverflowOff"))
 	_help_button.pressed.connect(func() -> void: SaveManager.save.help_opened += 1)  # The OPERATING MANUAL memo.
 	survey.load_from(SaveManager.save)
 	survey.load_board(_universe.board(survey.tier))
@@ -204,7 +274,9 @@ func _ready() -> void:
 	survey.taped.connect(show_tape)
 	_tape_line.gui_input.connect(_on_tape_input)
 	survey.fought.connect(_on_fought)
-	survey.captured.connect(play_sound.bind(&"Captured").unbind(1))
+	survey.noted.connect(_on_noted)
+	survey.captured.connect(on_captured.unbind(1))
+	survey.holding_signed.connect(play_sound.bind(&"SignOff").unbind(3))
 	survey.captured.connect(lesson_over.unbind(1))
 	survey.sent.connect(func(f: Survey.Fleet) -> void:
 		if not f.hand:
@@ -213,23 +285,31 @@ func _ready() -> void:
 
 
 
-## OVERFLOW's lesson this frame (Survey.overflow_teaching): its hint ("" while it is not on). The body of
-## the step pulses (flagged): home until its handles are out, then the target, the ghost drag onto it.
+## OVERFLOW's lesson this frame (Survey.overflow_teaching): its hint ("" while it is not on). First the
+## OVERFLOW toggle pulses; once it is on the target pulses (flagged) and a ghost drag runs from home onto it.
 func _overflow_hint() -> String:
+	_overflow_mode.modulate = Color.WHITE
 	if _mouse.routed_left > 0.0:
 		return HINT_ROUTED
 	if not survey.overflow_teaching():
 		return ""
 	var target := survey.overflow_target()
-	var out := _mouse.tabs_on if _mouse.tabs_on != null else _mouse.routing
-	survey.flagged = target if out != null and out.index == 0 else 0
 	survey.flagged_at = survey.time
-	if survey.flagged == 0:
+	if not _mouse.overflow_on:
+		survey.flagged = -1
+		var pulse := 1.0 + PULSE_GLOW * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
+		_overflow_mode.modulate = Color(pulse, pulse, pulse * 0.9)
 		return tr(HINT_CLICK)
-	var from := _mouse.route_handle()
-	if from.is_finite():
+	survey.flagged = target
+	if _mouse.routing == null:
+		var from := _universe.board(1)[0].centre()
 		_universe.show_ghost(from, _universe.board(1)[target].centre(), SurveyInput.pixel_size(_universe.camera, from))
 	return tr(HINT_OVERFLOW) % tr(survey.title_of(target))
+
+
+## The slider's line: "SEND 50 %".
+static func send_text(share: float) -> String:
+	return TranslationServer.translate("SEND %s") % ("%d %%" % roundi(share * 100.0))
 
 
 ## A capture: the first body ours on SYSTEM (the Moon, ending the lesson) holds boss papers LESSON_OUT s
@@ -249,12 +329,22 @@ func _process(delta: float) -> void:
 	if SaveManager.save.rocket_launched:
 		_file_tier()
 		survey.step(delta)
+		if not _caught_up and survey.started():  # The first frame the loaded board is up.
+			_caught_up = true
+			catch_up(survey)
 	while not _held.is_empty() and survey.time >= float(_held[0][1]):
 		_tape_now(_held.pop_front()[0])
 	var raid := Universe.raid_soon(survey)
 	if raid and not _raid_warned:
 		play_sound(&"Raid")
 	_raid_warned = raid
+	var converting := visible and SaveManager.save.rocket_launched and showing_universe() and survey.converting()
+	_convert_left = CONVERT_HOLD if converting else maxf(0.0, _convert_left - delta)
+	if (_convert_left > 0.0) != _convert_loop.playing:
+		if _convert_loop.playing:
+			_convert_loop.stop()
+		else:
+			_convert_loop.play()
 	if not visible:
 		return
 	# Before the launch the site's own TO DESK sign leads back; the tab row comes with the universe.
@@ -264,41 +354,43 @@ func _process(delta: float) -> void:
 		_reveal_station()
 	_owned_label.text = owned_text(SaveManager.save.universe_owned)
 	_stage.text = stage_text()
+	var purse := purse_text(SaveManager.save)
+	for k in _purse.size():
+		_purse[k].text = purse[k]
 	_tape_left -= delta
 	_tape_line.visible = _tape_left > 0.0
-	_note_left -= delta
-	if _note_left <= 0.0 and showing_universe() and not sheet_open() and not finale:
-		var memo := status_note(survey)
-		if memo != "":
-			survey.save.tooltips_seen.append(memo)
-			_note.text = tr(memo)
-			_note_left = NOTE_TIME
-	_note.visible = _note_left > 0.0
 	var nodes := survey.owner.size()
 	_owned_bar.value = 100.0 * survey.owner.count(Survey.OURS) / nodes if nodes > 0 else 0.0
 	# The upgrade sheet waits out the first lesson (Survey.teaching): nothing leads away from the Moon.
 	_tab.visible = showing_universe() and Survey.stamped(SaveManager.save, Survey.CARD_REPLICATION) and not finale \
 			and not survey.teaching() and not survey.overflow_teaching()
 	var board_on := showing_universe() and not sheet_open() and not finale and survey.started()
+	_note_left -= delta
+	if _note_left <= 0.0 and board_on:
+		introduce(status_note(survey))
+	_note.visible = _note_left > 0.0
 	if board_on:
-		_announce_controls()
 		for key: String in _new_left.keys():
 			_new_left[key] -= delta
 			if _new_left[key] <= 0.0:
 				_new_left.erase(key)
-		for key: String in _help_new.keys():
-			_help_new[key] -= delta
-			if _help_new[key] <= 0.0:
-				_help_new.erase(key)
 		# The HELP tab pulses brighter while a gesture is new; never fainter, so it never looks disabled.
 		var pulse := 1.0 + PULSE_GLOW * absf(sin(Time.get_ticks_msec() / 1000.0 * 4.0))
 		_help_button.modulate = Color(pulse, pulse, pulse * 0.9) if not _new_left.is_empty() else Color.WHITE
 	_help_button.visible = board_on  # The HELP tab, beside TO DESK on the bottom edge, while the board shows.
+	_send_bar.visible = board_on and not survey.teaching()
+	_send_share.set_value_no_signal(SaveManager.save.survey_send_share * 100.0)  # A loaded save's.
+	_send_label.text = send_text(SaveManager.save.survey_send_share)
+	_overflow_mode.visible = survey.tier > 0 and Survey.stamped(SaveManager.save, Survey.CARD_ORDERS)
+	if not _overflow_mode.visible and _overflow_mode.button_pressed:
+		_overflow_mode.button_pressed = false
+	_overflow_mode.text = tr("OVERFLOW")
 	_help.visible = _help.visible and board_on
 	if _help.visible:
 		_fill_help()
 	var overflow := _overflow_hint() if board_on else ""
-	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or overflow != ""
+	# The open HELP panel covers the lesson's place: the hint waits under it and is back once HELP closes.
+	_lesson.visible = ((board_on and survey.teaching() and not survey.moon_underway()) or overflow != "") and not help_open()
 	if _lesson.visible:
 		_lesson.text = overflow if overflow != "" else HINT_DRAG if survey.drones[0] >= 1.0 else HINT_PAYLOAD
 	if showing_universe():
@@ -310,10 +402,63 @@ func _process(delta: float) -> void:
 			tip = (_sheet as SurveyTree).hover_tip()
 		if _mouse.refusal_left > 0.0 and not sheet_open() and not tip.contains(tr(_mouse.refusal)):  # OUT OF SCOPE may already be its line.
 			tip = tr(_mouse.refusal) + ("\n" + tip if tip != "" else "")
-		Hand.show_tip(tip)
+		Hand.show_tip("" if drag_live() else tip)  # A drag shows no slip: its word is the cursor pill.
+		_show_pill()
 	else:
+		_pill.visible = false
 		var rocket := _site.get_node_or_null(^"RocketSite/Rocket") as RocketSite
 		Hand.show_tip(rocket.hovered_tip() if rocket != null else "")
+
+
+## Whether a drag on the board is under way (a send, a turned flight or a route).
+func drag_live() -> bool:
+	return _mouse.dragging != null or _mouse.redirecting != null or _mouse.routing != null
+
+
+## The cursor pill for a live drag: cursor_text in its colours beside the cursor, hidden otherwise.
+func _show_pill() -> void:
+	var text := _mouse.cursor_text() if drag_live() and not sheet_open() else ""
+	_pill.visible = text != ""
+	if not _pill.visible:
+		return
+	_pill_icon.visible = _mouse.routing != null
+	if _mouse.cursor_refusal() != "":
+		text = "[color=#%s]%s[/color]" % [REFUSED_INK.to_html(false), text]
+	elif not _mouse.cursor_missing().is_empty():
+		text = missing_text(_mouse.cursor_missing(), _mouse.cursor_affordable(), _blink_lit())
+	elif _mouse.routing == null:
+		text = bill_rich(_mouse.cursor_bill())
+	if _pill_text.text != text:
+		_pill_text.text = text
+	_pill.size = Vector2.ZERO  # Shrinks to its content.
+	var at := get_local_mouse_position() + PILL_OFFSET
+	_pill.position = at.clamp(Vector2.ZERO, size - _pill.get_combined_minimum_size())
+
+
+## A bill in the pill's colours: "$5M + ¶100K", the ¶ part in FINDINGS_INK (`ink`: one colour for all).
+static func bill_rich(bill: Dictionary, ink := "") -> String:
+	var parts: Array[String] = []
+	if bill.coins > 0.0:
+		parts.append("$" + Num.big(bill.coins))
+	if bill.findings > 0.0:
+		parts.append("[color=#%s]¶%s[/color]" % [FINDINGS_INK.to_html(false) if ink == "" else ink, Num.big(bill.findings)])
+	return " + ".join(parts)
+
+
+## The pill of a send the company cannot pay: MISSING and the short currencies, in DENIED red while
+## `lit` (else ink), and under it TRY SENDING FEWER with the share that fits (AFFORDABLE), if any does.
+static func missing_text(short: Dictionary, share: float, lit: bool) -> String:
+	var ink := (UpgradeCard.DENIED_RED if lit else Color(0.13, 0.15, 0.14)).to_html(false)
+	var hint := TranslationServer.translate(SEND_FEWER)
+	if share > 0.0:
+		hint += " · " + TranslationServer.translate(AFFORDABLE) % roundi(share * 100.0)
+	return "[color=#%s]%s[/color]\n[font_size=18]%s[/font_size]" % [ink,
+			TranslationServer.translate(MISSING) % bill_rich(short, ink), hint]
+
+
+## The blink's beat now: on for UpgradeCard.BLINK_TIME, off for as long.
+func _blink_lit() -> bool:
+	return fmod(Time.get_ticks_msec() / 1000.0, UpgradeCard.BLINK_TIME * 2.0) < UpgradeCard.BLINK_TIME
 
 
 ## `at_once`: a shortcut from the map or the farm, the desk still away: the SPACE focus takes over in
@@ -424,6 +569,7 @@ func _file_tier() -> void:
 	_held.clear()
 	if visible and showing_universe():
 		_mouse.cancel()
+		play_sound(&"TierTurn")
 		_universe.dolly_out()
 		_refocus_to(_universe.end_turn, TURN_TIME - CLOSE_TIME)
 
@@ -509,11 +655,13 @@ func controls_text() -> String:
 
 
 ## The HELP panel's rows (help_row.tscn): one per gesture the player has, the gesture in bold caps on the
-## left and what it does on the right (CONTROLS_HELP), marked NEW for HELP_NEW_TIME s after it unlocks.
-## Rebuilt only when the gestures or the NEW marks change.
+## left and what it does on the right (CONTROLS_HELP); then ON THE BOARD, the basics and each LEGEND row
+## introduced so far. Whatever was introduced since HELP was last closed is marked NEW (a legend row's tag
+## only fades, so the grid's columns stay put). Rebuilt only when any of that changes.
 func _fill_help() -> void:
 	var keys := controls(survey)
-	var state: Array = [keys, _help_new.keys(), TranslationServer.get_locale()]
+	var rows := legend_rows(survey.save)
+	var state: Array = [keys, rows, _help_new.keys(), TranslationServer.get_locale()]
 	if state == _help_state:
 		return
 	_help_state = state
@@ -525,6 +673,30 @@ func _fill_help() -> void:
 		(row.get_node("Effect") as Label).text = tr(CONTROLS_HELP[key][1])
 		(row.get_node("New") as Label).visible = _help_new.has(key)
 		_help_rows.add_child(row)
+	var legend := _help.get_node(^"Rows/Legend")
+	for memo: String in LEGEND:
+		var on := rows.has(memo)
+		for part: String in [LEGEND[memo][0], LEGEND[memo][1], LEGEND[memo][1] + "New"]:
+			(legend.get_node(part) as Control).visible = on
+		(legend.get_node(LEGEND[memo][1] + "New") as Control).modulate.a = 1.0 if _help_new.has(memo) else 0.0
+
+
+## The LEGEND memos whose ON THE BOARD rows `save` has unlocked, in LEGEND order.
+static func legend_rows(save: SaveGame) -> Array[String]:
+	var out: Array[String] = []
+	for memo: String in LEGEND:
+		if save.tooltips_seen.has(memo):
+			out.append(memo)
+	return out
+
+
+## An old save, or one loaded with things already on the board: every LEGEND row whose tier `of` is past,
+## or whose thing is on the board right now, counts as introduced without its memo (no flood of memos on a
+## load, and HELP already explains what the player sees).
+static func catch_up(of: Survey) -> void:
+	for memo: String in LEGEND:
+		if not of.save.tooltips_seen.has(memo) and (int(LEGEND[memo][2]) < of.tier or (of.started() and note_due(of, memo))):
+			of.save.tooltips_seen.append(memo)
 
 
 ## The ? panel is open.
@@ -532,11 +704,13 @@ func help_open() -> bool:
 	return _help.visible
 
 
-## Opens or closes the ? panel, with a paper sound.
+## Opens or closes the ? panel, with a paper sound. Closing it clears the NEW marks: they have been seen.
 func show_help(on: bool) -> void:
 	if on != help_open():
 		_help.visible = on
 		play_sound(&"SheetOut" if on else &"SheetBack")
+		if not on:
+			_help_new.clear()
 
 
 ## Plays sound `what` (the node of that name under `Sounds`, on SfxSpace) while the view shows,
@@ -545,24 +719,22 @@ func play_sound(what: StringName) -> bool:
 	var player := _sounds.get_node_or_null(NodePath(String(what))) as AudioStreamPlayer
 	if player == null or not visible or _sound_clock < float(_sound_next.get(what, 0.0)):
 		return false
-	_sound_next[what] = _sound_clock + (STANDING_GAP if what == &"Standing" else SOUND_GAP)
+	_sound_next[what] = _sound_clock + (STANDING_GAP if what == &"Standing" else ARRIVE_GAP if what == &"Arrive" else SOUND_GAP)
 	player.play()
 	return true
 
 
-## Gestures that are new to the player (not core, not in save.tooltips_seen) are marked
-## seen, start their NEW_TIME and go on the tape.
-func _announce_controls() -> void:
-	var save := survey.save
-	var fresh: Array[String] = []
-	for key in controls(survey):
-		if not CONTROLS_CORE.has(key) and not save.tooltips_seen.has(key):
-			save.tooltips_seen.append(key)
-			_new_left[key] = NEW_TIME
-			_help_new[key] = HELP_NEW_TIME
-			fresh.append(tr(CONTROLS_HELP[key][0]))
-	if not fresh.is_empty():
-		show_tape(tr(CONTROL_TAPE) % ", ".join(fresh), ANNOUNCE_TIME)
+## Introduces `key` (status_note's pick; "" does nothing): marked seen in the save, its line on the memo
+## line for NOTE_TIME s (a gesture by its HELP name, CONTROL_TAPE), NEW in HELP, the HELP tab pulsing NEW_TIME s.
+func introduce(key: String) -> void:
+	if key == "":
+		return
+	survey.save.tooltips_seen.append(key)
+	_note.text = tr(CONTROL_TAPE) % tr(CONTROLS_HELP[key][0]) if CONTROLS_HELP.has(key) else tr(key)
+	_note_left = NOTE_TIME
+	if CONTROLS_HELP.has(key) or LEGEND.has(key):
+		_help_new[key] = true
+		_new_left[key] = NEW_TIME
 
 
 ## The HEAD OFFICE's charge (0..1) on the stage line, in whole percent, never rounded up to ready.
@@ -607,30 +779,96 @@ func _on_fought(f: Survey.Fight) -> void:
 	_universe.fight(f)
 	_hold_until = f.at + Universe.FIGHT_TIME
 	play_sound(&"Fight")
-	create_tween().tween_callback(play_sound.bind(&"Won" if f.won else &"Lost")).set_delay(Universe.FIGHT_TIME)
+	var after := create_tween()
+	after.tween_callback(play_sound.bind(fight_result_sound(f))).set_delay(Universe.FIGHT_TIME)
+	var extra := fight_extra_sound(f)
+	if extra != &"":
+		after.tween_callback(play_sound.bind(extra)).set_delay(AFTER_FIGHT)
 
 
-## The memo for the first status word now on `of`'s board not yet explained on this save (""
-## for none): OVERSTAFFED on GALAXY, EMPLOYEE OF THE MONTH's tag below UNIVERSE, the
-## DIRECTIVE CHARGE once the HEAD OFFICE is up.
+## A fight's result on the board: Won, or Lost (the survey's own REJECTED stamp, not the farm war's).
+static func fight_result_sound(f: Survey.Fight) -> StringName:
+	return &"Won" if f.won else &"Lost"
+
+
+## What follows a fight's result: Commendations when it paid any, Taken when a raid wiped a garrison
+## of ours, else nothing (&"").
+static func fight_extra_sound(f: Survey.Fight) -> StringName:
+	if f.won and f.paid > 0:
+		return &"Commendations"
+	if not f.won and f.raid:
+		return &"Taken"
+	return &""
+
+
+## Survey.noted: its sound (NOTE_SOUNDS). The tier's first capture marks the capture beat that follows
+## for FirstCapture instead of Captured (on_captured).
+func _on_noted(what: StringName, _amount: float) -> void:
+	if what == Survey.NOTE_FIRST_CAPTURE:
+		_first_capture = true
+	elif NOTE_SOUNDS.has(what):
+		play_sound(NOTE_SOUNDS[what])
+
+
+## A body converted: the capture stamp, or FirstCapture's beat for the tier's first. True if it played.
+func on_captured() -> bool:
+	var first := _first_capture
+	_first_capture = false
+	return play_sound(&"FirstCapture" if first else &"Captured")
+
+
+## The next thing to introduce on `of`'s board ("" for none): a gesture that works now and is not core
+## (controls), else the first memo of NOTES whose thing is on the board now (note_due); never one already
+## seen on this save.
 static func status_note(of: Survey) -> String:
 	if not of.started():
 		return ""
 	var seen := of.save.tooltips_seen
-	var on := {}
-	if of.tier == 1:
-		for i in of.size():
-			if of.overstaffed(i):
-				on[NOTE_OVERSTAFFED] = true
-				break
-	if of.tier < 2 and SurveyTree.level(of.save, "employee_month") > 0:
-		on[NOTE_EMPLOYEE] = true
-	if of.station_on() and not of.sealed:
-		on[NOTE_CHARGE] = true
-	for memo: String in [NOTE_OVERSTAFFED, NOTE_CHARGE, NOTE_EMPLOYEE]:
-		if on.has(memo) and not seen.has(memo):
+	for key in controls(of):
+		if not CONTROLS_CORE.has(key) and not seen.has(key):
+			return key
+	for memo: String in NOTES:
+		if not seen.has(memo) and note_due(of, memo):
 			return memo
 	return ""
+
+
+## Every memo, in the order they queue when several are due at once.
+const NOTES: Array[String] = [NOTE_COMING, NOTE_DONE, NOTE_SUFFIX, NOTE_OVERSTAFFED,
+		NOTE_PICKETS, NOTE_CLEARED, NOTE_RAID, NOTE_CHARGE, NOTE_EMPLOYEE]
+
+
+## Memo `memo`'s thing is on `of`'s board now: interns in flight (→200), a body converted (0 ✓), a count
+## big enough to get a letter (Num.big: 1.2U), OVERSTAFFED on GALAXY, rival pickets (▲), a won fight
+## (PICKETS CLEARED), a raid warned, EMPLOYEE OF THE MONTH's tag below UNIVERSE, the DIRECTIVE CHARGE
+## once the HEAD OFFICE is up.
+static func note_due(of: Survey, memo: String) -> bool:
+	match memo:
+		NOTE_COMING:
+			return not of.fleets.is_empty()
+		NOTE_DONE:
+			return of.save.bodies_converted >= 1
+		NOTE_SUFFIX:
+			for i in of.size():
+				if of.drones[i] >= 1e15:  # Num.big writes a count with a letter from here on.
+					return true
+			return false
+		NOTE_OVERSTAFFED:
+			for i in of.size():
+				if of.overstaffed(i):
+					return true
+			return false
+		NOTE_PICKETS:
+			return of.owner.has(Survey.UNAFFILIATED)
+		NOTE_CLEARED:
+			return of.save.battles_won >= 1
+		NOTE_RAID:
+			return of.raid_soon()
+		NOTE_EMPLOYEE:
+			return of.tier < 2 and SurveyTree.level(of.save, "employee_month") > 0
+		NOTE_CHARGE:
+			return of.station_on() and not of.sealed
+	return false
 
 
 ## How many drones one speck on board `tier` stands for (Survey.SPECK).
@@ -645,11 +883,15 @@ static func rate_text(rate: float) -> String:
 	return Num.dec(rate, 2) if rate < 1000.0 else Num.big(rate)
 
 
-## The hover slip for the hovered body `planet` (null: none): "" over the selected body (its ring and
-## share handles are out, and a slip would cover them), while the cursor is on a handle and while a drag
-## is under way (its line and odds speak for it); any other body still gets its survey_tip.
+## The slip's purse for `save`: "$12.3M", "¶4.5K" and the cabbages in store (their icon is the sign).
+static func purse_text(save: SaveGame) -> Array[String]:
+	return ["$" + Num.text(save.coins), "¶" + Num.text(save.findings), Num.text(save.stock)]
+
+
+## The hover slip for the hovered body `planet` (null: none): "" while a drag is under way (its line,
+## odds and price speak for it); else its survey_tip.
 func hover_tip(planet: Planet) -> String:
-	if planet == null or planet == _mouse.selected or planet == _mouse.tabs_on or _mouse.hovered_tab >= 0 or _mouse.dragging != null:
+	if planet == null or _mouse.dragging != null or _mouse.routing != null:
 		return ""
 	return survey_tip(planet)
 
@@ -685,7 +927,7 @@ func survey_tip(planet: Planet) -> String:
 		var from_body := _mouse.dragging.index if _mouse.dragging != null and _mouse.dragging.index >= 0 else 0
 		var out := Survey.NO_STANDING if survey.tier > 0 else Survey.OUT_OF_SCOPE if survey.lesson_allows(i) else Survey.MOON_FIRST  # Grey holdings: holding_lines.
 		lines.append(tr("NOT YET CABBAGE") if survey.reachable(from_body, i) else tr(out))
-		lines.append(tr("ACQUISITION EFFORT %s") % Num.big(ceilf(survey.resist[i])))
+		lines.append(tr("ACQUISITION EFFORT %s") % Num.big(ceilf(survey.resist[i] / Survey.intern_work(save))))  # Interns still to spend.
 		if survey.drones[i] >= 1.0:
 			lines.append(tr("DRONES ON SITE %s") % Num.big(survey.drones[i]))
 	var coming := survey.arriving()[i]

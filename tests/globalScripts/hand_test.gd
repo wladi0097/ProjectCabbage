@@ -252,6 +252,21 @@ func test_a_tooltip_fades_in_rising_a_few_pixels_into_place() -> void:
 	SaveManager.save.tooltips_seen.erase(text)
 
 
+func test_a_hovered_body_keeps_its_popup_steady_while_the_mouse_rests_on_it() -> void:
+	var first := "ui feel probe tip\nDRONES ON SITE 41"
+	var ticked := "ui feel probe tip\nDRONES ON SITE 42"
+	Hand._show_tooltip(first, 0.0)
+	Hand._tip_fade.custom_step(1.0)
+	Hand._show_tooltip(ticked, 0.0)  # The count ticks under a still mouse.
+	assert_bool(Hand._tip_slip.visible).is_true()
+	assert_float(Hand._tip_slip.modulate.a).is_equal(1.0)  # Not faded in again.
+	assert_str(Hand._tip_label.text).is_equal(ticked)
+	assert_bool(SaveManager.save.tooltips_seen.has(ticked)).is_false()  # A tick is no new tooltip seen.
+	Hand._show_tooltip("", 0.0)
+	assert_bool(Hand._tip_slip.visible).is_false()  # Leaving hides it.
+	SaveManager.save.tooltips_seen.erase(first)
+
+
 ## Clicks the hand on `thing` (hovered) and says whether it took hold of it; lets go after.
 func _clicked_holds(thing: Interactable) -> bool:
 	Hand.locked = false

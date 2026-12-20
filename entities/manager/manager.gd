@@ -9,7 +9,9 @@ extends Node3D
 ## nothing to deliver he doesn't come in yet). Met: the street throws a bonus of quota × price × manager_reward
 ## coins in through the window. While a war is on (LateGame.at_war) he is on hold (bubble hidden): no clock, no
 ## quota, no verdict, sales meanwhile don't count; he resumes as he was. Missed: a performance concern memo; after EASE_AFTER misses in a row
-## the next quotas ask EASE of it until one is met (save.quota_misses_row). Nothing about a
+## the next quotas ask EASE of it until one is met (save.quota_misses_row). Nuclear steps on the
+## projector: OUT OF OFFICE stops his clock while the camera is off the desk (clock_runs); the gifts
+## (GIFTS) let a click on his note hand him stored cabbages for more time, once a visit (give). Nothing about a
 ## visit is saved; quitting mid-quota just ends it.
 
 enum Phase { AWAY, ARRIVING, QUOTA, VERDICT, LEAVING }
@@ -52,6 +54,11 @@ const COINS_FROM := Vector3(1.05, 0.42, -1.12)
 
 const ASKS := ["I'll need %d cabbages in the next %d seconds.", "Head office wants %d cabbages. You have %d seconds.",
 		"%d cabbages. %d seconds. I'll wait.", "Let's see %d cabbages before %d seconds are up."]
+## OUT OF OFFICE (projector): his clock stops while the camera is off the desk (clock_runs).
+const AWAY_NODE := "manager_away"
+## The gifts (projector, dearest first): bought, a click on his note during a quota hands him that
+## share of the stored cabbages for that many seconds more, once a visit (gift_for).
+const GIFTS := [["manager_gift_3", 0.17, 30.0], ["manager_gift_2", 0.15, 20.0], ["manager_gift_1", 0.10, 10.0]]
 const PRAISE := ["Acceptable.", "That will do.", "Noted. Carry on."]
 const SCORN := ["I see.", "Disappointing.", "We'll talk."]
 
@@ -72,6 +79,8 @@ var bonus := 0
 var on_hold := false
 ## A war paused this visit's quota under way: once it resumes, the bubble says it was on hold.
 var was_on_hold := false
+## Seconds this visit's gift added to the deadline (0: none given yet).
+var extra := 0.0
 var _sold_seen := 0
 var _wait := FIRST_VISIT
 var _t := 0.0
@@ -118,7 +127,8 @@ func _process(delta: float) -> void:
 		_samples.append(save.sold)
 		if _samples.size() > QUOTA_WINDOW / SAMPLE_EVERY + 1:
 			_samples.remove_at(0)
-	_t += delta
+	if phase != Phase.QUOTA or clock_runs(save, _off_table()):
+		_t += delta
 	match phase:
 		Phase.AWAY:
 			_wait -= delta
@@ -132,7 +142,7 @@ func _process(delta: float) -> void:
 				_bubble.pop()
 		Phase.QUOTA:
 			_pose_shadow(1.0)
-			left = maxf(save.manager_time - _t, 0.0)
+			left = maxf(deadline(save) - _t, 0.0)
 			if save.sold - sold_at >= quota:
 				_verdict(save, true)
 			elif left <= 0.0:
@@ -151,6 +161,63 @@ func _process(delta: float) -> void:
 				_shadow.visible = false
 				phase = Phase.AWAY
 				_wait = randf_range(VISIT_EVERY.x, VISIT_EVERY.y)
+
+
+## The seconds this quota gives: save.manager_time and what a gift added.
+func deadline(save: SaveGame) -> float:
+	return save.manager_time + extra
+
+
+## Whether his quota clock runs: always, except while the camera is `off_table` once OUT OF OFFICE is bought.
+static func clock_runs(save: SaveGame, off_table: bool) -> bool:
+	return not (off_table and save.tree_bought.has(AWAY_NODE))
+
+
+## The camera is off the desk: at the farm TV or the map table (LateGame.away), or looking through the
+## telescope (the memo layer holds it).
+func _off_table() -> bool:
+	var scope: Variant = memo.get("telescope") if memo != null else null
+	return LateGame.away or (is_instance_valid(scope) and scope.is_looking())
+
+
+## The dearest gift bought, [node, share, seconds], or [] for none.
+static func gift_for(save: SaveGame) -> Array:
+	for gift: Array in GIFTS:
+		if save.tree_bought.has(gift[0]):
+			return gift
+	return []
+
+
+## The cabbages a gift of `share` takes from `stored` (the store, not the ones out): at least one.
+static func gift_size(stored: int, share: float) -> int:
+	return maxi(ceili(stored * share), 1)
+
+
+## A gift can be handed over now: one is bought, a quota is running (no war), none given this visit,
+## and the store has a cabbage to give (`stored`).
+func can_gift(save: SaveGame, stored: int) -> bool:
+	return phase == Phase.QUOTA and not on_hold and extra == 0.0 and not gift_for(save).is_empty() and stored > 0
+
+
+## The cabbages in the store now (UpgradeDesk.spendable: the ones out on the mat or in a hand can't be given).
+static func stored_now(save: SaveGame) -> int:
+	return UpgradeDesk.spendable(save, "stock", UpgradeTree.units_out_now())
+
+
+## The player clicked his note: the gift goes from the store (UpgradeDesk.pay, as a card is paid) and
+## the deadline grows by its seconds. False when none can be given.
+func give(save: SaveGame) -> bool:
+	var stored := stored_now(save)
+	if not can_gift(save, stored):
+		return false
+	var gift := gift_for(save)
+	var size := gift_size(stored, gift[1])
+	UpgradeDesk.pay(save, "stock", size, UpgradeTree.units_out_now())
+	extra = gift[2]
+	SaveManager.log_event("manager_gift", gift[0], size, "stock")
+	$Approve.play()
+	_bubble.pop()
+	return true
 
 
 ## Whether he comes to the window at all: once his card is stamped, until the ending (the gun card).
@@ -274,6 +341,7 @@ func _arrive(save: SaveGame) -> void:
 		_wait = SAMPLE_EVERY  # Nothing to deliver (no stock, no pack he can pay for): he looks in again later.
 		return
 	sold_at = save.sold
+	extra = 0.0
 	left = save.manager_time
 	line = tr(ASKS.pick_random()) % [quota, roundi(save.manager_time)]
 	_ticked = 0

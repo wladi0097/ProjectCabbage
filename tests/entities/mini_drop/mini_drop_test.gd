@@ -397,3 +397,16 @@ func test_taking_a_notch_eases_the_old_label_dim_instead_of_snapping() -> void:
 		relay.custom_step(MiniDrop.RELAY_FADE)
 	assert_that(drop._labels[1].modulate).is_equal(MiniDrop.LABEL_DIM)  # ...faded.
 	assert_that(drop._labels[2].modulate).is_equal(MiniDrop.LABEL_LIT)
+
+
+func test_the_nuclear_mini_steps_sell_minis_at_the_full_price_and_drop_them_twice_as_often() -> void:
+	var save := SaveGame.new()
+	for id in ["mini_rate_1", "mini_rate_2", "mini_rate_3", "mini_value_1", "mini_value_2"]:
+		Projector.apply(id, save)
+	var every := save.mini_every
+	Projector.apply("mini_value_3", save)
+	assert_float(save.mini_value).is_equal_approx(1.0, 0.0001)
+	Projector.apply("mini_rate_4", save)
+	assert_float(save.mini_every).is_equal_approx(every / 2.0, 0.0001)
+	assert_bool(Projector.node_data("mini_value_3").get("needs", []).has("nuclear_research")).is_true()
+	assert_str(Projector.node_data("mini_rate_4").parent).is_equal("mini_value_3")

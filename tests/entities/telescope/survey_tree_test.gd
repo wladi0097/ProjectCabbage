@@ -28,6 +28,8 @@ func _save(place: float) -> SaveGame:
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, Survey.CARD_ORDERS])
 	save.coins = 1000000000
 	save.findings = 1000000
+	save.storage_cap = 2000000
+	save.stock = 1000000
 	save.universe_owned = SurveyTree.place_pct(place)
 	return save
 
@@ -85,16 +87,34 @@ func test_survey_cards_and_steps_gate_on_the_universe_share_not_on_minutes() -> 
 		assert_bool(node.has("minute") or node.has("at_minute")).override_failure_message(node.id).is_false()
 
 
-func test_no_survey_step_before_minute_sixty_eight_is_priced_in_cabbages() -> void:
+func test_no_survey_step_costs_money_and_both_cabbages_and_findings_are_drained() -> void:
+	# User 2026-12-20: the telescope's upgrades are a drain in cabbages and Findings; money goes on the
+	# manual intern sends.
+	var paid_in := {}
 	for node: Dictionary in SurveyTree.NODES:
-		if _place_of(node) < PLACE_AT_68:
-			assert_str(UpgradeTree.currency_of(node)).override_failure_message(node.id).is_not_equal("stock")
+		for currency: String in UpgradeTree.bill(node, node.price):
+			assert_str(currency).override_failure_message(node.id).is_not_equal("coins")
+			paid_in[currency] = true
+	assert_bool(paid_in.has("stock") and paid_in.has("findings")).is_true()
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if card.get("survey", false):
+			assert_bool(UpgradeDesk.costs(card).has("coins")).override_failure_message(card.id).is_false()
+
+
+func test_each_survey_step_costs_about_double_the_one_before_so_a_full_store_or_archive_covers_two_or_three() -> void:
+	for node: Dictionary in SurveyTree.NODES:
+		var parent := SurveyTree.node_data(node.parent) if node.parent != "" else {}
+		if not parent.is_empty() and UpgradeTree.currency_of(parent) == UpgradeTree.currency_of(node) and parent.price >= 100000:
+			assert_float(float(node.price) / parent.price).override_failure_message(node.id).is_greater_equal(1.4)
 
 
 func test_buying_a_step_pays_its_price_and_raises_its_chain() -> void:
 	var save := _save(30.0)
+	var findings := save.findings
+	var stock := save.stock
 	assert_bool(SurveyTree.buy("transit_1", save)).is_true()
-	assert_int(save.coins).is_equal(1000000000 - 500000)
+	assert_int(save.findings).is_equal(findings - 200000)
+	assert_int(save.stock).is_equal(stock - 30000)
 	assert_dict(save.survey_tree).is_equal({transit = 1})
 	assert_bool(SurveyTree.is_bought("transit_1", save)).is_true()
 	assert_bool(SurveyTree.is_bought("transit_2", save)).is_false()
@@ -124,6 +144,7 @@ func test_human_resources_opens_with_the_drone_specification_and_cross_functiona
 	assert_bool(SurveyTree.is_shown("crossfunc", save)).is_false()
 	save.survey_tree = {employee_month = 1, hazard = 1}
 	save.stamped.append(SurveyTree.AGILE_CARD)
+	save.findings = 5000000  # CROSS-FUNCTIONAL costs ¶3M.
 	assert_bool(SurveyTree.can_buy("crossfunc", save)).is_true()
 
 
@@ -164,13 +185,13 @@ func test_early_steps_count_planets_later_ones_systems_then_galaxies() -> void:
 func test_a_step_shows_its_count_with_progress_the_icon_of_what_it_counts_and_a_box_ticked_once_met() -> void:
 	var save := _bodies(_save(0.0), 3)
 	var line := SurveyGate.line(SurveyTree.node_data("fleet_1"), save)
-	assert_str(line.text).is_equal("PLANETS: 3/7")
+	assert_str(line.text).is_equal("3/7")  # The icon names the unit: no word beside it.
 	assert_object(line.icon).is_same(SurveyGate.ICON.planets)
 	assert_bool(line.met).is_false()
 	assert_object(SurveyGate.box(line.met)).is_same(SurveyGate.BOX_OFF)
 	_bodies(save, 9)
 	line = SurveyGate.line(SurveyTree.node_data("fleet_1"), save)
-	assert_str(line.text).is_equal("PLANETS: 7/7")  # Never past the need.
+	assert_str(line.text).is_equal("7/7")  # Never past the need.
 	assert_object(SurveyGate.box(line.met)).is_same(SurveyGate.BOX_ON)
 	assert_object(SurveyGate.line(SurveyTree.node_data("fleet_3"), save).icon).is_same(SurveyGate.ICON.systems)
 	assert_object(SurveyGate.line(SurveyTree.node_data("notice_2"), save).icon).is_same(SurveyGate.ICON.galaxies)
@@ -192,8 +213,8 @@ func test_every_steps_count_line_fits_its_popup_in_every_language() -> void:
 
 ## A late save: every card that opens a survey branch stamped.
 func test_the_sheet_corner_shows_the_balance_of_each_currency_its_nodes_on_show_cost() -> void:
-	var save := _save(30.0)  # Cash and Findings nodes only.
-	assert_str(SurveyTree.balance_text(save)).is_equal("ON HAND: $%s · ¶%s FINDINGS" % [Num.text(save.coins), Num.text(save.findings)])  # The ¶ is named.
+	var save := _save(30.0)  # Findings and cabbage nodes only: no money (user 2026-12-20).
+	assert_str(SurveyTree.balance_text(save)).is_equal("ON HAND: ¶%s FINDINGS · %s CABBAGES" % [Num.text(save.findings), Num.text(save.stock)])  # The ¶ is named.
 	save = _late_save()
 	save.commendations = 1500
 	assert_str(SurveyTree.balance_text(save)).contains(Num.text(1500) + " COMMENDATIONS")
@@ -358,7 +379,7 @@ func test_fleet_and_onboarding_each_get_a_fifth_step() -> void:
 func test_allotment_yield_is_paid_in_cabbages_and_waits_for_the_tape_after_minute_sixty_eight() -> void:
 	var save := _save(PLACE_AT_68)
 	save.stamped.append(SurveyTree.ALLOTMENTS_CARD)
-	save.stock = 500000
+	save.stock = 600000
 	assert_bool(SurveyTree.can_buy("allot_1", save)).is_false()  # The tape is not there yet.
 	save.universe_owned = SurveyTree.place_pct(_place_of(SurveyTree.node_data("allot_1")))
 	var coins := save.coins
@@ -369,7 +390,7 @@ func test_allotment_yield_is_paid_in_cabbages_and_waits_for_the_tape_after_minut
 
 
 func test_every_survey_step_after_minute_sixty_eight_costs_its_planned_price() -> void:
-	var prices := {allot_1 = 400000, allot_2 = 600000, allot_3 = 700000}
+	var prices := {allot_1 = 500000, allot_2 = 900000, allot_3 = 1600000}
 	for id: String in prices:
 		assert_int(SurveyTree.price_of(id, SaveGame.new())).override_failure_message(id).is_equal(prices[id])
 		assert_float(_place_of(SurveyTree.node_data(id))).override_failure_message(id).is_greater_equal(PLACE_AT_68 - 0.05)
@@ -458,13 +479,13 @@ func test_the_survey_sheet_is_a_dark_star_chart_drawn_in_pale_ink() -> void:
 	assert_float(tree.ink.s).is_less(0.2)  # Cold and pale: the cabbage green stays the only colour.
 
 
-func test_overflow_opens_only_the_two_lean_staffing_steps_and_has_no_boost_stat() -> void:
+func test_overflow_opens_only_the_five_lean_staffing_steps_and_has_no_boost_stat() -> void:
 	var opened: Array = []
 	for node: Dictionary in SurveyTree.NODES:
 		if node.card == Survey.CARD_ORDERS:
 			opened.append(node.id)
-	assert_array(opened).contains_exactly(["reserve_1", "reserve_2"])
-	assert_int(Survey.RESERVE.size()).is_equal(3)
+	assert_array(opened).contains_exactly(["reserve_1", "reserve_2", "reserve_3", "reserve_4", "reserve_5"])
+	assert_int(Survey.RESERVE.size()).is_equal(6)
 	assert_array(DroneSpec.STATS).not_contains(["orders"])
 
 
@@ -654,7 +675,6 @@ func test_the_cash_on_hand_rolls_to_a_new_total_and_ends_exactly_on_it() -> void
 	sheet._coins._roll.custom_step(1.0)
 	sheet._process(0.0)
 	assert_str((sheet.get_node("%Balance") as Label).text).is_equal(SurveyTree.balance_text(save))
-	assert_str((sheet.get_node("%Balance") as Label).text).contains("$" + Num.text(1234))
 
 
 func test_a_survey_pills_title_reads_in_ink_on_its_paper() -> void:

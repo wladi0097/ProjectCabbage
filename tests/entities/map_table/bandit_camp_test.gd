@@ -38,41 +38,59 @@ func test_the_first_camp_comes_the_moment_the_card_is_stamped() -> void:
 	var save := _save()
 	BanditCamp.tick(save, 0.016)
 	assert_bool(BanditCamp.is_open(save)).is_true()
-	assert_float(BanditCamp.countdown(save)).is_equal_approx(BanditCamp.EVERY, 0.1)
+	assert_float(BanditCamp.countdown(save)).is_equal(-1.0)  # No clock while it stands.
 
 
-func test_a_camp_left_standing_for_ten_minutes_is_gone_and_a_new_one_takes_its_place() -> void:
+func test_rebels_stay_on_the_map_until_they_are_beaten_however_long_they_are_left() -> void:
 	var save := _save()
 	BanditCamp.tick(save, 0.016)
 	var first := save.bandit_camp
-	BanditCamp.tick(save, BanditCamp.EVERY - 1.0)
+	BanditCamp.tick(save, 5000.0)
+	BanditCamp.lose(save)
+	BanditCamp.tick(save, 5000.0)
 	assert_int(save.bandit_camp).is_equal(first)
-	BanditCamp.tick(save, 2.0)
-	assert_int(save.bandit_camp).is_not_equal(first)
-	assert_bool(BanditCamp.is_open(save)).is_true()  # One at a time: never a backlog.
-	assert_int(save.camps_spawned).is_equal(2)
+	assert_int(save.camps_spawned).is_equal(1)  # One at a time: never a backlog.
 
 
-func test_after_a_camp_is_recovered_the_map_stays_empty_until_the_clock_runs_out() -> void:
+func test_rebels_return_between_four_and_ten_minutes_after_the_last_were_beaten() -> void:
+	var waits: Array[float] = []
+	for n in 40:
+		var save := _save()
+		save.created = 1000 + n * 7919
+		BanditCamp.tick(save, 0.016)
+		BanditCamp.win(save)
+		var wait := BanditCamp.countdown(save)
+		assert_float(wait).is_between(240.0, 600.0)
+		waits.append(wait)
+		BanditCamp.tick(save, wait - 1.0)
+		assert_bool(BanditCamp.is_open(save)).is_false()
+		BanditCamp.tick(save, 2.0)
+		assert_bool(BanditCamp.is_open(save)).is_true()
+	assert_float(waits.min()).is_less(330.0)  # Random over the whole span, not one fixed wait.
+	assert_float(waits.max()).is_greater(510.0)
+
+
+func test_the_wait_for_the_next_rebels_survives_a_save_and_load() -> void:
 	var save := _save()
 	BanditCamp.tick(save, 0.016)
-	BanditCamp.tick(save, 100.0)
 	BanditCamp.win(save)
-	assert_bool(BanditCamp.is_open(save)).is_false()
-	BanditCamp.tick(save, BanditCamp.EVERY - 101.0)
-	assert_bool(BanditCamp.is_open(save)).is_false()
-	BanditCamp.tick(save, 2.0)
-	assert_bool(BanditCamp.is_open(save)).is_true()
+	BanditCamp.tick(save, 100.0)
+	var path := "user://bandit_wait_reload_test.tres"
+	assert_int(ResourceSaver.save(save, path)).is_equal(OK)
+	var loaded: SaveGame = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	assert_float(loaded.bandit_wait).is_equal_approx(save.bandit_wait, 0.001)
+	assert_float(BanditCamp.return_wait(loaded)).is_equal(BanditCamp.return_wait(save))  # The same draw: a reload never rerolls it.
 
 
-func test_the_clock_waits_for_a_camp_fight_under_way_before_the_camp_goes() -> void:
+func test_the_next_rebels_wait_for_a_camp_fight_still_under_way() -> void:
 	var save := _save()
 	BanditCamp.tick(save, 0.016)
-	var camp := save.bandit_camp
-	BanditCamp.tick(save, BanditCamp.EVERY + 30.0, true)
-	assert_int(save.bandit_camp).is_equal(camp)
+	BanditCamp.win(save)
+	BanditCamp.tick(save, 700.0, true)
+	assert_bool(BanditCamp.is_open(save)).is_false()
 	BanditCamp.tick(save, 0.016)
-	assert_int(save.bandit_camp).is_not_equal(camp)
+	assert_bool(BanditCamp.is_open(save)).is_true()
 
 
 func test_only_a_win_raises_the_level_never_a_loss_or_a_camp_gone() -> void:
@@ -80,7 +98,7 @@ func test_only_a_win_raises_the_level_never_a_loss_or_a_camp_gone() -> void:
 	BanditCamp.tick(save, 0.016)
 	assert_int(BanditCamp.level(save)).is_equal(1)
 	BanditCamp.lose(save)
-	BanditCamp.tick(save, BanditCamp.EVERY + 1.0)  # Gone, and a new one.
+	BanditCamp.tick(save, 5000.0)
 	assert_int(BanditCamp.level(save)).is_equal(1)
 	BanditCamp.win(save)
 	assert_int(BanditCamp.level(save)).is_equal(2)
@@ -213,12 +231,12 @@ func test_a_resurvey_keeps_the_level_draws_a_new_camp_and_starts_the_clock_over(
 	assert_int(save.coins).is_equal(7)
 	assert_int(save.bandit_camp).is_not_equal(was)
 	assert_int(BanditCamp.level(save)).is_equal(4)
-	assert_float(BanditCamp.countdown(save)).is_equal_approx(BanditCamp.EVERY, 0.01)
+	assert_bool(BanditCamp.is_open(save)).is_true()
 
 
 func test_the_camp_card_is_optional_and_no_card_needs_it() -> void:
 	assert_array(UpgradeDesk.Events.DRY_LEFT).contains([BanditCamp.CARD])
-	assert_array(UpgradeDesk.card_data(BanditCamp.CARD).needs).is_equal(["half_life"])
+	assert_array(UpgradeDesk.card_data(BanditCamp.CARD).needs).is_equal(["nuclear_research"])
 	for card: Dictionary in UpgradeDesk.CARDS:
 		assert_array(card.get("needs", [])).override_failure_message(card.id).not_contains([BanditCamp.CARD])
 
@@ -286,13 +304,13 @@ func test_a_reward_does_not_raise_the_next_reward() -> void:
 func test_the_clock_waits_while_staff_are_on_their_way_to_a_camp() -> void:
 	var save := _save()
 	BanditCamp.tick(save, 0.016)
-	var camp := save.bandit_camp
+	BanditCamp.win(save)
 	save.war_pending = {field_associate = 2}
-	BanditCamp.tick(save, BanditCamp.EVERY + 1.0)
-	assert_int(save.bandit_camp).is_equal(camp)
+	BanditCamp.tick(save, 700.0)
+	assert_bool(BanditCamp.is_open(save)).is_false()
 	save.war_pending = {}
 	BanditCamp.tick(save, 0.016)
-	assert_int(save.bandit_camp).is_not_equal(camp)
+	assert_bool(BanditCamp.is_open(save)).is_true()
 
 
 func test_no_resurvey_while_an_operation_is_under_way() -> void:
@@ -305,3 +323,14 @@ func test_no_resurvey_while_an_operation_is_under_way() -> void:
 	save.war_pending = {}
 	assert_bool(BanditCamp.can_resurvey(save, true)).is_false()
 	assert_bool(BanditCamp.can_resurvey(save)).is_true()
+
+
+func _map_k(source: String) -> float:
+	var map: WarMap = auto_free(load(WarMap.path_of(source)).instantiate())
+	return float(map.difficulty.k)
+
+
+func test_the_first_rebel_camp_is_already_harder_to_beat_than_krautinsel() -> void:
+	var krautinsel := _map_k("endmark-1")
+	for source: String in BanditCamp.SOURCES:
+		assert_float(BanditCamp.buff_at(source, 1) * _map_k(source)).override_failure_message(source).is_greater(krautinsel * 1.15)

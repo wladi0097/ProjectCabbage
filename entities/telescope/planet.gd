@@ -36,7 +36,7 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 ## The interns a grey body next to ours needs (Survey.needs), in grey: alone where the count stands, or
 ## after our count as "/ 400".
 @onready var _needs: Label3D = $Body/Needs
-## The status tag above the count, in rust (GALAXY: OVERSTAFFED, UNDERSTAFFED): Universe fills it.
+## The status tag above the count, in rust (GALAXY: OVERSTAFFED): Universe fills it.
 @onready var _tag: Label3D = $Body/Tag
 
 
@@ -225,15 +225,21 @@ func needs_shown() -> String:
 	return _needs.text if _needs.visible else ""
 
 
-## The screen boxes (px) of what stands above the body on `camera`'s screen: the count with its arrivals
-## and the status tag, the shown ones (Universe keeps Drone 1's name tag clear of them).
+## The screen boxes (px) of the body's labels on `camera`'s screen: the count with its arrivals, the
+## status tag, the conversion ring and its name, the shown ones (Universe keeps Drone 1's name tag clear
+## of them: never over a body's name either, user 2026-12-20).
 func upper_rects(camera: Camera3D) -> Array[Rect2]:
 	var out: Array[Rect2] = []
+	if _name.visible and _name.text != "" and not camera.is_position_behind(_name.global_position):
+		out.append(Universe.label_rect(camera, _name))
 	var count := count_rect(camera)
 	if count.size != Vector2.ZERO:
 		out.append(count)
 	if _tag.visible and not camera.is_position_behind(_tag.global_position):
 		out.append(Universe.label_rect(camera, _tag))
+	if _progress.visible and not camera.is_position_behind(centre()):  # The conversion ring: no tag over it.
+		var ring := radius() * PROGRESS_RING / SurveyInput.pixel_size(camera, centre())
+		out.append(Rect2(camera.unproject_position(centre()) - Vector2.ONE * ring, Vector2.ONE * ring * 2.0))
 	return out
 
 

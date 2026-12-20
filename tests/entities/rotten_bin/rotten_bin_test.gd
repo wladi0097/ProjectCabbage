@@ -317,3 +317,36 @@ func test_the_fine_notice_strikes_a_red_deducted_box_a_moment_after_it_lands() -
 	assert_float(FineNotice.deduct_at(FineNotice.IN_TIME)).is_equal(0.0)
 	assert_float(FineNotice.deduct_at(FineNotice.IN_TIME + FineNotice.DEDUCT_AFTER + FineNotice.DEDUCT_TIME / 2.0)).is_equal_approx(0.5, 0.001)
 	assert_float(FineNotice.deduct_at(FineNotice.HOLD)).is_equal(1.0)
+
+
+## `_rebated` up to SPOILAGE PREMIUM, then the nuclear bin ladder up to `last` (bought, in tree_bought).
+func _nuclear_rebated(last: String, price: int, condense: int) -> SaveGame:
+	var save := _rebated("bin_rebate_5", price)
+	save.condense = condense
+	for i in range(1, 6):
+		var id := "bin_nuclear_%d" % i
+		Projector.apply(id, save)
+		save.tree_bought.append(id)
+		if id == last:
+			break
+	return save
+
+
+func test_the_nuclear_bin_ladder_pays_35_50_80_100_then_150_percent_of_a_condensed_cabbages_sale() -> void:
+	var paid: Array[int] = []
+	for i in range(1, 6):
+		paid.append(Bin.rebate(_nuclear_rebated("bin_nuclear_%d" % i, 200, 96)))
+	assert_array(paid).is_equal([6720, 9600, 15360, 19200, 28800])  # 200 × 96 × 35, 50, 80, 100, 150%.
+
+
+func test_the_condense_counts_in_the_rebate_only_once_the_first_nuclear_bin_step_is_bought() -> void:
+	var save := _rebated("bin_rebate_5", 200)
+	save.condense = 96
+	assert_int(Bin.rebate(save)).is_equal(30)  # SPOILAGE PREMIUM alone: 15% of one cabbage.
+
+
+func test_every_nuclear_bin_step_is_paid_in_cabbages_too_and_only_the_first_waits_for_nuclear_research() -> void:
+	for i in range(1, 6):
+		var node := Projector.node_data("bin_nuclear_%d" % i)
+		assert_int(node.get("also", {}).get("stock", 0)).is_greater(0)
+		assert_bool(node.get("needs", []).has("nuclear_research")).is_equal(i == 1)

@@ -207,13 +207,19 @@ static func in_mouth(bin: Vector3, at: Vector3, reach: float) -> bool:
 	return at.y < TOP_Y and Vector2(at.x - bin.x, at.z - bin.z).length() < reach
 
 
+## The nuclear bin ladder's first node: from it on the rebate's share is of a condensed cabbage's
+## sale (the price times save.condense, the number a rotten one shows), not of one cabbage's.
+const STAKE_NODE := "bin_nuclear_1"
+
+
 ## What a binned rotten cabbage pops out: save.bin_coins dollars, or once SPOILAGE PREMIUM is bought
-## save.bin_share of what a fresh cabbage sells for now (the chalked price with the window's `boosts`),
-## never below the flat dollars.
+## save.bin_share of what a fresh cabbage sells for now (the chalked price with the window's `boosts`;
+## once STAKE_NODE is bought, times save.condense), never below the flat dollars.
 static func rebate(save: SaveGame, boosts := {}) -> int:
 	if save.bin_share <= 0.0:
 		return save.bin_coins
-	return maxi(save.bin_coins, SaleWindow.payout(save.sale_price * save.bin_share, boosts))
+	var stake := maxi(save.condense, 1) if save.tree_bought.has(STAKE_NODE) else 1
+	return maxi(save.bin_coins, SaleWindow.payout(save.sale_price * stake * save.bin_share, boosts))
 
 
 ## The rebate tiers bought in `bought` (projector ids), summed: what save.bin_coins should be.

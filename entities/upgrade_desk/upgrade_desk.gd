@@ -65,7 +65,7 @@ const CARDS := [
 	# Hired hands sell rotten units (fined) until this memo, then leave them on the mat until
 	# WASTE HANDLING PROTOCOL (projector) has them bin them: entities/associate/ (pick_target).
 	{id = "spoilage_memo", price = 40, title = "MEMO: DO NOT HANDLE SPOILED CABBAGES",
-		needs = ["catch_combo"], body = "Spoilage is not your concern.\nHired hands stop throwing rotten (grey) cabbages out of the window, so they cause no fines: they leave them on the mat. A rotten one you throw out still costs a fine of 10× your price."},
+		needs = ["catch_combo"], body = "Spoilage is not your concern.\nHired hands stop throwing rotten (grey) cabbages out of the window, so they cause no fines: they leave them on the mat. A rotten one you throw out still costs a fine of 10× your price for every cabbage it holds."},
 	{id = "research_assistant", price = 250, title = "HIRE A LAB ASSISTANT", needs = ["research_cabbage"],
 		body = "The lab coat is deducted from pay.\nA lab hand (blue cuff) earns Findings for you: each time the hired hands throw (every 8 s at first), it throws a cabbage from the mat into the research lab, if there is room."},
 	{id = "tube_lever", price = 350, title = "TUBE DIVERSION LEVER", needs = ["mini_tube"],
@@ -370,7 +370,7 @@ You can now attack farms across the sea: in any country that a sea lane on the w
 	{id = "route_planning", price = 250000, also = {findings = 5000, stock = 10000}, farms = 6, title = "ISSUE PROJECTED ROUTE OVERLAYS", needs = ["world_map"],
 		body = "While you hold a staff figure over a hatched zone, a pencil line on the war sheet shows the way it will walk to its first target."},
 	{id = "unit_charge", price = 600000, also = {findings = 15000}, farms = 8, title = "AUTHORISE RESTRUCTURING CHARGES", needs = ["route_planning"],
-		body = "New staff in the personnel depot: RESTRUCTURING CHARGE. Opens on the projector: SOVEREIGN COINAGE and FIFTH UNIT. On channel 2: FIFTH FARM HAND."},
+		body = "New staff in the personnel depot: RESTRUCTURING CHARGE. Opens on the projector: SOVEREIGN COINAGE. On channel 2: FIFTH FARM HAND."},
 	{id = "bigger_armies", price = 1400000, also = {findings = 120000}, farms = 10, title = "EXPAND THE FIELD WORKFORCE", event = "bigger_armies_memo", needs = ["no_taxes"],
 		body = "Headcount is the only strategy the board understands.
 Your staff limit in every war goes up by 2."},
@@ -389,14 +389,14 @@ Your staff limit in every war goes up by 2."},
 	# min, as much as SENIOR ASSETS': the war cards' Findings only climb). Pacing review 2026-12-19: REVIEW I
 	# ¶100K -> ¶75K plus 15,000 cabbages (a 218 s wait on ¶ while the store sat full at 60K for minutes).
 	{id = "ops_review_1", kind = "office", price = 500000, also = {findings = 75000, stock = 15000}, farms = 12, title = "OPERATIONS REVIEW I", needs = ["unit_senior"],
-		body = "Opens on the projector: CONDENSE III, COMPACTED BULLION, PRESSED BULLION, PRESSED SAMPLES, CORE SAMPLES and HIRE ASSOCIATE X. On channel 2: FIFTH TRACTOR and SEED BEDS III."},
+		body = "Opens on the projector: CONDENSE III, COMPACTED BULLION, PRESSED BULLION, PRESSED SAMPLES and CORE SAMPLES. On channel 2: FIFTH TRACTOR and SEED BEDS III."},
 	{id = "unit_pult", price = 1200000, also = {findings = 110000}, farms = 14, title = "COMMISSION CABBAGE-PULT CREWS", needs = ["ops_review_1"],
 		body = "New staff in the personnel depot: CABBAGE-PULT CREW."},
 	{id = "retreat", price = 1600000, also = {findings = 120000, stock = 20000}, farms = 15, title = "STRATEGIC WITHDRAWAL PROTOCOL", needs = ["unit_pult"],
 		body = "It is not a retreat. It is a return to head office.
 You can call off a war with a RETREAT button: 30% of the staff placed come home, the rest are written off."},
 	{id = "ops_review_2", kind = "office", price = 1500000, also = {findings = 120000}, farms = 15, title = "OPERATIONS REVIEW II", needs = ["retreat"],
-		body = "Opens on the projector: CONDENSE IV, REFERENCE SAMPLES, INDUSTRIAL NOZZLE, NATIONAL CAMPAIGN, MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: THINNING QUOTA III and HARVEST QUOTA."},
+		body = "Opens on the projector: CONDENSE IV, REFERENCE SAMPLES, NATIONAL CAMPAIGN, MANDATORY CONSUMPTION, TWO-HANDED POLICY and RECLASSIFIED CAPITAL. On channel 2: THINNING QUOTA III and HARVEST QUOTA."},
 	{id = "unit_courier", price = 2200000, also = {findings = 200000}, farms = 17, title = "ENGAGE EXPRESS COURIERS", needs = ["retreat", "ops_review_2"],
 		body = "New staff in the personnel depot: EXPRESS COURIER."},
 	# Chapter 3's end (`priority`, the end-of-chapter rule). Dealt once the first law is stamped, into
@@ -415,11 +415,28 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# last, 159:35, ~$6.2M/min) and stars at 162:07, 2.5 min later.
 	{id = "stars", price = 9000000, also = {findings = 250000, stock = 65000}, farms = 24, priority = true, title = "THE WORLD IS OURS", needs = ["no_taxes"], waits = ["sea_lanes", "bigger_armies", "retreat", "unit_courier"],
 		body = "Starts chapter 4: a telescope is clamped to the window at once and nuclear forms arrive in your tray. The farms are counted, not spent."},
+	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
+	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
+	# telescope's launch site until the player drags it onto the pad (save.stamped, save.rocket_assembled).
+	# The space stage runs beside the nuclear hour, which only scales the economy: each part needs the one
+	# before it, the first the stars card (it brings the telescope), two also a card of the hour
+	# (nuclear_research) so they arrive every few minutes from the telescope on, and the rocket is complete about halfway through the hour,
+	# long before DEGENERATE MATTER. First in chapter 4's queue (user 2026-12-20: the rocket starts first;
+	# parts 3 to 6 follow NUCLEAR RESEARCH below): one part is open at a time and always holds a tray slot. Parts 3 to 6 each unlock the next tier of the
+	# three limits (CAPITAL, DECAY ARCHIVE, LEAD LINING: `lock` on Projector.NODES), so the nuclear steps
+	# snowball until a limit binds and the next part lifts it. Coins and cabbages from stock (user 2026-11-28: the rocket is built from the
+	# core loop's cabbages), a minute or two of income and of the farm's growth each; kept small, since a
+	# store hoarded for a card stops the chute. Paced in tools/pace.py (`python tools/pace.py ch4`).
+	{id = "rocket_engine", price = 2000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["stars"],
+		body = "The engine arrives at the launch site. Click the telescope and drag it onto the pad."},
+	{id = "rocket_fins", price = 6000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
+		body = "The fins arrive at the launch site. They go on the engine."},
 	# ---- Chapter 4, part 0: NUCLEAR (research/gameplan.md, decided 2026-11-19, reordered 2026-11-28).
 	# The hour after `stars`: a small tree by `needs`, each card opening projector and farm tree chains
 	# (needs = [this card] there). The stars card stamps the telescope (Telescope.CARD, apply) and deals
 	# PRINT LARGER NUMBERS and CRITICAL MASS (the money reaction) beside the rocket's first part; NUCLEAR RESEARCH waits for both (past it the numbers outgrow the old drums and purse), and CRITICAL MASS comes
-	# before NUCLEAR RESEARCH (user 2026-11-28), which branches (HALF-LIFE -> LEAD STORAGE | ISOTOPE SEED), joins at REACTOR, branches
+	# before NUCLEAR RESEARCH (user 2026-11-28), which branches (REACTOR | ISOTOPE SEED; HALF-LIFE ACCOUNTING and LEAD-LINED STORAGE between it and
+	# REACTOR were dropped 2026-12-20, user: their projector rows open with NUCLEAR RESEARCH), branches
 	# again (CASCADE -> PRESSURE VESSEL | NUCLEAR FAMILY) and joins at DEGENERATE MATTER, so two or three
 	# forms are on offer at once. Paid in coins and Findings like the war phase's cards. Prices paced in
 	# tools/pace.py (`python tools/pace.py ch4`). ----
@@ -430,47 +447,19 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# No effect here: entities/coins/ mints the coins above $10K once it is stamped.
 	{id = "critical_mass", kind = "office", price = 7000000, also = {findings = 120000}, title = "CRITICAL MASS", needs = ["stars"],
 		body = "Payouts come in fewer, heavier coins: seven new coins, from $50K to $1B."},
-	{id = "nuclear_research", kind = "office", price = 7500000, also = {findings = 150000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
-		body = "Higher prices, more Findings per cabbage, bigger harvests and a faster chute: NUCLEAR and CONVEYOR V open on the projector, ENRICHED SOIL on the farm tree."},
-	{id = "half_life", kind = "office", price = 46000000, also = {findings = 620000}, title = "HALF-LIFE ACCOUNTING", needs = ["nuclear_research"],
-		body = "New projector upgrades: stronger research cabbages, a higher Findings limit, golden cabbages worth more in the lab, and merges past the $10K coin."},
-	{id = "isotope_seed", kind = "office", price = 120000000, also = {findings = 3700000, stock = 150000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
-		body = "New farm tree upgrades: squares ripen sooner (FORCED RIPENING) and more of them grow golden (MUTATION)."},
-	{id = "lead_storage", kind = "office", price = 155000000, also = {findings = 4400000, stock = 300000}, title = "LEAD-LINED STORAGE", needs = ["half_life"],
-		body = "New projector upgrades: storage past 999.9K cabbages (LEAD LINING) and golden cabbages that sell for more (DECAY PREMIUM: SALE)."},
-	{id = "reactor_machinery", kind = "office", price = 160000000, also = {findings = 4500000, stock = 400000}, title = "REACTOR-POWERED MACHINERY", needs = ["half_life", "lead_storage"],
-		body = "Faster farm hands and tractors (REACTOR DRIVES, farm tree). Your own sales and research pay more (HANDLED WITH TONGS, projector). A faster chute (CONVEYOR VI, projector)."},
-	{id = "enrichment_cascade", kind = "office", price = 300000000, also = {findings = 5000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["reactor_machinery"],
-		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
-	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
-	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
-	{id = "pressure_vessel", kind = "office", price = 350000000, also = {findings = 5000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
-		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	{id = "nuclear_family", kind = "office", price = 300000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["reactor_machinery"],
-		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
-	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
-	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
-	{id = "degenerate_matter", kind = "office", price = 800000000, also = {findings = 3000000, stock = 2000000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
-		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
-	# ---- Chapter 4, part 1: the ROCKET (research/gameplan.md). Six part cards, bottom to top
-	# (ROCKET_PARTS; entities/rocket/ uses the same ids). No effect here: a stamped part lies on the
-	# telescope's launch site until the player drags it onto the pad (save.stamped, save.rocket_assembled).
-	# The space stage runs beside the nuclear hour, which only scales the economy: each part needs the one
-	# before it, the first the stars card (it brings the telescope), two also a card of the hour
-	# (nuclear_research, half_life) so they arrive every few minutes from the telescope on, and the rocket is complete about halfway through the hour,
-	# long before DEGENERATE MATTER. After the nuclear chain in the queue: one part is open at a time, in
-	# the tray's third slot. Coins and cabbages from stock (user 2026-11-28: the rocket is built from the
-	# core loop's cabbages), a minute or two of income and of the farm's growth each; kept small, since a
-	# store hoarded for a card stops the chute. Paced in tools/pace.py (`python tools/pace.py ch4`).
-	{id = "rocket_engine", price = 2000000, also = {stock = 5000}, title = "LAUNCH VEHICLE, PART 1 OF 6: ENGINE", needs = ["stars"],
-		body = "The engine arrives at the launch site. Click the telescope and drag it onto the pad."},
-	{id = "rocket_fins", price = 6000000, also = {stock = 12000}, title = "LAUNCH VEHICLE, PART 2 OF 6: FINS", needs = ["rocket_engine"],
-		body = "The fins arrive at the launch site. They go on the engine."},
+	# Paced for a maxed player (user 2026-12-20): CONDENSE IX and MANDATORY CONSUMPTION owned at the stars
+	# card (tools/pace.py MAXED, ch4 prints the check). Then the fins (2:08) and this card (4:41) each cost
+	# under a minute of coins, 48 s after CRITICAL MASS; its 80K cabbages are ~10 min of the farm's growth,
+	# paid from the store chapter 3 leaves (~270K after the stars card).
+	{id = "nuclear_research", kind = "office", price = 7500000, also = {findings = 150000, stock = 80000}, title = "NUCLEAR RESEARCH", needs = ["critical_mass", "print_numbers"],
+		body = "Higher prices and Findings, bigger harvests, stronger research and golden cabbages, more storage, bigger merges, a 5th coin robot, a 10th hand and a faster chute. The new steps glow green."},
+	# Parts 3 to 6 right after NUCLEAR RESEARCH (which the lower tank and the guidance need), before the
+	# hour's other cards: a part always holds a tray slot.
 	{id = "rocket_tank_lower", price = 16000000, also = {stock = 20000}, title = "LAUNCH VEHICLE, PART 3 OF 6: LOWER TANK", needs = ["rocket_fins", "nuclear_research"],
 		body = "The lower tank arrives at the launch site. It goes on the fins."},
 	{id = "rocket_tank_upper", price = 25000000, also = {stock = 30000}, title = "LAUNCH VEHICLE, PART 4 OF 6: UPPER TANK", needs = ["rocket_tank_lower"],
 		body = "The upper tank arrives at the launch site. It goes on the lower tank."},
-	{id = "rocket_guidance", price = 38000000, also = {stock = 40000}, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "half_life"],
+	{id = "rocket_guidance", price = 38000000, also = {stock = 40000}, title = "LAUNCH VEHICLE, PART 5 OF 6: GUIDANCE", needs = ["rocket_tank_upper", "nuclear_research"],
 		body = "The guidance section arrives at the launch site. It goes on the upper tank."},
 	{id = "rocket_nose", price = 62000000, also = {stock = 60000}, title = "LAUNCH VEHICLE, PART 6 OF 6: NOSE CONE", needs = ["rocket_guidance"],
 		body = "The nose cone arrives at the launch site. It goes on top and completes the rocket."},
@@ -481,6 +470,29 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# red button plays the launch as before.
 	{id = "launch_authorisation", price = 0, assembled = true, title = "LAUNCH AUTHORISATION", needs = ["rocket_nose"],
 		body = "Free. Clears the rocket for launch: the launch post rises beside the pad. Click the telescope and press the red button."},
+	# The hands-off bonus (user 2026-12-20): first in the queue after NUCLEAR RESEARCH so it is dealt at
+	# once. No effect here: entities/patience_clock/ drops onto the desk and counts save.hands_off, and
+	# the projector's PATIENCE category (needs this card) shortens the wait and raises the bonus. Priced
+	# against the user's real save (~$6.2M, ¶156K, 10K cabbages a minute): about 1.5 min of each.
+	{id = "inaction", kind = "office", price = 9000000, also = {findings = 150000, stock = 15000}, title = "INACTION IS ALSO A DECISION", needs = ["nuclear_research"],
+		body = "Touch no cabbage for 2 minutes: sales and research pay 15% more until you touch one again. A desk clock keeps the time. More on the projector (PATIENCE)."},
+	# REACTOR-POWERED MACHINERY folded in (user 2026-12-20): this card opens its rows too (REACTOR DRIVES,
+	# HANDLED WITH TONGS, CONVEYOR VI). Priced against the user's real save (~$6.2M a minute at the
+	# launch): about 6 min of coins; ¶2M fits the archive of the upper tank's tier (¶2.5M).
+	{id = "isotope_seed", kind = "office", price = 30000000, also = {findings = 2000000, stock = 400000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
+		body = "Farm tree: squares ripen sooner, more grow golden, farm hands and tractors run faster. Projector: your own sales and research pay more, and a faster chute."},
+	{id = "enrichment_cascade", kind = "office", price = 40000000, also = {findings = 8000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["isotope_seed"],
+		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
+	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
+	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
+	{id = "pressure_vessel", kind = "office", price = 50000000, also = {findings = 9000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
+		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
+	{id = "nuclear_family", kind = "office", price = 45000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["isotope_seed"],
+		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
+	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
+	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
+	{id = "degenerate_matter", kind = "office", price = 150000000, also = {findings = 3000000, stock = 1400000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
+		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
 	# at most one short of its count lies in the tray at a time, beside any stampable ones (next_cards). Each waits on a
@@ -488,19 +500,21 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# column, in the unit of the stage it is met at), checked and never spent; the drone waits for the launch (`launch`).
 	# Dealt as soon as its other gates are met (due), the count printed on it with a box, ticked once met
 	# (SurveyGate.line); stamped only once it is met (share_reached). While the next one waits, the telescope nods (survey_waiting).
-	# Prices from tools/survey_sim.py (passing `python tools/pace.py check`).
+	# Priced as a drain (user 2026-12-20): no coins (the manual intern sends take money from the second
+	# stage on), only Findings and cabbages, each about 1 to 13 min of the user's real save at the launch
+	# (~¶156K and ~10K grown cabbages a minute), rising card by card.
 	# The drone is never dealt: the launch files it stamped (launch_payload), so Drone 1 waits at Earth
 	# as the survey opens. The card stays for the order (`needs`) and the approved list.
 	{id = "survey_drone", price = 0, launch = true, survey = true, title = "LAUNCH PAYLOAD: ONE SURVEY DRONE", needs = ["launch_authorisation"],
 		body = "The payload is one drone. It has been told it is a team.
 Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn it into cabbage. Costs nothing."},
-	{id = "replication_clause", price = 1000000, planets = 2, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
+	{id = "replication_clause", price = 200000, currency = "findings", also = {stock = 40000}, planets = 2, survey = true, title = "SELF-REPLICATION CLAUSE", needs = ["survey_drone"],
 		body = "Every body you turn to cabbage builds its own rockets and hires its own interns. The SURVEY tab opens at the bottom."},
-	{id = "extended_survey", price = 2000000, planets = 3, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
+	{id = "extended_survey", price = 300000, currency = "findings", also = {stock = 60000}, planets = 3, survey = true, title = "EXTENDED SURVEY", needs = ["replication_clause"],
 		body = "Uranus, Neptune and Pluto can now be turned into cabbage. The telescope pulls back to show them."},
-	{id = "allotments", price = 3000000, also = {findings = 50000}, planets = 9, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
-		body = "The farm grows 1% more cabbages for every body converted. SUPPLY LINE opens on the SURVEY sheet."},
-	{id = "rezone_sun", price = 4000000, also = {findings = 75000}, planets = 11, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
+	{id = "allotments", price = 400000, currency = "findings", also = {stock = 100000}, planets = 9, survey = true, title = "ORBITAL ALLOTMENTS", needs = ["replication_clause"],
+		body = "The farm grows 1% more cabbages for every body converted. More upgrades on the SURVEY sheet."},
+	{id = "rezone_sun", price = 600000, currency = "findings", also = {stock = 150000}, planets = 11, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
 		body = "The Sun can now be turned into cabbage, twice as fast as anything else."},
 	# GALAXY (section 7). Besides the count, save gates, checked and never spent (due): `tier` (the
 	# survey's tier at least: 1 GALAXY), `battles_won` (AGILE TRANSFORMATION: 8 battles won) and
@@ -513,27 +527,27 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 	# (tier_turns; TelescopeView files the tier). Free, the stamp is the price.
 	{id = "acquire_galaxy", price = 0, sealed = true, survey = true, title = "ACQUISITION: THE MILKY WAY", needs = ["rezone_sun"],
 		body = "Free. The survey moves on to the GALAXY, where the whole solar system is one node among billions."},
-	{id = "drone_spec", price = 100000, currency = "findings", tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["acquire_galaxy"],
+	{id = "drone_spec", price = 900000, currency = "findings", also = {stock = 200000}, tier = 1, survey = true, title = "DRONE SPECIFICATION", needs = ["acquire_galaxy"],
 		body = "The drone has been given a job description. It has started reading it.
-The DRONE SPECIFICATION panel opens on the SURVEY sheet: buy BOOST points with Findings and spread them over the drones' stats as often as you like. Every cabbage drone follows the sheet."},
+Stronger interns: spend Findings on BOOST points for their stats. More upgrades on the SURVEY sheet."},
 	# OVERFLOW (id standing_orders, kept for old saves) waits for GALAXY (`tier`), dealt after DRONE
 	# SPECIFICATION: SYSTEM is played by hand, only dragged drones move. PERFORMANCE-BASED TARGETING
 	# (`targeting`) is retired (user 2026-12-06): a save that stamped it keeps the id, skipped (card_data is empty).
-	{id = "standing_orders", price = 1500000, tier = 1, survey = true, title = "OVERFLOW", needs = ["replication_clause"],
-		body = "A body with a route keeps 25% of its cap and sends the rest of its interns along it. With no route, a full body stops hiring. To draw one, drag a body's OVERFLOW handle onto the next body."},
-	{id = "agile", price = 200000, currency = "findings", battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["drone_spec"],
+	{id = "standing_orders", price = 750000, currency = "findings", also = {stock = 150000}, tier = 1, survey = true, title = "OVERFLOW", needs = ["replication_clause"],
+		body = "A body with a route keeps 80% of its cap at home and sends the rest along it. With no route, a full body stops hiring. Press OVERFLOW (bottom centre), then drag between bodies."},
+	{id = "agile", price = 1250000, currency = "findings", also = {stock = 250000}, battles_won = 8, survey = true, title = "AGILE TRANSFORMATION", needs = ["drone_spec"],
 		body = "Assertiveness is now an agile competency. The drones have been sent on a course.
-Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.1. CROSS-FUNCTIONAL opens under HUMAN RESOURCES."},
+Interns win clashes more easily. More upgrades on the SURVEY sheet."},
 	# UNIVERSE (section 7). THE HEAD OFFICE (user 2026-12-06): one card, dealt at the UNIVERSE turn
 	# (`tier`; its count, one whole galaxy, is the GALAXY board filed). Stamped, the station flies in built
 	# (Universe.commission). The SECTION cards (station_heart, station_leaves; station_stalk is this card's
 	# id), STANDING DIRECTIVE and SWEEPING REFORMS are retired: a save that stamped them keeps the ids,
 	# skipped (card_data is empty).
-	{id = "station_stalk", price = 30000000, tier = 2, galaxies = 1, survey = true, title = "THE HEAD OFFICE", needs = ["drone_spec"],
-		body = "Head office has approved a head office.\nThe station arrives fully built. Click a cluster next to one of ours and it fires there. A holding takes 1 to 3 shots. THE HEAD OFFICE opens on the SURVEY sheet."},
+	{id = "station_stalk", price = 2000000, currency = "findings", also = {stock = 400000}, tier = 2, galaxies = 1, survey = true, title = "THE HEAD OFFICE", needs = ["drone_spec"],
+		body = "Head office has approved a head office.\nThe station arrives fully built. Click a cluster next to one of ours and it fires there. A holding takes 1 to 3 shots. More upgrades on the SURVEY sheet."},
 	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
 	# reference run (tools/survey_sim.py) a few minutes into the battles, bought on the next look.
-	{id = "minute_silence", price = 8000000, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["drone_spec"],
+	{id = "minute_silence", price = 1500000, currency = "findings", also = {stock = 300000}, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["drone_spec"],
 		body = "Buy a thousand commendations with Findings: a MINUTE'S SILENCE button appears on the SURVEY sheet. The music stops for 60 s."},
 	# THE FINALE (research/chapter4-survey.md §6, slice 4). Once THE SURVEY is complete (`done`:
 	# save.survey_done) the former staff write in: five free memos on the priority form (oxblood stock,
@@ -564,14 +578,14 @@ Each ASSERTIVENESS point now adds 0.15 clash strength to a cabbage drone, not 0.
 	# end in the queue, so it never holds a chain card back. No effect here: BanditCamp reads
 	# save.stamped (the camps, the clock), and the depot's nuclear research shows with it.
 	# Priced in tools/pace.py ch4.
-	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["half_life"],
-		body = "Each rebel camp you win back pays 5 minutes of earnings. A new one appears on the world map every 10 minutes. More war research at the personnel depot."},
+	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["nuclear_research"],
+		body = "Each rebel camp won back pays 5 minutes of earnings. The next comes 4 to 10 minutes later; the field line's screen says when one stands. More war research at the personnel depot."},
 	# Optional (no card needs it; one of GameEvents.DRY_LEFT): after the nuclear hour's last join, the
 	# chute sends no more rotten cabbages (CabbageFeeder.rotten_comes). Rotten ones already out stay
 	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only
 	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). About half a
 	# minute of income when DEGENERATE MATTER is stamped (~$1.1B/min, tools/pace.py ch4 at 79:51).
-	{id = "no_bad_cabbages", kind = "office", price = 600000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
+	{id = "no_bad_cabbages", kind = "office", price = 300000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
 		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
@@ -1235,6 +1249,15 @@ static func card_data(id: String) -> Dictionary:
 ## GRACE PERIOD bought back when it lengthened the combo timer (now it halves a miss), and a save
 ## already at the map table from before its tally was a card (map_readout: filed, the tally stays).
 ## The handling schedule stamped in chapter 3 simply stays stamped (migrate_schedule: its annexes).
+## An old save's survey RESERVE level (0-2: 25, 10, 0%) on today's five steps (80 -> 10%, SurveyTree
+## reserve_1..5): each old step counts as two new ones (1 -> 2: 45%, 2 -> 4: 20%), so what was bought
+## stays near what it gave (migration 20). Here, not in SurveyTree: the demo ships without the survey.
+static func migrate_reserve(save: SaveGame) -> void:
+	var had := int(save.survey_tree.get("reserve", 0))
+	if had > 0:
+		save.survey_tree["reserve"] = mini(had * 2, 5)
+
+
 static func migrate(save: SaveGame) -> void:
 	if save.hands == 0 and save.stamped.has("junior_associate"):
 		save.hands = 1  # A save from before hands were counted.
@@ -1302,6 +1325,10 @@ static func migrate(save: SaveGame) -> void:
 		war.migrate_research(save)  # Depot research bought before its big steps were split in two.
 	if save.farm_bought.has("hand_route_2") and not save.farm_bought.has(PLANT_PERMIT):
 		save.farm_bought.append(PLANT_PERMIT)  # FARM ROUNDS bought before the permit became its parent: filed, its hands keep planting farms.
+	# A card on offer that no longer exists (HALF-LIFE ACCOUNTING, LEAD-LINED STORAGE: their rows open with
+	# NUCLEAR RESEARCH since 2026-12-20) leaves the tray unseen.
+	save.offered = PackedStringArray(Array(save.offered).filter(func(id: String) -> bool: return not card_data(id).is_empty()))
+	refund_reactor(save)
 	if save.migration < 7:
 		drop_retired_units(save)
 	if save.migration < 8:
@@ -1333,6 +1360,8 @@ static func migrate(save: SaveGame) -> void:
 	if save.migration < 17 and save.haggles.size() > 1:  # Haggled with several owners at once: one deal
 		var last: String = save.haggles.keys()[-1]  # at a time now (FarmRegister.keep_one_deal; not named
 		save.haggles = {last: save.haggles[last]}  # here: the demo leaves the farm register out).
+	if save.migration < 20:  # OVERFLOW's reserve flipped: 25 -> 0% in two steps, now 80 -> 10% in five.
+		migrate_reserve(save)
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
@@ -1349,6 +1378,25 @@ static func refund_rejected_goods(save: SaveGame) -> void:
 		save.stamped.remove_at(save.stamped.find(RETIRED_RECOVER))
 		save.coins += RETIRED_RECOVER_PRICE.coins
 		save.stock = clamp_stock(save.stock + RETIRED_RECOVER_PRICE.stock, save.storage_cap)
+
+
+## REACTOR-POWERED MACHINERY was folded into ISOTOPE-ENRICHED SEED (2026-12-20): its rows (CONVEYOR VI,
+## the tongs, the reactor drives) and its cards now need the seed. A save that stamped it loses the
+## stamp; with the seed stamped too it keeps everything, without it it gets the reactor card's price back
+## (paid past the limits like the other refunds, the cabbages as far as the store holds them) and the seed
+## stays on offer: what it bought stays bought, the next steps wait for the seed, nothing comes unpaid.
+const RETIRED_REACTOR := "reactor_machinery"
+const RETIRED_REACTOR_PRICE := {coins = 160000000, findings = 4500000, stock = 400000}
+
+
+static func refund_reactor(save: SaveGame) -> void:
+	if not save.stamped.has(RETIRED_REACTOR):
+		return
+	save.stamped.remove_at(save.stamped.find(RETIRED_REACTOR))
+	if not save.stamped.has("isotope_seed"):
+		save.coins += RETIRED_REACTOR_PRICE.coins
+		save.findings += RETIRED_REACTOR_PRICE.findings
+		save.stock = clamp_stock(save.stock + RETIRED_REACTOR_PRICE.stock, save.storage_cap)
 
 
 ## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).

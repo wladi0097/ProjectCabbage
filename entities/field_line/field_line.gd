@@ -11,6 +11,9 @@ extends Node3D
 ## lamp that lights) and Land (the machine drops onto the desk; the old console's drop, higher).
 ## While `ringing` (the game's say: until the line is first answered) the handset rattles in its
 ## cradle like a ringing phone, two short bursts and a pause (ring_offset), silently.
+## The REBEL SCREEN (`RebelScreen`): once chapter 4's camps card is stamped it covers the lamps and the
+## count window and says, calmly, whether a rebel camp stands on the world map (show_rebels), with the
+## farm count on its second line. Rebels are a side quest: nothing on it blinks or calls.
 
 ## The handset is up and the line open, once per lift: at the top of the lift, not at the click.
 signal line_opened
@@ -42,12 +45,19 @@ const RING_GAP := 0.2
 const RING_RATTLE := 18.0
 const RING_RISE := 0.25
 const RING_SWING := 0.5
+## The rebel screen's two readings, and their muted colours (a warmer grey while rebels are out).
+const REBELS_TEXT := "REBELS ON THE MAP"
+const NO_REBELS_TEXT := "NO REBELS ON FILE"
+const CALM := Color(0.56, 0.6, 0.56)
+const WARM := Color(0.72, 0.6, 0.46)
 
 ## The handset rattles for attention (ring_offset); a lift stops it.
 var ringing := false
 var _ring_time := 0.0
 ## The ring's share of the pose now: (rise, swing), on top of _rise and _swing.
 var _ring := Vector2.ZERO
+## Rebels on the map, as the screen says (show_rebels).
+var _rebels := false
 
 ## 0 in the cradle, 1 lifted (above 1 while it overshoots); the same for the swing.
 var _rise := 0.0:
@@ -76,6 +86,9 @@ var _warm: Tween
 @onready var _hang_sound: SoundCue = $HangUp
 @onready var _relay_sound: SoundCue = $Relay
 @onready var _land_sound: SoundCue = $Land
+@onready var _screen: Node3D = $RebelScreen
+@onready var _status: Label3D = $RebelScreen/Status
+@onready var _screen_count: Label3D = $RebelScreen/Count
 
 
 func _ready() -> void:
@@ -116,6 +129,7 @@ static func handset_offset(rise: float, swing: float) -> Transform3D:
 ## A rising count lights its new lamps one after the other; a loaded save passes `animate` false.
 func show_farms(owned: int, total: int, animate := true) -> void:
 	_count.text = count_text(owned, total)
+	_screen_count.text = _count.text
 	var target := lamps_lit(owned)
 	if _relay != null:
 		_relay.kill()
@@ -127,6 +141,28 @@ func show_farms(owned: int, total: int, animate := true) -> void:
 		_relay.tween_callback(_light.bind(n, true))
 		_relay.tween_callback(_relay_sound.cue.bind(global_position))
 		_relay.tween_interval(RELAY_STEP)
+
+
+## What the rebel screen says.
+static func rebel_text(present: bool) -> String:
+	return REBELS_TEXT if present else NO_REBELS_TEXT
+
+
+## Once `fitted` (the camps' card stamped) the rebel screen replaces the lamps and the count window
+## and reads whether rebels are `present` (a camp stands on the world map). Steady text, no blinking.
+func show_rebels(fitted: bool, present: bool) -> void:
+	_screen.visible = fitted
+	_lamps.visible = not fitted
+	_count.visible = not fitted
+	$FarmSign.visible = not fitted
+	_rebels = fitted and present
+	_status.text = rebel_text(_rebels)
+	_status.modulate = WARM if _rebels else CALM
+
+
+## Whether the screen says rebels are on the map.
+func rebels_shown() -> bool:
+	return _rebels
 
 
 ## The lamps glowing now.

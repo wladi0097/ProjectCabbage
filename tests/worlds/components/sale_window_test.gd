@@ -75,6 +75,12 @@ func test_selling_a_rotten_unit_costs_ten_times_the_price_but_never_more_than_th
 	assert_int(SaleWindow.fine_for(4, 0)).is_equal(0)
 
 
+func test_a_rotten_cabbage_sold_is_fined_ten_times_the_condense_times_the_price() -> void:
+	assert_int(SaleWindow.fine_for(5, 1000000, 32)).is_equal(1600)  # 10 × 32 × $5.
+	assert_int(SaleWindow.fine_for(5, 1000, 32)).is_equal(1000)  # Never more than the tally.
+	assert_int(SaleWindow.fine_for(5, 1000, 1)).is_equal(50)
+
+
 func test_the_street_buys_exactly_its_acceptance_share_without_unlucky_streaks() -> void:
 	var window: SaleWindow = auto_free(SaleWindow.new())
 	window._owed = 0.0

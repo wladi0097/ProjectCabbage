@@ -376,7 +376,7 @@ func test_the_orange_header_is_as_muted_as_the_green_one_and_the_dark_body_is_un
 
 func test_cards_that_need_the_war_card_only_for_their_timing_but_do_office_work_are_office_cards() -> void:
 	for id: String in ["no_taxes", "ops_review_1", "ops_review_2", "annexed_grid", "print_numbers", "critical_mass",
-			"nuclear_research", "half_life", "isotope_seed", "lead_storage", "reactor_machinery", "enrichment_cascade",
+			"nuclear_research", "isotope_seed", "enrichment_cascade",
 			"pressure_vessel", "nuclear_family", "degenerate_matter", "no_bad_cabbages"]:
 		var data := UpgradeDesk.card_data(id)
 		assert_bool(UpgradeCard.war_card(data)).override_failure_message(id).is_true()  # Still on the war line by `needs`.
@@ -410,7 +410,7 @@ func test_the_rockets_first_part_and_every_card_after_it_print_with_the_blue_hea
 		var expected := UpgradeCard.SPACE_WIDE_MATERIAL if UpgradeCard.wide(UpgradeDesk.costs(card)) else UpgradeCard.SPACE_MATERIAL
 		assert_object(UpgradeCard.paper_of(card)).override_failure_message(id).is_same(expected)
 	# The nuclear cards and the war line before the rocket are not space cards.
-	for id: String in ["nuclear_research", "half_life", "tactics", "civil_unrest"]:
+	for id: String in ["nuclear_research", "tactics", "civil_unrest"]:
 		assert_bool(UpgradeCard.space_card(UpgradeDesk.card_data(id))).override_failure_message(id).is_false()
 	assert_bool(UpgradeCard.space_card(UpgradeDesk.NOTICE)).is_false()
 
@@ -528,7 +528,7 @@ func test_an_unmet_count_prints_an_empty_box_and_fades_the_price_and_a_met_one_a
 	var price := card.get_node("Look/Price") as Label3D
 	var short := _bodies(1)
 	card.show_share_wait(UpgradeDesk.share_wait(data, short), SurveyGate.line(data, short))
-	assert_str(wait.text).is_equal("PLANETS: 1/2")
+	assert_str(wait.text).is_equal("1/2")  # The planet icon names the unit: no word beside it.
 	assert_bool(box.visible and icon.visible).is_true()
 	assert_object(box.texture).is_same(SurveyGate.BOX_OFF)
 	assert_object(icon.texture).is_same(SurveyGate.ICON.planets)
@@ -536,7 +536,7 @@ func test_an_unmet_count_prints_an_empty_box_and_fades_the_price_and_a_met_one_a
 	var met := _bodies(2)
 	card.show_share_wait(UpgradeDesk.share_wait(data, met), SurveyGate.line(data, met))
 	assert_bool(wait.visible).is_true()  # Kept once met, ticked.
-	assert_str(wait.text).is_equal("PLANETS: 2/2")
+	assert_str(wait.text).is_equal("2/2")
 	assert_object(box.texture).is_same(SurveyGate.BOX_ON)
 	assert_that(price.modulate).is_equal(UpgradeCard.INK)
 	card.show_share_wait("")  # No count at all (the rocket's wait over): nothing printed.

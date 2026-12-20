@@ -13,6 +13,9 @@ extends Node3D
 const CARD := "window_targets"
 ## The projector node after which the hands' throws hit targets too (before it, only the player's).
 const HANDS_NODE := "target_hands"
+## The nuclear projector node after which a player's cabbage that never touched the desk
+## (Cabbage.touched_desk) pays twice the shower.
+const DIRECT_NODE := "target_direct"
 const Events := preload("res://globalScripts/game_events.gd")
 ## The street crates' centres (x) and width: the CRATES in room_geo.py (0.6 m × CS 0.8), all in the
 ## sell span right of the QA bay.
@@ -185,6 +188,13 @@ static func counts(by_player: bool, save: SaveGame) -> bool:
 	return by_player or save.tree_bought.has(HANDS_NODE)
 
 
+## How many times the sale's coins a hit showers on top: save.target_shower, twice that for the
+## player's own throw that never `touched` the desk, once DIRECT_NODE is bought.
+static func shower(touched: bool, by_player: bool, save: SaveGame) -> int:
+	var direct := by_player and not touched and save.tree_bought.has(DIRECT_NODE)
+	return save.target_shower * (2 if direct else 1)
+
+
 ## SYNERGY: a sale's `boosts` (SaleWindow.boosts) hold a Golden Age ("lamp") and the catch combo at `cap`.
 static func synergy(boosts: Dictionary, cap: float) -> bool:
 	return boosts.has("lamp") and float(boosts.get("combo", 0.0)) >= cap
@@ -236,4 +246,4 @@ func _on_sold(cabbage: Cabbage, coins: int) -> void:
 	$Bell.global_position = _glow.global_position
 	$Bell.play()
 	var from := Vector3(x, _window.throw_from.y, _window.throw_from.z)
-	_window.coins.throw_in_after(SaleWindow.THROW_DELAY + SHOWER_DELAY, from, coins * save.target_shower)
+	_window.coins.throw_in_after(SaleWindow.THROW_DELAY + SHOWER_DELAY, from, coins * shower(cabbage.touched_desk, cabbage.by_player(), save))

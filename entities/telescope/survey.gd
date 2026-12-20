@@ -25,6 +25,20 @@ signal taped(line: String)
 signal fought(fight: Fight)
 ## Drones went out (send): by hand, or by OVERFLOW (`fleet.hand` false).
 signal sent(fleet: Fleet)
+## Something on the board the view gives a sound (TelescopeView._on_noted): one of the NOTE_* names,
+## `amount` its size (LANDED: the drones that landed, WALKOUT: the drones that walked; 0 for the rest).
+signal noted(what: StringName, amount: float)
+
+## noted's names. LANDED: a fleet set down on its own or a grey body (a garrison join, conversion work).
+## FIRST_CAPTURE: the tier's first body converted (the Moon on SYSTEM; noted before `captured`).
+const NOTE_LANDED := &"landed"
+const NOTE_FIRST_CAPTURE := &"first_capture"
+const NOTE_ONE_PERCENT := &"one_percent"
+const NOTE_SEALED := &"sealed"
+const NOTE_COMPLETE := &"complete"
+const NOTE_WORKS_COUNCIL := &"works_council"
+const NOTE_WALKOUT := &"walkout"
+const NOTE_PICKETS_CLEARED := &"pickets_cleared"
 
 const Events := preload("res://globalScripts/game_events.gd")
 ## SYSTEM's Moon (index): the first open's lesson sends there (teaching).
@@ -34,16 +48,39 @@ const OURS := Events.SURVEY_OURS
 const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns it on in SYSTEM.
 
 ## Drones/s an owned body builds per point of its r0, and resistance a drone takes off per second.
-const BUILD := 0.006
+const BUILD := 0.009  # 0.006 until 2026-12-20: conversion now spends interns (INTERN_WORK), tools/survey_sim.py
 const CONVERT := 0.25
-## Board widths a drone flies per second at base (14.3 s across SYSTEM, 3 s a lane hop: HOP): slow enough
-## that EXPEDITED TRANSIT (×1.5 a step, every trip a third shorter, SurveyTree.STEP) is felt.
-const SPEED := 0.07
-## A drag sends all of the body's whole drones (HAND), Shift+drag SHARE of them, never less than one;
-## a drag from one of the share tabs beside a pressed body sends its share (SHARES).
+## Converting costs interns (user 2026-12-20, Galcon's rule): each one wears INTERN_WORK of a grey body's
+## resistance down (× the conversion upgrades: intern_work) and is used up doing it, so a body of r0 R takes
+## R / intern_work interns. A fleet too small is spent and the wear stays for the next wave; what is left
+## after the capture stays on as the body's staff (the spent ones are gone).
+const INTERN_WORK := 8.0  # tools/survey_sim.py: 4 never finishes GALAXY, 8 a 10K SYSTEM fleet pays 2.5K for Jupiter
+## Board widths a drone flies per second at base on SYSTEM (42.9 s across it; user 2026-12-20: a third of
+## the old 0.07, so EXPEDITED TRANSIT, ×1.5 a step, every trip a third shorter, SurveyTree.STEP, is
+## bought, not skipped). Each zoom-out tier flies at half the one before (TIER_PACE): 18 s a GALAXY lane
+## hop, 36 s a UNIVERSE one (HOP).
+const SPEED := 0.07 / 3.0
+const TIER_PACE: Array[float] = [1.0, 0.5, 0.25]
+## A drag sends the survey slider's share of the body's whole drones (save.survey_send_share, HAND
+## by default), Shift+drag SHARE of them, never less than one. The slider runs SEND_MIN..1 in SEND_STEP steps.
 const HAND := 1.0
 const SHARE := 0.5
-const SHARES: Array[float] = [1.0, 0.5, 0.25]
+const SEND_MIN := 0.05
+const SEND_STEP := 0.05
+## A hand send costs from GALAXY on (user 2026-12-20; SYSTEM stays free, OVERFLOW always is): coins in
+## step with the interns it takes (half the interns, half the price), whatever body they go to:
+## SEND_PRICE[tier] for the company's whole fleet (fleet_total, never counted under SEND_FLOOR), so n
+## interns cost SEND_PRICE · n / max(fleet, SEND_FLOOR) (GALAXY: a first send of ~35K interns $5M, about 50 s
+## of the income there, 100 of them $14K; UNIVERSE: the whole fleet $1B, under a minute of it). Per share of
+## the fleet, not a fixed price per intern: the fleets grow from thousands to 1e50 over the survey, and
+## one price per intern would make the first sends free or the late ones unpayable. Paid at the release.
+## Into a war zone (rivals on the target, or a raid on its way to it) Findings as well, WAR_PRICE[tier]
+## the same way (GALAXY: ¶100K), never over half the Findings limit. A send the company cannot pay is
+## refused (OVER_BUDGET with the bill).
+const SEND_PRICE: Array[float] = [0.0, 5.0e6, 1.0e9]
+const WAR_PRICE: Array[float] = [0.0, 1.0e5, 5.0e5]
+const SEND_FLOOR := 35000.0  # A fleet shrunk to a handful still sends a hundred for next to nothing.
+const OVER_BUDGET := "OVER BUDGET · %s"
 ## The cap (user 2026-12-06): an owned body holds at most CAP_SECONDS s of its own hiring (hire_cap: a
 ## bigger body holds more). A full body stops hiring, unless OVERFLOW runs its drawn route (`standing`):
 ## then it keeps a reserve (RESERVE of its cap, by the SURVEY sheet's RESERVE steps) and every
@@ -55,8 +92,9 @@ const SHARES: Array[float] = [1.0, 0.5, 0.25]
 ## body stops hiring like one with no route.
 const CAP_SECONDS := 90.0  # tools/survey_sim.py: 90 s costs the hand player nothing against no cap (UNIVERSE at 61.3 min either way), 60 s 2.3 min; a steered OVERFLOW finishes UNIVERSE in 22 min against 31 unsteered
 const AUTO_PERIOD := 1.0
-## The share of its cap a routed body keeps, by the SURVEY sheet's RESERVE chain level (0, 1, 2).
-const RESERVE: Array[float] = [0.25, 0.1, 0.0]
+## The share of its cap a routed body keeps at home, by the SURVEY sheet's RESERVE chain level (0-5;
+## user 2026-12-20: 80% at first, five steps down to 10%).
+const RESERVE: Array[float] = [0.8, 0.6, 0.45, 0.3, 0.2, 0.1]
 ## With under one drone and nothing building for this long, one drone leaves home free.
 const FREE_DRONE := 10.0
 ## A tier seals at this share of the board's nodes OURS (and the boss OURS), and files itself.
@@ -413,14 +451,23 @@ static func build_rate(of: SaveGame, resistance: float) -> float:
 	return BUILD * resistance * build_mult(of) * spec_mult(of, "replication")
 
 
+## Interns under this on a grey body are all spent (the last of them never lingers as a fraction).
+const SPENT := 0.01
+
+
+## Resistance one intern wears off a grey body before it is used up (INTERN_WORK × the conversion upgrades).
+static func intern_work(of: SaveGame) -> float:
+	return INTERN_WORK * conversion_mult(of) * spec_mult(of, "conversion")
+
+
 ## Resistance one drone takes off a grey body per second.
 static func conversion_rate(of: SaveGame) -> float:
 	return CONVERT * conversion_mult(of) * spec_mult(of, "conversion")
 
 
-## Board widths a drone flies per second.
-static func flight_speed(of: SaveGame) -> float:
-	return SPEED * speed_mult(of) * spec_mult(of, "speed")
+## Board widths a drone flies per second on board `tier` (TIER_PACE: half again each tier out).
+static func flight_speed(of: SaveGame, on_tier := 0) -> float:
+	return SPEED * TIER_PACE[clampi(on_tier, 0, TIER_PACE.size() - 1)] * speed_mult(of) * spec_mult(of, "speed")
 
 
 ## Our drones' clash strength (theirs is THEIRS): 1 + combat_point per ASSERTIVENESS point (the
@@ -844,7 +891,7 @@ func flight_time(a: int, b: int) -> float:
 		widths = position(a).distance_to(position(b)) / BOARD_WIDTH[tier]
 	else:
 		widths = maxi(route(a, b).size() - 1, 1) * HOP[tier]
-	return widths / flight_speed(save)
+	return widths / flight_speed(save, tier)
 
 
 # ---------------------------------------------------------------- sends
@@ -872,8 +919,57 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	if drones[source] < 1.0:
 		refused = NO_STAFF
 		return false
-	_dispatch(source, target, send_count(source, share), hand)
+	var count := send_count(source, share)
+	if hand:
+		var bill := send_price(target, count)
+		if not affords(bill):
+			refused = TranslationServer.translate(OVER_BUDGET) % bill_text(bill)
+			return false
+		save.coins -= int(bill.coins)
+		save.findings -= int(bill.findings)
+	_dispatch(source, target, count, hand)
 	return true
+
+
+## What a hand send of `count` interns onto `target` costs: {coins, findings} (SEND_PRICE, WAR_PRICE for
+## the whole fleet: in step with `count`; the target only decides whether Findings are due).
+func send_price(target: int, count: float) -> Dictionary:
+	var at := clampi(tier, 0, SEND_PRICE.size() - 1)
+	var on := target >= 0 and target < owner.size()
+	var full := count / maxf(SEND_FLOOR, fleet_total()) if on else 0.0
+	var war := on and (owner[target] == UNAFFILIATED or raid_incoming(target) > 0.0)
+	var findings := minf(WAR_PRICE[at] * full, save.findings_limit * 0.5) if war else 0.0
+	return {coins = ceilf(SEND_PRICE[at] * full), findings = ceilf(findings)}
+
+
+## Whether the company holds `bill` ({coins, findings}).
+func affords(bill: Dictionary) -> bool:
+	return save.coins >= int(bill.coins) and save.findings >= int(bill.findings)
+
+
+## What the company is short of `bill`: {coins, findings}, 0 where it holds enough.
+func missing(bill: Dictionary) -> Dictionary:
+	return {coins = maxf(0.0, bill.coins - save.coins), findings = maxf(0.0, bill.findings - save.findings)}
+
+
+## The largest slider share (SEND_MIN..`share` in SEND_STEP steps) whose send from `source` onto `target`
+## the company can pay; 0.0 if not even SEND_MIN.
+func affordable_share(source: int, target: int, share: float) -> float:
+	var steps := roundi(share / SEND_STEP)
+	for k in range(steps, roundi(SEND_MIN / SEND_STEP) - 1, -1):
+		if affords(send_price(target, send_count(source, k * SEND_STEP))):
+			return k * SEND_STEP
+	return 0.0
+
+
+## A send's bill as the board prints it: "$5M", "$5M + ¶100K", "" when free.
+static func bill_text(bill: Dictionary) -> String:
+	var parts: Array[String] = []
+	if bill.coins > 0.0:
+		parts.append("$" + Num.big(bill.coins))
+	if bill.findings > 0.0:
+		parts.append("¶" + Num.big(bill.findings))
+	return " + ".join(parts)
 
 
 ## Puts `count` drones from `source` in flight to `target` (send has checked the order).
@@ -986,7 +1082,7 @@ func redirect(f: Fleet, target: int) -> bool:
 	f.start_at = at
 	f.target = target
 	f.sent = time
-	f.arrive = time + at.distance_to(position(target)) / BOARD_WIDTH[tier] / flight_speed(save)
+	f.arrive = time + at.distance_to(position(target)) / BOARD_WIDTH[tier] / flight_speed(save, tier)
 	f.path = PackedInt32Array([f.source, target])
 	f.hand = true
 	return true
@@ -1025,6 +1121,7 @@ func step(dt: float) -> void:
 	if tier == 2 and not save.one_percent and owned_percent() >= 1.0:  # The ONE PERCENT boss paper.
 		save.one_percent = true
 		_tape(tr("ONE PERCENT OF THE UNIVERSE IS NOW CABBAGE"))
+		noted.emit(NOTE_ONE_PERCENT, 0.0)
 	if not sealed and can_seal():  # The tiers go up by themselves, one way: ABSORBED IN THE MERGER.
 		sealed = true
 		save.universe_owned = maxf(save.universe_owned, owned_percent())
@@ -1033,8 +1130,10 @@ func step(dt: float) -> void:
 			station_queue = PackedInt32Array()  # Nothing left to direct: the tags come off.
 			station_target = -1
 			_tape(tr("THE SURVEY IS COMPLETE"))
+			noted.emit(NOTE_COMPLETE, 0.0)
 		else:
 			_tape(tr("ABSORBED IN THE MERGER"))
+			noted.emit(NOTE_SEALED, 0.0)
 	if sealed and not _announced:  # Once per load: the listener turns the board (advance).
 		_announced = true
 		tier_sealed.emit(tier)
@@ -1078,6 +1177,15 @@ func _land() -> void:
 			_clash(f.target, f.count, f.hand, f.path[-2] if f.path.size() >= 2 else f.source)
 		else:
 			drones[f.target] += f.count  # Grey: it starts converting. Ours: it joins the garrison.
+			noted.emit(NOTE_LANDED, f.count)
+
+
+## Interns are wearing a grey body down somewhere on the board right now (the view's converting loop).
+func converting() -> bool:
+	for i in owner.size():
+		if owner[i] == GREY and drones[i] > 0.0 and not is_holding(i):
+			return true
+	return false
 
 
 func _build_and_convert(dt: float) -> void:
@@ -1091,13 +1199,19 @@ func _build_and_convert(dt: float) -> void:
 			save.drones_built += built
 		elif owner[i] == GREY and drones[i] > 0.0 and not is_holding(i):
 			var boost := SUN_CONVERT if tier == 0 and i == boss() and stamped(save, CARD_SUN) else 1.0
-			resist[i] -= working(i) * rate * boost * dt
-			if resist[i] <= 0.0:  # The drones are not used up: they stay as its garrison.
+			var worn := minf(working(i) * rate * boost * dt, resist[i])
+			resist[i] -= worn
+			drones[i] = maxf(0.0, drones[i] - worn / intern_work(save))  # The interns who did it are used up.
+			if drones[i] < SPENT:
+				drones[i] = 0.0
+			if resist[i] <= 0.0:  # The ones left over stay on as its staff.
 				_capture(i)
 
 
 func _capture(i: int) -> void:
 	resist[i] = 0.0
+	if owner.count(OURS) == 1:  # Only home so far: the tier's first.
+		noted.emit(NOTE_FIRST_CAPTURE, 0.0)
 	owner[i] = OURS
 	if tier == 0:
 		save.survey_taught = true  # The first open's lesson is over: the view eases out (teaching).
@@ -1171,6 +1285,8 @@ func hire_cap(i: int) -> float:
 ## grievance holds the seal; a body they held goes back to grey at RETAKE of its r0 (a holding keeps its
 ## sign-offs).
 func _end_strikes() -> void:
+	if owner.has(UNAFFILIATED):
+		noted.emit(NOTE_PICKETS_CLEARED, 0.0)
 	for i in owner.size():
 		if owner[i] != UNAFFILIATED:
 			continue
@@ -1282,13 +1398,20 @@ static func headcount(of: SaveGame, resistance: float) -> float:
 	return resistance / (CONVERT * conversion_mult(of) * SIEGE)
 
 
-## The grey "needs" number over grey body i one lane from a body of ours (-1: none; SYSTEM, holdings and
-## bodies further out show nothing): GALAXY its headcount, UNIVERSE the interns that convert a normal
-## cluster in SIEGE s at today's rate, about as long as a GALAXY headcount takes (display only).
+## The grey "needs" number over grey body i: the interns its conversion takes in all (r0 / intern_work;
+## its ring and `spent` count toward it). -1 for none: ours, rivals', holdings; on a lane board a body
+## not one lane from ours, on SYSTEM one nobody works on yet.
 func needs(i: int) -> float:
-	if tier == 0 or is_holding(i) or not eligible(i):
+	if owner[i] != GREY or is_holding(i):
 		return -1.0
-	return headcount(save, r0(i)) if tier == 1 else r0(i) / (conversion_rate(save) * SIEGE)
+	if (tier > 0 and not eligible(i)) or (tier == 0 and progress(i) <= 0.0 and drones[i] < 1.0):
+		return -1.0
+	return r0(i) / intern_work(save)
+
+
+## The interns already spent on grey body i (its ring: spent / needs is its progress).
+func spent(i: int) -> float:
+	return progress(i) * r0(i) / intern_work(save) if owner[i] == GREY and not is_holding(i) else 0.0
 
 
 ## The drones converting body i now: all of them, but on GALAXY at most its headcount.
@@ -1299,18 +1422,6 @@ func working(i: int) -> float:
 ## A grey GALAXY body has a whole drone or more past its headcount on site (the OVERSTAFFED tag).
 func overstaffed(i: int) -> bool:
 	return tier == 1 and owner[i] == GREY and not is_holding(i) and drones[i] - headcount(save, r0(i)) >= 1.0
-
-
-## A grey GALAXY body our drones are on would take over UNDERSTAFFED_ETA s to convert at this headcount
-## (the UNDERSTAFFED tag: a "600" that seems never to change says why and what it needs).
-const UNDERSTAFFED_ETA := 30.0
-
-
-func understaffed(i: int) -> bool:
-	if tier != 1 or owner[i] != GREY or is_holding(i) or drones[i] < 1.0 or overstaffed(i):
-		return false
-	var rate := working(i) * conversion_rate(save)
-	return resist[i] > rate * UNDERSTAFFED_ETA
 
 
 # ---------------------------------------------------------------- GALAXY: walkouts, raids, clashes
@@ -1340,6 +1451,7 @@ func _drift(dt: float) -> void:
 			walk_from = from
 			walk_at = time + WALK_WARN
 			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(title_of(from)), from)
+			noted.emit(NOTE_WORKS_COUNCIL, 0.0)
 	if walk_at >= 0.0 and time >= walk_at:
 		_walkout(fleet)
 
@@ -1369,6 +1481,7 @@ func _walkout(fleet: float) -> void:
 	save.drift_bank = maxf(0.0, save.drift_bank - k)
 	last_walk = time
 	save.walkouts += 1
+	noted.emit(NOTE_WALKOUT, k)
 	var g := _picket(src)
 	if g < 0:
 		save.drones_defected += k

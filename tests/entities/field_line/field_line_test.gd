@@ -309,3 +309,45 @@ func test_the_handset_rattles_in_its_cradle_when_the_hand_comes_onto_the_phone_a
 	assert_bool(stir.playing).is_false()
 	box.hovered.emit()
 	assert_bool(stir.playing).is_true()
+
+
+func test_after_the_rebel_card_the_phone_screen_says_whether_rebels_are_on_the_map() -> void:
+	var machine := _machine()
+	var status := machine.get_node("RebelScreen/Status") as Label3D
+	machine.show_rebels(true, true)
+	assert_str(status.text).is_equal(FieldLine.REBELS_TEXT)
+	assert_bool(machine.rebels_shown()).is_true()
+	machine.show_rebels(true, false)
+	assert_str(status.text).is_equal(FieldLine.NO_REBELS_TEXT)
+	assert_bool((machine.get_node("RebelScreen") as Node3D).visible).is_true()
+
+
+func test_the_rebel_screen_replaces_the_farm_lamps_and_still_shows_the_farm_count() -> void:
+	var machine := _machine()
+	machine.show_farms(18, 24, false)
+	machine.show_rebels(true, false)
+	assert_bool((machine.get_node("Model/Lamps") as Node3D).visible).is_false()
+	assert_bool((machine.get_node("Count") as Node3D).visible).is_false()
+	assert_str((machine.get_node("RebelScreen/Count") as Label3D).text).is_equal("18/24")
+
+
+func test_nothing_on_the_phone_blinks_for_rebels() -> void:
+	var machine := _machine()
+	machine.show_rebels(true, true)
+	var status := machine.get_node("RebelScreen/Status") as Label3D
+	for i in 40:
+		machine._process(0.05)
+		assert_bool(status.visible).is_true()
+		assert_str(status.text).is_equal(FieldLine.REBELS_TEXT)
+	assert_bool(machine.has_node("RebelLamp")).is_false()
+	assert_int(machine.find_children("*", "Light3D", true, false).size()).is_equal(0)
+
+
+func test_before_the_rebel_card_the_phone_looks_as_before() -> void:
+	var machine := _machine()
+	assert_bool((machine.get_node("RebelScreen") as Node3D).visible).is_false()
+	machine.show_rebels(false, true)
+	assert_bool((machine.get_node("RebelScreen") as Node3D).visible).is_false()
+	assert_bool((machine.get_node("Model/Lamps") as Node3D).visible).is_true()
+	assert_bool((machine.get_node("Count") as Node3D).visible).is_true()
+	assert_bool(machine.rebels_shown()).is_false()

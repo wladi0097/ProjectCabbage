@@ -596,3 +596,32 @@ func test_a_hand_robbed_of_its_cabbage_flinches_with_a_small_glove_creak() -> vo
 	hand._flinch()
 
 	assert_bool(flinch.playing).is_true()
+
+
+## User 2026-12-20, nuclear: with HAIR TRIGGER a hand goes for a cabbage as soon as it touches the
+## mat, still rolling; one still in the air is never a target.
+func test_with_hair_trigger_hands_start_for_a_cabbage_the_moment_it_touches_the_mat() -> void:
+	var rolling := _cabbage(Vector3(0.6, 0.87, 0.3))
+	rolling.linear_velocity = Vector3.RIGHT * (Associate.REST_SPEED + 0.5)
+	assert_object(Associate.pick_target([rolling], ENTRY, null)).is_null()
+	assert_object(Associate.pick_target([rolling], ENTRY, null, [], false, false, false, false, PackedStringArray(), true)).is_same(rolling)
+	rolling.in_flight = true
+	assert_object(Associate.pick_target([rolling], ENTRY, null, [], false, false, false, false, PackedStringArray(), true)).is_null()
+
+
+func test_hair_trigger_is_the_projector_node_that_makes_hands_react_at_once() -> void:
+	var save := SaveGame.new()
+	assert_bool(Associate.reacts_at_once(save)).is_false()
+	save.tree_bought.append(Associate.AT_ONCE_NODE)
+	assert_bool(Associate.reacts_at_once(save)).is_true()
+	assert_bool(Projector.node_data(Associate.AT_ONCE_NODE).is_empty()).is_false()
+
+
+func test_with_hair_trigger_a_free_hand_with_nothing_to_take_looks_again_next_frame() -> void:
+	var hand := _hand()
+	SaveManager.save.hands = 1
+	hand._set_off()
+	assert_float(hand._wait).is_equal(Associate.RETRY)
+	SaveManager.save.tree_bought.append(Associate.AT_ONCE_NODE)
+	hand._set_off()
+	assert_float(hand._wait).is_equal(0.0)

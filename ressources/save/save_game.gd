@@ -268,6 +268,13 @@ extends Resource
 ## 1.0 until the card (1.2); its projector chain raises it to 1.6.
 @export var own_sale := 1.0
 @export var own_lab := 1.0
+## INACTION IS ALSO A DECISION (desk card inaction, chapter 4; entities/patience_clock/): seconds since
+## the player last grabbed a cabbage (Cabbage zeroes it, the desk clock counts it up once the card is
+## stamped). From patience_wait seconds on, every sale and every Findings token pays 1 + patience_bonus
+## (the projector's PATIENCE ladders: 120 s down to 30 s, +15% up to +150%).
+@export var hands_off := 0.0
+@export var patience_wait := 120.0
+@export var patience_bonus := 0.15
 ## CONDENSE CABBAGES (desk card condense, chapter 3): how many cabbages from stock one condensed
 ## cabbage off the chute holds (Cabbage.units, CabbageFeeder.condensed): 1 before the card, 2 with it;
 ## the projector's CONDENSE II to IX raise it to 32. It counts that many times wherever it goes.
@@ -352,7 +359,7 @@ extends Resource
 @export var owners_insulted := 0
 @export var floor_buys := 0
 # Chapter 4's bandit camps (entities/map_table/bandit_camp.gd, BanditCamp): the open camp's seed (0:
-# none), the seconds of play until it goes and the next one comes, its operation fee (coins), the
+# none), the seconds of play until the next one comes (only while none stands), its operation fee (coins), the
 # camps recovered (the level is 1 + this), operations lost and camps ever spawned (each one's seed).
 @export var bandit_camp := 0
 @export var bandit_wait := 0.0
@@ -483,6 +490,8 @@ extends Resource
 ## The OVERFLOW switch on the DRONE SPECIFICATION panel: off, full bodies stop hiring and send nothing
 ## (hand orders only). On from the card's stamp.
 @export var survey_autopilot := true
+## The survey slider's share of a body's interns a drag sends (Survey.SEND_MIN..1).
+@export var survey_send_share := 1.0
 ## The current tier sealed and filed itself (the merger is done; the turn may still be pending).
 ## Per body: the sim time it turned UNAFFILIATED (-1: no grievance). The announced walkout's sim time
 ## (-1: none) and body, the last walkout's sim time, the next raid's sim time.
@@ -550,7 +559,7 @@ extends Resource
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
 
-const MIGRATION := 19
+const MIGRATION := 20
 ## The save field that caps each capped one (room, earn).
 const LIMITS := {&"coins": &"coin_limit", &"findings": &"findings_limit"}
 

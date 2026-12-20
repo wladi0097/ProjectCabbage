@@ -14,6 +14,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/desk_tab_icon.svg" id="13_desk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/help_tab_icon.svg" id="14_help"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="15_oswald"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="16_cabbage"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/slider_tick.svg" id="slider_tick"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/standing_order_icon.svg" id="17_overflow"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_1.wav" id="snd_tally_tick_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="snd_tally_tick_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_3.wav" id="snd_tally_tick_3"]
@@ -33,7 +36,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_strike_1.wav" id="snd_war_strike_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_strike_2.wav" id="snd_war_strike_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_won.wav" id="snd_war_won"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/war_lost.wav" id="snd_war_lost"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_1.wav" id="snd_deed_stamp_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_2.wav" id="snd_deed_stamp_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/fine_notice_1.wav" id="snd_fine_notice_1"]
@@ -46,6 +48,48 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_out.wav" id="snd_schedule_sheet_out"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_back.wav" id="snd_schedule_sheet_back"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/universe_tab_icon.svg" id="18_universe"]
+[ext_resource type="PackedScene" path="res://entities/telescope/help_new_tag.tscn" id="19_new"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_lost_1.wav" id="snd_survey_lost_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_lost_2.wav" id="snd_survey_lost_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_lost_3.wav" id="snd_survey_lost_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_arrive_1.wav" id="snd_survey_arrive_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_arrive_2.wav" id="snd_survey_arrive_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_arrive_3.wav" id="snd_survey_arrive_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_arrive_4.wav" id="snd_survey_arrive_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_arrive_5.wav" id="snd_survey_arrive_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_first_capture_1.wav" id="snd_survey_first_capture_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_first_capture_2.wav" id="snd_survey_first_capture_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_tier_turn.wav" id="snd_survey_tier_turn"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_sealed.wav" id="snd_survey_sealed"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_complete.wav" id="snd_survey_complete"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_one_percent.wav" id="snd_survey_one_percent"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_signoff_1.wav" id="snd_survey_signoff_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_signoff_2.wav" id="snd_survey_signoff_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_walkout_1.wav" id="snd_survey_walkout_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_walkout_2.wav" id="snd_survey_walkout_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/manager_knock_1.wav" id="snd_manager_knock_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/manager_knock_2.wav" id="snd_manager_knock_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/manager_knock_3.wav" id="snd_manager_knock_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_picket_cleared_1.wav" id="snd_survey_picket_cleared_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_picket_cleared_2.wav" id="snd_survey_picket_cleared_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_zoom_1.wav" id="snd_survey_zoom_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_zoom_2.wav" id="snd_survey_zoom_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_zoom_3.wav" id="snd_survey_zoom_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_zoom_4.wav" id="snd_survey_zoom_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_zoom_5.wav" id="snd_survey_zoom_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_focus.wav" id="snd_survey_focus"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_overflow_on.wav" id="snd_survey_overflow_on"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_overflow_off.wav" id="snd_survey_overflow_off"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/field_line_relay_1.wav" id="snd_field_line_relay_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/field_line_relay_2.wav" id="snd_field_line_relay_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/field_line_relay_3.wav" id="snd_field_line_relay_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/coin_collect_1.wav" id="snd_coin_collect_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/coin_collect_2.wav" id="snd_coin_collect_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/coin_collect_3.wav" id="snd_coin_collect_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_refuse_1.wav" id="snd_deed_refuse_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/deed_refuse_2.wav" id="snd_deed_refuse_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_convert_loop.wav" id="snd_survey_convert_loop"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -178,6 +222,39 @@ corner_radius_top_right = 4
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 3
 
+[sub_resource type="StyleBoxFlat" id="BuffOn"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.13, 0.15, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.69, 0.66, 0.57, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="SliderTrack"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.13, 0.15, 0.14, 0.35)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="SliderFill"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [sub_resource type="AudioStreamRandomizer" id="SndSelect"]
 random_pitch = 1.08
 streams_count = 3
@@ -248,6 +325,106 @@ streams_count = 2
 stream_0/stream = ExtResource("snd_console_press_1")
 stream_1/stream = ExtResource("snd_console_press_2")
 
+[sub_resource type="AudioStreamRandomizer" id="SndLost"]
+random_pitch = 1.05
+streams_count = 3
+stream_0/stream = ExtResource("snd_survey_lost_1")
+stream_1/stream = ExtResource("snd_survey_lost_2")
+stream_2/stream = ExtResource("snd_survey_lost_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndArrive"]
+random_pitch = 1.08
+streams_count = 5
+stream_0/stream = ExtResource("snd_survey_arrive_1")
+stream_1/stream = ExtResource("snd_survey_arrive_2")
+stream_2/stream = ExtResource("snd_survey_arrive_3")
+stream_3/stream = ExtResource("snd_survey_arrive_4")
+stream_4/stream = ExtResource("snd_survey_arrive_5")
+
+[sub_resource type="AudioStreamRandomizer" id="SndFirstCapture"]
+random_pitch = 1.03
+streams_count = 2
+stream_0/stream = ExtResource("snd_survey_first_capture_1")
+stream_1/stream = ExtResource("snd_survey_first_capture_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndSignOff"]
+random_pitch = 1.05
+streams_count = 2
+stream_0/stream = ExtResource("snd_survey_signoff_1")
+stream_1/stream = ExtResource("snd_survey_signoff_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndWalkout"]
+random_pitch = 1.05
+streams_count = 2
+stream_0/stream = ExtResource("snd_survey_walkout_1")
+stream_1/stream = ExtResource("snd_survey_walkout_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndKnock"]
+random_pitch = 1.04
+streams_count = 3
+stream_0/stream = ExtResource("snd_manager_knock_1")
+stream_1/stream = ExtResource("snd_manager_knock_2")
+stream_2/stream = ExtResource("snd_manager_knock_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndPicket"]
+random_pitch = 1.05
+streams_count = 2
+stream_0/stream = ExtResource("snd_survey_picket_cleared_1")
+stream_1/stream = ExtResource("snd_survey_picket_cleared_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndZoom"]
+random_pitch = 1.06
+streams_count = 5
+stream_0/stream = ExtResource("snd_survey_zoom_1")
+stream_1/stream = ExtResource("snd_survey_zoom_2")
+stream_2/stream = ExtResource("snd_survey_zoom_3")
+stream_3/stream = ExtResource("snd_survey_zoom_4")
+stream_4/stream = ExtResource("snd_survey_zoom_5")
+
+[sub_resource type="AudioStreamRandomizer" id="SndRoute"]
+random_pitch = 1.1
+streams_count = 3
+stream_0/stream = ExtResource("snd_field_line_relay_1")
+stream_1/stream = ExtResource("snd_field_line_relay_2")
+stream_2/stream = ExtResource("snd_field_line_relay_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndCommend"]
+random_pitch = 1.12
+streams_count = 3
+stream_0/stream = ExtResource("snd_coin_collect_1")
+stream_1/stream = ExtResource("snd_coin_collect_2")
+stream_2/stream = ExtResource("snd_coin_collect_3")
+
+[sub_resource type="AudioStreamRandomizer" id="SndTaken"]
+random_pitch = 1.04
+streams_count = 2
+stream_0/stream = ExtResource("snd_deed_refuse_1")
+stream_1/stream = ExtResource("snd_deed_refuse_2")
+
+[sub_resource type="StyleBoxLine" id="OwnedRule"]
+color = Color(0.13, 0.15, 0.14, 0.45)
+thickness = 2
+vertical = true
+
+[sub_resource type="StyleBoxFlat" id="CursorPillStyle"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.62, 0.65, 0.62, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+
 [node name="TelescopeView" type="CanvasLayer"]
 layer = 7
 
@@ -308,24 +485,84 @@ color = Color(0.5, 0.86, 0.34, 0)
 
 [node name="Owned" type="PanelContainer" parent="View"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(960, 0)
+custom_minimum_size = Vector2(1160, 0)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -480.0
-offset_right = 480.0
+offset_left = -580.0
+offset_right = 580.0
 offset_bottom = 58.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Paper")
 
-[node name="Lines" type="VBoxContainer" parent="View/Owned"]
+[node name="Columns" type="HBoxContainer" parent="View/Owned"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Purse" type="VBoxContainer" parent="View/Owned/Columns"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PurseCoins" type="Label" parent="View/Owned/Columns/Purse"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/font = ExtResource("15_oswald")
+theme_override_font_sizes/font_size = 18
+text = "$12.3M"
+
+[node name="PurseFindings" type="Label" parent="View/Owned/Columns/Purse"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.5, 0.62, 1)
+theme_override_fonts/font = ExtResource("15_oswald")
+theme_override_font_sizes/font_size = 18
+text = "¶4.5K"
+
+[node name="Cabbages" type="HBoxContainer" parent="View/Owned/Columns/Purse"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CabbageIcon" type="TextureRect" parent="View/Owned/Columns/Purse/Cabbages"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("16_cabbage")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PurseCabbages" type="Label" parent="View/Owned/Columns/Purse/Cabbages"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.55, 0.1, 1)
+theme_override_fonts/font = ExtResource("15_oswald")
+theme_override_font_sizes/font_size = 18
+text = "880"
+
+[node name="Rule" type="VSeparator" parent="View/Owned/Columns"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+theme_override_styles/separator = SubResource("OwnedRule")
+
+[node name="Lines" type="VBoxContainer" parent="View/Owned/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="OwnedLabel" type="Label" parent="View/Owned/Lines"]
+[node name="OwnedLabel" type="Label" parent="View/Owned/Columns/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
@@ -335,7 +572,7 @@ text = "UNIVERSE OWNED 0.0000000000000000000000000001%
 = 1 IN 1 NONILLION"
 horizontal_alignment = 1
 
-[node name="Stage" type="Label" parent="View/Owned/Lines"]
+[node name="Stage" type="Label" parent="View/Owned/Columns/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
@@ -345,7 +582,7 @@ text = "SYSTEM · 1/13 BODIES · 1 SPECK = 1 DRONE"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="OwnedBar" type="ProgressBar" parent="View/Owned/Lines"]
+[node name="OwnedBar" type="ProgressBar" parent="View/Owned/Columns/Lines"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
@@ -355,7 +592,7 @@ theme_override_styles/fill = SubResource("BarInk")
 step = 0.0
 show_percentage = false
 
-[node name="TapeLine" type="Label" parent="View/Owned/Lines"]
+[node name="TapeLine" type="Label" parent="View/Owned/Columns/Lines"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -369,7 +606,7 @@ text = "INCIDENT 4,117: Q3 ALIGNMENT. WON. +12 COMMENDATIONS."
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Note" type="Label" parent="View/Owned/Lines"]
+[node name="Note" type="Label" parent="View/Owned/Columns/Lines"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -476,6 +713,73 @@ theme_override_styles/pressed = SubResource("BuffHover")
 text = "HELP"
 icon = ExtResource("14_help")
 
+[node name="SendBar" type="PanelContainer" parent="View"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -34.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("Buff")
+
+[node name="Row" type="HBoxContainer" parent="View/SendBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SendLabel" type="Label" parent="View/SendBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 18
+text = "SEND 100 %"
+vertical_alignment = 1
+
+[node name="SendShare" type="HSlider" parent="View/SendBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_icons/tick = ExtResource("slider_tick")
+theme_override_styles/slider = SubResource("SliderTrack")
+theme_override_styles/grabber_area = SubResource("SliderFill")
+theme_override_styles/grabber_area_highlight = SubResource("SliderFill")
+min_value = 5.0
+step = 5.0
+value = 100.0
+tick_count = 20
+ticks_on_borders = true
+
+[node name="OverflowMode" type="Button" parent="View/SendBar/Row"]
+metadata/feel_quiet = true
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_colors/font_pressed_color = Color(0.86, 0.9, 0.86, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.86, 0.9, 0.86, 1)
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 18
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("BuffHover")
+theme_override_styles/hover = SubResource("BuffHover")
+theme_override_styles/pressed = SubResource("BuffOn")
+theme_override_styles/hover_pressed = SubResource("BuffOn")
+toggle_mode = true
+text = "OVERFLOW"
+icon = ExtResource("17_overflow")
+
 [node name="HelpPanel" type="PanelContainer" parent="View"]
 unique_name_in_owner = true
 visible = false
@@ -533,7 +837,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 8
-columns = 4
+columns = 6
 
 [node name="OursChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -553,10 +857,15 @@ theme_override_styles/panel = SubResource("DotOurs")
 [node name="Ours" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Ours. Hires interns once SELF-REPLICATION CLAUSE is stamped."
 autowrap_mode = 3
+
+[node name="OursNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="GreyChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -576,10 +885,15 @@ theme_override_styles/panel = SubResource("DotGrey")
 [node name="Grey" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Not yet cabbage. Send interns to take it."
 autowrap_mode = 3
+
+[node name="GreyNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="RingChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -599,10 +913,15 @@ theme_override_styles/panel = SubResource("RingOurs")
 [node name="Progress" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Conversion progress. When the ring closes, it is ours."
 autowrap_mode = 3
+
+[node name="ProgressNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="TickChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -622,10 +941,15 @@ text = "0 ✓"
 [node name="Done" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Converted. A 0 means everyone moved on. It keeps hiring."
 autowrap_mode = 3
+
+[node name="DoneNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="CountChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -644,11 +968,16 @@ text = "420"
 [node name="Headcount" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 20
-text = "Pale green number: your interns on that body (grey bodies too). ⚠ on a body with a rust number beside it: a works council holds it with that many pickets. RAID with rust arrows: rivals are coming for one of yours."
+text = "Pale green number: your interns on that body. On a grey one: interns spent / interns it takes, as its ring shows."
 autowrap_mode = 3
+
+[node name="HeadcountNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="PicketChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -682,10 +1011,15 @@ text = "1.2K"
 [node name="Pickets" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Rival pickets on it. Outnumber them. Even numbers are a coin toss; about 3× is nearly sure."
 autowrap_mode = 3
+
+[node name="PicketsNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="ComingChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -705,10 +1039,15 @@ text = "→200"
 [node name="Coming" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "Our interns on their way there."
 autowrap_mode = 3
+
+[node name="ComingNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="StaffChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -726,31 +1065,15 @@ text = "OVERSTAFFED"
 [node name="Staff" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "More interns there than can work. AT WORK counts the ones working; the rest wait."
 autowrap_mode = 3
 
-[node name="UnderChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
-custom_minimum_size = Vector2(180, 32)
+[node name="StaffNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
 layout_mode = 2
-size_flags_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Chip")
-
-[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/UnderChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.64, 0.56, 1)
-theme_override_font_sizes/font_size = 18
-text = "UNDERSTAFFED"
-
-[node name="Under" type="Label" parent="View/HelpPanel/Rows/Legend"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
-theme_override_font_sizes/font_size = 20
-text = "Fewer interns than the work could use. NEEDS says how many more would help."
-autowrap_mode = 3
 
 [node name="ClearedChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -768,10 +1091,41 @@ text = "PICKETS CLEARED"
 [node name="Cleared" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 20
 text = "We won the fight. The body is grey again; the interns left standing convert it."
 autowrap_mode = 3
+
+[node name="ClearedNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+
+[node name="RaidChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Chip")
+
+[node name="Tag" type="Label" parent="View/HelpPanel/Rows/Legend/RaidChip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.56, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "RAID"
+
+[node name="Raid" type="Label" parent="View/HelpPanel/Rows/Legend"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 20
+text = "RAID with rust arrows: rivals are coming for one of yours."
+autowrap_mode = 3
+
+[node name="RaidNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="SuffixChip" type="PanelContainer" parent="View/HelpPanel/Rows/Legend"]
 custom_minimum_size = Vector2(180, 32)
@@ -791,11 +1145,51 @@ text = "K · M · B · T · U … Z · AA"
 [node name="Suffixes" type="Label" parent="View/HelpPanel/Rows/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_fonts/font = SubResource("ArrowFace")
 theme_override_font_sizes/font_size = 20
 text = "Counts go K thousand, M million, B billion, T trillion, then on up the alphabet, each letter a thousand times the last: U, V, W, X, Y, Z, then AA, AB and so on. A later letter is always the bigger count."
 autowrap_mode = 3
+
+[node name="SuffixesNew" parent="View/HelpPanel/Rows/Legend" instance=ExtResource("19_new")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+
+[node name="CursorPill" type="PanelContainer" parent="View"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CursorPillStyle")
+
+[node name="Row" type="HBoxContainer" parent="View/CursorPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="View/CursorPill/Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("17_overflow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="RichTextLabel" parent="View/CursorPill/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+auto_translate_mode = 2
+theme_override_colors/default_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/normal_font = ExtResource("15_oswald")
+theme_override_font_sizes/normal_font_size = 26
+bbcode_enabled = true
+text = "$5M + [color=#1a809e]¶100K[/color]"
+fit_content = true
+autowrap_mode = 0
+scroll_active = false
 
 [node name="Lesson" type="Label" parent="View"]
 unique_name_in_owner = true
@@ -870,16 +1264,19 @@ bus = &"SfxSpace"
 [node name="Won" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_war_won")
 volume_db = -3.0
+max_polyphony = 2
 bus = &"SfxSpace"
 
 [node name="Lost" type="AudioStreamPlayer" parent="View/Sounds"]
-stream = ExtResource("snd_war_lost")
-volume_db = -3.0
+stream = SubResource("SndLost")
+volume_db = 0.0
+max_polyphony = 2
 bus = &"SfxSpace"
 
 [node name="Captured" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndCaptured")
 volume_db = -6.0
+max_polyphony = 2
 bus = &"SfxSpace"
 
 [node name="Raid" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -905,4 +1302,100 @@ bus = &"SfxSpace"
 [node name="SheetBack" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_schedule_sheet_back")
 volume_db = -9.0
+bus = &"SfxSpace"
+
+[node name="Arrive" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndArrive")
+volume_db = -11.0
+max_polyphony = 3
+bus = &"SfxSpace"
+
+[node name="FirstCapture" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndFirstCapture")
+volume_db = -4.0
+max_polyphony = 2
+bus = &"SfxSpace"
+
+[node name="TierTurn" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_tier_turn")
+volume_db = -9.0
+bus = &"SfxSpace"
+
+[node name="Sealed" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_sealed")
+volume_db = -5.5
+bus = &"SfxSpace"
+
+[node name="Complete" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_complete")
+volume_db = 0.0
+bus = &"SfxSpace"
+
+[node name="OnePercent" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_one_percent")
+volume_db = -7.5
+bus = &"SfxSpace"
+
+[node name="SignOff" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndSignOff")
+volume_db = -1.5
+max_polyphony = 2
+bus = &"SfxSpace"
+
+[node name="Walkout" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndWalkout")
+volume_db = -7.0
+bus = &"SfxSpace"
+
+[node name="WorksCouncil" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndKnock")
+volume_db = -7.0
+bus = &"SfxSpace"
+
+[node name="PicketCleared" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndPicket")
+volume_db = -8.5
+bus = &"SfxSpace"
+
+[node name="Zoom" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndZoom")
+volume_db = -7.5
+max_polyphony = 2
+bus = &"SfxSpace"
+
+[node name="Focus" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_focus")
+volume_db = -15.0
+bus = &"SfxSpace"
+
+[node name="OverflowOn" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_overflow_on")
+volume_db = 2.0
+bus = &"SfxSpace"
+
+[node name="OverflowOff" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_overflow_off")
+volume_db = 0.5
+bus = &"SfxSpace"
+
+[node name="Route" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndRoute")
+volume_db = -4.0
+max_polyphony = 2
+bus = &"SfxSpace"
+
+[node name="Commendations" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndCommend")
+volume_db = -11.0
+max_polyphony = 2
+bus = &"SfxSpace"
+
+[node name="Taken" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndTaken")
+volume_db = -6.5
+bus = &"SfxSpace"
+
+[node name="ConvertLoop" type="AudioStreamPlayer" parent="View"]
+stream = ExtResource("snd_survey_convert_loop")
+volume_db = -15.0
 bus = &"SfxSpace"

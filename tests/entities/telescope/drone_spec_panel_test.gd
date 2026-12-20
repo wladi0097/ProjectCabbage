@@ -134,9 +134,9 @@ func test_the_drone_fact_sheet_shows_before_the_configurator_and_the_configurato
 func test_the_fact_sheet_counts_travel_per_lane_hop_on_the_galaxy() -> void:
 	var save := _save()
 	save.survey_tier = 1
-	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / Survey.SPEED, 1e-9)
+	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / (Survey.SPEED * 0.5), 1e-9)
 	save.survey_tree = {transit = 1}
-	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / Survey.SPEED / 1.5, 1e-9)
+	assert_float(DroneSpec.travel_seconds(save)).is_equal_approx(Survey.HOP[1] / (Survey.SPEED * 0.5) / 1.5, 1e-9)
 
 
 func test_the_overflow_switch_shows_with_the_card_and_writes_the_save() -> void:
@@ -203,9 +203,9 @@ func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlappin
 func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:
 	var save := _save()
 	var build := Survey.BUILD * Survey.build_mult(save) * Survey.spec_mult(save, "replication")
-	var flight := Survey.HOP[1] / Survey.flight_speed(save)
 	for at: Array in [[0, 6.0], [1, 10.0]]:
 		save.survey_tier = at[0]
+		var flight := Survey.HOP[1] / Survey.flight_speed(save, at[0])
 		var capture := sqrt(2.0 * at[1] / (Survey.conversion_rate(save) * build))
 		assert_float(DroneSpec.bodies_per_minute(save)).is_equal_approx(60.0 / (capture + flight), 1e-9)
 
@@ -300,9 +300,9 @@ func test_the_overflow_facts_count_the_routes_drawn_and_the_reserve_kept() -> vo
 	save.stamped.append(Survey.CARD_ORDERS)
 	save.survey_owner = PackedByteArray([Survey.OURS, Survey.OURS, Survey.GREY])
 	save.survey_standing = PackedInt32Array([1, 2, 0])  # The grey body's route does not count.
-	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2 · RESERVE 25%")
-	save.survey_tree["reserve"] = 2
-	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2 · RESERVE 0%")
+	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2 · RESERVE 80%")
+	save.survey_tree["reserve"] = 5
+	assert_str(DroneSpec.orders_text(save)).is_equal("ROUTES: 2 · RESERVE 10%")
 	save.survey_autopilot = false
 	assert_str(DroneSpec.orders_text(save)).is_equal("SUSPENDED")
 
@@ -373,3 +373,16 @@ func test_a_click_on_a_greyed_out_buy_gets_the_shared_refusal() -> void:
 	buy.gui_input.emit(click)
 	assert_bool(UiFeel.get_node("Denied").playing).is_true()
 	UiFeel.finish(buy)
+
+
+func test_buying_a_boost_point_stamps_it_approved_and_a_refused_buy_stays_silent() -> void:
+	SaveManager.save = _save(500000)
+	var sheet: Node = auto_free(SHEET.instantiate())
+	add_child(sheet)
+	var panel := sheet.get_node("Side/Spec") as DroneSpec
+	var bought := panel.get_node("Bought") as AudioStreamPlayer
+	panel._on_buy()
+	assert_bool(bought.playing).is_true()
+	bought.stop()
+	panel._on_buy()  # Point 2 costs ¶450K: refused.
+	assert_bool(bought.playing).is_false()

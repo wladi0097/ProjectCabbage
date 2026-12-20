@@ -15,6 +15,8 @@ extends Node3D
 ## up (STRIKE); off, a hard cut to TUBE_DIE and a short fade. One flash, once: never a flicker.
 ## The desk tint follows the bulbs.
 ## Neither reacts to the hand: no hover, no tap, nothing to grab. Clicks over them reach the desk.
+## Once both stand on the desk they take turns (LIGHTING SCHEDULE, user 2026-12-20): never lit
+## together, one glow each per cycle with the same dark gap (turn_gap) after each, no random spread.
 
 const CARD := "golden_lamp"
 const GOLD := Color(1.0, 0.78, 0.29)
@@ -37,6 +39,10 @@ const COOL_TIME := 0.6
 const STRIKE := [0.35, 0.12, 0.08, 0.25]
 const TUBE_DIE := 0.15
 const TUBE_FADE := 0.3
+## Both lamps join it, to find the other one (_partner).
+const GROUP := &"desk_lamps"
+## The shortest dark gap between the two lamps' turns (s).
+const MIN_GAP := 5.0
 
 @export var card := CARD
 ## The save numbers it reads: <stats>_mult, <stats>_time, <stats>_every.
@@ -82,6 +88,7 @@ var _ramping: Tween
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_rest = position
 	if desk_light != null:
 		_desk_color = desk_light.light_color
@@ -106,7 +113,10 @@ func _process(delta: float) -> void:
 	_spin(delta)
 	if not glowing:
 		_wait -= delta
-		if _wait <= 0.0:
+		var other := _partner()
+		if _wait <= 0.0 and other != null and other.glowing:
+			_wait = other._left + _gap(other)  # Its turn comes after the other's glow.
+		elif _wait <= 0.0:
 			glowing = true
 			_left = save.get(stats + "_time")
 			_warm()
@@ -115,7 +125,13 @@ func _process(delta: float) -> void:
 	_left -= delta
 	if _left <= 0.0:
 		glowing = false
-		_wait = next_wait(save.get(stats + "_every"), randf())
+		var other := _partner()
+		if other == null:
+			_wait = next_wait(save.get(stats + "_every"), randf())
+		else:  # Taking turns: the other glows one gap from now, this one a gap after that glow.
+			var gap := _gap(other)
+			other._wait = gap
+			_wait = gap + float(save.get(other.stats + "_time")) + gap
 		_cool()
 		_window_boost(0.0)
 		$Off.play()
@@ -170,6 +186,27 @@ static func next_wait(every: float, roll: float) -> float:
 	return every * (0.6 + 0.8 * roll)
 
 
+## The dark gap after each lamp's turn while two take turns: their cycle is the mean of their own
+## mean cycles (every + time each), each glows once in it, and the dark rest is split in two.
+static func turn_gap(every: float, time: float, other_every: float, other_time: float) -> float:
+	var cycle := (every + time + other_every + other_time) / 2.0
+	return maxf((cycle - time - other_time) / 2.0, MIN_GAP)
+
+
+func _gap(other: GoldenLamp) -> float:
+	var save := SaveManager.save
+	return turn_gap(save.get(stats + "_every"), save.get(stats + "_time"),
+			save.get(other.stats + "_every"), save.get(other.stats + "_time"))
+
+
+## The other lamp on the desk, once it stands there (its card stamped), or null.
+func _partner() -> GoldenLamp:
+	for lamp: Node in get_tree().get_nodes_in_group(GROUP):
+		if lamp != self and (lamp as GoldenLamp).visible:
+			return lamp
+	return null
+
+
 ## Turns the Spin* nodes (the research light's rings) about the vertical: slowly, faster while it
 ## glows, alternate ones the other way. A steady turn, never a blink.
 func _spin(delta: float) -> void:
@@ -211,7 +248,8 @@ func _light(amount: float) -> void:
 	_glow.light_energy = light_energy * amount
 	_glow.visible = amount > 0.0
 	if desk_light != null:
-		# Both lamps can glow at once: each keeps its own tint on the light (meta), mixed in turn.
+		# Each lamp keeps its own tint on the light (meta), mixed in turn (they take turns, but a
+		# save or test may still have both lit for a moment).
 		var tints: Dictionary = desk_light.get_meta(&"lamp_tints", {})
 		tints[boost_key] = color * Color(1, 1, 1, desk_tint * amount)
 		desk_light.set_meta(&"lamp_tints", tints)

@@ -129,6 +129,14 @@ const NOTCH_PITCH_MAX := 1.15
 @export var tag_scale := 1.0
 ## The faintest a price tag is drawn (a greyed node's own ink can go to 0.16).
 const TAG_ALPHA := 0.5
+## A nuclear node's halo (is_nuclear): a soft green rim round its circle, NUCLEAR_RINGS rings each
+## NUCLEAR_RING of the radius wide, fading out. Its colour is the scene's (`nuclear_glow`, alpha the
+## strength), so each host tunes it to its own palette.
+@export var nuclear_glow := Color(0.45, 0.9, 0.3, 0.7)
+const NUCLEAR_RINGS := 6
+const NUCLEAR_RING := 0.12
+## The desk cards whose runs are nuclear (chapter 4: the projector's and the farm tree's).
+const NUCLEAR_CARDS := ["nuclear_research", "isotope_seed", "inaction"]
 
 ## The tree's script (see above), set by the host.
 var rules: Variant
@@ -620,30 +628,33 @@ static func price_tag(currency: String, amount: int) -> String:
 	return TranslationServer.translate(PRICE_TAG.get(currency, PRICE_TAG.coins)) % Num.text(amount)
 
 
-## A popup's cost line; the ¶ is named, as nowhere else on a tree says what it is.
-const COST_LINE := {coins = "COST $%s", findings = "COST ¶%s FINDINGS", stock = "COST %s CABBAGES", commendations = "COST %s COMMENDATIONS"}
-
-
-## A popup's cost line for node `node` at `price`, in its currency, then its `also` ("+ 25K CABBAGES").
+## A popup's cost line for node `node` at `price`, in its currency, then its `also` ("COST ¶500 + 300").
+## The cabbage figure is bare: the popup draws the cabbage icon before it (UpgradeCard.icon_of).
 static func cost_text(node: Dictionary, price: int) -> String:
 	var parts := cost_parts(node, price)
 	return "".join(parts.map(func(part: Array) -> String: return part[1]))
 
 
-## Node `node`'s cost line at `price` cut into [currency, text]: the COST line, then " + " and each `also`.
+## Node `node`'s cost line at `price` cut into [currency, text]: the COST word ("" as currency; the
+## desk's translated "COST $%s" without its figure), then each currency's figure, "$5K", "¶200K", "5K"
+## (cabbages: the icon is their sign) with " + " between. Commendations have no icon: they keep their name.
 static func cost_parts(node: Dictionary, price: int) -> Array:
+	var word := TranslationServer.translate("COST $%s").split("$%s")[0].strip_edges()
+	return [["", word + " "]] + node_tag(node, price)
+
+
+## Node `node`'s price tag beside it at `price` (show_prices) as [currency, text] pieces (cost_parts
+## without the COST word): "¶60K", " + ", "25K" (drawn behind the cabbage icon).
+static func node_tag(node: Dictionary, price: int) -> Array:
 	var parts := []
 	var all := bill(node, price)
 	for currency: String in all:
-		parts.append([currency, " + " + price_tag(currency, all[currency]) if parts.size() > 0
-				else TranslationServer.translate(COST_LINE.get(currency, COST_LINE.coins)) % Num.text(price)])
+		if not parts.is_empty():
+			parts.append(["", " + "])
+		var figure := price_tag(currency, all[currency]) if currency == "commendations" \
+				else UpgradeCard.price_text(all[currency], currency if currency in ["stock", "findings"] else "coins")
+		parts.append([currency, figure])
 	return parts
-
-
-## Node `node`'s price tag beside it at `price` (show_prices): "¶60K + 25K CABBAGES".
-static func node_tag(node: Dictionary, price: int) -> String:
-	var all := bill(node, price)
-	return " + ".join(all.keys().map(func(currency: String) -> String: return price_tag(currency, all[currency])))
 
 
 ## Takes node `node`'s `price` from the save in its currency (cabbages come off the stock, plain ones
@@ -1304,6 +1315,8 @@ func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, 
 	var locked := look == 1
 	var alpha: float = [0.16, 0.3, 0.35, 1.0, 1.0][look]
 	var line := Color(ink, alpha * fade)
+	if is_nuclear(rules, node.id):
+		_draw_halo(canvas, at, r, fade * (1.0 if reachable else 0.5))
 	if is_bought:
 		canvas.draw_circle(at, r, line)
 	if locked or not reachable:
@@ -1325,8 +1338,27 @@ func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, 
 	# paid or waits, but never past reading (TAG_ALPHA).
 	if show_prices and not is_bought:
 		var tag_size := int(clampf(r * 0.55, 9.0, 30.0))
-		canvas.draw_string(font, at + Vector2(r + 6.0, tag_size * 0.36), node_tag(node, rules.price_of(node.id, save)),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, Color(ink, maxf(alpha, TAG_ALPHA) * fade))
+		var tag_at := at + Vector2(r + 6.0, tag_size * 0.36)
+		for part: Array in node_tag(node, rules.price_of(node.id, save)):
+			tag_at.x += _draw_cost(tag_at, part, Color(ink, maxf(alpha, TAG_ALPHA) * fade), tag_size, canvas)
+
+
+## The faint green halo of a nuclear node (is_nuclear) at `at`, radius `r`, at `strength` of nuclear_glow.
+func _draw_halo(canvas: CanvasItem, at: Vector2, r: float, strength: float) -> void:
+	var width := r * NUCLEAR_RING
+	for i in NUCLEAR_RINGS:
+		var fall := 1.0 - float(i) / NUCLEAR_RINGS
+		canvas.draw_arc(at, r + width * (i + 0.5), 0.0, TAU, 40, Color(nuclear_glow, nuclear_glow.a * strength * fall * fall), width, true)
+
+
+## Whether node `id` of `tree` came with a nuclear card: the first node of its run (itself or the
+## nearest ancestor naming `needs`) needs one of NUCLEAR_CARDS. A step added at the end of such a run
+## is nuclear too; a run of its own needs the card on its first node.
+static func is_nuclear(tree: Variant, id: String) -> bool:
+	var node: Dictionary = tree.node_data(id)
+	while not node.is_empty() and not node.has("needs") and node.parent != "":
+		node = tree.node_data(node.parent)
+	return node.get("needs", []).any(func(card: String) -> bool: return NUCLEAR_CARDS.has(card))
 
 
 ## A department: info only, so a pill like a category's with its glyph and name, never
@@ -1821,8 +1853,8 @@ func _draw_popup(node: Dictionary, at: Vector2, r: float, save: SaveGame, lit: f
 	var parts := [["", tr("APPROVED")]] if is_bought else cost_parts(node, price)
 	var x := 16.0
 	for part: Array in parts:
-		var short: bool = not is_bought and save.get(part[0]) < bill(node, price)[part[0]]
-		x += _draw_cost(pos + Vector2(x, height - 16), part[1], Color(flash, lit) if short else text)
+		var short: bool = not is_bought and part[0] != "" and save.get(part[0]) < bill(node, price)[part[0]]
+		x += _draw_cost(pos + Vector2(x, height - 16), part, Color(flash, lit) if short else text)
 
 
 ## Node `node`'s count line while it is not bought (SurveyGate.line through LateGame: {text, icon, met}); {} for a
@@ -1841,18 +1873,26 @@ func _draw_gate(at: Vector2, gate: Dictionary, lit: float) -> void:
 	_top.draw_string(font, at + Vector2(GATE_TEXT, 0.0), gate.text, HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT - GATE_TEXT, POPUP_BODY, color)
 
 
-## A popup's cost line at `at` (its baseline): the ¶ figure in price_font (the Findings counter's
-## face), the words before it in `font`. Its width.
-func _draw_cost(at: Vector2, cost: String, color: Color) -> float:
-	var sign_at := cost.find("¶")
-	if price_font == null or sign_at < 0:
-		_top.draw_string(font, at, cost, HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, 24, color)
-		return font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	var words := cost.left(sign_at)
-	_top.draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, color)
-	var figure_x := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	_top.draw_string(price_font, at + Vector2(figure_x, 0), cost.substr(sign_at), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, color)
-	return figure_x + price_font.get_string_size(cost.substr(sign_at), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+## One piece [currency, text] of a popup's cost line at `at` (its baseline): the ¶ figure in price_font
+## (the Findings counter's face), cabbages behind their icon (as on a desk card), the rest in `font`.
+## Its width.
+func _draw_cost(at: Vector2, part: Array, color: Color, type_size := 24, canvas: CanvasItem = null) -> float:
+	if canvas == null:
+		canvas = _top
+	var cost: String = part[1]
+	var icon := UpgradeCard.icon_of(part[0]) if part[0] == "stock" else null
+	if icon != null:
+		var side := type_size * UpgradeCard.icon_em("stock")
+		canvas.draw_texture_rect(icon, Rect2(at + Vector2(0, -type_size * 0.37 - side * 0.5), Vector2.ONE * side), false, color)
+		var gap := side * (1.0 + UpgradeCard.ICON_GAP)
+		canvas.draw_string(font, at + Vector2(gap, 0), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, type_size, color)
+		return gap + font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, type_size).x
+	if price_font != null and part[0] == "findings":
+		var big := roundi(type_size * 26.0 / 24.0)
+		canvas.draw_string(price_font, at, cost, HORIZONTAL_ALIGNMENT_LEFT, -1, big, color)
+		return price_font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	canvas.draw_string(font, at, cost, HORIZONTAL_ALIGNMENT_LEFT, -1, type_size, color)
+	return font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, type_size).x
 
 
 ## The lines under a category's description for next_pick `pick`, each [text, size, warn?, cost?]:
@@ -1869,7 +1909,7 @@ func _pick_rows(pick: Dictionary, save: SaveGame) -> Array:
 	if not gate.is_empty():  # Its count: a row of its own (a fifth item), drawn by _draw_gate.
 		rows.append([gate.text, POPUP_BODY, not gate.met, false, gate])
 	if pick.state != "locked":
-		rows.append([cost_text(node, rules.price_of(pick.id, save)), 24, pick.state == "short", true])
+		rows.append([cost_parts(node, rules.price_of(pick.id, save)), 24, pick.state == "short", true])
 		return rows
 	var needs: Array = rules.requirement(pick.id, save)
 	if needs.is_empty():
@@ -1908,7 +1948,9 @@ func _draw_category(title: String, body: String, ids: Array, at: Vector2, r: flo
 		if row.size() > 4:
 			_draw_gate(pos + Vector2(16, y), row[4], lit)
 		elif row[3]:
-			_draw_cost(pos + Vector2(16, y), row[0], color)
+			var x := 16.0
+			for part: Array in row[0]:
+				x += _draw_cost(pos + Vector2(x, y), part, color)
 		else:
 			_top.draw_string(font, pos + Vector2(16, y), row[0], HORIZONTAL_ALIGNMENT_LEFT, POPUP_TEXT, row[1], color)
 		y += POPUP_STEP if row[1] == POPUP_BODY else 32.0

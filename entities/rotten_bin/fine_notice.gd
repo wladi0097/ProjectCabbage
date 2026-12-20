@@ -24,6 +24,8 @@ const DEDUCT_INK := Color(0.72, 0.13, 0.1, 0.85)
 var _t := HOLD + OUT_TIME
 var _price := 0
 var _owed := 0
+## save.condense when it came in: the rotten one stood for that many cabbages.
+var _condense := 1
 var _short := false
 ## It burst on the desk (Cabbage.burst) rather than being sold.
 var _burst := false
@@ -39,12 +41,14 @@ func _ready() -> void:
 	_paper.draw.connect(_draw_paper)
 
 
-## Shows a fine: `taken` coins left the tally; the full fine is SaleWindow.FINE times the price.
+## Shows a fine: `taken` coins left the tally; the full fine is SaleWindow.FINE times the condense
+## times the price (SaleWindow.fine_for).
 ## `burst`: it burst on the sales desk instead of being sold.
 func show_fine(taken: int, burst := false) -> void:
 	_burst = burst
 	_price = SaveManager.save.sale_price
-	_owed = SaleWindow.FINE * _price
+	_condense = maxi(SaveManager.save.condense, 1)
+	_owed = SaleWindow.FINE * _condense * _price
 	_short = taken < _owed
 	_t = 0.0
 	_paper.rotation = deg_to_rad(randf_range(-4.0, 2.0))
@@ -80,6 +84,13 @@ static func notice_line(burst: bool) -> String:
 	return "A rotten cabbage burst on the sales desk." if burst else "A rotten cabbage was offered to the public."
 
 
+## The penalty line: FINE × the price, with the condense in between once it is past 1.
+func penalty_line(condense: int, price: int, owed: int) -> String:
+	if condense > 1:
+		return tr("Penalty: %d × %d × $%s = $%s") % [SaleWindow.FINE, condense, Num.text(price), Num.text(owed)]
+	return tr("Penalty: %d × $%s = $%s") % [SaleWindow.FINE, Num.text(price), Num.text(owed)]
+
+
 func _draw_paper() -> void:
 	var w := SIZE.x
 	_paper.draw_rect(Rect2(Vector2(8, 8), SIZE), Color(0, 0, 0, 0.4))
@@ -89,8 +100,7 @@ func _draw_paper() -> void:
 	_paper.draw_line(Vector2(24, 56), Vector2(w - 24, 56), INK, 2.0)
 	_paper.draw_string(FONT, Vector2(24, 80), tr("RE: CABBAGE UNFIT FOR SALE"), HORIZONTAL_ALIGNMENT_LEFT, w - 48, 15, Color(INK, 0.8))
 	_paper.draw_string(FONT, Vector2(24, 112), tr(notice_line(_burst)), HORIZONTAL_ALIGNMENT_LEFT, w - 48, 19, INK)
-	_paper.draw_string(FONT, Vector2(24, 142), tr("Penalty: %d × $%s = $%s") % [SaleWindow.FINE, Num.text(_price), Num.text(_owed)],
-			HORIZONTAL_ALIGNMENT_LEFT, w - 48, 19, INK)
+	_paper.draw_string(FONT, Vector2(24, 142), penalty_line(_condense, _price, _owed), HORIZONTAL_ALIGNMENT_LEFT, w - 48, 19, INK)
 	var box := deduct_at(_t)
 	if box > 0.0:
 		_paper.draw_rect(Rect2(Vector2(16, 120), Vector2((w - 32) * box, 30)), DEDUCT_INK, false, 2.5)

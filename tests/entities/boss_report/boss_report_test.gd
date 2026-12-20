@@ -191,13 +191,12 @@ func test_the_sun_report_comes_once_the_sun_is_ours() -> void:
 	assert_array(Report.due(save)).is_equal(["sun_asset"])
 
 
-func test_the_galaxy_report_comes_when_the_system_files_itself_and_never_before() -> void:
+func test_the_galaxy_opens_without_a_paper_of_its_own() -> void:
 	var save := _system_board()
 	save.survey_owner.fill(Survey.OURS)
 	save.reports.append_array(["moon_acquired", "sun_asset"])
-	assert_array(Report.due(save)).is_empty()
 	save.survey_tier = 1
-	assert_array(Report.due(save)).is_equal(["galaxy_open"])
+	assert_array(Report.due(save)).is_empty()
 
 
 func test_a_galaxy_board_still_counts_the_moon_and_the_sun_as_ours() -> void:
@@ -205,7 +204,7 @@ func test_a_galaxy_board_still_counts_the_moon_and_the_sun_as_ours() -> void:
 	save.reports.append("welcome")
 	save.survey_tier = 1
 	save.survey_owner = PackedByteArray([Survey.OURS, 0, 0])  # The next tier's bodies, not SYSTEM's.
-	assert_array(Report.due(save)).is_equal(["moon_acquired", "sun_asset", "galaxy_open"])
+	assert_array(Report.due(save)).is_equal(["moon_acquired", "sun_asset"])
 
 
 ## A GALAXY board whose papers are all signed.
@@ -231,10 +230,11 @@ func test_the_competing_claims_note_says_where_hazard_pay_appears_and_how_odds_s
 	assert_str(body).not_contains("Take them back")  # The held bodies were never ours.
 
 
-func test_the_operating_instructions_teach_the_share_handles_and_point_to_the_help_tab() -> void:
+func test_the_operating_instructions_teach_only_the_basics_and_point_to_the_help_tab() -> void:
 	var body: String = Report.report("survey_open").body
-	assert_str(body).contains("100, 50 and 25 %").contains("HELP tab")
-	assert_str(body).not_contains("bottom of the lens").not_contains("Shift")
+	assert_str(body).contains("grey").contains("slider").contains("uses them up").contains("HELP tab")
+	assert_int(body.split(". ").size()).is_less_equal(3)  # Two short sentences and the pointer to HELP: the rest comes one at a time.
+	assert_str(body).not_contains("bottom of the lens").not_contains("Shift").not_contains("wheel")
 	assert_str(body).not_contains("converted body builds")  # Only SELF-REPLICATION CLAUSE makes bodies hire.
 
 
@@ -334,7 +334,7 @@ func test_the_survey_instructions_show_centred_and_big_even_over_the_open_survey
 
 
 func test_the_chapter_4_milestone_papers_show_centred_over_the_open_survey() -> void:
-	for id: String in ["moon_acquired", "sun_asset", "galaxy_open", "first_opposition", "universe_open", "head_office_operational", "one_percent"]:
+	for id: String in ["moon_acquired", "sun_asset", "first_opposition", "universe_open", "head_office_operational", "one_percent"]:
 		assert_bool(Report.docks(id)).override_failure_message(id).is_false()
 
 

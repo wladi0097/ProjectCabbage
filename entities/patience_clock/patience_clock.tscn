@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/patience_clock/patience_clock.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Props/patience_clock_base.res" id="2_base"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/Props/patience_clock_case.res" id="3_case"]
+[ext_resource type="Shader" path="res://assets/shaders/patience_dial.gdshader" id="4_dial"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="5_font"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/tray_drop.wav" id="6_thud"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_dial"]
+size = Vector2(0.107, 0.107)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dial"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_dial")
+shader_parameter/progress = 0.0
+shader_parameter/active = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_hand"]
+size = Vector3(0.0075, 0.04, 0.003)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hub"]
+top_radius = 0.0065
+bottom_radius = 0.0065
+height = 0.005
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ink"]
+albedo_color = Color(0.06, 0.065, 0.07, 1)
+roughness = 0.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_lamp"]
+radius = 0.017
+height = 0.026
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp"]
+resource_local_to_scene = true
+albedo_color = Color(0.13, 0.17, 0.13, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.45, 0.9, 0.3, 1)
+emission_energy_multiplier = 0.0
+
+[node name="PatienceClock" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+gi_mode = 0
+mesh = ExtResource("2_base")
+
+[node name="Tilt" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0.1, 0)
+
+[node name="Case" type="MeshInstance3D" parent="Tilt"]
+gi_mode = 0
+mesh = ExtResource("3_case")
+
+[node name="Dial" type="MeshInstance3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0008)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("QuadMesh_dial")
+material_override = SubResource("ShaderMaterial_dial")
+
+[node name="Readout" type="Label3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.027, 0.0022)
+pixel_size = 0.00048
+modulate = Color(0.08, 0.09, 0.09, 1)
+outline_size = 0
+text = "2:00"
+font = ExtResource("5_font")
+font_size = 64
+
+[node name="Hand" type="Node3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.004)
+
+[node name="Needle" type="MeshInstance3D" parent="Tilt/Hand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+gi_mode = 0
+mesh = SubResource("BoxMesh_hand")
+surface_material_override/0 = SubResource("StandardMaterial3D_ink")
+
+[node name="Hub" type="MeshInstance3D" parent="Tilt/Hand"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.001)
+gi_mode = 0
+mesh = SubResource("CylinderMesh_hub")
+surface_material_override/0 = SubResource("StandardMaterial3D_ink")
+
+[node name="Lamp" type="MeshInstance3D" parent="Tilt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.088, -0.022)
+gi_mode = 0
+mesh = SubResource("SphereMesh_lamp")
+material_override = SubResource("StandardMaterial3D_lamp")
+
+[node name="Thud" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("6_thud")
+volume_db = -4.0
+bus = &"SfxDesk"

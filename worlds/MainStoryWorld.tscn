@@ -48,6 +48,7 @@
 [ext_resource type="PackedScene" path="res://entities/components/desk_dust.tscn" id="desk_dust_1"]
 [ext_resource type="PackedScene" path="res://entities/golden_lamp/golden_lamp.tscn" id="sales_lamp"]
 [ext_resource type="PackedScene" path="res://entities/golden_lamp/research_light.tscn" id="research_light"]
+[ext_resource type="PackedScene" path="res://entities/patience_clock/patience_clock.tscn" id="patience_clock"]
 [ext_resource type="PackedScene" path="res://entities/window_targets/window_targets.tscn" id="sales_targets"]
 [ext_resource type="AudioStream" uid="uid://bvegj1jwuv651" path="res://assets/audio/effects/cabbage_refused_1.wav" id="sfx_cabbage_refused_1"]
 [ext_resource type="AudioStream" uid="uid://ccccks88k3uru" path="res://assets/audio/effects/cabbage_refused_2.wav" id="sfx_cabbage_refused_2"]
@@ -517,6 +518,9 @@ desk_light = NodePath("../DeskLamp")
 [node name="ResearchLight" parent="." unique_id=1460385127 node_paths=PackedStringArray("desk_light") instance=ExtResource("research_light")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -1.36, 0.76, -0.07)
 desk_light = NodePath("../DeskLamp")
+
+[node name="PatienceClock" parent="." instance=ExtResource("patience_clock")]
+transform = Transform3D(1.161, 0, 0.783, 0, 1.4, 0, -0.783, 0, 1.161, -1.19, 0.76, -0.26)
 
 [node name="CatchCombo" parent="." unique_id=1336101039 instance=ExtResource("sales_combo")]
 transform = Transform3D(0.8955, 0.1815, -0.4064, 0.4133, 0, 0.9106, 0.1653, -0.9835, -0.075, 1.673, 1.003, 0.46)

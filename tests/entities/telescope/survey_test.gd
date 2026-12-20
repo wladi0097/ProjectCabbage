@@ -67,14 +67,118 @@ func test_the_first_drone_takes_the_moon_in_about_five_seconds() -> void:
 	assert_bool(s.send(0, 1)).is_true()
 	run_until(s, func() -> bool: return s.fleets.is_empty())
 	var converting := run_until(s, func() -> bool: return s.owner[1] == Survey.OURS)
-	assert_float(converting).is_equal_approx(5.0, 0.1)
+	assert_float(converting).is_equal_approx(5.4, 0.15)  # The intern wears thinner as it works.
 
 
-func test_drones_are_not_used_up_by_converting() -> void:
+func test_converting_a_body_spends_the_interns_that_work_on_it() -> void:
 	var s := survey(["survey_drone"])
-	s.send(0, 1)
-	run_until(s, func() -> bool: return s.owner[1] == Survey.OURS)
-	assert_float(s.drones[1]).is_equal(1.0)
+	s.drones[3] = 10.0  # Mars, r0 15: 15 / INTERN_WORK interns go into it.
+	run_until(s, func() -> bool: return s.owner[3] == Survey.OURS)
+	assert_float(s.drones[3]).is_equal_approx(10.0 - s.r0(3) / Survey.intern_work(s.save), 0.01)
+
+
+func test_a_fleet_too_small_leaves_its_progress_for_the_next_wave() -> void:
+	var s := survey(["survey_drone"])
+	var needs := s.r0(7) / Survey.intern_work(s.save)  # Venus.
+	s.drones[7] = needs * 0.5
+	run_until(s, func() -> bool: return s.drones[7] <= 0.0, 2000.0, 0.5)
+	assert_int(s.owner[7]).is_equal(Survey.GREY)
+	assert_float(s.progress(7)).is_equal_approx(0.5, 0.01)  # All spent, the wear stays.
+	s.drones[7] = needs * 0.6
+	run_until(s, func() -> bool: return s.owner[7] == Survey.OURS, 2000.0, 0.5)
+	assert_int(s.owner[7]).is_equal(Survey.OURS)  # The second wave finishes it.
+
+
+func test_a_captured_body_keeps_only_the_leftover_interns_as_staff() -> void:
+	var s := survey(["survey_drone"])
+	var needs := s.r0(3) / Survey.intern_work(s.save)
+	s.drones[3] = needs + 5.0
+	run_until(s, func() -> bool: return s.owner[3] == Survey.OURS)
+	assert_float(s.drones[3]).is_equal_approx(5.0, 0.01)
+
+
+func test_a_bodys_ring_and_its_count_always_tell_the_same_progress() -> void:
+	var s := survey(["survey_drone"])
+	s.drones[7] = 20.0
+	for k in 5:
+		s.step(1.0)
+		assert_float(s.spent(7) / s.needs(7)).is_equal_approx(s.progress(7), 1e-6)
+	assert_float(s.spent(7)).is_greater(0.0)
+
+
+## User 2026-12-20: half the interns, half the price; the company's whole fleet costs SEND_PRICE.
+func test_the_send_price_grows_in_step_with_the_interns_sent() -> void:
+	var s := galaxy()
+	var need := s.r0(1)
+	own(s, [0], need)
+	s.save.coins = 100_000_000
+	assert_float(s.send_price(1, need).coins).is_equal_approx(Survey.SEND_PRICE[1], 1.0)  # $5M.
+	var half: float = s.send_price(1, floorf(need / 2.0)).coins
+	var whole: float = s.send_price(1, floorf(need / 2.0) * 2.0).coins
+	assert_float(whole).is_equal_approx(half * 2.0, 2.0)
+	var bill := s.send_price(1, s.send_count(0, 1.0))
+	assert_bool(s.send(0, 1, 1.0)).is_true()
+	assert_int(s.save.coins).is_equal(100_000_000 - int(bill.coins))
+
+
+## User 2026-12-20: a million interns onto a small owned moon cost $250M, onto a big body $5M.
+func test_the_same_send_costs_the_same_onto_a_small_or_a_big_body() -> void:
+	var s := galaxy()
+	own(s, [0], 1.0e6)
+	assert_float(s.r0(3) / s.r0(1)).is_greater(1.0e7)
+	assert_dict(s.send_price(1, 1.0e6)).is_equal(s.send_price(3, 1.0e6))
+	own(s, [1], 1.0e6)  # An owned body takes a send at the same price.
+	assert_dict(s.send_price(1, 5.0e5)).is_equal(s.send_price(3, 5.0e5))
+
+
+func test_sending_a_hundred_interns_costs_next_to_nothing() -> void:
+	var s := galaxy()
+	own(s, [0], 100.0)  # Even out of a fleet of a hundred.
+	assert_float(s.send_price(1, 100.0).coins).is_less(Survey.SEND_PRICE[1] * 0.01)
+	own(s, [0], 1.0e9)
+	assert_float(s.send_price(1, 100.0).coins).is_less_equal(1.0)
+
+
+func test_overflow_moves_interns_for_free() -> void:
+	var s := galaxy()
+	own(s, [0], 30000.0)
+	s.save.coins = 0
+	assert_bool(s.send(0, 1, 1.0, false)).is_true()
+	assert_int(s.save.coins).is_equal(0)
+
+
+func test_the_solar_system_sends_stay_free() -> void:
+	var s := survey(["survey_drone"])
+	s.drones[0] = 5000.0
+	s.save.coins = 0
+	assert_dict(s.send_price(3, 5000.0)).is_equal({coins = 0.0, findings = 0.0})
+	assert_bool(s.send(0, 3)).is_true()
+
+
+func test_a_send_the_company_cannot_afford_is_refused() -> void:
+	var s := galaxy()
+	own(s, [0], 30000.0)
+	s.save.coins = 10
+	assert_bool(s.send(0, 1, 1.0)).is_false()
+	assert_str(s.refused).is_equal(Survey.OVER_BUDGET % Survey.bill_text(s.send_price(1, 30000.0)))
+	assert_int(s.fleets.size()).is_equal(0)
+	assert_int(s.save.coins).is_equal(10)
+
+
+func test_a_hand_send_into_a_war_zone_also_costs_findings() -> void:
+	var s := galaxy()
+	own(s, [0], 50000.0)
+	s.save.coins = 100_000_000
+	s.save.findings = 500_000
+	s.save.findings_limit = 1_000_000
+	assert_float(s.send_price(1, 30000.0).findings).is_equal(0.0)  # Grey: coins only.
+	s.owner[1] = Survey.UNAFFILIATED
+	s.drones[1] = 5.0
+	assert_float(s.send_price(1, s.fleet_total()).findings).is_equal_approx(Survey.WAR_PRICE[1], 1.0)  # The whole fleet: ¶100K.
+	var bill := s.send_price(1, s.send_count(0, 1.0))
+	assert_str(Survey.bill_text(bill)).contains(" + ¶")
+	assert_bool(s.send(0, 1, 1.0)).is_true()
+	assert_int(s.save.findings).is_equal(500_000 - int(bill.findings))
 
 
 func test_each_capture_step_on_the_system_is_three_to_ten_times_the_last() -> void:
@@ -247,7 +351,8 @@ func test_arrivals_and_the_tier_turn_carry_over_may_stand_over_the_cap_but_hirin
 	assert_float(s.drones[1]).is_equal(was)
 
 
-func test_overflow_sends_everything_above_a_quarter_of_the_cap_along_the_route_as_one_fleet() -> void:
+## User 2026-12-20: a routed body keeps 80% of its cap at home and streams only what stands above it.
+func test_overflow_keeps_eighty_percent_home_until_reserve_upgrades() -> void:
 	var s := galaxy(["standing_orders"])
 	s.raid_next = 1.0e9
 	full(s, 1)
@@ -256,8 +361,9 @@ func test_overflow_sends_everything_above_a_quarter_of_the_cap_along_the_route_a
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(1)
 	assert_int(s.fleets[0].target).is_equal(2)
-	assert_float(s.reserve(1)).is_equal_approx(0.25 * s.hire_cap(1), 1e-6)
-	assert_float(s.fleets[0].count).is_greater(was * 0.75 - 1.0)
+	assert_float(s.reserve(1)).is_equal_approx(0.8 * s.hire_cap(1), 1e-6)
+	assert_float(s.fleets[0].count).is_greater(was * 0.2 - 1.0)
+	assert_float(s.fleets[0].count).is_less(was * 0.2 + s.hire_rate(1) * Survey.AUTO_PERIOD + 1.0)
 	assert_float(s.drones[1]).is_less(s.reserve(1) + 1.0)
 
 
@@ -265,7 +371,7 @@ func test_a_routed_body_keeps_hiring_and_sends_its_new_hires_on_without_waiting_
 	var s := galaxy(["standing_orders"])
 	s.raid_next = 1.0e9
 	full(s, 1)
-	s.drones[1] = s.hire_cap(1) / 2.0  # Half full: above the reserve, nowhere near the cap.
+	s.drones[1] = s.hire_cap(1) * 0.9  # Above the reserve, short of the cap.
 	s.set_standing(1, 2)
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(1)
@@ -296,18 +402,33 @@ func test_a_routed_body_at_its_reserve_sends_nothing() -> void:
 	assert_int(s.fleets.size()).is_equal(0)
 
 
-func test_the_lean_staffing_steps_shrink_the_reserve_to_a_tenth_then_nothing() -> void:
+func test_five_reserve_steps_lower_it_to_ten_percent() -> void:
 	var s := galaxy(["standing_orders"])
 	full(s, 1)
-	assert_float(s.reserve(1)).is_equal_approx(0.25 * s.hire_cap(1), 1e-6)
-	s.save.survey_tree["reserve"] = 1
-	assert_float(s.reserve(1)).is_equal_approx(0.1 * s.hire_cap(1), 1e-6)
-	s.save.survey_tree["reserve"] = 2
-	assert_float(s.reserve(1)).is_equal(0.0)
+	var shares: Array = []
+	for level in 6:
+		s.save.survey_tree["reserve"] = level
+		shares.append(snappedf(s.reserve(1) / s.hire_cap(1), 0.001))
+	assert_array(shares).is_equal([0.8, 0.6, 0.45, 0.3, 0.2, 0.1])
+	var steps := SurveyTree.NODES.filter(func(n: Dictionary) -> bool: return n.id.begins_with("reserve_"))
+	assert_int(steps.size()).is_equal(5)
+	for k in range(1, steps.size()):  # Each about twice the last, Findings and cabbages only.
+		assert_float(float(steps[k].price) / steps[k - 1].price).is_between(1.8, 2.2)
+		assert_str(UpgradeTree.currency_of(steps[k])).is_equal("findings")
 	s.raid_next = 1.0e9
 	s.set_standing(1, 2)
 	s.step(Survey.AUTO_PERIOD)
-	assert_float(s.drones[1]).is_less(1.0)  # Every whole intern went.
+	assert_float(s.drones[1]).is_less(0.1 * s.hire_cap(1) + 1.0)  # All but the tenth went.
+
+
+## An old save's two LEAN STAFFING steps (25 -> 10 -> 0%) count as two new ones each (migration 20).
+func test_an_old_saves_reserve_steps_count_double_on_the_five_step_ladder() -> void:
+	for pair: Array in [[0, 0], [1, 2], [2, 4]]:
+		var save := SaveGame.new()
+		if pair[0] > 0:
+			save.survey_tree["reserve"] = pair[0]
+		UpgradeDesk.migrate_reserve(save)
+		assert_int(SurveyTree.level(save, "reserve")).is_equal(pair[1])
 
 
 func test_a_standing_route_needs_a_body_of_ours_and_a_reachable_target() -> void:
@@ -411,7 +532,7 @@ func test_the_board_survives_a_reload() -> void:
 	again.load_from(s.save)
 	assert_int(again.owner[1]).is_equal(Survey.OURS)
 	assert_float(again.time).is_equal(s.time)
-	assert_float(again.drones[1]).is_equal(1.0)
+	assert_float(again.drones[1]).is_equal(s.drones[1])  # What the conversion left of the intern.
 
 
 func test_the_seal_needs_three_quarters_of_the_nodes_and_the_sun() -> void:
@@ -556,6 +677,9 @@ func galaxy(cards: Array[String] = [], taught := true) -> Survey:
 	save.stamped = PackedStringArray(cards)
 	if taught:  # OVERFLOW's lesson done (it locks the board while it runs).
 		save.tooltips_seen.append(Survey.OVERFLOW_SEEN)
+	save.coins = 1_000_000_000_000_000  # Hand sends cost from GALAXY on (Survey.send_price).
+	save.findings = 1_000_000_000
+	save.findings_limit = 2_000_000_000
 	var s := watched(LaneBoard.on(Survey.new()))
 	s.load_from(save)
 	s._start(1)
@@ -683,16 +807,23 @@ func test_a_grey_target_with_no_owned_path_is_refused_with_no_standing() -> void
 func test_a_galaxy_flight_takes_its_hops_along_the_lanes() -> void:
 	var s := galaxy()
 	own(s, [1])
-	assert_float(s.flight_time(0, 1)).is_equal_approx(Survey.HOP[1] / Survey.SPEED, 1e-9)
-	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * Survey.HOP[1] / Survey.SPEED, 1e-9)
+	assert_float(s.flight_time(0, 1)).is_equal_approx(Survey.HOP[1] / Survey.flight_speed(s.save, 1), 1e-9)
+	assert_float(s.flight_time(0, 2)).is_equal_approx(2.0 * Survey.HOP[1] / Survey.flight_speed(s.save, 1), 1e-9)
 
 
-func test_a_lane_hop_takes_three_seconds_at_base_on_the_galaxy_and_the_universe() -> void:
+func test_interns_fly_at_a_third_of_the_old_speed_before_any_upgrade() -> void:
 	var save := SaveGame.new()
-	for tier in [1, 2]:
-		assert_float(Survey.HOP[tier] / Survey.flight_speed(save)).is_equal_approx(3.0, 0.01)
+	assert_float(1.0 / Survey.flight_speed(save, 0)).is_equal_approx(3.0 / 0.07, 0.01)  # 42.9 s across SYSTEM, was 14.3.
+
+
+func test_each_zoom_out_tier_halves_the_flight_speed() -> void:
+	var save := SaveGame.new()
+	assert_float(Survey.flight_speed(save, 1)).is_equal_approx(Survey.flight_speed(save, 0) / 2.0, 1e-12)
+	assert_float(Survey.flight_speed(save, 2)).is_equal_approx(Survey.flight_speed(save, 1) / 2.0, 1e-12)
+	assert_float(Survey.HOP[1] / Survey.flight_speed(save, 1)).is_equal_approx(18.0, 0.01)  # A GALAXY lane hop, was 3 s.
+	assert_float(Survey.HOP[2] / Survey.flight_speed(save, 2)).is_equal_approx(36.0, 0.01)  # A UNIVERSE one.
 	save.survey_tree["transit"] = 1
-	assert_float(Survey.HOP[1] / Survey.flight_speed(save)).is_equal_approx(2.0, 0.01)  # EXPEDITED TRANSIT I: a third shorter.
+	assert_float(Survey.HOP[1] / Survey.flight_speed(save, 1)).is_equal_approx(12.0, 0.01)  # EXPEDITED TRANSIT I: a third shorter.
 
 
 func test_crossing_the_galaxy_edge_to_edge_takes_over_twenty_seconds_at_base() -> void:
@@ -893,9 +1024,10 @@ func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 5.0
 	s.send(0, 2, Survey.SHARE)
-	run_until(s, func() -> bool: return s.fleets.is_empty())
+	while not s.fleets.is_empty():  # Lands on the tick it arrives (no conversion step after it yet).
+		s.step(0.01)
 	assert_int(s.owner[2]).is_equal(Survey.GREY)
-	assert_float(s.drones[2]).is_equal_approx(Survey.kept(20.0, 20.0, 5.0 * 1.75), 1e-9)
+	assert_float(s.drones[2]).is_equal_approx(Survey.kept(20.0, 20.0, 5.0 * 1.75), 0.05)  # Less what one tick of conversion spends.
 	assert_int(s.save.battles_won).is_equal(1)
 
 
@@ -1147,20 +1279,6 @@ func test_the_system_and_the_universe_have_no_headcount() -> void:
 	assert_bool(s.overstaffed(1)).is_false()
 
 
-func test_a_grey_galaxy_body_too_thinly_staffed_to_convert_in_thirty_seconds_is_understaffed() -> void:
-	var s := galaxy()
-	var cap := Survey.headcount(s.save, s.r0(1))
-	s.drones[1] = cap  # The full headcount converts it in SIEGE s.
-	assert_bool(s.understaffed(1)).is_false()
-	s.drones[1] = cap * Survey.SIEGE / (Survey.UNDERSTAFFED_ETA * 2.0)  # A minute's work.
-	assert_bool(s.understaffed(1)).is_true()
-	s.drones[1] = 0.0
-	assert_bool(s.understaffed(1)).is_false()  # Nobody on it: nothing to explain.
-	var system := survey(["survey_drone"])
-	system.drones[1] = 1.0
-	assert_bool(system.understaffed(1)).is_false()  # No headcount outside the galaxy.
-
-
 func test_a_tape_line_that_names_a_body_flags_that_body_for_the_board() -> void:
 	var s := galaxy()
 	assert_int(s.flagged).is_equal(-1)
@@ -1382,6 +1500,9 @@ func universe(cards: Array[String] = ["station_stalk"]) -> Survey:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.stamped = PackedStringArray(cards)
+	save.coins = 1_000_000_000_000_000
+	save.findings = 1_000_000_000
+	save.findings_limit = 2_000_000_000
 	var s := watched(UniverseBoard.on(Survey.new()))
 	s.load_from(save)
 	s._start(2)
@@ -1747,7 +1868,7 @@ func test_a_fleet_in_flight_can_be_turned_toward_another_body_from_where_it_is()
 	assert_vector(f.start_at).is_equal(at)
 	assert_float(f.arrive - s.time).is_equal_approx(at.distance_to(s.position(3)) / Survey.BOARD_WIDTH[0] / Survey.flight_speed(s.save), 0.001)
 	run_until(s, func() -> bool: return s.fleets.is_empty())
-	assert_float(s.drones[3]).is_equal(5.0)
+	assert_float(s.drones[3]).is_equal_approx(5.0, 0.05)  # Mars's conversion starts spending them at once.
 	assert_float(s.drones[11]).is_equal(0.0)
 
 
@@ -2019,22 +2140,24 @@ func test_a_signed_off_holding_hires_by_its_rung_of_the_ladder_never_by_its_pape
 	assert_float(s.hire_r0(BEETCO_262)).is_equal(s.r0(BEETCO_262))
 
 
-func test_a_grey_galaxy_body_one_lane_from_ours_needs_its_headcount_and_one_further_out_shows_nothing() -> void:
+func test_a_grey_galaxy_body_one_lane_from_ours_needs_the_interns_it_takes_and_one_further_out_shows_nothing() -> void:
 	var s := galaxy(["replication_clause"])
-	assert_float(s.needs(1)).is_equal_approx(Survey.headcount(s.save, s.r0(1)), 1e-6)  # A lane from home.
+	assert_float(s.needs(1)).is_equal_approx(s.r0(1) / Survey.intern_work(s.save), 1e-6)  # A lane from home.
 	assert_float(s.needs(2)).is_equal(-1.0)  # Two lanes out.
 	own(s, [1])
 	assert_float(s.needs(1)).is_equal(-1.0)  # Ours now: no grey number.
-	assert_float(s.needs(2)).is_equal_approx(Survey.headcount(s.save, s.r0(2)), 1e-6)  # The next one in line.
+	assert_float(s.needs(2)).is_equal_approx(s.r0(2) / Survey.intern_work(s.save), 1e-6)  # The next one in line.
 
 
-func test_the_solar_system_shows_no_needs_numbers() -> void:
+func test_the_solar_system_shows_a_needs_number_only_on_a_body_being_worked() -> void:
 	var s := survey(["survey_drone", "replication_clause"])
 	for i in s.owner.size():
 		assert_float(s.needs(i)).is_equal(-1.0)
+	s.drones[3] = 1.0
+	assert_float(s.needs(3)).is_equal_approx(s.r0(3) / Survey.intern_work(s.save), 1e-6)
 
 
-func test_a_universe_cluster_needs_the_interns_that_take_it_in_a_galaxy_siege_and_a_holding_shows_its_shots_instead() -> void:
+func test_a_universe_cluster_needs_the_interns_it_takes_and_a_holding_shows_its_shots_instead() -> void:
 	var s := universe()
 	var normal := -1
 	var holding := -1
@@ -2044,8 +2167,7 @@ func test_a_universe_cluster_needs_the_interns_that_take_it_in_a_galaxy_siege_an
 		if s.is_holding(i):
 			holding = i
 	assert_int(normal).is_greater(0)
-	var interns := s.needs(normal)
-	assert_float(s.r0(normal) / (interns * Survey.conversion_rate(s.save))).is_equal_approx(Survey.SIEGE, 1e-6)
+	assert_float(s.needs(normal)).is_equal_approx(s.r0(normal) / Survey.intern_work(s.save), 1e-6 * s.needs(normal))
 	assert_float(s.needs(holding)).is_equal(-1.0)
 
 
@@ -2098,3 +2220,67 @@ func test_a_save_already_routing_is_spared_overflows_lesson() -> void:
 	s.standing[0] = s.overflow_target()
 	assert_bool(s.overflow_teaching()).is_false()
 	assert_bool(s.save.tooltips_seen.has(Survey.OVERFLOW_SEEN)).is_true()
+
+
+# ---------------------------------------------------------------- noted (the view's sounds)
+
+## The names `s` notes (Survey.noted), oldest first, each with its amount.
+func notes(s: Survey) -> Array:
+	var got := []
+	s.noted.connect(func(what: StringName, amount: float) -> void: got.append([what, amount]))
+	return got
+
+
+func noted_names(got: Array) -> Array:
+	return got.map(func(n: Array) -> StringName: return n[0])
+
+
+func test_a_fleet_landing_on_its_own_or_a_grey_body_is_noted_with_its_size() -> void:
+	var s := survey(["survey_drone"])
+	var got := notes(s)
+	for target: int in [0, 3]:
+		var f := Survey.Fleet.new()
+		f.source = 0
+		f.target = target
+		f.count = 7.0
+		f.arrive = s.time
+		f.path = PackedInt32Array([0, target])
+		s.fleets.append(f)
+	s.step(0.01)
+	assert_array(got).contains([[Survey.NOTE_LANDED, 7.0]])
+	assert_int(noted_names(got).count(Survey.NOTE_LANDED)).is_equal(2)
+
+
+func test_only_the_first_body_converted_on_a_tier_is_noted_as_its_first_capture() -> void:
+	var s := survey(["survey_drone"])
+	var got := notes(s)
+	s.drones[3] = s.r0(3) / Survey.intern_work(s.save) + 1.0
+	run_until(s, func() -> bool: return s.owner[3] == Survey.OURS)
+	assert_int(noted_names(got).count(Survey.NOTE_FIRST_CAPTURE)).is_equal(1)
+	s.drones[7] = s.r0(7) / Survey.intern_work(s.save) + 1.0
+	run_until(s, func() -> bool: return s.owner[7] == Survey.OURS)
+	assert_int(noted_names(got).count(Survey.NOTE_FIRST_CAPTURE)).is_equal(1)
+
+
+func test_a_works_council_and_its_walkout_are_each_noted() -> void:
+	var s := walking(5000.0)
+	var got := notes(s)
+	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
+	assert_array(noted_names(got)).contains([Survey.NOTE_WORKS_COUNCIL, Survey.NOTE_WALKOUT])
+
+
+func test_one_percent_of_the_universe_is_noted_once() -> void:
+	var s := universe([])
+	var got := notes(s)
+	own(s, [2, 4])
+	s.signoffs[6] = 2
+	for k in 3:
+		s.step(0.05)
+	assert_int(noted_names(got).count(Survey.NOTE_ONE_PERCENT)).is_equal(1)
+
+
+func test_the_board_is_converting_only_while_interns_wear_a_grey_body_down() -> void:
+	var s := survey(["survey_drone"])
+	assert_bool(s.converting()).is_false()
+	s.drones[7] = 20.0
+	assert_bool(s.converting()).is_true()

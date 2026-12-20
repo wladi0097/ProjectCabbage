@@ -3,7 +3,7 @@ extends Node3D
 ## top middle, so it goes with the sheet and shows only while the sheet lies open: a gunmetal plate with a green segment readout behind smoked glass, like the desk's digital
 ## counters (DigitalReadout), counting down to the next bandit camp (BanditCamp.countdown). Only the
 ## numbers are on it: what the count is for is the table's hint slip on its face (hint_for: the next
-## camp on an empty map, or when the one standing goes). Hidden until the camps' card. Its oxblood
+## camp on an empty map, or the one standing). Hidden until the camps' card. Its oxblood
 ## push button (`Resurvey`, the map table's desk button) stands beside it once the depot's REVISED SITE
 ## SURVEY is bought (BanditCamp.RESURVEY_NODE): MapTable picks its `Plate` (RESURVEY) and calls resurvey.
 
@@ -24,13 +24,12 @@ static func clock_text(seconds: float) -> String:
 	return "%02d:%02d" % [floori(whole / 60.0), whole % 60]
 
 
-## The hint slip on the clock's face for `save`: when the next camp comes, or the camp standing,
-## its level and when it goes.
+## The hint slip on the clock's face for `save`: when the next camp comes, or the camp standing and
+## its level (it stays until recovered: the readout shows "--:--").
 static func hint_for(save: SaveGame) -> String:
-	var left := clock_text(BanditCamp.countdown(save))
 	if BanditCamp.is_open(save):
-		return TranslationServer.translate("Rebel camp, level %d. Gone in %s. Click the camp to win coins, Findings and cabbages.") % [BanditCamp.level(save), left]
-	return TranslationServer.translate("Next rebel camp in %s.") % left
+		return TranslationServer.translate("Rebel camp, level %d. Click the camp to win coins, Findings and cabbages.") % BanditCamp.level(save)
+	return TranslationServer.translate("Next rebel camp in %s.") % clock_text(BanditCamp.countdown(save))
 
 
 func _process(_delta: float) -> void:

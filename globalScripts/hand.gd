@@ -300,7 +300,13 @@ func lent_tip_live() -> bool:
 ## Shows tooltip `text` beside the mouse once it has waited its tooltip_delay ("" hides it).
 func _show_tooltip(text: String, delta: float) -> void:
 	var save := SaveManager.save
-	if text != _tip:
+	if text != _tip and text != "" and _tip_slip.visible:
+		# The slip already up, its text changed (a count ticking on a hovered body): rewritten in place,
+		# never hidden and faded in again, so it does not flicker.
+		_tip = text
+		_tip_label.text = tr(_tip)
+		_tip_slip.reset_size()
+	elif text != _tip:
 		_tip = text
 		_tip_wait = tooltip_delay(save.tooltips_seen.has(text))
 		_tip_slip.visible = false

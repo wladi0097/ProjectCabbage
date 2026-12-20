@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/survey_chart.gdshader" id="5_chart"]
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="6_font"]
 [ext_resource type="PackedScene" path="res://entities/telescope/drone_spec_panel.tscn" id="7_spec"]
+[ext_resource type="PackedScene" path="res://entities/telescope/suggestion_box_panel.tscn" id="8_box"]
 
 [sub_resource type="ShaderMaterial" id="Chart"]
 shader = ExtResource("5_chart")
@@ -229,6 +230,9 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Spec" parent="Side" instance=ExtResource("7_spec")]
+layout_mode = 2
+
+[node name="Box" parent="Side" instance=ExtResource("8_box")]
 layout_mode = 2
 
 [node name="Silence" type="PanelContainer" parent="Side"]

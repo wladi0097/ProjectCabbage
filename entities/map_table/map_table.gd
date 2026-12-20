@@ -813,7 +813,7 @@ func _depot_hint() -> String:
 
 ## The hint slip on RESURVEY: what it does and what it costs now.
 func _resurvey_hint() -> String:
-	return tr("Resurvey: a new camp at the same level, and the clock starts again. %s.") % ("$" + Num.text(BanditCamp.resurvey_price(SaveManager.save)))
+	return tr("Resurvey: a new camp at the same level, right away. %s.") % ("$" + Num.text(BanditCamp.resurvey_price(SaveManager.save)))
 
 
 ## The sheets alive: the world sheet, the war sheet and the country sheet loaded, if any.

@@ -311,6 +311,9 @@ mat_full_seconds
 chute_shut_seconds
 own_sale
 own_lab
+hands_off
+patience_wait
+patience_bonus
 promotion
 rot_after
 vacuum_rest
@@ -773,6 +776,7 @@ survey_open
 centred
 survey_taught
 survey_autopilot
+survey_send_share
 assembled
 sealed
 first_opposition
@@ -864,3 +868,5 @@ space
 tint
 screen_rect
 war_fails
+telescope
+reserve

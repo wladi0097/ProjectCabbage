@@ -1,11 +1,19 @@
 extends GdUnitTestSuite
 
 
-func test_the_speech_bubble_never_takes_the_mouse_from_the_desk() -> void:
+## It takes the mouse only on itself while a gift can be given (the gifts, nuclear): never otherwise.
+func test_the_speech_bubble_never_takes_the_mouse_from_the_desk_unless_it_offers_a_gift() -> void:
 	var bubble := auto_free(ManagerBubble.new()) as ManagerBubble
 	add_child(bubble)
+	var centre := ManagerBubble.box_on_screen(bubble.get_viewport_rect().size).get_center()
 
-	assert_int(bubble.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	assert_bool(bubble._has_point(centre)).is_false()
+	assert_bool(bubble._has_point(Vector2(10, 900))).is_false()
+
+
+func test_the_gift_line_names_the_cabbages_and_the_seconds() -> void:
+	TranslationServer.set_locale("en")  # A suite run before may leave another language set.
+	assert_str(ManagerBubble.gift_text(1200, 10.0)).is_equal("CLICK: GIVE %s CABBAGES FOR +10 S" % Num.text(1200))
 
 
 func test_the_bar_drains_with_the_deadline_not_with_cabbages_sold() -> void:

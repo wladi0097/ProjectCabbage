@@ -225,7 +225,7 @@ func test_every_survey_tier_start_opens_on_its_tier() -> void:
 			assert_array(UpgradeDesk.next_cards(save.stamped, UpgradeDesk.OFFERED, save)).override_failure_message(path).contains([at[2]])
 	assert_bool(_start(5).survey_owner.is_empty()).is_true()  # SYSTEM opens fresh at the first step.
 	assert_array(BossReport.due(_start(5))).is_empty()
-	assert_array(BossReport.due(_start(6))).is_equal(["galaxy_open"])
+	assert_array(BossReport.due(_start(6))).is_empty()  # The galaxy opens without a paper of its own.
 	assert_bool(_start(6).stamped.has("rezone_sun")).is_true()
 	var universe := _start(7)
 	assert_array(BossReport.due(universe)).is_equal(["universe_open"])  # No station before THE HEAD OFFICE is stamped.

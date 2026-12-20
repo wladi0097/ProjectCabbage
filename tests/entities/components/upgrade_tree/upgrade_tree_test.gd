@@ -771,7 +771,7 @@ func test_a_node_priced_in_cabbages_is_paid_from_the_stock() -> void:
 	assert_int(save.stock).is_equal(600)
 	assert_int(save.golden_stock).is_equal(600)  # Too few plain ones: golden ones pay the rest.
 	assert_int(save.coins).is_equal(5000)
-	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("crate_node"), 400))).is_equal("COST 400 CABBAGES")
+	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("crate_node"), 400))).is_equal("COST 400")
 
 
 func test_a_node_priced_in_commendations_is_paid_from_commendations() -> void:
@@ -810,8 +810,28 @@ func test_buying_a_node_with_a_second_cost_takes_both_and_its_tag_shows_both() -
 	assert_int(save.findings).is_equal(300)
 	assert_int(save.stock).is_equal(700)
 	var node := OtherCurrencies.node_data("pair_node")
-	assert_str(_in_english(UpgradeTree.node_tag.bind(node, 500))).is_equal("¶500 + 300 CABBAGES")
-	assert_str(_in_english(UpgradeTree.cost_text.bind(node, 500))).is_equal("COST ¶500 FINDINGS + 300 CABBAGES")
+	assert_str(_in_english(func() -> String: return "".join(UpgradeTree.node_tag(node, 500).map(func(p: Array) -> String: return p[1])))).is_equal("¶500 + 300")
+	assert_str(_in_english(UpgradeTree.cost_text.bind(node, 500))).is_equal("COST ¶500 + 300")
+
+
+func test_a_tree_popup_shows_its_costs_with_currency_icons_not_words() -> void:
+	var node := OtherCurrencies.node_data("pair_node")
+	var parts := UpgradeTree.cost_parts(node, 500)
+	var text := "".join(parts.map(func(part: Array) -> String: return part[1]))
+	for word in ["FINDINGS", "CABBAGES", "COINS"]:
+		assert_bool(text.contains(word)).is_false()
+	assert_bool(parts.any(func(part: Array) -> bool: return part[0] == "stock" and part[1] == "300")).is_true()  # Bare figure: the cabbage icon is its sign.
+	assert_object(UpgradeCard.icon_of("stock")).is_not_null()
+
+
+func test_a_node_price_tag_shows_currency_icons_not_words() -> void:
+	var node := OtherCurrencies.node_data("pair_node")
+	var parts := UpgradeTree.node_tag(node, 500)
+	var text := "".join(parts.map(func(part: Array) -> String: return part[1]))
+	for word in ["FINDINGS", "CABBAGES", "COINS", "COST"]:
+		assert_bool(text.contains(word)).is_false()
+	assert_bool(parts.any(func(part: Array) -> bool: return part[0] == "stock" and part[1] == "300")).is_true()
+	assert_str(UpgradeTree.node_tag({currency = "coins"}, 1200000)[0][1]).is_equal("$" + Num.text(1200000))
 
 
 func test_a_debug_double_click_hands_over_both_costs_of_a_two_currency_node() -> void:
@@ -1212,3 +1232,17 @@ func test_a_tree_node_bought_in_two_currencies_logs_a_line_for_each() -> void:
 	assert_int(lines.size()).is_equal(2)
 	assert_array(lines.map(func(e: Dictionary) -> Array: return [e.currency, e.price])) \
 			.contains_exactly_in_any_order([["findings", 60000], ["stock", 25000]])
+
+
+## A nuclear node's halo is the cabbage green and strong enough to read at a glance (user 2026-12-20:
+## the first, faint one went unnoticed), on the projector's sheet and the farm TV alike.
+func test_the_nuclear_halo_is_a_clearly_visible_cabbage_green_on_every_sheet() -> void:
+	var trees: Array[UpgradeTree] = [auto_free(TREE.instantiate())]
+	for path: String in ["res://entities/projector/projector.tscn", "res://entities/farm_tree/farm_tree.tscn"]:
+		var host: Node = auto_free(load(path).instantiate())
+		trees.append(host.find_child("Tree", true, false) as UpgradeTree)
+	for tree: UpgradeTree in trees:
+		var glow := tree.nuclear_glow
+		assert_float(glow.g).is_greater(maxf(glow.r, glow.b) + 0.3)
+		assert_float(glow.a).is_greater_equal(0.5)
+	assert_float(UpgradeTree.NUCLEAR_RING * UpgradeTree.NUCLEAR_RINGS).is_greater_equal(0.5)

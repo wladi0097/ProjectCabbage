@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/OswaldSuperscripts.ttf" id="3_sup"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/tally_tick_2.wav" id="4_tick"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_switch.wav" id="5_switch"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/projector_approve.wav" id="6_bought"]
 
 [sub_resource type="StyleBoxFlat" id="Sheet"]
 content_margin_left = 22.0
@@ -616,4 +617,9 @@ bus = &"SfxSpace"
 [node name="Switch" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_switch")
 volume_db = -1.5
+bus = &"SfxSpace"
+
+[node name="Bought" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_bought")
+volume_db = -0.5
 bus = &"SfxSpace"

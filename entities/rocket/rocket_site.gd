@@ -77,11 +77,6 @@ const PRESS_TIME := 0.3
 ## lands at lift_off_time() (4.5 s): the recording's contract.
 const COUNT_FROM := 3
 const IGNITION_AT := 1
-## Extra lines on the slip under the count, by counts left.
-const COUNT_NOTES := {
-	COUNT_FROM: "Launch sequence initiated. Please remain at your desk.",
-	IGNITION_AT: "Ignition. Do not press the button again.",
-}
 const LIFT_OFF_LINE := "LIFT-OFF. No further action is required."
 ## Where the countdown slip stands, from the launch post: off to its right, clear of the rocket.
 const COUNT_SLIP := Vector3(3.4, 1.4, 0)
@@ -131,7 +126,7 @@ var _pressing := 0.0
 ## The top of the red button, where the fingertip goes (it dips with the cap).
 @onready var _press_tip: Node3D = $Console/CapRest/Cap/Press
 @onready var _desk_sign: StaticBody3D = $DeskSign
-## Hovered, the TO DESK sign lifts a touch and its arrow slides toward the desk (its "hover" animation).
+## Hovered, the TO DESK sign's arrow slides toward the desk (its "hover" animation) with the desk buttons' hover tick (`SignTick`).
 @onready var _sign_hover: AnimationPlayer = $DeskSign/Hover
 var _sign_lit := false
 @onready var _lamps: Array[MeshInstance3D] = [$Console/Lamp1, $Console/Lamp2, $Console/Lamp3]
@@ -343,11 +338,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if button.pressed and _dragging < 0:
-		var hit := _pick()
+		var hit := _pick(button.position)  # The event's own pixel, in this viewport.
 		if hit == _console:
 			press()
 			get_viewport().set_input_as_handled()
 		elif hit == _desk_sign:
+			$Press.play()  # The desk button's clack, as on the map table's TO DESK.
 			to_desk.emit()
 			get_viewport().set_input_as_handled()
 		elif hit != null:
@@ -504,6 +500,7 @@ func _light_sign(on: bool) -> void:
 		return
 	_sign_lit = on
 	if on:
+		$SignTick.play()
 		_sign_hover.play(&"hover")
 	else:
 		_sign_hover.play_backwards(&"hover")
@@ -630,14 +627,11 @@ func lift_off_time() -> float:
 	return COUNT_FROM * countdown_step
 
 
-## The slip's text with `left` counts to go: the count (and its note), LIFT_OFF_LINE on zero.
+## The slip's text with `left` counts to go: only the count, LIFT_OFF_LINE on zero.
 static func countdown_line(left: int) -> String:
 	if left <= 0:
 		return TranslationServer.translate(LIFT_OFF_LINE)
-	var line := TranslationServer.translate("T-MINUS %d") % left
-	if COUNT_NOTES.has(left):
-		line += "\n" + TranslationServer.translate(COUNT_NOTES[left])
-	return line
+	return TranslationServer.translate("T-MINUS %d") % left
 
 
 ## The red button: counts down from COUNT_FROM (see the class notes), the rocket lifts off on zero

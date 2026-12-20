@@ -307,6 +307,15 @@ func test_catching_a_cabbage_in_flight_counts_a_catch_and_ends_the_flight() -> v
 	assert_bool((cabbage.get_node("Interactable") as Interactable).catchable).is_false()
 
 
+func test_touching_a_cabbage_starts_the_wait_again() -> void:
+	var cabbage := spawn()
+	cabbage.set_physics_process(false)
+	SaveManager.save.hands_off = 200.0
+	(cabbage.get_node("Interactable") as Interactable).grabbed.emit()
+
+	assert_float(SaveManager.save.hands_off).is_equal(0.0)
+
+
 func test_a_cabbage_grabbed_near_the_top_of_its_toss_at_the_hands_height_counts_a_catch() -> void:
 	var cabbage := spawn()
 	cabbage.set_physics_process(false)
@@ -1140,3 +1149,47 @@ func test_stink_lines_ride_with_the_head_but_keep_rising_up_however_it_tumbles()
 func _step(seconds: float) -> void:
 	for tween in get_tree().get_processed_tweens():
 		tween.custom_step(seconds)
+
+
+func test_a_cabbage_off_the_chute_has_not_touched_the_desk_until_it_lands_on_it() -> void:
+	var cabbage := flying_at(1.0)
+	cabbage.body_entered.emit(desk())  # Grazing the ramp's lip, up high.
+	cabbage.body_entered.emit(flying_at(1.0))
+
+	assert_bool(cabbage.touched_desk).is_false()
+
+	cabbage.global_position.y = 0.85
+	cabbage.body_entered.emit(desk())
+
+	assert_bool(cabbage.touched_desk).is_true()
+
+
+func test_a_cabbage_lying_on_the_desk_has_touched_it_even_when_not_flying() -> void:
+	var cabbage := flying_at(0.85)
+	cabbage.in_flight = false
+	cabbage.body_entered.emit(desk())
+
+	assert_bool(cabbage.touched_desk).is_true()
+
+
+func test_a_flying_cabbage_coming_to_rest_atop_a_pile_counts_as_touching_the_desk() -> void:
+	var cabbage := flying_at(1.05)
+	for i in 30:
+		cabbage._physics_process(1.0 / 60.0)
+
+	assert_bool(cabbage.touched_desk).is_true()
+
+
+func test_a_rotten_cabbage_shows_the_condense_a_regular_one_holds_though_it_holds_one() -> void:
+	assert_int(CabbageScript.shown_count(1, true, 32)).is_equal(32)
+	assert_int(CabbageScript.shown_count(32, false, 32)).is_equal(32)
+	assert_int(CabbageScript.shown_count(1, true, 1)).is_equal(1)  # Before CONDENSE: no number.
+
+
+func test_a_rotten_cabbage_spawned_after_condense_shows_its_number() -> void:
+	SaveManager.save.condense = 32
+	var cabbage: Cabbage = SCENE.instantiate()
+	cabbage.rotten = true
+	add_child(auto_free(cabbage))
+	assert_int(cabbage.units).is_equal(1)
+	assert_bool(cabbage.get_node("Number").visible).is_true()

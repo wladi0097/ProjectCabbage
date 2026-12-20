@@ -174,9 +174,10 @@ static func acceptance_for(chance: float, is_mini: bool) -> float:
 	return minf(1.0, chance * MINI_ACCEPTANCE) if is_mini else chance
 
 
-## Coins taken for selling a rotten unit at `price`, out of `available`: FINE times the price, at most all.
-static func fine_for(price: int, available: int) -> int:
-	return mini(FINE * price, available)
+## Coins taken for selling a rotten unit at `price`, out of `available`: FINE times the price times
+## `condense` (save.condense: a rotten one stakes what a condensed one holds, Cabbage.shown_count), at most all.
+static func fine_for(price: int, available: int, condense := 1) -> int:
+	return mini(FINE * maxi(condense, 1) * price, available)
 
 
 ## The gap's x span a sale can go out through (narrower once the QA bay is in).
@@ -273,11 +274,11 @@ func _judge(cabbage: Cabbage) -> void:
 
 
 ## A rotten `cabbage` is fined, sold at the window or `burst` on the desk: it leaves the stock and
-## fine_for the chalked price comes off the tally.
+## fine_for the chalked price (times save.condense) comes off the tally.
 func fine(cabbage: Cabbage, burst := false) -> void:
 	var save := SaveManager.save
 	cabbage.leave_stock(save)
-	var taken := fine_for(save.sale_price, save.coins)
+	var taken := fine_for(save.sale_price, save.coins, save.condense)
 	save.coins -= taken
 	save.fines += 1
 	fined.emit(cabbage, taken, burst)

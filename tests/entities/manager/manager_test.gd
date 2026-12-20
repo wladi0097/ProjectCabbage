@@ -650,3 +650,53 @@ func test_a_missed_quota_gets_one_disappointed_rap_on_the_glass() -> void:
 
 	assert_bool((manager.get_node("Rap") as AudioStreamPlayer).playing).is_true()
 	assert_bool((manager.get_node("Approve") as AudioStreamPlayer).playing).is_false()
+
+
+## User 2026-12-20, nuclear: OUT OF OFFICE stops his clock while the camera is off the desk.
+func test_out_of_office_stops_his_clock_only_while_you_are_away_from_the_desk() -> void:
+	var save := SaveGame.new()
+	assert_bool(Manager.clock_runs(save, true)).is_true()
+	save.tree_bought.append(Manager.AWAY_NODE)
+	assert_bool(Manager.clock_runs(save, true)).is_false()
+	assert_bool(Manager.clock_runs(save, false)).is_true()
+
+
+func test_with_out_of_office_his_quota_waits_while_the_camera_is_at_the_map_or_farm() -> void:
+	var manager := _manager()
+	SaveManager.save.tree_bought.append(Manager.AWAY_NODE)
+	_asking(manager)
+	var was_left := manager.left
+	LateGame.away = true
+	_run(manager, 10.0)
+	LateGame.away = false
+	assert_float(manager.left).is_equal_approx(was_left, 0.01)
+	_run(manager, 5.0)
+	assert_float(manager.left).is_equal_approx(was_left - 5.0, 0.01)
+
+
+func test_a_gift_hands_him_a_share_of_the_stored_cabbages_for_more_time_once_a_visit() -> void:
+	var manager := _manager()
+	var save := SaveManager.save
+	save.storage_cap = 5000
+	save.stock = 1000
+	_asking(manager)
+	assert_bool(manager.give(save)).is_false()  # No gift bought yet.
+	save.tree_bought.append("manager_gift_1")
+	var was_left := manager.left
+	assert_bool(manager.give(save)).is_true()
+	_run(manager, STEP)
+	assert_int(save.stock).is_equal(900)
+	assert_float(manager.left).is_equal_approx(was_left + 10.0 - STEP, 0.01)
+	assert_bool(manager.give(save)).is_false()  # Once a visit.
+	assert_int(save.stock).is_equal(900)
+
+
+func test_the_dearer_gifts_take_fifteen_and_seventeen_percent_for_twenty_and_thirty_seconds() -> void:
+	var save := SaveGame.new()
+	assert_array(Manager.gift_for(save)).is_empty()
+	save.tree_bought.append_array(["manager_gift_1", "manager_gift_2"])
+	assert_array(Manager.gift_for(save)).is_equal(["manager_gift_2", 0.15, 20.0])
+	save.tree_bought.append("manager_gift_3")
+	assert_array(Manager.gift_for(save)).is_equal(["manager_gift_3", 0.17, 30.0])
+	assert_int(Manager.gift_size(1000, 0.17)).is_equal(170)
+	assert_int(Manager.gift_size(3, 0.1)).is_equal(1)

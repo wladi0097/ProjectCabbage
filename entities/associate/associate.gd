@@ -24,6 +24,8 @@ extends Node3D
 ## cabbage from where it stands, and only then back to its spot (throws_again).
 ## The HANDLING ASSIGNMENT SCHEDULE (entities/hand_schedule/) can strike cabbage kinds for either
 ## kind of hand: a hand never takes a struck kind (pick_target `forbidden`, struck).
+## With HAIR TRIGGER (projector, nuclear) a hand goes for a cabbage the moment it lands on the mat,
+## still rolling, and a free hand with nothing to take looks again every frame (reacts_at_once).
 
 enum Phase { IDLE, REACH, TAKE, CARRY, FOLLOW, FLINCH, WITHDRAW }
 
@@ -103,6 +105,9 @@ const FOLLOW_THROUGH := 0.12
 const REST_SPEED := 0.3
 ## No cabbage to take: look again after this many seconds.
 const RETRY := 1.0
+## HAIR TRIGGER (projector, nuclear): a hand goes for a cabbage the moment it touches the mat, rolling
+## or not, and an idle hand with no work looks again every frame, not every RETRY s (reacts_at_once).
+const AT_ONCE_NODE := "hands_on_contact"
 ## Hand wobble (m) while it is out.
 const WOBBLE := 0.012
 ## Snatched from: the hand jerks back this far, trembles for FLINCH_TIME, then withdraws.
@@ -255,8 +260,9 @@ static func add_hand(save: SaveGame) -> void:
 ## take research units first. A golden one only while `golden` (takes_golden).
 ## Never one whose kind is in `forbidden` (the handling schedule's list for this kind of hand,
 ## HandSchedule.forbidden): the schedule only takes away, on top of every rule above.
+## With `at_once` (reacts_at_once) a landed one counts even while it still rolls.
 static func pick_target(cabbages: Array, from: Vector3, held: Interactable, claimed: Array = [], skip_rotten := false,
-		for_research := false, lab := false, golden := false, forbidden := PackedStringArray()) -> Cabbage:
+		for_research := false, lab := false, golden := false, forbidden := PackedStringArray(), at_once := false) -> Cabbage:
 	var best: Cabbage = null
 	var best_score := INF
 	for cabbage: Cabbage in cabbages:
@@ -264,7 +270,7 @@ static func pick_target(cabbages: Array, from: Vector3, held: Interactable, clai
 		if claimed.has(cabbage) or ((skip_rotten or for_research) and cabbage.rotten) \
 				or (cabbage.golden and not golden) or forbidden.has(HandSchedule.kind_of(cabbage)) \
 				or cabbage.sold or cabbage.away or cabbage.freeze or cabbage.in_flight or not interactable.enabled \
-				or held == interactable or cabbage.linear_velocity.length() > REST_SPEED \
+				or held == interactable or (not at_once and cabbage.linear_velocity.length() > REST_SPEED) \
 				or SaleWindow.is_stray(cabbage.global_position):
 			continue
 		var score := from.distance_to(cabbage.global_position) + (PREFER if for_research and lab and not cabbage.research else 0.0)
@@ -299,6 +305,11 @@ static func struck(target: Variant, save: SaveGame, for_research: bool) -> bool:
 ## on the desk. Otherwise null, and the unit goes out of the window (a rotten one is fined there).
 static func bin_for(target: Cabbage, hands_bin: int, bin: RottenBin) -> RottenBin:
 	return bin if target.rotten and hands_bin > 0 and bin != null and bin.visible else null
+
+
+## HAIR TRIGGER is bought: hands go for a cabbage as soon as it lands (pick_target `at_once`, RETRY skipped).
+static func reacts_at_once(save: SaveGame) -> bool:
+	return save.tree_bought.has(AT_ONCE_NODE)
 
 
 ## Hands leave rotten units alone: the spoilage memo is stamped and they don't bin them yet. The
@@ -375,7 +386,7 @@ func _set_off() -> void:
 			* randf_range(1.0 - WAIT_JITTER, 1.0 + WAIT_JITTER)
 	_thrown = 0
 	if not _pick(_entry):
-		_wait = RETRY
+		_wait = 0.0 if reacts_at_once(save) else RETRY
 
 
 ## Goes for the nearest cabbage to `from` it may take (pick_target): aims and starts reaching. False
@@ -393,7 +404,8 @@ func _pick(from: Vector3) -> bool:
 	if research and (bay == null or not bay.has_room() or lab_trips >= save.qa_slots):
 		return false
 	_target = pick_target(get_tree().get_nodes_in_group(&"cabbages"), from, Hand.held, claimed, skips_rotten(save),
-			research, save.stamped.has("lab_priority"), takes_golden(save, research), HandSchedule.forbidden(save, research))
+			research, save.stamped.has("lab_priority"), takes_golden(save, research), HandSchedule.forbidden(save, research),
+			reacts_at_once(save))
 	if _target == null:
 		return false
 	if research:

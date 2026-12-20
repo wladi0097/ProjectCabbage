@@ -53,6 +53,14 @@ random_volume_offset_db = 1.5
 streams_count = 1
 stream_0/stream = ExtResource("sfx_console_drop")
 
+[sub_resource type="StandardMaterial3D" id="ScreenGlassMat"]
+albedo_color = Color(0.045, 0.05, 0.048, 1)
+roughness = 0.35
+
+[sub_resource type="QuadMesh" id="ScreenGlass"]
+material = SubResource("ScreenGlassMat")
+size = Vector2(0.44, 0.092)
+
 [sub_resource type="ConvexPolygonShape3D" id="BodyShape"]
 points = PackedVector3Array(0.091, 0.1, -0.05, -0.238, -0.085, -0.121, -0.206, -0.091, -0.105, -0.251, -0.062, 0.124, 0.241, -0.086, 0.119, 0.251, -0.062, -0.127, -0.19, 0.069, -0.112, 0.221, -0.009, 0.085, -0.191, 0.092, -0.033, 0.244, 0.014, -0.111, -0.211, -0.093, 0.104, 0.218, -0.093, -0.099, -0.243, 0.014, -0.112, -0.213, -0.017, 0.101, 0.251, -0.062, 0.124, 0.237, 0.021, -0.002, -0.251, -0.062, -0.127, 0.096, 0.085, -0.097, 0.211, -0.093, 0.104, -0.237, 0.021, -0.002, -0.198, 0.092, -0.065, 0.122, 0.092, -0.034, -0.241, -0.086, 0.119, 0.238, -0.085, -0.121, -0.218, -0.093, -0.1, 0.001, -0.017, 0.105, 0.236, -0.032, 0.108, -0.096, 0.085, -0.098, 0.13, 0.092, -0.042, -0.091, 0.1, -0.051, -0.236, -0.032, 0.108, 0.221, 0.021, 0.022)
 
@@ -95,6 +103,40 @@ pixel_size = 0.0006
 modulate = Color(1, 0.62, 0.18, 1)
 shaded = false
 texture = ExtResource("5_farm")
+
+[node name="RebelScreen" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4416, 0.8972, 0, -0.8972, 0.4416, -0.002, 0.0863, 0.0544)
+visible = false
+
+[node name="Glass" type="MeshInstance3D" parent="RebelScreen"]
+cast_shadow = 0
+mesh = SubResource("ScreenGlass")
+gi_mode = 2
+
+[node name="Status" type="Label3D" parent="RebelScreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0.001)
+pixel_size = 0.0005
+modulate = Color(0.56, 0.6, 0.56, 1)
+shaded = false
+text = "NO REBELS ON FILE"
+font_size = 48
+outline_size = 0
+
+[node name="FarmSign" type="Sprite3D" parent="RebelScreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, -0.019, 0.001)
+pixel_size = 0.0004
+modulate = Color(0.56, 0.6, 0.56, 1)
+shaded = false
+texture = ExtResource("5_farm")
+
+[node name="Count" type="Label3D" parent="RebelScreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, -0.019, 0.001)
+pixel_size = 0.0005
+modulate = Color(0.56, 0.6, 0.56, 1)
+shaded = false
+text = "0/24"
+font_size = 48
+outline_size = 0
 
 [node name="Lift" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_lift")

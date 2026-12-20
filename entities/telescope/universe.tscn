@@ -26,11 +26,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/head_office_beam.wav" id="23_beam"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_ours.svg" id="24_ship"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_theirs.svg" id="25_ship_rust"]
-[ext_resource type="Texture2D" path="res://assets/sprites/icons/share_full_icon.svg" id="27_share_full"]
-[ext_resource type="Texture2D" path="res://assets/sprites/icons/share_half_icon.svg" id="28_share_half"]
-[ext_resource type="Texture2D" path="res://assets/sprites/icons/share_quarter_icon.svg" id="29_share_quarter"]
-[ext_resource type="Texture2D" path="res://assets/sprites/icons/standing_order_icon.svg" id="30_standing_order"]
-[ext_resource type="Texture2D" path="res://assets/sprites/icons/cancel_standing_order_icon.svg" id="31_cancel_order"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -1877,163 +1872,19 @@ gi_mode = 0
 cast_shadow = 0
 material_override = SubResource("StandingInk")
 
-[node name="Share100" type="Label3D" parent="SurveyInput"]
+[node name="OverflowLine" type="MeshInstance3D" parent="SurveyInput"]
 visible = false
-auto_translate_mode = 2
 gi_mode = 0
 cast_shadow = 0
-pixel_size = 0.0007
-fixed_size = true
-billboard = 1
-no_depth_test = true
-render_priority = 15
-outline_render_priority = 14
-modulate = Color(0.78, 0.82, 0.8, 0.75)
-outline_modulate = Color(0.04, 0.045, 0.045, 0.94)
-text = "100%"
-font = SubResource("TabFont")
-font_size = 18
-outline_size = 20
-horizontal_alignment = 0
+material_override = SubResource("StandingPulseInk")
+mesh = SubResource("DragBox")
 
-[node name="Share50" type="Label3D" parent="SurveyInput"]
-visible = false
-auto_translate_mode = 2
-gi_mode = 0
-cast_shadow = 0
-pixel_size = 0.0007
-fixed_size = true
-billboard = 1
-no_depth_test = true
-render_priority = 15
-outline_render_priority = 14
-modulate = Color(0.78, 0.82, 0.8, 0.75)
-outline_modulate = Color(0.04, 0.045, 0.045, 0.94)
-text = "50%"
-font = SubResource("TabFont")
-font_size = 18
-outline_size = 20
-horizontal_alignment = 0
-
-[node name="Share25" type="Label3D" parent="SurveyInput"]
-visible = false
-auto_translate_mode = 2
-gi_mode = 0
-cast_shadow = 0
-pixel_size = 0.0007
-fixed_size = true
-billboard = 1
-no_depth_test = true
-render_priority = 15
-outline_render_priority = 14
-modulate = Color(0.78, 0.82, 0.8, 0.75)
-outline_modulate = Color(0.04, 0.045, 0.045, 0.94)
-text = "25%"
-font = SubResource("TabFont")
-font_size = 18
-outline_size = 20
-horizontal_alignment = 0
-
-[node name="StandingTab" type="Label3D" parent="SurveyInput"]
+[node name="OverflowTip" type="MeshInstance3D" parent="SurveyInput"]
 visible = false
 gi_mode = 0
 cast_shadow = 0
-pixel_size = 0.0007
-fixed_size = true
-billboard = 1
-no_depth_test = true
-render_priority = 15
-outline_render_priority = 14
-modulate = Color(0.78, 0.82, 0.8, 0.75)
-outline_modulate = Color(0.04, 0.045, 0.045, 0.94)
-text = "OVERFLOW"
-font = SubResource("TabFont")
-font_size = 18
-outline_size = 20
-horizontal_alignment = 0
-
-[node name="Dot100" type="Sprite3D" parent="SurveyInput"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-modulate = Color(1, 1, 1, 0.8)
-pixel_size = 0.00042
-billboard = 1
-fixed_size = true
-no_depth_test = true
-render_priority = 16
-texture_filter = 4
-texture = ExtResource("27_share_full")
-
-[node name="Dot50" type="Sprite3D" parent="SurveyInput"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-modulate = Color(1, 1, 1, 0.8)
-pixel_size = 0.00042
-billboard = 1
-fixed_size = true
-no_depth_test = true
-render_priority = 16
-texture_filter = 4
-texture = ExtResource("28_share_half")
-
-[node name="Dot25" type="Sprite3D" parent="SurveyInput"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-modulate = Color(1, 1, 1, 0.8)
-pixel_size = 0.00042
-billboard = 1
-fixed_size = true
-no_depth_test = true
-render_priority = 16
-texture_filter = 4
-texture = ExtResource("29_share_quarter")
-
-[node name="DotRoute" type="Sprite3D" parent="SurveyInput"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-modulate = Color(1, 1, 1, 0.8)
-pixel_size = 0.00042
-billboard = 1
-fixed_size = true
-no_depth_test = true
-render_priority = 16
-texture_filter = 4
-texture = ExtResource("30_standing_order")
-
-[node name="CancelTab" type="Label3D" parent="SurveyInput"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-pixel_size = 0.0007
-fixed_size = true
-billboard = 1
-no_depth_test = true
-render_priority = 15
-outline_render_priority = 14
-modulate = Color(0.78, 0.82, 0.8, 0.75)
-outline_modulate = Color(0.04, 0.045, 0.045, 0.94)
-text = "CANCEL OVERFLOW"
-font = SubResource("TabFont")
-font_size = 18
-outline_size = 20
-horizontal_alignment = 0
-
-[node name="DotCancel" type="Sprite3D" parent="SurveyInput"]
-visible = false
-gi_mode = 0
-cast_shadow = 0
-modulate = Color(1, 1, 1, 0.8)
-pixel_size = 0.00042
-billboard = 1
-fixed_size = true
-no_depth_test = true
-render_priority = 16
-texture_filter = 4
-texture = ExtResource("31_cancel_order")
+material_override = SubResource("StandingPulseInk")
+mesh = SubResource("DragPoint")
 
 [node name="StandingPaused" type="MeshInstance3D" parent="SurveyInput"]
 visible = false
