@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- A wall clock at ten past: time, an ETA. Flat white: a modulate inks it (telescope icon set, TelescopeView.ICONS). -->
+  <path fill="#fff" fill-rule="evenodd" d="M32 4 A28 28 0 1 1 31.99 4 Z M32 11 A21 21 0 1 0 32.01 11 Z"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M32 32 V17"/><path d="M32 32 L43 38"/></g>
+</svg>

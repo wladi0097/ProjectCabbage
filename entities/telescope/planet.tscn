@@ -6,9 +6,21 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 [ext_resource type="Shader" path="res://assets/shaders/survey_progress.gdshader" id="5_progress"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSansJP.ttf" id="6_tick"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_state_ring.gdshader" id="7_state_ring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/defence.svg" id="8_effort"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/fight.svg" id="9_fight"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/hiring.svg" id="10_hiring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/not_hiring.svg" id="11_not_hiring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/full.svg" id="12_full"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/standing_order_icon.svg" id="13_routed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/picket.svg" id="14_picket"]
 
 [sub_resource type="FontVariation" id="ArrowFont"]
 base_font = ExtResource("4_font")
+
+[sub_resource type="FontVariation" id="NameFont"]
+base_font = ExtResource("4_font")
+variation_transform = Transform2D(1, 0.22, 0, 1, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Rim"]
 shader = ExtResource("2_rim")
@@ -51,9 +63,21 @@ shader = ExtResource("5_progress")
 material = SubResource("ProgressInk")
 size = Vector2(2, 2)
 
+[sub_resource type="ShaderMaterial" id="StateRingInk"]
+render_priority = 7
+shader = ExtResource("7_state_ring")
+
+[sub_resource type="QuadMesh" id="StateRingQuad"]
+material = SubResource("StateRingInk")
+size = Vector2(2, 2)
+
 [node name="Planet" type="Node3D"]
 script = ExtResource("1_script")
 rim = SubResource("Rim")
+need_icon = ExtResource("8_effort")
+fight_icon = ExtResource("9_fight")
+hire_icon = ExtResource("10_hiring")
+full_hire_icon = ExtResource("11_not_hiring")
 
 [node name="Ring" type="MeshInstance3D" parent="."]
 gi_mode = 0
@@ -73,11 +97,11 @@ billboard = 1
 no_depth_test = true
 render_priority = 10
 outline_render_priority = 9
-modulate = Color(0.72, 0.75, 0.72, 0.95)
+modulate = Color(0.58, 0.61, 0.59, 0.85)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
-font = ExtResource("4_font")
-font_size = 22
-outline_size = 6
+font = SubResource("NameFont")
+font_size = 16
+outline_size = 5
 
 [node name="Count" type="Label3D" parent="Body"]
 visible = false
@@ -92,24 +116,6 @@ no_depth_test = true
 render_priority = 10
 outline_render_priority = 9
 modulate = Color(0.74, 0.88, 0.64, 1)
-outline_modulate = Color(0.03, 0.035, 0.035, 1)
-font = SubResource("ArrowFont")
-font_size = 19
-outline_size = 6
-
-[node name="Coming" type="Label3D" parent="Body"]
-visible = false
-auto_translate_mode = 2
-gi_mode = 0
-cast_shadow = 0
-offset = Vector2(0, 30)
-pixel_size = 0.0007
-fixed_size = true
-billboard = 1
-no_depth_test = true
-render_priority = 10
-outline_render_priority = 9
-modulate = Color(0.62, 0.76, 0.58, 0.95)
 outline_modulate = Color(0.03, 0.035, 0.035, 1)
 font = SubResource("ArrowFont")
 font_size = 19
@@ -199,24 +205,17 @@ font = ExtResource("6_tick")
 font_size = 22
 outline_size = 6
 
-[node name="Alert" type="Label3D" parent="Body"]
+[node name="Alert" type="Sprite3D" parent="Body"]
 visible = false
-auto_translate_mode = 2
 gi_mode = 0
 cast_shadow = 0
-offset = Vector2(0, 0)
-pixel_size = 0.0007
-fixed_size = true
+modulate = Color(0.88, 0.62, 0.52, 1)
+pixel_size = 0.0003
 billboard = 1
+fixed_size = true
 no_depth_test = true
 render_priority = 11
-outline_render_priority = 9
-modulate = Color(0.88, 0.62, 0.52, 1)
-outline_modulate = Color(0.03, 0.035, 0.035, 1)
-text = "⚠"
-font = ExtResource("6_tick")
-font_size = 32
-outline_size = 9
+texture = ExtResource("14_picket")
 
 [node name="Threat" type="Label3D" parent="Body"]
 visible = false
@@ -253,3 +252,86 @@ outline_modulate = Color(0.03, 0.035, 0.035, 1)
 font = SubResource("ArrowFont")
 font_size = 30
 outline_size = 8
+
+[node name="StateRing" type="MeshInstance3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("StateRingQuad")
+
+[node name="Mark" type="Sprite3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(0.6, 0.62, 0.6, 0.9)
+pixel_size = 0.000197
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 10
+texture = ExtResource("8_effort")
+
+[node name="Hire" type="Sprite3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(0.74, 0.88, 0.64, 1)
+pixel_size = 0.000197
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 10
+texture = ExtResource("10_hiring")
+
+[node name="HireNote" type="Label3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+pixel_size = 0.0007
+fixed_size = true
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+modulate = Color(0.6, 0.62, 0.6, 0.9)
+outline_modulate = Color(0.03, 0.035, 0.035, 1)
+text = "FULL"
+font = SubResource("ArrowFont")
+font_size = 15
+outline_size = 6
+
+[node name="Full" type="Sprite3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(0.74, 0.88, 0.64, 1)
+pixel_size = 0.000175
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 11
+texture = ExtResource("12_full")
+
+[node name="Routed" type="Sprite3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 1)
+pixel_size = 0.000219
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 11
+texture = ExtResource("13_routed")
+
+[node name="Pop" type="Sprite3D" parent="Body"]
+visible = false
+gi_mode = 0
+cast_shadow = 0
+modulate = Color(0.88, 0.62, 0.52, 1)
+pixel_size = 0.00045
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 12
+texture = ExtResource("14_picket")

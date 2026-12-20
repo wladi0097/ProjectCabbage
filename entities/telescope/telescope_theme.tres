@@ -1,0 +1,414 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="1_oswald"]
+[ext_resource type="SystemFont" path="res://assets/fonts/terminal_font.tres" id="2_mono"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/slider_grabber.svg" id="3_grab"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/slider_tick.svg" id="4_tick"]
+
+[sub_resource type="StyleBoxEmpty" id="None"]
+
+[sub_resource type="StyleBoxLine" id="Divider"]
+color = Color(0.13, 0.15, 0.14, 0.25)
+thickness = 1
+vertical = true
+
+[sub_resource type="StyleBoxFlat" id="SlipTop"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+border_width_top = 1
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxFlat" id="SlipBottom"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8
+shadow_offset = Vector2(0, 0)
+border_width_bottom = 1
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="Stamp"]
+content_margin_left = 10.0
+content_margin_top = 1.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="ChipOurs"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.5, 0.12, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="ChipRival"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.17, 0.12, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="ChipGrey"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Key"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.78, 0.79, 0.75, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 0.7)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="KeyHover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.83, 0.84, 0.8, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="KeyOn"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.5, 0.52, 0.48, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Tab"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.13, 0.15, 0.14, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8
+shadow_offset = Vector2(0, 0)
+border_width_bottom = 1
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="TabHover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.79, 0.8, 0.76, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8
+shadow_offset = Vector2(0, 0)
+border_width_bottom = 1
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="TabOn"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.5, 0.52, 0.48, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8
+border_width_bottom = 2
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+content_margin_left = 0.0
+content_margin_top = 4.0
+content_margin_right = 0.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.15, 0.14, 0.14)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13, 0.15, 0.14, 0.6)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="Fill"]
+content_margin_left = 0.0
+content_margin_top = 4.0
+content_margin_right = 0.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="CardGood"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.25, 0.5, 0.12, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="CardRisky"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.66, 0.46, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="CardBad"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.72, 0.73, 0.69, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.55, 0.12, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="OverflowFrame"]
+draw_center = false
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.82, 0.86, 0.84, 0.75)
+expand_margin_left = 0.0
+
+[resource]
+default_font = ExtResource("1_oswald")
+default_font_size = 18
+Button/colors/font_color = Color(0.13, 0.15, 0.14, 1)
+Button/colors/font_hover_color = Color(0.13, 0.15, 0.14, 1)
+Button/colors/font_pressed_color = Color(0.13, 0.15, 0.14, 1)
+Button/colors/font_hover_pressed_color = Color(0.13, 0.15, 0.14, 1)
+Button/colors/icon_normal_color = Color(1, 1, 1, 1)
+Button/colors/icon_hover_color = Color(1, 1, 1, 1)
+Button/colors/icon_pressed_color = Color(1, 1, 1, 1)
+Button/colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+Button/constants/h_separation = 7
+Button/constants/icon_max_width = 18
+Button/font_sizes/font_size = 18
+Button/styles/disabled = SubResource("Key")
+Button/styles/focus = SubResource("None")
+Button/styles/hover = SubResource("KeyHover")
+Button/styles/hover_pressed = SubResource("KeyOn")
+Button/styles/normal = SubResource("Key")
+Button/styles/pressed = SubResource("KeyOn")
+HSlider/icons/grabber = ExtResource("3_grab")
+HSlider/icons/grabber_highlight = ExtResource("3_grab")
+HSlider/icons/tick = ExtResource("4_tick")
+HSlider/styles/grabber_area = SubResource("Fill")
+HSlider/styles/grabber_area_highlight = SubResource("Fill")
+HSlider/styles/slider = SubResource("Track")
+Label/colors/font_color = Color(0.13, 0.15, 0.14, 1)
+VSeparator/constants/separation = 1
+VSeparator/styles/separator = SubResource("Divider")
+ProgressBar/styles/background = SubResource("Track")
+ProgressBar/styles/fill = SubResource("Fill")
+ScopeCaption/base_type = &"Label"
+ScopeCaption/colors/font_color = Color(0.13, 0.15, 0.14, 0.85)
+ScopeCaption/font_sizes/font_size = 14
+ScopeCaption/fonts/font = ExtResource("2_mono")
+ScopeCard/base_type = &"PanelContainer"
+ScopeCard/styles/panel = SubResource("Card")
+ScopeCardBad/base_type = &"PanelContainer"
+ScopeCardBad/styles/panel = SubResource("CardBad")
+ScopeCardGood/base_type = &"PanelContainer"
+ScopeCardGood/styles/panel = SubResource("CardGood")
+ScopeCardRisky/base_type = &"PanelContainer"
+ScopeCardRisky/styles/panel = SubResource("CardRisky")
+ScopeOverflowFrame/base_type = &"Panel"
+ScopeOverflowFrame/styles/panel = SubResource("OverflowFrame")
+ScopeChipGrey/base_type = &"Label"
+ScopeChipGrey/font_sizes/font_size = 15
+ScopeChipGrey/styles/normal = SubResource("ChipGrey")
+ScopeChipOurs/base_type = &"Label"
+ScopeChipOurs/colors/font_color = Color(0.25, 0.5, 0.12, 1)
+ScopeChipOurs/font_sizes/font_size = 15
+ScopeChipOurs/styles/normal = SubResource("ChipOurs")
+ScopeChipRival/base_type = &"Label"
+ScopeChipRival/colors/font_color = Color(0.5, 0.17, 0.12, 1)
+ScopeChipRival/font_sizes/font_size = 15
+ScopeChipRival/styles/normal = SubResource("ChipRival")
+ScopeFigure/base_type = &"Label"
+ScopeFigure/font_sizes/font_size = 25
+ScopeFine/base_type = &"Label"
+ScopeFine/font_sizes/font_size = 14
+ScopeFine/fonts/font = ExtResource("2_mono")
+ScopeKey/base_type = &"Label"
+ScopeKey/colors/font_color = Color(0.13, 0.15, 0.14, 0.85)
+ScopeKey/font_sizes/font_size = 14
+ScopeKey/fonts/font = ExtResource("2_mono")
+ScopeSlipBottom/base_type = &"PanelContainer"
+ScopeSlipBottom/styles/panel = SubResource("SlipBottom")
+ScopeSlipTop/base_type = &"PanelContainer"
+ScopeSlipTop/styles/panel = SubResource("SlipTop")
+ScopeStamp/base_type = &"Label"
+ScopeStamp/font_sizes/font_size = 18
+ScopeStamp/styles/normal = SubResource("Stamp")
+ScopeTab/base_type = &"Button"
+ScopeTab/styles/hover = SubResource("TabHover")
+ScopeTab/styles/hover_pressed = SubResource("TabOn")
+ScopeTab/styles/normal = SubResource("Tab")
+ScopeTab/styles/pressed = SubResource("TabOn")
+ScopeValue/base_type = &"Label"
+ScopeValue/font_sizes/font_size = 18
+ScopeWarn/base_type = &"Label"
+ScopeWarn/colors/font_color = Color(0.55, 0.12, 0.1, 1)
+ScopeWarn/font_sizes/font_size = 17

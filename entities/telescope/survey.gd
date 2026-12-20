@@ -6,7 +6,7 @@ extends RefCounted
 ## `load_from(save)` and `load_board(planets)` once, then `step(delta)` every frame, also with the view
 ## closed. Universe reads `angle`, `owner`, `progress` and `fleets` to draw it. Numbers come from
 ## tools/survey_sim.py (tuned by `pace.py check`): change them only together with the sim.
-## SYSTEM (slice 1) and GALAXY (slice 2: lanes, walkouts, UNAFFILIATED raids, clashes, commendations,
+## SYSTEM (slice 1) and GALAXY (slice 2: lanes, walkouts, UNAFFILIATED raids, clashes,
 ## incidents, the merger and the tier turn). UNIVERSE (slice 3): THE HOLDINGS (1 to 3 shots each) and
 ## THE HEAD OFFICE station (turn, charge, click queue, directives).
 
@@ -19,7 +19,7 @@ signal holding_signed(index: int, signed: int, needed: int)
 ## The tier sealed (can_seal): it files itself, no dial. The listener loads the next tier's Planets
 ## and calls advance(planets). After a reload a sealed board that never turned sends it once more.
 signal tier_sealed(tier: int)
-## A line for the survey tape (incidents, walkouts, the merger), shown under the slip (TelescopeView.show_tape).
+## A line for the survey tape (incidents, walkouts, the merger); the view no longer shows it (user 2026-12-20: state, not news).
 signal taped(line: String)
 ## A clash or raid was fought (Universe.fight plays it on the board; the outcome is already settled).
 signal fought(fight: Fight)
@@ -62,9 +62,8 @@ const INTERN_WORK := 8.0  # tools/survey_sim.py: 4 never finishes GALAXY, 8 a 10
 const SPEED := 0.07 / 3.0
 const TIER_PACE: Array[float] = [1.0, 0.5, 0.25]
 ## A drag sends the survey slider's share of the body's whole drones (save.survey_send_share, HAND
-## by default), Shift+drag SHARE of them, never less than one. The slider runs SEND_MIN..1 in SEND_STEP steps.
+## by default), never less than one. The slider runs SEND_MIN..1 in SEND_STEP steps.
 const HAND := 1.0
-const SHARE := 0.5
 const SEND_MIN := 0.05
 const SEND_STEP := 0.05
 ## A hand send costs from GALAXY on (user 2026-12-20; SYSTEM stays free, OVERFLOW always is): coins in
@@ -102,9 +101,9 @@ const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
 ## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8,
-## UNIVERSE: AUBERGINE CAPITAL's 64.1177 on the doubled board, drawn 1.3 times wider; GALAXY: PEA-SEUS H's 60.07).
+## UNIVERSE: AUBERGINE CAPITAL's 64.1177 on the doubled board, drawn 1.3 times wider; GALAXY: PEA-SEUS K's 60.054).
 ## SYSTEM flights are measured in it.
-const BOARD_WIDTH: Array[float] = [94.0, 120.1309, 128.2354]
+const BOARD_WIDTH: Array[float] = [94.0, 120.108, 128.2354]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
@@ -168,20 +167,11 @@ const RAID_WARN := 8.0
 const THEIRS := 1.75
 const RETAKE := 0.25
 const GRIEVANCE_OLD := 60.0
-## A won battle pays at most this many commendations (one per speck destroyed).
-const COMMEND_MAX := 200
 ## Battles are numbered from here.
 const INCIDENT_FIRST := 4117
 const INCIDENT_NAMES: Array[String] = ["Q3 ALIGNMENT", "RESTRUCTURING", "TOWN HALL", "PERFORMANCE REVIEW",
 		"RIGHTSIZING", "TRUST FALL", "LISTENING SESSION", "HOSTILE TAKEOVER", "EXIT INTERVIEW", "GARDEN LEAVE",
 		"MANDATORY FUN DAY", "BRING YOUR DRONE TO WORK DAY"]
-
-## SUGGESTION BOX (HUMAN RESOURCES): every SUGGESTION_EVERY s the tape files the next of SUGGESTIONS,
-## numbered from 1 (save.suggestions_filed), in turn.
-const SUGGESTION_EVERY := 60.0
-const SUGGESTIONS: Array[String] = ["INSTALL A SECOND MOON FOR MORALE", "REPLACE THE VACUUM WITH OPEN-PLAN SEATING",
-		"RENAME GRAVITY TO DOWNWARD ALIGNMENT", "ONE FREE CABBAGE PER THOUSAND LIGHT YEARS", "SHORTER LIGHT YEARS",
-		"A CABBAGE FOR EVERY STAR. THEN A SECOND ONE", "CASUAL FRIDAYS FOR THE OUTER ARM", "FEWER SUGGESTIONS"]
 
 ## Desk cards the sim reads (UpgradeDesk.CARDS, stamped).
 const CARD_DRONE := UpgradeDesk.DRONE_CARD
@@ -226,20 +216,19 @@ class Fleet:
 	var sent: float
 	var arrive: float
 	var hand: bool
-	## Drone 1 rides in it (EMPLOYEE OF THE MONTH's tag and trail follow it).
+	## Drone 1 rides in it (EMPLOYEE OF THE MONTH's trail follows it).
 	var drone_1: bool
 	## The bodies it flies through, source to target (lane boards; [source, target] on SYSTEM).
 	var path: PackedInt32Array
 
 
 ## A battle as the view plays it: at which body, on which tier, when (sim s), won or lost, the
-## commendations paid, and each side's drones going in and left after (the sim's result).
+## and each side's drones going in and left after (the sim's result).
 class Fight:
 	var body: int
 	var tier: int
 	var at: float
 	var won: bool
-	var paid: int
 	var ours_in: float
 	var ours_out: float
 	var theirs_in: float
@@ -294,8 +283,6 @@ var walk_at := -1.0
 var walk_from := -1
 var last_walk := -WALK_GAP
 var raid_next := RAID_EVERY
-## Seconds to the next suggestion (not saved: a load waits a full SUGGESTION_EVERY).
-var suggest_in := SUGGESTION_EVERY
 ## The body the last tape line named (-1: none) and when (_tape; Universe pulses it for a few seconds).
 ## Not saved.
 var flagged := -1
@@ -320,8 +307,6 @@ var _beam := 0.0
 ## The cluster the last directive went to (the beam is drawn that long while station_firing; -1:
 ## none yet). Not saved.
 var beam_target := -1
-## A MINUTE'S SILENCE was running at the last step (its end prints on the tape). Not saved.
-var _quiet := false
 ## holding_rank by index for the board loaded (empty: not ranked yet). Not saved.
 var _rank := PackedInt32Array()
 
@@ -438,7 +423,7 @@ static func spec_mult(of: SaveGame, stat: String) -> float:
 	return 1.0 + POINT * spec_points(of, stat)
 
 
-## An HR chain of the SURVEY tree (SurveyTree.STEP: hazard, commend, retention) to the power of its level.
+## An HR chain of the SURVEY tree (SurveyTree.STEP: hazard, retention) to the power of its level.
 static func hr_mult(of: SaveGame, chain: String) -> float:
 	return SurveyTree.mult(of, chain)
 
@@ -482,14 +467,6 @@ static func combat_point(of: SaveGame) -> float:
 	if SurveyTree.level(of, "crossfunc") > 0:
 		return 0.25
 	return 0.15 if stamped(of, CARD_AGILE) else 0.1
-
-
-## Commendations a won battle on board `on_tier` pays for `destroyed` enemy drones: one per speck, at
-## most COMMEND_MAX, × COMMENDATION SCHEDULE; half for a battle the player did not send (a raid held,
-## an OVERFLOW clash). From the first battle on (the FILE THE INCIDENTS card that once switched them on is retired).
-static func commendations_for(of: SaveGame, destroyed: float, on_tier: int, hand: bool) -> int:
-	var paid := floorf(minf(COMMEND_MAX, destroyed / SPECK[on_tier])) * hr_mult(of, "commend")  # minf first: UNIVERSE fleets overflow an int.
-	return int(paid if hand else paid * 0.5)
 
 
 ## THE HEAD OFFICE: seconds to a base charge (SHORTER NOTICE PERIOD), radians a second it turns.
@@ -598,6 +575,11 @@ func fit_board() -> void:
 		if save != null:
 			write(save)
 		return
+	if tier == 1 and owner.size() == GALAXY_48.size() and size() == GALAXY_48[-1] + 1:
+		_trim_galaxy()
+		if save != null:
+			write(save)
+		return
 	var carried := 0.0
 	for i in owner.size():
 		if owner[i] != UNAFFILIATED:
@@ -607,6 +589,50 @@ func fit_board() -> void:
 	sealed = was_sealed
 	if save != null:
 		write(save)
+
+
+## The 48-node GALAXY's index on today's 38-node board (-1: one of the 10 filler bodies trimmed 2026-12-20,
+## tools/make_galaxy_board.py map).
+const GALAXY_48: Array[int] = [0, 1, 2, 3, 4, 5, 6, -1, 7, -1, 8, 9, -1, 10, 11, 12, -1, 13, -1, -1, 14, 15, 16, 17,
+		18, 19, 20, 21, 22, 23, -1, 24, -1, 25, 26, 27, 28, 29, 30, -1, 31, 32, 33, 34, -1, 35, 36, 37]
+
+
+## A GALAXY save from the 48-node board: every body left keeps its owner, drones, resistance, grievance
+## clock and route (a route to a trimmed body is dropped); interns on a trimmed body go home, pickets on
+## one walk off, and a walkout announced from one is called off.
+func _trim_galaxy() -> void:
+	var was_owner := owner
+	var was_resist := resist
+	var was_drones := drones
+	var was_standing := standing
+	var was_since := since
+	var n := size()
+	owner = PackedByteArray()
+	owner.resize(n)
+	resist = board_r0.duplicate()
+	drones = PackedFloat64Array()
+	drones.resize(n)
+	standing = PackedInt32Array()
+	standing.resize(n)
+	since = PackedFloat64Array()
+	since.resize(n)
+	signoffs = PackedByteArray()
+	signoffs.resize(n)  # UNIVERSE's: none on GALAXY.
+	for old in GALAXY_48.size():
+		var k := GALAXY_48[old]
+		if k < 0:
+			if was_owner[old] != UNAFFILIATED:
+				drones[0] += was_drones[old]
+			continue
+		owner[k] = was_owner[old]
+		resist[k] = was_resist[old]
+		drones[k] += was_drones[old]
+		since[k] = was_since[old]
+		var to := was_standing[old]
+		standing[k] = GALAXY_48[to] if to >= 0 else -1
+	walk_from = GALAXY_48[walk_from] if walk_from >= 0 else -1
+	if walk_from < 0:
+		walk_at = -1.0
 
 
 ## A UNIVERSE save from before the doubled board (37 nodes, 2026-11-29): the board only grew at the end
@@ -897,7 +923,7 @@ func flight_time(a: int, b: int) -> float:
 # ---------------------------------------------------------------- sends
 
 ## Sends from owned body `source` to `target`: floor(floor(drones) · share), never less than one (a
-## drag: all of them, HAND; Shift+drag: SHARE).
+## drag: the slider's, HAND by default).
 ## Refused (false) with under one drone (`refused` NO_STAFF), to a target not reachable (OUT_OF_SCOPE
 ## on SYSTEM, NO_STANDING on a lane board), or silently to itself or from a body not ours. Drone 1
 ## always goes with a send from where it waits. Drones parked on a grey body still converting it
@@ -1111,11 +1137,6 @@ func step(dt: float) -> void:
 		_drift(dt)
 		_raid()
 	_free_drone(dt)
-	_suggest(dt)
-	var quiet := SurveyTree.is_silent(save)
-	if _quiet and not quiet:  # A MINUTE'S SILENCE ran out: the music returns.
-		_tape(tr("60 SECONDS OBSERVED."))
-	_quiet = quiet
 	if tier == 2 and not sealed:
 		_station(dt)
 	if tier == 2 and not save.one_percent and owned_percent() >= 1.0:  # The ONE PERCENT boss paper.
@@ -1152,25 +1173,22 @@ func _tape(line: String, body := -1) -> void:
 	taped.emit(line)
 
 
-## SUGGESTION BOX: the next suggestion goes on the tape every SUGGESTION_EVERY s.
-func _suggest(dt: float) -> void:
-	if SurveyTree.level(save, "suggestion_box") == 0:
-		return
-	suggest_in -= dt
-	if suggest_in > 0.0:
-		return
-	suggest_in = SUGGESTION_EVERY
-	save.suggestions_filed += 1
-	var text := tr(SUGGESTIONS[(save.suggestions_filed - 1) % SUGGESTIONS.size()])
-	_tape(tr("SUGGESTION %04d: %s. FILED.") % [save.suggestions_filed, text])
-
-
 func _land() -> void:
 	for k in range(fleets.size() - 1, -1, -1):
 		var f := fleets[k]
 		if f.arrive > time:
 			continue
 		fleets.remove_at(k)
+		if owner[f.target] == UNAFFILIATED and not f.hand:  # OVERFLOW never starts a fight: picketed while it flew, it flies back.
+			var back := f.source if owner[f.source] == OURS else 0
+			f.path = route(f.target, back)
+			f.start_at = position(f.target)
+			f.sent = time
+			f.arrive = time + flight_time(f.target, back)
+			f.source = f.target
+			f.target = back
+			fleets.append(f)
+			continue
 		if f.drone_1:
 			drone_1 = f.target
 		if owner[f.target] == UNAFFILIATED:
@@ -1279,6 +1297,22 @@ func hire_rate(i: int) -> float:
 ## The most interns body i hires up to: CAP_SECONDS s of its own hiring (0 before the clause: nothing is hired).
 func hire_cap(i: int) -> float:
 	return CAP_SECONDS * hire_rate(i)
+
+
+## Whether body i is hiring now, as the board and the hover card show it (Planet.HIRE_*): none (not ours,
+## or nothing hired yet), hiring, or FULL (at its cap with no OVERFLOW route to send the rest: hiring stops).
+func hiring_state(i: int) -> int:
+	if owner[i] != OURS or hire_rate(i) <= 0.0:
+		return Planet.HIRE_NONE
+	return Planet.HIRE_FULL if not overflows(i) and drones[i] >= hire_cap(i) else Planet.HIRE_ON
+
+
+## Body i of ours stands at its cap (the full tick on its ring): at it with no route, or routed and
+## holding at least its reserve (the rest goes out along the route).
+func at_cap(i: int) -> bool:
+	if owner[i] != OURS or hire_rate(i) <= 0.0:
+		return false
+	return drones[i] >= (reserve(i) if overflows(i) else hire_cap(i)) - 1.0
 
 
 ## An old save mid-UNIVERSE (raids and walkouts end at GALAXY, 2026-12-06): its pickets go home, so no
@@ -1581,8 +1615,14 @@ func raid_incoming(j: int) -> float:
 ## The fewest whole drones of ours that win at UNAFFILIATED body i now with at least SURE odds (its
 ## pickets fight at THEIRS each, ours at strength).
 func to_win(i: int) -> float:
-	var n := ceilf(drones[i] * THEIRS * pow(SURE / (1.0 - SURE), 1.0 / WIN_K) / strength(save))
-	return n + 1.0 if win_chance(save, n, drones[i]) < SURE else n
+	return sure_count(save, drones[i])
+
+
+## The drones of ours that beat `theirs` at SURE odds: an attack's to_win, or the garrison that holds a
+## raid of `theirs` raiders (the raid card's NEEDED).
+static func sure_count(of: SaveGame, theirs: float) -> float:
+	var n := ceilf(theirs * THEIRS * pow(SURE / (1.0 - SURE), 1.0 / WIN_K) / strength(of))
+	return n + 1.0 if win_chance(of, n, theirs) < SURE else n
 
 
 ## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the
@@ -1605,23 +1645,18 @@ func _clash(i: int, n: float, hand: bool, from := -1) -> void:
 		_battle(i, false, hand, [n, 0.0, u, drones[i]], from)
 
 
-## A battle at body i is on record: won or lost, commendations for the enemy drones destroyed (all that
-## went in, when won), the fight sent out to the view (`sides`: ours in, ours left, theirs in, theirs
+## A battle at body i is on record: won or lost, the fight sent out to the view (`sides`: ours in, ours left, theirs in, theirs
 ## left), and its line on the tape (a numbered, named incident).
-func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, raid := false) -> void:
-	var paid := commendations_for(save, sides[2], tier, hand) if won else 0
+func _battle(i: int, won: bool, _hand: bool, sides: Array[float], from := -1, raid := false) -> void:
 	if won:
 		save.battles_won += 1
 	else:
 		save.battles_lost += 1
-	save.commendations += paid
-	save.commendations_earned += paid
 	var f := Fight.new()
 	f.body = i
 	f.tier = tier
 	f.at = time
 	f.won = won
-	f.paid = paid
 	f.ours_in = sides[0]
 	f.ours_out = sides[1]
 	f.theirs_in = sides[2]
@@ -1631,12 +1666,9 @@ func _battle(i: int, won: bool, hand: bool, sides: Array[float], from := -1, rai
 	fought.emit(f)
 	var number := grouped(save.incident_number)
 	save.incident_number += 1
-	var name_key := INCIDENT_NAMES[randi() % INCIDENT_NAMES.size()]
-	var called := tr(name_key)
-	if not won:
-		save.last_lost_incident = name_key  # Untranslated: the silence panel translates it.
+	var called := tr(INCIDENT_NAMES[randi() % INCIDENT_NAMES.size()])
 	if won:
-		_tape(tr("INCIDENT %s: %s. WON. +%s COMMENDATIONS.") % [number, called, paid], i)
+		_tape(tr("INCIDENT %s: %s. WON.") % [number, called], i)
 	else:
 		_tape(tr("INCIDENT %s: %s. LOST.") % [number, called], i)
 
@@ -1741,7 +1773,7 @@ func _fire() -> void:
 
 
 ## The beam to cluster i crosses every UNAFFILIATED body on its bearing (BEAM_SPREAD) nearer than i:
-## their pickets are gone. No battle, no commendations, no incident.
+## their pickets are gone. No battle, no incident.
 func _wipe(i: int) -> void:
 	var reach := position(i).distance_to(position(0))
 	for j in owner.size():

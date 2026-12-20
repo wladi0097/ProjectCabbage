@@ -104,7 +104,7 @@ const OFF_STEAM := ["units_10", "units_25", "units_250", "units_2500", "coins_10
 	"seeds_500", "golden_1", "rotted_1", "promotion", "tractors_3", "tv_1800", "grown_1", "made_redundant", "chapter_3",
 	"end_misses", "end_marksman", "farms_1", "farms_12", "floor_price", "wars_won_1", "war_exemplary", "annexed_1",
 	"war_lost_untouched", "please_hold", "launch_delay", "merge_1b", "condense_384", "survey_galaxy",
-	"survey_one_percent", "survey_done", "bodies_50", "walkout_1", "raid_outnumbered", "route_cleared", "help_opened",
+	"survey_one_percent", "survey_done", "bodies_50", "walkout_1", "raid_outnumbered", "route_cleared",
 	"end_telescope", "end_files", "end_redundant"]
 ## Steam achievements in the demo only.
 const DEMO_STEAM := ["units_100", "research_directive"]
@@ -151,15 +151,15 @@ func test_welcome_to_desk_4_is_a_steam_achievement_in_both_builds_and_nothing_le
 	assert_bool(welcome and projector).is_true()
 
 
-## The full game's 51 are its Steamworks list (the unarchived rows). The demo's 54 hold the full game's
+## The full game's 50 are its Steamworks list (the unarchived rows). The demo's 53 hold the full game's
 ## minus FAMILY BUSINESS plus its own four (CONTRIBUTION NOTED, FIRST RESEARCH DIRECTIVE, PROBATION
 ## COMPLETE, NOTHING LEFT TO PROJECT); the demo app lists only the 18 of them a demo can earn.
-func test_the_full_game_sends_51_achievements_and_the_demo_54() -> void:
-	assert_int(_steam_count()).is_equal(51)
+func test_the_full_game_sends_50_achievements_and_the_demo_53() -> void:
+	assert_int(_steam_count()).is_equal(50)
 	ProjectSettings.set_setting("game/demo", true)
 	var demo := _steam_count()
 	ProjectSettings.set_setting("game/demo", false)
-	assert_int(demo).is_equal(54)
+	assert_int(demo).is_equal(53)
 
 
 func _steam_count() -> int:

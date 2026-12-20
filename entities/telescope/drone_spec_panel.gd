@@ -3,10 +3,10 @@ extends PanelContainer
 ## The drone panel on the SURVEY sheet (survey_sheet.tscn, its right third), always on show. Before its
 ## desk card (drone_spec) is stamped it is FORM SV-2 · DRONE FACT SHEET: what the drones do now (drones
 ## in service, travel time, replication and conversion against standard issue, bodies per minute,
-## commendations on hand, OVERFLOW) and which tree branch moves each figure. With the card it becomes the DRONE
+## OVERFLOW) and which tree branch moves each figure. With the card it becomes the DRONE
 ## SPECIFICATION (research/chapter4-survey.md section 7): the facts stay on top and the configurator
 ## joins under them. BOOST points are bought with Findings (point n costs ¶200K + (n − 1)·¶250K) up
-## to the cap (8, +4 per RAISE THE CAP step on the SURVEY tree) and assigned to four stats, SPEED /
+## to the cap (8) and assigned to four stats, SPEED /
 ## REPLICATION / CONVERSION / ASSERTIVENESS, with free +/- (taking a point back costs nothing). Each row
 ## says in a line what it does and shows its real effect (bonus_text). The pips are the grey of the
 ## OVERFLOW switch (no research cyan on this sheet). The readout row shows what the points do: BODIES
@@ -25,9 +25,8 @@ const STATS: Array[String] = ["speed", "replication", "conversion", "combat"]
 const STAT_TITLES := {speed = "SPEED", replication = "REPLICATION", conversion = "CONVERSION", combat = "ASSERTIVENESS"}
 ## A preview line of the hover slip: a figure before → after.
 const PREVIEW_LINE := "%s %s → %s"
-## The BOOST cap, and what each RAISE THE CAP step (survey tree chain raise_cap) adds.
+## The BOOST cap.
 const CAP := 8
-const CAP_STEP := 4
 ## Point n costs PRICE + (n − 1)·PRICE_STEP Findings (tools/survey_sim.py BOOST).
 const PRICE := 200000
 const PRICE_STEP := 250000
@@ -52,8 +51,6 @@ const ACTIVE := Color(0.42, 0.72, 0.24)
 @onready var _replication: Label = %Replication
 @onready var _conversion: Label = %Conversion
 @onready var _orders: Label = %Orders
-## The commendations on hand, as the sheet's ON HAND line counts them.
-@onready var _commendations: Label = %Commendations
 @onready var _autopilot: Control = %Autopilot
 @onready var _in_force: Button = %InForce
 @onready var _suspended: Button = %Suspended
@@ -110,7 +107,6 @@ func _facts(save: SaveGame) -> void:
 	_replication.text = "x" + Num.fixed(replication_mult(save), 2)
 	_conversion.text = "x" + Num.fixed(conversion_mult(save), 2)
 	_orders.text = orders_text(save)
-	_commendations.text = Num.text(save.commendations)
 	_autopilot.visible = Survey.stamped(save, Survey.CARD_ORDERS)
 	_in_force.set_pressed_no_signal(save.survey_autopilot)
 	_suspended.set_pressed_no_signal(not save.survey_autopilot)
@@ -144,7 +140,7 @@ func _refresh(save: SaveGame) -> void:
 	_points.text = "%d / %d" % [have, most]
 	_free.text = tr("%d UNASSIGNED") % (have - assigned(save))
 	if have >= most:
-		_buy.text = tr("AT CAP · RAISE THE CAP ON THE CHART")
+		_buy.text = tr("AT CAP")
 	else:
 		_buy.text = tr("BUY POINT %d · ¶%s") % [have + 1, Num.text(price_of(have + 1))]
 	_buy.disabled = not can_buy_point(save)
@@ -206,9 +202,10 @@ static func assigned(save: SaveGame) -> int:
 	return total
 
 
-## The most BOOST points the specification takes: 8, then 12 and 16 with RAISE THE CAP I–II.
+## The most BOOST points the specification takes: 8 (a save that bought more, with the retired RAISE THE CAP I–II,
+## keeps them: the pips still hold them all).
 static func cap(save: SaveGame) -> int:
-	return CAP + CAP_STEP * SurveyTree.level(save, "raise_cap")
+	return maxi(CAP, bought(save))
 
 
 ## Findings point `n` (1 for the first) costs.

@@ -63,8 +63,7 @@ func test_a_finale_quit_halfway_and_played_again_counts_the_final_directive_once
 	var save := SaveGame.new()
 	save.directives_issued = 41
 	save.stamped.append(FinalDirective.CARD)
-	# The first run fired (its line shown) but was quit before the file closed: nothing is counted.
-	assert_str(TelescopeView.finale_line(save)).is_equal(TelescopeView.FINALE_TAPE % 42)
+	# The first run fired but was quit before the file closed: nothing is counted.
 	assert_int(save.directives_issued).is_equal(41)
 	assert_bool(FinalDirective.due(save)).is_true()  # So it plays again...
 	FinalDirective.close_file(save)  # ...and closes once.

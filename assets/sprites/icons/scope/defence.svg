@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- A shield: what a body holds out with (its acquisition effort). Flat white: a modulate inks it (telescope icon set, TelescopeView.ICONS). -->
+  <path fill="#fff" d="M32 4 L56 12 V30 Q56 50 32 61 Q8 50 8 30 V12 Z"/>
+</svg>

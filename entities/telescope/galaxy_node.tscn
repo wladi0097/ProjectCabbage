@@ -28,7 +28,6 @@ orbit_ring = false
 [node name="Name" parent="Body" index="0"]
 visible = true
 offset = Vector2(0, -46)
-font_size = 17
 
 [node name="Count" parent="Body" index="1"]
 offset = Vector2(0, 42)

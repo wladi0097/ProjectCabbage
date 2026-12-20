@@ -107,7 +107,6 @@ func test_stamping_whatever_stampable_card_is_dealt_first_eventually_deals_every
 	due.universe_owned = 100.0
 	due.survey_tier = 2  # Past GALAXY, with battles enough for its cards.
 	due.battles_won = 8
-	due.battles_lost = 15  # And A MINUTE'S SILENCE's: 15 battles lost.
 	due.survey_done = true  # And the finale's: THE SURVEY complete, FINAL DIRECTIVE played out.
 	due.finale_done = true
 	for i in UpgradeDesk.Events.FARMS:
@@ -2455,6 +2454,46 @@ func test_an_old_save_with_only_reactor_machinery_does_not_get_isotope_seed_for_
 	assert_int(old.coins).is_equal(UpgradeDesk.RETIRED_REACTOR_PRICE.coins)  # Refunded once.
 
 
+func test_an_old_save_that_bought_the_retired_commendation_tree_points_and_the_silence_gets_its_findings_and_cabbages_back_once() -> void:
+	var old := SaveGame.new()
+	old.migration = 20
+	old.storage_cap = 1_000_000
+	old.stamped = PackedStringArray(["drone_spec", "minute_silence"])
+	old.offered = PackedStringArray(["minute_silence"])
+	old.survey_tree = {employee_month = 1, commend = 1, suggestion_box = 1, raise_cap = 2, hazard = 1}
+	old.silences = 2  # Two minutes observed: 4M and 5M.
+	old.commendations = 700  # Not refunded: nothing was paid in them.
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.stamped)).is_equal(["drone_spec"])
+	assert_array(Array(old.offered)).is_empty()  # The retired card leaves the tray.
+	assert_dict(old.survey_tree).is_equal({employee_month = 1, hazard = 1})  # What they did not touch stays bought.
+	assert_int(old.findings).is_equal(900000 + 1 + 1500000 + 4000000 + 5000000)
+	assert_int(old.stock).is_equal(10 + 300000)
+	assert_int(old.coins).is_equal(0)
+	UpgradeDesk.migrate(old)
+	assert_int(old.findings).is_equal(900000 + 1 + 1500000 + 4000000 + 5000000)  # Refunded once.
+
+
+func test_an_old_save_that_bought_none_of_the_commendation_system_gets_nothing_back() -> void:
+	var old := SaveGame.new()
+	old.migration = 20
+	old.survey_tree = {fleet = 2}
+	UpgradeDesk.migrate(old)
+	assert_int(old.findings).is_equal(0)
+	assert_dict(old.survey_tree).is_equal({fleet = 2})
+
+
+func test_a_save_that_bought_raise_the_cap_keeps_its_boost_points() -> void:
+	var old := SaveGame.new()
+	old.migration = 20
+	old.survey_tree = {raise_cap = 2}
+	old.autonomy_bought = 16
+	UpgradeDesk.migrate(old)
+	assert_int(DroneSpec.bought(old)).is_equal(16)
+	assert_int(DroneSpec.cap(old)).is_equal(16)  # Every bought point stays on show.
+	assert_int(old.findings).is_equal(0)  # It was paid in commendations: nothing to refund.
+
+
 func test_migrating_drops_figures_of_retired_unit_types_from_the_army_training_and_a_war_under_way() -> void:
 	var old := SaveGame.new()
 	old.migration = 6
@@ -2910,7 +2949,7 @@ func _nuclear_node(id: String) -> bool:
 # ---- Chapter 4, part 2: THE SURVEY ----
 
 const SURVEY := ["survey_drone", "replication_clause", "standing_orders", "extended_survey", "allotments", "rezone_sun",
-		"acquire_galaxy", "drone_spec", "agile", "station_stalk", "minute_silence"]
+		"acquire_galaxy", "drone_spec", "agile", "station_stalk"]
 
 
 ## Everything stamped but the survey cards, the rocket launched.
@@ -3013,9 +3052,8 @@ func test_a_survey_card_short_of_its_share_never_keeps_a_stampable_one_off_the_d
 	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
 	save.survey_tier = 1
 	save.battles_won = 8  # AGILE TRANSFORMATION is ready.
-	save.battles_lost = 15  # And A MINUTE'S SILENCE.
 	var dealt := _next(save.stamped, 99, save)
-	assert_array(dealt).contains(["agile", "minute_silence"])
+	assert_array(dealt).contains(["agile"])
 	assert_array(dealt).not_contains(["station_stalk"])  # THE HEAD OFFICE waits for the UNIVERSE turn.
 
 
@@ -3106,17 +3144,6 @@ func test_drone_specification_is_not_dealt_before_the_survey_turns_to_the_galaxy
 	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("drone_spec"))).is_equal({findings = 900000, stock = 200000})
 
 
-func test_commendations_need_no_card_so_the_file_the_incidents_card_is_never_offered() -> void:
-	assert_dict(UpgradeDesk.card_data("file_incidents")).is_empty()
-	var save := _galaxy()
-	save.stamped.append("drone_spec")
-	save.walkouts = 3
-	save.battles_won = 8
-	save.battles_lost = 15
-	assert_array(_next(save.stamped, 99, save)).not_contains(["file_incidents"])
-	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)  # Paid with no card stamped.
-
-
 func test_an_old_save_that_stamped_file_the_incidents_still_loads_and_plays_on() -> void:
 	var save := _galaxy()
 	save.stamped.append_array(["drone_spec", "file_incidents"])
@@ -3125,7 +3152,6 @@ func test_an_old_save_that_stamped_file_the_incidents_still_loads_and_plays_on()
 	save.battles_won = 8
 	var dealt := _next(save.stamped, 99, save)
 	assert_array(dealt).contains(["agile"]).not_contains(["file_incidents"])
-	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)
 	assert_dict(UpgradeDesk.card_data("file_incidents")).is_empty()  # Skipped on the spike, like the other retired ids.
 
 
@@ -3168,37 +3194,12 @@ func _universe() -> SaveGame:
 	return save
 
 
-## DRONE SPECIFICATION just stamped (GALAXY), nothing after it: the silence's only rival is its own gate.
-func _incidents_filed() -> SaveGame:
-	var save := _launched()
-	save.stamped.append_array(SURVEY.slice(0, SURVEY.find("drone_spec") + 1))
-	save.survey_tier = 1
-	return save
-
-
-func test_a_minutes_silence_is_dealt_once_fifteen_battles_are_lost_in_the_galaxy() -> void:
-	var save := _incidents_filed()
-	save.battles_lost = 14
-	assert_array(_next(save.stamped, 99, save)).not_contains(["minute_silence"])
-	save.battles_lost = 15
-	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
-
-
-func test_a_minutes_silence_waits_on_losses_alone_never_the_boost_cap_or_commendations() -> void:
-	var save := _incidents_filed()
-	save.battles_lost = 15
-	save.autonomy_bought = 0
-	save.commendations = 1000000
-	save.survey_tree = {raise_cap = 2}
-	assert_array(_next(save.stamped, 99, save)).contains(["minute_silence"])
-	assert_dict(UpgradeDesk.costs(UpgradeDesk.card_data("minute_silence"))).is_equal({findings = 1500000, stock = 300000})
-
-
-func test_the_telescope_nods_while_a_minutes_silence_waits_for_its_losses() -> void:
+func test_the_telescope_nods_while_a_survey_card_waits_for_its_battles() -> void:
 	var save := _universe()
-	save.battles_lost = 14
-	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # Only the silence is left, one loss short.
-	save.battles_lost = 15
+	save.stamped.remove_at(save.stamped.find("agile"))
+	save.battles_won = 7
+	assert_bool(UpgradeDesk.survey_waiting(save)).is_true()  # Only AGILE TRANSFORMATION is left, one win short.
+	save.battles_won = 8
 	assert_bool(UpgradeDesk.survey_waiting(save)).is_false()
 
 
@@ -3218,7 +3219,7 @@ func test_a_card_gated_on_the_survey_being_done_waits_for_survey_done_not_the_sh
 const FINALE := ["memo_1", "memo_2", "memo_3", "memo_4", "memo_5", "final_directive", "cabbage_gun"]
 
 
-## THE SURVEY complete: every survey card stamped but the silence, the survey done.
+## THE SURVEY complete: every survey card stamped, the survey done.
 func _survey_done() -> SaveGame:
 	var save := _universe()
 	save.universe_owned = 100.0
@@ -3242,10 +3243,10 @@ func test_the_five_memos_deal_in_order_and_the_last_deals_the_final_directive() 
 
 func test_the_finale_never_waits_behind_an_unbought_survey_card() -> void:
 	var save := _survey_done()
-	save.stamped.remove_at(save.stamped.find("minute_silence"))
-	save.offered = PackedStringArray(["minute_silence"])  # A survey card on offer, never bought.
-	save.battles_lost = 15  # Its share reached: it could be stamped any time.
-	assert_array(_next(save.stamped, 99, save)).contains(["memo_1", "minute_silence"])
+	save.stamped.remove_at(save.stamped.find("agile"))
+	save.offered = PackedStringArray(["agile"])  # A survey card on offer, never bought.
+	save.battles_won = 8  # Its share reached: it could be stamped any time.
+	assert_array(_next(save.stamped, 99, save)).contains(["memo_1", "agile"])
 	assert_str(_next(save.stamped, 1, save)[0]).is_equal("memo_1")  # The finale's paper is dealt first.
 
 

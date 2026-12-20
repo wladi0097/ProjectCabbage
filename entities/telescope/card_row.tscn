@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/mass.svg" id="1_icon"]
+
+[node name="CardRow" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="."]
+self_modulate = Color(0.13, 0.15, 0.14, 0.85)
+custom_minimum_size = Vector2(18, 20)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("1_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_type_variation = &"ScopeKey"
+text = "MASS"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="."]
+layout_mode = 2
+auto_translate_mode = 2
+theme_type_variation = &"ScopeValue"
+text = "322.6M EARTHS"
+horizontal_alignment = 2
+vertical_alignment = 1

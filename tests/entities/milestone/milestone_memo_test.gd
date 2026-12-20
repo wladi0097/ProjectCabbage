@@ -579,7 +579,7 @@ func test_every_memo_body_and_its_re_line_fit_the_paper_in_every_language() -> v
 ## The memos of chapter 4 (THE SURVEY), in MEMOS order.
 const CHAPTER_4 := ["survey_first_body", "survey_galaxy", "survey_universe", "survey_one_percent", "survey_done",
 		"bodies_50", "head_office", "walkout_1", "survey_battle_1", "survey_underdog", "raid_outnumbered", "route_cleared",
-		"boost_all_in", "help_opened", "grievance_ignored", "silence_1", "rocket_launched", "launch_delay", "merge_1b",
+		"boost_all_in", "grievance_ignored", "rocket_launched", "launch_delay", "merge_1b",
 		"coins_1b", "condense_384", "camps_1"]
 
 
@@ -644,18 +644,6 @@ func test_cancelling_a_standing_order_files_the_order_rescinded_memo() -> void:
 	var save := SaveGame.new()
 	save.routes_cleared = 1
 	assert_array(Array(_file_all(save))).contains(["route_cleared"])
-
-
-func test_opening_help_on_the_telescope_files_the_operating_manual_memo() -> void:
-	var save := SaveGame.new()
-	save.help_opened = 1
-	assert_array(Array(_file_all(save))).contains(["help_opened"])
-
-
-func test_observing_a_minutes_silence_files_its_memo() -> void:
-	var save := SaveGame.new()
-	save.silences = 1
-	assert_array(Array(_file_all(save))).contains(["silence_1"])
 
 
 func test_eight_boost_points_all_in_one_stat_file_the_specialist_memo_and_a_spread_does_not() -> void:
@@ -819,14 +807,16 @@ func test_settling_a_start_save_earns_what_it_meets_once_without_filing_it() -> 
 	Profile.clear()
 
 
-func test_inbox_zero_needs_every_card_but_the_gun_a_minutes_silence_included() -> void:
+func test_inbox_zero_needs_every_card_but_the_gun() -> void:
 	var save := SaveGame.new()
+	var last := ""
 	for card: Dictionary in UpgradeDesk.CARDS:
-		if card.id != Memo.Events.GUN_CARD and card.id != "minute_silence":
+		if card.id != Memo.Events.GUN_CARD:
 			save.stamped.append(card.id)
-	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_false()
-	save.stamped.append("minute_silence")
+			last = card.id
 	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_true()
+	save.stamped.remove_at(save.stamped.find(last))
+	assert_bool(Memo.met(save, Memo.memo("every_card"))).is_false()
 
 
 ## The save fields each `when` rule in met() reads (a new rule must be listed here to pass).

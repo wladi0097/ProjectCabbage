@@ -209,11 +209,11 @@ func test_a_hand_send_takes_every_whole_drone_and_never_less_than_one() -> void:
 func test_a_half_send_takes_half_the_whole_drones_and_never_less_than_one() -> void:
 	var s := survey()
 	s.drones[0] = 9.6
-	assert_bool(s.send(0, 2, Survey.SHARE)).is_true()
+	assert_bool(s.send(0, 2, 0.5)).is_true()
 	assert_float(s.fleets[0].count).is_equal(4.0)
 	assert_float(s.drones[0]).is_equal_approx(5.6, 1e-9)
 	s.drones[0] = 1.7
-	s.send(0, 2, Survey.SHARE)
+	s.send(0, 2, 0.5)
 	assert_float(s.fleets[1].count).is_equal(1.0)
 
 
@@ -222,7 +222,7 @@ func test_sending_to_a_body_we_own_adds_to_its_garrison() -> void:
 	s.owner[1] = Survey.OURS
 	s.resist[1] = 0.0
 	s.drones[0] = 10.0
-	s.send(0, 1, Survey.SHARE)
+	s.send(0, 1, 0.5)
 	run_until(s, func() -> bool: return s.fleets.is_empty())
 	assert_float(s.drones[1]).is_equal(5.0)
 	assert_int(s.owner[1]).is_equal(Survey.OURS)
@@ -241,7 +241,7 @@ func test_the_outer_planets_and_the_sun_are_targets_only_with_their_cards() -> v
 	assert_bool(s.send(0, 4)).is_false()
 	assert_bool(s.send(0, SystemBoard.SUN)).is_false()
 	s.save.stamped = PackedStringArray(["extended_survey", "rezone_sun"])
-	assert_bool(s.send(0, 4, Survey.SHARE)).is_true()
+	assert_bool(s.send(0, 4, 0.5)).is_true()
 	assert_bool(s.send(0, SystemBoard.SUN)).is_true()
 
 
@@ -479,7 +479,7 @@ func test_the_overflow_switch_off_stops_automatic_sends_and_a_full_body_stops_hi
 	s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(0)
 	assert_float(s.drones[1]).is_equal_approx(s.hire_cap(1), 1e-6)
-	assert_bool(s.send(1, 2, Survey.SHARE)).is_true()  # Hand orders still go.
+	assert_bool(s.send(1, 2, 0.5)).is_true()  # Hand orders still go.
 	s.save.survey_autopilot = true
 	s.drones[1] = s.hire_cap(1)
 	s.step(Survey.AUTO_PERIOD)
@@ -666,7 +666,7 @@ func test_the_system_files_itself_once_three_quarters_and_the_sun_are_ours() -> 
 
 const GalaxyBoard := preload("res://tests/entities/telescope/galaxy_board.gd")
 ## The lane rules run on a small 16-node lane board (the GALAXY before 2026-11-28); the board's own
-## rules (weight, ladder, topology) on the real 48-node one.
+## rules (weight, ladder, topology) on the real 38-node one.
 const LaneBoard := preload("res://tests/entities/telescope/lane_board.gd")
 
 
@@ -732,20 +732,21 @@ func test_the_galaxy_board_weighs_exactly_its_tier() -> void:
 	assert_float(total / GalaxyBoard.TOTAL).is_equal_approx(1.0, 1e-12)
 
 
-func test_each_capture_step_on_the_galaxy_is_about_twice_the_last_from_1e5_to_central_filings_3e20() -> void:
-	var ranks := 0
-	for i in GalaxyBoard.TITLE.size():
-		for j in GalaxyBoard.TITLE.size():
-			if GalaxyBoard.RANK[i] >= 0 and GalaxyBoard.RANK[j] == GalaxyBoard.RANK[i] + 1:
-				assert_float(GalaxyBoard.r0(j) / GalaxyBoard.r0(i)).is_between(2.0, 2.25)
-				ranks += 1
-	assert_int(ranks).is_equal(46)
+func test_each_capture_step_on_the_galaxy_is_two_to_five_times_the_last_from_1e5_to_central_filings_3e20() -> void:
+	var ranks := Array(GalaxyBoard.RANK).filter(func(r: int) -> bool: return r >= 0)
+	ranks.sort()
+	for k in range(1, ranks.size()):  # Twice a rank, or twice that over a trimmed body's rank (2026-12-20).
+		assert_int(ranks[k] - ranks[k - 1]).is_between(1, 2)
+		var a := GalaxyBoard.RANK.find(ranks[k - 1])
+		var b := GalaxyBoard.RANK.find(ranks[k])
+		assert_float(GalaxyBoard.r0(b) / GalaxyBoard.r0(a)).is_between(2.0, 5.0)
+	assert_int(ranks[-1]).is_equal(46)
 	assert_float(GalaxyBoard.r0(GalaxyBoard.BOSS)).is_equal_approx(3.0e20, 1e9)
 	assert_float(GalaxyBoard.r0(GalaxyBoard.RANK.find(0))).is_equal_approx(1.0e5, 1e-6)
 
 
-func test_the_galaxy_has_48_nodes_and_home_four_lanes() -> void:
-	assert_int(GalaxyBoard.TITLE.size()).is_equal(48)
+func test_the_galaxy_has_38_nodes_and_home_four_lanes() -> void:
+	assert_int(GalaxyBoard.TITLE.size()).is_equal(38)  # 48 until 2026-12-20: 20% fewer bodies, the same per body.
 	assert_int(GalaxyBoard.LANES[0].size()).is_equal(4)
 
 
@@ -774,9 +775,9 @@ func test_only_the_two_core_accounts_lead_to_central_filing_and_only_from_norma_
 					or title == "CENTRAL FENNELING").override_failure_message(title).is_true()
 
 
-func test_the_galaxy_seal_leaves_twelve_nodes_to_skip() -> void:
+func test_the_galaxy_seal_leaves_nine_nodes_to_skip() -> void:
 	var s := GalaxyBoard.on(Survey.new())
-	assert_int(s.size() - s.seal_needs()).is_equal(12)
+	assert_int(s.size() - s.seal_needs()).is_equal(9)
 
 
 func test_every_galaxy_lane_runs_both_ways() -> void:
@@ -1023,7 +1024,7 @@ func test_a_fleet_landing_on_a_grievance_fights_it() -> void:
 	s.drones[0] = 40.0
 	s.owner[2] = Survey.UNAFFILIATED
 	s.drones[2] = 5.0
-	s.send(0, 2, Survey.SHARE)
+	s.send(0, 2, 0.5)
 	while not s.fleets.is_empty():  # Lands on the tick it arrives (no conversion step after it yet).
 		s.step(0.01)
 	assert_int(s.owner[2]).is_equal(Survey.GREY)
@@ -1060,29 +1061,6 @@ func test_a_retaken_body_needs_only_a_quarter_of_its_resistance() -> void:
 	s._clash(2, 10.0, true)
 	assert_float(s.resist[2]).is_equal(0.25 * LaneBoard.r0(2))
 	assert_float(s.since[2]).is_equal(-1.0)
-
-
-func test_a_won_battle_pays_one_commendation_per_speck_destroyed_up_to_two_hundred_from_the_very_first() -> void:
-	var save := SaveGame.new()  # No card switches commendations on: the first battle already pays.
-	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(100)
-	assert_int(Survey.commendations_for(save, 5000.0, 1, true)).is_equal(200)
-	assert_int(Survey.commendations_for(save, 150.0, 0, true)).is_equal(150)
-	assert_int(Survey.commendations_for(save, 500.0, 1, false)).is_equal(50)  # Autopilot: half.
-	save.survey_tree["commend"] = 1
-	assert_int(Survey.commendations_for(save, 500.0, 1, true)).is_equal(125)
-
-
-func test_a_universe_battle_against_trillions_of_drones_still_pays_at_most_two_hundred() -> void:
-	var save := SaveGame.new()
-	assert_int(Survey.commendations_for(save, 3.8e33, 2, true)).is_equal(200)
-
-
-func test_commendations_are_paid_with_the_view_closed() -> void:
-	var s := raided(1000.0, [])  # The sim alone: nothing open, nobody watching.
-	s.step(20.0)
-	assert_int(s.save.battles_won).is_equal(1)
-	assert_int(s.save.commendations).is_equal(5)  # 50 raiders, 10 specks, half for a win nobody ordered.
-	assert_int(s.save.commendations_earned).is_equal(5)
 
 
 func test_every_battle_is_a_numbered_incident_counting_up_from_four_thousand_one_hundred_and_seventeen() -> void:
@@ -1135,6 +1113,26 @@ func test_overflow_never_starts_a_fight_only_the_players_drags_do() -> void:
 		s.step(Survey.AUTO_PERIOD)
 	assert_int(s.fleets.size()).is_equal(0)
 	assert_int(s.save.battles_won + s.save.battles_lost).is_equal(0)
+
+
+## tools/survey_sim.py: a walkout picketing a route's target met ~100 small OVERFLOW fleets in the air,
+## each fighting alone and losing (lost battles 59 -> 119 after the GALAXY trim; 8 with this rule).
+func test_an_overflow_fleet_picketed_while_it_flew_turns_back_without_a_fight() -> void:
+	var s := galaxy(["standing_orders"])
+	s.raid_next = 1.0e9
+	own(s, [1])
+	s.drones[1] = 10.0
+	s._dispatch(1, 2, 10.0, false)
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 50.0
+	for k in 400:
+		if s.fleets.is_empty():
+			break
+		s.step(0.1)
+	assert_int(s.fleets.size()).is_equal(0)
+	assert_int(s.save.battles_won + s.save.battles_lost).is_equal(0)
+	assert_float(s.drones[2]).is_equal(50.0)
+	assert_float(s.drones[1]).is_greater_equal(10.0)
 
 
 func test_a_route_to_a_body_rivals_hold_pauses_and_runs_again_once_it_is_won_back() -> void:
@@ -1310,11 +1308,86 @@ func test_an_old_sixteen_node_galaxy_save_reopens_the_tier_on_the_new_board_with
 	s.load_from(old.save)
 	s.load_board(galaxy_planets())
 	assert_int(s.tier).is_equal(1)
-	assert_int(s.owner.size()).is_equal(48)
+	assert_int(s.owner.size()).is_equal(38)
 	assert_int(s.owner.count(Survey.OURS)).is_equal(1)
 	assert_float(s.drones[0]).is_equal(180.0)
-	assert_int(s.standing.size()).is_equal(48)
-	assert_int(old.save.survey_owner.size()).is_equal(48)  # Written back at once.
+	assert_int(s.standing.size()).is_equal(38)
+	assert_int(old.save.survey_owner.size()).is_equal(38)  # Written back at once.
+
+
+## A GALAXY save on the 48-node board (before 2026-12-20), its body arrays as the save holds them.
+func _galaxy_48_save() -> SaveGame:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 1
+	save.survey_time = 300.0
+	save.survey_raid_next = 320.0
+	for k in 48:
+		save.survey_owner.append(Survey.GREY)
+		save.survey_resist.append(1000.0 + k)
+		save.survey_drones.append(0.0)
+		save.survey_standing.append(-1)
+		save.survey_since.append(-1.0)
+		save.survey_signoffs.append(0)
+	save.survey_owner[0] = Survey.OURS
+	save.survey_drones[0] = 100.0
+	return save
+
+
+func test_an_old_48_node_galaxy_save_keeps_every_body_left_where_it_now_sits() -> void:
+	var save := _galaxy_48_save()
+	for old in [33, 34, 45]:  # PEA-SEUS A, B and CORN ACCOUNTS A: ours.
+		save.survey_owner[old] = Survey.OURS
+		save.survey_resist[old] = 0.0
+		save.survey_drones[old] = 10.0 * old
+	save.survey_standing[33] = 34
+	save.survey_owner[41] = Survey.UNAFFILIATED  # PEA-SEUS I (now 32): a grievance since 250 s.
+	save.survey_since[41] = 250.0
+	save.survey_drones[41] = 7.0
+	save.survey_resist[47] = 5.0  # CENTRAL FENNELING, worn down.
+	var s := Survey.new()
+	s.load_from(save)
+	s.load_board(galaxy_planets())
+	assert_int(s.owner.size()).is_equal(38)
+	for pair: Array in [[33, 25], [34, 26], [45, 35]]:
+		assert_int(s.owner[pair[1]]).is_equal(Survey.OURS)
+		assert_float(s.drones[pair[1]]).is_equal(10.0 * pair[0])
+	assert_int(s.standing[25]).is_equal(26)  # The route follows both ends.
+	assert_int(s.owner[32]).is_equal(Survey.UNAFFILIATED)
+	assert_float(s.since[32]).is_equal(250.0)
+	assert_float(s.resist[37]).is_equal(5.0)
+	assert_float(s.resist[1]).is_equal(1001.0)  # Grey bodies keep how far they are worn down.
+	assert_float(s.time).is_equal(300.0)  # The board runs on, not reopened.
+	assert_float(s.raid_next).is_equal(320.0)
+	assert_int(save.survey_owner.size()).is_equal(38)  # Written back at once.
+
+
+func test_interns_on_a_trimmed_galaxy_body_go_home_and_its_pickets_walk_off() -> void:
+	var save := _galaxy_48_save()
+	save.survey_owner[7] = Survey.OURS  # SAGITTARADISH G: trimmed.
+	save.survey_drones[7] = 40.0
+	save.survey_drones[9] = 5.0  # On grey SAGITTARADISH I (trimmed), building.
+	save.survey_owner[44] = Survey.UNAFFILIATED  # PEA-SEUS L: trimmed, a picket.
+	save.survey_drones[44] = 500.0
+	save.survey_standing[0] = 7  # A route to a trimmed body is dropped.
+	save.survey_walk_from = 44
+	save.survey_walk_at = 310.0
+	var s := Survey.new()
+	s.load_from(save)
+	s.load_board(galaxy_planets())
+	assert_float(s.drones[0]).is_equal(145.0)
+	assert_int(s.standing[0]).is_equal(-1)
+	assert_int(s.walk_from).is_equal(-1)
+	assert_float(s.walk_at).is_equal(-1.0)
+	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(0)
+
+
+func test_the_trim_map_drops_ten_filler_bodies_and_keeps_home_the_core_and_the_boss() -> void:
+	var kept := Survey.GALAXY_48.filter(func(k: int) -> bool: return k >= 0)
+	assert_int(Survey.GALAXY_48.size()).is_equal(48)
+	assert_array(kept).is_equal(range(38))  # In order, nothing doubled.
+	assert_int(Survey.GALAXY_48[0]).is_equal(0)
+	assert_array(Survey.GALAXY_48.slice(45)).is_equal([35, 36, 37])  # CORN ACCOUNTS A, B, CENTRAL FENNELING.
 
 
 func test_a_sealed_old_galaxy_save_stays_sealed_on_the_new_board() -> void:
@@ -1387,10 +1460,10 @@ func test_the_whole_fleet_carries_over_as_home_garrison_at_a_tier_turn() -> void
 	s.send(0, 2)  # 75 in flight.
 	s.advance(galaxy_planets())
 	assert_int(s.tier).is_equal(1)
-	assert_int(s.size()).is_equal(48)
+	assert_int(s.size()).is_equal(38)
 	assert_float(s.drones[0]).is_equal(200.0)
 	assert_int(s.owner.count(Survey.OURS)).is_equal(1)
-	assert_int(s.owner.count(Survey.GREY)).is_equal(47)
+	assert_int(s.owner.count(Survey.GREY)).is_equal(37)
 	assert_bool(s.fleets.is_empty()).is_true()
 	assert_bool(s.sealed).is_false()
 
@@ -1465,23 +1538,6 @@ func test_a_holding_won_back_keeps_its_resistance() -> void:
 	s._clash(2, 10.0, true)
 	assert_int(s.owner[2]).is_equal(Survey.GREY)
 	assert_float(s.resist[2]).is_equal(7.0e299)
-
-
-func test_the_suggestion_box_files_a_numbered_suggestion_on_the_tape_every_minute() -> void:
-	var s := galaxy()
-	s.step(61.0)
-	assert_bool(on_tape(s, "SUGGESTION")).is_false()  # Not before the box is bought.
-	s.save.survey_tree["suggestion_box"] = 1
-	s.step(30.0)
-	assert_bool(on_tape(s, "SUGGESTION")).is_false()
-	s.step(30.5)
-	assert_str(tape_lines(s)[-1]).is_equal("SUGGESTION 0001: %s. FILED." % Survey.SUGGESTIONS[0])
-	s.step(60.0)
-	assert_str(tape_lines(s)[-1]).is_equal("SUGGESTION 0002: %s. FILED." % Survey.SUGGESTIONS[1])
-	assert_int(s.save.suggestions_filed).is_equal(2)
-	assert_int(Survey.SUGGESTIONS.size()).is_between(6, 10)
-	for text in Survey.SUGGESTIONS:
-		assert_bool(text.contains("UNIT")).is_false()  # The product is always cabbage(s).
 
 
 # ---------------------------------------------------------------- UNIVERSE and THE HEAD OFFICE
@@ -1630,15 +1686,6 @@ func test_the_beam_wipes_the_pickets_on_its_line_nearer_than_its_target_without_
 	assert_float(s.drones[10]).is_equal(50.0)
 	assert_float(s.drones[RING_0]).is_equal(50.0)
 	assert_int(s.save.battles_won + s.save.battles_lost).is_equal(0)
-	assert_int(s.save.commendations).is_equal(0)
-
-
-func test_a_lost_battle_names_the_incident_the_silence_is_held_for() -> void:
-	var s := universe([])
-	s._battle(BEETCO_262, true, true, [10.0, 10.0, 10.0, 0.0])
-	assert_str(s.save.last_lost_incident).is_empty()  # A win is no loss.
-	s._battle(BEETCO_262, false, true, [10.0, 0.0, 10.0, 5.0])  # The first loss is already a named incident.
-	assert_bool(Survey.INCIDENT_NAMES.has(s.save.last_lost_incident)).is_true()
 
 
 func test_a_holding_needs_all_its_shots() -> void:
@@ -1824,19 +1871,6 @@ func test_one_percent_goes_on_the_tape_once() -> void:
 	assert_int(tape_count(s, "ONE PERCENT")).is_equal(1)
 
 
-func test_the_tape_prints_sixty_seconds_observed_when_a_minutes_silence_ends() -> void:
-	var s := universe([])
-	s.save.stamped.append(SurveyTree.SILENCE_CARD)
-	s.save.findings = SurveyTree.silence_price(s.save)
-	assert_bool(SurveyTree.observe_silence(s.save)).is_true()
-	s.step(0.05)
-	assert_bool(on_tape(s, "60 SECONDS OBSERVED.")).is_false()
-	s.save.play_seconds += SurveyTree.SILENCE_SECONDS
-	s.step(0.05)
-	s.step(0.05)
-	assert_int(tape_count(s, "60 SECONDS OBSERVED.")).is_equal(1)
-
-
 func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:
 	var s := universe([])
 	for i in range(1, UniverseBoard.TITLE.size()):
@@ -1859,7 +1893,7 @@ func test_the_universe_files_itself_once_every_holding_is_signed_off() -> void:
 func test_a_fleet_in_flight_can_be_turned_toward_another_body_from_where_it_is() -> void:
 	var s := survey()
 	s.drones[0] = 10.0
-	s.send(0, 11, Survey.SHARE)  # Jupiter: far too strong for five drones.
+	s.send(0, 11, 0.5)  # Jupiter: far too strong for five drones.
 	s.step(2.0)
 	var f := s.fleets[0]
 	var at := s.fleet_at(f)
@@ -1961,7 +1995,7 @@ func test_until_the_moon_is_ours_interns_can_only_be_sent_from_earth_to_the_moon
 	assert_bool(s.send(0, 7)).is_false()  # Venus: open to a send any other time.
 	assert_str(s.refused).is_equal(Survey.MOON_FIRST)
 	assert_bool(s.reachable(0, 7)).is_false()
-	assert_bool(s.send(0, Survey.MOON, Survey.SHARE)).is_true()
+	assert_bool(s.send(0, Survey.MOON, 0.5)).is_true()
 	assert_bool(s.redirect(s.fleets[0], 7)).is_false()  # Nor turned elsewhere on the way.
 	assert_str(s.refused).is_equal(Survey.MOON_FIRST)
 	assert_int(s.fleets[0].target).is_equal(Survey.MOON)
@@ -2000,9 +2034,9 @@ func test_the_chapter_start_the_system_opens_on_the_moon_lesson() -> void:
 func test_a_body_counts_our_drones_flying_in_to_it() -> void:
 	var s := survey(["survey_drone", "replication_clause"])
 	s.drones[0] = 10.0
-	s.send(0, 3, Survey.SHARE)
+	s.send(0, 3, 0.5)
 	s.drones[0] = 9.0
-	s.send(0, 3, Survey.SHARE)
+	s.send(0, 3, 0.5)
 	var arriving := s.arriving()
 	assert_float(arriving[3]).is_equal(5.0 + 4.0)
 	assert_float(arriving[0]).is_equal(0.0)
@@ -2032,7 +2066,6 @@ func test_a_lost_clash_is_sent_to_the_view_with_the_pickets_left() -> void:
 	s.fought.connect(func(f: Survey.Fight) -> void: got.append(f))
 	s._clash(2, 17.0, true)
 	assert_bool(got[0].won).is_false()
-	assert_int(got[0].paid).is_equal(0)
 	assert_float(got[0].ours_in).is_equal(17.0)
 	assert_float(got[0].ours_out).is_equal(0.0)
 	assert_float(got[0].theirs_in).is_equal(10.0)
@@ -2284,3 +2317,24 @@ func test_the_board_is_converting_only_while_interns_wear_a_grey_body_down() -> 
 	assert_bool(s.converting()).is_false()
 	s.drones[7] = 20.0
 	assert_bool(s.converting()).is_true()
+
+
+## The hiring the board shows (Planet.HIRE_*): ours hires up to its cap and stops there (FULL) unless an
+## OVERFLOW route takes the rest; nothing that is not ours hires.
+func test_a_body_hires_until_its_cap_and_is_full_there_unless_a_route_takes_the_rest() -> void:
+	var s := galaxy(["standing_orders"])
+	s.raid_next = 1.0e9
+	assert_int(s.hiring_state(0)).is_equal(Planet.HIRE_ON if s.hire_rate(0) > 0.0 else Planet.HIRE_NONE)
+	s.save.stamped.append(Survey.CARD_REPLICATION)
+	s.drones[0] = 0.0
+	assert_int(s.hiring_state(0)).is_equal(Planet.HIRE_ON)
+	assert_bool(s.at_cap(0)).is_false()
+	s.drones[0] = s.hire_cap(0)
+	assert_int(s.hiring_state(0)).is_equal(Planet.HIRE_FULL)
+	assert_bool(s.at_cap(0)).is_true()
+	own(s, [1])
+	s.set_standing(0, 1)
+	assert_int(s.hiring_state(0)).is_equal(Planet.HIRE_ON)
+	assert_bool(s.at_cap(0)).is_true()  # Holding at least its reserve.
+	assert_int(s.hiring_state(2)).is_equal(Planet.HIRE_NONE)
+

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4ric8agtm8yb"
-path="res://.godot/imported/help_tab_icon.svg-5c794f51def0ea1e07191f12ed838e3d.ctex"
+uid="uid://wldvqihf2yeg"
+path="res://.godot/imported/time.svg-9cbaa4495b4405b3867b2221336cff2c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/help_tab_icon.svg"
-dest_files=["res://.godot/imported/help_tab_icon.svg-5c794f51def0ea1e07191f12ed838e3d.ctex"]
+source_file="res://assets/sprites/icons/scope/time.svg"
+dest_files=["res://.godot/imported/time.svg-9cbaa4495b4405b3867b2221336cff2c.ctex"]
 
 [params]
 

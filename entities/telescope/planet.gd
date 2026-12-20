@@ -12,6 +12,20 @@ const RING_WIDTH := 0.05
 ## name (its `Done` tick is the same cabbage green).
 const PROGRESS_RING := 1.6
 const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
+## Whose a body is, on its rim (StateRing, show_state): ours solid green, rivals solid rust, grey broken
+## into RING_DASHES dashes (nobody's yet). Rivals' figures (the interns an attack needs) read in RIVAL_INK.
+const OURS_RIM := Color(0.48, 0.75, 0.26, 0.85)
+const RIVAL_RIM := Color(0.8, 0.5, 0.42, 0.9)
+const GREY_RIM := Color(0.62, 0.66, 0.65, 0.28)
+const RING_DASHES := 16.0
+const RIVAL_INK := Color(0.88, 0.62, 0.52, 1.0)
+const NEED_INK := Color(0.6, 0.62, 0.6, 0.9)
+## The icons on a body's count row (Mark, Hire) stand this many label units tall and wide.
+const ICON_UNITS := 18.0
+## Hiring on a body of ours (Survey.hiring_state, show_count's `hire`): none, hiring, full (stopped).
+const HIRE_NONE := 0
+const HIRE_ON := 1
+const HIRE_FULL := 2
 
 @export var title := ""
 @export var distance := 0.0
@@ -21,6 +35,12 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 @export var spin := 0.1
 @export var material: Material
 @export var rim: Material
+## The count row's icons: the interns a grey body needs (`Mark`, need_icon), the interns an attack on a
+## rival body needs (fight_icon); hiring (`Hire`: hire_icon) or stopped at its cap (full_hire_icon).
+@export var need_icon: Texture2D
+@export var fight_icon: Texture2D
+@export var hire_icon: Texture2D
+@export var full_hire_icon: Texture2D
 
 @onready var _body: Node3D = $Body
 @onready var _globe: Node3D = $Body/Globe
@@ -32,19 +52,21 @@ const DONE_INK := Color(0.6, 0.82, 0.48, 1.0)
 ## rival count only ever shows in rust beside the ⚠ (show_alert).
 @onready var _count: Label3D = $Body/Count
 ## Ours flying in, right of the count in a dimmer shade of our ink with an arrow ("→200"): never read as a cost.
-@onready var _coming: Label3D = $Body/Coming
 ## The interns a grey body next to ours needs (Survey.needs), in grey: alone where the count stands, or
 ## after our count as "/ 400".
 @onready var _needs: Label3D = $Body/Needs
 ## The status tag above the count, in rust (GALAXY: OVERSTAFFED): Universe fills it.
 @onready var _tag: Label3D = $Body/Tag
+@onready var _mark: Sprite3D = $Body/Mark
+@onready var _hire: Sprite3D = $Body/Hire
+@onready var _hire_note: Label3D = $Body/HireNote
 
 
 func _ready() -> void:
 	_name_ink = _name.modulate
-	_coming.font_size = _count.font_size
-	_coming.offset.y = _count.offset.y
 	_needs.offset.y = _count.offset.y
+	_row_y = _count.offset.y
+	_tag_gap = _tag.offset.y - _count.offset.y
 	_needs.font_size = mini(_count.font_size, maxi(_needs.font_size, roundi(_count.font_size * 0.8)))  # Never bigger than the count.
 	_done.pixel_size = _name.pixel_size
 	_done.font_size = _name.font_size
@@ -66,8 +88,11 @@ func _process(delta: float) -> void:
 	if not driven:
 		rotate_y(orbit_speed * delta)
 	_globe.rotate_y(spin * delta)
-	if _threat.visible:  # The zoom changes the ring's size on screen.
-		pin_alert(get_viewport().get_camera_3d())
+	var camera := get_viewport().get_camera_3d()
+	if _threat.visible or _full.visible:  # The zoom changes the ring's size on screen.
+		pin_alert(camera)
+	if _count.visible or _needs.visible or _tag.visible:
+		lift_row(camera)
 
 
 func centre() -> Vector3:
@@ -130,24 +155,60 @@ func name_rect(camera: Camera3D) -> Rect2:
 ## shows or it is behind the camera (Universe.declutter_counts).
 func count_rect(camera: Camera3D) -> Rect2:
 	var box := Rect2()
-	for label: Label3D in [_count, _coming, _needs]:
-		var at := label.global_position
-		if not label.visible or camera.is_position_behind(at):
+	var at := _count.global_position
+	if camera.is_position_behind(at):
+		return box
+	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+	var px := _count.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
+	for node: Node3D in _row_nodes():
+		if not node.visible or not _spots.has(node):
 			continue
-		var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
-		var px := label.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
-		var width: float = _widths[label] if _widths.has(label) else _width(label, label.text)
-		var extent := Vector2(width, label.font_size) * px
-		var mid := camera.unproject_position(at) + Vector2(label.offset.x, -label.offset.y) * px
+		var spot: Rect2 = _spots[node]  # Centre and size in label units.
+		var extent := spot.size * px
+		var mid := camera.unproject_position(at) + Vector2(spot.position.x, -spot.position.y) * px
 		var one := Rect2(mid - extent / 2.0, extent)
 		box = one if box.size == Vector2.ZERO else box.merge(one)
 	return box
+
+
+## The count row, left to right: the needs mark, the count, the needs figure, the hiring icon and its FULL
+## note.
+func _row_nodes() -> Array[Node3D]:
+	return [_mark, _count, _needs, _hire, _hire_note]
+
+
+## The count row's height over the body as the scene has it, and the status tag's above the row (label units).
+var _row_y := 30.0
+var _tag_gap := 24.0
+
+
+## The count row's height (label units) over a body whose ring is `ring` units big on screen: the scene's,
+## or just clear of the ring's top on a bigger ring (a dash of a grey rim between the digits read as a
+## stray mark: "'59.5B", user 2026-12-20).
+static func row_height(scene_y: float, ring: float, font_size: int) -> float:
+	return maxf(scene_y, ring + font_size * 0.5 + PIN_GAP)
+
+
+## Lifts the count row and the status tag over the ring on `camera`'s screen (row_height); the row is laid
+## out again at the next show_count. Moves of under a unit are not applied (a Label3D rebuilds its mesh).
+func lift_row(camera: Camera3D) -> void:
+	if camera == null or camera.is_position_behind(centre()):
+		return
+	var y := row_height(_row_y, ring_units(camera, _count), _count.font_size)
+	if absf(y - _count.offset.y) < 1.0:
+		return
+	_count.offset.y = y
+	_needs.offset.y = y
+	_tag.offset.y = y + _tag_gap
+	_row_key = []  # Lay the row out again at the new height.
 
 
 ## The count tag's text width (font units) as show_count last set it (-1: not yet), and each row
 ## label's (count, needs, arrivals) by label.
 var _count_width := -1.0
 var _widths := {}
+## Each row node's centre (position) and size, in label units, as show_count last laid them out.
+var _spots := {}
 ## A count tag's figure changes at most once per COUNT_TICK_USEC: Label3D rebuilds its whole mesh for
 ## every new text, and dozens of garrisons growing every frame cost more than the rest of the board (12
 ## ticks a second still reads as a running count). A tag appearing or going blank shows at once, and
@@ -156,19 +217,20 @@ var _widths := {}
 const COUNT_TICK_USEC := 83333
 var _count_at := 0
 var _count_frame := -1
+## The row's mark and hiring state as last laid out.
+var _row_key := []
 
 
 ## Every label the body wears (shown or not): name, count, arrivals, status tag, done tick, alert,
 ## threat line and stamp (SurveyInput fades the ones its handles would cover).
 func labels() -> Array[Label3D]:
-	return [_name, _count, _coming, _needs, _tag, _done, _alert, _threat, _stamp]
+	return [_name, _count, _needs, _tag, _done, _threat, _stamp, _hire_note]
 
 
 ## Hides the count tag and the arrivals beside it until the next show_count (Universe.declutter_counts).
 func hide_count() -> void:
-	_count.visible = false
-	_coming.visible = false
-	_needs.visible = false
+	for node in _row_nodes():
+		node.visible = false
 
 
 ## Shows or hides the body's name tag.
@@ -176,49 +238,77 @@ func show_name(on: bool) -> void:
 	_name.visible = on
 
 
-## Shows `text` on the drone count tag, `needs` (needs_text, grey) after it and `coming` (ours en route,
-## coming_text) last, each in its own ink ("" hides any). The row is centred over the body.
-func show_count(text: String, coming := "", needs := "") -> void:
+## Shows `text` on the drone count tag and `needs` (needs_text) after it, each in its own ink ("" hides
+## either; ours en route are on the hover card, not the map: "→25" read as nothing, user 2026-12-20). `mark` puts an icon before the row: &"intern" (the
+## interns a grey body needs, grey) or &"fight" (the interns an attack needs, its figure in RIVAL_INK).
+## `hire` (HIRE_*) ends it with the hiring icon, or the stopped one and FULL. The row is centred over the body.
+func show_count(text: String, needs := "", mark := &"", hire := HIRE_NONE) -> void:
 	_count.visible = text != ""
-	_coming.visible = coming != ""
 	_needs.visible = needs != ""
-	if _count.text == text and _coming.text == coming and _needs.text == needs and _count_width >= 0.0:
+	_mark.visible = mark != &"" and (text != "" or needs != "")
+	_hire.visible = hire != HIRE_NONE and text != ""
+	_hire_note.visible = hire == HIRE_FULL and _hire.visible
+	var key := [mark, hire]
+	if _count.text == text and _needs.text == needs and _count_width >= 0.0 and key == _row_key:
 		return  # Same tags as last frame: the widths and offsets stand.
 	var now := Time.get_ticks_usec()
 	var frame := Engine.get_process_frames()
-	var appears := (text == "") != (_count.text == "") or (coming == "") != (_coming.text == "") 			or (needs == "") != (_needs.text == "")
+	var appears := (text == "") != (_count.text == "") or (needs == "") != (_needs.text == "") or key != _row_key
 	if _count_width >= 0.0 and not appears and frame != _count_frame and now - _count_at < COUNT_TICK_USEC:
 		return  # Held: the figure ticks on at the next tick.
 	_count_at = now if _count_width >= 0.0 else now - (index % 5) * int(COUNT_TICK_USEC / 5.0)  # Staggered: not all at once.
 	_count_frame = frame
+	_row_key = key
 	if _count.text != text:
 		_count.text = text
-	if _coming.text != coming:
-		_coming.text = coming
 	if _needs.text != needs:
 		_needs.text = needs
+	if _mark.visible:
+		_mark.texture = fight_icon if mark == &"fight" else need_icon
+		_mark.modulate = RIVAL_INK if mark == &"fight" else NEED_INK
+	var ink := RIVAL_INK if mark == &"fight" else NEED_INK
+	if _needs.modulate != ink:
+		_needs.modulate = ink
+	if _hire.visible:
+		_hire.texture = full_hire_icon if hire == HIRE_FULL else hire_icon
+		_hire.modulate = NEED_INK if hire == HIRE_FULL else _count.modulate
 	_count_width = _width(_count, text)
-	var row: Array[Label3D] = []
-	for label: Label3D in [_count, _needs, _coming]:
-		_widths[label] = _width(label, label.text)
-		if label.visible:
-			row.append(label)
+	var row: Array[Node3D] = []
+	for node in _row_nodes():
+		var label := node as Label3D
+		_widths[node] = _width(label, label.text) if label != null else ICON_UNITS
+		if node.visible:
+			row.append(node)
 	var gap := _count.font_size * 0.3
 	var span := -gap
-	for label in row:
-		span += _widths[label] + gap
+	for node in row:
+		span += _widths[node] + gap
 	var x := -span / 2.0
-	for label in row:
-		label.offset.x = x + _widths[label] / 2.0
-		x += _widths[label] + gap
+	for node in row:
+		var mid: float = x + _widths[node] / 2.0
+		var label := node as Label3D
+		if label != null:
+			label.offset = Vector2(mid, _count.offset.y)
+			_spots[node] = Rect2(label.offset, Vector2(_widths[node], label.font_size))
+		else:
+			var sprite := node as Sprite3D
+			var unit := _count.pixel_size / sprite.pixel_size  # Texture px a label unit.
+			sprite.offset = Vector2(mid, _count.offset.y) * unit
+			_spots[node] = Rect2(Vector2(mid, _count.offset.y), Vector2.ONE * ICON_UNITS)
+		x += _widths[node] + gap
 
 
 func count_shown() -> String:
 	return _count.text if _count.visible else ""
 
 
-func coming_shown() -> String:
-	return _coming.text if _coming.visible else ""
+## The count row's icons shown: the mark (&"intern", &"fight", &"" for none) and the hiring state (HIRE_*).
+func mark_shown() -> StringName:
+	return _row_key[0] if _mark.visible and not _row_key.is_empty() else &""
+
+
+func hire_shown() -> int:
+	return _row_key[1] if _hire.visible and not _row_key.is_empty() else HIRE_NONE
 
 
 func needs_shown() -> String:
@@ -226,8 +316,7 @@ func needs_shown() -> String:
 
 
 ## The screen boxes (px) of the body's labels on `camera`'s screen: the count with its arrivals, the
-## status tag, the conversion ring and its name, the shown ones (Universe keeps Drone 1's name tag clear
-## of them: never over a body's name either, user 2026-12-20).
+## status tag, the conversion ring and its name, the shown ones (the hover card stands clear of them).
 func upper_rects(camera: Camera3D) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if _name.visible and _name.text != "" and not camera.is_position_behind(_name.global_position):
@@ -276,11 +365,6 @@ static func needs_text(needs: float, after_count: bool) -> String:
 	return ("/ %s" if after_count else "%s") % Num.big(ceilf(needs))
 
 
-## Ours flying in, beside the count: an arrow and the whole drones on their way ("→200"); "" for none.
-static func coming_text(arriving: float) -> String:
-	return "→" + Num.big(floorf(arriving)) if arriving >= 1.0 else ""
-
-
 func highlight(on: bool) -> void:
 	_mesh.material_overlay = rim if on else null
 	_state.material_overlay = rim if on else null
@@ -309,6 +393,7 @@ var driven := false
 ## The conversion gauge (a ring filling clockwise while a grey body is converted) and the tick a
 ## converted body wears beside its name.
 @onready var _progress: MeshInstance3D = $Body/Progress
+@onready var _state_ring: MeshInstance3D = $Body/StateRing
 @onready var _done: Label3D = $Body/Done
 var _name_ink := Color.WHITE
 ## What show_state last drew (it skips a frame that changes nothing), and the cluster's galaxy swarms it
@@ -345,6 +430,10 @@ func show_state(side: int, progress: float) -> void:
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
 	_progress.visible = side == 0 and progress > 0.0 and progress < 1.0
+	_state_ring.visible = not _progress.visible
+	_state_ring.scale = Vector3.ONE * radius() * PROGRESS_RING
+	_state_ring.set_instance_shader_parameter(&"ink", rim_ink(side))
+	_state_ring.set_instance_shader_parameter(&"dashes", RING_DASHES if side == 0 else 0.0)
 	if _progress.visible:
 		_progress.set_instance_shader_parameter(&"progress", progress)
 		_progress.scale = Vector3.ONE * radius() * PROGRESS_RING
@@ -352,6 +441,20 @@ func show_state(side: int, progress: float) -> void:
 	for swarm in _swarms:
 		swarm.set_instance_shader_parameter(&"owner", side)
 		swarm.set_instance_shader_parameter(&"progress", progress)
+
+
+## The rim's ink for `side` (Survey.GREY / OURS / UNAFFILIATED).
+static func rim_ink(side: int) -> Color:
+	return OURS_RIM if side == 1 else RIVAL_RIM if side == 2 else GREY_RIM
+
+
+## The rim style shown now: the ink, or transparent while the conversion gauge stands in for it.
+func rim_shown() -> Color:
+	return _state_ring.get_instance_shader_parameter(&"ink") if _state_ring.visible else Color.TRANSPARENT
+
+
+func rim_dashed() -> bool:
+	return _state_ring.visible and float(_state_ring.get_instance_shader_parameter(&"dashes")) > 0.0
 
 
 ## A converted body's done state: its name in DONE_INK and the green tick beside it (where the name
@@ -381,12 +484,42 @@ func is_warned() -> bool:
 	return _warn.visible
 
 
-@onready var _alert: Label3D = $Body/Alert
+@onready var _alert: Sprite3D = $Body/Alert
+@onready var _full: Sprite3D = $Body/Full
+@onready var _routed: Sprite3D = $Body/Routed
+@onready var _pop: Sprite3D = $Body/Pop
 @onready var _stamp: Label3D = $Body/Stamp
 @onready var _threat: Label3D = $Body/Threat
 
 
-## The rust warning sign on the body itself: rivals hold it (Universe); `threat` pinned just right of its
+## The full tick on the ring's top-right (a body of ours at its hiring cap, `full`), with the OVERFLOW icon
+## beside it while its spare interns go out along a route (`routed`).
+func show_full(full: bool, routed := false) -> void:
+	_full.visible = full and routed  # Full with no route: the count row's stopped icon and FULL say it (one sign, not two).
+	_routed.visible = full and routed
+
+
+func full_shown() -> bool:
+	return _full.visible
+
+
+func routed_shown() -> bool:
+	return _routed.visible
+
+
+## A walkout pops the picket sign off the body (`alpha` 0..1 as it fades, growing as it goes; 0 hides it).
+func show_pop(alpha: float) -> void:
+	_pop.visible = alpha > 0.0
+	if _pop.visible:
+		_pop.transparency = 1.0 - clampf(alpha, 0.0, 1.0)
+		_pop.offset.y = (1.0 - alpha) * 60.0
+
+
+func pop_shown() -> bool:
+	return _pop.visible
+
+
+## The picket sign on the body itself: rivals hold it (Universe); `threat` pinned just right of its
 ## ring in the same rust (the pickets and the odds, or on a body of ours a RAID's count, countdown and
 ## odds; "" for none). Pinned to its own body (pin_alert), never above it where it would sit next to a
 ## neighbour (the review of 2026-11-29: Sagittarius A and B).
@@ -404,9 +537,15 @@ const PIN_GAP := 4.0
 ## Puts the rival number just right of the conversion ring (PROGRESS_RING), level with the body, as big
 ## as the ring is on `camera`'s screen now (the sign stays centred on the body: the scene's offset).
 func pin_alert(camera: Camera3D) -> void:
-	if camera == null or not _threat.visible or camera.is_position_behind(centre()):
+	if camera == null or camera.is_position_behind(centre()):
 		return
-	_set_offset_x(_threat, ring_units(camera, _threat) + PIN_GAP)
+	if _threat.visible:
+		_set_offset_x(_threat, ring_units(camera, _threat) + PIN_GAP)
+	if _full.visible:  # The tick sits on the ring at half past four (the count row is above), the OVERFLOW icon right of it.
+		var r := ring_units(camera, _count) * 0.7071
+		var unit := _count.pixel_size / _full.pixel_size
+		_full.offset = Vector2(r, -r) * unit
+		_routed.offset = Vector2(r + ICON_UNITS, -r) * (_count.pixel_size / _routed.pixel_size)
 
 
 ## The conversion ring's radius on `camera`'s screen in `label`'s units (a fixed-size label's offsets).
@@ -424,6 +563,13 @@ static func _set_offset_x(label: Label3D, x: float) -> void:
 
 func is_alerted() -> bool:
 	return _alert.visible
+
+
+## The rival count's box right of the ring on `camera`'s screen (px); empty while it is hidden.
+func threat_rect(camera: Camera3D) -> Rect2:
+	if not _threat.visible or camera.is_position_behind(_threat.global_position):
+		return Rect2()
+	return Universe.label_rect(camera, _threat)
 
 
 func threat_text() -> String:

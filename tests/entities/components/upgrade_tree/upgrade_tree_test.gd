@@ -696,14 +696,12 @@ func test_holding_a_pan_key_never_loses_the_tree_off_the_view() -> void:
 	assert_float(tree._pan.x).is_greater(0.0)
 
 
-## A tree paid in the newer currencies: one node in cabbages, one in commendations, one in Findings and cabbages.
+## A tree paid in the newer currencies: one node in cabbages, one in Findings and cabbages.
 class OtherCurrencies:
 	const THEMES := []
 	const NODES := [
 		{id = "crate_node", parent = "", at = Vector2(-0.5, 0.0), icon = "crate", price = 400, currency = "stock",
 			title = "CRATE", body = "In cabbages."},
-		{id = "medal_node", parent = "", at = Vector2(0.5, 0.0), icon = "chair", price = 1000, currency = "commendations",
-			title = "MEDAL", body = "In commendations."},
 		{id = "pair_node", parent = "", at = Vector2(0.0, 0.5), icon = "chair", price = 500, currency = "findings", also = {stock = 300},
 			title = "PAIR", body = "In Findings and cabbages."},
 	]
@@ -772,21 +770,6 @@ func test_a_node_priced_in_cabbages_is_paid_from_the_stock() -> void:
 	assert_int(save.golden_stock).is_equal(600)  # Too few plain ones: golden ones pay the rest.
 	assert_int(save.coins).is_equal(5000)
 	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("crate_node"), 400))).is_equal("COST 400")
-
-
-func test_a_node_priced_in_commendations_is_paid_from_commendations() -> void:
-	var save := SaveGame.new()
-	save.commendations = 999
-	save.coins = 5000
-	var tree := _tree(OtherCurrencies, save)
-	_hold(tree, "medal_node", UpgradeTree.HOLD_TIME + 0.05)
-	assert_bool(save.survey_tree.has("medal_node")).is_false()  # One short.
-	save.commendations = 1500
-	_hold(tree, "medal_node", UpgradeTree.HOLD_TIME + 0.05)
-	assert_bool(save.survey_tree.has("medal_node")).is_true()
-	assert_int(save.commendations).is_equal(500)
-	assert_int(save.coins).is_equal(5000)
-	assert_str(_in_english(UpgradeTree.cost_text.bind(OtherCurrencies.node_data("medal_node"), 1000))).is_equal("COST 1K COMMENDATIONS")
 
 
 func test_a_node_with_a_second_cost_cannot_be_bought_while_either_is_short() -> void:

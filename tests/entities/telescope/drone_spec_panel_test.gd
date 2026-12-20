@@ -32,9 +32,9 @@ func _save(findings := 100000000) -> SaveGame:
 func test_every_boost_point_costs_less_than_the_findings_limit() -> void:
 	assert_int(DroneSpec.price_of(1)).is_equal(200000)
 	assert_int(DroneSpec.price_of(2)).is_equal(450000)
-	var most := DroneSpec.CAP + 2 * DroneSpec.CAP_STEP
-	assert_int(most).is_equal(16)
-	assert_int(DroneSpec.price_of(most)).is_equal(3950000)
+	var most := DroneSpec.CAP
+	assert_int(most).is_equal(8)
+	assert_int(DroneSpec.price_of(most)).is_equal(1950000)
 	for n in range(1, most + 1):
 		assert_int(DroneSpec.price_of(n)).is_less(FINDINGS_LIMIT_TOP)
 
@@ -180,9 +180,8 @@ func test_the_spec_panel_sits_in_the_sheets_free_right_third() -> void:
 	assert_float(side.anchor_left).is_greater_equal(SurveyTree.SIDE_SHARE)  # The tree's share once the panel is open.
 
 
-func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlapping() -> void:
+func test_on_a_small_screen_the_tallest_spec_panel_stays_inside_the_side_column() -> void:
 	SaveManager.save = _save()
-	SaveManager.save.stamped.append(SurveyTree.SILENCE_CARD)
 	SaveManager.save.stamped.append(Survey.CARD_ORDERS)  # The tallest panel: the switch on show too.
 	var screen: SubViewport = auto_free(SubViewport.new())
 	screen.size = Vector2i(1920, 1032)  # 1152 × 648 stretches the 1920 × 1080 canvas (canvas_items), minus the tab row.
@@ -190,14 +189,12 @@ func test_on_a_small_screen_the_spec_and_silence_panels_stack_without_overlappin
 	var sheet: Control = SHEET.instantiate()
 	screen.add_child(sheet)
 	var spec := sheet.get_node("Side/Spec") as Control
-	var silence := sheet.get_node("Side/Silence") as Control
 	for locale: String in TranslationServer.get_loaded_locales():  # The longest language must fit too.
 		TranslationServer.set_locale(locale)
 		await await_idle_frame()
-		assert_bool(spec.visible and silence.visible).is_true()
+		assert_bool(spec.visible).is_true()
 		await await_idle_frame()
-		assert_bool(spec.get_global_rect().intersects(silence.get_global_rect())).override_failure_message(locale).is_false()
-		assert_float(silence.get_global_rect().end.y).override_failure_message(locale).is_less_equal(1032.0 - 24.0)  # Inside the Side column, clear of the screen edge.
+		assert_float(spec.get_global_rect().end.y).override_failure_message(locale).is_less_equal(1032.0 - 24.0)  # Inside the Side column, clear of the screen edge.
 
 
 func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_times_on_the_galaxy() -> void:
@@ -210,11 +207,22 @@ func test_bodies_per_minute_steps_each_target_six_times_on_the_system_and_ten_ti
 		assert_float(DroneSpec.bodies_per_minute(save)).is_equal_approx(60.0 / (capture + flight), 1e-9)
 
 
+func test_the_boost_cap_is_eight_points_and_buying_stops_there() -> void:
+	var save := _save()
+	save.autonomy_bought = DroneSpec.CAP
+	save.findings = 1000000000
+	assert_int(DroneSpec.cap(save)).is_equal(8)
+	assert_bool(DroneSpec.can_buy_point(save)).is_false()
+	save.autonomy_bought = 16  # Bought past 8 before the cap stopped moving: kept, nothing more to buy.
+	assert_int(DroneSpec.cap(save)).is_equal(16)
+	assert_bool(DroneSpec.can_buy_point(save)).is_false()
+
+
 func test_the_pips_fill_the_row_for_the_cap_in_force() -> void:
 	var save := _save()
 	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / DroneSpec.CAP)
-	save.survey_tree = {raise_cap = 2}
-	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / (DroneSpec.CAP + 2 * DroneSpec.CAP_STEP))
+	save.autonomy_bought = 16  # An old save that bought the retired RAISE THE CAP steps keeps its points on show.
+	assert_float(DroneSpec.pip_cell(240.0, save)).is_equal(240.0 / 16.0)
 
 
 func test_assertiveness_is_a_fourth_stat_row_taking_points_like_the_others() -> void:
@@ -340,22 +348,6 @@ func test_the_boost_pips_are_grey_not_research_cyan() -> void:
 	var panel: Node = auto_free(scene.instantiate())
 	var on := (panel.get_node("%InForce") as Button).get_theme_stylebox("pressed") as StyleBoxFlat
 	assert_bool(DroneSpec.PIP_FILL.is_equal_approx(on.bg_color)).is_true()  # The grey of the OVERFLOW switch.
-
-
-func test_the_job_description_shows_the_commendations_on_hand() -> void:
-	var save := _save()
-	save.commendations = 1250
-	SaveManager.save = save
-	var sheet: Node = auto_free(SHEET.instantiate())
-	add_child(sheet)
-	var panel := sheet.get_node("Side/Spec") as DroneSpec
-	panel._process(0.0)
-	var shown := panel.get_node("%Commendations") as Label
-	assert_str(shown.text).is_equal(Num.text(1250))
-	assert_str(UpgradeTree.price_tag("commendations", save.commendations)).contains(shown.text)  # The ON HAND figure.
-	save.commendations += 3  # Live: the next frame shows the new amount.
-	panel._process(0.0)
-	assert_str(shown.text).is_equal(Num.text(1253))
 
 
 func test_a_click_on_a_greyed_out_buy_gets_the_shared_refusal() -> void:

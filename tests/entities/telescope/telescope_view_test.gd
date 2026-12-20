@@ -114,7 +114,7 @@ func test_the_slider_sets_the_share_every_drag_sends_in_five_percent_steps() -> 
 	var bar := (view.get_node("%SendBar") as Control).get_global_rect()  # Bottom centre (user 2026-12-20).
 	assert_float(bar.get_center().x).is_equal_approx(view.size.x / 2.0, 2.0)
 	assert_bool(bar.intersects((view.get_node("%SurveyTab") as Control).get_global_rect())).is_false()
-	assert_bool(bar.intersects((view.get_node("%Help") as Control).get_global_rect())).is_false()
+	assert_bool(bar.intersects((view.get_node("%Back") as Control).get_global_rect())).is_false()
 
 
 func test_the_slider_share_survives_a_save_and_reload() -> void:
@@ -156,13 +156,17 @@ func test_the_survey_header_shows_coins_findings_and_cabbages() -> void:
 	SaveManager.save.stock = 880
 	view.open()
 	view._process(0.0)
-	assert_str((view.get_node("%PurseCoins") as Label).text).is_equal("$12.3M")
-	assert_str((view.get_node("%PurseFindings") as Label).text).is_equal("¶4.5K")
+	assert_str((view.get_node("%PurseCoins") as Label).text).is_equal("12.3M")
+	assert_str((view.get_node("%PurseFindings") as Label).text).is_equal("4.5K")
 	assert_str((view.get_node("%PurseCabbages") as Label).text).is_equal("880")
 	SaveManager.save.coins = 99
 	view._process(0.0)
-	assert_str((view.get_node("%PurseCoins") as Label).text).is_equal("$99")  # Live.
-	var purse := view.get_node("%PurseCoins").get_parent() as Control
+	assert_str((view.get_node("%PurseCoins") as Label).text).is_equal("99")  # Live.
+	var grid := view.get_node("%PurseCoins").get_parent()  # Each figure beside its sign: $, ¶, the cabbage.
+	assert_str((grid.get_node("CoinSign") as Label).text).is_equal("$")
+	assert_str((grid.get_node("FindingsSign") as Label).text).is_equal("¶")
+	assert_object((grid.get_node("CabbageIcon") as TextureRect).texture).is_not_null()
+	var purse := grid.get_parent() as Control
 	assert_float(purse.get_combined_minimum_size().x).is_less((view.get_node("%Owned") as Control).size.x)
 
 
@@ -170,10 +174,12 @@ func test_the_slip_at_the_top_shows_the_universe_owned_to_thirty_decimals() -> v
 	var view := _view(true)
 	view.open()
 	view._process(0.0)  # The board opens: Earth alone, the last digit of the tape.
-	assert_str((view.get_node("%OwnedLabel") as Label).text).is_equal(
-			"UNIVERSE OWNED 0." + "0".repeat(27) + "1%\n= 1 IN 1 NONILLION")
-	assert_str(view.owned_text(12.5)).is_equal("UNIVERSE OWNED 12.5%")
-	assert_str(view.owned_text(1e-28)).is_equal("UNIVERSE OWNED 0." + "0".repeat(27) + "1%\n= 1 IN 1 NONILLION")
+	assert_str((view.get_node("%OwnedCaption") as Label).text).is_equal("UNIVERSE OWNED")
+	assert_str((view.get_node("%OwnedLabel") as Label).text).is_equal("0." + "0".repeat(27) + "1%")
+	assert_str((view.get_node("%OwnedOdds") as Label).text).is_equal("= 1 IN 1 NONILLION")
+	assert_str(TelescopeView.owned_figure(12.5)).is_equal("12.5%")
+	assert_str(TelescopeView.owned_odds(12.5)).is_empty()  # Over 1 %: the figure says enough.
+	assert_str(TelescopeView.owned_odds(1e-28)).is_equal("= 1 IN 1 NONILLION")
 	# The bar counts the board's bodies we own: Earth, 1 of 13.
 	assert_float((view.get_node("%OwnedBar") as ProgressBar).value).is_equal_approx(100.0 / 13.0, 0.0001)
 
@@ -238,7 +244,7 @@ func test_the_view_hides_the_desk_hand_while_open() -> void:
 	assert_bool(_view().is_in_group(&"blocks_hand")).is_true()
 
 
-func test_a_double_click_on_the_screen_focuses_a_body_in_the_telescopes_own_world() -> void:
+func test_the_mouse_on_the_screen_reaches_the_bodies_in_the_telescopes_own_world() -> void:
 	var view := _view(true)
 	view.open()
 	var world := view.get_node("%World") as SubViewport
@@ -248,14 +254,11 @@ func test_a_double_click_on_the_screen_focuses_a_body_in_the_telescopes_own_worl
 	await await_idle_frame()
 	var universe := _universe(view)
 	var jupiter := universe.get_node("Tiers/System/Jupiter") as Planet
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.double_click = true
-	click.position = universe.camera.unproject_position(jupiter.centre())
-	click.global_position = click.position
-	get_tree().root.push_input(click, true)
-	assert_object(universe.focus).is_same(jupiter)
+	var move := InputEventMouseMotion.new()
+	move.position = universe.camera.unproject_position(jupiter.centre())
+	move.global_position = move.position
+	get_tree().root.push_input(move, true)
+	assert_object(universe.hovered).is_same(jupiter)
 
 
 func test_the_survey_keeps_running_with_the_telescope_closed() -> void:
@@ -299,16 +302,17 @@ func test_escape_closes_the_survey_sheet_before_it_leaves() -> void:
 	assert_bool(view.visible).is_true()
 
 
-func test_survey_to_desk_and_help_are_small_upright_tabs_in_a_row_on_the_bottom_edge() -> void:
+func test_survey_and_to_desk_are_small_upright_tabs_in_a_row_on_the_bottom_edge() -> void:
 	var view := _view(true)
-	var tabs: Array[Button] = [view.get_node("%SurveyTab"), view.get_node("%Back"), view.get_node("%Help")]
+	assert_object(view.get_node_or_null("%Help")).is_null()  # No HELP tab (user 2026-12-20): the memos teach.
+	var tabs: Array[Button] = [view.get_node("%SurveyTab"), view.get_node("%Back")]
 	for tab in tabs:
 		assert_float(tab.rotation).is_equal(0.0)
 		assert_float(tab.anchor_top).is_equal(1.0)
 		assert_float(tab.anchor_bottom).is_equal(1.0)
-		assert_float(tab.offset_bottom).is_equal(0.0)  # Sitting on the bottom edge.
+		assert_float(tab.offset_bottom).is_equal(-12.0)  # Floating just above the bottom edge, with the send bar.
 		# Small (about half the old 220 x 48 footprint) but still readable, the icon shrunk to match.
-		assert_float(tab.offset_bottom - tab.offset_top).is_equal(34.0)
+		assert_float(tab.offset_bottom - tab.offset_top).is_equal(44.0)  # The send bar's height: one bottom strip.
 		assert_float(tab.offset_right - tab.offset_left).is_equal(150.0)
 		assert_int(tab.get_theme_font_size("font_size")).is_between(16, 20)
 		assert_int(tab.get_theme_constant("icon_max_width")).is_less_equal(20)
@@ -316,43 +320,10 @@ func test_survey_to_desk_and_help_are_small_upright_tabs_in_a_row_on_the_bottom_
 		assert_object(tab.get_theme_stylebox("hover")).is_same(tabs[0].get_theme_stylebox("hover"))
 		assert_int(tab.get_theme_font_size("font_size")).is_equal(tabs[0].get_theme_font_size("font_size"))
 		assert_object(tab.icon).is_not_null()
-	# SURVEY, TO DESK, HELP from left to right, one gap apart, the row ending clear of the right edge.
+	# SURVEY, TO DESK from left to right, one gap apart, the row ending clear of the right edge.
 	assert_float(tabs[1].offset_left - tabs[0].offset_right).is_equal(10.0)
-	assert_float(tabs[2].offset_left - tabs[1].offset_right).is_equal(10.0)
-	assert_float(tabs[2].offset_right).is_equal(-24.0)
+	assert_float(tabs[1].offset_right).is_equal(-24.0)
 	assert_float(tabs[0].offset_left).is_greater_equal(-1920.0 / 2.0)  # The right half: clear of the HEAD OFFICE lower left.
-
-
-func test_the_help_panel_opens_above_its_tab_and_a_click_elsewhere_closes_it() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	var help := view.get_node("%Help") as Button
-	var panel := view.get_node("%HelpPanel") as Control
-	assert_bool(help.visible).is_true()  # On the board from the first look.
-	assert_float(panel.anchor_bottom).is_equal(1.0)
-	assert_float(panel.offset_right).is_equal(help.offset_right)  # Flush with the tab's right side...
-	assert_float(panel.offset_bottom).is_less(help.offset_top)  # ...standing above it.
-	assert_int(panel.grow_vertical).is_equal(Control.GROW_DIRECTION_BEGIN)
-	help.pressed.emit()
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = help.get_global_rect().get_center()
-	view._input(click)
-	assert_bool(panel.visible).is_true()  # A click on the tab is the tab's own (it toggles).
-	click.position = Vector2(10.0, 10.0)
-	view._input(click)
-	assert_bool(panel.visible).is_false()
-
-
-func test_opening_the_help_panel_is_counted_for_the_operating_manual_memo() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	var opened := SaveManager.save.help_opened
-	(view.get_node("%Help") as Button).pressed.emit()
-	assert_int(SaveManager.save.help_opened).is_equal(opened + 1)
 
 
 func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> void:
@@ -368,14 +339,13 @@ func test_the_survey_tab_shows_once_the_self_replication_clause_is_stamped() -> 
 	assert_bool(view.sheet_open()).is_true()
 
 
-func test_a_selected_body_still_shows_its_hover_info_and_a_drag_hides_it() -> void:
+func test_a_body_shows_its_hover_info_and_a_drag_hides_it() -> void:
 	var view := _view(true)
 	view._process(0.0)
 	var universe := _universe(view)
 	var input := universe.get_node("SurveyInput") as SurveyInput
 	var earth := universe.get_node("Tiers/System/Earth") as Planet
 	var mars := universe.get_node("Tiers/System/Mars") as Planet
-	input.selected = earth
 	assert_str(view.hover_tip(earth)).contains("COMPANY PROPERTY")
 	input.dragging = earth
 	assert_str(view.hover_tip(mars)).is_empty()
@@ -422,17 +392,24 @@ func _tier_survey(view: TelescopeView, tier: int) -> Survey:
 	return survey
 
 
-func test_the_send_hint_only_shows_on_the_tiers_where_dragging_sends_half() -> void:
+## User 2026-12-20: "just text nobody will read": hiring is an icon and a figure, full is the stopped icon
+## and FULL, on the card as on the map (Survey.hiring_state).
+func test_a_hiring_body_says_so_with_an_icon_and_a_figure_never_a_sentence() -> void:
 	var view := _view(true)
-	var tips: Array[String] = []
-	for tier in 3:
-		_tier_survey(view, tier)
-		tips.append(view.survey_tip(_universe(view).board(tier)[0]))
-	assert_str(tips[0]).contains(TelescopeView.HINT_SEND)
-	assert_str(tips[1]).contains(TelescopeView.HINT_SEND)
-	assert_str(tips[2]).not_contains(TelescopeView.HINT_SEND)
-	for tip in tips:  # The first drag is taught by the lesson's line, never on the slip.
-		assert_str(tip).not_contains(TelescopeView.HINT_DRAG)
+	var survey := _tier_survey(view, 1)
+	var home := _universe(view).board(1)[0]
+	var hiring := view.survey_rows(home).filter(func(r: Array) -> bool: return r[4] == &"hiring")
+	assert_int(hiring.size()).is_equal(1)
+	assert_str(hiring[0][1]).starts_with("+").ends_with("/S")
+	assert_int(survey.hiring_state(0)).is_equal(Planet.HIRE_ON)
+	survey.drones[0] = survey.hire_cap(0)
+	var full := view.survey_rows(home).filter(func(r: Array) -> bool: return r[4] == &"not_hiring")
+	assert_int(full.size()).is_equal(1)
+	assert_str(full[0][1]).is_equal(tr("FULL"))
+	assert_int(survey.hiring_state(0)).is_equal(Planet.HIRE_FULL)
+	for row: Array in view.survey_rows(home):
+		assert_str(row[1]).not_contains("HIRE")
+		assert_str(str(row[0])).is_not_equal("hint")
 
 
 func test_the_first_open_names_the_first_move_until_drones_go_to_the_moon() -> void:
@@ -461,7 +438,6 @@ func test_the_survey_sheet_stays_shut_until_the_moon_is_ours_but_leaving_stays_p
 	assert_bool(view.survey.teaching()).is_true()
 	assert_bool((view.get_node("%SurveyTab") as Button).visible).is_false()
 	assert_bool((view.get_node("%Back") as Button).visible).is_true()  # TO DESK.
-	assert_bool((view.get_node("%Help") as Button).visible).is_true()
 	assert_str(view.survey_tip(_universe(view).board(0)[7])).contains(Survey.MOON_FIRST)
 	view._input(_esc())  # Esc still leaves; the lesson waits for the next look.
 	assert_bool(view.visible).is_false()
@@ -493,234 +469,11 @@ func test_boss_papers_wait_for_the_zoom_out_when_the_moon_is_ours_not_on_the_sen
 	BossReport.hold = 0.0
 
 
-func test_the_bottom_line_names_the_wheel_to_look_closer_on_every_tier() -> void:
+## User 2026-12-20: the view shows state, not news or memos: no tape, no memo toast, no new-control notes.
+func test_the_view_has_no_tape_memo_or_toast() -> void:
 	var view := _view(true)
-	for tier in 3:
-		_tier_survey(view, tier)
-		assert_str(view.controls_text()).contains("DOUBLE-CLICK A BODY OR TURN THE WHEEL: ZOOM IN / OUT")
-
-
-func test_the_bottom_line_starts_with_only_the_three_core_controls() -> void:
-	var view := _view(true)
-	_tier_survey(view, 0)
-	view.survey.save.stamped.clear()
-	assert_array(TelescopeView.controls(view.survey)).is_equal(TelescopeView.CONTROLS_CORE)
-	assert_int(TelescopeView.CONTROLS_CORE.size()).is_equal(3)
-
-
-func test_send_half_and_cancel_join_with_the_replication_clause_and_redirect_after_the_first_conversion() -> void:
-	var view := _view(true)
-	var survey := _tier_survey(view, 0)
-	survey.save.stamped.clear()
-	survey.save.stamped.append(Survey.CARD_REPLICATION)
-	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_CANCEL])
-	assert_array(TelescopeView.controls(survey)).not_contains([TelescopeView.CONTROLS_REDIRECT])
-	survey.save.bodies_converted = 1
-	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_REDIRECT])
-
-
-func test_directives_join_the_bottom_line_only_once_the_head_office_is_up() -> void:
-	var view := _view(true)
-	var survey := _tier_survey(view, 2)
-	assert_array(TelescopeView.controls(survey)).not_contains([TelescopeView.CONTROLS_DIRECTIVE])
-	survey.save.station_commissioned = true
-	assert_array(TelescopeView.controls(survey)).contains([TelescopeView.CONTROLS_DIRECTIVE])
-
-
-func test_a_new_control_is_introduced_by_its_short_name_one_at_a_time_and_the_help_tab_pulses_while_it_is_new() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	var note := view.get_node("%Note") as Label
-	assert_bool(note.visible).is_false()  # The three core controls are never announced.
-	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
-	view._process(0.1)
-	assert_bool(note.visible).is_true()
-	assert_str(note.text).is_equal("NEW CONTROL: SHIFT + DRAG · SEE HELP")  # One at a time; the rule itself is in HELP.
-	var help := view.get_node("%Help") as Button
-	view._process(0.37)
-	assert_float(help.modulate.r).is_greater(1.0)  # It pulses brighter...
-	assert_float(help.modulate.a).is_equal(1.0)  # ...never fainter: a clickable tab never looks greyed out.
-	view._process(TelescopeView.NOTE_TIME)
-	assert_str(note.text).is_equal("NEW CONTROL: ESC / RIGHT-CLICK · SEE HELP")  # The second waits for the first.
-	view._process(TelescopeView.NOTE_TIME)
-	view._process(0.1)
-	assert_bool(note.visible).is_false()  # Seen (save.tooltips_seen): never announced again.
-	assert_object(help.modulate).is_equal(Color.WHITE)
-	assert_bool(view.survey.save.tooltips_seen.has(TelescopeView.CONTROLS_CANCEL)).is_true()
-
-
-func test_the_board_has_no_controls_line_the_help_tab_carries_the_controls() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	assert_object(view.get_node_or_null("Controls")).is_null()
-	assert_object(view.find_child("ControlsText", true, false)).is_null()
-	for node in view.find_children("*", "RichTextLabel", true, false):
-		assert_str((node as RichTextLabel).text).not_contains(TelescopeView.CONTROLS_CORE[0])
-	assert_bool((view.get_node("%Help") as Button).visible).is_true()
-
-
-## The gesture column of the HELP panel's rows, in order.
-func _help_gestures(view: TelescopeView) -> Array:
-	return view.get_node("%HelpControls").get_children().map(func(row: Node) -> String: return (row.get_node("Gesture") as Label).text)
-
-
-## The gestures of the HELP panel's rows marked NEW.
-func _help_new_marks(view: TelescopeView) -> Array:
-	return view.get_node("%HelpControls").get_children().filter(func(row: Node) -> bool: return (row.get_node("New") as Label).visible) \
-			.map(func(row: Node) -> String: return (row.get_node("Gesture") as Label).text)
-
-
-func test_every_control_has_a_two_column_help_row_a_bold_caps_gesture_and_a_short_sentence() -> void:
-	var view := _view(true)
-	var survey := _tier_survey(view, 2)
-	survey.save.stamped.append(Survey.CARD_ORDERS)
-	survey.save.station_commissioned = true
-	var keys := TelescopeView.controls(survey)
-	keys.append_array([TelescopeView.CONTROLS_REDIRECT, TelescopeView.CONTROLS_ROUTE])  # Other tiers' gestures too.
-	for key in keys:
-		assert_bool(TelescopeView.CONTROLS_HELP.has(key)).override_failure_message(key).is_true()
-		var pair: Array = TelescopeView.CONTROLS_HELP[key]
-		assert_str(pair[0]).is_equal(pair[0].to_upper())
-		assert_bool(pair[1][0] == pair[1][0].to_upper() and pair[1] != pair[1].to_upper()).is_true()  # Sentence case.
-		assert_int(pair[1].length()).is_less_equal(90)
-
-
-func test_the_help_panel_with_everything_unlocked_fits_a_1080_high_screen_and_reads_at_20_px() -> void:
-	var view := _view(true)
-	var survey := _tier_survey(view, 2)
-	survey.save.stamped.append(Survey.CARD_ORDERS)
-	survey.save.station_commissioned = true
-	survey.save.tooltips_seen.append_array(PackedStringArray(TelescopeView.LEGEND.keys()))  # Every board row too.
-	view.open()
-	(view.get_node("%Help") as Button).pressed.emit()
-	var panel := view.get_node("%HelpPanel") as Control
-	for locale in GameLocales.all():  # German runs longer.
-		TranslationServer.set_locale(locale)
-		view._process(0.0)
-		view._fill_help()
-		await await_idle_frame()
-		await await_idle_frame()
-		assert_float(panel.get_combined_minimum_size().y).override_failure_message("%s: %d px high, %d px fit" % [locale, panel.get_combined_minimum_size().y, 1080.0 + panel.offset_bottom - 24.0]).is_less_equal(1080.0 + panel.offset_bottom - 24.0)  # Above the tabs, clear of the top.
-	var row := view.get_node("%HelpControls").get_child(0)
-	assert_int((row.get_node("Effect") as Label).get_theme_font_size("font_size")).is_greater_equal(20)
-	assert_int((row.get_node("Gesture") as Label).get_theme_font_size("font_size")).is_greater_equal(20)
-
-
-## User 2026-12-20 ("not properly aligned in other languages"): each ON THE BOARD row's text starts level
-## with its chip, however many lines its neighbour in the row runs to; each control's sentence level with
-## its gesture.
-func test_every_help_row_lines_its_text_up_with_its_chip_in_every_language() -> void:
-	var view := _view(true)
-	var survey := _tier_survey(view, 2)
-	survey.save.stamped.append(Survey.CARD_ORDERS)
-	survey.save.station_commissioned = true
-	survey.save.tooltips_seen.append_array(PackedStringArray(TelescopeView.LEGEND.keys()))
-	view.open()
-	(view.get_node("%Help") as Button).pressed.emit()
-	var legend := view.get_node("%HelpPanel/Rows/Legend")
-	var was := TranslationServer.get_locale()
-	var off := ""
-	for locale in GameLocales.all():
-		TranslationServer.set_locale(locale)
-		view._process(0.0)
-		view._fill_help()
-		await await_idle_frame()
-		await await_idle_frame()
-		for memo: String in TelescopeView.LEGEND:
-			var chip := legend.get_node(TelescopeView.LEGEND[memo][0]) as Control
-			var text := legend.get_node(TelescopeView.LEGEND[memo][1]) as Control
-			if absf(text.get_global_rect().position.y - chip.get_global_rect().position.y) > 1.0:
-				off += "%s %s; " % [locale, memo]
-		for row: Node in view.get_node("%HelpControls").get_children():
-			var gesture := row.get_node("Gesture") as Control
-			if absf((row.get_node("Effect") as Control).get_global_rect().position.y - gesture.get_global_rect().position.y) > 1.0:
-				off += "%s %s; " % [locale, (gesture as Label).text]
-	TranslationServer.set_locale(was)
-	assert_str(off).is_empty()
-
-
-func test_the_help_panel_lists_every_unlocked_control_and_no_locked_one() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	var help := view.get_node("%HelpPanel") as Control
-	assert_bool(help.visible).is_false()
-	(view.get_node("%Help") as Button).pressed.emit()
-	view._process(0.0)
-	assert_bool(help.visible).is_true()
-	var gesture := func(key: String) -> String: return TelescopeView.CONTROLS_HELP[key][0]
-	assert_array(_help_gestures(view)).is_equal(TelescopeView.CONTROLS_CORE.map(gesture))  # Nothing unlocked yet.
-	assert_array(_help_new_marks(view)).is_empty()  # The core is never NEW.
-	view.survey.save.stamped.append(Survey.CARD_REPLICATION)
-	view.survey.save.bodies_converted = 1
-	for i in 3:  # One introduction per memo line.
-		view._process(TelescopeView.NOTE_TIME)
-	var rows := _help_gestures(view)
-	assert_array(rows).contains([gesture.call(TelescopeView.CONTROLS_SHIFT), gesture.call(TelescopeView.CONTROLS_REDIRECT)])
-	assert_array(rows).not_contains([gesture.call(TelescopeView.CONTROLS_DIRECTIVE)])
-	assert_array(_help_new_marks(view)).is_equal([gesture.call(TelescopeView.CONTROLS_SHIFT),
-			gesture.call(TelescopeView.CONTROLS_CANCEL), gesture.call(TelescopeView.CONTROLS_REDIRECT)])
-	view._process(600.0)
-	assert_array(_help_new_marks(view)).has_size(3)  # NEW until HELP is closed, however long that takes.
-	view._input(_esc())
-	assert_bool(help.visible).is_false()  # Esc closes it first, the view stays.
-	assert_bool(view.visible).is_true()
-	view.show_help(true)
-	view._process(0.0)
-	assert_array(_help_new_marks(view)).is_empty()  # Seen: plain from the next look.
-
-
-func test_help_explains_the_ring_the_tick_our_count_the_pickets_and_the_number_suffixes() -> void:
-	var legend := _view(true).get_node("%HelpPanel/Rows/Legend")
-	assert_str((legend.get_node("Progress") as Label).text).contains("ring")
-	assert_str((legend.get_node("TickChip/Tick") as Label).text).is_equal("0 ✓")
-	assert_str((legend.get_node("Done") as Label).text).contains("A 0 means")
-	assert_str((legend.get_node("Headcount") as Label).text).starts_with("Pale green number: your interns on that body")
-	assert_str((legend.get_node("Suffixes") as Label).text).contains("K thousand, M million, B billion, T trillion")
-	assert_str((legend.get_node("ClearedChip/Tag") as Label).text).is_equal("PICKETS CLEARED")
-	var odds := (legend.get_node("Pickets") as Label).text
-	assert_str(odds).contains("Even numbers are a coin toss").contains("3×")
-	assert_str(odds).not_contains("more interns than that")  # 2.4× still loses one fight in five.
-
-
-func test_a_click_on_the_tape_line_takes_the_camera_to_the_body_it_names() -> void:
-	var view := _galaxy_view()
-	var universe := _universe(view)
-	var line := view.get_node("%TapeLine") as Label
-	assert_int(line.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
-	assert_bool(view.follow_tape()).is_false()  # Nothing named yet: the camera stays.
-	view.survey._tape("8.9K INTERNS WALKED OUT OF PEA-SEUS A TO PICKET SAGITTARADISH A", 33)
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	line.gui_input.emit(click)
-	assert_object(universe.focus).is_same(universe.board(1)[33])
-	universe.select(null)
-	view.survey.time += Universe.FLAG_TIME + 1.0
-	assert_bool(view.follow_tape()).is_false()  # An old line no longer leads anywhere.
-	assert_object(universe.focus).is_null()
-
-
-func test_the_tape_is_one_line_of_news_and_at_most_one_memo_line_in_every_language() -> void:
-	var view := _view(true)
-	var tape := view.get_node("%TapeLine") as Label
-	var note := view.get_node("%Note") as Label
-	for label: Label in [tape, note]:
-		assert_int(label.autowrap_mode).is_equal(TextServer.AUTOWRAP_OFF)
-		assert_int(label.text_overrun_behavior).is_equal(TextServer.OVERRUN_TRIM_ELLIPSIS)  # Never a second line.
-	var width := (view.get_node("%Owned") as Control).custom_minimum_size.x - 36.0  # The paper's margins.
-	var all_new := Array(TelescopeView.CONTROLS_HELP.keys()).filter(func(key: String) -> bool: return not TelescopeView.CONTROLS_CORE.has(key))
-	for locale in GameLocales.all():
-		TranslationServer.set_locale(locale)
-		var lines: Array = TelescopeView.NOTES.map(func(memo: String) -> String: return TranslationServer.translate(memo))
-		lines.append_array(all_new.map(func(key: String) -> String:  # A new control, by its HELP name.
-				return TranslationServer.translate(TelescopeView.CONTROL_TAPE) % TranslationServer.translate(TelescopeView.CONTROLS_HELP[key][0])))
-		for line: String in lines:
-			var size := note.get_theme_font_size("font_size")
-			assert_float(note.get_theme_font("font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) \
-					.override_failure_message(locale + " " + line).is_less_equal(width)
+	for path: String in ["%TapeLine", "%Note", "Toasts"]:
+		assert_object(view.get_node_or_null(path)).override_failure_message(path).is_null()
 
 
 func test_no_player_text_points_at_the_bottom_of_the_lens_the_right_edge_or_a_right_drag() -> void:
@@ -742,7 +495,7 @@ func test_the_hiring_rate_has_its_own_line_on_the_slip() -> void:
 	var view := _view(true)
 	_tier_survey(view, 1)
 	var lines := view.survey_tip(_universe(view).board(1)[0]).split("\n")
-	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("HIRES ") and l.ends_with(" INTERNS/S"))).is_true()
+	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("+") and l.ends_with("/S"))).is_true()
 	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("BUILDING "))).is_false()
 
 
@@ -753,7 +506,8 @@ func test_a_picketed_body_says_it_is_on_strike_not_its_resistance() -> void:
 	view.survey.owner[mars.index] = Survey.UNAFFILIATED
 	view.survey.drones[mars.index] = 12.0
 	var tip := view.survey_tip(mars)
-	assert_str(tip).contains("UNAFFILIATED · ON STRIKE").contains("PICKETS ON SITE 12")
+	assert_str(tip).contains("ON STRIKE").contains("PICKETS ON SITE 12")
+	assert_str(tip).not_contains("UNAFFILIATED")  # The rust chip says what it is: hostile, never neutral (user 2026-12-20).
 	assert_str(tip).not_contains("ACQUISITION EFFORT")
 
 
@@ -766,17 +520,21 @@ func test_an_unreachable_target_shows_no_eta() -> void:
 	assert_str(view.survey_tip(universe.get_node("Tiers/System/Mars") as Planet)).contains("ETA")
 
 
-func test_the_slip_names_the_stage_its_bodies_and_what_a_speck_stands_for() -> void:
+## User 2026-12-20: no stage stamp ("GALAXIE") and no right-hand column: the slip holds the purse and the
+## share owned, its bar and body count, and the few live items beside the bar as icons.
+func test_the_slip_shows_its_bodies_and_no_stage_stamp() -> void:
 	var view := _view(true)
 	view.open()
 	view._process(0.0)
-	assert_str((view.get_node("%Stage") as Label).text).is_equal("SYSTEM · 1/13 BODIES · 1 SPECK = 1 INTERN")
-	assert_str(view.speck_text(1)).is_equal("1 SPECK = 5 INTERNS")
-	assert_str(view.speck_text(2)).is_equal("1 SPECK = 25 INTERNS")
-	assert_object(view.get_node_or_null("%Dial")).is_null()  # The tiers file themselves: no dial.
+	assert_str(view.stage_text()).is_equal("1/13 BODIES")  # No speck scale, no stage name.
+	assert_object(view.get_node_or_null("%Tier")).is_null()
+	assert_object(view.get_node_or_null("%Stage")).is_null()
+	assert_str((view.get_node("%Bodies") as Label).text).is_equal("1/13 BODIES")
+	assert_bool((view.get_node("Owned/Rows/Columns/Centre/BarRow/Term1") as Control).visible).is_false()  # Nothing else yet.
+	assert_float((view.get_node("%Owned") as Control).custom_minimum_size.x).is_less_equal(800.0)  # Narrower than the old three columns.
 
 
-func test_the_universe_slip_drops_the_speck_scale_and_fits_the_paper_on_one_line() -> void:
+func test_the_universe_slip_drops_the_speck_scale_and_stays_a_slip_clear_of_the_board() -> void:
 	var save := SaveGame.new()
 	save.rocket_launched = true
 	save.survey_tier = 2
@@ -789,11 +547,17 @@ func test_the_universe_slip_drops_the_speck_scale_and_fits_the_paper_on_one_line
 	view._process(0.0)
 	view.survey.walk_from = 3
 	view.survey.walk_at = view.survey.time + 6.5
-	var text := view.stage_text()
-	assert_str(text).not_contains("SPECK")
-	var stage := view.get_node("%Stage") as Label
-	var width := stage.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, stage.get_theme_font_size("font_size")).x
-	assert_float(width).is_less((view.get_node("%Owned") as Control).custom_minimum_size.x - 40.0)
+	assert_str(view.stage_text()).not_contains("SPECK")
+	var slip := view.get_node("%Owned") as Control
+	for locale in GameLocales.all():  # The works council and the charge listed under the stamp, in every language.
+		TranslationServer.set_locale(locale)
+		view._process(0.0)
+		await await_idle_frame()
+		await await_idle_frame()
+		var need := slip.get_combined_minimum_size()
+		assert_float(need.y).override_failure_message("%s %s" % [locale, need]).is_equal(slip.custom_minimum_size.y)  # A fixed height.
+		assert_float(need.x).override_failure_message("%s %s" % [locale, need]).is_less_equal(1100.0)
+	TranslationServer.set_locale("en")
 
 
 func test_a_large_build_rate_is_written_short() -> void:
@@ -812,13 +576,13 @@ func test_a_refused_drag_puts_its_reason_on_the_slip() -> void:
 	assert_str(Hand._lent_tip).starts_with("NO STAFF ON SITE")
 
 
-## User 2026-12-20: while a drag is under way no hover slip shows; a refusal is the cursor pill's own
-## line (in the refused ink), and the send's price sits in the same pill.
+## User 2026-12-20: while a drag is under way no hover slip and no cursor pill show; the send's card at its
+## target is the only word: a refusal is its note in the refused ink, its outline red.
 func test_no_popup_shows_while_dragging_a_send() -> void:
 	var view := _galaxy_view()
 	var universe := _universe(view)
 	var drag := universe.get_node("SurveyInput") as SurveyInput
-	var far := universe.board(1)[35]
+	var far := universe.board(1)[27]
 	drag.dragging = universe.board(1)[0]
 	drag._cursor = universe.camera.unproject_position(far.centre())
 	universe.hover(far)
@@ -827,14 +591,104 @@ func test_no_popup_shows_while_dragging_a_send() -> void:
 	view._process(0.0)
 	assert_str(Hand._lent_tip).is_empty()
 	var pill := view.get_node("%CursorPill") as Control
-	assert_bool(pill.visible).is_true()
-	var text := (pill.get_node("Row/Text") as RichTextLabel).text
+	assert_bool(pill.visible).is_false()
+	var card := view.get_node("%SendCard") as Control
+	assert_bool(card.visible).is_true()
+	assert_str(String(card.theme_type_variation)).is_equal("ScopeCardBad")
+	var text := _card_note(view)
 	assert_str(text).contains(tr(Survey.NO_STANDING))
 	assert_str(text).contains(TelescopeView.REFUSED_INK.to_html(false))
 	drag.dragging = null  # Released: the slip may show the refusal again.
 	view._process(0.0)
-	assert_bool(pill.visible).is_false()
+	assert_bool(card.visible).is_false()
 	assert_str(Hand._lent_tip).contains(tr(Survey.NO_STANDING))
+
+
+## User 2026-12-20: the hover card reads at a glance: the name on its head, whose it is as a chip, each
+## figure by its icon with its value on the right, and what to send as its own line.
+## User 2026-12-20: the map said "2 / 177.3K" on a grey body while its card read effort 177.3K, interns 37 and a
+## mass: each card figure is now the map's own figure for that state.
+func test_the_hover_card_repeats_the_maps_figure_for_each_body_and_drops_mass_once_owned() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	var bodies := _universe(view).board(1)
+	s.drones[0] = 12.0
+	var ours := view.survey_tip(bodies[0])
+	assert_str(ours).contains(tr("DRONES ON SITE %s") % Planet.count_text(true, 12.0, s.hire_cap(0)))
+	assert_str(ours).not_contains(tr("MASS %s EARTHS").split("%s")[0].strip_edges())
+	var j: int = s.board_lanes[0][0]
+	assert_str(TelescopeView.effort_text(s, j)).is_equal(Num.big(ceilf(s.needs(j))))  # Nothing spent: the whole.
+	s.resist[j] = s.r0(j) * 0.5  # Half converted.
+	var grey := TelescopeView.effort_text(s, j)
+	assert_str(grey).is_equal("%s / %s" % [Num.big(floorf(s.spent(j))), Num.big(ceilf(s.needs(j)))])
+	assert_str(view.survey_tip(bodies[j])).contains(tr("ACQUISITION EFFORT %s") % grey)
+
+
+## User 2026-12-20: "RAID 353 · YOU HOLD 100%" in alarm red over 81B interns read as a false alarm.
+func test_a_raid_a_body_surely_holds_is_a_plain_row_on_its_card_a_risky_one_a_warning() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	s.owner[1] = Survey.OURS
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 40.0
+	s.raid_next = s.time + 1.0
+	var raid_row := func() -> Array:
+		for row: Array in view.survey_rows(_universe(view).board(1)[1]):
+			if row[4] == &"fight" and String(row[1]).contains(tr("RAID %s").split("%s")[0].strip_edges()):
+				return row
+		return []
+	s.drones[1] = 1.0e6
+	assert_bool(s.raid_incoming(1) > 0.0 and Universe.raid_soon(s)).is_true()
+	assert_str(String(raid_row.call()[0])).is_equal("row")
+	s.drones[1] = 1.0
+	assert_str(String(raid_row.call()[0])).is_equal("warn")
+
+
+func test_a_holdings_sign_offs_are_one_row_its_words_the_key_its_count_the_value() -> void:
+	var view := _view(true)
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 2
+	var survey := Survey.new()
+	survey.load_from(save)
+	survey.load_board(_universe(view).board(2))
+	survey.step(0.0)
+	var row := TelescopeView.signoff_row(survey, 28)  # The largest holding: 3 shots.
+	assert_str(row[3]).is_equal("0/3")
+	assert_str(row[2]).is_equal("AWAITING SIGN-OFF")
+
+
+func test_the_hover_card_over_a_striking_body_has_a_rival_chip_icon_rows_and_the_send_to_win() -> void:
+	var view := _galaxy_view()
+	var j: int = view.survey.board_lanes[0][0]
+	view.survey.owner[j] = Survey.UNAFFILIATED
+	view.survey.drones[j] = 705.0
+	var rows := view.survey_rows(_universe(view).board(1)[j])
+	view._fill_card(rows)
+	var card := view.get_node("%PlanetCard")
+	var status := card.get_node("Lines/Body/Rows/Status") as Label
+	assert_bool(status.visible).is_true()
+	assert_str(status.text).is_equal("ON STRIKE")
+	assert_str(String(status.theme_type_variation)).is_equal("ScopeChipRival")
+	var pickets := card.get_node("Lines/Body/Rows/List").get_children().filter(func(n: Node) -> bool:
+			return (n as Control).visible and (n.get_node("Key") as Label).text == "PICKETS ON SITE")
+	assert_array(pickets).has_size(1)
+	assert_str((pickets[0].get_node("Value") as Label).text).is_equal("705")
+	assert_object((pickets[0].get_node("Icon") as TextureRect).texture).is_same(TelescopeView.ICONS[&"picket"])
+	var send := card.get_node("Lines/Body/Rows/List").get_children().filter(func(n: Node) -> bool:
+			return (n as Control).visible and (n.get_node("Key") as Label).text == "FOR 90%: SEND")
+	assert_array(send).has_size(1)  # A plain row like the others: nothing on the card looks clickable.
+	assert_object((send[0].get_node("Icon") as TextureRect).texture).is_same(TelescopeView.ICONS[&"chance"])
+	assert_object(card.get_node_or_null("Lines/Head")).is_null()  # No name on the card: the map names the body.
+
+
+func test_a_card_line_splits_at_its_figure_whichever_side_the_words_stand() -> void:
+	assert_array(TelescopeView.card_row(&"row", "ETA %s s", "4.2")).is_equal([&"row", "ETA 4.2 s", "ETA", "4.2 s", &""])
+	TranslationServer.set_locale("de")
+	var mass := TelescopeView.card_row(&"row", "MASS %s EARTHS", "7,3M", &"mass")
+	TranslationServer.set_locale("en")
+	assert_str(mass[2]).is_equal(mass[1].replace("7,3M", "").strip_edges())  # "%s ERDMASSEN": the words are the key.
+	assert_str(mass[3]).is_equal("7,3M")
 
 
 ## A GALAXY drag from home onto its first lane neighbour, `coins` in the purse; the view stepped once.
@@ -852,8 +706,8 @@ func _short_drag(coins: int) -> TelescopeView:
 	return view
 
 
-func _pill_text(view: TelescopeView) -> String:
-	return (view.get_node("%CursorPill/Row/Text") as RichTextLabel).text
+func _card_note(view: TelescopeView) -> String:
+	return (view.get_node("%SendCard/Body/Rows/Note") as RichTextLabel).text
 
 
 ## User 2026-12-20: a send the company cannot pay reads like a refused desk stamp.
@@ -862,13 +716,14 @@ func test_an_unaffordable_send_blinks_red_and_names_what_is_missing() -> void:
 	var drag := view.get_node("%World/Universe/SurveyInput") as SurveyInput
 	var short := drag.cursor_missing()
 	assert_float(short.coins).is_greater(0.0)
-	assert_bool((view.get_node("%CursorPill") as Control).visible).is_true()
+	assert_bool((view.get_node("%SendCard") as Control).visible).is_true()
+	assert_str(String((view.get_node("%SendCard") as Control).theme_type_variation)).is_equal("ScopeCardBad")
 	var lit := TelescopeView.missing_text(short, 0.0, true)
 	var dark := TelescopeView.missing_text(short, 0.0, false)
 	assert_str(lit).contains(tr(TelescopeView.MISSING) % ("$" + Num.big(short.coins)))
 	assert_str(lit).contains(UpgradeCard.DENIED_RED.to_html(false))
 	assert_str(dark).not_contains(UpgradeCard.DENIED_RED.to_html(false))  # It blinks.
-	assert_str(_pill_text(view)).contains("$" + Num.big(short.coins))
+	assert_str(_card_note(view)).contains("$" + Num.big(short.coins))
 
 
 func test_an_unaffordable_send_suggests_sending_fewer() -> void:
@@ -878,8 +733,8 @@ func test_an_unaffordable_send_suggests_sending_fewer() -> void:
 	var view := _short_drag(ceili(full * 0.37))  # Between the 35 % and the 40 % send.
 	drag = view.get_node("%World/Universe/SurveyInput") as SurveyInput
 	assert_float(drag.cursor_affordable()).is_equal_approx(0.35, 0.001)  # Exact: the price is in step.
-	assert_str(_pill_text(view)).contains(tr(TelescopeView.SEND_FEWER))
-	assert_str(_pill_text(view)).contains(tr(TelescopeView.AFFORDABLE) % 35)
+	assert_str(_card_note(view)).contains(tr(TelescopeView.SEND_FEWER))
+	assert_str(_card_note(view)).contains(tr(TelescopeView.AFFORDABLE) % 35)
 
 
 func test_no_refusal_shows_over_the_open_survey_sheet() -> void:
@@ -933,7 +788,7 @@ func test_the_view_turns_to_the_galaxy_when_the_system_files_itself() -> void:
 	view._process(0.0)  # Files itself: the turn starts.
 	var universe := _universe(view)
 	assert_int(view.survey.tier).is_equal(1)
-	assert_int(view.survey.size()).is_equal(48)
+	assert_int(view.survey.size()).is_equal(38)
 	assert_bool(universe.view_of(null).is_equal_approx(Universe.dollied(universe.home_for(0, false)))).is_true()
 	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_true()  # Shrinks to a dot first.
 	view._refocus.custom_step(TelescopeView.TURN_TIME + TelescopeView.HOLD_TIME)
@@ -941,7 +796,7 @@ func test_the_view_turns_to_the_galaxy_when_the_system_files_itself() -> void:
 	assert_bool((universe.get_node("Tiers/Galaxy") as Node3D).visible).is_true()
 	assert_bool((universe.get_node("Tiers/System") as Node3D).visible).is_false()
 	assert_bool(universe.camera.transform.is_equal_approx(universe.home_for(1, false))).is_true()
-	assert_str((view.get_node("%Stage") as Label).text).starts_with("GALAXY · 1/48 BODIES")
+	assert_str(view.stage_text()).starts_with("1/38 BODIES")
 
 
 func test_a_tier_filed_with_the_view_closed_or_loaded_opens_on_the_new_board() -> void:
@@ -962,7 +817,7 @@ func test_a_tier_filed_with_the_view_closed_or_loaded_opens_on_the_new_board() -
 	add_child(layer)
 	var loaded := layer.get_node("View") as TelescopeView
 	loaded.open()
-	assert_int(loaded.survey.size()).is_equal(48)
+	assert_int(loaded.survey.size()).is_equal(38)
 	assert_bool((_universe(loaded).get_node("Tiers/Galaxy") as Node3D).visible).is_true()
 
 
@@ -980,44 +835,24 @@ func _galaxy_view() -> TelescopeView:
 	return view
 
 
-func test_the_overflow_gesture_joins_the_controls_once_overflow_is_stamped() -> void:
-	var view := _galaxy_view()
-	assert_str(view.controls_text()).not_contains(TelescopeView.CONTROLS_ROUTE)
-	view.survey.save.stamped.append(Survey.CARD_ORDERS)
-	assert_str(view.controls_text()).contains(TelescopeView.CONTROLS_ROUTE)
-
-
 func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void:
 	var view := _galaxy_view()
-	view.survey.owner[33] = Survey.OURS
-	view.survey.walk_from = 33
+	view.survey.owner[25] = Survey.OURS
+	view.survey.walk_from = 25
 	view.survey.walk_at = view.survey.time + 6.5
-	assert_str(view.stage_text().replace(TelescopeView.NBSP, " ")).ends_with("WORKS COUNCIL FORMING AT PEA-SEUS A · 7 S")
-	assert_str(view.stage_text()).contains("PEA-SEUS A" + TelescopeView.NBSP + "·" + TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S")  # Never wraps apart.
+	assert_array(view.stage_rows()[1]).is_equal([&"picket", "PEA-SEUS" + TelescopeView.NBSP + "A" + TelescopeView.NBSP + "·"
+			+ TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S"])  # The picket sign, the place and its countdown, never wrapped apart.
 	view.survey.walk_at = -1.0
-	assert_str(view.stage_text()).not_contains("WORKS COUNCIL")
+	assert_int(view.stage_rows().size()).is_equal(1)
 
 
 func test_grievances_older_than_a_minute_show_on_the_slip() -> void:
 	var view := _galaxy_view()
 	view.survey.owner[2] = Survey.UNAFFILIATED
 	view.survey.since[2] = view.survey.time
-	assert_str(view.stage_text()).not_contains("GRIEVANCES")
+	assert_int(view.stage_rows().size()).is_equal(1)
 	view.survey.time += Survey.GRIEVANCE_OLD + 1.0
-	assert_str(view.stage_text()).ends_with("OUTSTANDING GRIEVANCES: 1")
-
-
-func test_the_newest_tape_line_shows_under_the_slip_for_four_seconds() -> void:
-	var view := _galaxy_view()
-	var line := view.get_node("%TapeLine") as Label
-	assert_bool(line.visible).is_false()
-	view.survey._tape("INCIDENT 4,117: TOWN HALL. LOST.")
-	view._process(0.1)
-	assert_bool(line.visible).is_true()
-	assert_str(line.text).is_equal("INCIDENT 4,117: TOWN HALL. LOST.")
-	view._process(TelescopeView.TAPE_TIME)
-	assert_bool(line.visible).is_false()
-	assert_float(TelescopeView.TAPE_TIME).is_equal(4.0)
+	assert_array(view.stage_rows()[-1]).is_equal([&"complaints", "1"])
 
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)
@@ -1040,7 +875,7 @@ func test_the_view_turns_to_the_universe_when_the_galaxy_files_itself_and_commis
 	assert_bool(universe.commissioning()).is_true()
 	assert_bool(universe.station.visible).is_true()
 	assert_float(universe.station.position.y).is_greater(universe._station_home.y)  # It flies in, built.
-	assert_str((view.get_node("%Stage") as Label).text).starts_with("UNIVERSE · 1/73 BODIES")
+	assert_str(view.stage_text()).starts_with("1/73 BODIES")
 
 
 func test_a_universe_turn_filed_with_the_view_closed_commissions_at_the_next_open_and_only_once() -> void:
@@ -1092,7 +927,7 @@ func test_without_the_stalk_the_universe_shows_no_commissioned_station_and_refus
 	assert_bool(universe.station.visible).is_false()  # Never seen before it is commissioned.
 	assert_bool(loaded.survey.queue_directive(1)).is_false()
 	assert_str(loaded.survey.refused).is_equal(Survey.NOT_BUILT)
-	assert_str(loaded.stage_text()).not_contains("DIRECTIVE CHARGE")
+	assert_bool(loaded.stage_rows().any(func(r: Array) -> bool: return r[0] == &"chance")).is_false()
 
 
 func test_a_holdings_slip_shows_its_shots_taken_of_those_it_needs() -> void:
@@ -1115,19 +950,6 @@ func test_a_holdings_slip_shows_its_shots_taken_of_those_it_needs() -> void:
 	assert_str(signed).contains("HOLDING · HEAD OFFICE ONLY")
 
 
-func test_the_stage_line_shows_the_directive_charge_in_whole_percent_never_rounded_up() -> void:
-	var view := _view(true)
-	assert_str(view.charge_text(0.645)).is_equal("DIRECTIVE CHARGE 64%")
-	assert_str(view.charge_text(0.999)).is_equal("DIRECTIVE CHARGE 99%")
-	assert_str(view.charge_text(1.0)).is_equal("DIRECTIVE CHARGE 100%")
-
-
-func test_the_help_says_a_drag_sends_the_sliders_share_and_shift_sends_half() -> void:
-	assert_str(TelescopeView.CONTROLS_HELP[TelescopeView.CONTROLS_CORE[0]][1]).contains("slider")
-	assert_str(TelescopeView.CONTROLS_HELP[TelescopeView.CONTROLS_SHIFT][1]).contains("half")
-	assert_str(TelescopeView.HINT_SEND).contains("SLIDER")
-
-
 func _contested_view(garrison: float, pickets: float) -> TelescopeView:
 	var view := _galaxy_view()
 	var s := view.survey
@@ -1144,62 +966,6 @@ func test_a_fight_in_the_survey_reaches_the_board_in_normal_play() -> void:
 	view.survey.raid_next = view.survey.time + 0.05
 	view._process(0.1)  # The raid is fought in this frame's step.
 	assert_int(_universe(view).fights().size()).is_equal(1)
-
-
-func test_the_won_or_lost_line_waits_until_the_fight_has_played_out() -> void:
-	var view := _contested_view(200.0, 40.0)
-	var line := view.get_node("%TapeLine") as Label
-	view.survey.raid_next = view.survey.time + 0.05
-	view._process(0.1)
-	var f := _universe(view).fights()[0]
-	assert_bool(line.visible and line.text.contains("WON")).is_false()  # The clash is still on screen.
-	view.survey.time = f.at + Universe.FIGHT_TIME * 0.9
-	view._process(0.0)
-	assert_bool(line.visible and line.text.contains("WON")).is_false()
-	view.survey.time = f.at + Universe.FIGHT_TIME
-	view._process(0.0)
-	assert_bool(line.visible).is_true()
-	assert_str(line.text).contains("WON")
-
-
-func test_other_tape_lines_still_show_at_once() -> void:
-	var view := _galaxy_view()
-	view.survey._tape("60 SECONDS OBSERVED.")
-	view._process(0.0)
-	assert_str((view.get_node("%TapeLine") as Label).text).is_equal("60 SECONDS OBSERVED.")
-
-
-func test_each_status_word_is_explained_once_the_first_time_it_shows() -> void:
-	var view := _galaxy_view()
-	var note := view.get_node("%Note") as Label
-	var s := view.survey
-	s.owner[1] = Survey.OURS
-	assert_str(TelescopeView.status_note(s)).is_empty()
-	s.drones[5] = Survey.headcount(s.save, s.r0(5)) + 10.0
-	s.owner[5] = Survey.GREY
-	assert_bool(s.overstaffed(5)).is_true()
-	view._process(0.0)
-	assert_bool(note.visible).is_true()
-	assert_str(note.text).contains("OVERSTAFFED")
-	assert_bool(s.save.tooltips_seen.has(TelescopeView.NOTE_OVERSTAFFED)).is_true()  # Remembered in the save.
-	view._process(TelescopeView.NOTE_TIME)
-	assert_bool(note.visible).is_false()
-	assert_str(TelescopeView.status_note(s)).is_empty()  # Never twice.
-
-
-func test_employee_of_the_month_and_the_directive_charge_each_have_a_memo() -> void:
-	var view := _galaxy_view()
-	var s := view.survey
-	assert_str(TelescopeView.status_note(s)).is_empty()
-	s.save.survey_tree["employee_month"] = 1
-	assert_str(TelescopeView.status_note(s)).is_equal(TelescopeView.NOTE_EMPLOYEE)
-	for memo: String in TelescopeView.NOTES:
-		assert_str(memo).contains("MEMO")
-		TranslationServer.set_locale("de")
-		var german := TranslationServer.translate(memo)
-		TranslationServer.set_locale("en")
-		assert_str(german).override_failure_message(memo).is_not_equal(memo)
-		assert_str(TranslationServer.translate(memo)).not_contains("DRONE")  # Player text says interns.
 
 
 ## A launched GALAXY view with OVERFLOW stamped (`stamped`), home holding
@@ -1320,7 +1086,7 @@ func test_the_hover_slip_tells_the_interns_on_site_from_those_en_route() -> void
 	view._process(0.0)
 	var mars := _universe(view).get_node("Tiers/System/Mars") as Planet
 	view.survey.drones[0] = 10.0
-	view.survey.send(0, mars.index, Survey.SHARE)
+	view.survey.send(0, mars.index, 0.5)
 	var tip := view.survey_tip(mars)
 	assert_str(tip).contains("INTERNS EN ROUTE 5")
 
@@ -1616,95 +1382,6 @@ func _play_for(seconds: float) -> void:
 		left -= 1.0 / 60.0
 
 
-## The ON THE BOARD lines HELP shows now (their node names, in order).
-func _legend_shown(view: TelescopeView) -> Array:
-	view._fill_help()
-	return view.get_node("%HelpPanel/Rows/Legend").get_children() \
-			.filter(func(n: Node) -> bool: return n is Label and not String(n.name).ends_with("New") and (n as Control).visible) \
-			.map(func(n: Node) -> String: return String(n.name))
-
-
-func test_the_survey_opens_with_only_the_basics_in_help() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	view.show_help(true)
-	assert_array(_legend_shown(view)).is_equal(["Ours", "Grey", "Progress", "Headcount"])
-	assert_array(_help_gestures(view)).has_size(TelescopeView.CONTROLS_CORE.size())
-	assert_bool((view.get_node("%Note") as Label).visible).is_false()  # Nothing to introduce yet.
-
-
-func test_a_feature_is_explained_once_the_first_time_it_happens() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	var note := view.get_node("%Note") as Label
-	view.survey.fleets.append(_flight())  # The first interns in the air.
-	view._process(0.1)
-	assert_bool(note.visible).is_true()
-	assert_str(note.text).is_equal(TelescopeView.NOTE_COMING)
-	view.show_help(true)
-	assert_array(_legend_shown(view)).contains(["Coming"])  # Its row joins HELP ...
-	assert_float((view.get_node("%HelpPanel/Rows/Legend/ComingNew") as Control).modulate.a).is_equal(1.0)  # ... marked NEW.
-	view._process(TelescopeView.NOTE_TIME)
-	assert_bool(note.visible).is_false()
-	assert_str(TelescopeView.status_note(view.survey)).is_empty()  # Never twice, though the flight is still out.
-
-
-func test_only_one_new_explanation_shows_at_a_time() -> void:
-	var view := _view(true)
-	view.open()
-	view._process(0.0)
-	var note := view.get_node("%Note") as Label
-	var s := view.survey
-	s.save.stamped.append(Survey.CARD_REPLICATION)  # Two gestures ...
-	s.save.bodies_converted = 1  # ... a third, and the tick ...
-	s.fleets.append(_flight())  # ... and a flight, all at once.
-	var shown: Array[String] = []
-	for i in 5:
-		view._process(TelescopeView.NOTE_TIME)
-		shown.append(note.text)
-	var control := func(key: String) -> String: return TelescopeView.CONTROL_TAPE % TelescopeView.CONTROLS_HELP[key][0]
-	assert_array(shown).contains_exactly([control.call(TelescopeView.CONTROLS_SHIFT), control.call(TelescopeView.CONTROLS_CANCEL),
-			control.call(TelescopeView.CONTROLS_REDIRECT), TelescopeView.NOTE_COMING, TelescopeView.NOTE_DONE])
-	view._process(TelescopeView.NOTE_TIME)
-	assert_bool(note.visible).is_false()  # The queue is empty.
-
-
-func test_an_old_save_past_the_survey_gets_the_full_help_without_notes() -> void:
-	var save := SaveGame.new()
-	save.rocket_launched = true
-	save.survey_taught = true
-	save.survey_tier = 2  # Saved before the survey taught one thing at a time.
-	SaveManager.save = save
-	var layer: CanvasLayer = auto_free(SCENE.instantiate())
-	add_child(layer)
-	var view := layer.get_node("View") as TelescopeView
-	view.open()
-	view._process(0.0)
-	view.show_help(true)
-	assert_array(TelescopeView.legend_rows(save)).has_size(TelescopeView.LEGEND.size())
-	assert_array(_legend_shown(view)).has_size(4 + TelescopeView.LEGEND.size())
-	view._process(TelescopeView.NOTE_TIME)
-	assert_bool((view.get_node("%Note") as Label).visible).is_false()  # No flood of memos.
-	for memo: String in TelescopeView.LEGEND:
-		assert_float((view.get_node("%HelpPanel/Rows/Legend/" + TelescopeView.LEGEND[memo][1] + "New") as Control).modulate.a).is_equal(0.0)
-
-
-func test_a_save_loaded_with_a_body_already_converted_files_the_tick_without_its_memo() -> void:
-	var save := SaveGame.new()
-	save.rocket_launched = true
-	save.survey_taught = true
-	save.bodies_converted = 1
-	SaveManager.save = save
-	var layer: CanvasLayer = auto_free(SCENE.instantiate())
-	add_child(layer)
-	var view := layer.get_node("View") as TelescopeView
-	view._process(0.0)
-	assert_array(TelescopeView.legend_rows(save)).contains_exactly([TelescopeView.NOTE_DONE])
-	assert_str(TelescopeView.status_note(view.survey)).is_not_equal(TelescopeView.NOTE_DONE)
-
-
 ## Interns in the air from home to body 1, landing long after the test.
 func _flight() -> Survey.Fleet:
 	var f := Survey.Fleet.new()
@@ -1715,24 +1392,9 @@ func _flight() -> Survey.Fleet:
 	return f
 
 
-func test_the_lesson_hint_waits_while_help_is_open_and_returns_when_it_closes() -> void:
-	var view := _view(true, false)  # The first open's Moon lesson.
-	view.open()
-	view._process(0.0)
-	var lesson := view.get_node("%Lesson") as Label
-	assert_bool(lesson.visible).is_true()
-	view.show_help(true)
-	view._process(0.0)
-	assert_bool(lesson.visible).is_false()  # Never drawn across the HELP sheet.
-	view.show_help(false)
-	view._process(0.0)
-	assert_bool(lesson.visible).is_true()
-
-
-func _fight(won: bool, paid := 0, raid := false) -> Survey.Fight:
+func _fight(won: bool, raid := false) -> Survey.Fight:
 	var f := Survey.Fight.new()
 	f.won = won
-	f.paid = paid
 	f.raid = raid
 	return f
 
@@ -1746,10 +1408,9 @@ func test_a_lost_clash_plays_the_survey_loss_not_the_farm_war_loss() -> void:
 		assert_str(lost.get_stream(i).resource_path).contains("survey_lost_")
 
 
-func test_a_won_fight_that_paid_rings_commendations_and_a_lost_raid_files_the_garrison_taken() -> void:
-	assert_str(TelescopeView.fight_extra_sound(_fight(true, 40))).is_equal("Commendations")
-	assert_str(TelescopeView.fight_extra_sound(_fight(true, 0))).is_equal("")
-	assert_str(TelescopeView.fight_extra_sound(_fight(false, 0, true))).is_equal("Taken")
+func test_a_lost_raid_files_the_garrison_taken_and_nothing_else_follows_a_fight() -> void:
+	assert_str(TelescopeView.fight_extra_sound(_fight(true))).is_equal("")
+	assert_str(TelescopeView.fight_extra_sound(_fight(false, true))).is_equal("Taken")
 	assert_str(TelescopeView.fight_extra_sound(_fight(false))).is_equal("")
 
 
@@ -1796,3 +1457,88 @@ func test_the_overflow_toggle_clicks_a_switch_on_and_off() -> void:
 	view._process(TelescopeView.SOUND_GAP)
 	toggle.button_pressed = false
 	assert_bool((view.get_node("Sounds/OverflowOff") as AudioStreamPlayer).playing).is_true()
+
+
+# ---------------------------------------------------------------- reading the board at a glance (2026-12-20)
+
+## OVERFLOW on, the whole lens is framed in the routes' ink: every drag draws a route now. Off, no frame.
+func test_the_overflow_frame_shows_only_while_overflow_is_on() -> void:
+	var view := _galaxy_view()
+	view.survey.save.stamped.append(Survey.CARD_ORDERS)
+	view.survey.save.tooltips_seen.append(Survey.OVERFLOW_SEEN)
+	var frame := view.get_node("%OverflowFrame") as Control
+	view._process(0.0)
+	assert_bool(frame.visible).is_false()
+	(view.get_node("%OverflowMode") as Button).button_pressed = true
+	view._process(0.0)
+	assert_bool(frame.visible).is_true()
+	assert_int(frame.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	(view.get_node("%OverflowMode") as Button).button_pressed = false
+	view._process(0.0)
+	assert_bool(frame.visible).is_false()
+
+
+## A send's card is only its cost (user 2026-12-21: a quick look while dragging): one COST row with the
+## bill, plain while it can be paid, red with what is missing when it cannot; no interns, odds or leftovers.
+func test_a_send_card_shows_only_the_cost_and_turns_red_when_it_cannot_be_paid() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	s.save.coins = 1_000_000_000_000
+	s.save.findings = 1_000_000_000
+	var to: int = s.board_lanes[0][0]
+	s.owner[to] = Survey.UNAFFILIATED
+	s.drones[to] = 40.0
+	s.drones[0] = 200.0
+	var card := TelescopeView.send_rows(s, 0, to, 1.0)
+	assert_int(card.rows.size()).is_equal(1)
+	assert_str(card.rows[0][1]).is_equal("COST")
+	assert_str(card.rows[0][2]).is_equal(Survey.bill_text(s.send_price(to, 200.0)))
+	assert_int(card.verdict).is_equal(-1)
+	s.save.coins = 0
+	s.save.findings = 0
+	var broke := TelescopeView.send_rows(s, 0, to, 1.0)
+	assert_int(broke.rows.size()).is_equal(1)
+	assert_int(broke.verdict).is_equal(TelescopeView.BAD)
+	assert_bool(broke.missing.is_empty()).is_false()
+
+
+## A free send (SYSTEM) has nothing to say while dragging: no card at all.
+func test_a_free_send_shows_no_card() -> void:
+	var view := _view(true)
+	var s := _tier_survey(view, 0)
+	var bill := s.send_price(Survey.MOON, 10.0)
+	assert_float(bill.coins + bill.findings).is_equal(0.0)
+	assert_array(TelescopeView.send_rows(s, 0, Survey.MOON, 1.0).rows).is_empty()
+
+
+## A raid's red card (its note names the raiders): our garrison against the one that holds it at SURE odds,
+## the sim's odds that it holds, and the seconds left; a fight over shows its result, then goes. User
+## 2026-12-20: "YOU HOLD 40 %" with more defenders than attackers read wrong: raiders fight at THEIRS each,
+## so the card sets our garrison against the garrison that holds, never against the bare raider count.
+func test_a_raid_card_and_a_fight_result_read_the_sims_figures() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	s.owner[1] = Survey.OURS
+	s.drones[1] = 200.0
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 40.0
+	var rows := TelescopeView.raid_rows(s, 1)
+	var need := Survey.sure_count(s.save, s.raid_incoming(1))
+	assert_str(rows[0][1]).is_equal(tr("DEFENDERS / NEEDED"))
+	assert_str(rows[0][2]).is_equal("200 / " + Num.big(need))
+	assert_float(Survey.win_chance(s.save, need, s.raid_incoming(1))).is_greater_equal(Survey.SURE)
+	assert_float(Survey.win_chance(s.save, need - 1.0, s.raid_incoming(1))).is_less(Survey.SURE)
+	assert_str(rows[1][2]).is_equal("%d %%" % Universe.percent(Survey.win_chance(s.save, 200.0, s.raid_incoming(1))))
+	assert_bool(rows.any(func(r: Array) -> bool: return r[1] == tr("ATTACKERS"))).is_false()  # The note says RAID n.
+	var f := Survey.Fight.new()
+	f.raid = true
+	f.won = true
+	f.ours_in = 200.0
+	f.ours_out = 180.0
+	assert_str(TelescopeView.fight_result(f)[0]).is_equal(tr("RETAINED") + " · −20")
+	f.won = false
+	assert_str(TelescopeView.fight_result(f)[0]).starts_with(tr("LOST"))
+	f.raid = false
+	f.won = true
+	assert_str(TelescopeView.fight_result(f)[0]).is_equal(tr("PICKETS CLEARED"))
+

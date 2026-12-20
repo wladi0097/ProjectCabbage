@@ -478,7 +478,7 @@ extends Resource
 ## THE SURVEY's upgrade tree in the telescope (entities/telescope/survey_tree.gd, SurveyTree): each
 ## chain's level, by chain id ("fleet": 2 = FLEET EXPANSION I and II bought).
 @export var survey_tree := {}
-## Commendations held: paid for won survey battles, spent on the SURVEY tree (RAISE THE CAP).
+## Commendations: unused since 2026-12-20 (the system was removed; kept so old saves load).
 @export var commendations := 0
 ## THE SURVEY, GALAXY on (Survey). BOOST points bought (the DRONE SPECIFICATION panel; drift and
 ## the scripted first walkout count these) and their allocation, by stat: {speed, replication,
@@ -507,9 +507,9 @@ extends Resource
 @export var drift_bank := 0.0
 @export var walkouts := 0
 @export var drones_defected := 0.0
-## Survey battles won and lost, commendations ever earned in battle, and the next incident number
-## (every battle is numbered, from 4,117, never reset). battles_won and battles_lost are also
-## UpgradeDesk.due gates (8 wins deal AGILE TRANSFORMATION, 15 losses A MINUTE'S SILENCE).
+## Survey battles won and lost, commendations ever earned in battle (unused since 2026-12-20), and the next
+## incident number (every battle is numbered, from 4,117, never reset). battles_won is also an
+## UpgradeDesk.due gate (8 wins deal AGILE TRANSFORMATION).
 @export var battles_won := 0
 @export var battles_lost := 0
 ## THE SURVEY's luck: battle n's roll comes from this seed and n (Survey._roll), so a reload never rerolls.
@@ -518,12 +518,13 @@ extends Resource
 @export var incident_number := 4117
 ## Chapter 4 memo counters (MilestoneMemo; counted by Survey and TelescopeView): battles won at under
 ## Survey.LONG_ODDS, raids held with the raiders outnumbering the garrison, OVERFLOW routes taken off
-## by hand, and the telescope's HELP tab opened.
+## by hand, and the telescope's HELP tab opened (help_opened: no longer counted, the HELP tab is gone; kept
+## for old saves).
 @export var underdog_wins := 0
 @export var outnumbered_holds := 0
 @export var routes_cleared := 0
 @export var help_opened := 0
-## SUGGESTION BOX: drone suggestions the survey tape has filed (numbered from 1, never reset).
+## SUGGESTION BOX: unused since 2026-12-20 (the box was removed; kept so old saves load).
 @export var suggestions_filed := 0
 ## THE SURVEY, UNIVERSE (Survey). Per body: THE HOLDINGS' shots (sign-offs) taken. Retired with the
 ## countersignature wait (2026-12-06): survey_signoff_at, kept so old saves load; nothing reads it.
@@ -542,14 +543,13 @@ extends Resource
 ## holding signed off, UNIVERSE filed (the finale starts from here).
 @export var one_percent := false
 @export var survey_done := false
-## A MINUTE'S SILENCE on the SURVEY sheet (SurveyTree.observe_silence): silences observed (each costs
-## more), and the play second (play_seconds) the running one ends at: the music stays silent while
-## play_seconds is under it.
+## A MINUTE'S SILENCE: unused since 2026-12-20 (the card and button were removed; kept so old saves load,
+## and `silences` prices the refund in UpgradeDesk.refund_commendations).
 @export var silences := 0
 @export var silence_until := 0
 ## The commissioning reveal of THE HEAD OFFICE has played on screen (TelescopeView: one not yet seen
-## plays at the next open, also after a load), and the name of the last incident lost (A MINUTE'S
-## SILENCE is held for its staff).
+## plays at the next open, also after a load), and the name of the last incident lost (unused since
+## 2026-12-20: only A MINUTE'S SILENCE read it).
 @export var station_revealed := false
 @export var last_lost_incident := ""
 ## FINAL DIRECTIVE: HOME MARKET has played out (FinalDirective): the street outside the window is
@@ -559,7 +559,7 @@ extends Resource
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
 
-const MIGRATION := 20
+const MIGRATION := 21
 ## The save field that caps each capped one (room, earn).
 const LIMITS := {&"coins": &"coin_limit", &"findings": &"findings_limit"}
 

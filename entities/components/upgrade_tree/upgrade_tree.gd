@@ -11,7 +11,7 @@ extends Control
 ## Round the hub sit the departments (`dept`, if any): info only, never bought, so drawn as rounded
 ## label plates in the hub's green rather than circles. Each node: a circle with a glyph and its name
 ## above; hovered, a block with name, description and cost (coins, or `currency` "findings", "stock"
-## for cabbages, "commendations"); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
+## for cabbages); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
 ## held press dragged across the tree pans it (kept in view) and the wheel zooms it; a double-click
 ## recentres (on a node, debug builds only: buys it free, buy_free). Edges are drawn once on Layer, around its own origin, and
 ## each node on its own item over them (_items); both only redrawn when they change (a purchase
@@ -592,8 +592,7 @@ static func pulse(time: float) -> float:
 	return 1.0 - 0.03 * (0.5 + 0.5 * sin(time * 1.3)) - 0.02 * (0.5 + 0.5 * sin(time * 3.1 + 1.0))
 
 
-## The save number node `node` is paid in: "coins" unless it says "findings", "stock" (cabbages) or
-## "commendations".
+## The save number node `node` is paid in: "coins" unless it says "findings" or "stock" (cabbages).
 static func currency_of(node: Dictionary) -> String:
 	return node.get("currency", "coins")
 
@@ -619,10 +618,10 @@ static func units_out_now() -> Vector2i:
 
 
 ## A node's price tag beside it (show_prices), and the same short form for a balance.
-const PRICE_TAG := {coins = "$%s", findings = "¶%s", stock = "%s CABBAGES", commendations = "%s COMMENDATIONS"}
+const PRICE_TAG := {coins = "$%s", findings = "¶%s", stock = "%s CABBAGES"}
 
 
-## `amount` of currency `currency` ("coins", "findings", "stock", "commendations") in its short form
+## `amount` of currency `currency` ("coins", "findings", "stock") in its short form
 ## (PRICE_TAG): "$500K", "¶1".
 static func price_tag(currency: String, amount: int) -> String:
 	return TranslationServer.translate(PRICE_TAG.get(currency, PRICE_TAG.coins)) % Num.text(amount)
@@ -637,7 +636,7 @@ static func cost_text(node: Dictionary, price: int) -> String:
 
 ## Node `node`'s cost line at `price` cut into [currency, text]: the COST word ("" as currency; the
 ## desk's translated "COST $%s" without its figure), then each currency's figure, "$5K", "¶200K", "5K"
-## (cabbages: the icon is their sign) with " + " between. Commendations have no icon: they keep their name.
+## (cabbages: the icon is their sign) with " + " between.
 static func cost_parts(node: Dictionary, price: int) -> Array:
 	var word := TranslationServer.translate("COST $%s").split("$%s")[0].strip_edges()
 	return [["", word + " "]] + node_tag(node, price)
@@ -651,9 +650,7 @@ static func node_tag(node: Dictionary, price: int) -> Array:
 	for currency: String in all:
 		if not parts.is_empty():
 			parts.append(["", " + "])
-		var figure := price_tag(currency, all[currency]) if currency == "commendations" \
-				else UpgradeCard.price_text(all[currency], currency if currency in ["stock", "findings"] else "coins")
-		parts.append([currency, figure])
+		parts.append([currency, UpgradeCard.price_text(all[currency], currency if currency in ["stock", "findings"] else "coins")])
 	return parts
 
 

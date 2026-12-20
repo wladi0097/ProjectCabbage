@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://entities/telescope/telescope_theme.tres" id="1_scope"]
+[ext_resource type="PackedScene" path="res://entities/telescope/card_row.tscn" id="2_row"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="3_oswald"]
+
+[node name="MapCard" type="PanelContainer"]
+custom_minimum_size = Vector2(230, 0)
+mouse_filter = 2
+theme = ExtResource("1_scope")
+theme_type_variation = &"ScopeCard"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Row1" parent="Body/Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row2" parent="Body/Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row3" parent="Body/Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row4" parent="Body/Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Note" type="RichTextLabel" parent="Body/Rows"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+auto_translate_mode = 2
+theme_override_colors/default_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_fonts/normal_font = ExtResource("3_oswald")
+theme_override_font_sizes/normal_font_size = 19
+bbcode_enabled = true
+text = "MISSING $5M"
+fit_content = true
+autowrap_mode = 0
+scroll_active = false

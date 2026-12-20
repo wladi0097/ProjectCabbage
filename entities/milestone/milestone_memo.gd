@@ -271,13 +271,9 @@ const MEMOS := [
 	{id = "boost_all_in", when = "boost_all_in", chapter = 4, re = "SPECIALIST",
 		how = "Put 8 BOOST points into one stat and none into the rest.", icon = "chart",
 		note = "The interns are now very good at one thing. Do not ask about the rest."},
-	{id = "help_opened", steam = false, stat = "help_opened", at = 1, chapter = 4, re = "OPERATING MANUAL", how = "Open HELP on the telescope.",
-		icon = "lens", note = "You asked for help. It has been filed under Initiative."},
 	{id = "grievance_ignored", when = "grievance_ignored", chapter = 4, re = "GRIEVANCE ACKNOWLEDGED",
 		how = "Leave a grievance unanswered for 10 minutes.", icon = "clock",
 		note = "The grievance has been acknowledged. Acknowledgement is the remedy."},
-	{id = "silence_1", stat = "silences", at = 1, chapter = 4, re = "A MINUTE'S SILENCE", how = "Observe a minute's silence for the staff.",
-		icon = "radio", note = "Sixty seconds were observed. They will be billed to your department."},
 	# ---- Chapter 5, more of the ending's own (notify): the telescope right after the radio and the FILES
 	# folder last on the desk (Ending._on_converted), a cabbage shot (CabbagePuff), the wait facing the gun (Ending).
 	{id = "end_telescope", steam = false, hook = true, chapter = 5, re = "SURVEY CONCLUDED", how = "In the end, shoot the telescope straight after the radio.",

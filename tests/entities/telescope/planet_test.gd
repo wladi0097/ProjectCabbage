@@ -103,30 +103,24 @@ func test_a_body_holding_more_than_its_cap_shows_its_count_alone_never_over_the_
 	assert_str(Planet.count_text(true, 109.4, 109.0)).is_equal("109 / 109")  # At the cap: still against it.
 
 
-func test_interns_en_route_show_with_an_arrow_never_as_a_plus_that_reads_like_a_cost() -> void:
-	assert_str(Planet.coming_text(5.0)).is_equal("→5")
-	assert_str(Planet.coming_text(200.9)).is_equal("→200")
-	assert_str(Planet.coming_text(0.5)).is_empty()
-	assert_str(Planet.coming_text(5.0)).not_contains("+")
-
-
-func test_interns_en_route_have_their_own_ink_beside_the_count() -> void:
+func test_the_map_never_shows_interns_en_route_only_the_hover_card_does() -> void:
+	# User 2026-12-20: "→25" beside a count read as nothing; the hover card lists DRONES EN ROUTE.
 	var planet := _planet()
-	var count := planet.get_node("Body/Count") as Label3D
-	var coming := planet.get_node("Body/Coming") as Label3D
-	assert_bool(coming.modulate.is_equal_approx(count.modulate)).is_false()
-	planet.show_count("12", "→5")
-	assert_float(coming.offset.y).is_equal(count.offset.y)
-	assert_float(coming.offset.x).is_greater(count.offset.x)  # Right of the count, never on top of it.
-	assert_float(count.offset.x + coming.offset.x).is_less(1.0)  # The pair is centred together.
-	var font := coming.font
-	assert_bool(font.has_char("→".unicode_at(0)) or font.fallbacks.any(func(f: Font) -> bool: return f.has_char("→".unicode_at(0)))).is_true()
+	assert_object(planet.get_node_or_null("Body/Coming")).is_null()
+	assert_bool(planet.has_method("coming_shown")).is_false()
+
+
+func test_the_count_row_stands_clear_of_a_big_ring_and_keeps_the_scene_height_on_a_small_one() -> void:
+	# A dash of a grey rim between the digits read as a stray mark ("'59.5B", user 2026-12-20).
+	assert_float(Planet.row_height(30.0, 10.0, 19)).is_equal(30.0)
+	var y := Planet.row_height(30.0, 40.0, 19)
+	assert_float(y - 19 * 0.5).is_greater(40.0)  # The row's bottom edge above the ring's top.
 
 
 func test_our_interns_count_wears_our_pale_green_and_the_rivals_count_rust() -> void:
 	# The white number on a grey body read as its defence (review 2026-11-29): the count is always ours.
 	var planet := _planet()
-	for path in ["Body/Count", "Body/Coming"]:
+	for path in ["Body/Count"]:
 		var ink := (planet.get_node(path) as Label3D).modulate
 		assert_float(ink.g).override_failure_message(path).is_greater(ink.r + 0.1)
 		assert_float(ink.g).override_failure_message(path).is_greater(ink.b + 0.1)
@@ -137,7 +131,7 @@ func test_our_interns_count_wears_our_pale_green_and_the_rivals_count_rust() -> 
 
 func test_every_board_figure_can_print_every_suffix_letter() -> void:
 	var planet := _planet()
-	for path in ["Body/Count", "Body/Coming", "Body/Threat", "Body/Tag", "Body/Stamp"]:
+	for path in ["Body/Count", "Body/Needs", "Body/Threat", "Body/Tag", "Body/Stamp"]:
 		var font := (planet.get_node(path) as Label3D).font
 		for c in Num.PAIR_LETTERS + "IO0123456789.,-":
 			var found := font.has_char(c.unicode_at(0)) or font.fallbacks.any(func(f: Font) -> bool: return f.has_char(c.unicode_at(0)))
@@ -148,13 +142,11 @@ func test_the_count_label_hides_when_it_has_nothing_to_say() -> void:
 	var planet := _planet()
 	var count := planet.get_node("Body/Count") as Label3D
 	assert_bool(count.visible).is_false()
-	planet.show_count("12", "→5")
+	planet.show_count("12")
 	assert_bool(count.visible).is_true()
 	assert_str(planet.count_shown()).is_equal("12")
-	assert_str(planet.coming_shown()).is_equal("→5")
 	planet.show_count("")
 	assert_bool(count.visible).is_false()
-	assert_str(planet.coming_shown()).is_empty()
 
 
 func test_the_count_label_sits_clear_of_the_name() -> void:
@@ -232,9 +224,9 @@ func test_the_needs_number_is_grey_no_bigger_than_the_count_and_right_of_it() ->
 	var needs := planet.get_node("Body/Needs") as Label3D
 	assert_float(needs.modulate.s).is_less(0.1)
 	assert_int(needs.font_size).is_less_equal(count.font_size)
-	planet.show_count("", "", "400")
+	planet.show_count("", "400")
 	assert_str(planet.needs_shown()).is_equal("400")
 	assert_float(needs.offset.y).is_equal(count.offset.y)
 	assert_float(needs.offset.x).is_equal_approx(0.0, 0.01)  # Alone: centred where the count stands.
-	planet.show_count("12", "", "/ 400")
+	planet.show_count("12", "/ 400")
 	assert_float(needs.offset.x).is_greater(count.offset.x)

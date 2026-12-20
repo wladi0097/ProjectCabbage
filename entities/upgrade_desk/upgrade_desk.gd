@@ -517,11 +517,10 @@ Drone 1 waits at Earth in the telescope. Drag from Earth to another body to turn
 	{id = "rezone_sun", price = 600000, currency = "findings", also = {stock = 150000}, planets = 11, survey = true, title = "REZONE THE SUN", needs = ["extended_survey"],
 		body = "The Sun can now be turned into cabbage, twice as fast as anything else."},
 	# GALAXY (section 7). Besides the count, save gates, checked and never spent (due): `tier` (the
-	# survey's tier at least: 1 GALAXY), `battles_won` (AGILE TRANSFORMATION: 8 battles won) and
-	# `battles_lost` (A MINUTE'S SILENCE). The old FILE THE INCIDENTS card is retired (user 2026-12-06):
-	# battles are numbered and pay commendations from the first, and HUMAN RESOURCES and RAISE THE CAP
-	# open with DRONE SPECIFICATION (SurveyTree.HR_CARD). A save that stamped it keeps the id, skipped
-	# like the other retired ids (card_data is empty).
+	# survey's tier at least: 1 GALAXY) and `battles_won` (AGILE TRANSFORMATION: 8 battles won). The old
+	# FILE THE INCIDENTS card is retired (user 2026-12-06): HUMAN RESOURCES opens with DRONE SPECIFICATION
+	# (SurveyTree.HR_CARD). A save that stamped it keeps the id, skipped like the other retired ids
+	# (card_data is empty). A MINUTE'S SILENCE is retired too (2026-12-20, migration 21: refund_commendations).
 	# The galaxy's paperwork (user 2026-11-28): once SYSTEM has sealed (`sealed`: save.survey_sealed, the
 	# Sun and the share of bodies ours, due), the survey only turns to GALAXY when this is stamped
 	# (tier_turns; TelescopeView files the tier). Free, the stamp is the price.
@@ -545,10 +544,6 @@ Interns win clashes more easily. More upgrades on the SURVEY sheet."},
 	# skipped (card_data is empty).
 	{id = "station_stalk", price = 2000000, currency = "findings", also = {stock = 400000}, tier = 2, galaxies = 1, survey = true, title = "THE HEAD OFFICE", needs = ["drone_spec"],
 		body = "Head office has approved a head office.\nThe station arrives fully built. Click a cluster next to one of ours and it fires there. A holding takes 1 to 3 shots. More upgrades on the SURVEY sheet."},
-	# A MINUTE'S SILENCE waits on `battles_lost` (15 battles lost, counted since the launch): in the
-	# reference run (tools/survey_sim.py) a few minutes into the battles, bought on the next look.
-	{id = "minute_silence", price = 1500000, currency = "findings", also = {stock = 300000}, battles_lost = 15, survey = true, title = "A MINUTE'S SILENCE", needs = ["drone_spec"],
-		body = "Buy a thousand commendations with Findings: a MINUTE'S SILENCE button appears on the SURVEY sheet. The music stops for 60 s."},
 	# THE FINALE (research/chapter4-survey.md §6, slice 4). Once THE SURVEY is complete (`done`:
 	# save.survey_done) the former staff write in: five free memos on the priority form (oxblood stock,
 	# no blue band), each stamped deals the next by `needs` (the player's stamp paces them, about 14 s
@@ -1050,12 +1045,11 @@ static func retired(id: String, stamped: PackedStringArray) -> bool:
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
 ## of UNTIMED_EVENTS, never a clock), a survey count (SurveyGate),
-## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`,
-## `battles_lost`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
+## the rocket's launch (`launch`), the rocket built (`assembled`: only gates the stamp), SYSTEM sealed (`sealed`), a survey count (`tier`, `walkouts`, `battles_won`), THE SURVEY complete (`done`: save.survey_done, never pct = 100), or the
 ## FINAL DIRECTIVE played out (`finale`: save.finale_done).
 static func timed(card: Dictionary) -> bool:
 	return card.has("event") or LateGame.gate_unit(card) != "" or card.has("launch") \
-			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") or card.has("battles_lost") \
+			or card.has("assembled") or card.has("sealed") or card.has("tier") or card.has("walkouts") or card.has("battles_won") \
 			or card.has("done") or card.has("finale")
 
 
@@ -1105,14 +1099,14 @@ static func tier_turns(save: SaveGame, tier: int) -> bool:
 
 ## Whether timed card `card` is due in `save` (dealt): its event has started,
 ## the rocket has launched, SYSTEM has sealed or the survey
-## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` and lost `battles_lost` battles, and
+## is past it (`sealed`), the survey has reached `tier`, seen `walkouts` walkouts and won `battles_won` battles, and
 ## THE SURVEY is complete (`done`) and the FINAL DIRECTIVE has played out (`finale`).
 static func due(card: Dictionary, save: SaveGame) -> bool:
 	return (not card.has("event") or Events.due(card.event, save)) \
 			and (not card.has("launch") or save.rocket_launched) \
 			and (not card.has("sealed") or save.survey_sealed or save.survey_tier > 0) \
 			and save.survey_tier >= card.get("tier", 0) and save.walkouts >= card.get("walkouts", 0) \
-			and save.battles_won >= card.get("battles_won", 0) and save.battles_lost >= card.get("battles_lost", 0) \
+			and save.battles_won >= card.get("battles_won", 0) \
 			and (not card.has("done") or save.survey_done) and (not card.has("finale") or save.finale_done)
 
 
@@ -1362,6 +1356,8 @@ static func migrate(save: SaveGame) -> void:
 		save.haggles = {last: save.haggles[last]}  # here: the demo leaves the farm register out).
 	if save.migration < 20:  # OVERFLOW's reserve flipped: 25 -> 0% in two steps, now 80 -> 10% in five.
 		migrate_reserve(save)
+	if save.migration < 21:  # COMMENDATIONS, the SUGGESTION BOX and A MINUTE'S SILENCE are gone.
+		refund_commendations(save)
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
@@ -1397,6 +1393,34 @@ static func refund_reactor(save: SaveGame) -> void:
 		save.coins += RETIRED_REACTOR_PRICE.coins
 		save.findings += RETIRED_REACTOR_PRICE.findings
 		save.stock = clamp_stock(save.stock + RETIRED_REACTOR_PRICE.stock, save.storage_cap)
+
+
+## The commendations system (4th survey currency), the SUGGESTION BOX and A MINUTE'S SILENCE (the card and its
+## button) were removed (2026-12-20). A save that bought them gets what they cost in Findings and cabbages
+## back, once (migration 21; paid past the limits like the other refunds, the cabbages as far as the store
+## holds them): the tree's COMMENDATION SCHEDULE I and SUGGESTION BOX, the card and every minute observed.
+## RAISE THE CAP I-II were paid in commendations: nothing to refund (a save keeps the BOOST points it
+## bought past 8: DroneSpec.cap). The save's commendations, silences and suggestions fields stay unread.
+const RETIRED_SILENCE_CARD := "minute_silence"
+const RETIRED_SILENCE_PRICE := {findings = 1500000, stock = 300000}
+## Each minute observed cost SILENCE_FIRST, ×SILENCE_GROWTH for every one before it, at most SILENCE_MOST.
+const SILENCE_FIRST := 4000000
+const SILENCE_GROWTH := 1.25
+const SILENCE_MOST := 8000000
+## The tree chains that went and the Findings one step of each cost (raise_cap: commendations, nothing to refund).
+const RETIRED_TREE_CHAINS := [["commend", 900000], ["suggestion_box", 1], ["raise_cap", 0]]
+
+
+static func refund_commendations(save: SaveGame) -> void:
+	for chain: Array in RETIRED_TREE_CHAINS:
+		if save.survey_tree.erase(chain[0]):
+			save.findings += chain[1]
+	if save.stamped.has(RETIRED_SILENCE_CARD):
+		save.stamped.remove_at(save.stamped.find(RETIRED_SILENCE_CARD))
+		save.findings += RETIRED_SILENCE_PRICE.findings
+		save.stock = clamp_stock(save.stock + RETIRED_SILENCE_PRICE.stock, save.storage_cap)
+	for n in save.silences:  # Each minute observed cost more than the one before.
+		save.findings += mini(SILENCE_MOST, roundi(SILENCE_FIRST * pow(SILENCE_GROWTH, n)))
 
 
 ## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).

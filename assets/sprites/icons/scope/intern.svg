@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- One staff bust, the personnel-form pictogram: an intern. Flat white: a modulate inks it (telescope icon set, TelescopeView.ICONS). -->
+  <g fill="#fff"><circle cx="32" cy="18" r="11"/><path d="M11 60 V49 Q11 33 32 33 Q53 33 53 49 V60 Z"/></g>
+</svg>

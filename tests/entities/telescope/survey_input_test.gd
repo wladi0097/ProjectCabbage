@@ -31,11 +31,10 @@ func _at(path: String) -> Vector2:
 	return _universe.camera.unproject_position((_universe.get_node(path) as Planet).centre())
 
 
-func _button(at: Vector2, pressed: bool, double := false) -> void:
+func _button(at: Vector2, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = pressed
-	event.double_click = double
 	event.position = at
 	_input._unhandled_input(event)
 
@@ -53,44 +52,12 @@ func _drag(from: Vector2, to: Vector2) -> void:
 	_button(to, false)
 
 
-func test_a_click_selects_a_body_without_moving_the_camera() -> void:
-	await _board()
-	var home := _universe.camera.transform
-	var mars := _universe.get_node("Tiers/System/Mars") as Planet
-	_button(_at("Tiers/System/Mars"), true)
-	_button(_at("Tiers/System/Mars"), false)
-	assert_object(_input.selected).is_same(mars)
-	assert_object(_universe.focus).is_null()
-	_universe._process(0.5)
-	assert_bool(_universe.camera.transform.is_equal_approx(home)).is_true()
-
-
-func test_the_selection_ring_comes_off_once_the_survey_is_complete() -> void:
-	await _board()
-	var ring := _input.get_node("Selection") as MeshInstance3D
-	_input.selected = _universe.get_node("Tiers/System/Mars") as Planet
-	_input._process(0.0)
-	assert_bool(ring.visible).is_true()
-	_input.survey.save.survey_done = true
-	_input._process(0.0)
-	assert_bool(ring.visible).is_false()
-
-
 func test_the_hover_and_its_slip_clear_once_the_mouse_is_off_the_board() -> void:
 	await _board()
 	_move(_at("Tiers/System/Mars"))
 	assert_object(_universe.hovered).is_same(_universe.get_node("Tiers/System/Mars"))
 	_input.refresh(false)  # The mouse went onto a control over the board (or off the view).
 	assert_object(_universe.hovered).is_null()
-
-
-func test_a_double_click_focuses_a_body() -> void:
-	await _board()
-	var jupiter := _universe.get_node("Tiers/System/Jupiter") as Planet
-	_button(_at("Tiers/System/Jupiter"), true)
-	_button(_at("Tiers/System/Jupiter"), false)
-	_button(_at("Tiers/System/Jupiter"), true, true)
-	assert_object(_universe.focus).is_same(jupiter)
 
 
 func test_a_press_that_moves_under_eight_pixels_is_a_click() -> void:
@@ -100,7 +67,6 @@ func test_a_press_that_moves_under_eight_pixels_is_a_click() -> void:
 	_move(earth + Vector2(5, 0))
 	assert_object(_input.dragging).is_null()
 	_button(earth + Vector2(5, 0), false)
-	assert_object(_input.selected).is_same(_universe.get_node("Tiers/System/Earth"))
 	assert_int(_input.survey.fleets.size()).is_equal(0)
 
 
@@ -113,23 +79,6 @@ func test_a_drag_from_an_owned_body_releases_drones_onto_the_target() -> void:
 	assert_int(survey.fleets[0].target).is_equal(11)
 	assert_float(survey.fleets[0].count).is_equal(5.0)  # A drag sends them all.
 	assert_object(_input.dragging).is_null()
-
-
-func test_a_shift_drag_sends_half_the_drones() -> void:
-	await _board(5.0)
-	var from := _at("Tiers/System/Earth")
-	var to := _at("Tiers/System/Jupiter")
-	_button(from, true)
-	_move(from.lerp(to, 0.5))
-	_move(to)
-	var release := InputEventMouseButton.new()
-	release.button_index = MOUSE_BUTTON_LEFT
-	release.position = to
-	release.shift_pressed = true
-	_input._unhandled_input(release)
-	assert_int(_input.survey.fleets.size()).is_equal(1)
-	assert_float(_input.survey.fleets[0].count).is_equal(2.0)
-	assert_float(_input.survey.drones[0]).is_equal(3.0)
 
 
 func test_a_drag_from_a_body_we_do_not_own_sends_nothing() -> void:
@@ -256,8 +205,8 @@ func _drag_over(from: int, to: int) -> void:
 func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
 	await _galaxy()
 	var route := _universe.get_node("SurveyInput/Route") as MeshInstance3D
-	_input.survey.owner[33] = Survey.OURS  # PEA-SEUS A.
-	_drag_over(0, 35)  # ORION SPUR → PEA-SEUS A → PEA-SEUS C.
+	_input.survey.owner[25] = Survey.OURS  # PEA-SEUS A.
+	_drag_over(0, 27)  # ORION SPUR → PEA-SEUS A → PEA-SEUS C.
 	assert_bool(route.visible).is_true()
 	assert_bool((_universe.get_node("SurveyInput/DragLine") as Node3D).visible).is_false()
 	var verts: PackedVector3Array = route.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -266,12 +215,12 @@ func test_a_drag_on_the_galaxy_shows_its_route_along_our_lanes() -> void:
 
 func test_a_galaxy_target_with_no_route_of_ours_says_no_standing() -> void:
 	await _galaxy()
-	_drag_over(0, 35)  # PEA-SEUS C: two lanes out, PEA-SEUS A still grey.
+	_drag_over(0, 27)  # PEA-SEUS C: two lanes out, PEA-SEUS A still grey.
 	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_false()
 	assert_str(_input.refusal).starts_with("NO STANDING")
 	assert_float(_input.refusal_left).is_greater(0.0)
 	_input.refusal_left = 0.0
-	_drag_over(0, 33)  # A neighbour: one hop, no refusal.
+	_drag_over(0, 25)  # A neighbour: one hop, no refusal.
 	assert_bool((_universe.get_node("SurveyInput/Route") as Node3D).visible).is_true()
 	assert_float(_input.refusal_left).is_equal(0.0)
 
@@ -284,21 +233,21 @@ func test_with_overflow_on_a_drag_draws_a_route_instead_of_sending() -> void:
 	await _galaxy()
 	_input.overflow_on = true
 	_button(_galaxy_at(0), true)
-	_move(_galaxy_at(0).lerp(_galaxy_at(33), 0.5))
-	_move(_galaxy_at(33))
+	_move(_galaxy_at(0).lerp(_galaxy_at(25), 0.5))
+	_move(_galaxy_at(25))
 	_input._process(0.0)
 	assert_bool((_input.get_node("OverflowLine") as Node3D).visible).is_true()  # In the routes' ink ...
 	assert_bool((_input.get_node("DragLine") as Node3D).visible).is_false()
 	assert_str(_input.cursor_text()).is_equal(tr("OVERFLOW"))  # ... and named at the cursor.
-	_button(_galaxy_at(33), false)
-	assert_int(_input.survey.standing[0]).is_equal(33)
+	_button(_galaxy_at(25), false)
+	assert_int(_input.survey.standing[0]).is_equal(25)
 	assert_int(_input.survey.fleets.size()).is_equal(0)  # A route, not a send.
 	_input._process(0.0)
 	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_true()  # A dim arrow.
 	_drag(_galaxy_at(0), _galaxy_at(0) + Vector2(4.0, 30.0))  # Back onto the body itself: the route comes off.
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 	_input.overflow_on = false
-	_drag(_galaxy_at(0), _galaxy_at(33))
+	_drag(_galaxy_at(0), _galaxy_at(25))
 	assert_int(_input.survey.fleets.size()).is_equal(1)  # Off again: a drag sends.
 
 
@@ -306,8 +255,8 @@ func test_overflow_routes_cost_nothing() -> void:
 	await _galaxy()
 	_input.survey.save.coins = 0
 	_input.overflow_on = true
-	_drag(_galaxy_at(0), _galaxy_at(33))
-	assert_int(_input.survey.standing[0]).is_equal(33)
+	_drag(_galaxy_at(0), _galaxy_at(25))
+	assert_int(_input.survey.standing[0]).is_equal(25)
 	assert_int(_input.survey.save.coins).is_equal(0)
 
 
@@ -316,7 +265,7 @@ func test_without_the_overflow_card_a_drag_with_the_toggle_on_still_sends() -> v
 	_input.survey.save.stamped = PackedStringArray()
 	_input.survey.save.coins = 1_000_000_000
 	_input.overflow_on = true
-	_drag(_galaxy_at(0), _galaxy_at(33))
+	_drag(_galaxy_at(0), _galaxy_at(25))
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 	assert_int(_input.survey.fleets.size()).is_equal(1)
 
@@ -335,9 +284,9 @@ func test_the_first_overflow_route_drawn_ends_the_overflow_tutorial_and_pulses_t
 
 func test_a_route_waiting_on_rivals_shows_greyed() -> void:
 	await _galaxy()
-	_input.survey.set_standing(0, 33)
-	_input.survey.owner[33] = Survey.UNAFFILIATED
-	_input.survey.drones[33] = 5.0
+	_input.survey.set_standing(0, 25)
+	_input.survey.owner[25] = Survey.UNAFFILIATED
+	_input.survey.drones[25] = 5.0
 	_input._process(0.0)
 	assert_bool((_universe.get_node("SurveyInput/StandingPaused") as Node3D).visible).is_true()
 	assert_bool((_universe.get_node("SurveyInput/Standing") as Node3D).visible).is_false()
@@ -345,7 +294,7 @@ func test_a_route_waiting_on_rivals_shows_greyed() -> void:
 
 func test_a_route_drag_onto_empty_space_clears_the_standing_route() -> void:
 	await _galaxy()
-	_input.survey.set_standing(0, 33)
+	_input.survey.set_standing(0, 25)
 	_input.routing = _universe.board(1)[0]
 	_input.standing_release(Vector2(-5000, -5000))
 	assert_int(_input.survey.standing[0]).is_equal(-1)
@@ -355,8 +304,8 @@ func test_a_route_drag_onto_empty_space_clears_the_standing_route() -> void:
 ## up while hovered, and a click on a body still selects the body.
 func test_clicking_an_overflow_route_removes_it() -> void:
 	await _galaxy()
-	_input.survey.set_standing(0, 33)
-	var on_line := _galaxy_at(0).lerp(_galaxy_at(33), 0.5)
+	_input.survey.set_standing(0, 25)
+	var on_line := _galaxy_at(0).lerp(_galaxy_at(25), 0.5)
 	assert_object(_universe.pick(on_line)).is_null()  # Clear of every body.
 	_move(on_line)
 	assert_int(_input.hover_route).is_equal(0)
@@ -364,15 +313,14 @@ func test_clicking_an_overflow_route_removes_it() -> void:
 	assert_bool(_input.pulse_shown()).is_true()  # Lit in our ink while hovered.
 	_move(on_line + Vector2(0, 200))
 	assert_int(_input.hover_route).is_equal(-1)
-	_button(_galaxy_at(33), true)  # A body on the route's end: selected, the route stays.
-	_button(_galaxy_at(33), false)
-	assert_object(_input.selected).is_same(_universe.board(1)[33])
-	assert_int(_input.survey.standing[0]).is_equal(33)
+	_button(_galaxy_at(25), true)  # A click on a body on the route's end: the route stays.
+	_button(_galaxy_at(25), false)
+	assert_int(_input.survey.standing[0]).is_equal(25)
 	_input.overflow_on = true
 	_button(on_line, true)
 	_button(on_line, false)
 	assert_int(_input.survey.standing[0]).is_equal(-1)
-	_input.survey.set_standing(0, 33)
+	_input.survey.set_standing(0, 25)
 	_input.overflow_on = false  # The toggle off: the same.
 	_button(on_line, true)
 	_button(on_line, false)
@@ -382,7 +330,7 @@ func test_clicking_an_overflow_route_removes_it() -> void:
 func test_a_standing_route_to_a_body_out_of_reach_is_refused_on_the_slip() -> void:
 	await _galaxy()
 	_input.routing = _universe.board(1)[0]
-	_input.standing_release(_universe.camera.unproject_position(_universe.board(1)[35].centre()))
+	_input.standing_release(_universe.camera.unproject_position(_universe.board(1)[27].centre()))
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 	assert_str(_input.refusal).is_equal(Survey.NO_STANDING)
 
@@ -426,7 +374,6 @@ func test_a_click_on_a_universe_cluster_issues_a_directive_to_it() -> void:
 	_click(_cluster(1))
 	_click(_cluster(3))
 	assert_array(Array(survey.station_queue)).is_equal([1, 3])
-	assert_object(_input.selected).is_same(_universe.board(2)[3])
 
 
 func test_a_click_on_a_cluster_no_filament_of_ours_reaches_says_not_eligible_on_the_slip() -> void:
@@ -438,13 +385,12 @@ func test_a_click_on_a_cluster_no_filament_of_ours_reaches_says_not_eligible_on_
 	assert_float(_input.refusal_left).is_equal(SurveyInput.REFUSAL_TIME)
 
 
-func test_a_click_on_a_cluster_we_own_only_selects_it() -> void:
+func test_a_click_on_a_cluster_we_own_queues_nothing() -> void:
 	var survey := Survey.new()
 	await _cosmos(survey)
 	survey.owner[1] = Survey.OURS
 	_click(_cluster(1))
 	assert_array(Array(survey.station_queue)).is_empty()
-	assert_object(_input.selected).is_same(_universe.board(2)[1])
 
 
 func test_a_right_click_on_a_queued_cluster_takes_its_tag_off() -> void:
@@ -488,23 +434,6 @@ func test_a_click_on_our_body_is_never_a_directive() -> void:
 	assert_int(survey.station_target).is_equal(-1)
 
 
-func test_a_double_click_on_empty_space_eases_back_out_of_the_focused_body() -> void:
-	await _board()
-	_button(_at("Tiers/System/Jupiter"), true, true)
-	assert_object(_universe.focus).is_not_null()
-	_input.double_click(null)
-	assert_object(_universe.focus).is_null()
-
-
-func test_a_double_click_on_the_focused_body_again_eases_back_out() -> void:
-	await _board()
-	var jupiter := _universe.get_node("Tiers/System/Jupiter") as Planet
-	_input.double_click(jupiter)
-	assert_object(_universe.focus).is_same(jupiter)
-	_input.double_click(jupiter)
-	assert_object(_universe.focus).is_null()
-
-
 func test_a_drag_on_empty_space_pans_the_view_and_sends_nothing() -> void:
 	await _board(5.0)
 	var empty := Vector2(300, 600)
@@ -513,8 +442,6 @@ func test_a_drag_on_empty_space_pans_the_view_and_sends_nothing() -> void:
 	assert_float(_universe.pan.x).is_greater(0.0)  # The board follows the mouse left: the view goes right.
 	assert_bool(_input.panning).is_false()
 	assert_int(_input.survey.fleets.size()).is_equal(0)
-	_input.double_click(null)  # And a double-click on empty space brings it home again.
-	assert_vector(_universe.pan).is_equal(Vector3.ZERO)
 
 
 func test_a_drag_from_a_drone_in_flight_turns_it_toward_the_body_it_is_released_on() -> void:
@@ -582,14 +509,29 @@ func test_a_plain_drag_from_the_body_still_sends_every_drone() -> void:
 	assert_float(_input.survey.fleets[0].count).is_equal(100.0)
 
 
-func test_a_standing_route_lights_up_for_a_moment_each_time_it_sends() -> void:
+func test_each_overflow_send_glides_along_its_route_from_source_to_target_and_then_rests() -> void:
 	var s := Survey.new()
 	s.time = 10.0
-	assert_bool(SurveyInput.pulsing(s, 0)).is_false()  # Never sent.
-	s.standing_fired[0] = 9.8
-	assert_bool(SurveyInput.pulsing(s, 0)).is_true()
-	s.time = 9.8 + SurveyInput.PULSE + 0.01
-	assert_bool(SurveyInput.pulsing(s, 0)).is_false()
+	assert_float(SurveyInput.flow(s, 0)).is_equal(-1.0)  # Never sent.
+	s.standing_fired[0] = 10.0
+	assert_float(SurveyInput.flow(s, 0)).is_equal(0.0)  # Leaves the source.
+	s.time = 10.0 + SurveyInput.PULSE * 0.5
+	assert_float(SurveyInput.flow(s, 0)).is_equal_approx(0.5, 0.001)  # Halfway, gliding with the clock.
+	s.time = 10.0 + SurveyInput.PULSE + 0.01
+	assert_float(SurveyInput.flow(s, 0)).is_equal(-1.0)  # Arrived: the route rests dim.
+	assert_bool(SurveyInput.PULSE < Survey.AUTO_PERIOD).is_true()  # Done before the next send.
+
+
+func test_the_overflow_lessons_route_breathes_in_and_out_instead_of_switching() -> void:
+	await _galaxy(false)
+	_input.routing = _universe.board(1)[0]
+	_input.standing_release(_galaxy_at(_input.survey.overflow_target()))
+	_input.routed_left = SurveyInput.ROUTED_TIME
+	assert_float(_input.route_light(0).x).is_equal_approx(0.0, 0.001)  # Starts from the dim ink.
+	_input.routed_left = SurveyInput.ROUTED_TIME - SurveyInput.ROUTED_BLINK * 0.5
+	assert_float(_input.route_light(0).x).is_equal_approx(1.0, 0.001)  # Peaks mid-beat.
+	_input.routed_left = SurveyInput.ROUTED_TIME - SurveyInput.ROUTED_BLINK * 0.1
+	assert_float(_input.route_light(0).x).is_between(0.05, 0.5)  # Eases between.
 
 
 func test_a_drag_that_sends_interns_reports_the_grab_and_the_send_for_their_sounds() -> void:
@@ -600,7 +542,7 @@ func test_a_drag_that_sends_interns_reports_the_grab_and_the_send_for_their_soun
 	assert_array(heard).is_equal([&"Grab", &"Send"])
 
 
-func test_during_the_first_lesson_the_view_cannot_be_zoomed_panned_or_refocused_by_hand() -> void:
+func test_during_the_first_lesson_the_view_cannot_be_zoomed_or_panned_by_hand() -> void:
 	await _board(5.0, false)
 	assert_bool(_input.survey.teaching()).is_true()
 	_wheel(Vector2(960.0, 540.0), false)
@@ -610,8 +552,6 @@ func test_during_the_first_lesson_the_view_cannot_be_zoomed_panned_or_refocused_
 	_drag(empty, empty + Vector2(300.0, 200.0))
 	assert_bool(_input.panning).is_false()
 	assert_vector(_universe.pan).is_equal(Vector3.ZERO)
-	_button(_at("Tiers/System/Earth/Body/Moon"), true, true)
-	assert_object(_universe.focus).is_null()
 
 
 func test_during_the_first_lesson_a_drag_from_earth_lands_only_on_the_moon() -> void:
@@ -633,17 +573,14 @@ func test_the_wheel_works_again_the_moment_the_moon_is_ours() -> void:
 	assert_float(_universe.zoom).is_greater(1.0)
 
 
-func test_during_overflows_lesson_only_home_answers_a_click_and_the_view_holds_still() -> void:
+func test_during_overflows_lesson_only_home_answers_a_press_and_the_view_holds_still() -> void:
 	await _galaxy(false)
 	var t := _input.survey.overflow_target()
 	_input.survey.owner[t] = Survey.OURS
 	_input.survey.drones[t] = 10.0
-	_click(_galaxy_at(t))
-	assert_object(_input.selected).is_null()  # Another body: refused.
+	_click(_galaxy_at(t))  # Another body: refused.
 	assert_str(_input.refusal).is_equal(Survey.OVERFLOW_FIRST)
-	assert_bool(_input.lesson_holds()).is_true()  # No pan, zoom or focus.
-	_click(_galaxy_at(0))
-	assert_object(_input.selected).is_equal(_universe.board(1)[0])
+	assert_bool(_input.lesson_holds()).is_true()  # No pan or zoom.
 
 
 func test_during_overflows_lesson_a_route_onto_any_body_but_the_target_is_refused() -> void:

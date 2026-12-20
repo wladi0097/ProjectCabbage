@@ -11,34 +11,24 @@ extends Control
 ## each count is the tape place of its step's minute there (place_at), in that stage's unit. Positions: every chain is a
 ## straight ray out from its heading, steep enough that each title clears the next node, and no line
 ## runs under another node or label (survey_tree_test's layout tests). Round the hub, clockwise from the
-## top: EMPLOYEE OF THE MONTH and RAISE THE CAP I–II (paid in commendations) straight up, ACQUISITIONS
+## top: EMPLOYEE OF THE MONTH straight up, ACQUISITIONS
 ## up-right, THE HEAD OFFICE right (NOTICE up-right, OPEN DOOR POLICY right), SUPPLY LINE straight down (ALLOTMENT YIELD, paid in cabbages), HUMAN RESOURCES
-## down-left (SUGGESTION BOX, HAZARD with CROSS-FUNCTIONAL off it, COMMENDATION, RETENTION), DISPATCH
+## down-left (HAZARD with CROSS-FUNCTIONAL off it, RETENTION), DISPATCH
 ## left (TRANSIT) and FLEET up-left, mirroring ACQUISITIONS. The sheet
 ## opens at the largest zoom at which every node on show fits its share of the sheet between the
 ## heading (form tag, balance) and the hint, centred on them
 ## (UpgradeTree.fit), so the view zooms out as the cards land; refit when it resizes or a card shows
 ## more. The sheet's Paper reaches 34 px past its bottom edge, under
 ## the tab row (the telescope view stops the sheet 34 px short for it), so sheet and tab read as one. Zooming, not packing the positions closer, keeps the titles clear of each other.
-## Beside the tree, under the DRONE SPECIFICATION panel: A MINUTE'S SILENCE (opened by its card), a
-## repeatable button paid in Findings that grants commendations and silences the music for a minute.
 
 const REPLICATION_CARD := "replication_clause"
-## HUMAN RESOURCES and RAISE THE CAP open with DRONE SPECIFICATION (FILE THE INCIDENTS, which opened them, is retired).
+## HUMAN RESOURCES opens with DRONE SPECIFICATION (FILE THE INCIDENTS, which opened it, is retired).
 const HR_CARD := "drone_spec"
 const AGILE_CARD := "agile"
 const ALLOTMENTS_CARD := "allotments"
 const STALK_CARD := "station_stalk"
-const SILENCE_CARD := "minute_silence"
 ## OVERFLOW's card opens DISPATCH's RESERVE steps.
 const ORDERS_CARD := "standing_orders"
-## A MINUTE'S SILENCE (tools/survey_sim.py SILENCE): the first costs ¶4M, each one after ×1.25, never
-## over ¶8M; each grants 1,000 commendations and silences the music for 60 s of play.
-const SILENCE_PRICE := 4000000
-const SILENCE_GROWTH := 1.25
-const SILENCE_MOST := 8000000
-const SILENCE_COMMENDATIONS := 1000
-const SILENCE_SECONDS := 60
 ## Px kept clear under the sheet's heading (form tag, balance) and over the tree's own hint at the
 ## bottom: the view fits the nodes between them.
 const HEADER_AIR := 6.0
@@ -47,19 +37,19 @@ const HINT_ROOM := 28.0
 const SIDE_SHARE := 0.667
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, ALLOT: ORBITAL
-## ALLOTMENTS' rate per converted body, COMMEND: commendations per speck, HAZARD: clash strength,
+## ALLOTMENTS' rate per converted body, HAZARD: clash strength,
 ## RETENTION: the walkout drift k, NOTICE: the Head Office's charge).
 const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, allot = 1.6,
-		commend = 1.25, hazard = 1.25, retention = 0.8, notice = 0.8}
+		hazard = 1.25, retention = 0.8, notice = 0.8}
 
 ## Prices (user 2026-12-20): a drain, never money (the manual intern sends cost money from the second
 ## stage on). FLEET, NOTICE and the allotments take cabbages; ONBOARD, TRANSIT, RESERVE, HAZARD,
-## COMMEND, CROSSFUNC and RETENTION Findings (TRANSIT cabbages too). Each step doubles, so a full
+## CROSSFUNC and RETENTION Findings (TRANSIT cabbages too). Each step doubles, so a full
 ## store or archive covers two or three in a row.
 const NODES := [
 	{id = "employee_month", parent = "", at = Vector2(0.0, -0.4), icon = "chair", price = 1, currency = "findings",
 		card = REPLICATION_CARD, planets = 4, title = "EMPLOYEE OF THE MONTH",
-		body = "Recognised for showing up. Once.\nDrone 1 wears a name tag and leaves a brighter trail."},
+		body = "Recognised for showing up. Once.\nDrone 1 leaves a brighter trail."},
 	# FLEET (up-left): build ×1.25 a step.
 	{id = "fleet_1", parent = "", at = Vector2(-0.7, -0.68), icon = "puck", price = 60000, currency = "stock",
 		card = REPLICATION_CARD, planets = 7, title = "FLEET EXPANSION I",
@@ -125,35 +115,21 @@ const NODES := [
 	{id = "reserve_5", parent = "reserve_4", at = Vector2(-1.85, 1.2), icon = "belt", price = 6400000, currency = "findings", also = {stock = 800000},
 		card = ORDERS_CARD, galaxies = 30000000000, title = "LEAN STAFFING V",
 		body = "A body with an overflow route keeps 10% of its cap at home, not 20%."},
-	# RAISE THE CAP I–II: straight up above EMPLOYEE OF THE MONTH, paid in commendations (cap 8 → 12 → 16).
-	{id = "raise_cap_1", parent = "employee_month", at = Vector2(0.0, -0.72), icon = "desk", price = 1000,
-		currency = "commendations", card = HR_CARD, galaxies = 330000000000, title = "RAISE THE CAP I",
-		body = "Exemplary conduct has been converted into headroom.\nThe drone specification takes 12 BOOST points, not 8."},
-	{id = "raise_cap_2", parent = "raise_cap_1", at = Vector2(0.0, -1.04), icon = "desk", price = 1500,
-		currency = "commendations", card = HR_CARD, galaxies = 740000000000, title = "RAISE THE CAP II",
-		body = "The ceiling has been moved. Nobody saw who moved it.\nThe drone specification takes 16 BOOST points, not 12."},
-	# HUMAN RESOURCES (down-left): COMMENDATION, HAZARD. Their second steps and FULL CREDIT opened on
+	# HUMAN RESOURCES (down-left): HAZARD. Its second steps and FULL CREDIT opened on
 	# UNIVERSE, where battles no longer happen (user 2026-12-06): cut. A save that bought them keeps their effect.
-	{id = "commend_1", parent = "", at = Vector2(-0.84, 1.06), icon = "lens", price = 900000, currency = "findings",
-		card = HR_CARD, systems = 4000, title = "COMMENDATION SCHEDULE I",
-		body = "Won battles pay 25% more commendations."},
 	{id = "hazard_1", parent = "", at = Vector2(-1.02, 0.7), icon = "megaphone", price = 800000, currency = "findings",
 		card = HR_CARD, systems = 17000, title = "HAZARD PAY I",
 		body = "Danger has been recognised as a line item.\nOur drones fight 25% harder."},
 	# RETENTION ×2, CROSS-FUNCTIONAL (off HAZARD I).
-	{id = "retention_1", parent = "", at = Vector2(-0.44, 0.94), icon = "chair", price = 600000, currency = "findings",
+	{id = "retention_1", parent = "", at = Vector2(-0.84, 1.06), icon = "chair", price = 600000, currency = "findings",
 		card = HR_CARD, systems = 5300, title = "RETENTION SCHEME I",
 		body = "Walkouts brew 20% slower."},
-	{id = "retention_2", parent = "retention_1", at = Vector2(-0.44, 1.27), icon = "chair", price = 900000, currency = "findings",
+	{id = "retention_2", parent = "retention_1", at = Vector2(-0.84, 1.39), icon = "chair", price = 900000, currency = "findings",
 		card = HR_CARD, systems = 53000000, title = "RETENTION SCHEME II",
 		body = "Walkouts brew another 20% slower."},
 	{id = "crossfunc", parent = "hazard_1", at = Vector2(-1.38, 0.34), icon = "belt", price = 3000000, currency = "findings",
 		card = AGILE_CARD, systems = 1200000, title = "CROSS-FUNCTIONAL",
 		body = "Each ASSERTIVENESS point adds 0.25 clash strength, not 0.15."},
-	# SUGGESTION BOX (fun).
-	{id = "suggestion_box", parent = "", at = Vector2(-1.0, 0.02), icon = "crate", price = 1, currency = "findings",
-		card = HR_CARD, systems = 1200, title = "SUGGESTION BOX",
-		body = "Every suggestion will be read, logged and filed.\nThe survey tape prints the drones' suggestions."},
 	# SUPPLY LINE (straight down, toward the farm): ALLOTMENT YIELD, paid in cabbages,
 	# ORBITAL ALLOTMENTS' rate per place ×1.6 a step (3 → 4.8 → 7.7 → 12.3%).
 	{id = "allot_1", parent = "", at = Vector2(0.0, 0.78), icon = "sprout", price = 500000, currency = "stock",
@@ -192,8 +168,8 @@ const THEMES := [
 		"Every body is a prospect.\nDrones convert grey bodies faster.", null, "stamp"],
 	["DISPATCH", Vector2(-0.6, -0.04), ["transit_1"],
 		"Movement is a line item.\nDrones fly faster.", null, "belt"],
-	["HUMAN RESOURCES", Vector2(-0.62, 0.38), ["commend_1", "hazard_1", "retention_1", "suggestion_box"],
-		"Every incident is minuted.\nWon battles pay more, drones fight harder, and fewer walk out.", null, "person"],
+	["HUMAN RESOURCES", Vector2(-0.62, 0.38), ["hazard_1", "retention_1"],
+		"Every incident is minuted.\nDrones fight harder, and fewer walk out.", null, "person"],
 	["SUPPLY LINE", Vector2(0.0, 0.42), ["allot_1"],
 		"Every converted acre is a company allotment.\nThe farm grows more cabbages for every body converted.", null, "sack"],
 	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "open_door"],
@@ -206,9 +182,6 @@ const THEMES := [
 @onready var _tree: UpgradeTree = $Tree
 @onready var _sfx: AudioStreamPlayer = $Sfx
 @onready var _spec: DroneSpec = $Side/Spec
-@onready var _silence: Control = $Side/Silence
-@onready var _observe: Button = %Observe
-@onready var _staff: Label = %Staff
 @onready var _balance: Label = %Balance
 
 ## Nodes on show when the view was last fitted (a card that shows more refits it).
@@ -224,7 +197,6 @@ func _ready() -> void:
 	_tree.bought.connect(_approved)
 	_tree.denied.connect(_play.bind(denied_sound))
 	_spec.point_bought.connect(_play.bind(approve_sound).unbind(1))
-	_observe.pressed.connect(_on_observe)
 
 
 func _process(_delta: float) -> void:
@@ -234,14 +206,6 @@ func _process(_delta: float) -> void:
 	var tv := get_viewport() as SubViewport
 	_coins.follow(save.coins, self, is_visible_in_tree() and (tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED))
 	_balance.text = balance_text(save, _coins.value())
-	_silence.visible = save.stamped.has(SILENCE_CARD)
-	if _silence.visible:
-		var left := save.silence_until - save.play_seconds
-		_observe.text = tr("SILENCE IN PROGRESS · %d S") % left if left > 0 \
-				else tr("OBSERVE A MINUTE'S SILENCE · ¶%s") % Num.text(silence_price(save))
-		_observe.disabled = not can_observe(save)
-		_staff.text = dedication(save)
-		_staff.visible = _staff.text != ""
 
 
 ## The hover slip for what the mouse is over on the sheet (the DRONE SPECIFICATION panel's previews).
@@ -256,14 +220,6 @@ func _refit(time: float) -> void:
 	_fitted = ids.size()
 	var view := _tree.fit(ids, 1.0, _balance.get_rect().end.y + HEADER_AIR, HINT_ROOM)
 	_tree.home(view[0], time, view[1])
-
-
-func _on_observe() -> void:
-	var save: SaveGame = SaveManager.save
-	var price := silence_price(save)
-	if observe_silence(save):
-		SaveManager.log_event("survey", "silence_%d" % save.silences, price, "findings")
-		_play(approve_sound)
 
 
 func _approved(id: String, paid: int) -> void:
@@ -318,7 +274,7 @@ static func shown_ids(save: SaveGame) -> Array:
 
 
 ## The sheet's corner: what the player holds of each currency a node on show is paid in, in a fixed
-## order (cash, Findings, commendations, cabbages): "ON HAND: $1.2M · ¶150K FINDINGS" (the ¶ named: this
+## order (cash, Findings, cabbages): "ON HAND: $1.2M · ¶150K FINDINGS" (the ¶ named: this
 ## sheet is often where a player first meets it). `coins` is the cash figure to print (rolling), the
 ## save's own by default.
 static func balance_text(save: SaveGame, coins: Variant = null) -> String:
@@ -326,47 +282,12 @@ static func balance_text(save: SaveGame, coins: Variant = null) -> String:
 	for id: String in shown_ids(save):
 		used[UpgradeTree.currency_of(node_data(id))] = true
 	var parts: Array[String] = []
-	for currency: String in ["coins", "findings", "commendations", "stock"]:
+	for currency: String in ["coins", "findings", "stock"]:
 		if used.has(currency):
 			var held: int = coins if currency == "coins" and coins != null else save.get(currency)
 			var tag := UpgradeTree.price_tag(currency, held)
 			parts.append(tag + " " + TranslationServer.translate("FINDINGS") if currency == "findings" else tag)
 	return TranslationServer.translate("ON HAND: %s") % " · ".join(parts) if not parts.is_empty() else ""
-
-
-## Who the silence is held for: FOR THE STAFF OF the last incident lost (save.last_lost_incident; ""
-## before any).
-static func dedication(save: SaveGame) -> String:
-	if save.last_lost_incident == "":
-		return ""
-	return TranslationServer.translate("FOR THE STAFF OF %s") % TranslationServer.translate(save.last_lost_incident)
-
-
-## Findings the next A MINUTE'S SILENCE costs: ¶4M, ×1.25 for each one observed, at most ¶8M.
-static func silence_price(save: SaveGame) -> int:
-	return mini(SILENCE_MOST, roundi(SILENCE_PRICE * pow(SILENCE_GROWTH, save.silences)))
-
-
-## Whether the music is silenced now (a silence observed under SILENCE_SECONDS of play ago).
-static func is_silent(save: SaveGame) -> bool:
-	return save.silence_until > save.play_seconds
-
-
-## The silence button takes a press: its card is stamped, no silence is running, the Findings cover it.
-static func can_observe(save: SaveGame) -> bool:
-	return save.stamped.has(SILENCE_CARD) and not is_silent(save) and save.findings >= silence_price(save)
-
-
-## Observes A MINUTE'S SILENCE: pays its Findings, grants SILENCE_COMMENDATIONS and silences the music
-## until SILENCE_SECONDS of play from now; false (nothing changes) if it can't.
-static func observe_silence(save: SaveGame) -> bool:
-	if not can_observe(save):
-		return false
-	UpgradeDesk.pay(save, "findings", silence_price(save))
-	save.commendations += SILENCE_COMMENDATIONS
-	save.silences += 1
-	save.silence_until = save.play_seconds + SILENCE_SECONDS
-	return true
 
 
 ## Shown once its branch's paper card is stamped (a whole branch shows with its card).

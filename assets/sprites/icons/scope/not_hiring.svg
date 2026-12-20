@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- An intern bust struck through: this body hires nobody now (full). Flat white: a modulate inks it (telescope icon set, TelescopeView.ICONS). -->
+  <defs><mask id="cut"><rect width="64" height="64" fill="#fff"/><path d="M6 6 L58 58" stroke="#000" stroke-width="14"/></mask></defs>
+  <g fill="#fff" mask="url(#cut)"><circle cx="32" cy="18" r="11"/><path d="M11 60 V49 Q11 33 32 33 Q53 33 53 49 V60 Z"/></g>
+  <path d="M8 8 L56 56" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+</svg>

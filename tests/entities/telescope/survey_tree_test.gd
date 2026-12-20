@@ -133,8 +133,7 @@ func test_the_survey_sheet_holds_the_tree_on_its_rules() -> void:
 
 func test_human_resources_opens_with_the_drone_specification_and_cross_functional_with_agile() -> void:
 	var save := _save(30.0)
-	save.commendations = 10000
-	var hr := ["commend_1", "hazard_1", "retention_1", "suggestion_box", "raise_cap_1"]
+	var hr := ["hazard_1", "retention_1"]
 	save.survey_tree = {employee_month = 1}
 	for id: String in hr + ["crossfunc"]:
 		assert_bool(SurveyTree.is_shown(id, save)).override_failure_message(id).is_false()
@@ -146,22 +145,6 @@ func test_human_resources_opens_with_the_drone_specification_and_cross_functiona
 	save.stamped.append(SurveyTree.AGILE_CARD)
 	save.findings = 5000000  # CROSS-FUNCTIONAL costs ¶3M.
 	assert_bool(SurveyTree.can_buy("crossfunc", save)).is_true()
-
-
-func test_raise_the_cap_paid_in_commendations_raises_the_autonomy_cap() -> void:
-	var save := _save(30.0)
-	save.stamped.append(SurveyTree.HR_CARD)
-	save.survey_tree = {employee_month = 1}
-	save.commendations = 999
-	assert_int(DroneSpec.cap(save)).is_equal(8)
-	assert_bool(SurveyTree.buy("raise_cap_1", save)).is_false()  # Coins do not count.
-	save.commendations = 2500
-	assert_bool(SurveyTree.buy("raise_cap_1", save)).is_true()
-	assert_int(save.commendations).is_equal(1500)
-	assert_int(DroneSpec.cap(save)).is_equal(12)
-	assert_bool(SurveyTree.buy("raise_cap_2", save)).is_true()
-	assert_int(save.commendations).is_equal(0)
-	assert_int(DroneSpec.cap(save)).is_equal(16)
 
 
 func test_early_steps_count_planets_later_ones_systems_then_galaxies() -> void:
@@ -216,8 +199,6 @@ func test_the_sheet_corner_shows_the_balance_of_each_currency_its_nodes_on_show_
 	var save := _save(30.0)  # Findings and cabbage nodes only: no money (user 2026-12-20).
 	assert_str(SurveyTree.balance_text(save)).is_equal("ON HAND: ¶%s FINDINGS · %s CABBAGES" % [Num.text(save.findings), Num.text(save.stock)])  # The ¶ is named.
 	save = _late_save()
-	save.commendations = 1500
-	assert_str(SurveyTree.balance_text(save)).contains(Num.text(1500) + " COMMENDATIONS")
 	assert_str(SurveyTree.balance_text(save)).contains("%s CABBAGES" % Num.text(save.stock))
 
 
@@ -321,10 +302,10 @@ func test_the_survey_tab_fills_the_gap_the_sheet_leaves_and_stays_small_but_read
 	var view: Node = auto_free(load("res://entities/telescope/telescope_view.tscn").instantiate())
 	var sheet := view.get_node("View/SurveySheet") as Control
 	var tab := view.get_node("View/SurveyTab") as Button
-	# Upright on the bottom edge, the tab is exactly as tall as the gap, flush with the edge.
+	# Upright just above the bottom edge (the bottom row floats 12 px up), the tab's top level with the gap.
 	assert_float(tab.offset_top).is_equal(sheet.offset_bottom)
-	assert_float(tab.offset_bottom).is_equal(0.0)
-	assert_float(tab.offset_bottom - tab.offset_top).is_equal(-sheet.offset_bottom)
+	assert_float(tab.offset_bottom).is_equal(-12.0)
+	assert_float(tab.offset_bottom - tab.offset_top).is_equal(-sheet.offset_bottom - 12.0)
 	assert_float(tab.offset_right - tab.offset_left).is_between(120.0, 170.0)
 	assert_int(tab.get_theme_font_size("font_size")).is_greater_equal(16)
 
@@ -394,62 +375,6 @@ func test_every_survey_step_after_minute_sixty_eight_costs_its_planned_price() -
 	for id: String in prices:
 		assert_int(SurveyTree.price_of(id, SaveGame.new())).override_failure_message(id).is_equal(prices[id])
 		assert_float(_place_of(SurveyTree.node_data(id))).override_failure_message(id).is_greater_equal(PLACE_AT_68 - 0.05)
-
-
-func test_a_minutes_silence_is_held_for_the_staff_of_the_last_incident_lost() -> void:
-	var save := SaveGame.new()
-	assert_str(SurveyTree.dedication(save)).is_empty()  # Nobody lost yet.
-	save.last_lost_incident = "TRUST FALL"
-	var locale := TranslationServer.get_locale()
-	TranslationServer.set_locale("en")
-	var english := SurveyTree.dedication(save)
-	TranslationServer.set_locale("de")
-	var german := SurveyTree.dedication(save)  # The name is kept untranslated and read in the player's language.
-	TranslationServer.set_locale(locale)
-	assert_str(english).is_equal("FOR THE STAFF OF TRUST FALL")
-	assert_str(german).is_equal("FÜR DIE BELEGSCHAFT · VERTRAUENSÜBUNG")
-
-
-func test_a_minutes_silence_costs_four_million_findings_then_a_quarter_more_each_time_up_to_eight_million() -> void:
-	var save := SaveGame.new()
-	var prices: Array[int] = []
-	for n in 5:
-		save.silences = n
-		prices.append(SurveyTree.silence_price(save))
-	assert_array(prices).is_equal([4000000, 5000000, 6250000, 7812500, 8000000])
-
-
-func test_a_minutes_silence_grants_a_thousand_commendations_and_silences_the_music_for_a_minute() -> void:
-	var save := SaveGame.new()
-	save.findings = 9000000
-	save.play_seconds = 5000
-	assert_bool(SurveyTree.observe_silence(save)).is_false()  # Not before its card.
-	save.stamped = PackedStringArray([SurveyTree.SILENCE_CARD])
-	assert_bool(SurveyTree.observe_silence(save)).is_true()
-	assert_int(save.findings).is_equal(5000000)
-	assert_int(save.commendations).is_equal(1000)
-	assert_int(save.silences).is_equal(1)
-	assert_int(save.silence_until).is_equal(5060)
-	assert_bool(SurveyTree.is_silent(save)).is_true()
-	assert_bool(SurveyTree.observe_silence(save)).is_false()  # One minute at a time.
-	save.play_seconds = 5060
-	assert_bool(SurveyTree.is_silent(save)).is_false()
-	assert_bool(SurveyTree.observe_silence(save)).is_true()
-	assert_int(save.findings).is_equal(0)
-
-
-func test_the_silence_button_shows_on_the_sheet_only_once_its_card_is_stamped() -> void:
-	SaveManager.save = _save(30.0)
-	SaveManager.save.findings = 10000000
-	var sheet: SurveyTree = auto_free(SHEET.instantiate())
-	add_child(sheet)
-	sheet._process(0.0)
-	var tag := sheet.get_node("Side/Silence") as Control
-	assert_bool(tag.visible).is_false()
-	SaveManager.save.stamped.append(SurveyTree.SILENCE_CARD)
-	sheet._process(0.0)
-	assert_bool(tag.visible).is_true()
-	assert_bool((sheet.get_node("%Observe") as Button).disabled).is_false()
 
 
 func test_every_survey_step_and_branch_has_german_text() -> void:
@@ -658,7 +583,7 @@ func test_survey_upgrades_have_no_grey_flavour_line_and_a_short_effect_in_any_la
 				assert_int(text.length()).override_failure_message(node.id).is_less(100)
 	TranslationServer.set_locale(locale)
 
-func test_buying_silence_or_a_spec_point_on_the_survey_sheet_sounds_its_approval() -> void:
+func test_buying_a_spec_point_on_the_survey_sheet_sounds_its_approval() -> void:
 	var sheet: SurveyTree = auto_free(SHEET.instantiate())
 	assert_str(sheet.approve_sound.resource_path).ends_with("projector_approve.wav")
 

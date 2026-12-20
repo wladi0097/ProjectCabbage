@@ -13,6 +13,9 @@ extends MultiMeshInstance3D
 ## Height of a ship over the board, and the extra height at the top of a hop's arc.
 const LIFT := 0.6
 const ARC := 2.0
+## OVERFLOW's freighters (Universe's `Cargo`, a fleet not sent by hand) fly straight and low: no arc, at
+## CARGO_LIFT over the board, so they never read as a drag's interns.
+const CARGO_LIFT := 0.25
 ## At most this many ships per faction (the rest of a big fleet is understood).
 const MAX_SPECKS := 200
 ## A ship's length and the gap between two in a stream, in screen pixels (`px`: scene units a pixel),
@@ -41,6 +44,9 @@ class Speck:
 	var along: float
 	var ring := 0.0
 	var spin := 0.0
+	## The hop's arc height and the height it flies at (ARC, LIFT; cargo: 0, CARGO_LIFT).
+	var arc := ARC
+	var lift := LIFT
 	## Ships placed one by one (a fight's, Universe._show_fights): drawn as they are, count ignored.
 	var placed: Array[Transform3D] = []
 
@@ -63,15 +69,15 @@ func show_fleets(fleets: Array[Speck], tier := 0, px := PX) -> void:
 
 
 ## Where a ship flying a hop from `from` to `to` is at `t` (0..1) on its arc (Universe-local).
-static func spot(from: Vector2, to: Vector2, t: float) -> Vector3:
+static func spot(from: Vector2, to: Vector2, t: float, arc := ARC, lift := LIFT) -> Vector3:
 	var flat := from.lerp(to, t)
-	return Vector3(flat.x, LIFT + ARC * sin(PI * t), flat.y)
+	return Vector3(flat.x, lift + arc * sin(PI * t), flat.y)
 
 
 ## Which way a ship on that arc points at `t` (the arc's tangent).
-static func heading(from: Vector2, to: Vector2, t: float) -> Vector3:
+static func heading(from: Vector2, to: Vector2, t: float, arc := ARC) -> Vector3:
 	var flat := to - from
-	return Vector3(flat.x, ARC * PI * cos(PI * t), flat.y)
+	return Vector3(flat.x, arc * PI * cos(PI * t), flat.y)
 
 
 ## How many ships `count` drones make at `per` drones a ship: at least one, at most MAX_SPECKS (a
@@ -141,10 +147,10 @@ static func _stream(fleet: Speck, n: int, px: float, out: Array[Transform3D]) ->
 		var b := fleet.points[hop + 1]
 		var span: float = lengths[hop + 1] - lengths[hop]
 		var lt := clampf((u * length - lengths[hop]) / span, 0.0, 1.0) if span > 0.0 else u
-		var ahead := heading(a, b, lt)
+		var ahead := heading(a, b, lt, fleet.arc)
 		var side := Vector3(-ahead.z, 0.0, ahead.x).normalized()
 		var lane: float = [0.0, 1.0, -1.0][k % 3] * LANE * SHIP_PX * px
-		out.append(ship(spot(a, b, lt) + side * lane, ahead, px))
+		out.append(ship(spot(a, b, lt, fleet.arc, fleet.lift) + side * lane, ahead, px))
 
 
 ## Picket `fleet`'s `n` ships circling its body (`ring` units out, turned `spin`), noses along the turn.

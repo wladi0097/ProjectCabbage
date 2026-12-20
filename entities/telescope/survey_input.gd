@@ -1,12 +1,10 @@
 class_name SurveyInput
 extends Node3D
 ## THE SURVEY's mouse on the telescope board (Universe's `SurveyInput`, research/chapter4-survey.md §8):
-## hovering rings a body (Universe.hover); a click selects it (`selected`, a ring round it, the camera
-## stays); a double-click focuses it (Universe.select), and a double-click on empty space or on the
-## focused body eases back out (Universe.back_out). Pressing on a body we own (or a grey one our drones
+## hovering rings a body (Universe.hover; a click on a body does nothing by itself, and there is no
+## double-click: user 2026-12-20). Pressing on a body we own (or a grey one our drones
 ## are still converting: Survey.recallable) and dragging draws a line to the cursor, and releasing on a
-## body (or within SNAP px of one) sends drones there (Survey.send: the slider's share, below; with Shift
-## held at the release, half: Survey.SHARE). The line keeps LINE_PX on screen at any zoom and ends in an arrowhead
+## body (or within SNAP px of one) sends drones there (Survey.send: the slider's share, below). The line keeps LINE_PX on screen at any zoom and ends in an arrowhead
 ## on the target's rim. On SYSTEM a drag from a fleet in
 ## flight (within SNAP px of it) turns it toward the body it is released on (`redirecting`,
 ## Survey.redirect), home included. A drag on empty space pans the view (`panning`, Universe.pan_by),
@@ -25,33 +23,29 @@ extends Node3D
 ## and so does a click on the drawn route itself (route_at; lit while hovered).
 ## The routes show as dim arrows (`Standing`, SurveyLanes.arrows) in the drag line's shape.
 ## A drag from a body of ours sends the share of its interns the survey's slider sets
-## (save.survey_send_share, TelescopeView's `SendShare`; never less than one), half with Shift. While a drag
+## (save.survey_send_share, TelescopeView's `SendShare`; never less than one). While a drag
 ## hovers a body rivals hold, the board
 ## shows the chance to win it with the drones the release would send (Universe.attack).
 ## Standing routes that wait on rivals (Survey.route_paused) show greyed (`StandingPaused`).
 ## TelescopeView hands it the one Survey (`survey`), and plays a sound for each gesture it reports
 ## (`gestured`).
 
-## A gesture worth a sound (TelescopeView plays the node of that name under its `Sounds`): Select (a
-## click on a body), Grab (a drag starts), Send (drones sent, a fleet
-## turned), Route (a standing route drawn), Refused (a refusal on the slip), Cancel (a drag dropped, a
-## route or a queue tag taken off), Zoom (a wheel notch that moved the view), Focus (a double click
-## focused a body or backed out).
+## A gesture worth a sound (TelescopeView plays the node of that name under its `Sounds`): Grab (a drag
+## starts), Send (drones sent, a fleet turned), Route (a standing route drawn), Refused (a refusal on the
+## slip), Cancel (a drag dropped, a route or a queue tag taken off), Zoom (a wheel notch that moved the view).
 signal gestured(what: StringName)
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
 const CLICK := 8.0
 const SNAP := 40.0
-## The selection ring's radius in body radii; the drag line's thickness and its arrowhead's length and
-## width, in screen pixels (the same at any zoom: pixel_size).
-const RING := 1.7
+## The drag line's thickness and its arrowhead's length and width, in screen pixels (the same at any
+## zoom: pixel_size).
 const LINE_PX := 3.0
 const TIP_PX := 16.0
 const TIP_WIDTH_PX := 13.0
 ## Seconds a refused send's reason stays on the slip.
 const REFUSAL_TIME := 1.5
 var survey: Survey
-var selected: Planet
 ## The body a live drag sends from (null: no drag).
 var dragging: Planet
 ## The fleet a live drag turns (SYSTEM; null: none).
@@ -72,17 +66,15 @@ var _press_fleet: Survey.Fleet
 var _cursor := Vector2.ZERO
 
 @onready var _universe: Universe = get_parent()
-@onready var _ring: MeshInstance3D = $Selection
 @onready var _line: MeshInstance3D = $DragLine
 @onready var _tip: MeshInstance3D = $DragTip
 @onready var _route: MeshInstance3D = $Route
 @onready var _standing: MeshInstance3D = $Standing
 @onready var _paused: MeshInstance3D = $StandingPaused
-@onready var _pulse: MeshInstance3D = $StandingPulse
 @onready var _route_line: MeshInstance3D = $OverflowLine
 @onready var _route_tip: MeshInstance3D = $OverflowTip
 ## OVERFLOW's lesson ends on the first route drawn (Survey.overflow_teaching): that body's route
-## (`routed`) blinks in our ink for ROUTED_TIME s (`routed_left`), ROUTED_BLINK s a beat.
+## (`routed`) breathes in our ink for ROUTED_TIME s (`routed_left`), ROUTED_BLINK s a beat (route_light).
 const ROUTED_TIME := 3.0
 const ROUTED_BLINK := 0.6
 var routed := -1
@@ -96,11 +88,6 @@ var hover_route := -1
 func _process(delta: float) -> void:
 	refusal_left = maxf(0.0, refusal_left - delta)
 	routed_left = maxf(0.0, routed_left - delta)
-	# THE SURVEY IS COMPLETE: nothing left to target, the ring comes off.
-	_ring.visible = selected != null and not (survey != null and survey.save.survey_done)
-	if selected != null:
-		_ring.global_position = selected.centre()
-		_ring.scale = Vector3.ONE * selected.radius() * RING
 	_show_standing()
 	_universe.attack = attack_preview()
 	_line.visible = dragging != null or redirecting != null or routing != null
@@ -158,7 +145,7 @@ func cursor_bill() -> Dictionary:
 	var target := _send_target()
 	if target == null or not survey.reachable(dragging.index, target.index):
 		return {}
-	var count := survey.send_count(dragging.index, share_of_drag(Input.is_key_pressed(KEY_SHIFT)))
+	var count := survey.send_count(dragging.index, survey.save.survey_send_share)
 	var bill := survey.send_price(target.index, count)
 	return bill if bill.coins > 0.0 or bill.findings > 0.0 else {}
 
@@ -172,7 +159,43 @@ func cursor_missing() -> Dictionary:
 ## The largest slider share a live unaffordable send could pay (Survey.affordable_share); 0.0 for none.
 func cursor_affordable() -> float:
 	var target := _send_target()
-	return survey.affordable_share(dragging.index, target.index, share_of_drag(Input.is_key_pressed(KEY_SHIFT))) if target != null else 0.0
+	return survey.affordable_share(dragging.index, target.index, survey.save.survey_send_share) if target != null else 0.0
+
+
+## The body a live hand send hovers (its target), or null (TelescopeView's send card stands at it).
+func send_target() -> Planet:
+	return _send_target()
+
+
+## A live drag (a send, a turned flight or a route) over empty space: letting go there drops it
+## (TelescopeView shows the cancel mark at the cursor).
+func drops_here() -> bool:
+	var live := dragging != null or redirecting != null or routing != null
+	return live and snap(_cursor) == null
+
+
+## The mouse's shape over the board, so what can be done shows before it is done: a closed hand while
+## a drag is live, an open hand over what a drag can pick up (a body of ours, a flight on SYSTEM), a
+## pointing hand over what a click acts on (a drawn route, a cluster a directive can go to), else the arrow.
+func cursor_shape() -> Control.CursorShape:
+	if dragging != null or redirecting != null or routing != null or panning:
+		return Control.CURSOR_DRAG
+	if survey == null or not survey.started():
+		return Control.CURSOR_ARROW
+	var under := _universe.hovered
+	if under != null and (_owns(under) or _routes_from(under)):
+		return Control.CURSOR_CAN_DROP
+	if under == null and fleet_near(_cursor) != null:
+		return Control.CURSOR_CAN_DROP
+	if hover_route >= 0:
+		return Control.CURSOR_POINTING_HAND
+	if under != null and survey.tier == 2 and under.index > 0 and survey.eligible(under.index):
+		return Control.CURSOR_POINTING_HAND
+	return Control.CURSOR_ARROW
+
+
+func cursor() -> Vector2:
+	return _cursor
 
 
 ## The body a live hand send hovers (its target), or null.
@@ -243,10 +266,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if button.pressed and button.double_click:
-		_pressed = false
-		double_click(_universe.pick(button.position))
-	elif button.pressed:
+	if button.pressed:
 		_pressed = true
 		_press_at = button.position
 		var hit := _universe.pick(button.position)
@@ -262,7 +282,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		panning = false
 		_pressed = false
 	else:
-		_release(button.position, button.shift_pressed)
+		_release(button.position)
 	get_viewport().set_input_as_handled()
 
 
@@ -284,19 +304,8 @@ func _move(screen: Vector2) -> void:
 	hover_route = route_at(screen) if not live and under == null else -1
 
 
-## A double-click on body `hit` focuses it; on empty space (null) or on the body already focused it
-## eases back out (out of the focus, else back to the unpanned home).
-func double_click(hit: Planet) -> void:
-	if hit == null or hit == _universe.focus:
-		if _universe.back_out():
-			gestured.emit(&"Focus")
-	elif not lesson_holds():
-		_universe.select(hit)
-		gestured.emit(&"Focus")
-
-
 ## The first open's lesson (Survey.teaching) keeps the view close on Earth and the Moon, OVERFLOW's
-## (Survey.overflow_teaching) close on home: a wheel notch, a pan or a focus is refused (true;
+## (Survey.overflow_teaching) close on home: a wheel notch or a pan is refused (true;
 ## Survey.MOON_FIRST or OVERFLOW_FIRST on the slip, under the lesson hint) until the lesson is done.
 ## Orders off the lesson are the survey's to refuse (Survey.lesson_allows, send, set_standing).
 func lesson_holds() -> bool:
@@ -328,12 +337,12 @@ func fleet_near(screen: Vector2) -> Survey.Fleet:
 ## Where fleet `f`'s speck is drawn now (global).
 func fleet_spot(f: Survey.Fleet) -> Vector3:
 	var speck := Universe.fleet_speck(survey, f)
-	return _universe.to_global(SurveyFleets.spot(speck.from, speck.to, speck.t))
+	return _universe.to_global(SurveyFleets.spot(speck.from, speck.to, speck.t, speck.arc, speck.lift))
 
 
-## A release at `screen`: a drag sends (all its drones; `half`, Shift held: Survey.SHARE), a redirect
-## turns, a press that never moved selects.
-func _release(screen: Vector2, half := false) -> void:
+## A release at `screen`: a drag sends (the slider's share), a redirect
+## turns, a press that never moved on a cluster issues a directive (UNIVERSE), on a route takes it off.
+func _release(screen: Vector2) -> void:
 	if routing != null:
 		standing_release(screen)
 	elif redirecting != null:
@@ -347,11 +356,8 @@ func _release(screen: Vector2, half := false) -> void:
 	elif dragging != null:
 		var target := snap(screen)
 		if target != null and survey != null:
-			if survey.send(dragging.index, target.index, share_of_drag(half)):
+			if survey.send(dragging.index, target.index, survey.save.survey_send_share):
 				gestured.emit(&"Send")
-				var hint := TelescopeView.HINT_SEND
-				if Survey.stamped(survey.save, Survey.CARD_REPLICATION) and not survey.save.tooltips_seen.has(hint):
-					survey.save.tooltips_seen.append(hint)
 			elif survey.refused != "":
 				_refuse()
 		dragging = null
@@ -360,10 +366,7 @@ func _release(screen: Vector2, half := false) -> void:
 			gestured.emit(&"Cancel")
 		hover_route = -1
 	elif _pressed:
-		selected = _press_on
 		directive(_press_on)
-		if _press_on != null:
-			gestured.emit(&"Select")
 	_pressed = false
 
 
@@ -416,18 +419,19 @@ func _routes_from(planet: Planet) -> bool:
 			and survey.owner[planet.index] == Survey.OURS and Survey.stamped(survey.save, Survey.CARD_ORDERS)
 
 
-## The standing routes as dim arrows, body rim to body rim (rebuilt each frame: owners and routes change);
-## a route waiting on rivals (Survey.route_paused) greyed in `StandingPaused`.
+## The standing routes as dim arrows, body rim to body rim (rebuilt each frame: owners and routes change),
+## each lit by the survey_route shader (route_light); a route waiting on rivals (Survey.route_paused)
+## greyed in `StandingPaused`.
 func _show_standing() -> void:
 	_standing.visible = false
 	_paused.visible = false
-	_pulse.visible = false
+	_lit = 0.0
 	if survey == null or not survey.started() or survey.tier == 0 or survey.save.survey_done:
 		return
 	var board := _universe.board(survey.tier)
 	var ends := PackedVector3Array()
+	var lights := PackedVector2Array()
 	var waiting := PackedVector3Array()
-	var firing := PackedVector3Array()
 	var px := 0.0
 	for i in mini(survey.standing.size(), board.size()):
 		var j := survey.standing[i]
@@ -441,15 +445,13 @@ func _show_standing() -> void:
 		var rims := [a + along * board[i].radius() * 1.1, b - along * board[j].radius() * 1.1]
 		if survey.route_paused(i):
 			waiting.append_array(rims)
-		elif i == hover_route or pulsing(survey, i) or (i == routed and fmod(routed_left, ROUTED_BLINK) > ROUTED_BLINK * 0.5):
-			firing.append_array(rims)
 		else:
 			ends.append_array(rims)
-	if not firing.is_empty():
-		_pulse.mesh = SurveyLanes.arrows(firing, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
-		_pulse.visible = _pulse.mesh != null
+			var light := route_light(i)
+			lights.append(light)
+			_lit = maxf(_lit, maxf(light.x, sin(PI * light.y) if light.y >= 0.0 else 0.0))
 	if not ends.is_empty():
-		_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
+		_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px, lights)
 		_standing.visible = _standing.mesh != null
 	if not waiting.is_empty():
 		_paused.mesh = SurveyLanes.arrows(waiting, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px)
@@ -484,22 +486,31 @@ func route_at(screen: Vector2) -> int:
 	return best
 
 
-## An OVERFLOW route lights up in our ink for PULSE s each time it sends (Survey.standing_fired), so the
-## hires leaving a full body are seen going.
-const PULSE := 0.6
+## Each time an OVERFLOW route sends (Survey.standing_fired) a soft band of our ink glides along it,
+## source to target, over PULSE s, so the hires leaving a full body are seen going (survey_route shader).
+const PULSE := 0.9
+## The brightest any route is lit this frame (0..1; route_light).
+var _lit := 0.0
 
 
-static func pulsing(of: Survey, i: int) -> bool:
-	return of.time - float(of.standing_fired.get(i, Survey.NEVER)) < PULSE
+## How far route `i`'s last send has glided along it (0..1 over PULSE s), -1.0 when none is under way.
+static func flow(of: Survey, i: int) -> float:
+	var age := of.time - float(of.standing_fired.get(i, Survey.NEVER))
+	return age / PULSE if age >= 0.0 and age < PULSE else -1.0
 
 
+## Route `i`'s light for the survey_route shader: x lights the whole arrow (1 while hovered, the lesson's
+## route breathing in and out on ROUTED_BLINK beats), y its send's glide (flow).
+func route_light(i: int) -> Vector2:
+	var whole := 1.0 if i == hover_route else 0.0
+	if i == routed and routed_left > 0.0:
+		whole = maxf(whole, 0.5 - 0.5 * cos(TAU * (ROUTED_TIME - routed_left) / ROUTED_BLINK))
+	return Vector2(whole, flow(survey, i))
+
+
+## Whether a route is lit beyond its dim ink right now (hovered, the lesson's blink, a send gliding).
 func pulse_shown() -> bool:
-	return _pulse.visible
-
-
-## The share the live drag sends at its release: the slider's (save.survey_send_share), half with Shift (`half`).
-func share_of_drag(half: bool) -> float:
-	return Survey.SHARE if half else survey.save.survey_send_share
+	return _lit > 0.0
 
 
 ## The fight a live drag would start: [target index, drones the release sends] while it hovers a body
@@ -510,7 +521,7 @@ func attack_preview() -> Array:
 	var target := snap(_cursor)
 	if target == null or target.index < 0 or survey.owner[target.index] != Survey.UNAFFILIATED:
 		return [-1, 0.0]
-	return [target.index, survey.send_count(dragging.index, share_of_drag(Input.is_key_pressed(KEY_SHIFT)))]
+	return [target.index, survey.send_count(dragging.index, survey.save.survey_send_share)]
 
 
 ## The body a release at `screen` lands on: the one under it, else the nearest board body whose

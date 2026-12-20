@@ -248,8 +248,8 @@ func test_every_fleet_in_flight_is_drawn_at_once() -> void:
 	var survey := _survey(universe, ["survey_drone"])
 	survey.step(0.0)
 	survey.drones[0] = 400.0
-	assert_bool(survey.send(0, 11, Survey.SHARE)).is_true()  # 200 to Jupiter: a whole faction's worth.
-	assert_bool(survey.send(0, 3, Survey.SHARE)).is_true()  # 100 to Mars.
+	assert_bool(survey.send(0, 11, 0.5)).is_true()  # 200 to Jupiter: a whole faction's worth.
+	assert_bool(survey.send(0, 3, 0.5)).is_true()  # 100 to Mars.
 	assert_bool(survey.send(0, 2)).is_true()  # 100 to Mercury.
 	survey.step(1.0)
 	universe.sync(survey)
@@ -313,15 +313,11 @@ func test_extended_survey_moves_the_home_view_back_on_load() -> void:
 	assert_bool(universe.camera.transform.is_equal_approx(Universe.EXTENDED_HOME)).is_true()
 
 
-func test_employee_of_the_month_puts_a_name_tag_on_drone_one() -> void:
+## User 2026-12-20: the moving "INTERN 1 / EMPLOYEE OF THE MONTH" tag read as clutter; the card leaves only
+## Drone 1's brighter trail.
+func test_employee_of_the_month_puts_no_name_tag_on_the_map() -> void:
 	var universe := _universe()
-	var survey := _survey(universe)
-	universe.sync(survey)
-	var tag := universe.get_node("DroneTag") as Label3D
-	assert_bool(tag.visible).is_false()
-	survey.save.survey_tree["employee_month"] = 1
-	universe.sync(survey)
-	assert_bool(tag.visible).is_true()
+	assert_object(universe.get_node_or_null("DroneTag")).is_null()
 
 
 func test_the_scene_board_is_the_system_the_survey_tests_run_on() -> void:
@@ -349,7 +345,7 @@ func test_the_home_moves_only_when_the_tier_or_the_extended_survey_changes() -> 
 	assert_bool(universe.home_for(0, true).is_equal_approx(Universe.EXTENDED_HOME)).is_true()
 
 
-func test_the_extended_survey_names_every_body_and_draws_small_ones_bigger() -> void:
+func test_the_extended_survey_names_every_body_it_can_without_overlap_and_draws_small_ones_bigger() -> void:
 	var universe := _universe()
 	var survey := _survey(universe)
 	universe.sync(survey)
@@ -358,11 +354,19 @@ func test_the_extended_survey_names_every_body_and_draws_small_ones_bigger() -> 
 	assert_float(moon.radius()).is_equal_approx(moon.size, 1e-6)
 	survey.save.stamped.append("extended_survey")
 	universe.sync(survey)
+	var shown: Array[Rect2] = []
 	for planet in universe.board(0):
 		var tag := planet.get_node("Body/Name") as Label3D
-		assert_bool(tag.visible and tag.fixed_size).is_true()
+		assert_bool(tag.fixed_size).is_true()
 		assert_str(tag.text).is_equal(planet.title)
 		assert_float(planet.radius()).is_greater_equal(Universe.EXTENDED_MIN_RADIUS)
+		if tag.visible:  # Every name that fits shows; one that would sit on another (the Moon on Earth) waits for a zoom.
+			var box := planet.name_rect(universe.camera)
+			for other in shown:
+				assert_bool(box.intersects(other)).override_failure_message(planet.title).is_false()
+			shown.append(box)
+	assert_int(shown.size() * 2).is_greater(universe.board(0).size())
+	assert_bool((universe.board(0)[0].get_node("Body/Name") as Label3D).visible).is_true()  # Home always keeps its name.
 	assert_float(moon.size).is_equal(0.28)  # The authored size stays.
 
 
@@ -377,29 +381,23 @@ func test_every_orbit_ring_is_the_same_thin_width_at_any_distance() -> void:
 		assert_vector(ring.scale).is_equal(Vector3.ONE)
 
 
-func test_drone_ones_tag_and_trail_follow_its_fleet_not_any_earth_fleet() -> void:
+func test_drone_ones_trail_follows_its_fleet_not_any_earth_fleet() -> void:
 	var universe := _universe()
 	var survey := _survey(universe, ["survey_drone"])
 	survey.save.survey_tree["employee_month"] = 1
-	var tag := universe.get_node("DroneTag") as Label3D
 	var trail := universe.get_node("DroneTrail") as MeshInstance3D
 	assert_bool(survey.send(0, 11)).is_true()  # Drone 1 flies to Jupiter.
 	survey.step(survey.fleets[0].arrive * 0.5)
 	universe.sync(survey)
-	assert_bool(tag.fixed_size).is_true()
 	assert_bool(trail.visible).is_true()
 	assert_float(trail.basis.x.dot(trail.basis.z)).is_equal_approx(0.0, 1e-4)  # A streak along its path, not skewed.
-	var flying := tag.position
 	survey.step(1000.0)
 	universe.sync(survey)
 	assert_bool(trail.visible).is_false()
-	assert_vector(tag.position).is_not_equal(flying)
 	survey.drones[0] = 5.0
-	survey.send(0, 2)  # Earth's other staff: Drone 1 stays at Jupiter.
+	survey.send(0, 2)  # Earth's other staff: Drone 1 stays at Jupiter, no trail.
 	survey.step(0.5)
 	universe.sync(survey)
-	var jupiter := universe.get_node("Tiers/System/Jupiter") as Planet
-	assert_vector(tag.position).is_equal_approx(universe.to_local(jupiter.centre()), Vector3.ONE * 0.01)
 	assert_bool(trail.visible).is_false()
 
 
@@ -461,65 +459,6 @@ func test_drone_ones_trail_starts_no_further_back_than_the_body_it_left() -> voi
 	assert_float(streak.basis.x.length()).is_equal_approx(Universe.TRAIL_WIDTH_PX * 0.1, 1e-4)
 
 
-## Drone 1's tag box and the boxes of every count and status tag shown on `universe`'s board `tier`
-## that it overlaps ("" when clear).
-func _drone_tag_clashes(universe: Universe, tier: int) -> String:
-	var tag := Universe.label_rect(universe.camera, universe.get_node("DroneTag") as Label3D)
-	var out := ""
-	for planet in universe.board(tier):
-		for box in planet.upper_rects(universe.camera):
-			if box.intersects(tag):
-				out += "%s: %s over %s; " % [planet.title, tag, box]
-	return out
-
-
-func test_drone_ones_name_tag_never_covers_a_bodys_count_or_status_tag_in_any_language() -> void:
-	var was := TranslationServer.get_locale()
-	for lang: String in GameLocales.all():
-		TranslationServer.set_locale(lang)
-		var universe := _universe()
-		var survey := _galaxy_survey(universe)
-		survey.save.survey_tree["employee_month"] = 1
-		var next := universe.board(1)[0].lanes[0]
-		survey.owner[next] = Survey.OURS
-		survey.resist[next] = 0.0
-		survey.drones[next] = 78456.0
-		assert_bool(survey.send(next, 0)).is_true()  # Ours on the way to home: "41.2K →78.4K" over its ring.
-		survey.drones[0] = 41234.0
-		survey.step(0.1)
-		universe.sync(survey)
-		universe._process(10.0)
-		universe.sync(survey)
-		var home := universe.board(1)[0]
-		assert_str(home.coming_shown()).is_not_empty()
-		var waiting := _drone_tag_clashes(universe, 1)
-		_drone_one_flying(universe, survey, 0.02)  # Just off home: still over its labels.
-		universe.sync(survey)
-		var leaving := _drone_tag_clashes(universe, 1)
-		TranslationServer.set_locale(was)
-		assert_str(waiting + leaving).override_failure_message(lang + ": " + waiting + leaving).is_empty()
-
-
-## User 2026-12-20: "INTERN 1 / EMPLOYEE OF THE MONTH" sat on SPUDUM-CENTAURUS A's name while a drag
-## hovered it from home.
-func test_drone_ones_name_tag_never_covers_a_bodys_name() -> void:
-	var universe := _universe()
-	var survey := _galaxy_survey(universe)
-	survey.save.survey_tree["employee_month"] = 1
-	survey.drones[0] = 17400.0
-	var home := universe.board(1)[0]
-	var clashes := ""
-	for next: int in home.lanes:  # Each neighbour named in turn, as a drag hovering it names it.
-		universe.hover(universe.board(1)[next])
-		universe.sync(survey)
-		universe._process(0.1)
-		universe.sync(survey)
-		assert_bool((universe.get_node("DroneTag") as Label3D).visible).is_true()
-		clashes += _drone_tag_clashes(universe, 1)
-	universe.hover(null)
-	assert_str(clashes).is_empty()
-
-
 # ---------------------------------------------------------------- GALAXY (slice 2)
 
 ## GALAXY as the survey tests run it (tools/survey_sim.py GALAXY_NODES): titles, each target's rank in
@@ -547,7 +486,7 @@ func test_galaxy_lanes_run_both_ways_with_two_to_six_neighbours_each() -> void:
 			assert_bool(GalaxyBoard.LANES[j].has(planet.index)).is_true()
 
 
-func test_galaxy_lanes_are_drawn_about_nine_hundredths_of_the_board_width_long() -> void:
+func test_galaxy_lanes_are_drawn_about_a_tenth_of_the_board_width_long() -> void:
 	var board := _universe().board(1)
 	var width := 0.0
 	for planet in board:
@@ -557,7 +496,7 @@ func test_galaxy_lanes_are_drawn_about_nine_hundredths_of_the_board_width_long()
 	var pairs := SurveyLanes.pairs(GalaxyBoard.LANES)
 	for pair in pairs:
 		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
-	assert_float(total / pairs.size() / width).is_between(0.08, 0.1)
+	assert_float(total / pairs.size() / width).is_between(0.08, 0.11)  # 0.089 on the 48-node board, 0.102 trimmed (2026-12-20).
 	assert_float(Survey.HOP[1]).is_greater(total / pairs.size() / width)  # A hop costs more than it looks: red tape.
 
 
@@ -617,7 +556,7 @@ func test_galaxy_names_home_and_the_boss_always_the_rest_on_hover_or_once_zoomed
 	universe.sync(survey)
 	var named := func(i: int) -> bool: return (universe.board(1)[i].get_node("Body/Name") as Label3D).visible
 	assert_bool(named.call(0) and named.call(GalaxyBoard.BOSS)).is_true()
-	assert_bool(named.call(5)).is_false()  # 48 names would pile up.
+	assert_bool(named.call(5)).is_false()  # 38 names would pile up.
 	universe.hover(universe.board(1)[5])
 	universe.sync(survey)
 	assert_bool(named.call(5)).is_true()
@@ -663,15 +602,15 @@ func test_a_galaxy_body_shows_overstaffed_with_the_headcount_at_work() -> void:
 	var survey := _galaxy_survey(universe)
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")  # The English text: the machine's own locale may be German.
-	assert_str(Universe.status_tag(survey, 33)).is_empty()
-	var cap := Survey.headcount(survey.save, survey.r0(33))
-	survey.drones[33] = cap + 5.0
+	assert_str(Universe.status_tag(survey, 25)).is_empty()
+	var cap := Survey.headcount(survey.save, survey.r0(25))
+	survey.drones[25] = cap + 5.0
 	var over := "OVERSTAFFED · %s AT WORK" % Num.big(floorf(cap))
-	assert_str(Universe.status_tag(survey, 33)).is_equal(over)
-	assert_str(Universe.status_tag(survey, 34)).is_empty()
+	assert_str(Universe.status_tag(survey, 25)).is_equal(over)
+	assert_str(Universe.status_tag(survey, 26)).is_empty()
 	universe.sync(survey)
-	assert_str(universe.board(1)[33].tag_text()).is_equal(over)
-	assert_str(universe.board(1)[34].tag_text()).is_empty()
+	assert_str(universe.board(1)[25].tag_text()).is_equal(over)
+	assert_str(universe.board(1)[26].tag_text()).is_empty()
 	TranslationServer.set_locale(was)
 
 
@@ -696,14 +635,14 @@ func test_a_grey_bodys_count_reads_interns_spent_over_interns_it_takes_like_its_
 func test_a_galaxy_fleet_flies_along_its_lanes_hop_by_hop() -> void:
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
-	survey.owner[33] = Survey.OURS  # PEA-SEUS A: the way through to PEA-SEUS C.
+	survey.owner[25] = Survey.OURS  # PEA-SEUS A: the way through to PEA-SEUS C.
 	survey.drones[0] = 10.0
-	assert_bool(survey.send(0, 35)).is_true()
+	assert_bool(survey.send(0, 27)).is_true()
 	var f := survey.fleets[0]
 	survey.time = lerpf(f.sent, f.arrive, 0.75)  # Halfway down the second hop.
 	var speck := Universe.fleet_speck(survey, f)
-	assert_vector(speck.from).is_equal_approx(survey.position(33), Vector2.ONE * 1e-4)
-	assert_vector(speck.to).is_equal_approx(survey.position(35), Vector2.ONE * 1e-4)
+	assert_vector(speck.from).is_equal_approx(survey.position(25), Vector2.ONE * 1e-4)
+	assert_vector(speck.to).is_equal_approx(survey.position(27), Vector2.ONE * 1e-4)
 	assert_float(speck.t).is_equal_approx(0.5, 1e-6)
 
 
@@ -938,12 +877,11 @@ func test_the_head_office_sits_on_local_group_at_the_board_centre() -> void:
 	assert_int(station.stage).is_equal(HeadOffice.STAGE_COMMISSIONED)  # It only ever shows built.
 
 
-func test_on_the_universe_drone_one_wears_no_tag_and_the_station_is_captioned_not_to_scale() -> void:
+func test_on_the_universe_the_station_is_captioned_not_to_scale() -> void:
 	var universe := _universe()
 	var survey := _universe_survey(universe, Survey.new())
 	survey.save.survey_tree["employee_month"] = 1
 	universe.sync(survey)
-	assert_bool((universe.get_node("DroneTag") as Label3D).visible).is_false()  # One drone in a 25-drone speck.
 	var caption := universe.get_node("Tiers/Universe/Caption") as Label3D
 	assert_str(caption.text).is_equal("NOT TO SCALE (LEGAL)")
 	assert_bool(caption.is_visible_in_tree()).is_true()
@@ -1215,16 +1153,32 @@ func test_the_universe_names_and_caption_hide_while_the_finale_fills_the_frame()
 	assert_bool(caption.visible and home.visible).is_true()
 
 
-func test_the_universe_caption_and_names_are_large_with_a_near_black_outline_under_the_station() -> void:
+func test_the_universe_caption_stands_under_the_head_offices_name_with_a_near_black_outline() -> void:
 	var universe := _universe()
 	var caption := universe.get_node("Tiers/Universe/Caption") as Label3D
 	var home := universe.board(2)[0].get_node("Body/Name") as Label3D
 	for label: Label3D in [caption, home]:
-		assert_int(label.outline_size).is_equal(4)
 		assert_float(label.outline_modulate.v).is_less(0.1)
 	assert_int(caption.font_size).is_greater_equal(24)
-	assert_int(home.font_size).is_greater_equal(33)
 	assert_float(caption.offset.y).is_less(home.offset.y)  # The caption under the head office's name.
+
+
+## User 2026-12-20: names are flavour, small and alike on every stage (UNIVERSE's were 33 against 17-22,
+## the counts 28): one size for names and one for counts on SYSTEM, GALAXY and UNIVERSE, the names in a
+## slanted face and a greyer ink than the counts.
+func test_body_names_and_counts_are_the_same_size_on_every_stage_and_names_read_as_flavour() -> void:
+	var universe := _universe()
+	var name_sizes := {}
+	for tier in 3:
+		for planet in universe.board(tier):
+			name_sizes[(planet.get_node("Body/Name") as Label3D).font_size] = true
+	assert_int(name_sizes.size()).is_equal(1)
+	var tag := universe.board(2)[5].get_node("Body/Name") as Label3D
+	var count := universe.board(2)[5].get_node("Body/Count") as Label3D
+	assert_int(tag.font_size).is_less_equal(16)
+	assert_int(count.font_size).is_equal((universe.board(0)[0].get_node("Body/Count") as Label3D).font_size)
+	assert_float(tag.modulate.v).is_less(count.modulate.v)
+	assert_float((tag.font as FontVariation).variation_transform.x.y).is_not_equal(0.0)  # Slanted.
 
 
 ## Every opaque pixel of faction `node`'s ship sprite.
@@ -1385,18 +1339,17 @@ func test_the_ghost_drag_grows_from_earth_to_the_moon_and_starts_again() -> void
 	assert_float(Universe.LESSON_LOOP).is_greater(Universe.LESSON_GROW)
 
 
-func test_each_body_on_the_board_shows_its_drones_and_those_flying_in() -> void:
+## Those flying in are not on the map (user 2026-12-20: "→25" read as nothing): the hover card lists them.
+func test_each_body_on_the_board_shows_its_drones_on_site_never_those_flying_in() -> void:
 	var universe := _universe()
 	var survey := _survey(universe, ["survey_drone"])
 	survey.drones[0] = 10.0
-	survey.send(0, 3, Survey.SHARE)  # Half of Earth's drones to Mars.
+	survey.send(0, 3, 0.5)  # Half of Earth's drones to Mars.
 	universe.sync(survey)
 	var body := func(title: String) -> Planet: return universe.get_node("Tiers/System/%s" % title) as Planet
 	assert_str(body.call("Earth").count_shown()).is_equal("5")
-	assert_str(body.call("Earth").coming_shown()).is_empty()
-	assert_str(body.call("Mars").count_shown()).is_empty()  # Nobody there yet: the en-route count alone.
-	assert_str(body.call("Mars").coming_shown()).is_equal("→5")
-	assert_str(body.call("Venus").count_shown() + body.call("Venus").coming_shown()).is_empty()  # Grey, nobody on it or on the way.
+	assert_str(body.call("Mars").count_shown() + body.call("Mars").needs_shown()).is_empty()  # Nobody there yet.
+	assert_str(body.call("Venus").count_shown()).is_empty()  # Grey, nobody on it.
 
 
 # ---------------------------------------------------------------- fights on the board
@@ -1437,10 +1390,8 @@ func test_a_fight_plays_at_its_body_for_fight_time_and_ends_with_its_stamp_where
 	assert_str(body.stamp_text()).is_empty()  # The stamp waits for the whole playback.
 	survey.time = f.at + Universe.FIGHT_TIME + 0.2
 	universe.sync(survey)
-	assert_str(body.stamp_text()).is_equal(universe.stamp_text(f))
-	assert_str(body.threat_text()).is_empty()  # The warning turned into the stamp.
-	var stamp := body.get_node("Body/Stamp") as Label3D
-	assert_vector(stamp.offset).is_equal(Vector2.ZERO)  # Stamped on the body itself, never above it by a neighbour.
+	assert_str(body.stamp_text()).is_empty()  # The result is on the body's fight card (TelescopeView.fight_result).
+	assert_str(body.threat_text()).is_empty()
 	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)  # The fleets are gone.
 	survey.time = f.at + Universe.FIGHT_TIME + Universe.STAMP_TIME + 0.1
 	universe.sync(survey)
@@ -1453,14 +1404,9 @@ func test_a_won_attack_is_stamped_pickets_cleared_a_beaten_raid_retained_and_a_l
 	var universe := _universe()
 	var f := Survey.Fight.new()
 	f.won = true
-	f.paid = 12
-	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("PICKETS CLEARED +%s") % "12")
-	f.paid = 0
 	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("PICKETS CLEARED"))
 	f.raid = true
 	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("RETAINED"))
-	f.paid = 12
-	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("RETAINED +%s") % "12")
 	f.won = false
 	assert_str(universe.stamp_text(f)).is_equal(TranslationServer.translate("LOST"))
 	var was := TranslationServer.get_locale()
@@ -1471,7 +1417,7 @@ func test_a_won_attack_is_stamped_pickets_cleared_a_beaten_raid_retained_and_a_l
 	var won := universe.stamp_text(f)
 	TranslationServer.set_locale(was)
 	assert_str(lost).is_equal("VERLOREN")
-	assert_str(won).is_equal("STREIKPOSTEN GERÄUMT +12")
+	assert_str(won).is_equal("STREIKPOSTEN GERÄUMT")
 
 
 func test_each_side_loses_exactly_the_ships_its_fight_record_lost_by_the_end_of_the_playback() -> void:
@@ -1621,7 +1567,8 @@ func test_a_raids_target_shows_the_raid_and_the_raiders_arrows_a_moment_before_i
 	assert_bool(universe.raids_shown()).is_false()
 	survey.step(4.0)  # 6 s to the raid.
 	universe.sync(survey)
-	assert_str(ours.threat_text()).starts_with("RAID ")
+	assert_str(ours.threat_text()).is_empty()  # The raid's numbers are on its red card (TelescopeView.raid_rows).
+	assert_bool(survey.raid_targets().has(1)).is_true()
 	assert_bool(ours.is_alerted()).is_false()  # Still ours: no ⚠, that sign means rivals hold a body.
 	assert_bool(universe.raids_shown()).is_true()  # Rust arrows from the raiders into it.
 	TranslationServer.set_locale(was)
@@ -1648,15 +1595,20 @@ func test_a_raid_warning_says_how_many_raiders_come_and_in_how_many_seconds() ->
 	assert_float(Universe.RAID_WARN).is_greater_equal(6.0)  # Time to send staff in or pull them out.
 
 
-func test_a_contested_body_shows_its_rival_count_beside_the_warning() -> void:
+## Idle, a contested body wears the picket sign and its swords' figure over it, no second bare number by
+## its ring (user 2026-12-20); once a fleet of ours flies at it, its rival count and our odds stand there.
+func test_a_contested_body_shows_its_rival_count_beside_the_warning_only_while_ours_fly_at_it() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 2100.0)
 	universe.sync(survey)
 	var held := universe.board(1)[2]
 	assert_bool(held.is_alerted()).is_true()
-	assert_str(held.threat_text()).is_equal(Num.big(2100.0))
+	assert_str(held.threat_text()).is_empty()
+	assert_bool(survey.send(1, 2)).is_true()
+	universe.sync(survey)
+	assert_str(held.threat_text()).starts_with(Num.big(2100.0) + " · ")
 	var threat := held.get_node("Body/Threat") as Label3D
-	var alert := held.get_node("Body/Alert") as Label3D
+	var alert := held.get_node("Body/Alert") as Sprite3D  # The picket sign.
 	assert_bool(threat.modulate.is_equal_approx(alert.modulate)).is_true()  # The same muted rust.
 	held.pin_alert(universe.camera)
 	assert_vector(alert.offset).is_equal(Vector2.ZERO)  # The sign on the body itself,
@@ -1680,9 +1632,9 @@ func test_on_the_galaxy_overview_a_warning_sits_nearer_its_own_body_than_any_nei
 		planet.pin_alert(cam)
 		var own := cam.unproject_position(planet.centre())
 		for path in ["Body/Alert", "Body/Threat"]:
-			var label := planet.get_node(path) as Label3D
-			var per := label.pixel_size * cam.get_viewport().get_visible_rect().size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
-			var edge := cam.unproject_position(label.global_position) + Vector2(label.offset.x, -label.offset.y) * per
+			var label: Variant = planet.get_node(path)
+			var per: float = label.pixel_size * cam.get_viewport().get_visible_rect().size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+			var edge: Vector2 = cam.unproject_position(label.global_position) + Vector2(label.offset.x, -label.offset.y) * per
 			for other in bodies:
 				if other != planet:
 					assert_float(edge.distance_to(own)).override_failure_message("%s %s" % [planet.title, path]) \
@@ -1712,7 +1664,6 @@ func test_playing_fights_on_the_board_never_changes_their_outcome() -> void:
 	assert_int(watched.save.battles_won + watched.save.battles_lost).is_greater(0)
 	assert_array(Array(watched.owner)).is_equal(Array(unwatched.owner))
 	assert_array(Array(watched.drones)).is_equal(Array(unwatched.drones))
-	assert_int(watched.save.commendations).is_equal(unwatched.save.commendations)
 
 
 func test_rival_ships_are_a_muted_rust_red() -> void:
@@ -1726,35 +1677,24 @@ func test_rival_ships_are_a_muted_rust_red() -> void:
 	assert_float(mean.s).is_less(0.4)  # Muted: never a bright red.
 
 
-func test_a_drag_over_a_body_rivals_hold_shows_the_chance_to_win_it_before_the_release() -> void:
+## A live drag's card shows only its cost (TelescopeView.send_rows): the ring keeps the rival count.
+func test_a_drag_over_a_body_rivals_hold_leaves_the_rival_count_alone_at_its_ring() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
 	var held := universe.board(1)[2]
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal("40")  # No fight coming: the count alone.
-	var was := TranslationServer.get_locale()
-	TranslationServer.set_locale("en")
-	universe.attack = [2, 60.0]  # 60 against 70: worse than even.
+	assert_str(held.threat_text()).is_empty()
+	universe.attack = [2, 60.0]
 	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal("60 VS 40 · YOU WIN %d%%" % roundi(100.0 * Survey.odds(60.0, 70.0)))
-	universe.attack = [2, 80.0]
-	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal("80 VS 40 · YOU WIN %d%%" % roundi(100.0 * Survey.odds(80.0, 70.0)))
-	TranslationServer.set_locale("de")
-	universe.sync(survey)
-	assert_str(held.threat_text()).starts_with("80 GEGEN 40 · SIE GEWINNEN ")
-	TranslationServer.set_locale(was)
+	assert_str(held.threat_text()).is_empty()
 
 
-func test_a_drag_with_a_fleet_past_a_32_bit_float_still_reads_on_the_letter_ladder_with_real_odds() -> void:
+func test_a_send_past_a_32_bit_float_still_reads_on_the_letter_ladder_with_real_odds() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	var held := universe.board(1)[2]
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	universe.attack = [2, 8e52]  # UNIVERSE late game: far past a Vector2's 3.4e38.
-	universe.sync(survey)
-	assert_str(held.threat_text()).is_equal("80AG VS 40 · YOU WIN 100%")
+	assert_str(Universe.threat_text(survey, 2, false, 8e52)).is_equal("80AG VS 40 · YOU WIN 100%")  # Far past 3.4e38.
 	TranslationServer.set_locale(was)
 
 
@@ -1762,10 +1702,10 @@ func test_the_body_a_tape_line_names_pulses_its_rim_and_shows_its_name_for_a_few
 	var universe := _universe()
 	var survey := _galaxy_survey(universe)
 	survey.time = 100.0
-	var named := universe.board(1)[24]
+	var named := universe.board(1)[18]
 	universe.sync(survey)
 	assert_bool(named.name_shown()).is_false()  # The overview names only home and the boss.
-	survey.flagged = 24
+	survey.flagged = 18
 	survey.flagged_at = survey.time
 	universe.sync(survey)
 	assert_bool(named.name_shown()).is_true()
@@ -1881,3 +1821,135 @@ func test_the_head_offices_long_whine_and_buzz_sit_well_under_its_one_shots() ->
 	var sounds := _universe().get_node("Tiers/Universe/Sounds")
 	for loop: String in ["Servo", "BeamBuzz", "Charge"]:
 		assert_float((sounds.get_node(loop) as AudioStreamPlayer).volume_db).is_less_equal(-12.0)
+
+
+# ---------------------------------------------------------------- reading the board at a glance (2026-12-20)
+
+## Whose a body is shows on its rim: ours solid green, nobody's (grey) a broken grey ring, rivals' solid rust.
+func test_every_body_wears_its_owner_on_its_rim() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.raid_next = 1.0e9
+	universe.sync(survey)
+	var ours := universe.board(1)[1]
+	var rivals := universe.board(1)[2]
+	var grey := universe.board(1)[survey.size() - 1]
+	assert_bool(ours.rim_shown().is_equal_approx(Planet.OURS_RIM)).is_true()
+	assert_bool(ours.rim_dashed()).is_false()
+	assert_bool(rivals.rim_shown().is_equal_approx(Planet.RIVAL_RIM)).is_true()
+	assert_bool(rivals.rim_dashed()).is_false()
+	assert_bool(grey.rim_shown().is_equal_approx(Planet.GREY_RIM)).is_true()
+	assert_bool(grey.rim_dashed()).is_true()
+
+
+## Grey bodies next to ours say how many interns they take, by the intern icon; rivals how many a good
+## attack takes, by the crossed swords: the sim's own figures (Survey.needs, Survey.to_win).
+func test_the_numbers_on_bodies_are_the_sims_needs_and_attack_figures_with_their_icons() -> void:
+	var universe := _universe()
+	var survey := _contested(universe, 200.0, 40.0)
+	survey.raid_next = 1.0e9
+	universe.sync(survey)
+	var rivals := universe.board(1)[2]
+	assert_str(rivals.needs_shown()).is_equal(Planet.needs_text(survey.to_win(2), false))
+	assert_str(String(rivals.mark_shown())).is_equal("fight")
+	var shown := 0
+	for planet in universe.board(1):
+		var i := planet.index
+		if survey.needs(i) >= 0.0 and survey.spent(i) < 1.0:
+			assert_str(planet.needs_shown()).is_equal(Planet.needs_text(survey.needs(i), false))
+			assert_str(String(planet.mark_shown())).is_equal("intern")
+			shown += 1
+	assert_int(shown).is_greater(0)
+
+
+## User 2026-12-20: RESERVE on a body was not understood. A body at its reserve with a route taking the rest
+## wears a tick on its ring with the OVERFLOW icon beside it; full with no route only its count row says so
+## (the stopped icon and FULL: the tick beside them was a second, unexplained badge). Never the word RESERVE.
+func test_an_overflowing_body_wears_the_full_tick_a_full_one_only_its_full_row() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.save.stamped.append_array([Survey.CARD_REPLICATION, Survey.CARD_ORDERS])
+	survey.save.tooltips_seen.append(Survey.OVERFLOW_SEEN)
+	survey.raid_next = 1.0e9
+	var home := universe.board(1)[0]
+	survey.drones[0] = survey.hire_cap(0)
+	universe.sync(survey)
+	assert_bool(home.full_shown()).is_false()
+	assert_bool(home.routed_shown()).is_false()
+	assert_int(home.hire_shown()).is_equal(Planet.HIRE_FULL)
+	var j: int = survey.board_lanes[0][0]
+	survey.set_standing(0, j)
+	survey.drones[0] = survey.reserve(0)
+	universe.sync(survey)
+	assert_bool(home.full_shown()).is_true()
+	assert_bool(home.routed_shown()).is_true()
+	assert_int(home.hire_shown()).is_equal(Planet.HIRE_ON)  # Routed, it hires on: the rest goes out.
+	assert_str(home.count_shown()).not_contains("RESERVE")
+	assert_str(home.count_shown()).not_contains(tr("RESERVE"))
+	survey.drones[0] = 1.0
+	survey.clear_standing(0)
+	universe.sync(survey)
+	assert_bool(home.full_shown()).is_false()
+	assert_int(home.hire_shown()).is_equal(Planet.HIRE_ON)
+
+
+## OVERFLOW's fleets are freighters flying straight and low on their own MultiMesh; a drag's interns arc.
+func test_overflow_fleets_fly_as_low_straight_freighters_apart_from_hand_sends() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.raid_next = 1.0e9
+	survey.drones[0] = 100.0
+	var j: int = survey.board_lanes[0][0]
+	survey._dispatch(0, j, 40.0, false)
+	survey.time += 0.5
+	universe.sync(survey)
+	assert_int(universe.cargo.multimesh.visible_instance_count).is_greater(0)
+	assert_int(universe.fleets.multimesh.visible_instance_count).is_equal(0)
+	var speck := Universe.fleet_speck(survey, survey.fleets[0])
+	assert_float(speck.arc).is_equal(0.0)
+	assert_float(SurveyFleets.spot(speck.from, speck.to, 0.5, speck.arc, speck.lift).y).is_equal(SurveyFleets.CARGO_LIFT)
+	survey._dispatch(0, j, 40.0, true)
+	var hand := Universe.fleet_speck(survey, survey.fleets[1])
+	assert_float(hand.arc).is_equal(SurveyFleets.ARC)
+
+
+## A converted body shows a short "+1" stamp; a walkout pops the picket sign off the body it left.
+func test_a_capture_stamps_plus_one_and_a_walkout_pops_its_picket_sign() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.raid_next = 1.0e9
+	universe.mark_captured(3, survey.time)
+	universe.mark_walkout(4, survey.time)
+	universe.sync(survey)
+	assert_str(universe.board(1)[3].stamp_text()).is_equal(Universe.CAPTURE_STAMP)
+	assert_bool(universe.board(1)[4].pop_shown()).is_true()
+	survey.time += Universe.STAMP_TIME + 0.1
+	universe.sync(survey)
+	assert_str(universe.board(1)[3].stamp_text()).is_empty()
+	assert_bool(universe.board(1)[4].pop_shown()).is_false()
+
+
+## Hovering a cluster a directive can go to stands the next queue tag on it, faint: a click files it.
+func test_hovering_an_eligible_cluster_previews_its_queue_tag() -> void:
+	var universe := _universe()
+	universe.show_queue([], 5)
+	assert_int(universe.queue_preview()).is_equal(0)
+	universe.show_queue([3], 5)
+	assert_int(universe.queue_preview()).is_equal(1)
+	universe.show_queue([3, 4, 6], 5)
+	assert_int(universe.queue_preview()).is_equal(-1)
+
+
+
+## No name or count runs under the header slip (TelescopeView hands its box to Universe.header).
+func test_no_name_or_count_stands_under_the_header() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.raid_next = 1.0e9
+	universe.zoom = Universe.ZOOM_MIN  # Zoomed in: every GALAXY name shows, the top ones near the edge.
+	universe.header = Rect2(Vector2.ZERO, Vector2(universe.get_viewport().get_visible_rect().size.x, 400.0))
+	universe._process(10.0)
+	universe.sync(survey)
+	for planet in universe.board(1):
+		if planet.name_shown():
+			assert_bool(planet.name_rect(universe.camera).intersects(universe.header)).override_failure_message(planet.title).is_false()

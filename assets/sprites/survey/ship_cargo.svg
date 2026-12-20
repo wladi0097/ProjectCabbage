@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="80" viewBox="0 0 16 40">
+  <!-- THE SURVEY: an OVERFLOW freighter carrying spare interns, seen from above, nose down: a blunt hull of three stacked containers, the routes' pale ink. -->
+  <path d="M8 40 L13.5 34 L13.5 3 L2.5 3 L2.5 34 Z" fill="#c9d0cc" stroke="#3e4547" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="4" y="5" width="8" height="8" fill="#7f8a86"/>
+  <rect x="4" y="15" width="8" height="8" fill="#7f8a86"/>
+  <rect x="4" y="25" width="8" height="8" fill="#7f8a86"/>
+</svg>

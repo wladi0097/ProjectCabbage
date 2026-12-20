@@ -3,9 +3,9 @@ extends Node3D
 ## What the telescope shows after the launch (TelescopeView): the solar system, cold and clinical, its
 ## bodies (Planet) on slow orbits round a pale sun. Hovering a body rings it and names it (the view
 ## shows the name in the Hand's tooltip slip); `select` focuses it and the camera eases toward it;
-## back_out (Esc, or a double-click on empty space or the focused body) eases back. A drag on empty
+## back_out (Esc) eases back. A drag on empty
 ## space pans the home view (`pan`, clamped to the board's bodies: pan_bounds). The mouse goes through
-## `SurveyInput` (click selects, double-click focuses, drag sends drones). `focused` is the hook for
+## `SurveyInput` (drag sends drones, wheel zooms). `focused` is the hook for
 ## what exploring a body will do.
 
 signal focused(planet: Planet)
@@ -32,6 +32,8 @@ const LESSON_LOOP := 2.4
 const LESSON_GROW := 1.4
 
 var hovered: Planet
+## The header slip's box on this view's screen (px; TelescopeView sets it): no name or count is drawn under it.
+var header := Rect2()
 ## The fight a live drag would start (SurveyInput.attack_preview): [target index, drones sent]. Not a
 ## Vector2: its 32-bit floats overflow past 3.4e38 and UNIVERSE fleets run to 1e300.
 var attack: Array = [-1, 0.0]
@@ -188,10 +190,8 @@ const STAR_DENSITY: Array[float] = [1.0, 2.4, 4.0]
 const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 
 @onready var fleets: SurveyFleets = $Fleets
-@onready var _drone_tag: Label3D = $DroneTag
-## The tag's height over Drone 1 (the scene's, label units), and the gap it keeps over a body's labels.
-@onready var _drone_tag_y := _drone_tag.offset.y
-const DRONE_TAG_GAP := 4.0
+## OVERFLOW's fleets (not sent by hand): freighters flying straight and low (fleet_speck).
+@onready var cargo: SurveyFleets = $Cargo
 @onready var _drone_trail: MeshInstance3D = $DroneTrail
 @onready var _lesson_line: MeshInstance3D = $Lesson/Line
 @onready var _lesson_tip: MeshInstance3D = $Lesson/Tip
@@ -340,11 +340,10 @@ func sync(survey: Survey) -> void:
 	if not survey.started() or _turning:  # Turning: the survey is on the next board, the old one is shown.
 		_raids.visible = false
 		fleets.show_fleets([])
+		cargo.show_fleets([])
 		pickets.show_fleets([])
 		_flashes.multimesh.visible_instance_count = 0
-		_drone_tag.visible = false
 		return
-	var arriving := survey.arriving()
 	var warned := survey.raid_targets() if raid_soon(survey) else PackedInt32Array()
 	var blink := fmod(survey.time * RAID_BLINK, 1.0) < 0.5
 	var flag := flagged(survey)
@@ -356,19 +355,27 @@ func sync(survey: Survey) -> void:
 		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
 		var ours := survey.owner[i] == Survey.OURS
 		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(ours, survey.drones[i], survey.hire_cap(i) if ours else 0.0)
-		if ours and survey.overflows(i) and tag.contains("/"):  # OVERFLOW keeps its reserve home: "64 / 80 · RESERVE".
-			tag = tr("%s · RESERVE") % tag
-		if survey.needs(i) >= 0.0:  # Grey: interns spent / interns it takes, the ring's own story.
+		var needs := survey.needs(i)
+		var mark := &"intern" if needs >= 0.0 else &""
+		if needs >= 0.0:  # Grey: interns spent / interns it takes, the ring's own story.
 			tag = Num.big(floorf(survey.spent(i))) if survey.spent(i) >= 1.0 else ""
-		planet.show_count(tag, Planet.coming_text(arriving[i]), Planet.needs_text(survey.needs(i), tag != ""))
+		elif attack_needs(survey, i) > 0.0:  # Rivals: the interns a good attack takes, by the swords.
+			needs = attack_needs(survey, i)
+			mark = &"fight"
+		planet.show_count(tag, Planet.needs_text(needs, tag != ""), mark,
+				survey.hiring_state(i))
+		planet.show_full(survey.at_cap(i), survey.overflows(i))
 		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
 		# Contested (rivals hold it: a fight to be had) wears the ⚠ left of its ring, the pickets and odds
 		# right of it; a raid's target carries the RAID line there instead (no ⚠: it is still ours), the
 		# rust arrows from the raiders blinking into it (_show_raids).
-		var sending: float = attack[1] if attack[0] == i else 0.0
+		# A drag's odds and a raid's are on their cards (TelescopeView): the ring keeps the rival count.
 		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0,
-				threat_text(survey, i, warned.has(i), sending))
-		planet.show_stamp("", WON_INK, 0.0)
+				threat_text(survey, i, false))
+		var since := survey.time - float(_captured_at.get(i, -INF))
+		planet.show_stamp(CAPTURE_STAMP, WON_INK, 1.0 - since / STAMP_TIME if since < STAMP_TIME else 0.0)
+		var popped := survey.time - float(_walked_at.get(i, -INF))
+		planet.show_pop(1.0 - popped / STAMP_TIME if popped < STAMP_TIME else 0.0)
 		planet.show_tag(status_tag(survey, i))
 		if survey.tier == 1:
 			planet.show_name(galaxy_named(planet, i == 0 or i == survey.boss() or i == flag))
@@ -376,9 +383,20 @@ func sync(survey: Survey) -> void:
 			planet.show_name(tagged_in_universe(planet) or i == flag)
 	_pulse(board(survey.tier)[flag] if flag >= 0 and flag < board(survey.tier).size() else null, survey.time)
 	_show_raids(survey, warned, blink)
-	if survey.tier == 1:
-		var named := board(1)[flag] if flag >= 0 and flag < board(1).size() else null
-		declutter_names(board(1), [board(1)[0], board(1)[survey.boss()], named, hovered, focus])
+	var blocked_top: Array = [header] if header.size != Vector2.ZERO else []
+	if survey.tier == 0 and header.size != Vector2.ZERO:  # SYSTEM: nothing runs under the header.
+		for planet in board(0):
+			if planet.name_shown() and planet.name_rect(camera).intersects(header):
+				planet.show_name(false)
+			if planet.count_rect(camera).intersects(header):
+				planet.hide_count()
+		# A moon's count never sits on its planet's (Earth's "20 / 80" and the Moon's "0 / 1", user 2026-12-20):
+		# home, the hovered body and the lesson's Moon keep theirs.
+		declutter_counts(board(0), [board(0)[0], hovered, board(0)[Survey.MOON] if teaching else null], [])
+	if true:  # Names never pile into one another (Earth and the Moon) nor run under the header.
+		var named := board(survey.tier)[flag] if flag >= 0 and flag < board(survey.tier).size() else null
+		declutter_names(board(survey.tier), [board(survey.tier)[0], board(survey.tier)[survey.boss()] if survey.tier == 1 else null,
+				named, hovered, focus], blocked_top)
 	if survey.tier == 2 and focus == null and zoom >= 1.0:  # Zoomed in, every count fits.
 		var keep: Array = [board(2)[0], hovered]
 		for i in warned:
@@ -391,6 +409,7 @@ func sync(survey: Survey) -> void:
 		var order := board(2).duplicate()
 		order.sort_custom(func(a: Planet, b: Planet) -> bool: return survey.drones[a.index] > survey.drones[b.index])
 		var blocked: Array = [station_rect()] if station.is_visible_in_tree() else []
+		blocked.append_array(blocked_top)
 		var caption := $Tiers/Universe/Caption as Label3D
 		if caption.is_visible_in_tree():
 			blocked.append(label_rect(camera, caption))
@@ -414,30 +433,20 @@ func sync(survey: Survey) -> void:
 			busy[f.body] = true
 	var theirs := picket_specks(survey, board(survey.tier), busy)
 	var shown: Array[SurveyFleets.Speck] = []
-	var drone_1 := Vector3.INF
+	var freight: Array[SurveyFleets.Speck] = []
 	for f in survey.fleets:
 		var speck := fleet_speck(survey, f)
-		shown.append(speck)
-		if f.drone_1:
-			drone_1 = SurveyFleets.spot(speck.from, speck.to, speck.t)
-			if tagged:
-				_trail(speck)
+		(shown if f.hand else freight).append(speck)
+		if f.drone_1 and tagged:  # EMPLOYEE OF THE MONTH: Drone 1's brighter trail (its name tag is gone, user 2026-12-20).
+			_trail(speck)
 	_show_fights(survey, px, shown, theirs)
 	pickets.show_fleets(theirs, survey.tier, px)
 	fleets.show_fleets(shown, survey.tier, px)
-	# EMPLOYEE OF THE MONTH: Drone 1 wears its name tag, in flight or where it waits.
-	if drone_1 == Vector3.INF and survey.drone_1 >= 0:
-		drone_1 = to_local(board(survey.tier)[survey.drone_1].centre())
-	_drone_tag.visible = tagged and drone_1 != Vector3.INF and survey.tier < 2  # UNIVERSE: one drone is lost in 25-drone specks.
-	if _drone_tag.visible:
-		_drone_tag.position = drone_1
-		# Over a body's count and status tag (where it waits, or one it flies past), never across them.
-		var lift := drone_tag_lift(board(survey.tier))
-		if absf(_drone_tag.offset.y - lift) >= 0.5:  # A Label3D rebuilds its mesh on every offset change.
-			_drone_tag.offset.y = lift
+	cargo.show_fleets(freight, survey.tier, px)
 
 
-## What stands right of body i's ring, in rust: the rival drones holding it, or, on a raid's target of
+## What stands right of body i's ring, in rust: the rival drones holding it while a fleet of ours flies at
+## it (idle: nothing, user 2026-12-20: two bare numbers on one body), or, on a raid's target of
 ## ours (`warned`), the RAID: the raiders coming, the seconds until they hit and the chance our garrison
 ## holds ("RAID 4.4K · 6 S · YOU HOLD 91%"); "" for neither. On a held body the chance to win follows
 ## whenever a fight is coming (Survey.win_chance, the fight rule): a drag hovering it with `sending` drones
@@ -451,12 +460,35 @@ static func threat_text(survey: Survey, i: int, warned: bool, sending := 0.0) ->
 			return TranslationServer.translate("%s VS %s · YOU WIN %d%%") % [Num.big(floorf(sending)), held,
 					percent(Survey.win_chance(survey.save, sending, survey.drones[i]))]
 		var ours := next_fleet_count(survey, i)
-		return win_line(held, Survey.win_chance(survey.save, ours, survey.drones[i])) if ours > 0.0 else held
+		# Idle: nothing here (the swords' figure over it is the one number to read; the pickets are on its card).
+		return win_line(held, Survey.win_chance(survey.save, ours, survey.drones[i])) if ours > 0.0 else ""
 	if not warned:
 		return ""
 	var left := ceili(maxf(0.0, survey.raid_next - survey.time))
 	return TranslationServer.translate("RAID %s · %d S · YOU HOLD %d%%") % [Num.big(ceilf(survey.raid_incoming(i))),
 			left, percent(Survey.win_chance(survey.save, survey.drones[i], survey.raid_incoming(i)))]
+
+
+## The interns of ours an attack on rival body i needs for a good chance (Survey.to_win, SURE odds); 0 for
+## none (not held by rivals).
+static func attack_needs(survey: Survey, i: int) -> float:
+	return survey.to_win(i) if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0 else 0.0
+
+
+## A body converted (Survey.captured) wears CAPTURE_STAMP for STAMP_TIME s; a walkout (Survey's
+## NOTE_WALKOUT) pops the picket sign off the body it left. When (sim time) each body last did.
+const CAPTURE_STAMP := "+1"
+var _captured_at := {}
+var _walked_at := {}
+
+
+func mark_captured(i: int, time: float) -> void:
+	_captured_at[i] = time
+
+
+func mark_walkout(i: int, time: float) -> void:
+	if i >= 0:
+		_walked_at[i] = time
 
 
 ## `line` and our chance to win after it ("2.1K · YOU WIN 100%").
@@ -534,7 +566,7 @@ static func next_fleet_count(survey: Survey, i: int) -> float:
 	return next.count if next != null else 0.0
 
 
-## GALAXY's 48 names would pile up: a body is named while hovered or focused, at all once the wheel has
+## GALAXY's 38 names would pile up: a body is named while hovered or focused, at all once the wheel has
 ## zoomed in to GALAXY_NAMES_ZOOM, and home and the boss (`always`) always.
 func galaxy_named(planet: Planet, always: bool) -> bool:
 	return always or planet == hovered or planet == focus or zoom <= GALAXY_NAMES_ZOOM
@@ -543,7 +575,7 @@ func galaxy_named(planet: Planet, always: bool) -> bool:
 ## GALAXY's names never pile into one another: going through `bodies` with the ones in `first` (home,
 ## the boss, the hovered and the focused body) ahead, a name whose box overlaps one already shown is
 ## hidden (the hover slip and the wheel bring it back).
-func declutter_names(bodies: Array[Planet], first: Array) -> void:
+func declutter_names(bodies: Array[Planet], first: Array, blocked: Array = []) -> void:
 	var order: Array[Planet] = []
 	for planet in first:
 		if planet != null and not order.has(planet):
@@ -552,6 +584,7 @@ func declutter_names(bodies: Array[Planet], first: Array) -> void:
 		if not order.has(planet):
 			order.append(planet)
 	var placed: Array[Rect2] = []
+	placed.assign(blocked)
 	for planet in order:
 		if not planet.name_shown():
 			continue
@@ -610,29 +643,6 @@ static func label_rect(eye: Camera3D, label: Label3D) -> Rect2:
 	return Rect2(mid - extent / 2.0, extent)
 
 
-## How high (label units) Drone 1's tag stands over it so its box clears every count and status tag on
-## `bodies` (a body it waits on or flies past): the scene's height, raised past each one it would cover.
-func drone_tag_lift(bodies: Array[Planet]) -> float:
-	var height := maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
-	var unit := _drone_tag.pixel_size * height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
-	var others: Array[Rect2] = []
-	for planet in bodies:
-		others.append_array(planet.upper_rects(camera))
-	var y := _drone_tag_y
-	var box := label_rect(camera, _drone_tag)
-	box.position.y -= (y - _drone_tag.offset.y) * unit
-	for _k in others.size():  # Each raise can meet one box higher up: at most one pass per box.
-		var raise := 0.0
-		for other in others:
-			if box.intersects(other.grow(DRONE_TAG_GAP * unit)):
-				raise = maxf(raise, box.end.y - other.position.y + DRONE_TAG_GAP * unit)
-		if raise <= 0.0:
-			break
-		y += raise / unit
-		box.position.y -= raise
-	return y
-
-
 ## The HEAD OFFICE on `camera`'s screen (px): a ball as wide as its barrel reaches (it turns to any side),
 ## so no count is drawn over the model.
 func station_rect() -> Rect2:
@@ -672,14 +682,20 @@ static func picket_specks(survey: Survey, bodies: Array[Planet] = [], busy := {}
 static func fleet_speck(survey: Survey, f: Survey.Fleet) -> SurveyFleets.Speck:
 	var t := inverse_lerp(f.sent, f.arrive, survey.time) if f.arrive > f.sent else 1.0
 	t = clampf(t, 0.0, 1.0)
+	var speck: SurveyFleets.Speck
 	if survey.tier == 0 or f.path.size() < 2:
-		return SurveyFleets.Speck.new(f.start_at, survey.position(f.target), t, f.count)
-	var route := PackedVector2Array()
-	for i in f.path:
-		route.append(survey.position(i))
-	var hops := f.path.size() - 1
-	var k := mini(floori(t * hops), hops - 1)
-	return SurveyFleets.Speck.new(route[k], route[k + 1], t * hops - k, f.count, route, t)
+		speck = SurveyFleets.Speck.new(f.start_at, survey.position(f.target), t, f.count)
+	else:
+		var route := PackedVector2Array()
+		for i in f.path:
+			route.append(survey.position(i))
+		var hops := f.path.size() - 1
+		var k := mini(floori(t * hops), hops - 1)
+		speck = SurveyFleets.Speck.new(route[k], route[k + 1], t * hops - k, f.count, route, t)
+	if not f.hand:  # OVERFLOW's freighters: straight and low (SurveyFleets.CARGO_LIFT).
+		speck.arc = 0.0
+		speck.lift = SurveyFleets.CARGO_LIFT
+	return speck
 
 
 ## A lesson's ghost drag from `from` to `to` (global; Earth to the Moon, or OVERFLOW's handle onto the next
@@ -865,14 +881,11 @@ static func ships_down(ships: Vector2i, loser: bool, k: float) -> int:
 	return floori(pops * loss_k(k) + 1e-6) + (flee if k >= 1.0 else 0)
 
 
-## The stamp fight `f` ends with: PICKETS CLEARED +n (an attack won; n commendations: the body is grey
-## again, ours to convert, never "acquired" while its ring still fills), RETAINED +n (a raid beaten
-## off), or LOST.
+## The stamp fight `f` ends with: PICKETS CLEARED (an attack won: the body is grey again, ours to
+## convert, never "acquired" while its ring still fills), RETAINED (a raid beaten off), or LOST.
 func stamp_text(f: Survey.Fight) -> String:
 	if not f.won:
 		return tr("LOST")
-	if f.paid > 0:
-		return (tr("RETAINED +%s") if f.raid else tr("PICKETS CLEARED +%s")) % Num.big(f.paid)
 	return tr("RETAINED") if f.raid else tr("PICKETS CLEARED")
 
 
@@ -969,9 +982,7 @@ func _show_fights(survey: Survey, px: float, ours: Array[SurveyFleets.Speck], th
 		var planet := bodies[f.body]
 		var k := fight_k(f, survey.time)
 		if k >= 1.0:
-			var fade := 1.0 - (survey.time - f.at - FIGHT_TIME) / STAMP_TIME
-			planet.show_alert(false)  # The ⚠ turns into the stamp.
-			planet.show_stamp(stamp_text(f), WON_INK if f.won else LOST_INK, fade)
+			planet.show_alert(false)  # The result is on the body's fight card (TelescopeView), not on the map.
 			continue
 		planet.show_state(owner_before(f), 0.0)
 		planet.show_done(false)
@@ -1131,7 +1142,9 @@ func _sync_station(survey: Survey) -> void:
 		return
 	show_station(survey.station_yaw, survey.charge_fraction(), survey.station_firing, survey.beam_target,
 			SurveyTree.level(survey.save, "open_door") > 0, get_process_delta_time())
-	show_queue(Array(survey.station_queue))
+	var preview := hovered.index if hovered != null and survey.eligible(hovered.index) \
+			and not hovered.index in survey.station_queue and survey.station_queue.size() < Survey.QUEUE else -1
+	show_queue(Array(survey.station_queue), preview)
 
 
 ## Draws the HEAD OFFICE: turned to heading `yaw` (the ratchet ticks every RATCHET of turn),
@@ -1172,15 +1185,28 @@ func show_station(yaw: float, charge: float, firing: bool, target: int, door: bo
 	station.set_open(move_toward(station.open_amount, rest, LEAF_EASE * delta))
 
 
-## Puts the numbered tags 1-3 on the clusters queued for a directive, in queue order.
-func show_queue(queue: Array) -> void:
+## Puts the numbered tags 1-3 on the clusters queued for a directive, in queue order; the next free tag
+## stands faint on cluster `preview` (hovered, a directive can go there: a click puts it there for good).
+const PREVIEW_FADE := 0.55
+
+
+func show_queue(queue: Array, preview := -1) -> void:
 	var clusters := board(2)
 	for k in _queue_tags.size():
 		var tag := _queue_tags[k]
-		var i := int(queue[k]) if k < queue.size() else -1
+		var i := int(queue[k]) if k < queue.size() else preview if k == queue.size() else -1
 		tag.visible = i >= 0 and i < clusters.size()
+		tag.transparency = PREVIEW_FADE if k >= queue.size() else 0.0
 		if tag.visible:
 			tag.position = tier_node(2).to_local(clusters[i].centre())
+
+
+## The queue tag standing faint on a hovered cluster (show_queue's preview), or -1.
+func queue_preview() -> int:
+	for k in _queue_tags.size():
+		if _queue_tags[k].visible and _queue_tags[k].transparency > 0.0:
+			return k
+	return -1
 
 
 # ---------------------------------------------------------------- FINAL DIRECTIVE (slice 4)

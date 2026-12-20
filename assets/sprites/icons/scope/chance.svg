@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- A percent sign in a dial: the odds. Flat white: a modulate inks it (telescope icon set, TelescopeView.ICONS). -->
+  <path fill="#fff" fill-rule="evenodd" d="M32 4 A28 28 0 1 1 31.99 4 Z M32 11 A21 21 0 1 0 32.01 11 Z"/><g fill="#fff"><circle cx="24" cy="24" r="5"/><circle cx="40" cy="40" r="5"/></g><path d="M41 21 L23 43" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</svg>

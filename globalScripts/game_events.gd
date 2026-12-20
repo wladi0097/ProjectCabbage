@@ -76,7 +76,7 @@ const EVENTS := {
 	## Chapter 4, THE SURVEY (research/chapter4-survey.md section 7): `survey_owns`, a SYSTEM body by
 	## its Survey index OURS (or the survey past SYSTEM), and `survey_tier`, the tier reached. Every survey
 	## paper is a milestone and comes `centred` (user 2026-11-28), never docked in the corner.
-	## The survey's instructions, only the basics (the rest comes one thing at a time: TelescopeView.status_note), once, as the survey first opens (save.rocket_launched; the paper waits for
+	## The survey's instructions, only the basics (the board and the hover card show the rest), once, as the survey first opens (save.rocket_launched; the paper waits for
 	## the refocus, TelescopeView.rocket_launched), before the first open's lesson, so they are read before
 	## they are needed; big in the middle (`centred`: BossReport never docks it over the board);
 	## stale once the survey is past SYSTEM (a chapter start further on never shows them).
