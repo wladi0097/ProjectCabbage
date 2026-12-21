@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="80" viewBox="0 0 16 40">
+  <!-- THE SURVEY: a company police unit, seen from above, nose down: our drone's hull in a darker slate, a light bar across it. The bar's two lamps are keyed pure red and pure blue: survey_police.gdshader lights them in turn, muted. -->
+  <path d="M8 40 L12.6 27 L12.6 10 L15.6 4 L15.6 0 L11.5 3 L4.5 3 L0.4 0 L0.4 4 L3.4 10 L3.4 27 Z" fill="#8d979f" stroke="#2c3236" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="3.6" y="15" width="4.3" height="9" fill="#ff0000"/>
+  <rect x="8.1" y="15" width="4.3" height="9" fill="#0000ff"/>
+</svg>

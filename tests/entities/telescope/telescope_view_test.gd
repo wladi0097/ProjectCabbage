@@ -117,6 +117,24 @@ func test_the_slider_sets_the_share_every_drag_sends_in_five_percent_steps() -> 
 	assert_bool(bar.intersects((view.get_node("%Back") as Control).get_global_rect())).is_false()
 
 
+func test_the_slider_sits_next_to_its_label_and_a_divider_separates_the_overflow_toggle() -> void:
+	var view := _view(true)
+	view.open()
+	view._process(0.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var label := (view.get_node("%SendLabel") as Label).get_global_rect()
+	var slider := (view.get_node("%SendShare") as Control).get_global_rect()
+	assert_float(slider.position.x - label.end.x).is_between(0.0, 24.0)  # One group, no empty gap.
+	var toggle := view.get_node("%OverflowMode") as Button
+	if not toggle.visible:
+		return
+	var divider := view.get_node("%SendDivider") as Control
+	assert_bool(divider.visible).is_true()
+	var d := divider.get_global_rect()
+	assert_bool(d.position.x >= slider.end.x and d.end.x <= toggle.get_global_rect().position.x).is_true()
+
+
 func test_the_slider_share_survives_a_save_and_reload() -> void:
 	var save := SaveGame.new()
 	save.survey_send_share = 0.4
@@ -142,6 +160,7 @@ func test_the_overflow_toggle_shows_on_the_galaxy_once_overflow_is_stamped_and_r
 	SaveManager.save.stamped.append(Survey.CARD_ORDERS)
 	view._process(0.0)
 	assert_bool(toggle.visible).is_true()
+	assert_str(toggle.text).is_equal(tr("OVERFLOW (FREE)"))  # Routes cost nothing: the button says so.
 	assert_bool(toggle.toggle_mode).is_true()
 	toggle.button_pressed = true
 	var mouse := _universe(view).get_node("SurveyInput") as SurveyInput
@@ -499,14 +518,14 @@ func test_the_hiring_rate_has_its_own_line_on_the_slip() -> void:
 	assert_bool(Array(lines).any(func(l: String) -> bool: return l.begins_with("BUILDING "))).is_false()
 
 
-func test_a_picketed_body_says_it_is_on_strike_not_its_resistance() -> void:
+func test_a_picketed_body_says_it_is_hostile_not_its_resistance() -> void:
 	var view := _view(true)
 	view._process(0.0)
 	var mars := _universe(view).get_node("Tiers/System/Mars") as Planet
 	view.survey.owner[mars.index] = Survey.UNAFFILIATED
 	view.survey.drones[mars.index] = 12.0
 	var tip := view.survey_tip(mars)
-	assert_str(tip).contains("ON STRIKE").contains("PICKETS ON SITE 12")
+	assert_str(tip).contains("HOSTILE").contains("PICKETS ON SITE 12")  # Stage 3 (a strike left too long).
 	assert_str(tip).not_contains("UNAFFILIATED")  # The rust chip says what it is: hostile, never neutral (user 2026-12-20).
 	assert_str(tip).not_contains("ACQUISITION EFFORT")
 
@@ -595,9 +614,10 @@ func test_no_popup_shows_while_dragging_a_send() -> void:
 	var card := view.get_node("%SendCard") as Control
 	assert_bool(card.visible).is_true()
 	assert_str(String(card.theme_type_variation)).is_equal("ScopeCardBad")
-	var text := _card_note(view)
-	assert_str(text).contains(tr(Survey.NO_STANDING))
-	assert_str(text).contains(TelescopeView.REFUSED_INK.to_html(false))
+	assert_str(_card_note(view)).contains(tr(Survey.NO_STANDING))
+	var stamp := view.get_node("%SendCard/Body/Lines/Missing") as Label
+	assert_object(stamp.get_theme_color(&"font_color")).is_equal(TelescopeView.REFUSED_INK)
+	assert_bool((view.get_node("%SendCard/Body/Lines/Interns") as Control).visible).is_false()
 	drag.dragging = null  # Released: the slip may show the refusal again.
 	view._process(0.0)
 	assert_bool(card.visible).is_false()
@@ -658,7 +678,7 @@ func test_a_holdings_sign_offs_are_one_row_its_words_the_key_its_count_the_value
 	assert_str(row[2]).is_equal("AWAITING SIGN-OFF")
 
 
-func test_the_hover_card_over_a_striking_body_has_a_rival_chip_icon_rows_and_the_send_to_win() -> void:
+func test_the_hover_card_over_a_hostile_body_has_a_rival_chip_icon_rows_and_the_send_to_win() -> void:
 	var view := _galaxy_view()
 	var j: int = view.survey.board_lanes[0][0]
 	view.survey.owner[j] = Survey.UNAFFILIATED
@@ -668,7 +688,7 @@ func test_the_hover_card_over_a_striking_body_has_a_rival_chip_icon_rows_and_the
 	var card := view.get_node("%PlanetCard")
 	var status := card.get_node("Lines/Body/Rows/Status") as Label
 	assert_bool(status.visible).is_true()
-	assert_str(status.text).is_equal("ON STRIKE")
+	assert_str(status.text).is_equal("HOSTILE")
 	assert_str(String(status.theme_type_variation)).is_equal("ScopeChipRival")
 	var pickets := card.get_node("Lines/Body/Rows/List").get_children().filter(func(n: Node) -> bool:
 			return (n as Control).visible and (n.get_node("Key") as Label).text == "PICKETS ON SITE")
@@ -706,8 +726,10 @@ func _short_drag(coins: int) -> TelescopeView:
 	return view
 
 
+## The send card's stamp line (a refusal or what is missing) and its hint under it.
 func _card_note(view: TelescopeView) -> String:
-	return (view.get_node("%SendCard/Body/Rows/Note") as RichTextLabel).text
+	var lines := view.get_node("%SendCard/Body/Lines")
+	return "%s\n%s" % [(lines.get_node("Missing") as Label).text, (lines.get_node("Hint") as Label).text]
 
 
 ## User 2026-12-20: a send the company cannot pay reads like a refused desk stamp.
@@ -846,13 +868,12 @@ func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void
 	assert_int(view.stage_rows().size()).is_equal(1)
 
 
-func test_grievances_older_than_a_minute_show_on_the_slip() -> void:
+func test_grievances_no_longer_show_on_the_slip() -> void:
 	var view := _galaxy_view()
 	view.survey.owner[2] = Survey.UNAFFILIATED
 	view.survey.since[2] = view.survey.time
-	assert_int(view.stage_rows().size()).is_equal(1)
 	view.survey.time += Survey.GRIEVANCE_OLD + 1.0
-	assert_array(view.stage_rows()[-1]).is_equal([&"complaints", "1"])
+	assert_int(view.stage_rows().size()).is_equal(1)
 
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)
@@ -1206,7 +1227,7 @@ func _full_duck() -> Vector2:
 	return Mix.AWAY
 
 
-func test_opening_the_telescope_damps_the_desk_sounds_but_not_the_music() -> void:
+func test_opening_the_telescope_damps_the_desk_sounds_and_dips_the_music() -> void:
 	var view := _view()
 	view.open()
 	view._process(TelescopeView.DAMP_IN / 2.0)
@@ -1214,7 +1235,7 @@ func test_opening_the_telescope_damps_the_desk_sounds_but_not_the_music() -> voi
 	view._process(TelescopeView.DAMP_IN / 2.0)
 	assert_vector(_duck_on("SfxDesk")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
 	assert_vector(_duck_on("SfxSpace")).is_equal(Vector2.ZERO)  # The view's own sounds in front,
-	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)  # and the music goes on as usual.
+	assert_vector(_duck_on("Music")).is_equal_approx(Mix.SPACE_MUSIC, Vector2(0.01, 0.01))  # and the music dips under the board.
 	view.close()
 	view.hide()
 	view._process(TelescopeView.DAMP_OUT)
@@ -1247,7 +1268,7 @@ func test_the_telescope_and_a_war_damping_at_once_take_the_deeper() -> void:
 	assert_vector(_duck_on("SfxDesk")).is_equal_approx(_full_duck(), Vector2(0.01, 0.01))
 	Mix.release(&"war")  # The war ends: the telescope's damping stays.
 	assert_float(_duck_on("SfxDesk").x).is_equal_approx(Mix.AWAY.x / 2.0, 0.01)
-	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
+	assert_vector(_duck_on("Music")).is_equal_approx(Mix.SPACE_MUSIC / 2.0, Vector2(0.01, 0.01))
 	Mix.set_focus(Mix.Table.SPACE, 0.0)
 	assert_vector(_duck_on("SfxDesk")).is_equal(Vector2.ZERO)
 
@@ -1408,6 +1429,63 @@ func test_a_lost_clash_plays_the_survey_loss_not_the_farm_war_loss() -> void:
 		assert_str(lost.get_stream(i).resource_path).contains("survey_lost_")
 
 
+func test_a_fight_hits_at_first_contact_and_its_result_lands_on_the_stamp() -> void:
+	var steps := TelescopeView.fight_sounds(_fight(false, true))
+	var contact := Universe.FIGHT_TIME * Universe.CONTACT
+	assert_float(contact).is_between(0.3, 0.5)  # The first volley, not the far-off approach.
+	assert_array(steps[0]).is_equal([contact, &"Fight"])
+	assert_str(steps[1][1]).is_equal("Lost")
+	assert_float(steps[0][0] + steps[1][0]).is_equal_approx(Universe.FIGHT_TIME, 0.001)  # On the stamp.
+	assert_array(steps[2]).is_equal([TelescopeView.AFTER_FIGHT, &"Taken"])
+	assert_int(TelescopeView.fight_sounds(_fight(true)).size()).is_equal(2)
+
+
+func test_the_fight_sound_runs_from_contact_to_the_end_of_the_clash() -> void:
+	var fight := (_view(true).get_node("Sounds/Fight") as AudioStreamPlayer).stream as AudioStreamRandomizer
+	for i in fight.streams_count:
+		var take := fight.get_stream(i)
+		assert_str(take.resource_path).contains("survey_fight_")  # Not the farm war's wood tap.
+		assert_float(take.get_length()).is_equal_approx(Universe.FIGHT_TIME * (1.0 - Universe.CONTACT), 0.05)
+
+
+func test_a_won_fight_is_stamped_approved_not_the_farm_wars_gong() -> void:
+	var won := (_view(true).get_node("Sounds/Won") as AudioStreamPlayer).stream
+	assert_str(won.resource_path).contains("survey_won")
+
+
+func test_the_last_seconds_before_a_raid_tick_once_a_second() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	var tick := view.get_node("Sounds/RaidTick") as AudioStreamPlayer
+	for j in s.board_lanes[2]:  # Its neighbours ours, staffed (not the whole board: that would seal it).
+		s.owner[j] = Survey.OURS
+		s.drones[j] = 10.0
+	s.raid_next = s.time + 2.5
+	tick.stop()
+	view._process(0.0)
+	assert_bool(tick.playing).is_false()  # No grievance to raid from: no raid, so no countdown.
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 40.0
+	view._process(0.0)
+	assert_bool(tick.playing).is_true()
+	tick.stop()
+	view._process(0.1)  # Still the same second: no second tick.
+	assert_bool(tick.playing).is_false()
+
+
+func test_converting_bodies_play_no_loop_since_it_runs_nearly_all_the_time() -> void:
+	var view := _view(true)
+	assert_object(view.get_node_or_null("ConvertLoop")).is_null()
+	for player: AudioStreamPlayer in view.get_node("Sounds").get_children() + [view.get_node("Tick")]:  # The board's own.
+		var wav := player.stream as AudioStreamWAV
+		var loops := wav != null and wav.loop_mode != AudioStreamWAV.LOOP_DISABLED
+		assert_bool(loops).override_failure_message(str(view.get_path_to(player))).is_false()
+
+
+func test_the_board_has_no_sound_nobody_plays() -> void:
+	assert_object(_view(true).get_node_or_null("Sounds/Handle")).is_null()
+
+
 func test_a_lost_raid_files_the_garrison_taken_and_nothing_else_follows_a_fight() -> void:
 	assert_str(TelescopeView.fight_extra_sound(_fight(true))).is_equal("")
 	assert_str(TelescopeView.fight_extra_sound(_fight(false, true))).is_equal("Taken")
@@ -1478,9 +1556,10 @@ func test_the_overflow_frame_shows_only_while_overflow_is_on() -> void:
 	assert_bool(frame.visible).is_false()
 
 
-## A send's card is only its cost (user 2026-12-21: a quick look while dragging): one COST row with the
-## bill, plain while it can be paid, red with what is missing when it cannot; no interns, odds or leftovers.
-func test_a_send_card_shows_only_the_cost_and_turns_red_when_it_cannot_be_paid() -> void:
+## A send's card (user 2026-12-21: "the text should be next to the unit"): the interns sent on top, then one
+## line per currency due, its sign against its amount as one string, in the header purse's colour ($ ink,
+## ¶ cyan). A war zone bills both, a galaxy body only $.
+func test_a_send_card_lists_the_interns_then_each_currency_with_its_sign_against_the_amount() -> void:
 	var view := _galaxy_view()
 	var s := view.survey
 	s.save.coins = 1_000_000_000_000
@@ -1490,25 +1569,82 @@ func test_a_send_card_shows_only_the_cost_and_turns_red_when_it_cannot_be_paid()
 	s.drones[to] = 40.0
 	s.drones[0] = 200.0
 	var card := TelescopeView.send_rows(s, 0, to, 1.0)
-	assert_int(card.rows.size()).is_equal(1)
-	assert_str(card.rows[0][1]).is_equal("COST")
-	assert_str(card.rows[0][2]).is_equal(Survey.bill_text(s.send_price(to, 200.0)))
+	assert_str(card.count).is_equal(Num.big(200.0))
+	var bill := s.send_price(to, 200.0)
+	assert_array(card.lines).is_equal(TelescopeView.currency_lines(bill))
+	assert_str(card.lines[0][0]).is_equal("$" + Num.big(bill.coins))
+	assert_object(card.lines[0][1]).is_equal(TelescopeView.COIN_INK)
 	assert_int(card.verdict).is_equal(-1)
-	s.save.coins = 0
-	s.save.findings = 0
-	var broke := TelescopeView.send_rows(s, 0, to, 1.0)
-	assert_int(broke.rows.size()).is_equal(1)
-	assert_int(broke.verdict).is_equal(TelescopeView.BAD)
-	assert_bool(broke.missing.is_empty()).is_false()
+	var war := TelescopeView.currency_lines({coins = 5000.0, findings = 7.0})
+	assert_array(war.map(func(c: Array) -> Variant: return c[0])).is_equal(["$" + Num.big(5000.0), "¶" + Num.big(7.0)])
+	assert_object(war[1][1]).is_equal(TelescopeView.FINDINGS_INK)
+	var galaxy := TelescopeView.currency_lines({coins = 5000.0, findings = 0.0})
+	assert_int(galaxy.size()).is_equal(1)
+	var shown := auto_free(load("res://entities/telescope/send_card.tscn").instantiate()) as Control
+	add_child(shown)
+	TelescopeView.fill_send_card(shown, card, 0.0, false)
+	assert_str((shown.get_node("Body/Lines/Interns/Count") as Label).text).is_equal(Num.big(200.0))
+	assert_str((shown.get_node("Body/Lines/Due1") as Label).text).is_equal(card.lines[0][0])
+	assert_bool((shown.get_node("Body/Lines/Missing") as Control).visible).is_false()
+	assert_bool((shown.get_node("Body/Lines/Hint") as Control).visible).is_false()
 
 
-## A free send (SYSTEM) has nothing to say while dragging: no card at all.
-func test_a_free_send_shows_no_card() -> void:
+## A send the company cannot pay: the amounts it lacks turn red, then one line names all that is missing
+## (every currency on it, sign against amount) and one line says to send fewer with the share that fits.
+func test_an_unaffordable_send_reds_its_short_amounts_and_names_them_on_one_line() -> void:
+	var bill := {coins = 14100.0, findings = 283.0}
+	var short := {coins = 13500.0, findings = 0.0}
+	var lines := TelescopeView.currency_lines(bill, short)
+	assert_object(lines[0][1]).is_equal(TelescopeView.REFUSED_INK)
+	assert_object(lines[1][1]).is_equal(TelescopeView.FINDINGS_INK)  # Paid: its own ink.
+	assert_str(TelescopeView.missing_line(short)).is_equal(tr(TelescopeView.MISSING) % ("$" + Num.big(13500.0)))
+	var both := {coins = 13500.0, findings = 120.0}
+	assert_str(TelescopeView.missing_line(both)).is_equal(
+			tr(TelescopeView.MISSING) % ("$" + Num.big(13500.0) + " · ¶" + Num.big(120.0)))
+	assert_str(TelescopeView.hint_line(0.35)).is_equal(tr(TelescopeView.SEND_FEWER) + " · " + tr(TelescopeView.AFFORDABLE) % 35)
+	assert_str(TelescopeView.hint_line(0.0)).is_equal(tr(TelescopeView.SEND_FEWER))
+	var card := auto_free(load("res://entities/telescope/send_card.tscn").instantiate()) as Control
+	add_child(card)
+	var sent := {count = "900", lines = lines, verdict = TelescopeView.BAD, refusal = "", missing = short}
+	TelescopeView.fill_send_card(card, sent, 0.35, true)
+	assert_str(String(card.theme_type_variation)).is_equal("ScopeCardBad")
+	var stamp := card.get_node("Body/Lines/Missing") as Label
+	assert_str(stamp.text).is_equal(TelescopeView.missing_line(short))
+	assert_object(stamp.get_theme_color(&"font_color")).is_equal(UpgradeCard.DENIED_RED)
+	assert_str((card.get_node("Body/Lines/Hint") as Label).text).is_equal(TelescopeView.hint_line(0.35))
+	assert_object((card.get_node("Body/Lines/Due1") as Label).get_theme_color(&"font_color")).is_equal(TelescopeView.REFUSED_INK)
+	var wide := card.size.x
+	TelescopeView.fill_send_card(card, sent, 0.35, false)  # The blink's dark beat: still red.
+	assert_object(stamp.get_theme_color(&"font_color")).is_equal(TelescopeView.REFUSED_INK)
+	assert_float(card.size.x).is_equal(wide)
+
+
+## A card never shrinks while shown: a figure growing from 852,6K to 1,2M leaves the width, and a
+## shorter one after it does not narrow it; hiding gives the width back.
+func test_a_map_card_keeps_its_width_while_its_figures_change() -> void:
+	var card := auto_free(TelescopeView.MAP_CARD.instantiate()) as Control
+	add_child(card)
+	TelescopeView.fill_map_card(card, [[&"defence", "DEFENDERS", "852,6K / 4,4M"]], "", -1)
+	var first := card.size.x
+	TelescopeView.fill_map_card(card, [[&"defence", "DEFENDERS", "999,9M / 999,9M / 999,9M / 999,9M"]], "", -1)
+	var wide := card.size.x
+	assert_float(wide).is_greater(first)
+	TelescopeView.fill_map_card(card, [[&"defence", "DEFENDERS", "852,6K / 4,4M"]], "", -1)
+	assert_float(card.size.x).is_equal(wide)
+	TelescopeView._release_width(card)
+	TelescopeView.fill_map_card(card, [[&"defence", "DEFENDERS", "852,6K / 4,4M"]], "", -1)
+	assert_float(card.size.x).is_equal(first)
+
+
+## A free send (SYSTEM) still says how many go: the interns row alone.
+func test_a_free_send_shows_only_the_interns() -> void:
 	var view := _view(true)
 	var s := _tier_survey(view, 0)
 	var bill := s.send_price(Survey.MOON, 10.0)
 	assert_float(bill.coins + bill.findings).is_equal(0.0)
-	assert_array(TelescopeView.send_rows(s, 0, Survey.MOON, 1.0).rows).is_empty()
+	var sent := TelescopeView.send_rows(s, 0, Survey.MOON, 1.0)
+	assert_str(sent.count).is_not_empty()
+	assert_array(sent.lines).is_empty()
 
 
 ## A raid's red card (its note names the raiders): our garrison against the one that holds it at SURE odds,
@@ -1542,3 +1678,53 @@ func test_a_raid_card_and_a_fight_result_read_the_sims_figures() -> void:
 	f.won = true
 	assert_str(TelescopeView.fight_result(f)[0]).is_equal(tr("PICKETS CLEARED"))
 
+
+
+func test_the_hover_card_over_a_body_on_strike_shows_the_police_the_clock_to_hostile_and_the_fight() -> void:
+	var view := _galaxy_view()
+	var j: int = view.survey.board_lanes[0][0]
+	view.survey.owner[j] = Survey.STRIKING
+	view.survey.since[j] = view.survey.time - 10.0
+	view.survey.drones[j] = 300.0
+	var text := TelescopeView.rows_text(view.survey_rows(_universe(view).board(1)[j]))
+	assert_str(text).contains("ON STRIKE").contains("POLICE ON SITE 0").contains("HOSTILE IN %d S" % int(Survey.STRIKE_TIME - 10.0))
+	assert_str(text).contains("FOR 90%: SEND")
+
+
+func test_the_hover_card_over_a_works_council_shows_its_unrest_and_says_to_click() -> void:
+	var view := _galaxy_view()
+	var j: int = view.survey.board_lanes[0][0]
+	view.survey.owner[j] = Survey.OURS
+	view.survey.walk_from = j
+	view.survey.walk_at = view.survey.time + Survey.WALK_WARN
+	var text := TelescopeView.rows_text(view.survey_rows(_universe(view).board(1)[j]))
+	assert_str(text).contains("UNREST 25%").contains("CLICK FAST TO CALM IT")
+
+
+func test_a_send_card_shows_its_lane_hops_only_past_the_first() -> void:
+	var view := _galaxy_view()
+	var s := view.survey
+	for j: int in s.board_lanes[0]:  # Home's neighbours and theirs ours: bodies three lanes out are in reach.
+		s.owner[j] = Survey.OURS
+		for k: int in s.board_lanes[j]:
+			if k != 0:
+				s.owner[k] = Survey.OURS
+	s.drones[0] = 1000.0
+	var near := -1
+	var far := -1
+	for j in s.owner.size():
+		var hops := s.route(0, j).size() - 1
+		if s.owner[j] == Survey.GREY and not s.is_holding(j) and hops == 3:
+			far = j
+		if s.owner[j] == Survey.OURS and hops == 1:
+			near = j
+	assert_int(far).is_greater(0)
+	var card: Control = auto_free(load("res://entities/telescope/send_card.tscn").instantiate())
+	view.add_child(card)
+	TelescopeView.fill_send_card(card, TelescopeView.send_rows(s, 0, near, 1.0), 0.0, false)
+	assert_bool((card.get_node("Body/Lines/Hops") as Control).visible).is_false()
+	var three := TelescopeView.send_rows(s, 0, far, 1.0)
+	assert_int(three.hops).is_equal(3)
+	TelescopeView.fill_send_card(card, three, 0.0, false)
+	assert_bool((card.get_node("Body/Lines/Hops") as Control).visible).is_true()
+	assert_str((card.get_node("Body/Lines/Hops/Count") as Label).text).is_equal("×3")

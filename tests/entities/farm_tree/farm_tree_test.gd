@@ -22,7 +22,7 @@ const THINNING := ["thinning_cap"]
 ## How long a square takes to ripen (chapter 4's ACCELERATED RIPENING).
 const GROWTH := ["farm_grow_mult"]
 ## Chapter 4's NUCLEAR cards, which open the farm tree's furthest runs.
-const NUCLEAR_CARDS := ["nuclear_research", "isotope_seed", "nuclear_family"]
+const NUCLEAR_CARDS := ["nuclear_research", "isotope_seed"]
 ## The outer ring: what only shows once the desk card STRUCTURED FARM is stamped. Its own nodes, and
 ## the late steps that moved behind it.
 const RING: Array[String] = ["farm_slots_1", "farm_slots_2", "farm_slots_3", "hand_route_2", "hand_shift_2"]
@@ -724,7 +724,7 @@ func _levels(save: SaveGame, ids: Array, stat: String) -> Array:
 
 func test_each_nuclear_run_waits_for_its_card() -> void:
 	for pair: Array in [["soil_1", "nuclear_research"], ["ripening_1", "isotope_seed"], ["mutation_1", "isotope_seed"],
-			["hand_drive_1", "isotope_seed"], ["tractor_drive_1", "isotope_seed"], ["hand_6", "nuclear_family"], ["tractor_6", "nuclear_family"]]:
+			["hand_drive_1", "isotope_seed"], ["tractor_drive_1", "isotope_seed"], ["hand_6", "isotope_seed"], ["tractor_6", "isotope_seed"]]:
 		var save := _nuclear_save()
 		assert_bool(FarmTree.can_buy(pair[0], save)).override_failure_message(pair[0]).is_true()
 		save.stamped.remove_at(save.stamped.find(pair[1]))
@@ -764,7 +764,7 @@ func test_reactor_drives_make_farm_hands_and_tractors_about_four_times_as_fast_i
 	assert_float(tractors[-1] / tractors[0]).is_equal_approx(pow(1.4, 4), 0.01)
 
 
-func test_the_nuclear_family_brings_the_sixth_to_eighth_farm_hand_and_tractor_filling_the_yard() -> void:
+func test_the_isotope_seed_brings_the_sixth_to_eighth_farm_hand_and_tractor_filling_the_yard() -> void:
 	var save := _nuclear_save()
 	assert_int(save.farm_hands).is_equal(5)
 	assert_array(_levels(save, ["hand_6", "hand_7", "hand_8"], "farm_hands")).is_equal([5, 6, 7, 8])
@@ -882,7 +882,8 @@ func test_a_farm_pills_title_reads_in_ink_on_its_paper() -> void:
 ## User 2026-12-20: the farm tree's runs from NUCLEAR RESEARCH and ISOTOPE-ENRICHED SEED glow green like
 ## the projector's; the later nuclear cards' runs and the early tree do not.
 func test_the_runs_of_nuclear_research_and_the_isotope_seed_glow_green() -> void:
-	for id: String in ["soil_1", "soil_15", "ripening_1", "ripening_9", "mutation_1", "mutation_7", "hand_drive_1", "tractor_drive_7"]:
+	# hand_6 (the 6th to 8th hand and tractor) came with NUCLEAR FAMILY, folded into the seed (2026-12-21): it glows too.
+	for id: String in ["soil_1", "soil_15", "ripening_1", "ripening_9", "mutation_1", "mutation_7", "hand_drive_1", "tractor_drive_7", "hand_6"]:
 		assert_bool(UpgradeTree.is_nuclear(FarmTree, id)).override_failure_message(id).is_true()
-	for id: String in ["hand_2", "farm_mult_3", "greenhouse", "hand_6"]:
+	for id: String in ["hand_2", "farm_mult_3", "greenhouse"]:
 		assert_bool(UpgradeTree.is_nuclear(FarmTree, id)).override_failure_message(id).is_false()

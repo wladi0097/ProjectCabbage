@@ -228,6 +228,7 @@ func _late_save() -> SaveGame:
 	var save := _save(30.0)
 	save.stamped = PackedStringArray([SurveyTree.REPLICATION_CARD, Survey.CARD_ORDERS, SurveyTree.HR_CARD,
 			SurveyTree.AGILE_CARD, SurveyTree.ALLOTMENTS_CARD, SurveyTree.STALK_CARD, DroneSpec.CARD])
+	save.strikes_open = true  # INDUSTRIAL RELATIONS on show too.
 	return save
 
 
@@ -607,3 +608,24 @@ func test_a_survey_pills_title_reads_in_ink_on_its_paper() -> void:
 	var light := maxf(tree.paper.get_luminance(), tree.ink.get_luminance())
 	var dark := minf(tree.paper.get_luminance(), tree.ink.get_luminance())
 	assert_float((light + 0.05) / (dark + 0.05)).is_greater_equal(4.5)
+
+
+func test_the_police_steps_show_only_once_strikes_open_three_units_four_flights_four_mediations() -> void:
+	var save := _late_save()
+	save.strikes_open = false
+	var police := SurveyTree.NODES.filter(func(n: Dictionary) -> bool: return n.get("strikes", false))
+	for node: Dictionary in police:
+		assert_bool(SurveyTree.is_shown(node.id, save)).override_failure_message(node.id).is_false()
+	save.strikes_open = true
+	for node: Dictionary in police:
+		assert_bool(SurveyTree.can_buy(node.id, save) or node.parent != "").override_failure_message(node.id).is_true()
+	var ids := police.map(func(n: Dictionary) -> String: return n.id)
+	assert_array(ids).contains_exactly_in_any_order(["police_1", "police_2", "police_3", "patrol_1", "patrol_2", "patrol_3",
+			"patrol_4", "mediation_1", "mediation_2", "mediation_3", "mediation_4"])
+
+
+func test_each_police_step_is_felt() -> void:
+	assert_float(SurveyTree.STEP.patrol).is_greater_equal(1.25)
+	assert_float(SurveyTree.STEP.mediation).is_greater_equal(1.25)
+	for k in range(1, Survey.POLICE.size()):
+		assert_float(float(Survey.POLICE[k]) / Survey.POLICE[k - 1]).is_greater_equal(1.25)

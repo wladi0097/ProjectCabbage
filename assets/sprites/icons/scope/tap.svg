@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- A pointing hand, fingertip top left: click here (a works council's calm hint, Planet Body/Tap). White with a
+       black rim: a modulate inks the hand and the rim stays dark, so it reads over the ring it taps in the same ink. -->
+  <defs>
+    <g id="hand">
+      <rect x="17" y="4" width="11" height="35" rx="5.5"/>
+      <rect x="29.5" y="22" width="9" height="20" rx="4.5"/>
+      <rect x="40" y="25" width="8.5" height="18" rx="4.25"/>
+      <rect x="50" y="29" width="8" height="15" rx="4"/>
+      <path d="M17 34 H58 V46 C58 55 51 60 42 60 H32 C25 60 20 56 17 50 L9 39 C7 36 8 32 11 31 C14 30 15 31 17 34 Z"/>
+    </g>
+  </defs>
+  <use href="#hand" fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+  <use href="#hand" fill="#fff"/>
+</svg>

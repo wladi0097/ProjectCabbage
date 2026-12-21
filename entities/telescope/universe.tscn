@@ -12,9 +12,8 @@
 [ext_resource type="Shader" path="res://assets/shaders/survey_route.gdshader" id="41_route"]
 [ext_resource type="PackedScene" path="res://entities/telescope/head_office/head_office.tscn" id="9_office"]
 [ext_resource type="PackedScene" path="res://entities/telescope/universe_node.tscn" id="10_cluster"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/war_start.wav" id="11_reveal"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_reveal.wav" id="11_reveal"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/ending_hum.wav" id="12_hum"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/qa_scan.wav" id="13_charge"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_1.wav" id="14_collapse1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/war_collapse_2.wav" id="15_collapse2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/cabbage_grab_1.wav" id="16_grab1"]
@@ -28,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_ours.svg" id="24_ship"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_theirs.svg" id="25_ship_rust"]
 [ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_cargo.svg" id="26_ship_cargo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/survey/ship_police.svg" id="27_ship_police"]
+[ext_resource type="Shader" path="res://assets/shaders/survey_police.gdshader" id="28_police_ink"]
 
 [sub_resource type="ShaderMaterial" id="StarField"]
 shader = ExtResource("3_stars")
@@ -126,8 +127,9 @@ render_priority = 0
 shader = ExtResource("41_route")
 shader_parameter/ink = Color(0.82, 0.86, 0.84, 0.32)
 shader_parameter/lit_ink = Color(0.76, 0.9, 0.68, 0.9)
-shader_parameter/band = 0.16
-shader_parameter/wash = 0.25
+shader_parameter/spacing = 8.0
+shader_parameter/hz = 1.25
+shader_parameter/flow = 0.5
 
 [sub_resource type="FontVariation" id="TabFont"]
 base_font = ExtResource("6_font")
@@ -174,12 +176,13 @@ mesh = SubResource("Speck")
 transparency = 1
 cull_mode = 2
 shading_mode = 0
+albedo_color = Color(0.78, 0.8, 0.79, 0.5)
 albedo_texture = ExtResource("26_ship_cargo")
 texture_filter = 3
 
 [sub_resource type="PlaneMesh" id="Cargo"]
 material = SubResource("CargoInk")
-size = Vector2(0.55, 1)
+size = Vector2(0.3, 0.55)
 
 [sub_resource type="MultiMesh" id="CargoSpecks"]
 transform_format = 1
@@ -204,6 +207,20 @@ transform_format = 1
 instance_count = 200
 visible_instance_count = 0
 mesh = SubResource("Picket")
+
+[sub_resource type="ShaderMaterial" id="PoliceInk"]
+shader = ExtResource("28_police_ink")
+shader_parameter/ship = ExtResource("27_ship_police")
+
+[sub_resource type="PlaneMesh" id="PoliceShip"]
+material = SubResource("PoliceInk")
+size = Vector2(0.72, 1.8)
+
+[sub_resource type="MultiMesh" id="PoliceSpecks"]
+transform_format = 1
+instance_count = 200
+visible_instance_count = 0
+mesh = SubResource("PoliceShip")
 
 [sub_resource type="StandardMaterial3D" id="FlashInk"]
 transparency = 1
@@ -1694,7 +1711,7 @@ outline_size = 4
 
 [node name="Reveal" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
 stream = ExtResource("11_reveal")
-volume_db = -11.5
+volume_db = -7.0
 bus = &"SfxSpace"
 
 [node name="RevealHum" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
@@ -1703,9 +1720,9 @@ volume_db = -14.0
 bus = &"SfxSpace"
 
 [node name="Charge" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
-stream = ExtResource("13_charge")
-volume_db = -15.0
-pitch_scale = 0.7
+stream = ExtResource("23_beam")
+volume_db = -12.0
+pitch_scale = 0.55
 bus = &"SfxSpace"
 
 [node name="Impact" type="AudioStreamPlayer" parent="Tiers/Universe/Sounds"]
@@ -1751,6 +1768,12 @@ script = ExtResource("4_fleets")
 gi_mode = 0
 cast_shadow = 0
 multimesh = SubResource("PicketSpecks")
+script = ExtResource("4_fleets")
+
+[node name="Police" type="MultiMeshInstance3D" parent="."]
+gi_mode = 0
+cast_shadow = 0
+multimesh = SubResource("PoliceSpecks")
 script = ExtResource("4_fleets")
 
 [node name="Flashes" type="MultiMeshInstance3D" parent="."]

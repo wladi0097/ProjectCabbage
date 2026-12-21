@@ -231,6 +231,28 @@ func test_the_planets_follow_the_survey_angles_and_states() -> void:
 	assert_bool((venus.get_node("Body/Globe/State") as Node3D).visible).is_false()
 
 
+func test_a_body_shows_the_sum_of_our_fleets_flying_to_it_and_hides_it_at_zero() -> void:
+	var universe := _universe()
+	var survey := _survey(universe, ["survey_drone"])
+	survey.step(0.0)
+	var target := universe.board(0)[11] as Planet
+	universe.sync(survey)
+	assert_str(target.coming_shown()).is_empty()
+	for count in [10.0, 15.0]:  # A hand send and an overflow flight: both count.
+		var f := Survey.Fleet.new()
+		f.source = 0
+		f.target = 11
+		f.count = count
+		f.hand = count == 10.0
+		f.arrive = 1.0e6
+		survey.fleets.append(f)
+	universe.sync(survey)
+	assert_str(target.coming_shown()).is_equal(Num.big(25.0))
+	survey.fleets.clear()
+	universe.sync(survey)
+	assert_str(target.coming_shown()).is_empty()
+
+
 func test_the_fleets_in_flight_are_drawn_between_the_bodies() -> void:
 	var universe := _universe()
 	var survey := _survey(universe, ["survey_drone"])
@@ -720,6 +742,21 @@ func test_the_body_where_a_works_council_forms_wears_the_warning_ring() -> void:
 	assert_bool(universe.board(1)[1].is_warned()).is_false()
 
 
+func test_a_forming_works_council_shows_a_tapping_hand_until_it_is_calmed_or_walks_out() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.owner[1] = Survey.OURS
+	survey.walk_from = 1
+	survey.walk_at = survey.time + 5.0
+	universe.sync(survey)
+	assert_bool(universe.board(1)[1].hint_shown()).is_true()
+	assert_bool(universe.board(1)[2].hint_shown()).is_false()
+	survey.walk_at = -1.0  # Calmed, or the strike started: either way the council is gone.
+	survey.walk_from = -1
+	universe.sync(survey)
+	assert_bool(universe.board(1)[1].hint_shown()).is_false()
+
+
 func test_while_the_turn_dollies_out_the_old_board_stands_still() -> void:
 	var universe := _universe()
 	var survey := _survey(universe, ["survey_drone"])
@@ -1036,9 +1073,44 @@ func test_the_beam_buzzes_only_while_the_head_office_fires() -> void:
 	assert_bool(buzz.playing).is_false()
 
 
+func test_the_head_office_hums_only_in_the_last_part_of_its_charge_rising_as_it_fills() -> void:
+	var universe := _universe()
+	universe.sync(_universe_survey(universe, Survey.new()))
+	var hum := universe.get_node("Tiers/Universe/Sounds/Charge") as AudioStreamPlayer
+	universe.show_station(0.0, 0.5, false, -1, false, 0.0)
+	universe._process(0.016)
+	assert_bool(hum.playing).is_false()  # Most of the charge is silent: it would drone on for a minute.
+	universe.show_station(0.0, Universe.CHARGE_HUM_FROM + 0.02, false, -1, false, 0.0)
+	universe._process(0.016)
+	assert_bool(hum.playing).is_true()
+	var low := hum.pitch_scale
+	universe.show_station(0.0, 0.98, false, -1, false, 0.0)
+	universe._process(0.016)
+	assert_bool(hum.playing).is_true()
+	assert_float(hum.pitch_scale).is_greater(low)
+	universe.show_station(0.0, 0.0, true, 10, false, 0.0)
+	universe._process(Universe.LOOP_HOLD)
+	assert_bool(hum.playing).is_false()  # Firing: the beam's buzz takes over.
+
+
+func test_a_raid_ticks_down_its_last_seconds_only() -> void:
+	var survey := _galaxy_survey(_universe())
+	survey.owner.fill(Survey.OURS)
+	survey.drones.fill(10.0)
+	survey.raid_next = survey.time + 2.0
+	assert_int(Universe.raid_tick(survey)).is_equal(0)  # Nobody to raid from: no raid coming.
+	survey.owner[2] = Survey.UNAFFILIATED
+	survey.drones[2] = 40.0
+	for left_tick: Array in [[8.0, 0], [3.5, 0], [3.0, 3], [2.4, 3], [1.2, 2], [0.3, 1]]:
+		survey.raid_next = survey.time + float(left_tick[0])
+		assert_int(Universe.raid_tick(survey)).override_failure_message(str(left_tick)).is_equal(left_tick[1])
+	survey.tier = 0
+	assert_int(Universe.raid_tick(survey)).is_equal(0)  # No raids on SYSTEM.
+
+
 func test_the_servo_and_beam_sounds_loop_for_as_long_as_the_station_moves_or_fires() -> void:
 	var universe := _universe()
-	for path: String in ["Tiers/Universe/Sounds/Servo", "Tiers/Universe/Sounds/BeamBuzz"]:
+	for path: String in ["Tiers/Universe/Sounds/Servo", "Tiers/Universe/Sounds/BeamBuzz", "Tiers/Universe/Sounds/Charge"]:
 		var stream := (universe.get_node(path) as AudioStreamPlayer).stream as AudioStreamWAV
 		assert_int(stream.loop_mode).override_failure_message(path).is_equal(AudioStreamWAV.LOOP_FORWARD)
 
@@ -1371,7 +1443,7 @@ func _contested(universe: Universe, garrison: float, pickets: float, shown := tr
 func test_a_fight_plays_at_its_body_for_fight_time_and_ends_with_its_stamp_where_the_warning_was() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	survey.step(20.0)  # The raid: 20 raiders on our 200.
+	survey.step(Survey.RAID_EVERY)  # The raid: 20 raiders on our 200.
 	assert_int(universe.fights().size()).is_equal(1)
 	var f := universe.fights()[0]
 	assert_int(f.body).is_equal(1)
@@ -1437,7 +1509,7 @@ func test_each_side_loses_exactly_the_ships_its_fight_record_lost_by_the_end_of_
 func test_the_ships_on_the_board_mid_fight_are_those_not_yet_lost() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	survey.step(20.0)
+	survey.step(Survey.RAID_EVERY)
 	var f := universe.fights()[0]
 	var ours := Universe.fight_ships(f.ours_in, f.ours_out, Survey.SPECK[1])
 	for share in [0.1, 0.4, 0.7, 0.95]:
@@ -1480,7 +1552,7 @@ func _attackers_close_in_from(universe: Universe, survey: Survey, f: Survey.Figh
 func test_a_raid_is_the_same_clash_as_an_attack_with_the_arrows_reversed() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	survey.step(20.0)  # The rivals at body 2 raid our body 1.
+	survey.step(Survey.RAID_EVERY)  # The rivals at body 2 raid our body 1.
 	var raid := universe.fights()[0]
 	assert_bool(raid.raid).is_true()
 	assert_int(raid.from).is_equal(2)
@@ -1525,7 +1597,7 @@ func test_the_fights_bolts_and_pops_are_our_pale_green_or_a_muted_rust_never_ora
 func test_the_count_tag_ticks_down_through_a_fight_to_the_sims_result() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	survey.step(20.0)
+	survey.step(Survey.RAID_EVERY)
 	var f := universe.fights()[0]
 	var left := survey.drones[1]
 	assert_float(f.ours_out).is_equal(left)
@@ -1561,7 +1633,7 @@ func test_a_raids_target_shows_the_raid_and_the_raiders_arrows_a_moment_before_i
 	var ours := universe.board(1)[1]
 	var was := TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
-	survey.step(10.0)  # 10 s to the raid: nothing yet.
+	survey.step(Survey.RAID_EVERY - 10.0)  # 10 s to the raid: nothing yet.
 	universe.sync(survey)
 	assert_str(ours.threat_text()).is_empty()
 	assert_bool(universe.raids_shown()).is_false()
@@ -1580,7 +1652,7 @@ func test_a_raids_target_shows_the_raid_and_the_raiders_arrows_a_moment_before_i
 func test_a_raid_warning_says_how_many_raiders_come_and_in_how_many_seconds() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	survey.step(14.0)  # 6 s to the raid.
+	survey.step(Survey.RAID_EVERY - 6.0)  # 6 s to the raid.
 	assert_float(survey.raid_incoming(1)).is_equal(20.0)  # Half the 40 pickets.
 	assert_float(survey.raid_incoming(2)).is_equal(0.0)
 	var was := TranslationServer.get_locale()
@@ -1644,7 +1716,7 @@ func test_on_the_galaxy_overview_a_warning_sits_nearer_its_own_body_than_any_nei
 func test_a_fight_fought_while_the_view_was_shut_is_over_when_it_opens() -> void:
 	var universe := _universe()
 	var survey := _contested(universe, 200.0, 40.0)
-	survey.step(20.0)
+	survey.step(Survey.RAID_EVERY)
 	survey.step(10.0)  # The view stays shut: no sync.
 	universe.sync(survey)
 	assert_array(universe.fights()).is_empty()
@@ -1893,6 +1965,17 @@ func test_an_overflowing_body_wears_the_full_tick_a_full_one_only_its_full_row()
 	assert_int(home.hire_shown()).is_equal(Planet.HIRE_ON)
 
 
+## User 2026-12-21: OVERFLOW's freighters looked too big; the hand-sent fleets are the main thing.
+func test_overflow_freighters_are_smaller_and_fainter_than_hand_sent_ships() -> void:
+	var universe := _universe()
+	var cargo := universe.cargo.multimesh.mesh as PlaneMesh
+	var ship := universe.fleets.multimesh.mesh as PlaneMesh
+	assert_float(cargo.size.y).is_less_equal(ship.size.y * 0.6)
+	assert_float(cargo.size.x * cargo.size.y).is_less_equal(ship.size.x * ship.size.y * 0.6)
+	assert_float((cargo.material as StandardMaterial3D).albedo_color.a).is_less(
+			(ship.material as StandardMaterial3D).albedo_color.a * 0.7)
+
+
 ## OVERFLOW's fleets are freighters flying straight and low on their own MultiMesh; a drag's interns arc.
 func test_overflow_fleets_fly_as_low_straight_freighters_apart_from_hand_sends() -> void:
 	var universe := _universe()
@@ -1953,3 +2036,18 @@ func test_no_name_or_count_stands_under_the_header() -> void:
 	for planet in universe.board(1):
 		if planet.name_shown():
 			assert_bool(planet.name_rect(universe.camera).intersects(universe.header)).override_failure_message(planet.title).is_false()
+
+
+func test_police_circle_a_body_on_strike_one_ship_an_officer_outside_its_progress_ring() -> void:
+	var universe := _universe()
+	var survey := _galaxy_survey(universe)
+	survey.owner[2] = Survey.STRIKING
+	survey.police_on[2] = 3.0
+	universe.sync(survey)
+	var police := universe.get_node("Police") as SurveyFleets
+	assert_int(police.multimesh.visible_instance_count).is_equal(3)
+	var specks := Universe.police_specks(survey, universe.board(1))
+	assert_int(specks.size()).is_equal(1)
+	assert_float(specks[0].ring).is_greater(Planet.PROGRESS_RING * universe.board(1)[2].radius())
+	survey.owner[2] = Survey.OURS  # Strike over: no police left circling.
+	assert_int(Universe.police_specks(survey).size()).is_equal(0)

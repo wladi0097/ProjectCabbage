@@ -71,3 +71,18 @@ func test_the_board_lanes_are_dotted_a_constant_few_pixels_big_at_any_zoom_on_th
 		assert_float(absf(uvs[k].y)).is_equal(1.0)
 		assert_vector(normals[k].abs()).is_equal_approx(Vector3(0, 0, 1), Vector3.ONE * 1e-3)  # The level side.
 	assert_object(SurveyLanes.strips(PackedVector3Array([Vector3.ZERO]), [])).is_null()
+
+
+## The OVERFLOW flow's place on an arrow is its distance from the source in shaft widths, set by the
+## geometry alone: a rebuild with the same ends gives the same place, and a long and a short arrow
+## flow at the same pace.
+func test_an_arrow_measures_its_flow_in_shaft_widths_from_the_source() -> void:
+	var mesh := SurveyLanes.arrows(PackedVector3Array([Vector3.ZERO, Vector3(10, 0, 0), Vector3.ZERO,
+			Vector3(0, 0, 4)]), 0.5, 1.0, 1.0)
+	var uvs: PackedVector2Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for n in verts.size():
+		var from := Vector3.ZERO
+		var to := Vector3(10, 0, 0) if n < 9 else Vector3(0, 0, 4)
+		var along := (verts[n] - from).dot((to - from).normalized())
+		assert_float(uvs[n].y).is_equal_approx(along / 0.5, 0.001)

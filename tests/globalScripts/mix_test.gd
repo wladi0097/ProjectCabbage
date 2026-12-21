@@ -40,9 +40,21 @@ func test_the_tables_you_are_not_at_are_quieter_than_the_one_you_are_at() -> voi
 	assert_float(MixScript.AWAY.y).is_less(0.0)  # Muffled too, not only quieter.
 
 
-func test_the_room_tone_the_menus_and_the_music_are_never_ducked_by_where_you_are() -> void:
-	for bus: StringName in [&"SfxRoom", &"SfxUi", &"Music", &"Radio"]:
-		assert_vector(MixScript.depth_for(bus, {MixScript.Table.MAP: 1.0}, {})).is_equal(Vector2.ZERO)
+func test_the_room_tone_the_menus_and_the_music_are_never_ducked_by_the_desk_map_or_farm() -> void:
+	for at: int in [MixScript.Table.MAP, MixScript.Table.FARM]:
+		for bus: StringName in [&"SfxRoom", &"SfxUi", &"Music", &"Radio"]:
+			assert_vector(MixScript.depth_for(bus, {at: 1.0}, {})).is_equal(Vector2.ZERO)
+	assert_vector(MixScript.depth_for(&"Music", {}, {})).is_equal(Vector2.ZERO)
+
+
+func test_the_music_dips_while_the_survey_board_is_open_and_comes_back_as_it_closes() -> void:
+	assert_float(MixScript.SPACE_MUSIC.x).is_between(-8.0, -4.0)
+	assert_vector(MixScript.depth_for(&"Music", {MixScript.Table.SPACE: 1.0}, {})).is_equal(MixScript.SPACE_MUSIC)
+	assert_vector(MixScript.depth_for(&"Radio", {MixScript.Table.SPACE: 1.0}, {})).is_equal(Vector2.ZERO)  # It rides the Music bus.
+	Mix.set_focus(Mix.Table.SPACE, 1.0)
+	assert_vector(_duck_on("Music")).is_equal_approx(MixScript.SPACE_MUSIC, Vector2(0.01, 0.01))
+	Mix.set_focus(Mix.Table.SPACE, 0.0)
+	assert_vector(_duck_on("Music")).is_equal(Vector2.ZERO)
 
 
 func test_leaving_the_desk_for_the_map_fades_the_desk_with_the_camera() -> void:

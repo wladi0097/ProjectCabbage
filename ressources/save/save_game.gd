@@ -507,6 +507,9 @@ extends Resource
 @export var drift_bank := 0.0
 @export var walkouts := 0
 @export var drones_defected := 0.0
+## GALAXY's strikes have opened (Survey.STRIKE_OWNED bodies of ours reached once): the strike boss note
+## and the SURVEY sheet's police steps (SurveyTree `strikes`) wait for it.
+@export var strikes_open := false
 ## Survey battles won and lost, commendations ever earned in battle (unused since 2026-12-20), and the next
 ## incident number (every battle is numbered, from 4,117, never reset). battles_won is also an
 ## UpgradeDesk.due gate (8 wins deal AGILE TRANSFORMATION).
@@ -559,7 +562,7 @@ extends Resource
 ## Saves from before that kept it here; loading one fills this, and SaveManager moves it to the file.
 var playtest_log: Array[Dictionary] = []
 
-const MIGRATION := 21
+const MIGRATION := 22
 ## The save field that caps each capped one (room, earn).
 const LIMITS := {&"coins": &"coin_limit", &"findings": &"findings_limit"}
 

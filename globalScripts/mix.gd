@@ -19,6 +19,9 @@ const BUSES: Array[StringName] = [&"Music", &"Radio", &"SfxDesk", &"SfxMap", &"S
 ## A table you are not at: this much quieter (dB), and above SHELF_HZ this much more. Faint, still there.
 const AWAY := Vector2(-14.0, -8.0)
 const SHELF_HZ := 800.0
+## The survey board (SPACE) in view: the music bus (the radio sends into it) this much quieter (dB, eased with the view),
+## so the board is not mixed under them. Back up as the view closes.
+const SPACE_MUSIC := Vector2(-6.0, 0.0)
 ## The Duck goes no deeper than this (dB): silent.
 const FLOOR_DB := -80.0
 
@@ -87,12 +90,15 @@ static func focus_of(table: Table, focus: Dictionary) -> float:
 	return 1.0 - away
 
 
-## Where bus `bus` sits: the deepest of its table's away depth and every hold on it.
+## Where bus `bus` sits: the deepest of its table's away depth (the music's: SPACE_MUSIC while the survey
+## board is in) and every hold on it.
 static func depth_for(bus: StringName, focus: Dictionary, holds: Dictionary) -> Vector2:
 	var deepest := Vector2.ZERO
 	var table := TABLE_BUSES.find(bus)
 	if table >= 0:
 		deepest = AWAY * (1.0 - focus_of(table as Table, focus))
+	elif bus == &"Music":  # The radio sends into it.
+		deepest = SPACE_MUSIC * focus_of(Table.SPACE, focus)
 	for asked: Dictionary in holds.values():
 		var asked_here: Vector2 = asked.get(bus, Vector2.ZERO)
 		deepest = deepest.min(asked_here)

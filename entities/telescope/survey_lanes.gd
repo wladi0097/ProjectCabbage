@@ -94,8 +94,8 @@ static func strips(points: PackedVector3Array, lanes: Array[Vector2i]) -> ArrayM
 
 ## One flat arrow per pair of points (from, to) in `ends`: a shaft `width` wide up to an arrowhead `tip`
 ## long and `tip_width` wide whose point rests on `to` (the drag line's shape, laid flat; null with none).
-## UV.x runs 0 at `from` to 1 at the point; `lights` (one per arrow, optional) goes into UV2 for the
-## survey_route shader (SurveyInput.route_light).
+## UV.x runs 0 at `from` to 1 at the point, UV.y is the distance from `from` in shaft widths (the
+## survey_route shader's flow); `lights` (one per arrow, optional) goes into UV2 (SurveyInput.route_light).
 static func arrows(ends: PackedVector3Array, width: float, tip: float, tip_width: float,
 		lights := PackedVector2Array()) -> ArrayMesh:
 	var verts := PackedVector3Array()
@@ -117,7 +117,7 @@ static func arrows(ends: PackedVector3Array, width: float, tip: float, tip_width
 		var t := side * tip_width / 2.0
 		verts.append_array([base - t, b, base + t])
 		for v in [0.0, u, u, 0.0, u, 0.0, u, 1.0, u]:
-			uvs.append(Vector2(v, 0.0))
+			uvs.append(Vector2(v, v * length / width))
 		var light := lights[k >> 1] if k >> 1 < lights.size() else Vector2.ZERO
 		for n in 9:
 			uv2s.append(light)

@@ -86,10 +86,11 @@ const EVENTS := {
 		body = "The Moon has been converted to cabbage and entered in the books at cost. Asked for a justification, Legal replied: \"It was not doing anything.\" The rest of the solar system is under review. Keep the drones moving."}},
 	sun_asset = {survey_owns = 12, report = {re = "THE SUN IS NOW A FIXED ASSET", centred = true,
 		body = "The Sun is cabbage, and the largest fixed asset on our books. Depreciation: 4.6 billion years. Daylight has been reclassified as an internal service and will be charged to each department accordingly."}},
-	## GALAXY's first opposition (`opposition`): the first works council announced (save.survey_walk_at,
-	## WALK_WARN s before the walkout) or any walkout on record, so it comes before the first clash.
-	first_opposition = {survey_tier = 1, opposition = true, report = {re = "COMPETING CLAIMS", centred = true,
-		body = "A works council is forming. We are not the only ones out here. Some bodies will soon be held by staff who answer to nobody. Those bodies are ours, either rightfully or because the board has decided they are. Outnumber the pickets and the body can be converted again. Even numbers are a coin toss; three to one is close to certain. Drag onto a held body and the odds are shown before anyone leaves. HAZARD PAY makes each intern hit harder. It will appear under HUMAN RESOURCES on the SURVEY sheet. Solidarity is not a budget line."}},
+	## GALAXY's strikes open (save.strikes_open: STRIKE_OWNED bodies of ours, Survey._drift): the three stages
+	## and what helps, once, before the first council can walk out (user 2026-12-21). It replaced COMPETING
+	## CLAIMS (first_opposition), so a save that read that one still gets the new rules.
+	strike_rules = {survey_tier = 1, flag = "strikes_open", report = {re = "INDUSTRIAL RELATIONS", centred = true,
+		body = "When a works council forms on one of our bodies, an unrest meter fills around it. Click the body quickly and often to calm it before it walks out. A body on strike hires nobody. Company police fly out on their own and end the strike, slowly. If it drags on too long, the body turns hostile: you have to fight for it, and it raids us. More and faster police are on the SURVEY sheet, under INDUSTRIAL RELATIONS. Solidarity is not a budget line."}},
 	## UNIVERSE: the turn (GALAXY files itself), the HEAD OFFICE once commissioned (THE HEAD OFFICE
 	## stamped after the turn), and `pct`: the
 	## company owns that many percent of the universe (save.universe_owned).
@@ -151,13 +152,12 @@ static func home_farms(save: SaveGame) -> int:
 
 ## Whether event `id` has started for `save`: its flag set, its card stamped, its `farms` owned and
 ## its `home_farms` of them at home, the survey body `survey_owns` ours, the survey at `survey_tier`,
-## `pct` percent of the universe owned, the survey's first `opposition` seen, whichever it has.
+## `pct` percent of the universe owned, whichever it has.
 static func due(id: String, save: SaveGame) -> bool:
 	var event: Dictionary = EVENTS[id]
 	return (not event.has("flag") or save.get(event.flag)) and (not event.has("card") or save.stamped.has(event.card)) 			and save.farms_owned.size() >= event.get("farms", 0) and home_farms(save) >= event.get("home_farms", 0) \
 			and save.survey_tier >= event.get("survey_tier", 0) and (not event.has("survey_owns") or survey_owns(save, event.survey_owns)) \
-			and save.universe_owned >= event.get("pct", 0.0) and not (event.has("until") and save.get(event.until)) \
-			and (not event.has("opposition") or save.walkouts > 0 or save.survey_walk_at >= 0.0)
+			and save.universe_owned >= event.get("pct", 0.0) and not (event.has("until") and save.get(event.until))
 
 
 ## Whether SYSTEM body `index` (Survey's order: 1 THE MOON, 12 THE SUN) is ours in `save`. Every one

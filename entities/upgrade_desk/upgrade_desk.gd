@@ -480,18 +480,16 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# HANDLED WITH TONGS, CONVEYOR VI). Priced against the user's real save (~$6.2M a minute at the
 	# launch): about 6 min of coins; ¶2M fits the archive of the upper tank's tier (¶2.5M).
 	{id = "isotope_seed", kind = "office", price = 30000000, also = {findings = 2000000, stock = 400000}, title = "ISOTOPE-ENRICHED SEED", needs = ["nuclear_research"],
-		body = "Farm tree: squares ripen sooner, more grow golden, farm hands and tractors run faster. Projector: your own sales and research pay more, and a faster chute."},
+		body = "Farm tree: squares ripen sooner, more grow golden, farm hands and tractors run faster, and the 6th to 8th of each open. Projector: your own sales and research pay more, and a faster chute."},
 	{id = "enrichment_cascade", kind = "office", price = 40000000, also = {findings = 8000000, stock = 600000}, title = "ENRICHMENT CASCADE", needs = ["isotope_seed"],
 		body = "Cabbages hold 48, 64 and then 96 each: CONDENSE X, XI and XII open on the projector."},
 	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
 	{id = "pressure_vessel", kind = "office", price = 50000000, also = {findings = 9000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
 		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	{id = "nuclear_family", kind = "office", price = 45000000, also = {findings = 7400000, stock = 835000}, title = "NUCLEAR FAMILY", needs = ["isotope_seed"],
-		body = "A 6th, 7th and 8th farm hand and tractor open on the farm tree."},
 	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
 	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
-	{id = "degenerate_matter", kind = "office", price = 150000000, also = {findings = 3000000, stock = 1400000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel", "nuclear_family"],
+	{id = "degenerate_matter", kind = "office", price = 150000000, also = {findings = 3000000, stock = 1400000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel"],
 		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
@@ -1358,6 +1356,8 @@ static func migrate(save: SaveGame) -> void:
 		migrate_reserve(save)
 	if save.migration < 21:  # COMMENDATIONS, the SUGGESTION BOX and A MINUTE'S SILENCE are gone.
 		refund_commendations(save)
+	if save.migration < 22:  # NUCLEAR FAMILY is folded into ISOTOPE-ENRICHED SEED.
+		refund_nuclear_family(save)
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
@@ -1421,6 +1421,25 @@ static func refund_commendations(save: SaveGame) -> void:
 		save.stock = clamp_stock(save.stock + RETIRED_SILENCE_PRICE.stock, save.storage_cap)
 	for n in save.silences:  # Each minute observed cost more than the one before.
 		save.findings += mini(SILENCE_MOST, roundi(SILENCE_FIRST * pow(SILENCE_GROWTH, n)))
+
+
+## NUCLEAR FAMILY (the 6th to 8th hand and tractor) came with ISOTOPE-ENRICHED SEED (2026-12-21). A save that
+## bought it keeps its workers (the seed was its prerequisite, so they are unlocked by it now) and gets the
+## card's price back once (migration 22; past the limits like the others, the cabbages as far as the store holds).
+## Offered, not bought: the offer just goes (the filter above drops cards that no longer exist).
+const RETIRED_FAMILY := "nuclear_family"
+const RETIRED_FAMILY_PRICE := {coins = 45000000, findings = 7400000, stock = 835000}
+
+
+static func refund_nuclear_family(save: SaveGame) -> void:
+	if not save.stamped.has(RETIRED_FAMILY):
+		return
+	save.stamped.remove_at(save.stamped.find(RETIRED_FAMILY))
+	save.coins += RETIRED_FAMILY_PRICE.coins
+	save.findings += RETIRED_FAMILY_PRICE.findings
+	save.stock = clamp_stock(save.stock + RETIRED_FAMILY_PRICE.stock, save.storage_cap)
+	if not save.stamped.has("isotope_seed"):
+		save.stamped.append("isotope_seed")  # Cannot happen (the family needed the seed); the workers must not vanish.
 
 
 ## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).

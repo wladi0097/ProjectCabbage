@@ -39,13 +39,19 @@ const NOTE_COMPLETE := &"complete"
 const NOTE_WORKS_COUNCIL := &"works_council"
 const NOTE_WALKOUT := &"walkout"
 const NOTE_PICKETS_CLEARED := &"pickets_cleared"
+## The three strike stages: a council calmed by clicks (CALMED), a strike the police ended (RESTORED), one
+## left too long that turned hostile (ESCALATED).
+const NOTE_CALMED := &"calmed"
+const NOTE_RESTORED := &"restored"
+const NOTE_ESCALATED := &"escalated"
 
 const Events := preload("res://globalScripts/game_events.gd")
 ## SYSTEM's Moon (index): the first open's lesson sends there (teaching).
 const MOON := 1
 const GREY := 0
 const OURS := Events.SURVEY_OURS
-const UNAFFILIATED := 2  # GALAXY on: walkers picket grey bodies. Nothing turns it on in SYSTEM.
+const UNAFFILIATED := 2  # GALAXY: a strike left too long (stage 3), hostile: it raids us and must be fought.
+const STRIKING := 3  # GALAXY: a body of ours on strike (stage 2): it hires nothing and the police are on their way.
 
 ## Drones/s an owned body builds per point of its r0, and resistance a drone takes off per second.
 const BUILD := 0.009  # 0.006 until 2026-12-20: conversion now spends interns (INTERN_WORK), tools/survey_sim.py
@@ -146,21 +152,44 @@ const SIEGE := 8.0
 const OVERSTAFFED := "OVERSTAFFED"
 ## Each BOOST point in a stat (save.spec) multiplies it by 1 + POINT.
 const POINT := 0.25
-## Walkouts (GALAXY only, from the DRIFT_POINTS-th BOOST point bought): the bank grows by
-## fleet · DRIFT_K · points^1.2 per second (RETENTION SCHEME ×0.8 a step). Past DRIFT_AT of the fleet,
-## WALK_GAP s after the last walkout and with under GRIEVANCES open, a works council forms; WALK_WARN s
-## later up to WALK_MAX of the fleet walks out.
+## Strikes come in three stages (user 2026-12-21; tools/survey_sim.py tunes them).
+## 1 UNREST: from the DRIFT_POINTS-th BOOST point bought the drift bank grows by fleet · DRIFT_K · points^1.2
+## per second (RETENTION SCHEME ×0.8 a step). Past DRIFT_AT of the fleet, WALK_GAP s after the last council
+## and with under GRIEVANCES strikes open, a works council forms on a body of ours: its unrest meter (unrest)
+## starts at UNREST_START and is full WALK_WARN s later, when up to WALK_MAX of the fleet walks out. Each
+## click on the body (calm) takes CALM off the meter; emptied, the council disbands and the bank pays for it.
+## A click a second only slows the meter; five a second empty it from half full in about 3.5 s.
+## 2 STRIKE: the walkers stay on the body, which turns STRIKING (it hires nothing; the loyal rest fly to
+## our nearest body). POLICE units fly out to it, one ship each, from our body nearest it (POLICE_HOP s a
+## lane hop), and every unit on site takes one off its RESTORE units of work a second; done, it is ours
+## again with the walkers back at work. Interns sent by hand may fight the walkers instead (win: ours).
+## 3 HOSTILE: still on strike STRIKE_TIME s after the walkout, it turns UNAFFILIATED: fought for, raiding.
 const DRIFT_K := 1.0e-3
 const DRIFT_POINTS := 2
 const DRIFT_AT := 0.05
 const WALK_GAP := 45.0
-const WALK_WARN := 10.0
+const WALK_WARN := 15.0
 const WALK_MAX := 0.15
-const GRIEVANCES := 3
-## UNAFFILIATED bodies raid every RAID_EVERY s with half their garrison; their drones fight at THEIRS
-## each. A body won back goes GREY at RETAKE of its r0. The seal waits for grievances older than
-## GRIEVANCE_OLD s.
-const RAID_EVERY := 20.0
+const UNREST_START := 0.25
+const CALM := 0.04
+const STRIKE_TIME := 55.0
+const RESTORE := 40.0
+const POLICE_HOP := 10.0
+## Police units by the SURVEY sheet's COMPANY POLICE level (0-3); PATROL steps fly them faster and
+## MEDIATION steps make them work faster (SurveyTree.STEP).
+const POLICE: Array[int] = [1, 2, 3, 4]
+## At most GRIEVANCES strikes (STRIKING and UNAFFILIATED bodies) at once (user 2026-12-21): no council past
+## that, and an old save holding more wars raids only from its first GRIEVANCES.
+const GRIEVANCES := 2
+## Strikes (walkouts, so raids too) only from STRIKE_OWNED bodies of ours on the board (user 2026-12-21: 17);
+## the drift bank waits until then, so the first one never comes with a backlog.
+const STRIKE_OWNED := 17
+## One raid every RAID_EVERY s, the grievances taking turns (never two at once), with half the raider's
+## garrison; their drones fight at THEIRS each. A body won back goes GREY at RETAKE of its r0. The seal
+## waits for grievances older than GRIEVANCE_OLD s.
+const RAID_EVERY := 40.0
+## Rival attacks (a raid, a walkout) start at least this many seconds apart.
+const RAID_GAP := 20.0
 ## The board warns of a raid this many seconds before it hits (long enough to send staff in or pull
 ## them out); OVERFLOW holds the target's hires meanwhile.
 const RAID_WARN := 8.0
@@ -275,14 +304,25 @@ var drone_1 := 0
 ## files it twice; tier_sealed goes out once more per load until advance turns the board.
 var sealed := false
 var _announced := false
-## Per node: the sim time it turned UNAFFILIATED (-1: not a grievance).
+## Per node: the sim time it went on strike (STRIKING) or turned UNAFFILIATED (-1: neither). A STRIKING
+## body's `resist` is the police work its strike still takes (RESTORE to 0).
 var since := PackedFloat64Array()
+## Police in flight (Fleet: count units, out to a STRIKING body or home again) and police units at work
+## on each body. Not saved: on load every unit is free and flies out again.
+var police: Array[Fleet] = []
+var police_on := PackedFloat64Array()
 ## The announced walkout: when it walks (-1: none) and from which body; the last walkout's time; the
 ## next raid's time.
 var walk_at := -1.0
 var walk_from := -1
 var last_walk := -WALK_GAP
 var raid_next := RAID_EVERY
+## Whose turn it is among the raiders (raider), and when the last raid was fought. Not saved.
+## ponytail: lost on load, so one gap after a load may run short; save them if that ever shows.
+var raid_turn := 0
+## STRIKE_OWNED, for this board (the tests' 16-body lane board lowers it).
+var strike_owned := STRIKE_OWNED
+var last_raid := NEVER
 ## The body the last tape line named (-1: none) and when (_tape; Universe pulses it for a few seconds).
 ## Not saved.
 var flagged := -1
@@ -334,6 +374,7 @@ func load_from(data: SaveGame) -> void:
 	walk_from = data.survey_walk_from
 	last_walk = data.survey_last_walk
 	raid_next = data.survey_raid_next
+	last_raid = NEVER
 	signoffs = data.survey_signoffs.duplicate()
 	if signoffs.size() != owner.size():  # A save from before THE HOLDINGS.
 		signoffs.resize(owner.size())
@@ -348,6 +389,8 @@ func load_from(data: SaveGame) -> void:
 		standing.fill(-1)
 	_beam = 0.0
 	fleets.clear()
+	police.clear()
+	police_on = PackedFloat64Array()
 	if started():  # Not started: survey_away waits for the board to open (a chapter start's carried fleet).
 		drones[0] += data.survey_away
 		data.survey_away = 0.0
@@ -582,7 +625,7 @@ func fit_board() -> void:
 		return
 	var carried := 0.0
 	for i in owner.size():
-		if owner[i] != UNAFFILIATED:
+		if not rival(i):
 			carried += drones[i]
 	var was_sealed := sealed
 	_start(tier, carried)
@@ -621,7 +664,7 @@ func _trim_galaxy() -> void:
 	for old in GALAXY_48.size():
 		var k := GALAXY_48[old]
 		if k < 0:
-			if was_owner[old] != UNAFFILIATED:
+			if was_owner[old] != UNAFFILIATED and was_owner[old] != STRIKING:
 				drones[0] += was_drones[old]
 			continue
 		owner[k] = was_owner[old]
@@ -660,12 +703,14 @@ func set_board(mass_of: PackedFloat64Array, r0_of: PackedFloat64Array, lanes: Ar
 
 
 ## How far a grey body is converted (OURS 1, GREY 1 − r/r0, a grey holding its sign-offs / needed,
-## UNAFFILIATED 0).
+## UNAFFILIATED 0, STRIKING the share of its strike the police have ended).
 func progress(i: int) -> float:
 	if owner[i] == OURS:
 		return 1.0
 	if owner[i] == UNAFFILIATED:
 		return 0.0
+	if owner[i] == STRIKING:
+		return clampf(1.0 - resist[i] / RESTORE, 0.0, 1.0)
 	if is_holding(i):
 		return float(signoffs[i]) / signoffs_needed(i) if i < signoffs.size() else 0.0
 	return clampf(1.0 - resist[i] / r0(i), 0.0, 1.0)
@@ -676,7 +721,7 @@ func progress(i: int) -> float:
 func converted() -> float:
 	var total := 0.0
 	for i in owner.size():
-		total += mass(i) * (1.0 if sealed else progress(i))
+		total += mass(i) * (1.0 if sealed or owner[i] == STRIKING else progress(i))  # On strike: still ours on paper.
 	return total
 
 
@@ -694,11 +739,16 @@ func arriving() -> PackedFloat64Array:
 	return out
 
 
-## Our drones: garrisons plus flights.
+## Body i is held against us: walkers on strike (STRIKING) or hostile (UNAFFILIATED).
+func rival(i: int) -> bool:
+	return owner[i] == UNAFFILIATED or owner[i] == STRIKING
+
+
+## Our drones: garrisons plus flights (walkers on strike are not ours).
 func fleet_total() -> float:
 	var total := 0.0
 	for i in owner.size():
-		if owner[i] != UNAFFILIATED:
+		if not rival(i):
 			total += drones[i]
 	for f in fleets:
 		total += f.count
@@ -826,12 +876,15 @@ func _start(new_tier: int, carried := 0.0) -> void:
 	since.resize(n)
 	since.fill(-1.0)
 	fleets.clear()
+	police.clear()
+	police_on = PackedFloat64Array()
 	auto_next = AUTO_PERIOD
 	idle = 0.0
 	walk_at = -1.0
 	walk_from = -1
 	last_walk = -WALK_GAP
 	raid_next = RAID_EVERY
+	last_raid = NEVER
 	signoffs.resize(n)
 	signoffs.fill(0)
 	station_yaw = 0.0
@@ -947,7 +1000,7 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 		return false
 	var count := send_count(source, share)
 	if hand:
-		var bill := send_price(target, count)
+		var bill := send_price(target, count, source)
 		if not affords(bill):
 			refused = TranslationServer.translate(OVER_BUDGET) % bill_text(bill)
 			return false
@@ -957,15 +1010,29 @@ func send(source: int, target: int, share := HAND, hand := true) -> bool:
 	return true
 
 
-## What a hand send of `count` interns onto `target` costs: {coins, findings} (SEND_PRICE, WAR_PRICE for
-## the whole fleet: in step with `count`; the target only decides whether Findings are due).
-func send_price(target: int, count: float) -> Dictionary:
+## What a hand send of `count` interns from `source` onto `target` costs: {coins, findings} (SEND_PRICE,
+## WAR_PRICE for the whole fleet: in step with `count`; the target only decides whether Findings are due),
+## × HOP_MARKUP for every lane hop past the first on the path it flies (hop_markup; user 2026-12-21: no
+## moving interns across half the board on the cheap). `source` -1: one hop.
+func send_price(target: int, count: float, source := -1) -> Dictionary:
 	var at := clampi(tier, 0, SEND_PRICE.size() - 1)
 	var on := target >= 0 and target < owner.size()
-	var full := count / maxf(SEND_FLOOR, fleet_total()) if on else 0.0
-	var war := on and (owner[target] == UNAFFILIATED or raid_incoming(target) > 0.0)
+	var full := count / maxf(SEND_FLOOR, fleet_total()) * hop_markup(source, target) if on else 0.0
+	var war := on and (rival(target) or raid_incoming(target) > 0.0)
 	var findings := minf(WAR_PRICE[at] * full, save.findings_limit * 0.5) if war else 0.0
 	return {coins = ceilf(SEND_PRICE[at] * full), findings = ceilf(findings)}
+
+
+## Each lane hop past the first makes a hand send this much dearer.
+const HOP_MARKUP := 1.2
+
+
+## HOP_MARKUP^(hops - 1) for a send from `source` to `target` along the path it flies (route); 1 on SYSTEM
+## (no lanes), with no source, or with no route.
+func hop_markup(source: int, target: int) -> float:
+	if tier == 0 or source < 0 or source == target:
+		return 1.0
+	return pow(HOP_MARKUP, maxi(route(source, target).size() - 2, 0))
 
 
 ## Whether the company holds `bill` ({coins, findings}).
@@ -983,7 +1050,7 @@ func missing(bill: Dictionary) -> Dictionary:
 func affordable_share(source: int, target: int, share: float) -> float:
 	var steps := roundi(share / SEND_STEP)
 	for k in range(steps, roundi(SEND_MIN / SEND_STEP) - 1, -1):
-		if affords(send_price(target, send_count(source, k * SEND_STEP))):
+		if affords(send_price(target, send_count(source, k * SEND_STEP), source)):
 			return k * SEND_STEP
 	return 0.0
 
@@ -1135,6 +1202,7 @@ func step(dt: float) -> void:
 			walk_at += dt
 	elif tier == 1 and not sealed:  # Raids and walkouts end at GALAXY: on UNIVERSE interns only push the frontier.
 		_drift(dt)
+		_police(dt)
 		_raid()
 	_free_drone(dt)
 	if tier == 2 and not sealed:
@@ -1179,7 +1247,7 @@ func _land() -> void:
 		if f.arrive > time:
 			continue
 		fleets.remove_at(k)
-		if owner[f.target] == UNAFFILIATED and not f.hand:  # OVERFLOW never starts a fight: picketed while it flew, it flies back.
+		if rival(f.target) and not f.hand:  # OVERFLOW never starts a fight: struck or picketed while it flew, it flies back.
 			var back := f.source if owner[f.source] == OURS else 0
 			f.path = route(f.target, back)
 			f.start_at = position(f.target)
@@ -1191,7 +1259,7 @@ func _land() -> void:
 			continue
 		if f.drone_1:
 			drone_1 = f.target
-		if owner[f.target] == UNAFFILIATED:
+		if rival(f.target):
 			_clash(f.target, f.count, f.hand, f.path[-2] if f.path.size() >= 2 else f.source)
 		else:
 			drones[f.target] += f.count  # Grey: it starts converting. Ours: it joins the garrison.
@@ -1322,6 +1390,10 @@ func _end_strikes() -> void:
 	if owner.has(UNAFFILIATED):
 		noted.emit(NOTE_PICKETS_CLEARED, 0.0)
 	for i in owner.size():
+		if owner[i] == STRIKING:  # Back to work: the walkers rejoin.
+			owner[i] = OURS
+			resist[i] = 0.0
+			since[i] = -1.0
 		if owner[i] != UNAFFILIATED:
 			continue
 		owner[i] = GREY
@@ -1342,17 +1414,18 @@ func route_paused(i: int) -> bool:
 
 ## Whether a send from i to j would meet rivals: j, or a body on its route, is UNAFFILIATED.
 func _crosses_rivals(i: int, j: int) -> bool:
-	if owner[j] == UNAFFILIATED:
+	if rival(j):
 		return true
 	for k in route(i, j):
-		if owner[k] == UNAFFILIATED:
+		if rival(k):
 			return true
 	return false
 
 
-## The next raid comes within RAID_WARN s (GALAXY only, the tier not sealed).
+## The next raid comes within RAID_WARN s (GALAXY only, the tier not sealed) and someone will fly it (raider):
+## with no grievance to raid from, no warning, no tick, no held route.
 func raid_soon() -> bool:
-	return tier == 1 and not sealed and raid_next - time <= RAID_WARN
+	return tier == 1 and not sealed and raid_next - time <= RAID_WARN and raider() >= 0
 
 
 ## The chance `ours` of our drones beat `theirs` rival drones in a battle (attack or raid alike), as
@@ -1461,22 +1534,24 @@ func overstaffed(i: int) -> bool:
 # ---------------------------------------------------------------- GALAXY: walkouts, raids, clashes
 
 ## The bank of drift grows from the second BOOST point bought (allocation does not matter). A works
-## council forms on the biggest garrison we own (never home, never the top producer) and walks out
-## WALK_WARN s later. The first walkout is scripted at the second point, on the smallest body we own
-## with staff to walk, once there is a grey body to picket.
+## council forms on the biggest garrison we own (never home, never the top producer) and walks out when its
+## unrest meter fills. The first council is scripted at the second point, on the smallest body we own with
+## staff to walk; calmed, the next one waits for the bank like any other.
 func _drift(dt: float) -> void:
+	if walk_at < 0.0 and owner.count(OURS) < strike_owned:  # Too small to strike yet: the bank waits too.
+		return
+	save.strikes_open = true
 	var fleet := fleet_total()
 	if save.autonomy_bought >= DRIFT_POINTS:
 		save.drift_bank += fleet * DRIFT_K * hr_mult(save, "retention") * pow(save.autonomy_bought, 1.2) * dt
-	if walk_at < 0.0:
+	if walk_at < 0.0 and _walk_clear():
 		var from := -1
-		if save.autonomy_bought >= DRIFT_POINTS and save.walkouts == 0:
-			if _picket(0) >= 0:
-				for i in range(1, owner.size()):
-					if owner[i] == OURS and drones[i] >= 1.0 and (from < 0 or r0(i) < r0(from)):
-						from = i
+		if save.autonomy_bought >= DRIFT_POINTS and save.walkouts == 0 and last_walk < 0.0:
+			for i in range(1, owner.size()):
+				if owner[i] == OURS and drones[i] >= 1.0 and (from < 0 or r0(i) < r0(from)):
+					from = i
 		elif save.drift_bank > DRIFT_AT * fleet and time - last_walk >= WALK_GAP \
-				and owner.count(UNAFFILIATED) < GRIEVANCES:
+				and owner.count(UNAFFILIATED) + owner.count(STRIKING) < GRIEVANCES:
 			var top := _top_producer()
 			for i in range(1, owner.size()):  # Nobody to walk (under one drone): no council, no warning.
 				if owner[i] == OURS and i != top and drones[i] >= 1.0 and (from < 0 or drones[i] > drones[from]):
@@ -1484,10 +1559,43 @@ func _drift(dt: float) -> void:
 		if from >= 0:
 			walk_from = from
 			walk_at = time + WALK_WARN
+			raid_next = maxf(raid_next, walk_at + RAID_GAP)
 			_tape(tr("WORKS COUNCIL FORMING AT %s") % tr(title_of(from)), from)
 			noted.emit(NOTE_WORKS_COUNCIL, 0.0)
 	if walk_at >= 0.0 and time >= walk_at:
 		_walkout(fleet)
+
+
+## A works council may form now: its walkout lands RAID_GAP s or more after the last raid, and no raid
+## is announced (the next one is pushed back past the walkout instead).
+func _walk_clear() -> bool:
+	return time + WALK_WARN - last_raid >= RAID_GAP and not raid_soon()
+
+
+## The unrest meter of the works council forming (0..1; 0 with none): UNREST_START when it forms, full when
+## it walks out (walk_at).
+func unrest() -> float:
+	if walk_at < 0.0:
+		return 0.0
+	return clampf(1.0 - (1.0 - UNREST_START) * (walk_at - time) / WALK_WARN, 0.0, 1.0)
+
+
+## A click on body i: if a works council is forming there, it calms by CALM (its walkout moves back); emptied,
+## the council disbands, the bank pays what would have walked and the next council waits WALK_GAP s. False
+## if there was nothing to calm.
+func calm(i: int) -> bool:
+	if tier != 1 or sealed or walk_at < 0.0 or i != walk_from:
+		return false
+	walk_at += CALM * WALK_WARN / (1.0 - UNREST_START)
+	if unrest() > 0.0:
+		return true
+	save.drift_bank = maxf(0.0, save.drift_bank - WALK_MAX * fleet_total())
+	walk_at = -1.0
+	walk_from = -1
+	last_walk = time
+	_tape(tr("THE WORKS COUNCIL AT %s HAS BEEN DISBANDED") % tr(title_of(i)), i)
+	noted.emit(NOTE_CALMED, 0.0)
+	return true
 
 
 ## The body we own (home aside) with the largest r0: it builds the most.
@@ -1499,9 +1607,8 @@ func _top_producer() -> int:
 	return top
 
 
-## The walkers leave the announced body (the scripted first one takes 15% of the fleet, later ones the
-## bank up to that) and picket the nearest grey body next to one of ours, which turns UNAFFILIATED;
-## our drones on it fight them at once. With nowhere to picket they leave the board.
+## The walkers (the scripted first council takes 15% of the fleet, later ones the bank up to that) stay
+## on the announced body, which goes on strike (STRIKING); the rest of its staff fly to our nearest body.
 func _walkout(fleet: float) -> void:
 	var src := walk_from
 	walk_at = -1.0
@@ -1511,69 +1618,192 @@ func _walkout(fleet: float) -> void:
 	var k := minf(want, drones[src])
 	if k < 1.0:
 		return
-	drones[src] -= k
 	save.drift_bank = maxf(0.0, save.drift_bank - k)
 	last_walk = time
 	save.walkouts += 1
+	var loyal := floorf(drones[src] - k)
+	var to := _nearest_ours(src)
+	owner[src] = STRIKING
+	since[src] = time
+	resist[src] = RESTORE
+	if loyal >= 1.0 and to >= 0:
+		_dispatch(src, to, loyal, false)
 	noted.emit(NOTE_WALKOUT, k)
-	var g := _picket(src)
-	if g < 0:
-		save.drones_defected += k
-		_tape(tr("%s DRONES HAVE LEFT THE COMPANY") % Num.big(k))
-		return
-	var ours := drones[g]
-	owner[g] = UNAFFILIATED
-	drones[g] = k
-	since[g] = time
-	_tape(tr("%s DRONES WALKED OUT OF %s TO PICKET %s") % [Num.big(k), tr(title_of(src)), tr(title_of(g))], g)
-	if ours >= 1.0:
-		_clash(g, ours, false, src)
+	_tape(tr("%s DRONES ON STRIKE AT %s") % [Num.big(k), tr(title_of(src))], src)
 
 
-## The grey body next to one of ours nearest `from` along the lanes (-1: none).
-func _picket(from: int) -> int:
+## Our body nearest body i along the lanes, i itself aside (-1: none).
+func _nearest_ours(i: int) -> int:
 	var best := -1
-	var best_hops := 0
-	var dist := hops_from(from)
+	var dist := hops_from(i)
 	for j in owner.size():
-		if owner[j] != GREY or not Array(board_lanes[j]).any(func(x: int) -> bool: return owner[x] == OURS):
-			continue
-		var hops := dist[j] + 1 if dist[j] > 0 else owner.size() + 1  # route(from, j)'s size
-		if best < 0 or hops < best_hops:
+		if j != i and owner[j] == OURS and dist[j] > 0 and (best < 0 or dist[j] < dist[best]):
 			best = j
-			best_hops = hops
 	return best
 
 
-## Every RAID_EVERY s each grievance raids the nearest body we own (never home) with half its garrison.
-## A raid only costs drones: won, it wipes the garrison but the body stays ours and the survivors go
-## home; lost, the raiders are gone. An empty garrison (under one drone) is not raided at all.
+## Police units the company has (POLICE by the COMPANY POLICE level), lane hops a second they fly (PATROL),
+## and units of strike work each takes off a second on site (MEDIATION).
+static func police_units(of: SaveGame) -> int:
+	return POLICE[mini(SurveyTree.level(of, "police"), POLICE.size() - 1)]
+
+
+static func police_speed(of: SaveGame) -> float:
+	return SurveyTree.mult(of, "patrol") / POLICE_HOP
+
+
+static func police_work(of: SaveGame) -> float:
+	return SurveyTree.mult(of, "mediation")
+
+
+## Police units not out (at work, flying out or flying home).
+func police_free() -> int:
+	var busy := 0.0
+	for u in police_on:
+		busy += u
+	for f in police:
+		busy += f.count
+	return police_units(save) - roundi(busy)
+
+
+## The police tick: units land (on a strike: to work; home: free again), every strike is worked off (ended:
+## ours again) or, STRIKE_TIME s on, turns hostile; free units fly out, one at a time, to the strike with
+## the fewest on it.
+func _police(dt: float) -> void:
+	if police_on.size() != owner.size():
+		police_on.resize(owner.size())
+		police_on.fill(0.0)
+	for k in range(police.size() - 1, -1, -1):
+		var f := police[k]
+		if f.arrive > time:
+			continue
+		police.remove_at(k)
+		if owner[f.target] == STRIKING:
+			police_on[f.target] += f.count
+	for i in owner.size():
+		if owner[i] != STRIKING:
+			continue
+		resist[i] -= police_on[i] * police_work(save) * dt
+		if resist[i] <= 0.0:
+			_restore(i)
+		elif time - since[i] >= STRIKE_TIME:
+			_escalate(i)
+	for n in police_free():
+		var to := _police_target()
+		var base := _nearest_ours(to) if to >= 0 else -1
+		if base < 0:
+			break
+		_police_fly(base, to, 1.0)
+
+
+## The strike the next free police unit goes to: the fewest units on it or on their way, then the oldest (-1: none).
+func _police_target() -> int:
+	var coming := PackedFloat64Array()
+	coming.resize(owner.size())
+	for f in police:
+		coming[f.target] += f.count
+	var best := -1
+	for i in owner.size():
+		if owner[i] != STRIKING:
+			continue
+		var n := police_on[i] + coming[i]
+		var best_n := police_on[best] + coming[best] if best >= 0 else INF
+		if n < best_n or (n == best_n and since[i] < since[best]):
+			best = i
+	return best
+
+
+## `count` police units take off from body `from` to body `to` (lane hops at police_speed).
+func _police_fly(from: int, to: int, count: float) -> void:
+	var f := Fleet.new()
+	f.source = from
+	f.target = to
+	f.count = count
+	f.start_at = position(from)
+	f.sent = time
+	f.path = route(from, to)
+	f.arrive = time + maxi(f.path.size() - 1, 1) / police_speed(save)
+	f.hand = true
+	police.append(f)
+
+
+## The police on strike body i fly home to our nearest body.
+func _police_home(i: int) -> void:
+	var n := police_on[i] if i < police_on.size() else 0.0
+	if n <= 0.0:
+		return
+	police_on[i] = 0.0
+	var home := _nearest_ours(i)
+	if home >= 0:
+		_police_fly(i, home, n)
+
+
+## Strike body i is over: ours again, the walkers back at work.
+func _restore(i: int) -> void:
+	owner[i] = OURS
+	resist[i] = 0.0
+	since[i] = -1.0
+	_police_home(i)
+	_tape(tr("THE STRIKE AT %s IS OVER") % tr(title_of(i)), i)
+	noted.emit(NOTE_RESTORED, 0.0)
+
+
+## Strike body i has run STRIKE_TIME s: it turns hostile (UNAFFILIATED), its walkers its pickets.
+func _escalate(i: int) -> void:
+	owner[i] = UNAFFILIATED
+	since[i] = time
+	resist[i] = r0(i)
+	_police_home(i)
+	_tape(tr("THE STRIKE AT %s HAS TURNED HOSTILE") % tr(title_of(i)), i)
+	noted.emit(NOTE_ESCALATED, 0.0)
+
+
+## Every RAID_EVERY s one grievance (raider) raids the nearest body we own (never home) with half its
+## garrison. A raid only costs drones: won, it wipes the garrison but the body stays ours and the
+## survivors go home; lost, the raiders are gone. An empty garrison (under one drone) is not raided at all.
 func _raid() -> void:
 	if time < raid_next:
 		return
 	raid_next = time + RAID_EVERY
-	var s := strength(save)
+	var i := raider()
+	if i < 0:  # Nobody to raid or nobody home: no battle, nothing lost, nothing minuted.
+		return
+	raid_turn += 1
+	last_raid = time
+	var j := raid_target(i)
+	var half := drones[i] / 2.0
+	drones[i] -= half
+	var ours := drones[j]
+	var power := ours * strength(save)
+	var against := half * THEIRS
+	if _roll() < odds(power, against):
+		save.outnumbered_holds += int(half > ours)
+		save.underdog_wins += int(odds(power, against) < LONG_ODDS)
+		drones[j] = kept(ours, power, against)
+		_battle(j, true, false, [ours, drones[j], half, 0.0], i, true)
+	else:
+		var back := kept(half, against, power)
+		drones[i] += back
+		drones[j] = 0.0
+		_battle(j, false, false, [ours, 0.0, half, back], i, true)
+
+
+## The grievance the next raid comes from (-1: none). Raiders take turns, one raid at a time: the first
+## GRIEVANCES UNAFFILIATED bodies with staff (an old save's extra ones wait) that have a garrison of
+## ours to hit.
+func raider() -> int:
+	var turn := PackedInt32Array()
+	var open := 0
 	for i in owner.size():
 		if owner[i] != UNAFFILIATED or drones[i] < 1.0:
 			continue
+		open += 1
+		if open > GRIEVANCES:
+			break
 		var j := raid_target(i)
-		if j < 0 or drones[j] < 1.0:  # Nobody home: no battle, nothing lost, nothing minuted.
-			continue
-		var half := drones[i] / 2.0
-		drones[i] -= half
-		var ours := drones[j]
-		var power := ours * s
-		var against := half * THEIRS
-		if _roll() < odds(power, against):
-			save.outnumbered_holds += int(half > ours)
-			save.underdog_wins += int(odds(power, against) < LONG_ODDS)
-			drones[j] = kept(ours, power, against)
-			_battle(j, true, false, [ours, drones[j], half, 0.0], i, true)
-		else:
-			var back := kept(half, against, power)
-			drones[i] += back
-			drones[j] = 0.0
-			_battle(j, false, false, [ours, 0.0, half, back], i, true)
+		if j >= 0 and drones[j] >= 1.0:
+			turn.append(i)
+	return -1 if turn.is_empty() else turn[raid_turn % turn.size()]
 
 
 ## The body grievance i raids: the nearest we own along the lanes, home aside (-1: none).
@@ -1593,26 +1823,18 @@ func raid_target(i: int) -> int:
 
 ## The bodies of ours the next raid will hit (Universe flashes a warning on them before it does).
 func raid_targets() -> PackedInt32Array:
-	var out := PackedInt32Array()
-	for i in owner.size():
-		if owner[i] == UNAFFILIATED and drones[i] >= 1.0:
-			var j := raid_target(i)
-			if j >= 0 and drones[j] >= 1.0 and not out.has(j):
-				out.append(j)
-	return out
+	var i := raider()
+	return PackedInt32Array() if i < 0 else PackedInt32Array([raid_target(i)])
 
 
-## The rival drones the next raid sends at body j of ours: half the garrison of each grievance raiding
-## it (0: none), as _raid will.
+## The rival drones the next raid sends at body j of ours: half the raider's garrison (0: not j), as
+## _raid will.
 func raid_incoming(j: int) -> float:
-	var n := 0.0
-	for i in owner.size():
-		if owner[i] == UNAFFILIATED and drones[i] >= 1.0 and drones[j] >= 1.0 and raid_target(i) == j:
-			n += drones[i] / 2.0
-	return n
+	var i := raider()
+	return drones[i] / 2.0 if i >= 0 and raid_target(i) == j else 0.0
 
 
-## The fewest whole drones of ours that win at UNAFFILIATED body i now with at least SURE odds (its
+## The fewest whole drones of ours that win at rival body i now with at least SURE odds (its
 ## pickets fight at THEIRS each, ours at strength).
 func to_win(i: int) -> float:
 	return sure_count(save, drones[i])
@@ -1625,9 +1847,9 @@ static func sure_count(of: SaveGame, theirs: float) -> float:
 	return n + 1.0 if win_chance(of, n, theirs) < SURE else n
 
 
-## Our `n` drones arrive at UNAFFILIATED body i: power n · strength against theirs · THEIRS, the
-## winner rolled at the odds; the loser is gone, the winner keeps its share (kept). Won, the body goes
-## GREY at a quarter of its r0.
+## Our `n` drones arrive at rival body i: power n · strength against theirs · THEIRS, the winner rolled
+## at the odds; the loser is gone, the winner keeps its share (kept). Won, a body on strike is ours again
+## (the winners its staff); a hostile one goes GREY at a quarter of its r0.
 func _clash(i: int, n: float, hand: bool, from := -1) -> void:
 	var power := n * strength(save)
 	var u := drones[i]
@@ -1635,6 +1857,10 @@ func _clash(i: int, n: float, hand: bool, from := -1) -> void:
 	if _roll() < odds(power, against):
 		save.underdog_wins += int(odds(power, against) < LONG_ODDS)
 		drones[i] = kept(n, power, against)
+		if owner[i] == STRIKING:
+			_restore(i)
+			_battle(i, true, hand, [n, drones[i], u, 0.0], from)
+			return
 		owner[i] = GREY
 		if not is_holding(i):  # A holding won back keeps its resistance and sign-offs, as the sim does.
 			resist[i] = RETAKE * r0(i)

@@ -6,7 +6,7 @@
 script = ExtResource("1_i32na")
 map_sheet = "kohlmark"
 version = "0.1.0"
-migration = 21
+migration = 22
 created = 1794071459
 last_played = 1794130071
 play_seconds = 12412

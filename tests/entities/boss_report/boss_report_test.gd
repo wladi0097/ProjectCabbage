@@ -215,19 +215,17 @@ func _galaxy_signed() -> SaveGame:
 	return save
 
 
-func test_the_competing_claims_note_comes_with_the_first_works_council_before_any_walkout() -> void:
+func test_the_industrial_relations_note_comes_when_strikes_open() -> void:
 	var save := _galaxy_signed()
 	assert_array(Report.due(save)).is_empty()
-	save.survey_walk_at = 12.0  # WORKS COUNCIL FORMING: announced, nobody has walked yet.
-	assert_array(Report.due(save)).is_equal(["first_opposition"])
-	assert_str(Report.report("first_opposition").body).contains("Outnumber").contains("HAZARD PAY")
+	save.strikes_open = true  # Survey._drift: STRIKE_OWNED bodies of ours.
+	assert_array(Report.due(save)).is_equal(["strike_rules"])
 
 
-func test_the_competing_claims_note_says_where_hazard_pay_appears_and_how_odds_scale() -> void:
-	var body: String = Report.report("first_opposition").body
-	assert_str(body).contains("under HUMAN RESOURCES on the SURVEY sheet").not_contains("FILE THE INCIDENTS")  # A retired card.
-	assert_str(body).contains("coin toss")
-	assert_str(body).not_contains("Take them back")  # The held bodies were never ours.
+func test_the_industrial_relations_note_explains_the_three_stages_and_what_helps() -> void:
+	var body: String = Report.report("strike_rules").body
+	assert_str(body).contains("Click the body").contains("police").contains("hostile").contains("fight")
+	assert_str(body).contains("SURVEY sheet, under INDUSTRIAL RELATIONS")
 
 
 func test_the_operating_instructions_teach_only_the_basics_and_point_to_the_help_tab() -> void:
@@ -238,23 +236,25 @@ func test_the_operating_instructions_teach_only_the_basics_and_point_to_the_help
 	assert_str(body).not_contains("converted body builds")  # Only SELF-REPLICATION CLAUSE makes bodies hire.
 
 
-func test_the_competing_claims_note_also_comes_for_a_save_already_past_the_first_walkout() -> void:
+func test_the_industrial_relations_note_also_comes_for_a_save_that_read_the_old_competing_claims() -> void:
 	var save := _galaxy_signed()
-	save.walkouts = 1
-	assert_array(Report.due(save)).is_equal(["first_opposition"])
-
-
-func test_the_competing_claims_note_comes_only_once() -> void:
-	var save := _galaxy_signed()
-	save.walkouts = 3
 	save.reports.append("first_opposition")
+	save.walkouts = 3
+	save.strikes_open = true
+	assert_array(Report.due(save)).is_equal(["strike_rules"])
+
+
+func test_the_industrial_relations_note_comes_only_once() -> void:
+	var save := _galaxy_signed()
+	save.strikes_open = true
+	save.reports.append("strike_rules")
 	assert_array(Report.due(save)).is_empty()
 
 
-func test_no_chapter_start_brings_the_competing_claims_note_back() -> void:
+func test_no_chapter_start_brings_the_industrial_relations_note_back() -> void:
 	for path: String in ChapterSelect.STARTS.slice(1):  # The first is a new game, no file.
 		var save := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-		assert_bool(Report.due(save).has("first_opposition")).override_failure_message(path).is_false()
+		assert_bool(Report.due(save).has("strike_rules")).override_failure_message(path).is_false()
 
 
 func test_the_universe_and_head_office_reports_come_when_the_galaxy_files_itself() -> void:
@@ -334,7 +334,7 @@ func test_the_survey_instructions_show_centred_and_big_even_over_the_open_survey
 
 
 func test_the_chapter_4_milestone_papers_show_centred_over_the_open_survey() -> void:
-	for id: String in ["moon_acquired", "sun_asset", "first_opposition", "universe_open", "head_office_operational", "one_percent"]:
+	for id: String in ["moon_acquired", "sun_asset", "strike_rules", "universe_open", "head_office_operational", "one_percent"]:
 		assert_bool(Report.docks(id)).override_failure_message(id).is_false()
 
 

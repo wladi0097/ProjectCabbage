@@ -14,22 +14,22 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="15_oswald"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/cabbage_icon.svg" id="16_cabbage"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/standing_order_icon.svg" id="17_overflow"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_1.wav" id="snd_tv_remote_click_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/tv_remote_click_2.wav" id="snd_tv_remote_click_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_1.wav" id="snd_card_pickup_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_2.wav" id="snd_card_pickup_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_pickup_3.wav" id="snd_card_pickup_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_1.wav" id="snd_deed_slide_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_2.wav" id="snd_deed_slide_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_slide_3.wav" id="snd_deed_slide_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_1.wav" id="snd_console_denied_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/console_denied_2.wav" id="snd_console_denied_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_refused_1.wav" id="snd_survey_refused_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_refused_2.wav" id="snd_survey_refused_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_clear.wav" id="snd_schedule_clear"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/chalk_tap_1.wav" id="snd_chalk_tap_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/chalk_tap_2.wav" id="snd_chalk_tap_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/war_strike_1.wav" id="snd_war_strike_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/war_strike_2.wav" id="snd_war_strike_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/war_won.wav" id="snd_war_won"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_fight_1.wav" id="snd_survey_fight_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_fight_2.wav" id="snd_survey_fight_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_raid_tick_1.wav" id="snd_survey_raid_tick_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_raid_tick_2.wav" id="snd_survey_raid_tick_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_won.wav" id="snd_survey_won"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_1.wav" id="snd_deed_stamp_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_stamp_2.wav" id="snd_deed_stamp_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/fine_notice_1.wav" id="snd_fine_notice_1"]
@@ -42,7 +42,7 @@
 [ext_resource type="Theme" path="res://entities/telescope/telescope_theme.tres" id="20_scope"]
 [ext_resource type="PackedScene" path="res://entities/telescope/card_row.tscn" id="21_row"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/planet_icon.svg" id="22_planet"]
-[ext_resource type="PackedScene" path="res://entities/telescope/map_card.tscn" id="23_map_card"]
+[ext_resource type="PackedScene" path="res://entities/telescope/send_card.tscn" id="23_send_card"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/cancel.svg" id="24_cancel"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/effects/survey_lost_1.wav" id="snd_survey_lost_1"]
@@ -80,7 +80,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/field_line_relay_3.wav" id="snd_field_line_relay_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_refuse_1.wav" id="snd_deed_refuse_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/deed_refuse_2.wav" id="snd_deed_refuse_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/survey_convert_loop.wav" id="snd_survey_convert_loop"]
 
 [sub_resource type="ShaderMaterial" id="FocusMat"]
 shader = ExtResource("3_focus")
@@ -92,12 +91,6 @@ streams_count = 3
 stream_0/stream = ExtResource("6_tick1")
 stream_1/stream = ExtResource("7_tick2")
 stream_2/stream = ExtResource("8_tick3")
-
-[sub_resource type="AudioStreamRandomizer" id="SndHandle"]
-random_pitch = 1.08
-streams_count = 2
-stream_0/stream = ExtResource("snd_tv_remote_click_1")
-stream_1/stream = ExtResource("snd_tv_remote_click_2")
 
 [sub_resource type="AudioStreamRandomizer" id="SndGrab"]
 random_pitch = 1.08
@@ -116,8 +109,8 @@ stream_2/stream = ExtResource("snd_deed_slide_3")
 [sub_resource type="AudioStreamRandomizer" id="SndRefused"]
 random_pitch = 1.08
 streams_count = 2
-stream_0/stream = ExtResource("snd_console_denied_1")
-stream_1/stream = ExtResource("snd_console_denied_2")
+stream_0/stream = ExtResource("snd_survey_refused_1")
+stream_1/stream = ExtResource("snd_survey_refused_2")
 
 [sub_resource type="AudioStreamRandomizer" id="SndStanding"]
 random_pitch = 1.08
@@ -128,8 +121,14 @@ stream_1/stream = ExtResource("snd_chalk_tap_2")
 [sub_resource type="AudioStreamRandomizer" id="SndFight"]
 random_pitch = 1.08
 streams_count = 2
-stream_0/stream = ExtResource("snd_war_strike_1")
-stream_1/stream = ExtResource("snd_war_strike_2")
+stream_0/stream = ExtResource("snd_survey_fight_1")
+stream_1/stream = ExtResource("snd_survey_fight_2")
+
+[sub_resource type="AudioStreamRandomizer" id="SndRaidTick"]
+random_pitch = 1.04
+streams_count = 2
+stream_0/stream = ExtResource("snd_survey_raid_tick_1")
+stream_1/stream = ExtResource("snd_survey_raid_tick_2")
 
 [sub_resource type="AudioStreamRandomizer" id="SndCaptured"]
 random_pitch = 1.08
@@ -318,12 +317,10 @@ theme_override_constants/separation = 4
 [node name="Columns" type="HBoxContainer" parent="View/Owned/Rows"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="Purse" type="MarginContainer" parent="View/Owned/Rows/Columns"]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.8
 size_flags_vertical = 4
 mouse_filter = 2
 
@@ -345,8 +342,8 @@ horizontal_alignment = 1
 
 [node name="PurseCoins" type="Label" parent="View/Owned/Rows/Columns/Purse/Grid"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
 theme_override_font_sizes/font_size = 21
@@ -362,8 +359,8 @@ horizontal_alignment = 1
 
 [node name="PurseFindings" type="Label" parent="View/Owned/Rows/Columns/Purse/Grid"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.1, 0.5, 0.62, 1)
 theme_override_font_sizes/font_size = 21
@@ -381,8 +378,8 @@ stretch_mode = 5
 
 [node name="PurseCabbages" type="Label" parent="View/Owned/Rows/Columns/Purse/Grid"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.25, 0.55, 0.1, 1)
 theme_override_font_sizes/font_size = 21
@@ -544,7 +541,7 @@ theme_override_constants/separation = 12
 
 [node name="SendLabel" type="Label" parent="View/SendBar/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 text = "SEND 100 %"
 vertical_alignment = 1
@@ -561,6 +558,12 @@ step = 5.0
 value = 100.0
 tick_count = 20
 ticks_on_borders = true
+
+[node name="SendDivider" type="VSeparator" parent="View/SendBar/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
 
 [node name="OverflowMode" type="Button" parent="View/SendBar/Row"]
 metadata/feel_quiet = true
@@ -597,7 +600,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SendCard" parent="View" instance=ExtResource("23_map_card")]
+[node name="SendCard" parent="View" instance=ExtResource("23_send_card")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
@@ -726,11 +729,6 @@ bus = &"SfxSpace"
 
 [node name="Sounds" type="Node" parent="View"]
 
-[node name="Handle" type="AudioStreamPlayer" parent="View/Sounds"]
-stream = SubResource("SndHandle")
-volume_db = 2.5
-bus = &"SfxSpace"
-
 [node name="Grab" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndGrab")
 volume_db = -0.5
@@ -743,7 +741,7 @@ bus = &"SfxSpace"
 
 [node name="Refused" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndRefused")
-volume_db = -8.0
+volume_db = -10.5
 bus = &"SfxSpace"
 
 [node name="Cancel" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -753,17 +751,17 @@ bus = &"SfxSpace"
 
 [node name="Standing" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndStanding")
-volume_db = -13.5
+volume_db = -8.5
 bus = &"SfxSpace"
 
 [node name="Fight" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndFight")
-volume_db = 2.5
+volume_db = -7.5
 bus = &"SfxSpace"
 
 [node name="Won" type="AudioStreamPlayer" parent="View/Sounds"]
-stream = ExtResource("snd_war_won")
-volume_db = -3.0
+stream = ExtResource("snd_survey_won")
+volume_db = -10.5
 max_polyphony = 2
 bus = &"SfxSpace"
 
@@ -784,9 +782,34 @@ stream = SubResource("SndRaid")
 volume_db = -1.0
 bus = &"SfxSpace"
 
+[node name="RaidTick" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndRaidTick")
+volume_db = -9.5
+bus = &"SfxSpace"
+
 [node name="Tab" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndTab")
 volume_db = -1.0
+bus = &"SfxSpace"
+
+[node name="Calm" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = SubResource("SndTab")
+volume_db = -6.0
+bus = &"SfxSpace"
+
+[node name="Calmed" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_picket_cleared_2")
+volume_db = -9.0
+bus = &"SfxSpace"
+
+[node name="Restored" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_won")
+volume_db = -9.0
+bus = &"SfxSpace"
+
+[node name="Escalated" type="AudioStreamPlayer" parent="View/Sounds"]
+stream = ExtResource("snd_survey_raid_tick_1")
+volume_db = -6.0
 bus = &"SfxSpace"
 
 [node name="SheetOut" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -801,7 +824,7 @@ bus = &"SfxSpace"
 
 [node name="Arrive" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndArrive")
-volume_db = -11.0
+volume_db = -5.0
 max_polyphony = 3
 bus = &"SfxSpace"
 
@@ -823,7 +846,7 @@ bus = &"SfxSpace"
 
 [node name="Complete" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = ExtResource("snd_survey_complete")
-volume_db = 0.0
+volume_db = 2.5
 bus = &"SfxSpace"
 
 [node name="OnePercent" type="AudioStreamPlayer" parent="View/Sounds"]
@@ -877,9 +900,4 @@ bus = &"SfxSpace"
 [node name="Taken" type="AudioStreamPlayer" parent="View/Sounds"]
 stream = SubResource("SndTaken")
 volume_db = -6.5
-bus = &"SfxSpace"
-
-[node name="ConvertLoop" type="AudioStreamPlayer" parent="View"]
-stream = ExtResource("snd_survey_convert_loop")
-volume_db = -15.0
 bus = &"SfxSpace"

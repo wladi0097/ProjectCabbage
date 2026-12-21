@@ -509,17 +509,30 @@ func test_a_plain_drag_from_the_body_still_sends_every_drone() -> void:
 	assert_float(_input.survey.fleets[0].count).is_equal(100.0)
 
 
-func test_each_overflow_send_glides_along_its_route_from_source_to_target_and_then_rests() -> void:
-	var s := Survey.new()
-	s.time = 10.0
-	assert_float(SurveyInput.flow(s, 0)).is_equal(-1.0)  # Never sent.
-	s.standing_fired[0] = 10.0
-	assert_float(SurveyInput.flow(s, 0)).is_equal(0.0)  # Leaves the source.
-	s.time = 10.0 + SurveyInput.PULSE * 0.5
-	assert_float(SurveyInput.flow(s, 0)).is_equal_approx(0.5, 0.001)  # Halfway, gliding with the clock.
-	s.time = 10.0 + SurveyInput.PULSE + 0.01
-	assert_float(SurveyInput.flow(s, 0)).is_equal(-1.0)  # Arrived: the route rests dim.
-	assert_bool(SurveyInput.PULSE < Survey.AUTO_PERIOD).is_true()  # Done before the next send.
+## User 2026-12-21: the OVERFLOW flow stuttered (a band restarted on every send). It is now one endless
+## stream, a pure function of place and clock.
+func test_overflow_routes_stream_dashes_from_source_to_target_in_an_endless_loop_without_a_jump() -> void:
+	var period := 1.0 / SurveyInput.FLOW_HZ
+	var speed := SurveyInput.FLOW_SPACING * SurveyInput.FLOW_HZ  # Shaft widths a second.
+	for along: float in [0.0, 3.3, 41.7]:
+		for t: float in [0.0, 1.234, 999.9]:
+			var ink := SurveyInput.flow_ink(along, t)
+			assert_float(SurveyInput.flow_ink(along, t + period)).is_equal_approx(ink, 0.0001)  # Loops in time.
+			assert_float(SurveyInput.flow_ink(along + SurveyInput.FLOW_SPACING, t)).is_equal_approx(ink, 0.0001)
+			assert_float(SurveyInput.flow_ink(along + speed * 0.3, t + 0.3)).is_equal_approx(ink, 0.0001)  # Moves to the target.
+	var step := 1.0 / 240.0
+	var biggest := 0.0
+	for k in 1000:  # Over 4 loops, every frame close to the last: no restart, no hitch at the wrap.
+		biggest = maxf(biggest, absf(SurveyInput.flow_ink(5.0, (k + 1) * step) - SurveyInput.flow_ink(5.0, k * step)))
+	assert_float(biggest).is_less(0.08)
+	assert_float(fmod(SurveyInput.FLOW_HZ * 3600.0, 1.0)).is_equal(0.0)  # The shader's hourly TIME rollover is seamless.
+
+
+func test_the_drawn_overflow_flow_matches_the_rule() -> void:
+	await _galaxy()
+	var ink := (_universe.get_node("SurveyInput/Standing") as GeometryInstance3D).material_override as ShaderMaterial
+	assert_float(ink.get_shader_parameter("spacing")).is_equal(SurveyInput.FLOW_SPACING)
+	assert_float(ink.get_shader_parameter("hz")).is_equal(SurveyInput.FLOW_HZ)
 
 
 func test_the_overflow_lessons_route_breathes_in_and_out_instead_of_switching() -> void:
@@ -595,3 +608,35 @@ func test_during_overflows_lesson_a_route_onto_any_body_but_the_target_is_refuse
 	assert_int(_input.survey.standing[0]).is_equal(-1)
 	assert_str(_input.refusal).is_equal(Survey.OVERFLOW_FIRST)
 	assert_bool(_input.survey.overflow_teaching()).is_true()
+
+
+func test_a_click_on_a_body_with_a_works_council_calms_it_and_sends_nothing() -> void:
+	await _board()
+	var survey := _input.survey
+	var mars := (_universe.get_node("Tiers/System/Mars") as Planet).index
+	survey.tier = 1  # Councils form on the GALAXY board only; the SYSTEM board stands in for its click.
+	survey.owner[mars] = Survey.OURS
+	survey.walk_from = mars
+	survey.walk_at = survey.time + Survey.WALK_WARN * 0.5
+	var was := survey.unrest()
+	var heard: Array[StringName] = []
+	_input.gestured.connect(func(what: StringName) -> void: heard.append(what))
+	assert_bool(_input.calm(_universe.get_node("Tiers/System/Mars") as Planet)).is_true()
+	assert_float(survey.unrest()).is_less(was)
+	assert_array(heard).contains([&"Calm"])
+	assert_bool(_input.calm(_universe.get_node("Tiers/System/Earth") as Planet)).is_false()  # No council there.
+
+
+func test_each_click_that_calms_a_council_bursts_a_ripple_off_the_body() -> void:
+	await _board()
+	var survey := _input.survey
+	var mars := _universe.get_node("Tiers/System/Mars") as Planet
+	var earth := _universe.get_node("Tiers/System/Earth") as Planet
+	survey.tier = 1
+	survey.owner[mars.index] = Survey.OURS
+	survey.walk_from = mars.index
+	survey.walk_at = survey.time + Survey.WALK_WARN * 0.5
+	_input.calm(mars)
+	assert_bool(mars.burst_shown()).is_true()
+	_input.calm(earth)  # No council there: nothing to burst.
+	assert_bool(earth.burst_shown()).is_false()

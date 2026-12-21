@@ -377,7 +377,7 @@ func test_the_orange_header_is_as_muted_as_the_green_one_and_the_dark_body_is_un
 func test_cards_that_need_the_war_card_only_for_their_timing_but_do_office_work_are_office_cards() -> void:
 	for id: String in ["no_taxes", "ops_review_1", "ops_review_2", "annexed_grid", "print_numbers", "critical_mass",
 			"nuclear_research", "isotope_seed", "enrichment_cascade",
-			"pressure_vessel", "nuclear_family", "degenerate_matter", "no_bad_cabbages"]:
+			"pressure_vessel", "degenerate_matter", "no_bad_cabbages"]:
 		var data := UpgradeDesk.card_data(id)
 		assert_bool(UpgradeCard.war_card(data)).override_failure_message(id).is_true()  # Still on the war line by `needs`.
 		assert_int(UpgradeCard.kind_of(data)).override_failure_message(id).is_equal(UpgradeCard.Kind.OFFICE)

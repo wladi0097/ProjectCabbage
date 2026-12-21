@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Tap marks: short strokes up and right of a fingertip at the centre (clear of the slip it taps), flashing on each press of the calm hint's hand
+       (Planet Body/TapMarks). White with a black rim, like tap.svg: a modulate inks them. -->
+  <defs>
+    <g id="marks" stroke-linecap="round">
+      <line x1="32" y1="16" x2="32" y2="5"/>
+      <line x1="43.5" y1="20.5" x2="51" y2="13"/>
+      <line x1="48" y1="32" x2="59" y2="32"/>
+    </g>
+  </defs>
+  <use href="#marks" stroke="#000" stroke-width="9"/>
+  <use href="#marks" stroke="#fff" stroke-width="4"/>
+</svg>

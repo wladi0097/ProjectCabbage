@@ -334,11 +334,12 @@ static func bodies_per_minute(save: SaveGame) -> float:
 	return 60.0 / (sqrt(2.0 * ratio / (Survey.conversion_rate(save) * build)) + flight)
 
 
-## Our drones on the board: every garrison not UNAFFILIATED, plus those in flight (save.survey_away).
+## Our drones on the board: every garrison not held against us (UNAFFILIATED, STRIKING), plus those in flight
+## (save.survey_away).
 static func drones_total(save: SaveGame) -> float:
 	var total := save.survey_away
 	for i in save.survey_drones.size():
-		if i >= save.survey_owner.size() or save.survey_owner[i] != Survey.UNAFFILIATED:
+		if i >= save.survey_owner.size() or save.survey_owner[i] not in [Survey.UNAFFILIATED, Survey.STRIKING]:
 			total += save.survey_drones[i]
 	return total
 

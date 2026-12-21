@@ -2474,6 +2474,37 @@ func test_an_old_save_that_bought_the_retired_commendation_tree_points_and_the_s
 	assert_int(old.findings).is_equal(900000 + 1 + 1500000 + 4000000 + 5000000)  # Refunded once.
 
 
+func test_an_old_save_that_bought_the_nuclear_family_keeps_its_workers_and_gets_the_price_back_once() -> void:
+	var old := SaveGame.new()
+	old.migration = 21
+	old.storage_cap = 1_000_000
+	old.stamped = PackedStringArray(["nuclear_research", "isotope_seed", "nuclear_family"])
+	old.offered = PackedStringArray(["nuclear_family"])
+	old.farm_hands = 8
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.stamped)).is_equal(["nuclear_research", "isotope_seed"])
+	assert_array(Array(old.offered)).is_empty()
+	assert_int(old.farm_hands).is_equal(8)
+	for id: String in FarmTree.node_data("hand_6").needs:  # The seed alone opens the sixth hand now.
+		assert_bool(old.stamped.has(id)).override_failure_message(id).is_true()
+	assert_int(old.coins).is_equal(45000000)
+	assert_int(old.findings).is_equal(7400000)
+	assert_int(old.stock).is_equal(10 + 835000)
+	UpgradeDesk.migrate(old)
+	assert_int(old.coins).is_equal(45000000)  # Refunded once.
+
+
+func test_an_old_save_with_the_nuclear_family_only_on_offer_just_loses_the_offer() -> void:
+	var old := SaveGame.new()
+	old.migration = 21
+	old.stamped = PackedStringArray(["nuclear_research", "isotope_seed"])
+	old.offered = PackedStringArray(["nuclear_family", "enrichment_cascade"])
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.offered)).is_equal(["enrichment_cascade"])
+	assert_int(old.coins).is_equal(0)
+	assert_int(old.findings).is_equal(0)
+
+
 func test_an_old_save_that_bought_none_of_the_commendation_system_gets_nothing_back() -> void:
 	var old := SaveGame.new()
 	old.migration = 20
@@ -2638,13 +2669,13 @@ func test_the_research_light_card_is_an_optional_findings_card_dealt_with_briber
 # ---- Chapter 4, part 0: NUCLEAR ----
 
 const NUCLEAR := ["print_numbers", "critical_mass", "nuclear_research", "inaction", "isotope_seed",
-		"enrichment_cascade", "pressure_vessel", "nuclear_family", "degenerate_matter"]
+		"enrichment_cascade", "pressure_vessel", "degenerate_matter"]
 ## Chapter 4's small tree (2026-11-20, reordered 2026-11-28; HALF-LIFE ACCOUNTING and LEAD-LINED STORAGE
 ## dropped 2026-12-20, their rows open with NUCLEAR RESEARCH): what each card needs.
 const NUCLEAR_TREE := {print_numbers = ["stars"], critical_mass = ["stars"],
 		nuclear_research = ["critical_mass", "print_numbers"], inaction = ["nuclear_research"], isotope_seed = ["nuclear_research"],
 		enrichment_cascade = ["isotope_seed"],
-		pressure_vessel = ["enrichment_cascade"], nuclear_family = ["isotope_seed"], degenerate_matter = ["pressure_vessel", "nuclear_family"]}
+		pressure_vessel = ["enrichment_cascade"], degenerate_matter = ["pressure_vessel"]}
 
 
 ## Every card `id` waits for, all the way up its `needs`.
@@ -2723,7 +2754,7 @@ func test_after_nuclear_research_two_or_three_nuclear_forms_lie_in_the_tray_at_o
 	stamped.append_array(["print_numbers", "critical_mass", "nuclear_research"])
 	assert_array(_next(stamped)).contains(["inaction", "isotope_seed"])
 	stamped.append_array(["inaction", "isotope_seed"])
-	assert_array(_next(stamped)).contains(["enrichment_cascade", "nuclear_family"])
+	assert_array(_next(stamped)).contains(["enrichment_cascade"])
 
 
 func test_the_chapter_4_tray_offers_two_or_more_forms_most_of_the_way_to_the_launch_and_the_last_join() -> void:
@@ -2848,7 +2879,7 @@ func test_the_first_rocket_part_needs_the_stars_card_that_brings_the_telescope_a
 
 func test_the_rocket_is_complete_before_the_nuclear_hours_second_half() -> void:
 	# The space stage runs beside the nuclear hour: no part waits for a card after CRITICAL MASS.
-	var late := ["isotope_seed", "enrichment_cascade", "pressure_vessel", "nuclear_family", "degenerate_matter"]
+	var late := ["isotope_seed", "enrichment_cascade", "pressure_vessel", "degenerate_matter"]
 	for id: String in ROCKET:
 		for need: String in _ancestors(id):
 			assert_bool(need in late).override_failure_message("%s waits for %s" % [id, need]).is_false()

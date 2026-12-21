@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_t3ft5")
 version = "0.1.0"
-migration = 21
+migration = 22
 created = 1794071459
 last_played = 1794130071
 play_seconds = 26855
@@ -151,7 +151,7 @@ farm_slots = 6
 farm_seed_clocks = Array[PackedFloat32Array]([PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()])
 farm_seed_golden = Array[PackedByteArray]([PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray(), PackedByteArray()])
 farm_square_seeds = PackedInt32Array()
-reports = PackedStringArray("welcome", "pack_pressure", "mood_drift", "window_split", "rotten_units", "manager_quota", "supply_warning", "supply_shock", "supply_squeeze", "overripe", "promotion", "street_volatility", "invest_in_growth", "first_farm", "no_more_sellers", "home_country", "bigger_armies_memo", "moon_acquired", "sun_asset", "galaxy_open", "first_opposition")
+reports = PackedStringArray("welcome", "pack_pressure", "mood_drift", "window_split", "rotten_units", "manager_quota", "supply_warning", "supply_shock", "supply_squeeze", "overripe", "promotion", "street_volatility", "invest_in_growth", "first_farm", "no_more_sellers", "home_country", "bigger_armies_memo", "moon_acquired", "sun_asset", "galaxy_open", "first_opposition", "strike_rules")
 survey_tier = 2
 bodies_converted = 59
 survey_owner = PackedByteArray()

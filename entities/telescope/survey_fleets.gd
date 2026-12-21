@@ -14,7 +14,8 @@ extends MultiMeshInstance3D
 const LIFT := 0.6
 const ARC := 2.0
 ## OVERFLOW's freighters (Universe's `Cargo`, a fleet not sent by hand) fly straight and low: no arc, at
-## CARGO_LIFT over the board, so they never read as a drag's interns.
+## CARGO_LIFT over the board, so they never read as a drag's interns; their mesh (universe.tscn's `Cargo`)
+## is about half a hand-sent ship's size and their ink dimmed, so the hand-sent fleets stay the eye-catcher.
 const CARGO_LIFT := 0.25
 ## At most this many ships per faction (the rest of a big fleet is understood).
 const MAX_SPECKS := 200

@@ -684,6 +684,7 @@ func galaxy(cards: Array[String] = [], taught := true) -> Survey:
 	s.load_from(save)
 	s._start(1)
 	s.write(save)
+	s.strike_owned = 0  # The 16-body lane board never reaches 20: strike from the start.
 	return s
 
 
@@ -876,26 +877,118 @@ func walking(bank: float) -> Survey:
 func test_a_walkout_takes_the_drift_bank_but_never_more_than_fifteen_percent_of_the_fleet() -> void:
 	var s := walking(5000.0)
 	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
-	assert_float(300.0 - s.drones[1]).is_equal_approx(0.15 * 1200.0, 1e-6)
+	assert_float(s.drones[1]).is_equal_approx(0.15 * 1200.0, 1.0)  # The walkers stay on the body, on strike.
 	var small := walking(70.0)
 	run_until(small, func() -> bool: return small.save.walkouts == 2, 20.0)
-	var walked := 300.0 - small.drones[1]
-	assert_float(walked).is_greater(70.0)  # The bank keeps growing during the 10 s warning.
+	var walked := small.drones[1]
+	assert_float(walked).is_greater(70.0)  # The bank keeps growing during the warning.
 	assert_float(walked).is_less(0.15 * 1200.0)
 	assert_float(small.save.drift_bank).is_equal(0.0)
 
 
-func test_no_walkout_is_announced_with_three_grievances_open() -> void:
+func test_no_walkout_is_announced_with_two_wars_open() -> void:
 	var s := walking(5000.0)
-	for i: int in [2, 5, 7]:
+	for i: int in [2, 5]:
 		s.owner[i] = Survey.UNAFFILIATED
 		s.since[i] = 0.0
 	s.step(11.0)
 	assert_float(s.walk_at).is_equal(-1.0)
 	assert_bool(on_tape(s, "WORKS COUNCIL")).is_false()
-	s.owner[7] = Survey.GREY
+	s.owner[5] = Survey.GREY
 	s.step(0.1)
 	assert_float(s.walk_at).is_greater(0.0)
+
+
+func test_no_strike_comes_before_we_own_seventeen_bodies_and_the_bank_waits_till_then() -> void:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.tooltips_seen.append(Survey.OVERFLOW_SEEN)
+	save.autonomy_bought = 2
+	save.walkouts = 1
+	var s := watched(Survey.new())
+	s.load_board(galaxy_planets())  # The real 38-body GALAXY.
+	s.load_from(save)
+	s._start(1)
+	s.drones[0] = 900.0
+	own(s, range(1, Survey.STRIKE_OWNED - 1), 300.0)  # 16 with home.
+	s.save.drift_bank = 0.0
+	s.step(30.0)
+	assert_int(Survey.STRIKE_OWNED).is_equal(17)
+	assert_int(s.owner.count(Survey.OURS)).is_equal(16)
+	assert_float(s.walk_at).is_equal(-1.0)
+	assert_float(s.save.drift_bank).is_equal(0.0)
+	s.save.drift_bank = 5000.0
+	s.step(1.0)
+	assert_float(s.walk_at).is_equal(-1.0)  # A full bank, still no works council.
+	own(s, [Survey.STRIKE_OWNED - 1], 300.0)  # The 17th.
+	s.step(0.1)
+	assert_float(s.walk_at).is_greater(0.0)
+
+
+## Three grievances next to garrisons of ours: PEA-SEUS B (2), 5 and 7, each with staff to raid.
+func three_wars() -> Survey:
+	var s := galaxy()
+	own(s, [1, 4, 6, 8, 3], 200.0)
+	for i: int in [2, 5, 7]:
+		s.owner[i] = Survey.UNAFFILIATED
+		s.drones[i] = 40.0
+		s.since[i] = 0.0
+	return s
+
+
+func test_raids_come_one_at_a_time_never_two_at_once() -> void:
+	var s := three_wars()
+	var at: Array[float] = []
+	s.fought.connect(func(f: Survey.Fight) -> void: at.append(f.at))
+	for k in 4000:
+		s.step(0.05)
+		for i: int in [2, 5, 7]:
+			s.drones[i] = 40.0
+		assert_int(s.raid_targets().size()).is_less_equal(1)
+	assert_int(at.size()).is_greater(3)
+	for k in range(1, at.size()):
+		assert_float(at[k] - at[k - 1]).is_greater_equal(Survey.RAID_GAP)
+
+
+func test_raids_come_less_often_than_one_per_grievance_every_twenty_seconds() -> void:
+	var s := three_wars()
+	var n := [0]
+	s.fought.connect(func(_f: Survey.Fight) -> void: n[0] += 1)
+	for k in 2400:  # 120 s
+		s.step(0.05)
+		for i: int in [2, 5, 7]:
+			s.drones[i] = 40.0
+	assert_int(n[0]).is_between(2, 3)  # It was 3 a grievance every 60 s: 18 here.
+
+
+func test_an_old_save_with_three_wars_raids_only_from_the_first_two() -> void:
+	var s := three_wars()
+	s.write(s.save)
+	var loaded := LaneBoard.on(Survey.new())
+	loaded.load_from(s.save)
+	var from := {}
+	loaded.fought.connect(func(f: Survey.Fight) -> void: from[f.from] = true)
+	for k in 6000:
+		loaded.step(0.05)
+		for i: int in [2, 5, 7]:
+			loaded.drones[i] = 40.0
+	assert_int(loaded.owner.count(Survey.UNAFFILIATED)).is_equal(3)
+	assert_array(from.keys()).contains_exactly_in_any_order([2, 5])
+
+
+func test_a_works_council_never_walks_out_within_twenty_seconds_of_a_raid() -> void:
+	var s := walking(0.0)  # An empty bank: no council until the raid is fought.
+	s.owner[2] = Survey.UNAFFILIATED
+	s.drones[2] = 40.0
+	s.raid_next = s.time + 0.1
+	s.step(0.2)
+	assert_float(s.last_raid).is_equal_approx(s.time, 0.2)
+	var raid := s.last_raid
+	s.save.drift_bank = 5000.0
+	run_until(s, func() -> bool: return s.walk_at >= 0.0, 60.0)
+	assert_float(s.walk_at).is_greater(0.0)
+	assert_float(s.walk_at - raid).is_greater_equal(Survey.RAID_GAP - 1e-6)
+	assert_float(s.raid_next - s.walk_at).is_greater_equal(Survey.RAID_GAP - 1e-6)
 
 
 func test_walkouts_come_at_least_forty_five_seconds_apart() -> void:
@@ -909,33 +1002,32 @@ func test_walkouts_come_at_least_forty_five_seconds_apart() -> void:
 	assert_float(s.walk_at).is_greater(0.0)
 
 
-func test_a_walkout_never_takes_a_body_we_own() -> void:
-	var s := walking(5000.0)
-	var ours := s.owner.count(Survey.OURS)
-	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
-	assert_int(s.owner.count(Survey.OURS)).is_equal(ours)
-	assert_int(s.owner[1]).is_equal(Survey.OURS)
-	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(1)
-
-
-func test_walkers_who_leave_a_body_picket_the_nearest_grey_body() -> void:
+func test_a_walkout_puts_the_body_itself_on_strike_and_its_loyal_staff_fly_to_our_nearest_body() -> void:
 	var s := walking(5000.0)
 	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
-	# From PEA-SEUS A the grey bodies one lane away are PEA-SEUS B (2) and TOMATO ACCOUNTS A (10).
-	assert_int(s.owner[2]).is_equal(Survey.UNAFFILIATED)
-	assert_float(s.drones[2]).is_equal_approx(0.15 * 1200.0, 1e-6)
-	assert_float(s.since[2]).is_equal_approx(s.time, 0.06)
-	assert_bool(on_tape(s, "TO PICKET PEA-SEUS B")).is_true()
+	assert_int(s.owner[1]).is_equal(Survey.STRIKING)
+	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(0)  # Not hostile yet.
+	assert_float(s.since[1]).is_equal_approx(s.time, 0.06)
+	var loyal := s.fleets.filter(func(f: Survey.Fleet) -> bool: return f.source == 1)
+	assert_int(loyal.size()).is_equal(1)
+	assert_int(loyal[0].target).is_equal(0)  # PEA-SEUS A's nearest body of ours: home.
+	assert_float(loyal[0].count).is_equal(floorf(300.0 - 0.15 * 1200.0))
 
 
-func test_walkers_with_no_grey_body_to_picket_leave_the_board() -> void:
+func test_a_body_on_strike_hires_nobody_and_its_walkers_are_not_our_fleet() -> void:
 	var s := walking(5000.0)
-	own(s, range(2, 15), 10.0)
-	s.owner[LaneBoard.BOSS] = Survey.UNAFFILIATED  # Held by nobody with staff: no seal, no raid.
+	s.save.stamped.append("replication_clause")
 	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
-	assert_int(s.save.walkouts).is_equal(2)
-	assert_int(s.owner.count(Survey.UNAFFILIATED)).is_equal(1)
-	assert_float(s.save.drones_defected).is_greater(1.0)
+	var walkers := s.drones[1]
+	s.step(1.0)
+	assert_float(s.drones[1]).is_equal(walkers)
+	assert_int(s.hiring_state(1)).is_equal(Planet.HIRE_NONE)
+	var ours := 0.0
+	for f in s.fleets:
+		ours += f.count
+	for i in s.owner.size():
+		ours += s.drones[i] if i != 1 else 0.0
+	assert_float(s.fleet_total()).is_equal_approx(ours, 1e-6)
 
 
 func test_a_walkout_never_picks_home_or_the_top_producer() -> void:
@@ -959,11 +1051,12 @@ func test_the_first_walkout_is_scripted_at_the_second_point() -> void:
 	s.step(0.1)
 	assert_int(s.walk_from).is_equal(1)  # The smallest body we own with staff to walk.
 	assert_bool(on_tape(s, "WORKS COUNCIL FORMING AT PEA-SEUS A")).is_true()
-	s.step(9.8)
-	assert_int(s.save.walkouts).is_equal(0)  # The usual 10 s warning.
+	s.step(Survey.WALK_WARN - 0.2)
+	assert_int(s.save.walkouts).is_equal(0)  # The usual warning.
 	s.step(0.3)
 	assert_int(s.save.walkouts).is_equal(1)
-	assert_float(s.drones[1]).is_equal_approx(500.0 - 0.15 * 1550.0, 1e-6)
+	assert_float(s.drones[1]).is_equal_approx(0.15 * 1550.0, 1.0)  # The walkers, on strike there.
+	assert_int(s.owner[1]).is_equal(Survey.STRIKING)
 
 
 func test_raids_never_hit_home() -> void:
@@ -971,11 +1064,11 @@ func test_raids_never_hit_home() -> void:
 	s.drones[0] = 10.0
 	s.owner[1] = Survey.UNAFFILIATED
 	s.drones[1] = 100.0
-	s.step(20.0)
+	s.step(Survey.RAID_EVERY)
 	assert_float(s.drones[0]).is_equal(10.0)
 	assert_float(s.drones[1]).is_equal(100.0)
 	own(s, [4], 5.0)
-	s.step(20.0)
+	s.step(Survey.RAID_EVERY)
 	assert_float(s.drones[0]).is_equal(10.0)
 	assert_int(s.save.battles_lost).is_equal(1)
 
@@ -991,7 +1084,7 @@ func raided(garrison: float, cards: Array[String] = []) -> Survey:
 
 func test_a_winning_raid_costs_drones_but_never_the_body() -> void:
 	var s := raided(10.0)
-	s.step(20.0)
+	s.step(Survey.RAID_EVERY)
 	assert_int(s.owner[1]).is_equal(Survey.OURS)
 	assert_float(s.drones[1]).is_equal(0.0)
 	assert_int(s.save.battles_lost).is_equal(1)
@@ -999,7 +1092,7 @@ func test_a_winning_raid_costs_drones_but_never_the_body() -> void:
 
 func test_winning_raiders_go_back_to_their_body() -> void:
 	var s := raided(10.0)
-	s.step(20.0)
+	s.step(Survey.RAID_EVERY)
 	assert_float(s.drones[2]).is_equal_approx(50.0 + Survey.kept(50.0, 50.0 * 1.75, 10.0), 1e-9)
 
 
@@ -1515,7 +1608,7 @@ func test_a_new_decimal_place_puts_no_line_on_the_tape() -> void:
 func test_a_raid_on_an_empty_garrison_is_no_battle_and_prints_nothing() -> void:
 	var s := raided(0.5)
 	var lines := tape_lines(s).size()
-	s.step(20.0)
+	s.step(Survey.RAID_EVERY)
 	assert_int(s.save.battles_lost + s.save.battles_won).is_equal(0)
 	assert_int(tape_lines(s).size()).is_equal(lines)
 	assert_float(s.drones[2]).is_equal(100.0)  # The raiders never left.
@@ -2047,7 +2140,7 @@ func test_a_raid_is_sent_to_the_view_with_the_sims_result_and_hits_the_warned_bo
 	var got: Array[Survey.Fight] = []
 	s.fought.connect(func(f: Survey.Fight) -> void: got.append(f))
 	assert_array(Array(s.raid_targets())).is_equal([1])
-	s.step(20.0)
+	s.step(Survey.RAID_EVERY)
 	assert_int(got.size()).is_equal(1)
 	assert_int(got[0].body).is_equal(1)
 	assert_bool(got[0].won).is_true()
@@ -2338,3 +2431,203 @@ func test_a_body_hires_until_its_cap_and_is_full_there_unless_a_route_takes_the_
 	assert_bool(s.at_cap(0)).is_true()  # Holding at least its reserve.
 	assert_int(s.hiring_state(2)).is_equal(Planet.HIRE_NONE)
 
+
+
+# ---------------------------------------------------------------- the three strike stages (user 2026-12-21)
+
+## A works council forming on PEA-SEUS A (1, 300 interns) next to home (900), the bank full.
+func council() -> Survey:
+	var s := walking(5000.0)
+	s.step(0.05)
+	assert_int(s.walk_from).is_equal(1)
+	return s
+
+
+## Clicks body i `per_second` times a second for `seconds`.
+func clicking(s: Survey, i: int, per_second: float, seconds: float) -> void:
+	var dt := 1.0 / per_second
+	var t := 0.0
+	while t < seconds:
+		s.calm(i)
+		s.step(dt)
+		t += dt
+
+
+func test_a_works_councils_unrest_meter_starts_a_quarter_full_and_fills_by_the_walkout() -> void:
+	var s := council()
+	assert_float(s.unrest()).is_equal_approx(Survey.UNREST_START, 0.01)
+	s.step(Survey.WALK_WARN / 2.0)
+	assert_float(s.unrest()).is_equal_approx(Survey.UNREST_START + (1.0 - Survey.UNREST_START) / 2.0, 0.01)
+	run_until(s, func() -> bool: return s.save.walkouts == 2, 20.0)
+	assert_float(s.unrest()).is_equal(0.0)
+	assert_int(s.owner[1]).is_equal(Survey.STRIKING)
+
+
+func test_one_click_a_second_never_calms_a_council_but_five_a_second_save_a_half_full_one_in_a_few_seconds() -> void:
+	var idle := council()
+	clicking(idle, 1, 1.0, 90.0)  # It only slows the meter down.
+	assert_int(idle.owner[1]).is_equal(Survey.STRIKING)
+	var quick := council()
+	quick.step(Survey.WALK_WARN / 2.0)  # Over half full.
+	assert_float(quick.unrest()).is_greater(0.5)
+	clicking(quick, 1, 5.0, 5.0)
+	assert_float(quick.walk_at).is_equal(-1.0)
+	assert_int(quick.owner[1]).is_equal(Survey.OURS)
+	assert_int(quick.save.walkouts).is_equal(1)  # Nobody walked.
+
+
+func test_a_calmed_council_disbands_pays_the_bank_and_the_next_waits_the_usual_gap() -> void:
+	var s := council()
+	var noted := []
+	s.noted.connect(func(what: StringName, _n: float) -> void: noted.append(what))
+	var bank := s.save.drift_bank
+	clicking(s, 1, 10.0, 3.0)
+	assert_float(s.walk_at).is_equal(-1.0)
+	assert_array(noted).contains([Survey.NOTE_CALMED])
+	assert_float(s.save.drift_bank).is_less(bank - 0.15 * 1200.0 + 50.0)
+	s.save.drift_bank = 5000.0
+	s.step(Survey.WALK_GAP - 5.0)
+	assert_float(s.walk_at).is_equal(-1.0)
+	s.step(6.0)
+	assert_float(s.walk_at).is_greater(0.0)
+
+
+func test_a_click_calms_only_the_body_where_the_council_forms() -> void:
+	var s := council()
+	var at := s.walk_at
+	assert_bool(s.calm(0)).is_false()
+	assert_float(s.walk_at).is_equal(at)
+	assert_bool(s.calm(1)).is_true()
+	assert_float(s.walk_at).is_greater(at)
+
+
+## PEA-SEUS A (1) on strike, police free at home (0) one lane away; nothing else on the board.
+func striking() -> Survey:
+	var s := council()
+	run_until(s, func() -> bool: return s.owner[1] == Survey.STRIKING, 20.0)
+	return s
+
+
+func test_police_fly_out_from_our_nearest_body_one_ship_a_unit() -> void:
+	var s := striking()
+	s.step(0.05)
+	assert_int(s.police.size()).is_equal(Survey.POLICE[0])
+	assert_int(s.police[0].source).is_equal(0)
+	assert_int(s.police[0].target).is_equal(1)
+	assert_float(s.police[0].count).is_equal(1.0)
+	assert_float(s.police[0].arrive - s.police[0].sent).is_equal_approx(Survey.POLICE_HOP, 0.01)
+
+
+func test_the_police_end_a_strike_and_the_walkers_go_back_to_work() -> void:
+	var s := striking()
+	var walkers := s.drones[1]
+	var noted := []
+	s.noted.connect(func(what: StringName, _n: float) -> void: noted.append(what))
+	var took := run_until(s, func() -> bool: return s.owner[1] != Survey.STRIKING, 120.0)
+	assert_int(s.owner[1]).is_equal(Survey.OURS)
+	assert_float(took).is_equal_approx(Survey.POLICE_HOP + Survey.RESTORE, 0.5)  # One unit: the flight, then RESTORE s.
+	assert_float(s.drones[1]).is_equal_approx(walkers, 1.0)
+	assert_array(noted).contains([Survey.NOTE_RESTORED])
+	assert_int(s.police.size()).is_equal(1)  # Home again.
+	assert_int(s.police[0].target).is_equal(0)
+
+
+func test_a_strike_left_too_long_turns_hostile_and_raids() -> void:
+	var s := striking()
+	s.save.survey_tree = {}
+	s.drones[1] = 100.0
+	s.resist[1] = 1.0e9  # Nobody can end it in time.
+	run_until(s, func() -> bool: return s.owner[1] != Survey.STRIKING, 120.0)
+	assert_int(s.owner[1]).is_equal(Survey.UNAFFILIATED)
+	assert_float(s.time - s.since[1]).is_less(0.1)
+	assert_float(s.police_on[1]).is_equal(0.0)  # The police go home.
+	own(s, [4], 50.0)
+	assert_int(s.raider()).is_equal(1)
+
+
+func test_more_police_faster_patrols_and_mediation_each_shorten_a_strike() -> void:
+	var times := []
+	for tree: Dictionary in [{}, {police = 1}, {patrol = 1}, {mediation = 1}]:
+		var s := striking()
+		s.save.survey_tree = tree
+		s.police.clear()  # Sent again with the step bought.
+		times.append(run_until(s, func() -> bool: return s.owner[1] != Survey.STRIKING, 120.0))
+	assert_float(times[1]).override_failure_message(str(times)).is_less(times[0] * 0.75)  # Two units on it.
+	assert_float(times[2]).override_failure_message(str(times)).is_less(times[0] - Survey.POLICE_HOP * 0.25)  # The flight.
+	assert_float(times[3]).override_failure_message(str(times)).is_less(times[0] * 0.8)  # The work.
+	assert_int(Survey.police_units(SaveGame.new())).is_equal(1)
+
+
+func test_interns_sent_by_hand_can_fight_a_strike_and_win_the_body_back() -> void:
+	var s := striking()
+	s.drones[1] = 5.0
+	s.drones[0] = 500.0
+	assert_bool(s.send(0, 1, 1.0)).is_true()
+	run_until(s, func() -> bool: return s.owner[1] != Survey.STRIKING, 30.0)
+	assert_int(s.owner[1]).is_equal(Survey.OURS)
+	assert_int(s.save.battles_won).is_equal(1)
+
+
+func test_strikes_count_toward_the_two_grievances() -> void:
+	var s := walking(5000.0)
+	s.owner[2] = Survey.STRIKING
+	s.since[2] = 0.0
+	s.resist[2] = 1.0e9
+	s.owner[5] = Survey.UNAFFILIATED
+	s.since[5] = 0.0
+	s.step(1.0)
+	assert_float(s.walk_at).is_equal(-1.0)
+
+
+func test_strikes_open_once_we_own_enough_bodies_and_stay_open() -> void:
+	var s := galaxy()
+	s.strike_owned = 3
+	s.step(0.1)
+	assert_bool(s.save.strikes_open).is_false()
+	own(s, [1, 4])
+	s.step(0.1)
+	assert_bool(s.save.strikes_open).is_true()
+	s.owner[4] = Survey.GREY
+	s.step(0.1)
+	assert_bool(s.save.strikes_open).is_true()
+
+
+func test_an_old_universe_save_puts_strikers_back_to_work() -> void:
+	var s := galaxy()
+	s.tier = 2
+	s.owner[1] = Survey.STRIKING
+	s.drones[1] = 40.0
+	s._end_strikes()
+	assert_int(s.owner[1]).is_equal(Survey.OURS)
+	assert_float(s.drones[1]).is_equal(40.0)
+
+
+# ---------------------------------------------------------------- hop markup (user 2026-12-21)
+
+func test_each_lane_hop_past_the_first_makes_a_hand_send_a_fifth_dearer() -> void:
+	var s := galaxy()
+	own(s, [1, 2], 10.0)
+	s.drones[0] = 1000.0
+	var one := s.send_price(10, 100.0, 1)  # PEA-SEUS A to TOMATO ACCOUNTS A: one lane.
+	var three := s.send_price(3, 100.0, 0)  # Home, PEA-SEUS A, PEA-SEUS B, PEA-SEUS C: three lanes.
+	assert_int(s.route(0, 3).size() - 1).is_equal(3)
+	assert_float(one.coins).is_equal(s.send_price(10, 100.0).coins)
+	assert_float(three.coins).is_equal_approx(ceilf(one.coins * 1.44), 1.0)
+	assert_float(s.hop_markup(0, 3)).is_equal_approx(1.44, 1e-6)
+
+
+func test_the_affordable_share_counts_the_hop_markup() -> void:
+	var s := galaxy()
+	own(s, [1, 2], 10.0)
+	s.drones[0] = 100000.0
+	s.save.coins = int(s.send_price(1, s.send_count(0, 1.0), 0).coins)  # Enough for all of it one hop away.
+	assert_float(s.affordable_share(0, 1, 1.0)).is_equal(1.0)
+	assert_float(s.affordable_share(0, 3, 1.0)).is_less(1.0)  # Three hops: ×1.44.
+	assert_float(s.affordable_share(0, 3, 1.0)).is_greater(0.6)
+
+
+func test_the_solar_system_and_overflow_stay_free_of_the_hop_markup() -> void:
+	var s := galaxy()
+	own(s, [1, 2], 10.0)
+	s.tier = 0
+	assert_float(s.hop_markup(0, 3)).is_equal(1.0)

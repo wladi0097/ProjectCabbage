@@ -32,7 +32,8 @@ extends Node3D
 
 ## A gesture worth a sound (TelescopeView plays the node of that name under its `Sounds`): Grab (a drag
 ## starts), Send (drones sent, a fleet turned), Route (a standing route drawn), Refused (a refusal on the
-## slip), Cancel (a drag dropped, a route or a queue tag taken off), Zoom (a wheel notch that moved the view).
+## slip), Cancel (a drag dropped, a route or a queue tag taken off), Zoom (a wheel notch that moved the view),
+## Calm (a click on a works council).
 signal gestured(what: StringName)
 
 ## A press that moves less than this (px) is a click; a release this close (px) snaps to a body.
@@ -146,7 +147,7 @@ func cursor_bill() -> Dictionary:
 	if target == null or not survey.reachable(dragging.index, target.index):
 		return {}
 	var count := survey.send_count(dragging.index, survey.save.survey_send_share)
-	var bill := survey.send_price(target.index, count)
+	var bill := survey.send_price(target.index, count, dragging.index)
 	return bill if bill.coins > 0.0 or bill.findings > 0.0 else {}
 
 
@@ -183,6 +184,8 @@ func cursor_shape() -> Control.CursorShape:
 	if survey == null or not survey.started():
 		return Control.CURSOR_ARROW
 	var under := _universe.hovered
+	if under != null and survey.walk_at >= 0.0 and under.index == survey.walk_from:  # A council: click it calm.
+		return Control.CURSOR_POINTING_HAND
 	if under != null and (_owns(under) or _routes_from(under)):
 		return Control.CURSOR_CAN_DROP
 	if under == null and fleet_near(_cursor) != null:
@@ -365,9 +368,19 @@ func _release(screen: Vector2) -> void:
 		if survey.clear_standing(route_at(screen)):
 			gestured.emit(&"Cancel")
 		hover_route = -1
-	elif _pressed:
+	elif _pressed and not calm(_press_on):
 		directive(_press_on)
 	_pressed = false
+
+
+## A click on a body where a works council is forming calms it (Survey.calm; a burst off the body, a soft tick, Calm). False if
+## there was no council there.
+func calm(planet: Planet) -> bool:
+	if planet == null or survey == null or not survey.calm(planet.index):
+		return false
+	planet.calmed()
+	gestured.emit(&"Calm")
+	return true
 
 
 ## A refused order: its reason (survey.refused) goes on the slip for REFUSAL_TIME s, with a sound.
@@ -449,7 +462,7 @@ func _show_standing() -> void:
 			ends.append_array(rims)
 			var light := route_light(i)
 			lights.append(light)
-			_lit = maxf(_lit, maxf(light.x, sin(PI * light.y) if light.y >= 0.0 else 0.0))
+			_lit = maxf(_lit, light.x)
 	if not ends.is_empty():
 		_standing.mesh = SurveyLanes.arrows(ends, LINE_PX * px, TIP_PX * px, TIP_WIDTH_PX * px, lights)
 		_standing.visible = _standing.mesh != null
@@ -486,29 +499,34 @@ func route_at(screen: Vector2) -> int:
 	return best
 
 
-## Each time an OVERFLOW route sends (Survey.standing_fired) a soft band of our ink glides along it,
-## source to target, over PULSE s, so the hires leaving a full body are seen going (survey_route shader).
-const PULSE := 0.9
-## The brightest any route is lit this frame (0..1; route_light).
+## Every active OVERFLOW route streams soft dashes of our ink from source to target, endlessly and at one
+## pace, so the hires leaving a full body are seen going. The survey_route shader draws it from TIME alone
+## (its `spacing` and `hz` must equal these): FLOW_SPACING shaft widths apart, FLOW_HZ dashes passing a
+## point a second. Nothing here restarts on a send or a mesh rebuild, so the loop never hitches.
+const FLOW_SPACING := 8.0
+const FLOW_HZ := 1.25
+## The brightest any route is lit this frame (0..1; route_light's x).
 var _lit := 0.0
 
 
-## How far route `i`'s last send has glided along it (0..1 over PULSE s), -1.0 when none is under way.
-static func flow(of: Survey, i: int) -> float:
-	var age := of.time - float(of.standing_fired.get(i, Survey.NEVER))
-	return age / PULSE if age >= 0.0 and age < PULSE else -1.0
+## How strongly a dash lights the point `along` shaft widths from a route's source at `time` s (0..1):
+## the survey_route shader's flow, a pure function of place and clock that repeats every FLOW_SPACING
+## widths and every 1 / FLOW_HZ s, smooth across the wrap.
+static func flow_ink(along: float, time: float) -> float:
+	var phase := fposmod(along / FLOW_SPACING - time * FLOW_HZ, 1.0)
+	return pow(0.5 - 0.5 * cos(TAU * phase), 3.0)
 
 
 ## Route `i`'s light for the survey_route shader: x lights the whole arrow (1 while hovered, the lesson's
-## route breathing in and out on ROUTED_BLINK beats), y its send's glide (flow).
+## route breathing in and out on ROUTED_BLINK beats).
 func route_light(i: int) -> Vector2:
 	var whole := 1.0 if i == hover_route else 0.0
 	if i == routed and routed_left > 0.0:
 		whole = maxf(whole, 0.5 - 0.5 * cos(TAU * (ROUTED_TIME - routed_left) / ROUTED_BLINK))
-	return Vector2(whole, flow(survey, i))
+	return Vector2(whole, 0.0)
 
 
-## Whether a route is lit beyond its dim ink right now (hovered, the lesson's blink, a send gliding).
+## Whether a route is lit beyond its dim ink and flow right now (hovered, the lesson's blink).
 func pulse_shown() -> bool:
 	return _lit > 0.0
 

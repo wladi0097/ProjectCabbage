@@ -38,9 +38,10 @@ const SIDE_SHARE := 0.667
 ## What one step of a chain multiplies its effect by (FLEET: build, ONBOARD: conversion, TRANSIT:
 ## flight speed, ALLOT: ORBITAL
 ## ALLOTMENTS' rate per converted body, HAZARD: clash strength,
-## RETENTION: the walkout drift k, NOTICE: the Head Office's charge).
+## RETENTION: the walkout drift k, NOTICE: the Head Office's charge, PATROL: police flight speed,
+## MEDIATION: police work on a strike; COMPANY POLICE adds units, Survey.POLICE).
 const STEP := {fleet = 1.25, onboard = 1.25, transit = 1.5, allot = 1.6,
-		hazard = 1.25, retention = 0.8, notice = 0.8}
+		hazard = 1.25, retention = 0.8, notice = 0.8, patrol = 1.4, mediation = 1.4}
 
 ## Prices (user 2026-12-20): a drain, never money (the manual intern sends cost money from the second
 ## stage on). FLEET, NOTICE and the allotments take cabbages; ONBOARD, TRANSIT, RESERVE, HAZARD,
@@ -153,6 +154,41 @@ const NODES := [
 		card = STALK_CARD, galaxies = 2000000000, title = "SHORTER NOTICE PERIOD III",
 		body = "The Head Office charges its directive in 11.3 s, not 14.1 s."},
 	# (NOTICE IV cut 2026-11-28: bought after 68 it saved under 0.2 min of UNIVERSE.)
+	# INDUSTRIAL RELATIONS (down-right, user 2026-12-21): the police that end GALAXY's strikes. Shown once
+	# strikes open (`strikes`: save.strikes_open), with the HR card long stamped by then.
+	{id = "police_1", parent = "", at = Vector2(0.5, 0.8), icon = "people", price = 1000000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "COMPANY POLICE I",
+		body = "2 police officers end strikes, not 1."},
+	{id = "police_2", parent = "police_1", at = Vector2(0.52, 1.12), icon = "people", price = 2000000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "COMPANY POLICE II",
+		body = "3 police officers end strikes, not 2."},
+	{id = "police_3", parent = "police_2", at = Vector2(0.54, 1.44), icon = "people", price = 4000000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "COMPANY POLICE III",
+		body = "4 police officers end strikes, not 3."},
+	{id = "mediation_1", parent = "", at = Vector2(1.18, 0.73), icon = "megaphone", price = 800000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "MEDIATION I",
+		body = "Police end a strike 40% faster."},
+	{id = "mediation_2", parent = "mediation_1", at = Vector2(1.38, 0.99), icon = "megaphone", price = 1600000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "MEDIATION II",
+		body = "Police end a strike another 40% faster."},
+	{id = "mediation_3", parent = "mediation_2", at = Vector2(1.58, 1.25), icon = "megaphone", price = 3200000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "MEDIATION III",
+		body = "Police end a strike another 40% faster."},
+	{id = "mediation_4", parent = "mediation_3", at = Vector2(1.78, 1.51), icon = "megaphone", price = 6400000, currency = "findings",
+		card = HR_CARD, systems = 2, strikes = true, title = "MEDIATION IV",
+		body = "Police end a strike another 40% faster."},
+	{id = "patrol_1", parent = "", at = Vector2(1.45, 0.36), icon = "express", price = 300000, currency = "stock",
+		card = HR_CARD, systems = 2, strikes = true, title = "ESCORT I",
+		body = "Police fly 40% faster."},
+	{id = "patrol_2", parent = "patrol_1", at = Vector2(1.55, 0.04), icon = "express", price = 600000, currency = "stock",
+		card = HR_CARD, systems = 2, strikes = true, title = "ESCORT II",
+		body = "Police fly another 40% faster."},
+	{id = "patrol_3", parent = "patrol_2", at = Vector2(1.65, -0.28), icon = "express", price = 1200000, currency = "stock",
+		card = HR_CARD, systems = 2, strikes = true, title = "ESCORT III",
+		body = "Police fly another 40% faster."},
+	{id = "patrol_4", parent = "patrol_3", at = Vector2(1.75, -0.6), icon = "express", price = 2400000, currency = "stock",
+		card = HR_CARD, systems = 2, strikes = true, title = "ESCORT IV",
+		body = "Police fly another 40% faster."},
 	# OPEN DOOR POLICY (right, fun). COUNTERSIGNATURE I–II went with the countersignature wait (user
 	# 2026-12-06): a save that bought them keeps a level nothing reads.
 	{id = "open_door", parent = "", at = Vector2(1.17, -0.03), icon = "desk", price = 1, currency = "findings",
@@ -174,6 +210,8 @@ const THEMES := [
 		"Every converted acre is a company allotment.\nThe farm grows more cabbages for every body converted.", null, "sack"],
 	["THE HEAD OFFICE", Vector2(0.55, 0.12), ["notice_1", "open_door"],
 		"All departments report to the Head Office.\nIt charges sooner.", null, "office"],
+	["INDUSTRIAL RELATIONS", Vector2(0.72, 0.5), ["police_1", "mediation_1", "patrol_1"],
+		"Order is a service we provide.\nPolice end strikes on the board sooner.", null, "tie"],
 ]
 
 @export var approve_sound: AudioStream
@@ -290,10 +328,11 @@ static func balance_text(save: SaveGame, coins: Variant = null) -> String:
 	return TranslationServer.translate("ON HAND: %s") % " · ".join(parts) if not parts.is_empty() else ""
 
 
-## Shown once its branch's paper card is stamped (a whole branch shows with its card).
+## Shown once its branch's paper card is stamped (a whole branch shows with its card); a police step
+## (`strikes`) only once GALAXY's strikes have opened.
 static func is_shown(id: String, save: SaveGame) -> bool:
 	var node := node_data(id)
-	return not node.is_empty() and save.stamped.has(node.card)
+	return not node.is_empty() and save.stamped.has(node.card) and (not node.get("strikes", false) or save.strikes_open)
 
 
 ## Whether the survey holds node `id`'s count (SurveyGate.met).

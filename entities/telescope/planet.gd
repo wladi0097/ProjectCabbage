@@ -60,6 +60,10 @@ const HIRE_FULL := 2
 @onready var _mark: Sprite3D = $Body/Mark
 @onready var _hire: Sprite3D = $Body/Hire
 @onready var _hire_note: Label3D = $Body/HireNote
+## Ours flying in, a row of its own above the count and the status tag: "→ [intern] 25" in our ink (show_coming).
+@onready var _coming_arrow: Label3D = $Body/ComingArrow
+@onready var _coming_icon: Sprite3D = $Body/ComingIcon
+@onready var _coming_count: Label3D = $Body/ComingCount
 
 
 func _ready() -> void:
@@ -91,7 +95,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if _threat.visible or _full.visible:  # The zoom changes the ring's size on screen.
 		pin_alert(camera)
-	if _count.visible or _needs.visible or _tag.visible:
+	if _count.visible or _needs.visible or _tag.visible or _coming_count.visible:
 		lift_row(camera)
 
 
@@ -168,6 +172,9 @@ func count_rect(camera: Camera3D) -> Rect2:
 		var mid := camera.unproject_position(at) + Vector2(spot.position.x, -spot.position.y) * px
 		var one := Rect2(mid - extent / 2.0, extent)
 		box = one if box.size == Vector2.ZERO else box.merge(one)
+	if _coming_count.visible:
+		var one := Universe.label_rect(camera, _coming_count).merge(Universe.label_rect(camera, _coming_arrow))
+		box = one if box.size == Vector2.ZERO else box.merge(one)
 	return box
 
 
@@ -200,6 +207,7 @@ func lift_row(camera: Camera3D) -> void:
 	_count.offset.y = y
 	_needs.offset.y = y
 	_tag.offset.y = y + _tag_gap
+	_place_coming()
 	_row_key = []  # Lay the row out again at the new height.
 
 
@@ -224,13 +232,50 @@ var _row_key := []
 ## Every label the body wears (shown or not): name, count, arrivals, status tag, done tick, alert,
 ## threat line and stamp (SurveyInput fades the ones its handles would cover).
 func labels() -> Array[Label3D]:
-	return [_name, _count, _needs, _tag, _done, _threat, _stamp, _hire_note]
+	return [_name, _count, _needs, _tag, _done, _threat, _stamp, _hire_note, _coming_arrow, _coming_count]
 
 
 ## Hides the count tag and the arrivals beside it until the next show_count (Universe.declutter_counts).
 func hide_count() -> void:
 	for node in _row_nodes():
 		node.visible = false
+	show_coming("")
+
+
+## Shows "→ [intern] `text`" (our interns flying here, Num-formatted) above the count row and the status
+## tag, in our ink; "" hides it. Never beside the count: the row above it is free of every other tag.
+func show_coming(text: String) -> void:
+	var on := text != ""
+	_coming_arrow.visible = on
+	_coming_icon.visible = on
+	_coming_count.visible = on
+	if not on:
+		return
+	if _coming_count.text != text:
+		_coming_count.text = text
+	var gap := _count.font_size * 0.3
+	var widths: Array[float] = [_width(_coming_arrow, _coming_arrow.text), ICON_UNITS, _width(_coming_count, text)]
+	var x := -(widths[0] + widths[1] + widths[2] + gap * 2.0) / 2.0
+	_coming_x = [x + widths[0] / 2.0, x + widths[0] + gap + ICON_UNITS / 2.0, x + widths[0] + widths[1] + gap * 2.0 + widths[2] / 2.0]
+	_place_coming()
+
+
+## Where the incoming row's three parts stand across (label units), set by show_coming.
+var _coming_x: Array[float] = [0.0, 0.0, 0.0]
+
+
+## Sets the incoming row's height: one step above the count row, two when the status tag takes the first.
+func _place_coming() -> void:
+	if not _coming_count.visible:
+		return
+	var y := _count.offset.y + _tag_gap * (2.0 if _tag.visible else 1.0)
+	_coming_arrow.offset = Vector2(_coming_x[0], y)
+	_coming_count.offset = Vector2(_coming_x[2], y)
+	_coming_icon.offset = Vector2(_coming_x[1], y) * (_count.pixel_size / _coming_icon.pixel_size)
+
+
+func coming_shown() -> String:
+	return _coming_count.text if _coming_count.visible else ""
 
 
 ## Shows or hides the body's name tag.
@@ -342,6 +387,7 @@ func show_tag(text: String) -> void:
 	_tag.visible = text != ""
 	if _tag.text != text:
 		_tag.text = text
+	_place_coming()
 
 
 func tag_text() -> String:
@@ -389,7 +435,8 @@ func is_highlighted() -> bool:
 var driven := false
 
 @onready var _state: MeshInstance3D = $Body/Globe/State
-@onready var _warn: MeshInstance3D = $Body/Globe/Warn
+@onready var _warn: MeshInstance3D = $Body/Warn
+@onready var _unrest: Sprite3D = $Body/Unrest
 ## The conversion gauge (a ring filling clockwise while a grey body is converted) and the tick a
 ## converted body wears beside its name.
 @onready var _progress: MeshInstance3D = $Body/Progress
@@ -419,7 +466,7 @@ func set_angle(radians: float) -> void:
 		rotation.y = radians
 
 
-## The survey's tint over the globe: `side` is Survey.GREY 0 / OURS 1 / UNAFFILIATED 2, `progress` 0..1
+## The survey's tint over the globe: `side` is Survey.GREY 0 / OURS 1 / UNAFFILIATED 2 / STRIKING 3, `progress` 0..1
 ## the conversion sweep. Lives on the `State` shell only, never on `material` or the globe's overrides.
 func show_state(side: int, progress: float) -> void:
 	if side == _shown_side and progress == _shown_progress:  # Every frame from Universe.sync: only changes cost.
@@ -429,7 +476,8 @@ func show_state(side: int, progress: float) -> void:
 	_state.set_instance_shader_parameter(&"owner", side)
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
-	_progress.visible = side == 0 and progress > 0.0 and progress < 1.0
+	# On strike (Survey.STRIKING, 3): the gauge shows how far the police have ended it, from empty.
+	_progress.visible = (side == 0 and progress > 0.0 and progress < 1.0) or side == 3
 	_state_ring.visible = not _progress.visible
 	_state_ring.scale = Vector3.ONE * radius() * PROGRESS_RING
 	_state_ring.set_instance_shader_parameter(&"ink", rim_ink(side))
@@ -475,13 +523,56 @@ func is_done() -> bool:
 	return _done.visible
 
 
-## The rust warning ring round the body while a works council forms on it (Survey.walk_from).
-func warn(on: bool) -> void:
-	_warn.visible = on
+## A works council forming on the body (Survey.walk_from): its unrest meter (`unrest` 0..1, Survey.unrest)
+## as a rust gauge just outside the ring, and the complaint slip on the body with the click hint tapping it
+## (a pointing hand tapping 4 times a second, its ripples overlapping, Hint "tap": click it, fast); 0 hides them all.
+func warn(unrest: float) -> void:
+	if _warn.visible != (unrest > 0.0):  # Every frame from Universe.sync: only a change starts or stops the hint.
+		_tap.visible = unrest > 0.0
+		_tap_ring.visible = _tap.visible
+		_tap_ring_2.visible = _tap.visible
+		_tap_marks.visible = _tap.visible
+		if _tap.visible:
+			_hint.play(&"tap")
+		else:
+			_hint.stop()
+	_warn.visible = unrest > 0.0
+	_unrest.visible = _warn.visible
+	if _warn.visible:
+		_warn.set_instance_shader_parameter(&"progress", unrest)
+		_warn.scale = Vector3.ONE * radius() * PROGRESS_RING * WARN_RING
 
 
 func is_warned() -> bool:
 	return _warn.visible
+
+
+func hint_shown() -> bool:
+	return _tap.visible and _hint.is_playing()
+
+
+## A click that calmed the council (SurveyInput.calm): a ripple bursts off the body (Calmed "burst").
+func calmed() -> void:
+	_calmed.stop()
+	_calmed.play(&"burst")
+	_calmed.seek(0.0, true)  # Shown this frame, under the click.
+
+
+func burst_shown() -> bool:
+	return _burst.visible
+
+
+@onready var _tap: Sprite3D = $Body/Tap
+@onready var _tap_ring: Sprite3D = $Body/TapRing
+@onready var _tap_ring_2: Sprite3D = $Body/TapRing2
+@onready var _tap_marks: Sprite3D = $Body/TapMarks
+@onready var _burst: Sprite3D = $Body/Burst
+@onready var _hint: AnimationPlayer = $Hint
+@onready var _calmed: AnimationPlayer = $Calmed
+
+
+## The unrest gauge sits this far outside the conversion ring.
+const WARN_RING := 1.22
 
 
 @onready var _alert: Sprite3D = $Body/Alert

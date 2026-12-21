@@ -27,8 +27,6 @@ const SOUND_GAP := 0.06
 const STANDING_GAP := 1.5
 ## Fleets landing (Arrive) at most once every ARRIVE_GAP s: OVERFLOW sets many down on one beat.
 const ARRIVE_GAP := 0.12
-## The converting loop (ConvertLoop) runs while interns wear a body down, and CONVERT_HOLD s after.
-const CONVERT_HOLD := 0.15
 ## After a fight's result: a raid's lost staff (Taken) this much later.
 const AFTER_FIGHT := 0.25
 ## Survey.noted's names and the sound each plays under `Sounds` (LANDED: Arrive; FIRST_CAPTURE: on_captured).
@@ -40,6 +38,9 @@ const NOTE_SOUNDS := {
 	Survey.NOTE_WORKS_COUNCIL: &"WorksCouncil",
 	Survey.NOTE_WALKOUT: &"Walkout",
 	Survey.NOTE_PICKETS_CLEARED: &"PicketCleared",
+	Survey.NOTE_CALMED: &"Calmed",
+	Survey.NOTE_RESTORED: &"Restored",
+	Survey.NOTE_ESCALATED: &"Escalated",
 }
 ## The refocus: the iris shuts over CLOSE_TIME (TICKS focus-ring ticks), stays shut HOLD_TIME while
 ## the view swaps, then opens over OPEN_TIME.
@@ -101,8 +102,9 @@ var _damped := 0.0
 var _sound_clock := 0.0
 var _sound_next := {}
 var _first_capture := false
-var _convert_left := 0.0
 var _raid_warned := false
+## The raid's last seconds as Universe.raid_tick counts them (0: none); each new one ticks (RaidTick).
+var _raid_tick := 0
 
 @onready var _back: Button = %Back
 @onready var _site: LaunchSite = %World/LaunchSite
@@ -140,6 +142,7 @@ const ICONS := {
 	&"hiring": preload("res://assets/sprites/icons/scope/hiring.svg"),
 	&"not_hiring": preload("res://assets/sprites/icons/scope/not_hiring.svg"),
 	&"cancel": preload("res://assets/sprites/icons/scope/cancel.svg"),
+	&"hops": preload("res://assets/sprites/icons/scope/hops.svg"),
 }
 ## The purse on the slip: coins, Findings and cabbages in store, live (their signs are in the scene).
 @onready var _purse: Array[Label] = [%PurseCoins, %PurseFindings, %PurseCabbages]
@@ -165,8 +168,8 @@ const CHIPS := {&"ours": &"ScopeChipOurs", &"rival": &"ScopeChipRival", &"grey":
 @onready var _send_label: Label = %SendLabel
 @onready var _send_share: HSlider = %SendShare
 @onready var _overflow_mode: Button = %OverflowMode
+@onready var _send_divider: VSeparator = %SendDivider
 @onready var _tick: AudioStreamPlayer = $Tick
-@onready var _convert_loop: AudioStreamPlayer = $ConvertLoop
 @onready var _mouse: SurveyInput = %World/Universe/SurveyInput
 @onready var _tab: Button = %SurveyTab
 ## The SURVEY tab's look while the sheet is out: it reads UNIVERSE (back to the board) with these icons.
@@ -181,6 +184,7 @@ const CHIPS := {&"ours": &"ScopeChipOurs", &"rival": &"ScopeChipRival", &"grey":
 @onready var _pill_text: RichTextLabel = %CursorPill/Row/Text
 @onready var _pill_icon: TextureRect = %CursorPill/Row/Icon
 const FINDINGS_INK := Color(0.1, 0.5, 0.62)
+const COIN_INK := Color(0.13, 0.15, 0.14)
 const REFUSED_INK := Color(0.55, 0.12, 0.1)
 ## The pill's corner off the cursor (px): right of it and above, clear of the body under it.
 const PILL_OFFSET := Vector2(26, -58)
@@ -300,13 +304,11 @@ func _process(delta: float) -> void:
 	if raid and not _raid_warned:
 		play_sound(&"Raid")
 	_raid_warned = raid
-	var converting := visible and SaveManager.save.rocket_launched and showing_universe() and survey.converting()
-	_convert_left = CONVERT_HOLD if converting else maxf(0.0, _convert_left - delta)
-	if (_convert_left > 0.0) != _convert_loop.playing:
-		if _convert_loop.playing:
-			_convert_loop.stop()
-		else:
-			_convert_loop.play()
+	var tick := Universe.raid_tick(survey)
+	if tick > 0 and tick != _raid_tick:
+		play_sound(&"RaidTick")
+	_raid_tick = tick
+	# Converting has no sound of its own: it runs nearly all the time (a loop rattled on; user 2026-12-21).
 	if not visible:
 		return
 	# Before the launch the site's own TO DESK sign leads back; the tab row comes with the universe.
@@ -344,7 +346,8 @@ func _process(delta: float) -> void:
 	_overflow_mode.visible = survey.tier > 0 and Survey.stamped(SaveManager.save, Survey.CARD_ORDERS)
 	if not _overflow_mode.visible and _overflow_mode.button_pressed:
 		_overflow_mode.button_pressed = false
-	_overflow_mode.text = tr("OVERFLOW")
+	_send_divider.visible = _overflow_mode.visible
+	_overflow_mode.text = tr("OVERFLOW (FREE)")  # User 2026-12-21: routes cost nothing, say so on the button.
 	var overflow := _overflow_hint() if board_on else ""
 	_overflow_frame.visible = board_on and _overflow_mode.visible and _mouse.overflow_on
 	_lesson.visible = (board_on and survey.teaching() and not survey.moon_underway()) or overflow != ""
@@ -374,6 +377,7 @@ func _process(delta: float) -> void:
 		_show_card([], delta)
 		_pill.visible = false
 		_send_card.visible = false
+		_release_width(_send_card)
 		_cancel_mark.visible = false
 		for card in _fight_cards.get_children():
 			(card as Control).visible = false
@@ -416,15 +420,44 @@ static func bill_rich(bill: Dictionary, ink := "") -> String:
 	return " + ".join(parts)
 
 
-## The pill of a send the company cannot pay: MISSING and the short currencies, in DENIED red while
-## `lit` (else ink), and under it TRY SENDING FEWER with the share that fits (AFFORDABLE), if any does.
+## The pill of a send the company cannot pay: missing_line in DENIED red while `lit` (else ink), and
+## under it hint_line.
 static func missing_text(short: Dictionary, share: float, lit: bool) -> String:
-	var ink := (UpgradeCard.DENIED_RED if lit else Color(0.13, 0.15, 0.14)).to_html(false)
+	return "[color=#%s]%s[/color]\n[font_size=18]%s[/font_size]" % [_stamp_ink(lit).to_html(false),
+			missing_line(short), hint_line(share)]
+
+
+## What a short bill lacks, on one line: "MISSING $13.5K · ¶120", each sign against its amount.
+static func missing_line(short: Dictionary) -> String:
+	return TranslationServer.translate(MISSING) % " · ".join(currency_lines(short).map(func(c: Array) -> String: return c[0]))
+
+
+## TRY SENDING FEWER, with the share that fits (AFFORDABLE) if any does.
+static func hint_line(share: float) -> String:
 	var hint := TranslationServer.translate(SEND_FEWER)
 	if share > 0.0:
 		hint += " · " + TranslationServer.translate(AFFORDABLE) % roundi(share * 100.0)
-	return "[color=#%s]%s[/color]\n[font_size=18]%s[/font_size]" % [ink,
-			TranslationServer.translate(MISSING) % bill_rich(short, ink), hint]
+	return hint
+
+
+## The refused stamp's blink: DENIED red while `lit`, else the darker REFUSED_INK (red on either beat).
+## The hop line's muted ink on the send card (send_card.tscn's).
+const HOP_INK := Color(0.13, 0.15, 0.14, 0.8)
+
+
+static func _stamp_ink(lit: bool) -> Color:
+	return UpgradeCard.DENIED_RED if lit else REFUSED_INK
+
+
+## A bill as one line per currency due: [its sign against its amount ("$14.1K"), the header purse's ink for
+## it ($ ink, ¶ cyan), or REFUSED_INK where `short` (Survey.missing) lacks that currency].
+static func currency_lines(bill: Dictionary, short := {}) -> Array:
+	var lines: Array = []
+	if bill.coins > 0.0:
+		lines.append(["$" + Num.big(bill.coins), REFUSED_INK if short.get("coins", 0.0) > 0.0 else COIN_INK])
+	if bill.findings > 0.0:
+		lines.append(["¶" + Num.big(bill.findings), REFUSED_INK if short.get("findings", 0.0) > 0.0 else FINDINGS_INK])
+	return lines
 
 
 ## The blink's beat now: on for UpgradeCard.BLINK_TIME, off for as long.
@@ -592,8 +625,6 @@ func stage_rows() -> Array:
 		var at := tr(survey.title_of(survey.walk_from)).replace(" ", NBSP)
 		var left := (tr("%d S") % ceili(survey.walk_at - survey.time)).replace(" ", NBSP)
 		rows.append([&"picket", at + NBSP + "·" + NBSP + left])
-	if survey.started() and survey.old_grievances() > 0:
-		rows.append([&"complaints", str(survey.old_grievances())])
 	# The HEAD OFFICE's charge is not here: the station shows it (motes, leaves peeling back), and a bare
 	# "42%" by a dial icon read as nothing (user 2026-12-20).
 	return rows
@@ -613,12 +644,20 @@ func play_sound(what: StringName) -> bool:
 ## A fight (Survey.fought) plays on the board, its result sounding once it has played out.
 func _on_fought(f: Survey.Fight) -> void:
 	_universe.fight(f)
-	play_sound(&"Fight")
 	var after := create_tween()
-	after.tween_callback(play_sound.bind(fight_result_sound(f))).set_delay(Universe.FIGHT_TIME)
-	var extra := fight_extra_sound(f)
-	if extra != &"":
-		after.tween_callback(play_sound.bind(extra)).set_delay(AFTER_FIGHT)
+	for step: Array in fight_sounds(f):
+		after.tween_callback(play_sound.bind(step[1])).set_delay(step[0])
+
+
+## Fight `f`'s sounds in order, each [s after the one before, sound]: Fight at first contact
+## (Universe.CONTACT; its file runs the clash out to FIGHT_TIME), the result as the stamp lands, then
+## any extra (fight_extra_sound).
+static func fight_sounds(f: Survey.Fight) -> Array:
+	var contact := Universe.FIGHT_TIME * Universe.CONTACT
+	var steps: Array = [[contact, &"Fight"], [Universe.FIGHT_TIME - contact, fight_result_sound(f)]]
+	if fight_extra_sound(f) != &"":
+		steps.append([AFTER_FIGHT, fight_extra_sound(f)])
+	return steps
 
 
 ## A fight's result on the board: Won, or Lost (the survey's own REJECTED stamp, not the farm war's).
@@ -716,6 +755,9 @@ func survey_rows(planet: Planet) -> Array:
 	var mass := card_row(&"row", "MASS %s EARTHS", Num.big(m) if m >= 1000.0 else Num.dec(m, 4), &"mass")
 	if survey.owner[i] == Survey.OURS:  # Owned: its mass no longer decides anything.
 		rows.append(card_row(&"ours", "COMPANY PROPERTY"))
+		if survey.walk_at >= 0.0 and survey.walk_from == i:  # Stage 1: the unrest meter, and what to do.
+			rows.append(card_row(&"warn", "UNREST %s", "%d%%" % Universe.percent(survey.unrest()), &"complaints"))
+			rows.append(card_row(&"hint", "CLICK FAST TO CALM IT"))
 		rows.append(card_row(&"row", "DRONES ON SITE %s", Planet.count_text(true, survey.drones[i], survey.hire_cap(i)), &"intern"))
 		if survey.route_paused(i):
 			rows.append(card_row(&"warn", "ROUTE PAUSED: RIVALS ON IT", "", &"fight"))
@@ -728,8 +770,13 @@ func survey_rows(planet: Planet) -> Array:
 		rows.append([&"grey", tr("HOLDING · HEAD OFFICE ONLY"), tr("HOLDING · HEAD OFFICE ONLY"), "", &""])
 		rows.append(mass)
 		rows.append(signoff_row(survey, i))
-	elif survey.owner[i] == Survey.UNAFFILIATED:
+	elif survey.owner[i] == Survey.STRIKING:  # Stage 2: the police on it, the clock to hostile, the fight instead.
 		rows.append(card_row(&"rival", "ON STRIKE"))
+		rows.append(card_row(&"row", "POLICE ON SITE %s", str(roundi(survey.police_on[i] if i < survey.police_on.size() else 0.0)), &"staff"))
+		rows.append(card_row(&"warn", "HOSTILE IN %s S", str(ceili(maxf(0.0, survey.since[i] + Survey.STRIKE_TIME - survey.time))), &"time"))
+		rows.append(card_row(&"row", "FOR 90%%: SEND %s", Num.big(survey.to_win(i)), &"chance"))
+	elif survey.owner[i] == Survey.UNAFFILIATED:
+		rows.append(card_row(&"rival", "HOSTILE"))
 		rows.append(card_row(&"row", "PICKETS ON SITE %s", Num.big(survey.drones[i]), &"picket"))
 		if survey.drones[i] >= 1.0:
 			rows.append(card_row(&"row", "FOR 90%%: SEND %s", Num.big(survey.to_win(i)), &"chance"))
@@ -771,6 +818,7 @@ func _show_card(rows: Array, delta: float) -> void:
 	card_rows = rows
 	if rows.size() < 2:  # The name alone (rows[0]) is not shown: the card holds only the facts.
 		_card.visible = false
+		_release_width(_card)
 		_card_wait = CARD_DELAY
 		return
 	if not _card.visible:
@@ -782,6 +830,7 @@ func _show_card(rows: Array, delta: float) -> void:
 		create_tween().tween_property(_card, "modulate:a", 1.0, Hand.TOOLTIP_FADE)
 	_fill_card(rows)
 	_card.reset_size()
+	_hold_width(_card)
 	var hovered := _universe.hovered
 	if hovered != null and showing_universe():
 		_card.position = beside(hovered, _card.size)  # Clear of the body and every label it wears.
@@ -795,8 +844,9 @@ func _show_card(rows: Array, delta: float) -> void:
 
 ## Where a card `box` big stands beside `planet`: right of its ring and of every label it wears (name,
 ## count row, status tag, rival count: Planet.upper_rects), its top level with the body; left of all of
-## them when the right has no room; held inside the view and below the header slip.
-func beside(planet: Planet, box: Vector2) -> Vector2:
+## them when the right has no room, or when `away` (a drag's origin) lies right of it and the left has
+## room; held inside the view and below the header slip.
+func beside(planet: Planet, box: Vector2, away: Planet = null) -> Vector2:
 	var cam := _universe.camera
 	var lens_scale := _lens.size / Vector2((_lens.get_child(0) as SubViewport).size)
 	var mid := cam.unproject_position(planet.centre())
@@ -807,13 +857,14 @@ func beside(planet: Planet, box: Vector2) -> Vector2:
 			taken = taken.merge(rect)
 	taken = Rect2(taken.position * lens_scale, taken.size * lens_scale)
 	var at := Vector2(taken.end.x + CARD_GAP, mid.y * lens_scale.y - box.y * 0.35)
-	if at.x + box.x > size.x:
-		at.x = taken.position.x - CARD_GAP - box.x
+	var left := taken.position.x - CARD_GAP - box.x
+	if at.x + box.x > size.x or (away != null and cam.unproject_position(away.centre()).x > mid.x and left >= 0.0):
+		at.x = left
 	var top := _owned.get_global_rect().end.y - get_global_rect().position.y + 8.0 if _owned.visible else 0.0
 	return Vector2(clampf(at.x, 0.0, maxf(0.0, size.x - box.x)), clampf(at.y, top, maxf(top, size.y - box.y)))
 
 
-## Fills a MapCard (map_card.tscn): `rows` ([icon, key, value] each, at most four), `note` (bbcode, ""
+## Fills a MapCard (map_card.tscn): `rows` ([icon, key, value, ink (optional)] each, at most four), `note` (bbcode, ""
 ## hides it) and its outline (VERDICT_STYLE, or the plain card for -1).
 static func fill_map_card(card: Control, rows: Array, note: String, verdict: int) -> void:
 	card.theme_type_variation = VERDICT_STYLE[verdict] if verdict >= 0 else &"ScopeCard"
@@ -822,54 +873,99 @@ static func fill_map_card(card: Control, rows: Array, note: String, verdict: int
 		var line := list.get_child(k) as Control
 		line.visible = k < rows.size()
 		if line.visible:
-			_set_row(line, rows[k][0], rows[k][1], rows[k][2])
+			_set_row(line, rows[k][0], rows[k][1], rows[k][2], rows[k][3] if rows[k].size() > 3 else null)
 	var text := list.get_node(^"Note") as RichTextLabel
 	text.visible = note != ""
 	if text.visible and text.text != note:
 		text.text = note
 	card.reset_size()
+	_hold_width(card)
 
 
-## A live send's card at the body it hovers (send_rows), with the refused-stamp blink while it cannot be
-## paid; hidden with no target.
+## A card only ever widens while it is shown, so live figures growing (852,6K to 1,2M) never make it wobble;
+## _release_width gives the width back when it hides.
+static func _hold_width(card: Control) -> void:
+	if not card.has_meta(&"base_w"):
+		card.set_meta(&"base_w", card.custom_minimum_size.x)
+	if card.size.x > card.custom_minimum_size.x:
+		card.custom_minimum_size.x = card.size.x
+
+
+static func _release_width(card: Control) -> void:
+	if card.has_meta(&"base_w"):
+		card.custom_minimum_size.x = card.get_meta(&"base_w")
+
+
+## A live send's card (send_card.tscn) at the body it hovers (send_rows), on the side away from the body
+## the drag left, so it hides neither the drag line's end nor the body's labels; hidden with no target.
 func _show_send_card() -> void:
 	var target := _mouse.send_target() if not sheet_open() else null
 	_send_card.visible = target != null
 	if target == null:
+		_release_width(_send_card)
 		return
-	var card := send_rows(survey, _mouse.dragging.index, target.index, survey.save.survey_send_share)
-	_send_card.visible = not card.rows.is_empty() or card.refusal != ""  # A free send: no card.
-	if not _send_card.visible:
-		return
-	var note := ""
-	if card.refusal != "":
-		note = "[color=#%s]%s[/color]" % [REFUSED_INK.to_html(false), tr(card.refusal)]
-	elif not card.missing.is_empty():
-		note = missing_text(card.missing, survey.affordable_share(_mouse.dragging.index, target.index,
-				survey.save.survey_send_share), _blink_lit())
-	fill_map_card(_send_card, card.rows, note, card.verdict)
-	_send_card.position = beside(target, _send_card.size)
+	var from := _mouse.dragging.index
+	var sent := send_rows(survey, from, target.index, survey.save.survey_send_share)
+	var share := survey.affordable_share(from, target.index, survey.save.survey_send_share) if not sent.missing.is_empty() else 0.0
+	fill_send_card(_send_card, sent, share, _blink_lit())
+	_send_card.position = beside(target, _send_card.size, _mouse.dragging)
 
 
 ## What a send of `share` from body `from` onto `to` costs, for its card (only the cost: a quick look while
-## dragging, user 2026-12-21): {rows: [icon, key, value], verdict (-1 plain, BAD), refusal (why it cannot
-## go, ""), missing (Survey.missing, {} if paid)}. The one row is the bill ($, and ¶ into a war zone); a free
-## send (SYSTEM, or a body with nothing due) has no rows and no card.
+## dragging, user 2026-12-21): {count (the interns sent, "" when it cannot go), lines (currency_lines: one per
+## currency due, $ and in a war zone ¶; a free send has none), verdict (-1 plain, BAD), refusal (why it
+## cannot go, ""), missing (Survey.missing, {} if paid)}.
 static func send_rows(of: Survey, from: int, to: int, share: float) -> Dictionary:
-	var out := {rows = [], verdict = -1, refusal = "", missing = {}}
+	var out := {count = "", lines = [], verdict = -1, refusal = "", missing = {}, hops = 0}
 	if not of.reachable(from, to):
 		out.verdict = BAD
 		out.refusal = Survey.NO_STANDING if of.tier > 0 else Survey.OUT_OF_SCOPE if of.lesson_allows(to) else Survey.MOON_FIRST
 		if of.tier > 0 and of.owner[to] == Survey.GREY and of.is_holding(to):
 			out.refusal = Survey.HEAD_OFFICE_ONLY
 		return out
-	var bill := of.send_price(to, of.send_count(from, share))
-	if bill.coins > 0.0 or bill.findings > 0.0:
-		out.rows.append([&"", _t("COST"), Survey.bill_text(bill)])
-		if not of.affords(bill):
-			out.verdict = BAD
-			out.missing = of.missing(bill)
+	var count := of.send_count(from, share)
+	var bill := of.send_price(to, count, from)
+	out.count = Num.big(count)
+	if not of.affords(bill):
+		out.verdict = BAD
+		out.missing = of.missing(bill)
+	out.lines = currency_lines(bill, out.missing)
+	if not out.lines.is_empty() and of.tier > 0:  # Why it costs that much: each lane hop past the first ×1.2 (Survey.hop_markup).
+		out.hops = of.route(from, to).size() - 1
 	return out
+
+
+## Fills a send card (send_card.tscn) from send_rows: the interns, each currency line (user 2026-12-21: the
+## sign against its amount, the header purse's size and ink), and, when it cannot go, the refusal or the
+## missing_line (the stamp blink, `lit`) over hint_line with the affordable `share`. It only ever widens
+## while shown (_hold_width).
+static func fill_send_card(card: Control, sent: Dictionary, share: float, lit: bool) -> void:
+	card.theme_type_variation = VERDICT_STYLE[sent.verdict] if sent.verdict >= 0 else &"ScopeCard"
+	var lines := card.get_node(^"Body/Lines")
+	(lines.get_node(^"Interns") as Control).visible = sent.count != ""
+	(lines.get_node(^"Interns/Count") as Label).text = sent.count
+	for k in 2:
+		var due := lines.get_node("Due%d" % (k + 1)) as Label
+		due.visible = k < sent.lines.size()
+		if due.visible:
+			due.text = sent.lines[k][0]
+			due.add_theme_color_override(&"font_color", sent.lines[k][1])
+	# The hop count beside the costs (more than one hop: the price went up for it), red with them when short.
+	var hops := lines.get_node(^"Hops") as Control
+	hops.visible = sent.get("hops", 0) > 1
+	(hops.get_node(^"Count") as Label).text = "×%d" % sent.get("hops", 0)
+	var hop_ink := REFUSED_INK if not sent.missing.is_empty() else HOP_INK
+	(hops.get_node(^"Icon") as CanvasItem).self_modulate = hop_ink
+	(hops.get_node(^"Count") as Label).add_theme_color_override(&"font_color", hop_ink)
+	var stamp := lines.get_node(^"Missing") as Label
+	stamp.visible = sent.refusal != "" or not sent.missing.is_empty()
+	stamp.text = String(TranslationServer.translate(sent.refusal)) if sent.refusal != "" else missing_line(sent.missing) if stamp.visible else ""
+	stamp.add_theme_color_override(&"font_color", REFUSED_INK if sent.refusal != "" else _stamp_ink(lit))
+	var hint := lines.get_node(^"Hint") as Label
+	hint.visible = not sent.missing.is_empty()
+	hint.text = hint_line(share) if hint.visible else ""
+	card.reset_size()
+	_hold_width(card)
 
 
 static func _t(text: String) -> String:
@@ -917,7 +1013,9 @@ func _show_fight_cards() -> void:
 	for k in _fight_cards.get_child_count():
 		var card := _fight_cards.get_child(k) as Control
 		card.visible = k < cards.size()
-		if card.visible:
+		if not card.visible:
+			_release_width(card)
+		else:
 			fill_map_card(card, cards[k][1], cards[k][2], cards[k][3])
 			card.position = beside(cards[k][0], card.size)
 
@@ -956,7 +1054,7 @@ func _fill_card(rows: Array) -> void:
 
 
 ## Fills a CARD_ROW: its icon (ICONS key; &"": none), key and value ("": the key alone, wrapping).
-static func _set_row(line: Control, icon: StringName, key: String, value: String) -> void:
+static func _set_row(line: Control, icon: StringName, key: String, value: String, ink = null) -> void:
 	var picture := line.get_node(^"Icon") as TextureRect
 	picture.visible = icon != &""
 	if picture.visible:
@@ -967,6 +1065,15 @@ static func _set_row(line: Control, icon: StringName, key: String, value: String
 	left.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if value == "" else TextServer.AUTOWRAP_OFF
 	right.text = value
 	right.visible = value != ""
+	for label: Label in [left, right]:  # A currency's ink on both its sign and its amount.
+		if ink == null:
+			label.remove_theme_color_override(&"font_color")
+		else:
+			label.add_theme_color_override(&"font_color", ink)
+	if ink == null:  # The sign stands as big as its amount.
+		left.remove_theme_font_size_override(&"font_size")
+	else:
+		left.add_theme_font_size_override(&"font_size", right.get_theme_font_size(&"font_size"))
 	line.visible = true
 
 

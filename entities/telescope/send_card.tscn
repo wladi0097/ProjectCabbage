@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://entities/telescope/telescope_theme.tres" id="1_scope"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/intern.svg" id="2_intern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/hops.svg" id="3_hops"]
+
+[node name="SendCard" type="PanelContainer"]
+mouse_filter = 2
+theme = ExtResource("1_scope")
+theme_type_variation = &"ScopeCard"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 4
+
+[node name="Lines" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -3
+
+[node name="Interns" type="HBoxContainer" parent="Body/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Body/Lines/Interns"]
+self_modulate = Color(0.13, 0.15, 0.14, 0.85)
+custom_minimum_size = Vector2(19, 24)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_intern")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Body/Lines/Interns"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 21
+text = "900"
+
+[node name="Due1" type="Label" parent="Body/Lines"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 1)
+theme_override_font_sizes/font_size = 21
+text = "$14.1K"
+
+[node name="Due2" type="Label" parent="Body/Lines"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.5, 0.62, 1)
+theme_override_font_sizes/font_size = 21
+text = "¶283"
+
+[node name="Hops" type="HBoxContainer" parent="Body/Lines"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Icon" type="TextureRect" parent="Body/Lines/Hops"]
+self_modulate = Color(0.13, 0.15, 0.14, 0.8)
+custom_minimum_size = Vector2(17, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_hops")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Body/Lines/Hops"]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.8)
+theme_override_font_sizes/font_size = 17
+text = "×3"
+
+[node name="Missing" type="Label" parent="Body/Lines"]
+visible = false
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.12, 0.08, 1)
+theme_override_font_sizes/font_size = 17
+text = "MISSING $13.5K"
+
+[node name="Hint" type="Label" parent="Body/Lines"]
+visible = false
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.8)
+theme_override_font_sizes/font_size = 17
+text = "TRY SENDING FEWER · AFFORDABLE: 35 %"

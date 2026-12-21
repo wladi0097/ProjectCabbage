@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Lane hops: a dotted arc jumping between two bodies, a send's jumps. Flat white: a modulate inks it (telescope icon set, TelescopeView.ICONS). -->
+  <g fill="#fff"><circle cx="10" cy="48" r="7"/><circle cx="54" cy="48" r="7"/><circle cx="16" cy="30" r="3.6"/><circle cx="24" cy="19" r="3.6"/><circle cx="35" cy="15" r="3.6"/><circle cx="45" cy="21" r="3.6"/></g>
+  <path fill="#fff" d="M52 27 L56 39 L44 35 Z"/>
+</svg>

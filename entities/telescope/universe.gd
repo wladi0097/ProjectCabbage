@@ -57,8 +57,10 @@ func _process(delta: float) -> void:
 	_lesson_t += delta
 	_servo_left -= delta
 	_buzz_left -= delta
+	_charge_left -= delta
 	loop(_servo, _servo_left > 0.0)
 	loop(_beam_buzz, _buzz_left > 0.0)
+	loop(_charge_sound, _charge_left > 0.0)
 
 
 ## The camera's place (in this node's space) when `planet` is focused: FOCUS_DISTANCE radii off it on
@@ -196,6 +198,9 @@ const STAR_BRIGHTNESS: Array[float] = [1.0, 0.7, 0.5]
 @onready var _lesson_line: MeshInstance3D = $Lesson/Line
 @onready var _lesson_tip: MeshInstance3D = $Lesson/Tip
 @onready var pickets: SurveyFleets = $Pickets
+## The company police (Survey.police): calm ships blinking red and blue, out to a strike, circling it while
+## they end it, home again.
+@onready var police: SurveyFleets = $Police
 ## A coming raid's rust arrows, raiders to our body (_show_raids).
 @onready var _raids: MeshInstance3D = $Raids
 ## THE HEAD OFFICE on LOCAL GROUP (UNIVERSE): hidden until commissioned, never seen before UNIVERSE.
@@ -342,11 +347,13 @@ func sync(survey: Survey) -> void:
 		fleets.show_fleets([])
 		cargo.show_fleets([])
 		pickets.show_fleets([])
+		police.show_fleets([])
 		_flashes.multimesh.visible_instance_count = 0
 		return
 	var warned := survey.raid_targets() if raid_soon(survey) else PackedInt32Array()
 	var blink := fmod(survey.time * RAID_BLINK, 1.0) < 0.5
 	var flag := flagged(survey)
+	var coming := survey.arriving()
 	for planet in board(survey.tier):
 		var i := planet.index
 		planet.set_angle(survey.angle(i))
@@ -354,7 +361,7 @@ func sync(survey: Survey) -> void:
 		# Converted (home aside): the done tick. UNIVERSE: only the tagged ones (37 ticks would be a blot).
 		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
 		var ours := survey.owner[i] == Survey.OURS
-		var tag := "" if survey.owner[i] == Survey.UNAFFILIATED else Planet.count_text(ours, survey.drones[i], survey.hire_cap(i) if ours else 0.0)
+		var tag := "" if survey.rival(i) else Planet.count_text(ours, survey.drones[i], survey.hire_cap(i) if ours else 0.0)
 		var needs := survey.needs(i)
 		var mark := &"intern" if needs >= 0.0 else &""
 		if needs >= 0.0:  # Grey: interns spent / interns it takes, the ring's own story.
@@ -364,13 +371,14 @@ func sync(survey: Survey) -> void:
 			mark = &"fight"
 		planet.show_count(tag, Planet.needs_text(needs, tag != ""), mark,
 				survey.hiring_state(i))
+		planet.show_coming(Num.big(floorf(coming[i])) if coming[i] >= 1.0 else "")
 		planet.show_full(survey.at_cap(i), survey.overflows(i))
-		planet.warn(survey.walk_at >= 0.0 and survey.walk_from == i)
+		planet.warn(survey.unrest() if survey.walk_from == i else 0.0)
 		# Contested (rivals hold it: a fight to be had) wears the ⚠ left of its ring, the pickets and odds
 		# right of it; a raid's target carries the RAID line there instead (no ⚠: it is still ours), the
 		# rust arrows from the raiders blinking into it (_show_raids).
 		# A drag's odds and a raid's are on their cards (TelescopeView): the ring keeps the rival count.
-		planet.show_alert(survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0,
+		planet.show_alert(survey.rival(i) and survey.drones[i] >= 1.0,
 				threat_text(survey, i, false))
 		var since := survey.time - float(_captured_at.get(i, -INF))
 		planet.show_stamp(CAPTURE_STAMP, WON_INK, 1.0 - since / STAMP_TIME if since < STAMP_TIME else 0.0)
@@ -441,6 +449,7 @@ func sync(survey: Survey) -> void:
 			_trail(speck)
 	_show_fights(survey, px, shown, theirs)
 	pickets.show_fleets(theirs, survey.tier, px)
+	police.show_fleets(police_specks(survey, board(survey.tier)), 0, px)
 	fleets.show_fleets(shown, survey.tier, px)
 	cargo.show_fleets(freight, survey.tier, px)
 
@@ -452,7 +461,7 @@ func sync(survey: Survey) -> void:
 ## whenever a fight is coming (Survey.win_chance, the fight rule): a drag hovering it with `sending` drones
 ## says what goes against what ("21.6K VS 8.9K · YOU WIN 78%"), our next fleet on its way just the odds.
 static func threat_text(survey: Survey, i: int, warned: bool, sending := 0.0) -> String:
-	if survey.owner[i] == Survey.UNAFFILIATED:
+	if survey.rival(i):
 		if survey.drones[i] < 1.0:
 			return ""
 		var held := Num.big(floorf(survey.drones[i]))
@@ -527,7 +536,7 @@ func pulsed() -> Planet:
 	return _pulsed
 
 
-## A coming raid: one rust arrow from each raiding grievance to the body of ours it hits (rim to rim),
+## A coming raid: one rust arrow from the raiding grievance (Survey.raider) to the body of ours it hits (rim to rim),
 ## blinking with the RAID line (`blink`), so a raid never reads as "rivals hold this body".
 func _show_raids(survey: Survey, warned: PackedInt32Array, blink: bool) -> void:
 	_raids.visible = false
@@ -537,7 +546,7 @@ func _show_raids(survey: Survey, warned: PackedInt32Array, blink: bool) -> void:
 	var ends := PackedVector3Array()
 	var px := 0.0
 	for i in survey.owner.size():
-		var j := survey.raid_target(i) if survey.owner[i] == Survey.UNAFFILIATED and survey.drones[i] >= 1.0 else -1
+		var j := survey.raid_target(i) if i == survey.raider() else -1
 		if j < 0 or not warned.has(j) or i >= bodies.size() or j >= bodies.size():
 			continue
 		var a := to_local(bodies[i].centre())
@@ -665,6 +674,24 @@ static func status_tag(survey: Survey, i: int) -> String:
 
 ## The walkers picketing each UNAFFILIATED body, circling it (PICKET_RING of its radius on `bodies`, the
 ## board's Planets, else of one unit), turning with the sim's clock.
+## The police (Survey.police: one ship a unit): circling each body on strike they work on (POLICE_RING of
+## its radius on `bodies`, turning against the pickets), and along their lane path in flight.
+static func police_specks(survey: Survey, bodies: Array[Planet] = []) -> Array[SurveyFleets.Speck]:
+	var out: Array[SurveyFleets.Speck] = []
+	for i in survey.police_on.size():
+		if survey.police_on[i] >= 1.0 and survey.owner[i] == Survey.STRIKING:
+			var on := SurveyFleets.Speck.new(survey.position(i), survey.position(i), 0.5, survey.police_on[i])
+			on.ring = POLICE_RING * (bodies[i].radius() if i < bodies.size() else 1.0)
+			on.spin = -survey.time * SurveyFleets.PICKET_SPIN
+			out.append(on)
+	for f in survey.police:
+		out.append(fleet_speck(survey, f))
+	return out
+
+
+const POLICE_RING := 1.8
+
+
 static func picket_specks(survey: Survey, bodies: Array[Planet] = [], busy := {}) -> Array[SurveyFleets.Speck]:
 	var out: Array[SurveyFleets.Speck] = []
 	for i in survey.owner.size():
@@ -779,6 +806,8 @@ const APPROACH := 0.25
 const ENVELOP := 0.5
 const POP_START := 0.18
 const CLASH_END := 0.82
+## The first volley (share): both sides start trading bolts, and the fight's sound hits (TelescopeView).
+const CONTACT := POP_START * 0.6
 const ROUT := 0.25
 const ROUT_MAX := 4
 ## Rings in ring units (a body radius): raiders start FAR_RING out, attackers swarm at SWARM_RING
@@ -808,6 +837,8 @@ const KILL_LEAD := 0.12
 ## RAID_BLINK times a second.
 const RAID_WARN := Survey.RAID_WARN
 const RAID_BLINK := 4.0
+## The last this many seconds before a raid tick once a second (raid_tick).
+const RAID_TICKS := 3
 const WON_INK := Planet.DONE_INK
 const LOST_INK := Color(0.62, 0.5, 0.48, 1.0)
 ## Our bolts and pops pale with the board's green in them, theirs a muted rust-grey (never orange).
@@ -832,6 +863,13 @@ func fights() -> Array[Survey.Fight]:
 ## The next raid comes within RAID_WARN s (GALAXY on, the tier not sealed).
 static func raid_soon(survey: Survey) -> bool:
 	return survey.raid_soon()
+
+
+## The raid's last RAID_TICKS s, counted down (3, 2, 1: whole seconds left, rounded up); 0 before them
+## and with no raid coming. The view ticks on each (TelescopeView RaidTick).
+static func raid_tick(survey: Survey) -> int:
+	var left := ceili(survey.raid_next - survey.time)
+	return left if raid_soon(survey) and left > 0 and left <= RAID_TICKS else 0
 
 
 ## Fight `f` is still on the board at sim time `time` (playing or stamped).
@@ -1024,7 +1062,7 @@ func _show_fights(survey: Survey, px: float, ours: Array[SurveyFleets.Speck], th
 					var drift := spot.normalized().rotated(0.6 * (d * 2 - 1)) * c.unit * 0.9 * (age / DEBRIS_TIME)
 					_dot(flashes, lit, c.at + spot + drift, DEBRIS_PX * px, Color(ink.darkened(0.2), 0.8 * (1.0 - age / DEBRIS_TIME)))
 		# The volleys: both sides trade bolts while both still stand.
-		if k < POP_START * 0.6 or k > CLASH_END + 0.04 or alive[0] == 0 or alive[1] == 0:
+		if k < CONTACT or k > CLASH_END + 0.04 or alive[0] == 0 or alive[1] == 0:
 			continue
 		var t := survey.time - f.at
 		var tick := floori(t / TRACER_TICK)
@@ -1074,14 +1112,19 @@ var _opening: Tween
 var _last_heading := NAN
 var _turned := 0.0
 var _was_firing := false
-var _was_charging := false
-## The servo whine and the beam's buzz loop while the station turns / fires and stop LOOP_HOLD s after
-## the last frame that did (a frame with no step between two that turn does not cut them).
+## The servo whine, the charge hum and the beam's buzz loop while the station turns / charges / fires and
+## stop LOOP_HOLD s after the last frame that did (a frame with no step between two that turn does not cut them).
 const LOOP_HOLD := 0.15
+## The charge hum comes in only from this share of the charge on (its last seconds: the whole charge
+## is a minute or more, and a hum that long droned on; user 2026-12-21), its pitch rising CHARGE_PITCH
+## from there to full, toward the beam's buzz.
+const CHARGE_HUM_FROM := 0.85
+const CHARGE_PITCH := Vector2(0.55, 0.8)
 ## The commissioning hum fades this far over the OPEN_SECONDS after the leaves open, then stops.
 const REVEAL_HUM_FADE_DB := 40.0
 var _servo_left := 0.0
 var _buzz_left := 0.0
+var _charge_left := 0.0
 
 
 ## Keeps looping `player` going while `on`, stops it once not.
@@ -1175,10 +1218,10 @@ func show_station(yaw: float, charge: float, firing: bool, target: int, door: bo
 	station.charge.visible = charging
 	station.charge.emitting = charging
 	station.set_charging(charging)
-	if charging and not _was_charging:
-		_charge_sound.play()
+	if charging and charge >= CHARGE_HUM_FROM:
+		_charge_left = LOOP_HOLD
+		_charge_sound.pitch_scale = lerpf(CHARGE_PITCH.x, CHARGE_PITCH.y, inverse_lerp(CHARGE_HUM_FROM, 1.0, charge))
 	_was_firing = firing
-	_was_charging = charging
 	if commissioning():
 		return
 	var rest := maxf(HeadOffice.DOOR_AMOUNT if door else 0.0, 1.0 if firing else clampf(charge, 0.0, 1.0))

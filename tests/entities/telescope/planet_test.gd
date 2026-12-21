@@ -103,11 +103,27 @@ func test_a_body_holding_more_than_its_cap_shows_its_count_alone_never_over_the_
 	assert_str(Planet.count_text(true, 109.4, 109.0)).is_equal("109 / 109")  # At the cap: still against it.
 
 
-func test_the_map_never_shows_interns_en_route_only_the_hover_card_does() -> void:
-	# User 2026-12-20: "→25" beside a count read as nothing; the hover card lists DRONES EN ROUTE.
+func test_the_incoming_row_shows_the_interns_flying_here_and_hides_at_zero() -> void:
 	var planet := _planet()
-	assert_object(planet.get_node_or_null("Body/Coming")).is_null()
-	assert_bool(planet.has_method("coming_shown")).is_false()
+	assert_str(planet.coming_shown()).is_empty()
+	planet.show_coming(Num.big(25.0))
+	assert_str(planet.coming_shown()).is_equal(Num.big(25.0))
+	assert_bool((planet.get_node("Body/ComingArrow") as Label3D).visible).is_true()
+	assert_bool((planet.get_node("Body/ComingIcon") as Sprite3D).visible).is_true()
+	planet.show_coming("")
+	assert_str(planet.coming_shown()).is_empty()
+	assert_bool((planet.get_node("Body/ComingIcon") as Sprite3D).visible).is_false()
+
+
+func test_the_incoming_row_stands_above_the_count_and_above_the_status_tag() -> void:
+	var planet := _planet()
+	planet.show_coming("7")
+	var count := planet.get_node("Body/Count") as Label3D
+	var at := planet.get_node("Body/ComingCount") as Label3D
+	assert_float(at.offset.y).is_greater(count.offset.y)
+	var without := at.offset.y
+	planet.show_tag("OVERSTAFFED")
+	assert_float(at.offset.y).is_greater(without)
 
 
 func test_the_count_row_stands_clear_of_a_big_ring_and_keeps_the_scene_height_on_a_small_one() -> void:
