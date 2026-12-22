@@ -52,9 +52,11 @@ const ROTTEN_MATERIAL := preload("res://assets/materials/cabbage_rotten.tres")
 const SLUMP := Vector3(1.08, 0.78, 1.08)
 ## A mini unit's linear size (mesh, collider; mass goes with its cube, about a quarter).
 const MINI_SCALE := 0.63
-## A research unit: a cold cyan lab glow, and a faint light of the same tint on the mat around it.
+## A research unit: a cold cyan lab glow, and a faint light of the same tint (RESEARCH_GLOW strong) on the
+## mat around it. Calm (2026-12-22): brighter, four or five of them outshone the green cabbages.
 const RESEARCH_MATERIAL := preload("res://assets/materials/cabbage_research.tres")
 const RESEARCH_LIGHT := Color(0.45, 0.9, 1.0)
+const RESEARCH_GLOW := 0.25
 ## A golden unit (desk card golden_cabbage): cold metallic gold, the one exception to the palette.
 const GOLD_MATERIAL := preload("res://assets/materials/cabbage_gold.tres")
 ## A mini: the plain look (PLAIN_MATERIAL, the scene's) 20% less saturated, so the full cabbage
@@ -260,7 +262,7 @@ func _ready() -> void:
 		$Mesh.material_override = RESEARCH_MATERIAL
 		var glow := OmniLight3D.new()
 		glow.light_color = RESEARCH_LIGHT
-		glow.light_energy = 0.5
+		glow.light_energy = RESEARCH_GLOW
 		glow.omni_range = 0.35
 		add_child(glow)
 	elif mini:

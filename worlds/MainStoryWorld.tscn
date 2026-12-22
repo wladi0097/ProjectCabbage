@@ -334,7 +334,7 @@ script = ExtResource("8_feeder")
 
 [node name="Model" parent="CabbageFeeder" unique_id=1967204359 instance=ExtResource("16_ramp")]
 
-[node name="PlateLine" type="Label3D" parent="CabbageFeeder"]
+[node name="PlateLine" type="Label3D" parent="CabbageFeeder/Model"]
 transform = Transform3D(0.906179, -0.26599, -0.328769, 0.41226, 0.728874, 0.546611, 0.0942384, -0.630866, 0.770148, -0.00524, -0.210968, 0.315337)
 cast_shadow = 0
 pixel_size = 0.0008
@@ -675,6 +675,12 @@ mode = 1
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="CabbageFeeder/Model" groups=["ending_chute"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="CabbageFeeder/ChutePanel/Switch" groups=["ending_chute"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="PatienceClock" groups=["ending_desk"]]
 script = ExtResource("ending_conv")
 
 [node name="Convertible" type="Node" parent="MiniDrop/Tube" groups=["ending_desk"]]

@@ -32,6 +32,12 @@ static func scaling_mode(use_fidelity_fx: bool, quality: int) -> Viewport.Scalin
 	return Viewport.SCALING_3D_MODE_BILINEAR
 
 
+## Smooth 3D edges at full resolution only: 4x costs about a fifth more GPU time and 150 MB, which a PC that
+## needs a lower scaling quality does not have (and FSR2 smooths by itself).
+static func edge_smoothing(quality: int) -> Viewport.MSAA:
+	return Viewport.MSAA_4X if quality <= 0 else Viewport.MSAA_DISABLED
+
+
 static func shadow_level(quality: int) -> int:
 	return clampi(quality, SettingsResource.ShadowQuality.LOW, SettingsResource.ShadowQuality.HIGH)
 
@@ -67,6 +73,7 @@ func apply() -> void:
 	var viewport := get_viewport()
 	viewport.scaling_3d_mode = scaling_mode(settings.use_fidelity_fx, settings.fidelity_fx)
 	viewport.scaling_3d_scale = render_scale(settings.fidelity_fx)
+	viewport.msaa_3d = edge_smoothing(settings.fidelity_fx)
 	brighten(viewport.find_world_3d().environment, settings.brightness, grade_brightness)
 	_apply_shadows(viewport, settings.shadow_quality)
 

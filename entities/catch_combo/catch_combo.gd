@@ -7,8 +7,9 @@ extends Node3D
 ## only save.miss_keep of the steps (none until the GRACE PERIOD node). `streak` counts the catches
 ## in a row since the last miss. A miss doesn't count while the player can't catch (missed_counts:
 ## away at the farm TV, a boss note up, working the desk); holding a cabbage is no excuse. Stencilled on the chute bed (the node lies
-## on it), drawn over the units and always shown once the card is stamped (×1.00 at no combo),
-## popping on each catch: the Label is the big ×multiplier line (a plain "x": Oswald's × is a speck),
+## on it), under the cabbages that roll over it and always shown once the card is stamped (×1.00 at no
+## combo); only over the shut flap (save.chute_blocked: nothing rolls then), which would hide the end of
+## the lines. It pops on each catch: the Label is the big ×multiplier line (a plain "x": Oswald's × is a speck),
 ## Intercepts the streak under it. Their size and paint live in the scene. Each line's Shadow and
 ## Highlight children are its relief: the same text a few mm off either way, so it reads as pressed
 ## into the chute's metal, fading with the stencil's ink.
@@ -211,6 +212,8 @@ func _show(save: SaveGame) -> void:
 	var shown: float = factor if _shown_factor == null else _shown_factor
 	_label.text = "x%s%s" % [Num.fixed(shown, 2), "  MAX" if capped else ""]
 	_intercepts.text = tr("INTERCEPTS %d") % streak
+	for part: Label3D in _inks.keys() + _relief.keys():
+		part.no_depth_test = save.chute_blocked
 	for line: Label3D in _inks:
 		line.modulate = ink(_inks[line], capped, _since_miss, _since_spray, _clock)
 	for edge: Label3D in _relief:

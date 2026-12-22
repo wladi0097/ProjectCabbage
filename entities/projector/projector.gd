@@ -1271,13 +1271,13 @@ You can hold up to ¶900K instead of ¶600K."},
 ## The THEMES families' pill colours, by what a branch gives: faded file-folder tints a shade off the
 ## plate grey, told apart by hue on a second look (only the heading pills are coloured; lines and nodes
 ## stay ink). LEAF cabbages (pale sage), LAB research and Findings (a faint slate teal), BRASS money
-## (grey kraft), LAMP golden cabbages and the Golden Age (dull ochre), CARBON staff and
-## management (slate carbon copies).
+## (khaki kraft), LAMP golden cabbages and the Golden Age (dull ochre), CARBON staff and
+## management (neutral carbon grey: a bluer one read as lavender on the slide).
 const LEAF := Color(0.68, 0.75, 0.64)
 const LAB := Color(0.64, 0.72, 0.74)
-const BRASS := Color(0.66, 0.61, 0.53)
+const BRASS := Color(0.65, 0.62, 0.52)
 const LAMP := Color(0.77, 0.75, 0.63)
-const CARBON := Color(0.62, 0.63, 0.68)
+const CARBON := Color(0.53, 0.56, 0.55)
 ## A heading whose branch gives more than one thing: a filing grey; its SUBHEADINGS carry the tints.
 const MIXED := Color(0.67, 0.69, 0.68)
 ## Each theme's heading on the slide, part of its branch: the edges from its first nodes' (the roots,

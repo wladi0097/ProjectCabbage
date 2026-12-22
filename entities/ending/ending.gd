@@ -29,7 +29,7 @@ const QUIET: Dictionary = {
 
 ## The steps, in order. card: the boss card's text (level: how deranged, voice: its recording);
 ## view: the camera's (desk, tv, map; the walls show from the desk view); group: its shootables; hum: the low hum's level;
-## as_one: groups whose members count as one target (every hand, the map's four corner knobs: shoot one, all go);
+## as_one: groups whose members count as one target (every hand, the map's four corner knobs, its loose buttons: shoot one, all go);
 ## raise: the gun comes up first; prompt: the fire prompt shows until the first shot; counter: the
 ## "remaining" count shows; notice: a line on screen until the step's first hit; player: the gun turns on the player and the last click ends the game.
 const STEPS: Array[Dictionary] = [
@@ -37,7 +37,7 @@ const STEPS: Array[Dictionary] = [
 		view = &"desk", hum = 0.1, raise = true},
 	{view = &"tv", group = &"ending_tv", hum = 0.2, prompt = true},
 	{card = "MORE CABBAGES.", level = 1, voice = 2, view = &"map", group = &"ending_map", hum = 0.35,
-		as_one = [&"ending_map_knobs"]},
+		as_one = [&"ending_map_knobs", &"ending_map_buttons"]},
 	{card = "MORE.", level = 2, voice = 3, view = &"desk", group = &"ending_desk", as_one = [&"ending_hands", &"ending_cards",
 		&"ending_counters", &"ending_chute"],
 		hum = 0.55, counter = true},
@@ -111,6 +111,8 @@ var facing := false
 var missed := 0
 var faced_at := 0
 var _targets: Array[Node] = []
+## The targets already counted and connected (_listen), by instance id.
+var _heard := {}
 ## The station of the step's target converted last (end_telescope: the radio just before it).
 var _last_station: Node
 # The exports, untyped: their classes are met by contract only (duck typing).
@@ -255,12 +257,7 @@ func start() -> void:
 	total = 0
 	for i in STEPS.size():
 		for target in targets_of(i):
-			total += 1
-			target.connect(&"converted", _on_converted.bind(target))
-			for partner: Node in partners_of(target):  # Shot, a partner (a robot's dock) takes the target with it.
-				partner.connect(&"converted", func() -> void:
-					if not target.is_converted:
-						target.convert())
+			_listen(target)
 	_gun.connect(&"fired", _on_fired)
 	_cards.set_ticker(ticker_text(false, 0))
 	for i in STEPS.size():
@@ -268,10 +265,26 @@ func start() -> void:
 	await _end()
 
 
+## Counts `target` and hears it shot, once: at the start, and as its step comes up (on a load the coin
+## robots only roll in with the first physics tick, which may be after the start).
+func _listen(target: Node) -> void:
+	if _heard.has(target.get_instance_id()):
+		return
+	_heard[target.get_instance_id()] = true
+	total += 1
+	target.connect(&"converted", _on_converted.bind(target))
+	for partner: Node in partners_of(target):  # Shot, a partner (a robot's dock) takes the target with it.
+		partner.connect(&"converted", func() -> void:
+			if not target.is_converted:
+				target.convert())
+
+
 func _run(index: int) -> void:
 	step = index
 	var data := STEPS[index]
 	_targets = targets_of(index)
+	for target in _targets:
+		_listen(target)
 	_aim_at(_targets)
 	_gun.armed = false
 	_gun.set(&"shake_strength", SHOT_SHAKE * (index + 1))

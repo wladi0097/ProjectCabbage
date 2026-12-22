@@ -246,6 +246,12 @@ func test_a_research_unit_glows_cold_cyan() -> void:
 	assert_object(research.get_node("Mesh").material_override).is_same(CabbageScript.RESEARCH_MATERIAL)
 	assert_int(lights.size()).is_equal(1)
 	assert_that((lights[0] as OmniLight3D).light_color).is_equal(CabbageScript.RESEARCH_LIGHT)
+	assert_float((lights[0] as OmniLight3D).light_energy).is_equal_approx(CabbageScript.RESEARCH_GLOW, 0.0001)
+
+
+func test_the_research_glow_stays_calm_so_the_green_cabbages_lead_a_full_mat() -> void:
+	assert_float(CabbageScript.RESEARCH_GLOW).is_between(0.01, 0.25)
+	assert_float(CabbageScript.RESEARCH_MATERIAL.emission_energy_multiplier).is_between(0.01, 0.35)  # Still a glow.
 
 
 func test_a_rotten_unit_is_grey_and_never_glows_even_if_marked_research() -> void:

@@ -350,6 +350,7 @@ func print_staff(rows: Array) -> void:
 			figure.name = row.unit
 			figure.scale = Vector3.ONE * figure_scale(figure)
 			_figures.add_child(figure)
+			FigureShadow.put_under(figure)  # Its cast shadow ran over the staff rows.
 		line.position = Vector2(0.0, i * ROW_HEIGHT)
 		(line.get_node("Name") as Label).text = row.name
 		(line.get_node("Have") as Label).text = tr("HAVE %s") % Num.text(row.have)

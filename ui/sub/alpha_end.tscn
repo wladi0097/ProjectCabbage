@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/sub/alpha_end.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://d25xio4rl6oik" path="res://ui/elements/button_with_sound.tscn" id="2_button"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/card_land_1.wav" id="3_land"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="4_font"]
 
 [node name="AlphaEnd" type="Control"]
 visible = false
@@ -43,6 +44,7 @@ theme_type_variation = &"GroupStack"
 [node name="Form" type="Label" parent="Center/Memo/Stack"]
 layout_mode = 2
 theme_type_variation = &"FormLabel"
+theme_override_colors/font_color = Color(0.231, 0.243, 0.212, 1)
 text = "MEMORANDUM · ALPHA BUILD"
 
 [node name="Rule" type="HSeparator" parent="Center/Memo/Stack"]
@@ -51,6 +53,7 @@ layout_mode = 2
 [node name="Title" type="Label" parent="Center/Memo/Stack"]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
+theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 64
 text = "THANKS FOR PLAYING THE ALPHA"
 horizontal_alignment = 1
@@ -70,6 +73,7 @@ alignment = 1
 [node name="Close" parent="Center/Memo/Stack/Buttons" instance=ExtResource("2_button")]
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
+theme_override_fonts/font = ExtResource("4_font")
 text = "BACK TO WORK"
 
 [node name="Land" type="AudioStreamPlayer" parent="."]

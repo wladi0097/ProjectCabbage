@@ -1229,3 +1229,28 @@ func test_the_nuclear_halo_is_a_clearly_visible_cabbage_green_on_every_sheet() -
 		assert_float(glow.g).is_greater(maxf(glow.r, glow.b) + 0.3)
 		assert_float(glow.a).is_greater_equal(0.5)
 	assert_float(UpgradeTree.NUCLEAR_RING * UpgradeTree.NUCLEAR_RINGS).is_greater_equal(0.5)
+
+
+## User 2026-12-22: square tags everywhere, like the forms.
+func test_category_tags_have_square_corners() -> void:
+	_tree(Projector, SaveGame.new())
+	UpgradeTree._plate_style = null
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_object(UpgradeTree._plate_style).is_not_null()  # Drawn.
+	for corner: Corner in [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_LEFT, CORNER_BOTTOM_RIGHT]:
+		assert_int(UpgradeTree._plate_style.get_corner_radius(corner)).is_equal(0)
+
+
+## Names are only left out far away on the farm tree in chapter 4 (FarmTree); every other tree prints them all.
+func test_the_projector_the_depot_and_the_survey_print_every_name_however_far_out() -> void:
+	for path: String in ["res://entities/projector/projector.tscn", "res://entities/war/depot/depot_sheet.tscn", "res://entities/telescope/survey_sheet.tscn"]:
+		var host: Node = auto_free(load(path).instantiate())
+		var trees := host.find_children("*", "UpgradeTree", true, false)
+		assert_array(trees).override_failure_message(path).is_not_empty()
+		for tree: UpgradeTree in trees:
+			assert_bool(tree.far_names).override_failure_message(path).is_false()
+	var far := _tree(Projector, SaveGame.new())
+	far.home(UpgradeTree.ZOOM_MIN, 0.0)
+	far._process(0.0)
+	assert_dict(far._names).is_empty()

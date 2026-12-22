@@ -75,7 +75,9 @@ static func _plates() -> Array[Dictionary]:
 		# about 9 cm between the screws at the ends of the line), and the word on the acceptance gauge's face (14 cm across there: 7 in the gauge's own units, it is set at twice its size).
 		{scene = "res://entities/tally_machine/tally_machine.tscn", label = "PlateLine", texts = ["TALLY MODEL 9  ·  DEPT. OF REVENUE"], box = 0.088},
 		{scene = "res://entities/tally_machine/findings_counter.tscn", label = "PlateLine", texts = ["DEPT. OF QUALITY"], box = 0.088},
-		{scene = "res://worlds/MainStoryWorld.tscn", label = "CabbageFeeder/PlateLine", texts = ["DEPT. OF SUPPLY"], box = 0.082},
+		{scene = "res://worlds/MainStoryWorld.tscn", label = "CabbageFeeder/Model/PlateLine", texts = ["DEPT. OF SUPPLY"], box = 0.082},
+		# The catch tally on the chute bed, 29 cm between its walls (they cover what runs past them).
+		{scene = "res://entities/catch_combo/catch_combo.tscn", label = "Intercepts", texts = func() -> Array: return [TranslationServer.translate("INTERCEPTS %d") % 128], box = 0.29},
 		{scene = "res://entities/price_slate/price_slate.tscn", label = "Gauge/GaugeWord", texts = ["ACCEPTANCE"], box = 0.07},
 		# The frames of the earlier games on the back wall: the brass plate on the bottom rail, about 29 cm.
 		{scene = "res://worlds/components/prior_venture_frame.tscn", label = "Plate",

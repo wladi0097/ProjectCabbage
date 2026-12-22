@@ -92,6 +92,18 @@ script = ExtResource("ending_conv")
 [node name="Convertible" type="Node" parent="Desk/MapTable/Depot" groups=["ending_map"]]
 script = ExtResource("ending_conv")
 
+[node name="Convertible" type="Node" parent="Desk/MapTable/Filed" groups=["ending_map"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/DeskButton" groups=["ending_map_buttons"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/FarmButton" groups=["ending_map_buttons"]]
+script = ExtResource("ending_conv")
+
+[node name="Convertible" type="Node" parent="Desk/MapTable/SpaceButton" groups=["ending_map_buttons"]]
+script = ExtResource("ending_conv")
+
 [node name="Convertible" type="Node" parent="Desk/MapTable/Weights/TopLeft" groups=["ending_map_knobs"]]
 script = ExtResource("ending_conv")
 

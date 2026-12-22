@@ -380,19 +380,21 @@ func test_the_final_shot_cuts_to_black_on_the_same_frame() -> void:
 const STATIONS := {
 	ending_tv = ["FarmTv/Corner/Tv"],
 	ending_map = ["MapTable/Sheets/World", "MapTable/Sheets/War", "MapTable/Sheets/Depot", "MapTable/Holder",
-		"MapTable/Tally", "MapTable/Depot"],
+		"MapTable/Tally", "MapTable/Depot", "MapTable/Filed"],
 	# The map's four corner knobs: one item, one shot takes all four.
 	ending_map_knobs = ["MapTable/Weights/TopLeft", "MapTable/Weights/TopRight",
 		"MapTable/Weights/BottomLeft", "MapTable/Weights/BottomRight"],
+	# Its loose TO DESK / TO FARM / TO SPACE buttons (no tally bought): one item too.
+	ending_map_buttons = ["MapTable/DeskButton", "MapTable/FarmButton", "MapTable/SpaceButton"],
 	# The money and the research display are one item, as are the chute, its catch tally and its lever.
 	ending_counters = ["TallyMachine", "FindingsCounter"],
 	# The paper spike goes with its papers (the cards on it, the offered ones too): one item.
 	ending_cards = ["UpgradeDesk/Spike"],
-	ending_chute = ["CabbageFeeder/Model", "CatchCombo", "ChuteLever/Frame", "ChuteLever/Flap", "ChuteLever/Arm"],
+	ending_chute = ["CabbageFeeder/Model", "CabbageFeeder/ChutePanel/Switch", "CatchCombo", "ChuteLever/Frame", "ChuteLever/Flap", "ChuteLever/Arm"],
 	ending_desk = ["PriceSlate", "SupplyConsole", "QaBay", "UpgradeDesk/Press",
 		"UpgradeDesk/Tray", "Ledger/Binder", "MenuBook/Book", "MilestoneMemo/Folder", "GoldenLamp",
 		"ResearchLight", "RottenBin", "MiniDrop/Tube", "FieldLine", "Radio", "FarmTv/Remote",
-		"HandSchedule/Switch", "Telescope"],
+		"HandSchedule/Switch", "Telescope", "PatienceClock"],
 	# The chute's ramp waits for the walls: its box would swallow the paper spike's shots.
 	# MiniDrop/TubeDesk is the desk top once the mini tube is in (it stands in for the table's).
 	# The table, and the coins lying on it (their pile's box is no use to aim at): shot, both go.
@@ -432,6 +434,84 @@ func test_every_station_in_the_office_carries_a_convertible_in_its_step() -> voi
 	var hand := (load("res://entities/associate/associate.tscn") as PackedScene).instantiate()
 	assert_bool(hand.get_node("Hand/Convertible").is_in_group(&"ending_hands")).is_true()
 	hand.free()
+
+
+## What stays as it is in the ending on purpose, by its path in the world, and why.
+const LEFT_OUT := {
+	"Camera3D/CabbageGun": "the gun itself",
+	"CoffeeMug": "the cups are simply gone (ending_gone)", "CoffeeMug2": "gone too",
+	"Projector": "its pull tab is gone once the gun card is stamped (Projector.pull_shown)",
+	"Consultant/Hand": "a hand that only shows while it nudges the price; it is off in chapter 5",
+	"WindowTargets/Glow": "the street's lamp is dark in chapter 5 (WindowTargets.shines)",
+	"FinalDirective/Beam": "chapter 4's beam, over by then",
+	"ShaderWarmup": "gone a few frames after loading", "LateShaderWarmup": "gone a few frames after loading",
+}
+
+
+## Every mesh and 3D word of `world` itself (no particles, nothing in a SubViewport: other worlds).
+func _things(world: Node) -> Array[Node]:
+	return world.find_children("*", "GeometryInstance3D", true, false).filter(func(thing: Node) -> bool:
+		var node := thing
+		while node != world and not node is SubViewport:
+			node = node.get_parent()
+		return node == world and not (thing is GPUParticles3D or thing is CPUParticles3D))
+
+
+func _left_out(path: String) -> bool:
+	return LEFT_OUT.keys().any(func(root: String) -> bool: return path == root or path.begins_with(root + "/"))
+
+
+func test_every_object_in_the_office_turns_to_cabbage_or_is_left_out_on_purpose() -> void:
+	# A new prop without a Convertible (on it or on what holds it) stays steel in the last frame.
+	var world := FullWorld.instance()
+	var forgotten: Array[String] = []
+	for thing in _things(world):
+		var path := str(world.get_path_to(thing))
+		var node := thing
+		while node != world and not node.has_node(^"Convertible"):
+			node = node.get_parent()
+		if node == world and not _left_out(path):
+			forgotten.append(path)
+	for path: String in LEFT_OUT:
+		assert_bool(world.has_node(path)).override_failure_message("%s is no longer there" % path).is_true()
+	world.free()
+	assert_array(forgotten).override_failure_message("No Convertible:\n" + "\n".join(forgotten)).is_empty()
+
+
+func test_with_every_upgrade_owned_nothing_but_the_gun_is_left_uncabbaged_at_the_end() -> void:
+	var real_save := SaveManager.save
+	var drops := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	var root_before := drops.get_children()
+	var save := ResourceLoader.load("res://ressources/save/debug_starts/990_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+	for card: Dictionary in UpgradeDesk.CARDS:
+		if not save.stamped.has(card.id):
+			save.stamped.append(card.id)
+	save.finale_done = true  # The street is cabbage already.
+	SaveManager.save = save
+	var world := FullWorld.instance()
+	var ending := world.get_node("Ending") as Ending
+	ending.new_game = func() -> void: pass
+	ending.hum_fade = 0.0
+	ending.step_hold = 0.0
+	ending.move_time = 0.0
+	add_child(world)
+	await _frames(5)
+	var until := Time.get_ticks_msec() + 40000
+	while ending.step < Ending.STEPS.size() - 1 and Time.get_ticks_msec() < until:
+		(world.get_node("BossCard") as BossCard).dismiss()
+		if (ending.gun as CabbageGun).armed:
+			for target in ending._targets.duplicate():
+				if not Ending.done(target):
+					target.convert()
+		await get_tree().process_frame
+	assert_int(ending.step).is_equal(Ending.STEPS.size() - 1)
+	var steel: Array[String] = []
+	for thing: GeometryInstance3D in _things(world):
+		var path := str(world.get_path_to(thing))
+		if thing.is_visible_in_tree() and thing.material_overlay == null and not path.begins_with("Camera3D/CabbageGun"):
+			steel.append(path)
+	_leave_world(world, drops, root_before, real_save)
+	assert_array(steel).override_failure_message("Not cabbage:\n" + "\n".join(steel)).is_empty()
 
 
 func test_the_table_and_the_walls_are_never_popped() -> void:
@@ -478,6 +558,23 @@ func test_a_coin_robot_and_its_dock_are_one_target_whichever_is_shot() -> void:
 		remove_child(ending)
 		for node: Node in [robot, dock, lamp]:
 			node.remove_from_group(&"ending_desk")
+
+
+func test_a_target_that_arrives_after_the_ending_began_counts_and_takes_its_partner_with_it() -> void:
+	var tv := _target(&"ending_tv")
+	_target(&"ending_desk")
+	var ending := _ending(_gun_save())
+	await _frames()
+	assert_int(ending.total).is_equal(2)
+	var robot := _target(&"ending_desk")  # A loaded save's coin robot, a physics tick late.
+	var dock := _target(&"ending_docks")
+	CoinVacuums.pair_targets(robot, dock)
+	_gun.shoot(tv)
+	await _frames()
+	assert_int(ending.total).is_equal(3)
+	_gun.shoot(robot)
+	assert_bool(dock.is_converted).is_true()
+	assert_int(ending.converted).is_equal(2)
 
 
 func test_no_target_stays_on_the_gun_layer_before_its_step() -> void:
@@ -802,7 +899,10 @@ func test_every_step_can_be_cleared_with_the_real_gun_the_telescope_too() -> voi
 	var drops := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	var root_before := drops.get_children()
 	SaveManager.save = ResourceLoader.load("res://ressources/save/debug_starts/990_chapter_5_the_gun.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-	SaveManager.save.stamped.append(Telescope.CARD)  # Every real player at the end has the telescope.
+	for card: Dictionary in UpgradeDesk.CARDS:  # The telescope, the desk clock, the archived map: all of it is there.
+		if not SaveManager.save.stamped.has(card.id):
+			SaveManager.save.stamped.append(card.id)
+	SaveManager.save.finale_done = true
 	var world := FullWorld.instance()
 	var ending := world.get_node("Ending") as Ending
 	ending.new_game = func() -> void: pass

@@ -126,13 +126,20 @@ func test_after_a_miss_the_next_catch_starts_a_new_streak() -> void:
 	assert_int(combo.steps).is_equal(1)
 
 
-func test_a_fresh_catch_shows_its_multiplier_first_over_the_units() -> void:
+func test_a_fresh_catch_shows_its_multiplier_first() -> void:
 	var combo := spawn()
 	combo.caught(Vector3.ZERO)
 
-	var label := combo.get_node("Label") as Label3D
-	assert_bool(label.no_depth_test).is_true()
-	assert_str(label.text).starts_with("x1.10")
+	assert_str((combo.get_node("Label") as Label3D).text).starts_with("x1.10")
+
+
+func test_a_cabbage_rolling_down_covers_the_tally_and_the_shut_flap_does_not() -> void:
+	var combo := spawn()
+	for shut: bool in [false, true, false]:
+		SaveManager.save.chute_blocked = shut
+		combo._process(0.1)
+		for line: Label3D in combo.find_children("*", "Label3D", true, false):
+			assert_bool(line.no_depth_test).override_failure_message("%s, shut %s" % [line.name, shut]).is_equal(shut)
 
 
 func test_the_combo_is_always_shown_once_its_card_is_stamped_even_at_no_combo() -> void:

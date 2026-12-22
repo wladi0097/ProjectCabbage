@@ -8,7 +8,7 @@ extends Control
 ## drawing) and SEEN, the save list of its nodes seen reachable (unseen ones are marked NEW for the
 ## showing they turn up in: a tag on the node, and while it is panned off view a marker on the
 ## view's edge pointing its way).
-## Round the hub sit the departments (`dept`, if any): info only, never bought, so drawn as rounded
+## Round the hub sit the departments (`dept`, if any): info only, never bought, so drawn as
 ## label plates in the hub's green rather than circles. Each node: a circle with a glyph and its name
 ## above; hovered, a block with name, description and cost (coins, or `currency` "findings", "stock"
 ## for cabbages); held for HOLD_TIME, it is bought (`bought`; can't pay: `denied`). Like a phone map, a
@@ -129,6 +129,24 @@ const NOTCH_PITCH_MAX := 1.15
 @export var tag_scale := 1.0
 ## The tree prints its own hint in its bottom right corner; off for a host that prints hint() itself.
 @export var draws_hint := true
+## A tree that settles far out (the farm tree in chapter 4): with nodes under FAR_RADIUS px, only what can be
+## bought next prints its name (_place_names), the rest are discs until zoomed in on or hovered. What can be
+## bought next keeps FAR_TITLE px on the way in, until its title has grown past that by itself.
+@export var far_names := false
+const FAR_RADIUS := 13.0
+const FAR_TITLE := 15
+## The sizes such a name is tried at until one fits; if none does it stays a disc.
+const FAR_SIZES: Array[int] = [FAR_TITLE, 13, 11]
+## The faintest such a name is drawn (one that can't be paid yet).
+const FAR_ALPHA := 0.6
+## How far (px) a name stays off the sides of a disc not its own.
+const FAR_AIR := 14.0
+## Where such a name may stand by its disc, best first: (0, -1) over it, (0, 1) under, (±1, 0) beside; a part of x
+## slides it that far along.
+const FAR_SPOTS: Array[Vector2] = [Vector2(0, -1), Vector2(0, 1), Vector2(1, 0), Vector2(-1, 0),
+		Vector2(0.3, -1), Vector2(-0.3, -1), Vector2(0.3, 1), Vector2(-0.3, 1),
+		Vector2(0.6, -1), Vector2(-0.6, -1), Vector2(0.6, 1), Vector2(-0.6, 1),
+		Vector2(0.9, -1), Vector2(-0.9, -1), Vector2(0.9, 1), Vector2(-0.9, 1)]
 ## The faintest a price tag is drawn (a greyed node's own ink can go to 0.16).
 const TAG_ALPHA := 0.5
 ## A nuclear node's halo (is_nuclear): a soft green rim round its circle, NUCLEAR_RINGS rings each
@@ -209,6 +227,8 @@ var _headings: Node2D
 var _headings_key := []
 ## Each upgrade's look as the layer last drew it (_look), to tell what just became buyable.
 var _looks := {}
+## The names _place_names placed: id -> [box about the node's centre, type size].
+var _names := {}
 ## Upgrades easing into a buyable look (drawn on Top, left off the layer meanwhile): id -> [the look
 ## they had, seconds in, it was opened rather than only afforded, it rings].
 var _lights := {}
@@ -290,6 +310,8 @@ func _process(delta: float) -> void:
 	_still = _still + delta if unit == _last_unit else 0.0
 	_last_unit = unit
 	var key: Array = [save.get_instance_id(), TranslationServer.get_locale()] + rules.drawn_key(save)
+	if far_names:
+		key.append(new_tags())  # The names stand clear of them.
 	# What the tree shows changed, or nothing sharp is drawn yet: drawn now. Only its scale changed
 	# (zoom, the rect): the picture is stretched (below) until the scale has held still.
 	if key != _layer_key or _drawn_unit.x <= 0.0 or _drawn_unit.y <= 0.0 or (unit != _drawn_unit and _still >= SETTLE):
@@ -305,6 +327,7 @@ func _process(delta: float) -> void:
 				if not _fresh.has(id):
 					_fresh.append(id)
 		_light_up(save)
+		_place_names(unit, wheel[2])
 		_layer.queue_redraw()
 		_queue_nodes(save, unit)
 	_layer.scale = stretch(_drawn_unit, unit)
@@ -1009,7 +1032,82 @@ func node_key(node: Dictionary, save: SaveGame, unit: Vector2) -> Array:
 	if node.get("dept", false):
 		return key + [rules.is_open(node.id, save), rules.is_reachable(node.id, save)]
 	# Its look as _light_up just worked it out.
-	return key + [_lights.has(node.id), _looks.get(node.id, -1), rules.price_of(node.id, save) if show_prices else 0]
+	return key + [_lights.has(node.id), _looks.get(node.id, -1), rules.price_of(node.id, save) if show_prices else 0, _names.get(node.id)]
+
+
+## Gives each upgrade that can be bought next the first of FAR_SPOTS clear of every disc, pill, NEW tag and other
+## name, and of the lines if it can (`far_names`, while a title at node radius `r` is under FAR_TITLE).
+func _place_names(unit: Vector2, r: float) -> void:
+	_names.clear()
+	if not far_names or title_font(r) >= FAR_TITLE:
+		return
+	var next := []
+	var lines := []
+	var blocked: Array[Rect2] = [Rect2(Vector2.ZERO, Vector2.ZERO).grow(r * 1.1)]
+	for i in rules.THEMES.size():
+		if _themes_shown[i]:
+			blocked.append(theme_plate(rules.THEMES[i], unit, r, font).grow(2.0))
+	for id: String in new_tags():
+		blocked.append(Rect2(rules.node_data(id).at * unit + Vector2(r * 0.8, r * 0.35), new_tag_size(_tag_font(r))))
+	for id: String in _shown:
+		var node: Dictionary = rules.node_data(id)
+		blocked.append(_keep_out(id, unit, r))
+		lines.append_array(_edge_path(node, unit, r))
+		if _looks.get(id, -1) in [2, 3]:
+			next.append(node)
+		elif r >= FAR_RADIUS and not rules.is_dept(id):
+			var small := _name_box(node.title, Num.home_size(node.title, title_font(r), font))
+			blocked.append(Rect2(node.at * unit + Vector2(-small.x / 2.0, -r - 8.0 - small.y * 0.8), small))
+	# A name the ones before it left no room for goes first in the next try; the try naming the most counts.
+	for attempt in 3:
+		var names := {}
+		var taken := blocked.duplicate()
+		for node: Dictionary in next:
+			for px in FAR_SIZES:
+				var spot := _free_spot(node.at * unit, r, _name_box(node.title, px), taken, lines, _keep_out(node.id, unit, r))
+				if spot.has_area():
+					taken.append(spot.grow(2.0))
+					names[node.id] = [Rect2(spot.position - node.at * unit, spot.size), px]
+					break
+		if names.size() > _names.size():
+			_names = names
+		if names.size() == next.size():
+			break
+		var left := next.filter(func(node: Dictionary) -> bool: return not names.has(node.id))
+		next = left + next.filter(func(node: Dictionary) -> bool: return names.has(node.id))
+
+
+## The first of FAR_SPOTS by a disc at `at` (radius `r`) where a name of size `dims` touches nothing `blocked`
+## (but `own`, the disc's own room) and runs over the fewest `lines`; no area if none is free.
+static func _free_spot(at: Vector2, r: float, dims: Vector2, blocked: Array[Rect2], lines: Array, own: Rect2) -> Rect2:
+	var best := Rect2()
+	var least := INF
+	for spot in FAR_SPOTS:
+		var middle := spot * (dims / 2.0 + (Vector2(0.0, r + 5.0) if spot.y != 0.0 else Vector2(r + 7.0, 0.0)))
+		var box := Rect2(at + middle - dims / 2.0, dims)
+		if blocked.any(func(other: Rect2) -> bool: return other != own and other.intersects(box)):
+			continue
+		var crossed := lines.filter(func(line: Array) -> bool: return _crosses(line, box)).size()
+		if crossed < least:
+			least = crossed
+			best = box
+	return best
+
+
+## The room other names leave node `id`: wide of it at its sides, where they would read as its own.
+func _keep_out(id: String, unit: Vector2, r: float) -> Rect2:
+	return _body(id, rules.node_data(id).at * unit, r).grow_individual(FAR_AIR, 2.0, FAR_AIR, 2.0)
+
+
+## The room title `title` takes at `px`: its baseline lies 0.8 of the way down.
+func _name_box(title: String, px: int) -> Vector2:
+	return Vector2(font.get_string_size(tr(title), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, px * 1.1)
+
+
+## Whether `line` ([from, to]) runs through `box`: then it crosses one of its diagonals.
+static func _crosses(line: Array, box: Rect2) -> bool:
+	return Geometry2D.segment_intersects_segment(line[0], line[1], box.position, box.end) != null \
+			or Geometry2D.segment_intersects_segment(line[0], line[1], Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y)) != null
 
 
 func _draw_item(node: Dictionary, item: CanvasItem) -> void:
@@ -1140,7 +1238,7 @@ func _draw_top() -> void:
 	_draw_purchase(wheel, r)
 	# NEW: a stamped tag on each node marked NEW, and one on the view's edge for each panned off it
 	# (slid along the edge clear of the node bodies and of the markers before it).
-	var tag_size := int(clampf(r * 0.6, 17.0, 24.0) * tag_scale)
+	var tag_size := _tag_font(r)
 	var box_size := new_tag_size(tag_size)
 	var margin := Vector2.ONE * 4.0
 	var marks := edge_marks()
@@ -1208,6 +1306,11 @@ func _draw_top() -> void:
 func hint() -> String:
 	var at_home := _pan.is_equal_approx(pan_home) and is_equal_approx(_zoom, zoom_home)
 	return "DRAG TO MOVE   |   WHEEL TO ZOOM" if at_home else "DOUBLE-CLICK TO RECENTRE"
+
+
+## A NEW tag's type size for node radius `r`.
+func _tag_font(r: float) -> int:
+	return int(clampf(r * 0.6, 17.0, 24.0) * tag_scale)
 
 
 ## A NEW tag's box for type size `font_size`: the word and a little air round it.
@@ -1339,8 +1442,14 @@ func _draw_upgrade(canvas: CanvasItem, node: Dictionary, at: Vector2, r: float, 
 	_draw_icon("padlock" if locked else node.icon, at, r * 0.55, Color(beam, alpha * fade) if is_bought else line, canvas)
 	# Bought shows as the filled disc (the popup says APPROVED): a word under it would run into
 	# the next node's title in the vertical chains.
-	var font_size := Num.home_size(node.title, title_font(r), font)
-	canvas.draw_string(font, at + Vector2(-200.0, -r - 8.0), tr(node.title), HORIZONTAL_ALIGNMENT_CENTER, 400.0, font_size, line)
+	if _names.has(node.id) and (look == 2 or look == 3):
+		var box: Rect2 = _names[node.id][0]
+		canvas.draw_rect(Rect2(at + box.position, box.size).grow(2.0), Color(ground, fade))  # A line under it breaks for it.
+		canvas.draw_string(font, at + box.position + Vector2(0.0, box.size.y * 0.8), tr(node.title), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				_names[node.id][1], Color(ink, maxf(alpha, FAR_ALPHA) * fade))
+	elif not far_names or r >= FAR_RADIUS:
+		var font_size := Num.home_size(node.title, title_font(r), font)
+		canvas.draw_string(font, at + Vector2(-200.0, -r - 8.0), tr(node.title), HORIZONTAL_ALIGNMENT_CENTER, 400.0, font_size, line)
 	# The price on its right at the node's middle, in the node's ink: greyed with it while it can't be
 	# paid or waits, but never past reading (TAG_ALPHA).
 	if show_prices and not is_bought:
@@ -1533,7 +1642,7 @@ func _draw_pill(canvas: CanvasItem, box: Rect2, title: String, colour: Color, ic
 	var line := Color(ink, fade)
 	_draw_plate(canvas, box, ground.lerp(paper, fade), tint.darkened(darken), rim)
 	var left := Rect2(box.position, Vector2(h * block, h))
-	_draw_plate(canvas, left, tint, tint, rim, true)
+	_draw_plate(canvas, left, tint, tint, rim)
 	if not icon.is_empty():
 		_draw_icon(icon, left.get_center(), h * 0.3, line, canvas)
 	var type_size := Num.home_size(title, type_base, font)
@@ -1541,22 +1650,15 @@ func _draw_pill(canvas: CanvasItem, box: Rect2, title: String, colour: Color, ic
 			HORIZONTAL_ALIGNMENT_LEFT, -1, type_size, line)
 
 
-## A rounded box on `canvas`: `fill` inside, a `border` rim `width` wide (`left_only`: only its left
-## corners rounded, a pill's colour block).
-static func _draw_plate(canvas: CanvasItem, box: Rect2, fill: Color, border: Color, width: float, left_only := false) -> void:
+## A square-cornered box on `canvas` (user 2026-12-22, every tree): `fill` inside, a `border` rim `width` wide.
+static func _draw_plate(canvas: CanvasItem, box: Rect2, fill: Color, border: Color, width: float) -> void:
 	# One stylebox, re-set per plate: draw() records its polygons at once, so reuse is safe.
 	if _plate_style == null:
 		_plate_style = StyleBoxFlat.new()
-		_plate_style.anti_aliasing = true
 	var style := _plate_style
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(int(width))
-	var corner := int(box.size.y * 0.25)
-	style.set_corner_radius_all(corner)
-	if left_only:
-		style.corner_radius_top_right = 0
-		style.corner_radius_bottom_right = 0
 	style.draw(canvas.get_canvas_item(), box)
 
 

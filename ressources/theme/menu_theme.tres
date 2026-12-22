@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://ceq4gaq1r3kxd" path="res://assets/sprites/ui/dotted_box.svg" id="i_dbox"]
 [ext_resource type="Texture2D" uid="uid://du1j7j2yoonjv" path="res://assets/sprites/ui/dotted_box_hover.svg" id="i_dbox_hover"]
 [ext_resource type="Texture2D" uid="uid://cny6jh33e4vsw" path="res://assets/sprites/ui/dotted_underline.svg" id="i_dline"]
+[ext_resource type="FontVariation" path="res://assets/fonts/oswald_font.tres" id="f_paper"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/slider_grabber_menu.svg" id="i_grab"]
 
 [sub_resource type="StyleBoxTexture" id="prim"]
 content_margin_left = 22.0
@@ -51,15 +53,15 @@ content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.863, 0.902, 0.784, 1)
+bg_color = Color(0.800, 0.847, 0.725, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.31, 0.541, 0.169, 1)
+border_color = Color(0.227, 0.416, 0.118, 1)
 
 [sub_resource type="StyleBoxFlat" id="grabber"]
-bg_color = Color(0.698, 0.686, 0.627, 1)
+bg_color = Color(0.522, 0.533, 0.494, 1)
 expand_margin_left = -10.0
 
 [sub_resource type="StyleBoxEmpty" id="scroll_track"]
@@ -72,32 +74,142 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.31, 0.541, 0.169, 1)
+border_color = Color(0.227, 0.416, 0.118, 1)
 expand_margin_left = 6.0
 expand_margin_top = 4.0
 expand_margin_right = 0.0
 expand_margin_bottom = 4.0
 
+[sub_resource type="StyleBoxFlat" id="field"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.784, 0.792, 0.753, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.137, 0.145, 0.122, 1)
+
+[sub_resource type="StyleBoxFlat" id="popup"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.784, 0.792, 0.753, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.137, 0.145, 0.122, 1)
+shadow_color = Color(0, 0, 0, 0.2)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="popup_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.800, 0.847, 0.725, 1)
+
+[sub_resource type="StyleBoxFlat" id="tab"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.678, 0.686, 0.647, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.137, 0.145, 0.122, 1)
+expand_margin_right = 2.0
+
+[sub_resource type="StyleBoxFlat" id="tab_hover"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.784, 0.792, 0.753, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.137, 0.145, 0.122, 1)
+expand_margin_right = 2.0
+
+[sub_resource type="StyleBoxFlat" id="tab_on"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.784, 0.792, 0.753, 1)
+border_width_left = 2
+border_width_top = 4
+border_width_right = 2
+border_color = Color(0.227, 0.416, 0.118, 1)
+expand_margin_right = 2.0
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.227, 0.416, 0.118, 1)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.522, 0.533, 0.494, 1)
+
+; The menu prints on the boss papers' cold stock (paper.png and the svgs, used by nothing else) in their
+; regular Oswald (oswald_font), not main_theme's bold; the overwrite question (StrongLabel) stays bold.
+; The map's sheets also use main_theme, so what only the menu wears cold is repeated here.
 ; The settings screen and in-game menu keep the pressed look they had before the 2 px press-in
 ; (main_theme's prim_pressed / nav_pressed): only the pressed styles, the rest falls through to
 ; main_theme. Owner themes win per type, so every button type with its own pressed style in
 ; main_theme is repeated here, or it would pick up Button's.
 ; Keyboard focus looks like the hover (main_theme shows none); a mouse click never shows it.
 [resource]
+Button/colors/font_disabled_color = Color(0.388, 0.404, 0.365, 1)
 Button/styles/focus = SubResource("prim_hover")
 Button/styles/pressed = SubResource("prim_hover")
 CheckBox/styles/focus = SubResource("focus_box")
 CheckBox/styles/pressed = SubResource("none")
 CheckButton/styles/focus = SubResource("focus_box")
 CheckButton/styles/pressed = SubResource("none")
+DangerButton/fonts/font = ExtResource("f_paper")
 DangerButton/styles/focus = SubResource("prim_hover")
 DangerButton/styles/pressed = SubResource("prim_hover")
+FormLabel/colors/font_color = Color(0.231, 0.243, 0.212, 1)
+HSlider/icons/grabber = ExtResource("i_grab")
+HSlider/icons/grabber_highlight = ExtResource("i_grab")
+HSlider/styles/grabber_area = SubResource("fill")
+HSlider/styles/grabber_area_highlight = SubResource("fill")
+HSlider/styles/slider = SubResource("track")
+NavButton/fonts/font = ExtResource("f_paper")
 NavButton/styles/focus = SubResource("nav_hover")
 NavButton/styles/pressed = SubResource("nav_hover")
+NoteLabel/colors/font_color = Color(0.251, 0.263, 0.231, 1)
+OptionButton/styles/disabled = SubResource("field")
 OptionButton/styles/focus = SubResource("field_hover")
+OptionButton/styles/hover = SubResource("field_hover")
+OptionButton/styles/hover_pressed = SubResource("field_hover")
+OptionButton/styles/normal = SubResource("field")
 OptionButton/styles/pressed = SubResource("field_hover")
+PopupMenu/styles/hover = SubResource("popup_hover")
+PopupMenu/styles/panel = SubResource("popup")
+PrimaryButton/fonts/font = ExtResource("f_paper")
 PrimaryButton/styles/focus = SubResource("prim_hover")
 PrimaryButton/styles/pressed = SubResource("prim")
+TabBar/colors/font_unselected_color = Color(0.251, 0.263, 0.231, 1)
+TabBar/fonts/font = ExtResource("f_paper")
+TabBar/styles/tab_hovered = SubResource("tab_hover")
+TabBar/styles/tab_selected = SubResource("tab_on")
+TabBar/styles/tab_unselected = SubResource("tab")
+TitleLabel/fonts/font = ExtResource("f_paper")
 VScrollBar/styles/grabber = SubResource("grabber")
 VScrollBar/styles/grabber_highlight = SubResource("grabber")
 VScrollBar/styles/grabber_pressed = SubResource("grabber")

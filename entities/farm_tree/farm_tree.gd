@@ -409,6 +409,7 @@ func _process(_delta: float) -> void:
 	var tv := get_viewport() as SubViewport
 	var watched := is_visible_in_tree() and (tv == null or tv.render_target_update_mode != SubViewport.UPDATE_DISABLED)
 	var settle := home_zoom(save)
+	_tree.far_names = settle == ZOOM_NUCLEAR
 	if open and wide(save) and _tree.zoom_home != settle and watched:
 		_tree.zoom_min = ZOOM_MIN_WIDE
 		if not save.farm_tree_wide:

@@ -25,7 +25,7 @@ func test_the_research_look_is_drawn_under_the_research_cabbages_cyan_glow() -> 
 	assert_int(glows.size()).is_equal(1)
 	var glow: OmniLight3D = glows[0]
 	assert_that(glow.light_color).is_equal(Cabbage.RESEARCH_LIGHT)
-	assert_float(glow.light_energy).is_equal_approx(0.5, 0.0001)
+	assert_float(glow.light_energy).is_equal_approx(Cabbage.RESEARCH_GLOW, 0.0001)
 	assert_float(glow.omni_range).is_equal_approx(0.35, 0.0001)
 	for mesh: MeshInstance3D in warmup.find_children("*", "MeshInstance3D", true, false):
 		assert_float(mesh.position.distance_to(glow.position)).is_less(glow.omni_range)

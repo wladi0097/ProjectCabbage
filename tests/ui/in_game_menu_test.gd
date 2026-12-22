@@ -147,3 +147,64 @@ func test_the_quit_dialog_works_out_the_time_once_when_it_opens() -> void:
 	await await_millis(50)
 	assert_str(note.text).is_equal(shown)
 	SaveManager.saved_at = was
+
+
+const PAPER_FONT := preload("res://assets/fonts/oswald_font.tres")
+
+
+static func _contrast(a: Color, b: Color) -> float:
+	var la := a.srgb_to_linear().get_luminance()
+	var lb := b.srgb_to_linear().get_luminance()
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+## Every sheet of paper of the menu (its pages and dialogs) and of the alpha's end card.
+func _papers() -> Array[Node]:
+	var out: Array[Node] = []
+	for path: String in ["res://ui/in_game_menu.tscn", "res://ui/sub/alpha_end.tscn"]:
+		var screen: Control = auto_free((load(path) as PackedScene).instantiate())
+		add_child(screen)
+		out.append_array(screen.find_children("*", "PanelContainer"))  # Not the popups' own, inside the dropdowns.
+	return out
+
+
+func test_every_menu_page_and_dialog_is_printed_on_the_boss_papers_colour() -> void:
+	var papers := _papers()
+	assert_int(papers.size()).is_greater_equal(8)  # Menu, settings, credits, chapters, three questions, alpha end.
+	for paper: PanelContainer in papers:
+		var middle := (paper.get_theme_stylebox(&"panel") as StyleBoxTexture).texture.get_image().get_pixel(128, 128)
+		for i in 3:
+			assert_float(middle[i]).override_failure_message(str(paper.get_path())).is_equal_approx(BossCard.PAPER[i], 0.02)
+
+
+func test_all_menu_text_reads_at_4_5_to_1_or_better_on_its_paper_field_or_tab() -> void:
+	for paper: PanelContainer in _papers():
+		for text: Control in paper.find_children("*", "Control", true, false):
+			var pairs := []  # [text colour, what it stands on]
+			if text is Label:
+				pairs = [[text.get_theme_color(&"font_color"), BossCard.PAPER]]
+			elif text is TabBar:
+				for state: String in ["unselected", "selected", "hovered"]:
+					pairs.append([text.get_theme_color("font_%s_color" % state), (text.get_theme_stylebox("tab_" + state) as StyleBoxFlat).bg_color])
+			elif text is Button:
+				for state: String in ["normal", "hover"]:
+					var box := text.get_theme_stylebox(state) as StyleBoxFlat
+					var ground := box.bg_color if box != null and box.draw_center else BossCard.PAPER
+					pairs.append([text.get_theme_color(&"font_color" if state == "normal" else &"font_hover_color"), ground])
+			if text is OptionButton:
+				var popup := (text as OptionButton).get_popup()
+				pairs.append([popup.get_theme_color(&"font_color"), (popup.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color])
+				pairs.append([popup.get_theme_color(&"font_hover_color"), (popup.get_theme_stylebox(&"hover") as StyleBoxFlat).bg_color])
+			for pair: Array in pairs:
+				assert_float(_contrast(pair[0], pair[1])).override_failure_message("%s: %s on %s" % [text.get_path(), pair[0], pair[1]]) \
+						.is_greater_equal(4.5)
+
+
+func test_menu_headings_use_the_boss_papers_font_and_only_the_questions_stay_bold() -> void:
+	for paper: PanelContainer in _papers():
+		for text: Control in paper.find_children("*", "Control", true, false):
+			if text.theme_type_variation in [&"TitleLabel", &"NavButton", &"PrimaryButton", &"DangerButton"] or text is TabBar:
+				assert_object(text.get_theme_font(&"font")).override_failure_message(str(text.get_path())).is_same(PAPER_FONT)
+			elif text.theme_type_variation == &"StrongLabel":
+				var weight: Dictionary = (text.get_theme_font(&"font") as FontVariation).variation_opentype
+				assert_int(weight.values()[0]).override_failure_message(str(text.get_path())).is_equal(600)

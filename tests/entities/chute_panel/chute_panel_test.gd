@@ -127,7 +127,7 @@ func test_the_chute_cog_covers_neither_the_counter_digits_nor_the_nameplate_lett
 		corners.append(face * cog.mesh.get_aabb().get_endpoint(k))
 	var cog_box := _box(camera, corners)
 	var digits := _box(camera, _drums(world))
-	var plate: Label3D = world.get_node("CabbageFeeder/PlateLine")
+	var plate: Label3D = world.get_node("CabbageFeeder/Model/PlateLine")
 	var at := _in(plate, world)
 	var half := Vector2(0.082, plate.font_size * plate.pixel_size) / 2.0  # The lettering's box (FitLabel3D.box).
 	var lettering := PackedVector3Array()

@@ -46,3 +46,9 @@ func test_the_brightness_setting_scales_the_maps_own_grade() -> void:
 	MapSettings.brighten(environment, 1.2, 0.9)
 	assert_bool(environment.adjustment_enabled).is_true()
 	assert_float(environment.adjustment_brightness).is_equal_approx(1.08, 0.0001)
+
+
+func test_3d_edges_are_smooth_at_full_resolution_and_left_out_once_the_render_is_scaled_down() -> void:
+	assert_int(MapSettings.edge_smoothing(0)).is_equal(Viewport.MSAA_4X)
+	for quality in range(1, MapSettings.RENDER_SCALES.size()):
+		assert_int(MapSettings.edge_smoothing(quality)).is_equal(Viewport.MSAA_DISABLED)

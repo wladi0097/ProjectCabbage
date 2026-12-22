@@ -765,7 +765,7 @@ material_override = ExtResource("57_maquette")
 [node name="ResearchGlow" type="OmniLight3D" parent="."]
 light_bake_mode = 0
 light_color = Color(0.45, 0.9, 1, 1)
-light_energy = 0.5
+light_energy = 0.25
 omni_range = 0.35
 
 [node name="Overlay" type="CanvasLayer" parent="."]

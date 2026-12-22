@@ -2912,6 +2912,25 @@ func test_every_projector_theme_has_a_family_colour() -> void:
 	assert_that(Projector.THEMES[UpgradeTree.theme_of(Projector.THEMES, "coin_limit_1")][4]).is_equal(Projector.BRASS)
 
 
+## The colour tells what a branch gives, so no two families may be taken for each other (the closest pair,
+## LAB and MIXED, stands 0.07 apart).
+func test_no_two_tag_families_share_a_colour() -> void:
+	var families := {LEAF = Projector.LEAF, LAB = Projector.LAB, BRASS = Projector.BRASS, LAMP = Projector.LAMP,
+			CARBON = Projector.CARBON, MIXED = Projector.MIXED}
+	for a: String in families:
+		for b: String in families:
+			if a < b:
+				var one: Color = families[a]
+				var other: Color = families[b]
+				assert_float(Vector3(one.r, one.g, one.b).distance_to(Vector3(other.r, other.g, other.b))) \
+						.override_failure_message("%s looks like %s" % [a, b]).is_greater(0.06)
+
+
+func test_the_staff_tags_are_a_neutral_grey_not_lavender() -> void:
+	assert_float(Projector.CARBON.b).is_less_equal(Projector.CARBON.g)
+	assert_float(Projector.CARBON.s).is_less(0.08)
+
+
 func test_every_pill_colour_is_a_faded_paper_tint_far_below_the_cabbage_green() -> void:
 	var tree: UpgradeTree = auto_free(preload("res://entities/components/upgrade_tree/upgrade_tree.tscn").instantiate())
 	for colour: Color in [Projector.LEAF, Projector.LAB, Projector.BRASS, Projector.LAMP, Projector.CARBON, Projector.MIXED]:

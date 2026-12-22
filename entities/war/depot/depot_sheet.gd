@@ -540,6 +540,7 @@ func _build(unit: String) -> void:
 	$Things.add_child(figure)
 	_sizes[unit] = figure_size(figure)
 	figure.scale = Vector3.ONE * FIGURE_SCALE * _sizes[unit]
+	FigureShadow.put_under(figure)  # Its cast shadow ran over the counters.
 	_figures[unit] = figure
 	for role: String in ["trainee", "jumper"]:  # The one in training, and the one jumping over.
 		var grey: Node3D = (load(SOLDIER % unit) as PackedScene).instantiate()
@@ -549,6 +550,7 @@ func _build(unit: String) -> void:
 		grey.scale = Vector3.ONE * TRAINEE_SCALE * _sizes[unit]
 		(grey.get_node("Model") as GeometryInstance3D).material_override = grey_plastic
 		$Things.add_child(grey)
+		FigureShadow.put_under(grey)
 		grey.hide()
 		(_trainees if role == "trainee" else _jumpers)[unit] = grey
 	_train(unit, false)

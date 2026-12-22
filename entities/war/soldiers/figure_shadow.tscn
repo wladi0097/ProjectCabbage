@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/war/soldiers/figure_shadow.gd" id="1_script"]
+
+[sub_resource type="Gradient" id="Soft"]
+offsets = PackedFloat32Array(0, 0.65, 0.84, 1)
+colors = PackedColorArray(0.02, 0.03, 0.03, 0.75, 0.02, 0.03, 0.03, 0.7, 0.02, 0.03, 0.03, 0.25, 0.02, 0.03, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="Round"]
+gradient = SubResource("Soft")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Shade"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("Round")
+
+[sub_resource type="PlaneMesh" id="Patch"]
+material = SubResource("Shade")
+size = Vector2(1, 1)
+
+[node name="FigureShadow" type="MeshInstance3D"]
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("Patch")
+script = ExtResource("1_script")

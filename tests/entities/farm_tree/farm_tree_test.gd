@@ -938,3 +938,121 @@ func test_the_runs_of_nuclear_research_and_the_isotope_seed_glow_green() -> void
 		assert_bool(UpgradeTree.is_nuclear(FarmTree, id)).override_failure_message(id).is_true()
 	for id: String in ["hand_2", "farm_mult_3", "greenhouse"]:
 		assert_bool(UpgradeTree.is_nuclear(FarmTree, id)).override_failure_message(id).is_false()
+
+
+## CH2 with `save` as it settles, its tree worked out once.
+func _far_tree(save: SaveGame) -> UpgradeTree:
+	save.farm_tree_wide = true
+	SaveManager.save = save
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	screen._process(0.0)
+	var tree := screen.get_node("Tree") as UpgradeTree
+	tree._process(0.0)
+	return tree
+
+
+## Every upgrade that can be bought next.
+func _next(save: SaveGame) -> Array:
+	return FarmTree.NODES.map(func(node: Dictionary) -> String: return node.id) \
+			.filter(func(id: String) -> bool: return FarmTree.can_hold(id, save))
+
+
+## `save` after `rounds` times buying everything that can be bought next.
+func _rounds(save: SaveGame, rounds: int) -> SaveGame:
+	for i in rounds:
+		save.farm_bought.append_array(_next(save))
+	return save
+
+
+## What the names `tree` prints beside its discs run over: a disc, a pill, a NEW tag, another name, the view's edge.
+func _name_hits(tree: UpgradeTree, said: String) -> Array[String]:
+	var hits: Array[String] = []
+	var wheel := tree._wheel()
+	var r: float = wheel[2]
+	var names := {}
+	for id: String in tree._names:
+		var box: Rect2 = tree._names[id][0]
+		if tree.font.get_string_size(tree.tr(FarmTree.node_data(id).title), HORIZONTAL_ALIGNMENT_LEFT, -1, tree._names[id][1]).x > box.size.x:
+			hits.append("%s: %s does not fit its room" % [said, id])
+		box.position += FarmTree.node_data(id).at * wheel[1]
+		if not Rect2(-wheel[0], tree.size).encloses(box):
+			hits.append("%s: %s leaves the view" % [said, id])
+		names[id] = box
+	for id: String in names:
+		var box: Rect2 = names[id]
+		for other: String in tree._shown:
+			var at: Vector2 = FarmTree.node_data(other).at * wheel[1]
+			if at.distance_to(at.clamp(box.position, box.end)) < r:
+				hits.append("%s: %s covers the disc of %s" % [said, id, other])
+			if other != id and box.intersects(tree._keep_out(other, wheel[1], r)):
+				hits.append("%s: %s reads as the name of %s" % [said, id, other])
+			if other != id and names.has(other) and box.intersects(names[other]):
+				hits.append("%s: %s covers the name of %s" % [said, id, other])
+			if tree.new_tags().has(other) and box.intersects(Rect2(at + Vector2(0.8, 0.35) * r, tree.new_tag_size(tree._tag_font(r)))):
+				hits.append("%s: %s is under the NEW tag of %s" % [said, id, other])
+		for i in FarmTree.THEMES.size():
+			if tree._themes_shown[i] and box.intersects(UpgradeTree.theme_plate(FarmTree.THEMES[i], wheel[1], r, tree.font)):
+				hits.append("%s: %s covers %s" % [said, id, FarmTree.THEMES[i][0]])
+	return hits
+
+
+## Chapter 4's settled view. The early tree's middle is too tight for every name: what finds no room there stays
+## a disc (its name on hover); from the second ring on every upgrade that can be bought next is named.
+func test_zoomed_far_out_no_printed_name_covers_a_disc_or_another_name_in_any_language_however_much_is_bought() -> void:
+	var broke := _nuclear_save()
+	broke.findings = 0
+	var fresh := _nuclear_save()
+	fresh.farm_tree_seen = PackedStringArray([UpgradeTree.FIRST_LOOK])
+	var bare := _nuclear_save()
+	bare.farm_bought.clear()
+	var saves := {"chapter 3 bought": _nuclear_save(), "nothing affordable": broke, "all marked NEW": fresh,
+			"one nuclear step in": _rounds(_nuclear_save(), 1), "half way": _rounds(_nuclear_save(), 3),
+			"nearly everything": _rounds(_nuclear_save(), 6), "nothing bought": bare}
+	for rounds: int in [1, 2, 3]:
+		saves["ring %d" % rounds] = _rounds(bare.duplicate(true), rounds)
+	var was := TranslationServer.get_locale()
+	var hits: Array[String] = []
+	for state: String in saves:
+		var save: SaveGame = saves[state]
+		var tree := _far_tree(save)
+		assert_float(tree._zoom).is_equal(FarmTree.ZOOM_NUCLEAR)
+		for locale: String in GameLocales.all():
+			TranslationServer.set_locale(locale)
+			tree._process(0.0)
+			var said := "%s, %s" % [state, locale]
+			hits.append_array(_name_hits(tree, said))
+			for id: String in tree._names:
+				if not FarmTree.can_hold(id, save):
+					hits.append("%s: %s is named but can't be bought next" % [said, id])
+			for id: String in _next(save):
+				if not tree._names.has(id) and state not in ["nothing bought", "ring 1"]:
+					hits.append("%s: %s has no name" % [said, id])
+		assert_array(tree._names.keys()).override_failure_message(state).is_not_empty()
+		assert_int(tree.new_tags().size()).is_equal(_next(save).size() if save == fresh else 0)
+	TranslationServer.set_locale(was)
+	assert_array(hits).override_failure_message("%d\n%s" % [hits.size(), "\n".join(hits)]).is_empty()
+
+
+func test_zooming_in_from_far_out_never_shrinks_a_name_and_ends_at_the_plain_title() -> void:
+	var tree := _far_tree(_nuclear_save())
+	var last := UpgradeTree.FAR_TITLE
+	while tree._zoom < 1.3:
+		tree._drawn_unit = Vector2.ZERO  # The wheel at rest: drawn sharp.
+		tree._process(0.0)
+		var px: int = tree._names["hand_6"][1] if tree._names.has("hand_6") else UpgradeTree.title_font(tree._wheel()[2])
+		assert_int(px).override_failure_message("zoom %.2f" % tree._zoom).is_between(last, last + 3)
+		assert_array(_name_hits(tree, "").filter(func(hit: String) -> bool: return not hit.contains("leaves"))).is_empty()
+		last = px
+		tree._zoom *= UpgradeTree.ZOOM_STEP
+	assert_dict(tree._names).is_empty()
+
+
+func test_only_chapter_fours_far_view_leaves_names_out() -> void:
+	var save := _ring_save(["structured_farm"])
+	var tree := _far_tree(save)
+	assert_bool(tree.far_names).is_false()
+	assert_dict(tree._names).is_empty()
+	save.stamped.append(FarmTree.NUCLEAR_CARD)
+	(tree.get_parent() as FarmTree)._process(0.0)
+	assert_bool(tree.far_names).is_true()

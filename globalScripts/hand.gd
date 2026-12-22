@@ -156,11 +156,11 @@ func _process(delta: float) -> void:
 	var mode := Input.MOUSE_MODE_HIDDEN if in_game or (stand_in and get_window().has_focus() and tree == null) else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != mode:
 		Input.mouse_mode = mode
+	var lent := lending()
+	_model.size = _lent_size if lent else 1.0  # Also while hidden: the next view must not find it lent.
 	if not in_game:
 		return
 	_model.heading = heading_of(get_viewport().get_camera_3d().global_basis)
-	var lent := lending()
-	_model.size = _lent_size if lent else 1.0
 	if lent and not (held != null and held.pressable):
 		_point = _lent_at  # A held button keeps the spot it was pressed on.
 	var touching := held if is_instance_valid(held) else hovered
