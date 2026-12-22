@@ -176,7 +176,8 @@ func _stand_in(world: Node, spot: AABB) -> MeshInstance3D:
 	source.free()
 	mesh.name = &"StandInCabbage"
 	var side := maxf(spot.size.x, maxf(spot.size.y, spot.size.z))
-	var factor := side * replace_size / CABBAGE_WIDTH
+	# By the picked model's own width: the three differ.
+	var factor := side * replace_size / (Transform3D(mesh.transform.basis, Vector3.ZERO) * mesh.get_aabb()).size.x
 	world.add_child(mesh)
 	mesh.global_transform = Transform3D(mesh.transform.basis.scaled(Vector3.ONE * factor), spot.get_center())
 	var looks := mesh.global_transform * mesh.get_aabb()

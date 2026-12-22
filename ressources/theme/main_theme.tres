@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://5r8onpseu1jx" path="res://assets/sprites/ui/paper.png" id="i_paper"]
 [ext_resource type="Texture2D" uid="uid://c0r84gm4d1l7v" path="res://assets/sprites/ui/radio_off.svg" id="i_radio_off"]
 [ext_resource type="Texture2D" uid="uid://bg57oesm0aw7i" path="res://assets/sprites/ui/radio_on.svg" id="i_radio_on"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/slider_tick.svg" id="i_tick"]
 [ext_resource type="Texture2D" uid="uid://gcs50lay3iix" path="res://assets/sprites/ui/toggle_off.svg" id="i_tog_off"]
 [ext_resource type="Texture2D" uid="uid://hw1otieuv787" path="res://assets/sprites/ui/toggle_on.svg" id="i_tog_on"]
 
@@ -226,6 +227,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_color = Color(0.137, 0.145, 0.122, 1)
+expand_margin_right = 2.0
 
 [sub_resource type="StyleBoxFlat" id="tab_on"]
 content_margin_left = 24.0
@@ -237,6 +239,7 @@ border_width_left = 2
 border_width_top = 4
 border_width_right = 2
 border_color = Color(0.31, 0.541, 0.169, 1)
+expand_margin_right = 2.0
 
 [sub_resource type="StyleBoxFlat" id="tab"]
 content_margin_left = 24.0
@@ -248,6 +251,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_color = Color(0.137, 0.145, 0.122, 1)
+expand_margin_right = 2.0
 
 [sub_resource type="StyleBoxFlat" id="grabber"]
 content_margin_left = 3.0
@@ -325,6 +329,7 @@ HSeparator/constants/separation = 22
 HSeparator/styles/separator = SubResource("sep")
 HSlider/icons/grabber = ExtResource("i_grab")
 HSlider/icons/grabber_highlight = ExtResource("i_grab")
+HSlider/icons/tick = ExtResource("i_tick")
 HSlider/styles/grabber_area = SubResource("fill")
 HSlider/styles/grabber_area_highlight = SubResource("fill")
 HSlider/styles/slider = SubResource("track")

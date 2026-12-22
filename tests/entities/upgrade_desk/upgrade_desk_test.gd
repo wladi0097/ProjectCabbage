@@ -1750,7 +1750,7 @@ func _home_farms(count: int) -> PackedStringArray:
 
 func test_chapter_threes_main_line_deals_two_or_three_cards_at_once_wherever_the_story_allows() -> void:
 	var at := _all_ids().find("consolidation")
-	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id not in [BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD, Associate.GOLD_SALE, Associate.GOLD_LAB])).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside, and chapter 2's gold clearances listed after it).
+	assert_array(_all_ids().slice(at + 1).filter(func(id: String) -> bool: return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE and id not in [BanditCamp.CARD, Associate.GOLD_SALE, Associate.GOLD_LAB])).is_equal(CHAPTER_3)  # Every card after chapter 2's last one, in order (chapter 4's aside, and chapter 2's gold clearances listed after it).
 	var chain := []
 	for deal: Array in CHAPTER_3_DEALS:
 		chain.append_array(deal[0])
@@ -2505,6 +2505,82 @@ func test_an_old_save_with_the_nuclear_family_only_on_offer_just_loses_the_offer
 	assert_int(old.findings).is_equal(0)
 
 
+func test_an_old_save_that_bought_degenerate_matter_keeps_what_it_opened_and_gets_the_price_back_once() -> void:
+	var old := SaveGame.new()
+	old.migration = 22
+	old.storage_cap = 10_000_000
+	old.stamped = PackedStringArray(["enrichment_cascade", "pressure_vessel", "degenerate_matter"])
+	old.tree_bought = PackedStringArray(["condense_16", "isomer_premium_1"])
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.stamped)).is_equal(["enrichment_cascade", "pressure_vessel"])
+	assert_array(Array(old.tree_bought)).contains(["condense_16", "isomer_premium_1"])
+	assert_int(old.coins).is_equal(150000000)
+	assert_int(old.findings).is_equal(3000000)
+	assert_int(old.stock).is_equal(10 + 1400000)
+	UpgradeDesk.migrate(old)
+	assert_int(old.coins).is_equal(150000000)  # Refunded once.
+
+
+func test_an_old_save_with_degenerate_matter_only_on_offer_loses_the_offer_and_pressure_vessel_opens_its_steps() -> void:
+	var old := SaveGame.new()
+	old.migration = 22
+	old.stamped = PackedStringArray(["enrichment_cascade", "pressure_vessel"])
+	old.offered = PackedStringArray(["degenerate_matter"])
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.offered)).is_empty()
+	assert_int(old.coins).is_equal(0)
+	for id: String in ["condense_16", "isomer_premium_1"]:
+		assert_array(Projector.node_data(id).needs).override_failure_message(id).is_equal(["pressure_vessel"])
+
+
+func test_an_old_save_that_discontinued_bad_cabbages_gets_its_coins_back_once_and_rotten_ones_again() -> void:
+	var old := SaveGame.new()
+	old.migration = 22
+	old.rotten_unlocked = true
+	old.stamped = PackedStringArray(["no_bad_cabbages"])
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.stamped)).is_empty()
+	assert_int(old.coins).is_equal(300000000)
+	assert_bool(preload("res://worlds/components/cabbage_feeder.gd").rotten_comes(old)).is_true()
+	UpgradeDesk.migrate(old)
+	assert_int(old.coins).is_equal(300000000)  # Refunded once.
+
+
+## A save from before migration 23 in the middle of the survey, its share counted whole at the stage turn.
+func _false_share() -> SaveGame:
+	var old := SaveGame.new()
+	old.migration = 22
+	old.survey_tier = 2
+	old.survey_owner = PackedByteArray([1, 0, 0])
+	old.universe_owned = 100.0
+	old.reports = PackedStringArray(["universe_open", "one_percent"])
+	old.milestones = PackedStringArray(["survey_universe", "survey_one_percent"])
+	return old
+
+
+func test_the_one_percent_paper_and_memo_shown_on_a_false_share_wait_for_the_real_one_percent() -> void:
+	var old := _false_share()
+	UpgradeDesk.migrate(old)
+	assert_float(old.universe_owned).is_equal(0.0)  # The survey's next tick writes the real share.
+	assert_array(Array(old.reports)).is_equal(["universe_open"])
+	assert_array(Array(old.milestones)).is_equal(["survey_universe"])
+	old.universe_owned = 1.0
+	UpgradeDesk.migrate(old)
+	assert_float(old.universe_owned).is_equal(1.0)  # Once.
+
+
+func test_a_real_one_percent_stays_read_and_a_finished_survey_keeps_its_share() -> void:
+	var old := _false_share()
+	old.one_percent = true
+	UpgradeDesk.migrate(old)
+	assert_array(Array(old.reports)).contains(["one_percent"])
+	assert_array(Array(old.milestones)).contains(["survey_one_percent"])
+	var done := _false_share()
+	done.survey_done = true
+	UpgradeDesk.migrate(done)
+	assert_float(done.universe_owned).is_equal(100.0)
+
+
 func test_an_old_save_that_bought_none_of_the_commendation_system_gets_nothing_back() -> void:
 	var old := SaveGame.new()
 	old.migration = 20
@@ -2669,13 +2745,13 @@ func test_the_research_light_card_is_an_optional_findings_card_dealt_with_briber
 # ---- Chapter 4, part 0: NUCLEAR ----
 
 const NUCLEAR := ["print_numbers", "critical_mass", "nuclear_research", "inaction", "isotope_seed",
-		"enrichment_cascade", "pressure_vessel", "degenerate_matter"]
+		"enrichment_cascade", "pressure_vessel"]
 ## Chapter 4's small tree (2026-11-20, reordered 2026-11-28; HALF-LIFE ACCOUNTING and LEAD-LINED STORAGE
 ## dropped 2026-12-20, their rows open with NUCLEAR RESEARCH): what each card needs.
 const NUCLEAR_TREE := {print_numbers = ["stars"], critical_mass = ["stars"],
 		nuclear_research = ["critical_mass", "print_numbers"], inaction = ["nuclear_research"], isotope_seed = ["nuclear_research"],
 		enrichment_cascade = ["isotope_seed"],
-		pressure_vessel = ["enrichment_cascade"], degenerate_matter = ["pressure_vessel"]}
+		pressure_vessel = ["enrichment_cascade"]}
 
 
 ## Every card `id` waits for, all the way up its `needs`.
@@ -2758,12 +2834,12 @@ func test_after_nuclear_research_two_or_three_nuclear_forms_lie_in_the_tray_at_o
 
 
 func test_the_chapter_4_tray_offers_two_or_more_forms_most_of_the_way_to_the_launch_and_the_last_join() -> void:
-	# A player who always stamps the cheapest form on offer (coins), from the stars card to DEGENERATE
-	# MATTER and the launch's paperwork; the camps' form and the optional rot form left aside.
+	# A player who always stamps the cheapest form on offer (coins), from the stars card to PRESSURE
+	# VESSEL and the launch's paperwork; the camps' form left aside.
 	var save := SaveGame.new()
 	save.stamped = PackedStringArray(_all_ids().filter(func(id: String) -> bool:
 		return id not in NUCLEAR + ROCKET + [UpgradeDesk.LAUNCH_CARD] + SURVEY + FINALE))
-	save.stamped.append_array([BanditCamp.CARD, UpgradeDesk.NO_ROT_CARD])
+	save.stamped.append(BanditCamp.CARD)
 	save.rocket_assembled = PackedStringArray(ROCKET)
 	var steps := 0
 	var two_or_more := 0
@@ -2812,45 +2888,6 @@ func test_no_nuclear_card_is_a_priority_form_while_chapter_4_has_no_end_card() -
 	assert_dict(UpgradeDesk.card_data("star_programme")).is_empty()
 
 
-func test_bad_cabbages_are_discontinued_on_an_optional_form_dealt_only_after_the_nuclear_hours_last_card() -> void:
-	var card := UpgradeDesk.card_data(UpgradeDesk.NO_ROT_CARD)
-	assert_array(card.needs).is_equal(["degenerate_matter"])
-	assert_array(UpgradeDesk.Events.DRY_LEFT).contains([UpgradeDesk.NO_ROT_CARD])  # Nothing waits for it.
-	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in NUCLEAR + [UpgradeDesk.NO_ROT_CARD])
-	for id: String in NUCLEAR:
-		assert_bool(UpgradeDesk.NO_ROT_CARD in _next(stamped, 99)).override_failure_message(id).is_false()
-		stamped.append(id)
-	assert_bool(UpgradeDesk.NO_ROT_CARD in _next(stamped, 99)).is_true()
-	# Coins only, half a minute of income then, well inside the purse DEGENERATE MATTER's hour ends with.
-	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = 300000000})
-	var german := _german()
-	for text: String in [card.title, card.body]:
-		assert_bool(german.has(text)).override_failure_message("no German for " + text).is_true()
-
-
-func test_once_bad_cabbages_are_discontinued_the_cards_that_only_deal_with_rotten_ones_are_no_longer_dealt() -> void:
-	var stamped := _all_ids().filter(func(id: String) -> bool: return id not in UpgradeDesk.ROT_ONLY + [UpgradeDesk.NO_ROT_CARD])
-	assert_array(_next(stamped, 99)).contains(UpgradeDesk.ROT_ONLY)
-	stamped.append(UpgradeDesk.NO_ROT_CARD)
-	assert_array(_next(stamped, 99)).not_contains(UpgradeDesk.ROT_ONLY)
-	# Both are optional, so nothing else waits on them and the tray still runs dry.
-	assert_array(UpgradeDesk.Events.DRY_LEFT).contains(UpgradeDesk.ROT_ONLY)
-
-
-func test_a_rotten_only_card_still_on_offer_leaves_the_tray_once_bad_cabbages_are_discontinued() -> void:
-	var save := _all_stamped_but(UpgradeDesk.ROT_ONLY + [UpgradeDesk.NO_ROT_CARD])
-	save.tray_unlocked = true
-	var desk: UpgradeDesk = _desk_with_spy(save)[0]
-	assert_array(_ids(desk._offered)).contains(UpgradeDesk.ROT_ONLY + [UpgradeDesk.NO_ROT_CARD])
-
-	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
-	desk._offered.remove_at(_ids(desk._offered).find(UpgradeDesk.NO_ROT_CARD))  # Stamped: off to the spike.
-	desk._deal()
-
-	assert_array(_ids(desk._offered)).is_empty()
-	assert_array(save.offered).is_empty()
-
-
 # ---- Chapter 4, part 1: the ROCKET ----
 
 ## The part cards, bottom to top (entities/rocket/ uses the same ids).
@@ -2879,7 +2916,7 @@ func test_the_first_rocket_part_needs_the_stars_card_that_brings_the_telescope_a
 
 func test_the_rocket_is_complete_before_the_nuclear_hours_second_half() -> void:
 	# The space stage runs beside the nuclear hour: no part waits for a card after CRITICAL MASS.
-	var late := ["isotope_seed", "enrichment_cascade", "pressure_vessel", "degenerate_matter"]
+	var late := ["isotope_seed", "enrichment_cascade", "pressure_vessel"]
 	for id: String in ROCKET:
 		for need: String in _ancestors(id):
 			assert_bool(need in late).override_failure_message("%s waits for %s" % [id, need]).is_false()
@@ -3800,3 +3837,12 @@ func test_the_chute_panel_card_is_dealt_after_promote_senior_assets_for_200k_coi
 	var card := UpgradeDesk.card_data("chute_panel")
 	assert_dict(UpgradeDesk.costs(card)).is_equal({coins = 200000})
 	assert_int(UpgradeCard.kind_of(card)).is_equal(UpgradeCard.Kind.OFFICE)
+
+
+func test_the_approved_lists_x_closes_it() -> void:
+	SaveManager.save = _all_stamped_but([])
+	var desk: UpgradeDesk = auto_free(DESK_SCENE.instantiate())
+	add_child(desk)
+	desk._open_approved()
+	(desk.get_node("Approved/Shade/Close") as Button).pressed.emit()
+	assert_bool(UiFeel.closing(desk.get_node("Approved/Shade") as Control)).is_true()

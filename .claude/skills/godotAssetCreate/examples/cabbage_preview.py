@@ -92,12 +92,12 @@ shoot("game_zoom", 1280, 540)
 
 if os.environ.get("SAVE") == "1":
     for o in list(bpy.data.objects):
-        if o.name.endswith("-noimp"):
+        if "-noimp" in o.name:   # copies are named pile-noimp.001
             bpy.data.objects.remove(o)
     for k, ob in enumerate(CABBAGES):
         ob.hide_render = False; ob.scale = (1, 1, 1); ob.location = (-0.25 + 0.25 * k, 0, 0); ob.rotation_euler = (0, 0, 0)
     for m in list(bpy.data.materials):
-        if m.name.endswith("-noimp"):
+        if "-noimp" in m.name:
             bpy.data.materials.remove(m)
     bpy.ops.wm.save_as_mainfile(filepath=OUT)
     print("SAVED", OUT)

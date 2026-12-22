@@ -9,7 +9,7 @@
 # Godot (x, y, z) = Blender (x, -z, y), via G().
 ASSET = "patience_clock"
 GM = 7
-COLOURS[GM] = (0.05, 0.055, 0.058); SURFACE[GM] = 0
+COLOURS[GM] = (0.13, 0.16, 0.14); SURFACE[GM] = 0   # sage: near-black, the plinth sank into the slate's shadow
 
 TILT = 45.0
 CENTRE_Y = 0.10      # the Tilt node's height above the desk
@@ -17,11 +17,19 @@ DRUM_R, DRUM_D = 0.064, 0.05
 LAMP_Z = -0.022      # the lamp socket's place along the drum's crown
 
 
+def boxed(lo, hi, bevel):
+    """blender_lib's, with bevel segments by size on screen (the desk is about 500 px per metre) and a
+    bevel that never passes the box's middle (it would turn the box inside out)."""
+    part = bmesh.new()
+    box(part, lo, hi, min(bevel, 0.4 * min(abs(h - l) for l, h in zip(lo, hi))), 3 if bevel >= 0.008 else 2 if bevel >= 0.003 else 1)
+    return part
+
+
 def G(x, y, z):
     return Vector((x, -z, y))
 
 
-def face_spin(bm, profile, mat, steps=56):
+def face_spin(bm, profile, mat, steps=44):
     # profile (r, h): h along the face normal (Godot +Z). lathe() turns about Blender Y.
     part = lathed(list(profile), steps)
     for v in part.verts:

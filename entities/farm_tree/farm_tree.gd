@@ -227,7 +227,7 @@ The standing seed order buys the 50-seed pack instead of the 10."},
 	{id = "thinning_cap_3", parent = "thinning_cap_2", at = Vector2(0.95, 1.85), icon = "sprout", price = 60000, currency = "findings",
 		needs = ["ops_review_2"], add = {thinning_cap = 3}, title = "THINNING QUOTA III",
 		body = "Up to 13 mini cabbages from farm harvests are out at once, not 10."},
-	# ---- Chapter 4, part 0: NUCLEAR (desk cards nuclear_research to nuclear_family; `needs` on the
+	# ---- Chapter 4, part 0: NUCLEAR (desk cards nuclear_research to isotope_seed; `needs` on the
 	# first of each run). The view settles further out once nuclear_research is stamped (ZOOM_NUCLEAR)
 	# so they fit. Prices paced in tools/pace.py (`python tools/pace.py ch4`). ----
 	# ENRICHED SOIL (nuclear_research): FARM OUTPUT goes on, 30× to 293× in sixteen small steps (user
@@ -371,10 +371,14 @@ signal purchased
 ## and ink), so the cabbage icon sits on the text's baseline.
 @onready var _budget: RichTextLabel = $BudgetLine
 @onready var _title: Label = $Title
+@onready var _footer: Label = $Footer
+## The tree's own hint (UpgradeTree.hint), printed in the footer's row, clear of the nodes.
+@onready var _hint: Label = $Hint
 @onready var _sfx: AudioStreamPlayer = $Sfx
-## The budget line as the scene sets it (font sizes, top): what every line that fits is printed at.
+## The budget line's size as the scene sets it: what every line that fits is printed at.
 @onready var _budget_px := _budget.get_theme_font_size("normal_font_size")
-@onready var _budget_top := _budget.position.y
+## The top row's baseline, the title's and the same as CH1's status row (FarmScreen._draw).
+const TOP_BASELINE := 52.0
 ## What the budget line was last fitted for (its length and the language): digits all print alike.
 var _fitted := ""
 ## The cabbage sign for the stock at the end of the budget line (the icon prices paid in cabbages
@@ -397,6 +401,9 @@ func _process(_delta: float) -> void:
 	var open := unlocked(save)
 	_locked.visible = not open
 	_tree.visible = open
+	_footer.visible = open  # Nothing to hold or drag on the locked channel.
+	_hint.visible = open
+	_hint.text = _tree.hint()
 	# STRUCTURED FARM: the view settles zoomed out; the first time it is watched (the TV's viewport
 	# renders) it eases out with the widening sound, after that it is simply there.
 	var tv := get_viewport() as SubViewport
@@ -422,7 +429,7 @@ func _process(_delta: float) -> void:
 
 
 ## Keeps the budget line clear of the title (a two-space gap): at the scene's sizes, or a size smaller
-## until it fits (never under FitLabel.READABLE of it), its baseline kept level with the title's.
+## until it fits (never under FitLabel.READABLE of it); it and the title both stand on TOP_BASELINE.
 func _fit_budget() -> void:
 	var title_face := _title.get_theme_font("font")
 	var title_px := _title.get_theme_font_size("font_size")
@@ -435,8 +442,19 @@ func _fit_budget() -> void:
 		if px <= least or _budget.get_content_width() <= room:
 			break
 		px -= 1
-	var face := _budget.get_theme_font("normal_font")
-	_budget.position.y = _budget_top + face.get_ascent(_budget_px) - face.get_ascent(px)
+	# A rich text line's baseline lies as far down as its tallest letter (or the icon) reaches up; a
+	# label centres its letters in the font's whole line, which the CJK fallbacks make taller.
+	var words := _line(tr("BUDGET  $%s   |   FINDINGS"), _budget.get_theme_font("normal_font"), px)
+	_budget.position.y = TOP_BASELINE - maxf(words.get_line_ascent(), STOCK_ICON_HEIGHT)
+	var name_line := _line(tr(_title.text), title_face, title_px)
+	var above := maxf(title_face.get_height(title_px) - name_line.get_line_ascent() - name_line.get_line_descent(), 0.0) / 2.0
+	_title.position.y = roundf(TOP_BASELINE - above - name_line.get_line_ascent())
+
+
+static func _line(text: String, face: Font, px: int) -> TextLine:
+	var line := TextLine.new()
+	line.add_string(text, face, px)
+	return line
 
 
 func _approved(id: String, paid: int) -> void:

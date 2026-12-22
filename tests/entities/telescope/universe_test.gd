@@ -518,11 +518,11 @@ func test_galaxy_lanes_are_drawn_about_a_tenth_of_the_board_width_long() -> void
 	var pairs := SurveyLanes.pairs(GalaxyBoard.LANES)
 	for pair in pairs:
 		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
-	assert_float(total / pairs.size() / width).is_between(0.08, 0.11)  # 0.089 on the 48-node board, 0.102 trimmed (2026-12-20).
+	assert_float(total / pairs.size() / width).is_between(0.08, 0.12)  # 0.102 as rings, 0.114 strung along the spiral (2026-12-22).
 	assert_float(Survey.HOP[1]).is_greater(total / pairs.size() / width)  # A hop costs more than it looks: red tape.
 
 
-func test_the_galaxy_fits_the_home_view_with_its_name_tags() -> void:
+func test_the_galaxy_fits_the_home_view_with_its_rings() -> void:
 	var screen: SubViewport = auto_free(SubViewport.new())
 	screen.size = Vector2i(1600, 900)
 	add_child(screen)
@@ -533,8 +533,8 @@ func test_the_galaxy_fits_the_home_view_with_its_name_tags() -> void:
 	for planet in universe.board(1):
 		var at := universe.to_local(universe.get_node("Tiers/Galaxy").to_global(SurveyLanes.spot(planet)))
 		for edge: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-			var off := (universe.camera.unproject_position(at + edge * 1.6 * planet.size) - half).abs() / half
-			assert_bool(off.x < 0.92 and off.y < 0.88).override_failure_message("%s leaves the frame %s" % [planet.title, off]).is_true()
+			var off := (universe.camera.unproject_position(at + edge * Planet.PROGRESS_RING * planet.size) - half).abs() / half
+			assert_bool(off.x < 0.96 and off.y < 0.96).override_failure_message("%s leaves the frame %s" % [planet.title, off]).is_true()
 
 
 func test_the_tier_turn_backs_the_camera_off_twenty_times_without_changing_its_pitch() -> void:
@@ -887,7 +887,7 @@ func test_universe_filaments_average_about_a_tenth_of_the_board_width() -> void:
 	var pairs := SurveyLanes.pairs(lanes)
 	for pair in pairs:
 		total += SurveyLanes.spot(board[pair.x]).distance_to(SurveyLanes.spot(board[pair.y]))
-	assert_float(total / pairs.size() / width).is_between(0.09, 0.105)  # The doubled board's inner belt: short hops.
+	assert_float(total / pairs.size() / width).is_between(0.08, 0.105)  # The inner knots: short hops.
 
 
 func test_every_universe_cluster_sits_inside_ninety_five_percent_of_the_home_frame() -> void:
@@ -965,14 +965,16 @@ func test_the_head_office_barrel_stays_short_of_the_inner_ring() -> void:
 	assert_float(reach).is_less(clear)
 
 func test_the_holdings_are_drawn_bigger_than_every_normal_cluster() -> void:
-	var board := _universe().board(2)
+	var universe := _universe()
+	universe.camera.transform = universe.home_for(2)
+	var board := universe.board(2)
 	var smallest_holding := INF
 	var largest_cluster := 0.0
-	for planet in board.slice(1):
+	for planet in board.slice(1):  # On screen: a body further from the camera is built a little bigger.
 		if HOLDING_AT.has(planet.index):
-			smallest_holding = minf(smallest_holding, planet.size)
+			smallest_holding = minf(smallest_holding, _home_ring(universe, planet))
 		else:
-			largest_cluster = maxf(largest_cluster, planet.size)
+			largest_cluster = maxf(largest_cluster, _home_ring(universe, planet))
 	assert_float(smallest_holding).is_greater(largest_cluster)
 
 
@@ -982,8 +984,6 @@ func test_every_universe_node_is_a_cluster_of_galaxies_with_more_of_them_the_big
 		var galaxies := (planet.get_node("Body/Globe/Galaxies") as MultiMeshInstance3D).multimesh
 		assert_int(galaxies.instance_count).is_equal(GalaxyCluster.count_for(planet.size))
 		assert_int(galaxies.instance_count).is_greater_equal(GalaxyCluster.BASE)
-		var bulges := (planet.get_node("Body/Globe/Bulges") as MultiMeshInstance3D).multimesh
-		assert_int(bulges.instance_count).is_equal(galaxies.instance_count)
 	assert_int(GalaxyCluster.count_for(2.0)).is_greater(GalaxyCluster.count_for(1.0))  # A holding is denser.
 	assert_int(GalaxyCluster.count_for(3.5)).is_greater(GalaxyCluster.count_for(2.0))  # HEAD OFFICE more so.
 
@@ -1225,14 +1225,16 @@ func test_the_universe_names_and_caption_hide_while_the_finale_fills_the_frame()
 	assert_bool(caption.visible and home.visible).is_true()
 
 
-func test_the_universe_caption_stands_under_the_head_offices_name_with_a_near_black_outline() -> void:
+func test_the_universe_caption_stands_in_a_free_corner_away_from_the_head_office_with_a_near_black_outline() -> void:
 	var universe := _universe()
 	var caption := universe.get_node("Tiers/Universe/Caption") as Label3D
 	var home := universe.board(2)[0].get_node("Body/Name") as Label3D
 	for label: Label3D in [caption, home]:
 		assert_float(label.outline_modulate.v).is_less(0.1)
 	assert_int(caption.font_size).is_greater_equal(24)
-	assert_float(caption.offset.y).is_less(home.offset.y)  # The caption under the head office's name.
+	for planet in universe.board(2):  # Past every body, up and to the left.
+		assert_float(caption.global_position.x).is_less(planet.centre().x)
+		assert_float(caption.global_position.z).is_less(planet.centre().z)
 
 
 ## User 2026-12-20: names are flavour, small and alike on every stage (UNIVERSE's were 33 against 17-22,
@@ -1837,13 +1839,10 @@ func test_at_the_universe_home_owned_counts_never_overlap_each_other_the_names_o
 	universe.sync(survey)
 	var office := universe.station_rect()
 	var boxes: Array[Rect2] = []
-	var hidden := 0
 	for planet in universe.board(2):
 		if survey.owner[planet.index] != Survey.OURS:
 			continue
-		if planet.count_shown() == "":
-			hidden += 1
-			continue
+		assert_str(planet.count_shown()).override_failure_message(planet.title).is_not_empty()  # The layout has room for all.
 		var box := planet.count_rect(universe.camera)
 		if planet.index > 0:
 			assert_bool(box.intersects(office)).override_failure_message(planet.title).is_false()
@@ -1852,24 +1851,14 @@ func test_at_the_universe_home_owned_counts_never_overlap_each_other_the_names_o
 					assert_bool(box.intersects(other.name_rect(universe.camera))).override_failure_message(planet.title + " on " + other.title).is_false()
 			assert_bool(box.intersects(Universe.label_rect(universe.camera, universe.get_node("Tiers/Universe/Caption") as Label3D))).is_false()
 		boxes.append(box)
-	assert_int(hidden).is_greater(0)  # 25 counts round LOCAL GROUP would be one blot.
-	assert_int(boxes.size()).is_greater_equal(3)
-	assert_str(universe.board(2)[0].count_shown()).is_not_empty()  # Home's count stays: where to drag from.
 	for a in boxes.size():
 		for b in range(a + 1, boxes.size()):
 			assert_bool(boxes[a].intersects(boxes[b])).override_failure_message("%s / %s" % [boxes[a], boxes[b]]).is_false()
 
 
-func test_a_hidden_universe_count_shows_on_hover_and_every_count_shows_once_zoomed_in() -> void:
+func test_every_owned_universe_count_shows_once_zoomed_in() -> void:
 	var universe := _universe()
 	var survey := _crowded_universe(universe)
-	universe.sync(survey)
-	var hidden := universe.board(2).filter(func(p: Planet) -> bool: return survey.owner[p.index] == Survey.OURS and p.count_shown() == "")
-	assert_bool(hidden.is_empty()).is_false()
-	universe.hover(hidden[0])
-	universe.sync(survey)
-	assert_str((hidden[0] as Planet).count_shown()).is_not_empty()
-	universe.hover(null)
 	universe.zoom = 0.6
 	universe.sync(survey)
 	for planet in universe.board(2):
@@ -2051,3 +2040,163 @@ func test_police_circle_a_body_on_strike_one_ship_an_officer_outside_its_progres
 	assert_float(specks[0].ring).is_greater(Planet.PROGRESS_RING * universe.board(1)[2].radius())
 	survey.owner[2] = Survey.OURS  # Strike over: no police left circling.
 	assert_int(Universe.police_specks(survey).size()).is_equal(0)
+
+
+## A body's ring on the home view, half its width (px).
+func _home_ring(universe: Universe, planet: Planet) -> float:
+	return planet.size * Planet.PROGRESS_RING / SurveyInput.pixel_size(universe.camera, planet.centre())
+
+
+## Lane hops from home to every body, as they were before the boards were laid out anew (2026-12-22).
+const HOPS := {
+	1: [0, 2, 2, 3, 3, 3, 3, 4, 4, 4, 1, 2, 2, 3, 4, 4, 5, 2, 1, 3, 2, 2, 4, 3, 3, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 5, 5],
+	2: [0, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 3, 3, 1, 2, 3, 3, 1, 2, 3, 3, 4, 1, 2, 3, 3, 4, 1, 1, 1, 1, 1, 1, 1, 1,
+			2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 4, 3, 4, 4, 4, 4, 4, 3, 4, 3, 4, 4, 4, 3, 4, 3, 3, 4, 5],
+}
+
+
+func test_every_body_stays_as_many_hops_from_home_as_before_the_new_layout() -> void:
+	var universe := _universe()
+	for tier: int in HOPS:
+		var board := universe.board(tier)
+		var hops: Array = []
+		hops.resize(board.size())
+		hops.fill(-1)
+		hops[0] = 0
+		var queue := [0]
+		while not queue.is_empty():
+			var i: int = queue.pop_front()
+			for j in board[i].lanes:
+				if hops[j] < 0:
+					hops[j] = hops[i] + 1
+					queue.append(j)
+		assert_array(hops).is_equal(HOPS[tier])
+
+
+func test_no_two_lanes_cross_on_the_galaxy_or_the_universe() -> void:
+	var universe := _universe()
+	for tier: int in HOPS:
+		var board := universe.board(tier)
+		var lanes: Array = []
+		var at := PackedVector2Array()
+		for planet in board:
+			lanes.append(planet.lanes)
+			at.append(Vector2(planet.centre().x, planet.centre().z))
+		var pairs := SurveyLanes.pairs(lanes)
+		for a in pairs.size():
+			for b in a:
+				var p: Vector2i = pairs[a]
+				var q: Vector2i = pairs[b]
+				if p.x == q.x or p.x == q.y or p.y == q.x or p.y == q.y:
+					continue
+				assert_that(Geometry2D.segment_intersects_segment(at[p.x], at[p.y], at[q.x], at[q.y])).override_failure_message("%s crosses %s" % [p, q]).is_null()
+
+
+## The board owned to the last body but a few, each count as long as it gets, at the home view of a `size` screen.
+func _full_board(tier: int, size: Vector2i) -> Array:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = size
+	add_child(screen)
+	var universe: Universe = SCENE.instantiate()
+	screen.add_child(universe)
+	var survey := _galaxy_survey(universe) if tier == 1 else _universe_survey(universe, Survey.new())
+	survey.save.stamped.append(Survey.CARD_REPLICATION)  # They hire: every row reads count / cap.
+	for i in survey.size():
+		var grey := i > 0 and i % 9 == 4
+		survey.owner[i] = Survey.GREY if grey else Survey.OURS
+		survey.resist[i] = survey.r0(i) if grey else 0.0
+		survey.drones[i] = 0.0 if grey else survey.hire_cap(i) * (0.63 if i % 2 else 1.0)
+	universe.sync(survey)
+	universe._process(10.0)
+	return [universe, survey]
+
+
+func test_at_the_home_view_no_count_name_or_ring_overlaps_another_bodys_in_any_language() -> void:
+	var was := TranslationServer.get_locale()
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1080)]:
+		var middle := size.x / 2.0
+		# The header, the send bar and the two buttons at the bottom right (telescope_view.tscn).
+		var bars: Array[Rect2] = [Rect2(middle - 386.0, 0.0, 772.0, 146.0), Rect2(middle - 280.0, 1016.0, 560.0, 64.0), Rect2(size.x - 338.0, 1020.0, 338.0, 60.0)]
+		for tier: int in HOPS:
+			var made := _full_board(tier, size)
+			var universe: Universe = made[0]
+			var board := universe.board(tier)
+			for lang: String in GameLocales.all():
+				TranslationServer.set_locale(lang)
+				universe.sync(made[1])
+				for planet in board:
+					planet._process(0.0)  # The rows and names stand clear of the rings.
+				var bad: Array[String] = []
+				var boxes: Array = []
+				for planet in board:
+					for box: Rect2 in [planet.count_rect(universe.camera), planet.name_rect(universe.camera)]:
+						if box.size != Vector2.ZERO:
+							boxes.append([planet.index, box])
+					var ring := _home_ring(universe, planet)
+					boxes.append([planet.index, Rect2(universe.camera.unproject_position(planet.centre()) - Vector2.ONE * ring, Vector2.ONE * ring * 2.0)])
+				if tier == 2:  # The legal line, in its corner.
+					boxes.append([-1, Universe.label_rect(universe.camera, universe.get_node("Tiers/Universe/Caption") as Label3D)])
+				for a in boxes.size():
+					for bar in bars:
+						if (boxes[a][1] as Rect2).intersects(bar):
+							bad.append("%d under a bar" % boxes[a][0])
+					for b in a:
+						if boxes[a][0] != boxes[b][0] and (boxes[a][1] as Rect2).intersects(boxes[b][1]):
+							bad.append("%d on %d (%s %s)" % [boxes[a][0], boxes[b][0], boxes[a][1], boxes[b][1]])
+				TranslationServer.set_locale(was)
+				assert_array(bad).override_failure_message("tier %d %s %s: %s" % [tier, lang, size, bad]).is_empty()
+
+
+func test_a_body_with_a_clearly_bigger_number_is_never_drawn_smaller() -> void:
+	var universe := _universe()
+	for tier: int in HOPS:
+		universe.camera.transform = universe.home_for(tier)
+		var survey := _galaxy_survey(universe) if tier == 1 else _universe_survey(universe, Survey.new())
+		var order := range(1, survey.size())  # Home is the exception: its number is tiny, its place is not.
+		order.sort_custom(func(a: int, b: int) -> bool: return survey.hire_r0(a) < survey.hire_r0(b))
+		var board := universe.board(tier)
+		for k in range(1, order.size()):
+			if survey.hire_r0(order[k]) < survey.hire_r0(order[k - 1]) * 1.01:
+				continue  # The same number: the smallest holding hires like the largest cluster, and is drawn a holding.
+			var less := _home_ring(universe, board[order[k - 1]])
+			assert_float(_home_ring(universe, board[order[k]])).override_failure_message("%s: %.1f px after %.1f" % [board[order[k]].title, _home_ring(universe, board[order[k]]), less]).is_greater(less - 0.5)
+		assert_float(_home_ring(universe, board[order[-1]]) / _home_ring(universe, board[order[0]])).is_between(2.5, 3.2)
+
+
+func test_no_two_lane_neighbours_look_alike_and_a_bodys_look_is_its_own_on_every_run() -> void:
+	var universe := _universe()
+	var again := _universe()
+	for tier: int in HOPS:
+		var board := universe.board(tier)
+		var kinds := {}
+		for planet in board:
+			assert_int(planet.look).is_greater_equal(0)
+			assert_int(planet.look).is_equal(again.board(tier)[planet.index].look)
+			kinds[planet.look] = true
+			for j in planet.lanes:
+				assert_int(planet.look).override_failure_message("%s / %s" % [planet.title, board[j].title]).is_not_equal(board[j].look)
+		assert_int(kinds.size()).is_greater_equal(8)
+	for planet in universe.board(1):
+		assert_bool(planet.look == universe.board(1)[GalaxyBoard.BOSS].look).is_equal(planet.index == GalaxyBoard.BOSS)  # The boss alone.
+	assert_array(GalaxyCluster.layout(7, 1.0, GalaxyCluster.LONER)).is_equal(GalaxyCluster.layout(7, 1.0, GalaxyCluster.LONER))
+
+
+func test_the_galaxies_of_a_cluster_never_melt_into_one_blot() -> void:
+	for planet in _universe().board(2):
+		var placed := GalaxyCluster.layout(planet.title.hash() + planet.index, planet.size, planet.look)
+		for a in placed.size():
+			for b in a:
+				var p: Transform3D = placed[a].disc
+				var q: Transform3D = placed[b].disc
+				var apart := Vector2(p.origin.x, p.origin.z).distance_to(Vector2(q.origin.x, q.origin.z))
+				assert_float(apart).override_failure_message("%s %d/%d" % [planet.title, a, b]).is_greater(0.6 * (p.basis.get_scale().x + q.basis.get_scale().x))
+
+
+func test_nothing_stands_close_round_local_group_where_the_head_office_loads() -> void:
+	var universe := _universe()
+	universe.camera.transform = universe.home_for(2)
+	var scale := 1080.0 / universe.get_viewport().get_visible_rect().size.y
+	var home := universe.camera.unproject_position(universe.board(2)[0].centre())
+	for planet in universe.board(2).slice(1):
+		var off := universe.camera.unproject_position(planet.centre()).distance_to(home) - _home_ring(universe, planet)
+		assert_float(off * scale).override_failure_message(planet.title).is_greater(150.0)

@@ -51,16 +51,16 @@ visible = false
 script = ExtResource("2_depot")
 
 [node name="Stencil" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.018, 0.114, 0.04)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.009, 0.114, 0.044)
 pixel_size = 0.00038
 modulate = Color(0.66, 0.7, 0.68, 1)
 text = "PERSONNEL\nDEPOT"
 font = ExtResource("4_font")
-font_size = 84
+font_size = 63
 outline_size = 0
 line_spacing = -16.0
 script = ExtResource("fit_3d")
-box = 0.15
+box = 0.104
 
 [node name="Dust" type="CPUParticles3D" parent="."]
 emitting = false

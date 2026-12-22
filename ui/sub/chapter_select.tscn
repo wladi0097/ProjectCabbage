@@ -116,7 +116,6 @@ stretch_mode = 1
 layout_mode = 2
 theme_type_variation = &"NoteLabel"
 text = "chapters.note"
-horizontal_alignment = 1
 
 [node name="ChapterConfirm" type="ColorRect" parent="."]
 unique_name_in_owner = true

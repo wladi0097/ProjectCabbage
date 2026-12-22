@@ -74,33 +74,43 @@ texture = ExtResource("3_dotted")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Scroll" type="ScrollContainer" parent="Page/Layout"]
+[node name="Body" type="Control" parent="Page/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 
-[node name="Sections" type="HBoxContainer" parent="Page/Layout/Scroll"]
+[node name="Scroll" type="ScrollContainer" parent="Page/Layout/Body"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Sections" type="HBoxContainer" parent="Page/Layout/Body/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 48
 
-[node name="Column1" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+[node name="Column1" type="VBoxContainer" parent="Page/Layout/Body/Scroll/Sections"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 20
 
-[node name="Column2" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+[node name="Column2" type="VBoxContainer" parent="Page/Layout/Body/Scroll/Sections"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 20
 
-[node name="Column3" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+[node name="Column3" type="VBoxContainer" parent="Page/Layout/Body/Scroll/Sections"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 20
 
-[node name="Column4" type="VBoxContainer" parent="Page/Layout/Scroll/Sections"]
+[node name="Column4" type="VBoxContainer" parent="Page/Layout/Body/Scroll/Sections"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 20
@@ -116,6 +126,5 @@ stretch_mode = 1
 layout_mode = 2
 theme_type_variation = &"NoteLabel"
 text = "credits.note"
-horizontal_alignment = 1
 
 [connection signal="clicked" from="Page/Layout/Header/BackButton" to="." method="go_back"]

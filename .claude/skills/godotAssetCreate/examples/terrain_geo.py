@@ -111,11 +111,36 @@ def lump(x0, x1, half, h, rng):
     return out
 
 
+def drop_unseen(ob, min_up=0.25, n=90):
+    """Deletes the faces nothing above the paper can see: buried in the clumps or facing the ground.
+    A face goes when rays from points all over it (2 mm apart) toward every direction above `min_up`
+    (Z of a unit vector: the map camera and the lamp both look steeply down) all hit the mesh."""
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    tree = BVHTree.FromBMesh(bm)
+    dirs = []
+    for i in range(n):
+        z = min_up + (1 - min_up) * (i + 0.5) / n
+        a = i * 2.399963
+        dirs.append(Vector((math.cos(a) * math.sqrt(1 - z * z), math.sin(a) * math.sqrt(1 - z * z), z)))
+    gone = []
+    for f in bm.faces:
+        spots, vs = [], [v.co for v in f.verts]
+        for b, c in zip(vs[1:], vs[2:]):
+            k = max(2, math.ceil(max((b - vs[0]).length, (c - vs[0]).length, (c - b).length) / 0.002))
+            spots += [vs[0] + (b - vs[0]) * ((i + 0.33) / k) + (c - vs[0]) * ((j + 0.33) / k) for i in range(k) for j in range(k - i)]
+        if not any(d.dot(f.normal) > 0.01 and tree.ray_cast(p + f.normal * 1e-5, d)[0] is None for p in spots for d in dirs):
+            gone.append(f)
+    bmesh.ops.delete(bm, geom=gone, context="FACES")
+    bm.to_mesh(ob.data); bm.free()
+    return ob
+
+
 def hedge():
     rng = random.Random(11)
     post = [slab((-0.031, -0.031, 0), (0.031, 0.031, 0.002), C, E)] + lump(-0.028, 0.028, 0.026, 0.046, rng)
     arm = [slab((0.0, -0.028, 0), (H + 0.001, 0.028, 0.002), C, E)] + lump(0.012, H + 0.002, 0.024, 0.042, rng)
-    return [tile("HedgePost", post), tile("HedgeArm", arm)]
+    return [drop_unseen(tile("HedgePost", post)), drop_unseen(tile("HedgeArm", arm))]
 
 
 # ---------------------------------------------------------------- prints: road and field
@@ -151,8 +176,9 @@ ASSET = "terrain"
 GLB = os.environ.get("GLB")
 if GLB:
     bpy.ops.object.select_all(action="DESELECT")
+    only = [n for n in os.environ.get("ONLY", "").split(",") if n]   # limit the GLB to these tiles
     for ob in objs:
-        ob.select_set(True)
+        ob.select_set(not only or ob.name in only)
     bpy.ops.export_scene.gltf(filepath=GLB, use_selection=True, export_apply=True, export_tangents=True,
                               export_materials="EXPORT")
 FRAME = ((0.3, -0.6, 0.9), (0.3, 0.2, 0.0), 50, 1400, 900)

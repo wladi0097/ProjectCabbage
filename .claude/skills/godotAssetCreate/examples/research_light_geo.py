@@ -54,7 +54,7 @@ for i, (r, w, h) in enumerate(RINGS):
     b = 0.0025  # chamfered rectangle section: a machined band, flat top face to catch the camera
     up_spin(ring, [(r - w / 2 + b, -h / 2), (r + w / 2 - b, -h / 2), (r + w / 2, -h / 2 + b), (r + w / 2, h / 2 - b),
                    (r + w / 2 - b, h / 2), (r - w / 2 + b, h / 2), (r - w / 2, h / 2 - b), (r - w / 2, -h / 2 + b),
-                   (r - w / 2 + b, -h / 2)], 0, 64)
+                   (r - w / 2 + b, -h / 2)], 0, 48)
     objs.append(finish("Ring%d" % (i + 1), ring, [glow]))
 core = bmesh.new()
 bmesh.ops.create_icosphere(core, subdivisions=2, radius=CORE_R)

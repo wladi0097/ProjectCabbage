@@ -7,7 +7,7 @@ extends Button
 ## caption, ink and picture_scale.
 
 ## The printed cabbage's ink when the kind is not listed yet, and how much of it shows when struck.
-const FAINT := Color(0.13, 0.14, 0.14, 0.2)
+const FAINT := Color(0.13, 0.15, 0.14, 0.2)
 const STRUCK := 0.4
 ## Struck, the stamp lands: from LAND_SCALE down to size in LAND_TIME, at a random tilt up to
 ## LAND_TILT (degrees), its ink from LAND_INK to full. The picture pales and a cleared stamp fades

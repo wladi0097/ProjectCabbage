@@ -6,3 +6,6 @@
 [resource]
 fallbacks = Array[Font]([ExtResource("2_oswald")])
 base_font = ExtResource("1_nunito")
+variation_opentype = {
+2003265652: 450
+}

@@ -220,6 +220,7 @@ theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 42
 text = "FORM 3-D  DEED OF TRANSFER"
 vertical_alignment = 1
+script = ExtResource("fit_2d")
 
 [node name="Title" type="Label" parent="Page/Form"]
 layout_mode = 0
@@ -255,9 +256,9 @@ vertical_alignment = 1
 visible = false
 layout_mode = 0
 offset_left = 44.0
-offset_top = 180.0
+offset_top = 188.0
 offset_right = 776.0
-offset_bottom = 232.0
+offset_bottom = 240.0
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 36
@@ -270,17 +271,19 @@ text_overrun_behavior = 3
 visible = false
 layout_mode = 0
 offset_left = 44.0
-offset_top = 232.0
+offset_top = 230.0
 offset_right = 776.0
 offset_bottom = 318.0
 theme_type_variation = &"FormLabel"
 theme_override_colors/font_color = Color(0.2, 0.22, 0.21, 1)
 theme_override_font_sizes/font_size = 28
-theme_override_constants/line_spacing = -4
+theme_override_constants/line_spacing = -6
 text = "They have installed a supervisor. We have brought three of you."
 vertical_alignment = 1
 autowrap_mode = 3
-max_lines_visible = 2
+max_lines_visible = 3
+script = ExtResource("fit_2d")
+lines = 2
 
 [node name="Rule1" type="ColorRect" parent="Page/Form"]
 layout_mode = 0
@@ -513,7 +516,6 @@ theme_override_colors/font_color = Color(0.11, 0.125, 0.118, 1)
 theme_override_font_sizes/font_size = 30
 theme_override_constants/line_spacing = -10
 text = "ASSESSED RESISTANCE"
-vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Rating" type="Label" parent="Page/Form/Resistance"]

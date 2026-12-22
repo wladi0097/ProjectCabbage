@@ -76,6 +76,12 @@ def hull(bm, points, mat):
     merge(bm, part, I, mat)
 
 
+def lean_box(bm, lo, hi, bevel, mat, M=I, segs=1):
+    """part_box with fewer bevel segments, for bars and plates whose edge is under a pixel or two in game."""
+    part = bmesh.new(); box(part, lo, hi, bevel, segs)
+    merge(bm, part, M, mat)
+
+
 def slab(s0, s1, w, n0, n1, M=CH):
     """Corner points of a thin piece from s0 to s1 at |w| = w(s) (callable) on one side."""
     return [M @ Vector((s, w(s), n)) for s in (s0, s1) for n in (n0, n1)]
@@ -101,21 +107,21 @@ for side in (-1, 1):
         R = Matrix(((Xc.x, Yc.x, Zc.x, p.x), (Xc.y, Yc.y, Zc.y, p.y), (Xc.z, Yc.z, Zc.z, p.z), (0, 0, 0, 1)))
         spin(body, [(0, 0), (0.006, 0), (0.005, 0.003), (0, 0.004)], H, R, 8)
 for s in (0.2, 0.55, 0.9):                                                                  # ribs underneath
-    part_box(body, (s - 0.015, -half(s), -0.03), (s + 0.015, half(s), -0.008), 0.003, S, CH)
+    lean_box(body, (s - 0.015, -half(s), -0.03), (s + 0.015, half(s), -0.008), 0.003, S, CH)
 # Square legs from the ribs straight down to the desk, with foot plates and a cross brace.
 for s in (0.2, 0.55):
     for side in (-1, 1):
         top = CH @ Vector((s, side * (half(s) - 0.02), -0.03))
-        part_box(body, (top.x - 0.012, top.y - 0.012, DESK + 0.006), (top.x + 0.012, top.y + 0.012, top.z), 0.003, S)
-        part_box(body, (top.x - 0.03, top.y - 0.03, DESK), (top.x + 0.03, top.y + 0.03, DESK + 0.006), 0.002, S)
+        lean_box(body, (top.x - 0.012, top.y - 0.012, DESK + 0.006), (top.x + 0.012, top.y + 0.012, top.z), 0.003, S)
+        lean_box(body, (top.x - 0.03, top.y - 0.03, DESK), (top.x + 0.03, top.y + 0.03, DESK + 0.006), 0.002, S)
     a, b = CH @ Vector((s, -half(s) + 0.02, -0.03)), CH @ Vector((s, half(s) - 0.02, -0.03))
     rod(body, Vector((a.x, a.y, DESK + 0.05)), Vector((b.x, b.y, DESK + 0.05)), 0.007, S, I, 8)
 
 # --- Dock plate below the chute, braced to the front legs; the console lands on it
 #     (console centre at x 0.05, y -0.6, on top of the plate).
 DOCK = (-0.18, -0.73, 0.28, -0.47)
-part_box(body, (DOCK[0], DOCK[1], DESK), (DOCK[2], DOCK[3], DESK + SHELF), 0.003, S)
-part_box(body, (DOCK[0], DOCK[3] - 0.012, DESK), (DOCK[2], DOCK[3], DESK + 0.045), 0.003, S)      # back flange
+lean_box(body, (DOCK[0], DOCK[1], DESK), (DOCK[2], DOCK[3], DESK + SHELF), 0.003, S, I, 2)
+lean_box(body, (DOCK[0], DOCK[3] - 0.012, DESK), (DOCK[2], DOCK[3], DESK + 0.045), 0.003, S, I, 2)      # back flange
 for x in (DOCK[0] + 0.02, DOCK[2] - 0.02):
     for y in (DOCK[1] + 0.02, DOCK[3] - 0.03):
         spin(body, [(0, 0), (0.007, 0), (0.006, 0.003), (0, 0.005)], H, at(x, y, DESK + SHELF), 8)
@@ -143,10 +149,10 @@ SDW, NW = SDV, NRM
 for lo, hi in [((-HX, WIN, -HD), (HX, HY, -0.004)), ((-HX, -HY, -HD), (HX, -WIN, -0.004)),
                ((-HX, -WIN, -HD), (-WX, WIN, -0.004)), ((WX, -WIN, -HD), (HX, WIN, -0.004)),
                ((-HX, -HY, -HD - 0.006), (HX, HY, -HD))]:
-    part_box(body, lo, hi, 0.004, S, FRAME_M)
+    lean_box(body, lo, hi, 0.004, S, FRAME_M, 2)
 # The housing runs on to the left under the plate, which sits on its face with a screw in each corner.
 px1 = -HX - 0.004; px0 = px1 - PL
-part_box(body, (px0 - 0.008, -HY, -HD), (-HX + 0.01, HY, -0.004), 0.004, S, FRAME_M)
+lean_box(body, (px0 - 0.008, -HY, -HD), (-HX + 0.01, HY, -0.004), 0.004, S, FRAME_M, 2)
 part_box(body, (px0, -PS, -0.004), (px1, PS, 0.003), 0.002, P, FRAME_M)
 for x, y in [(px0 + 0.006, -PS + 0.006), (px1 - 0.006, -PS + 0.006), (px0 + 0.006, PS - 0.006), (px1 - 0.006, PS - 0.006)]:
     spin(body, [(0, 0), (0.003, 0), (0.0025, 0.002), (0, 0.0025)], H, FRAME_M @ at(x, y, 0.003), 8)
@@ -158,8 +164,9 @@ for x in (-WX - B_ / 2, WX + B_ / 2):
     spin(body, [(0, 0), (0.005, 0), (0.004, 0.003), (0, 0.004)], H, FRAME_M @ at(x, 0, 0.006), 10)
 # A divider every three drums from the ones (2026-11-17), as on the tally: 001|234 reads at a glance.
 # Chrome like the bezel, not the tally's bakelite: in the chute's shade a black bar vanished in the drum gaps.
+# It ends 3 mm under the bezel top: any higher and its tip stuck out through the PRINT LARGER NUMBERS readout.
 for k in range(3, DRUMS, 3):
-    part_box(body, (x_of(k - 0.5) - 0.0025, -WIN, -0.02), (x_of(k - 0.5) + 0.0025, WIN, 0.004), 0.001, H, FRAME_M)
+    part_box(body, (x_of(k - 0.5) - 0.0025, -WIN, -0.02), (x_of(k - 0.5) + 0.0025, WIN, 0.001), 0.001, H, FRAME_M)
 
 
 def drum(k):

@@ -236,7 +236,7 @@ func _draw_paper() -> void:
 	# The letterhead's double rule and the signature line, cut where the paper is torn away.
 	for rule: Array in [[64.0, 3.0, SIZE.x - 36.0], [71.0, 1.0, SIZE.x - 36.0], [SIGN_Y, 1.5, 420.0]]:
 		for piece in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([Vector2(36, rule[0]), Vector2(rule[2], rule[0])]), _outline):
-			_paper.draw_polyline(piece, Color(INK, 0.85), rule[1])
+			_paper.draw_polyline(piece, Color(INK, 0.85), rule[1], true)
 	if _outline.size() > 4:
 		# Torn fibres: the pale inside of the paper shows along the edge.
 		var ring := _outline.duplicate()

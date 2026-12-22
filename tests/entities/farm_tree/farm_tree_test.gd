@@ -186,6 +186,43 @@ func test_channel_two_is_locked_until_the_farm_terminal_is_stamped() -> void:
 	screen._process(0.0)
 	assert_bool(screen.get_node("Locked").visible).is_false()
 	assert_bool(screen.get_node("Tree").visible).is_true()
+	assert_bool(screen.get_node("Footer").visible).is_true()
+
+
+func test_the_locked_channel_does_not_ask_to_hold_anything() -> void:
+	SaveManager.save = SaveGame.new()
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	screen._process(0.0)
+	assert_bool(screen.get_node("Locked").visible).is_true()
+	assert_bool(screen.get_node("Footer").visible).is_false()
+	assert_bool(screen.get_node("Hint").visible).is_false()
+
+
+func test_the_footer_row_stands_clear_under_the_tree_and_follows_its_hint() -> void:
+	var save := SaveGame.new()
+	save.stamped.append("farm_terminal")
+	SaveManager.save = save
+	var screen: FarmTree = auto_free(SCENE.instantiate())
+	add_child(screen)
+	screen._process(0.0)
+	var tree: UpgradeTree = screen.get_node("Tree")
+	var hint: Label = screen.get_node("Hint")
+	assert_bool(tree.draws_hint).is_false()  # Said once.
+	assert_str(hint.text).is_equal("DRAG TO MOVE   |   WHEEL TO ZOOM")
+	tree._zoom *= 1.2
+	screen._process(0.0)
+	assert_str(hint.text).is_equal("DOUBLE-CLICK TO RECENTRE")
+	for row: Label in [screen.get_node("Footer"), hint]:
+		assert_float(row.position.y).is_greater_equal(tree.position.y + tree.size.y)
+
+
+func test_a_bought_nodes_line_stays_solid_when_what_it_needed_is_gone_from_the_save() -> void:
+	var save := SaveGame.new()
+	save.stamped.append_array(["farm_terminal", "archive_capacity"])
+	save.farm_bought.append("farm_mult_1")  # needs_farm, and the save lists none (a late chapter start).
+	assert_bool(FarmTree.is_reachable("farm_mult_1", save)).is_false()
+	assert_int(UpgradeTree.state_of(FarmTree, "farm_mult_1", save)).is_equal(2)
 
 
 func test_the_farm_tree_is_drawn_in_the_screens_green_phosphor() -> void:
@@ -199,6 +236,16 @@ static func _ascent(font: Font, size: int, text: String) -> float:
 	var line := TextLine.new()
 	line.add_string(text, font, size)
 	return line.get_line_ascent()
+
+
+## Where `label`'s letters stand: centred in the font's line height, as Godot draws a label.
+static func _label_baseline(label: Label) -> float:
+	var face := label.get_theme_font("font")
+	var px := label.get_theme_font_size("font_size")
+	var line := TextLine.new()
+	line.add_string(TranslationServer.translate(label.text), face, px)
+	var above := (face.get_height(px) - line.get_line_ascent() - line.get_line_descent()) / 2.0
+	return label.position.y + maxf(above, 0.0) + line.get_line_ascent()
 
 
 ## Oswald at weight 700: the face the Findings counter's drums are printed in.
@@ -238,13 +285,17 @@ func test_the_findings_number_and_its_word_sit_on_one_baseline_level_with_the_ti
 	add_child(screen)
 	var budget: RichTextLabel = screen.get_node("BudgetLine")
 	var title: Label = screen.get_node("Title")
-	# One rich text line lays every span on the tallest font's ascent: that is its baseline (the ascent of
-	# the faces its letters are printed in, not of the CJK fallbacks they never reach).
-	var shown := "BUDGET FINDINGS ¶0123456789"
-	var baseline := budget.position.y + _ascent(budget.get_theme_font("normal_font"), budget.get_theme_font_size("normal_font_size"), shown)
-	var title_baseline := title.position.y + _ascent(title.get_theme_font("font"), title.get_theme_font_size("font_size"), title.text)
-	assert_float(baseline).is_equal_approx(title_baseline, 1.0)
 	var was := TranslationServer.get_locale()
+	for lang: String in GameLocales.all():
+		TranslationServer.set_locale(lang)
+		screen._process(0.0)
+		# One rich text line lays every span on the tallest letter's ascent (or the icon's height): that is its
+		# baseline. A label centres its letters in the font's line height, taller with the CJK fallbacks.
+		var words := TranslationServer.translate("BUDGET  $%s   |   FINDINGS")
+		var baseline := budget.position.y + maxf(FarmTree.STOCK_ICON_HEIGHT,
+				_ascent(budget.get_theme_font("normal_font"), budget.get_theme_font_size("normal_font_size"), words))
+		assert_float(baseline).override_failure_message(lang).is_equal_approx(FarmTree.TOP_BASELINE, 1.0)
+		assert_float(_label_baseline(title)).override_failure_message(lang).is_equal_approx(FarmTree.TOP_BASELINE, 1.0)
 	for locale: String in ["en", "de"]:
 		TranslationServer.set_locale(locale)
 		for findings: int in [7, 950, 12400]:

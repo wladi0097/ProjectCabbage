@@ -17,6 +17,8 @@ extends Control
 
 ## Requisition lines per page.
 const REQ_PER_PAGE := 12
+## Where a requisition line's title starts (share of the writing's width), after its time.
+const TITLE_FROM := 0.27
 ## The binder's drop onto the desk (m, s), and how far it lifts hovered (m, s).
 const DROP_HEIGHT := 1.2
 const DROP_TIME := 0.45
@@ -32,10 +34,10 @@ const PAGE_ASPECT := 0.68
 const TOP := 0.08
 const LEFT := 40.0
 const FONT := preload("res://assets/fonts/oswald_font.tres")
-const PAPER := Color(0.78, 0.78, 0.72)
+const PAPER := Color(0.72, 0.73, 0.69)
 const RULE := Color(0.42, 0.5, 0.55, 0.35)
 const MARGIN := Color(0.55, 0.25, 0.22, 0.35)
-const INK := Color(0.13, 0.14, 0.14)
+const INK := Color(0.13, 0.15, 0.14)
 const BOARD := Color(0.2, 0.23, 0.21)
 ## The Findings line: the lab's cold cyan, darkened to read as ink on the paper.
 const LAB_INK := Color(0.04, 0.47, 0.58)
@@ -527,6 +529,23 @@ func _draw_cover(cover: Rect2) -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, label.size.x, int(label.size.y * 0.08), Color(INK, 0.7))
 
 
+## The width a requisition's title has on a line `w` wide: from TITLE_FROM to a character before its
+## price `shown` in `paid_in` (with its icon), printed in `font` at `print_size`.
+static func title_room(font: Font, w: float, shown: String, paid_in: String, print_size: int) -> float:
+	var icon := print_size * UpgradeCard.icon_em(paid_in) * (1.0 + UpgradeCard.ICON_GAP) if UpgradeCard.shows_icon(paid_in) else 0.0
+	return w * (1.0 - TITLE_FROM) - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size).x - icon - print_size * 0.6
+
+
+## Requisition title `title` as printed in `room` px: in `print_size`, smaller down to FitLabel.READABLE of it,
+## and one still too long ends in an ellipsis after a whole word.
+static func title_line(font: Font, title: String, room: float, print_size: int) -> TextLine:
+	var line := TextLine.new()
+	line.add_string(title, font, Num.fit_size(font, title, room, print_size, ceili(print_size * FitLabel.READABLE)))
+	line.width = room
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	return line
+
+
 func _draw_page(rect: Rect2, index: int, side: int) -> void:
 	var save: SaveGame = SaveManager.save
 	var seconds := _now()
@@ -547,7 +566,8 @@ func _draw_page(rect: Rect2, index: int, side: int) -> void:
 	var x := margin_x + 14.0
 	var w := rect.end.x - x - rect.size.x * 0.07
 	var text := int(line_h * 0.5)
-	draw_string(FONT, Vector2(x, rect.position.y + line_h * 1.5), tr(page.title), HORIZONTAL_ALIGNMENT_LEFT, w, int(line_h * 0.72), INK)
+	var title_size := Num.fit_size(FONT, tr(page.title), w, int(line_h * 0.72))
+	draw_string(FONT, Vector2(x, rect.position.y + line_h * 1.5), tr(page.title), HORIZONTAL_ALIGNMENT_LEFT, w, title_size, INK)
 	draw_string(_type, Vector2(x, rect.position.y + line_h * 2.6), tr(page.form), HORIZONTAL_ALIGNMENT_LEFT, w, int(line_h * 0.4), Color(INK, 0.7))
 	draw_string(_type, Vector2(x, rect.position.y + line_h * 2.6), tr("PAGE %d OF %d") % [index + 1, all.size()],
 			HORIZONTAL_ALIGNMENT_RIGHT, w, int(line_h * 0.4), Color(INK, 0.7))
@@ -562,9 +582,11 @@ func _draw_page(rect: Rect2, index: int, side: int) -> void:
 				draw_string(_type, Vector2(x, row_y.call(0)), tr("NO REQUISITIONS ON FILE."), HORIZONTAL_ALIGNMENT_LEFT, w, text, INK)
 			for i in page.rows.size():
 				var row: Array = page.rows[i]
-				draw_string(_type, Vector2(x, row_y.call(i)), row[0], HORIZONTAL_ALIGNMENT_LEFT, w, int(text * 0.8), Color(INK, 0.75))
-				draw_string(_type, Vector2(x + w * 0.27, row_y.call(i)), tr(row[1]), HORIZONTAL_ALIGNMENT_LEFT, w * 0.58, int(text * 0.8), INK)
-				UpgradeCard.draw_price(self, _type, Vector2(x + w, row_y.call(i)), row[2], row[3], int(text * 0.8), INK)
+				var print_size := int(text * 0.8)
+				draw_string(_type, Vector2(x, row_y.call(i)), row[0], HORIZONTAL_ALIGNMENT_LEFT, w, print_size, Color(INK, 0.75))
+				var title := title_line(_type, tr(row[1]), title_room(_type, w, row[2], row[3], print_size), print_size)
+				title.draw(get_canvas_item(), Vector2(x + w * TITLE_FROM, row_y.call(i) - title.get_line_ascent()), INK)
+				UpgradeCard.draw_price(self, _type, Vector2(x + w, row_y.call(i)), row[2], row[3], print_size, INK)
 			draw_string(_type, Vector2(x, row_y.call(REQ_PER_PAGE) + line_h), tr("%d REQUISITIONS APPROVED IN TOTAL.") % approved_total(_reqs),
 					HORIZONTAL_ALIGNMENT_LEFT, w, int(text * 0.8), Color(INK, 0.7))
 		"chart":

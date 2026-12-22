@@ -35,7 +35,7 @@ vertical_alignment = 1
 
 [node name="Lock" type="TextureRect" parent="."]
 visible = false
-modulate = Color(0.13, 0.14, 0.14, 0.7)
+modulate = Color(0.13, 0.15, 0.14, 0.7)
 layout_mode = 0
 offset_left = 40.0
 offset_top = 26.0

@@ -115,15 +115,12 @@ var _raid_tick := 0
 ## full-screen copy of the screen it needs to blur. _set_defocus swaps between them.
 @onready var _in_focus: ShaderMaterial = preload("res://assets/shaders/telescope_vignette.tres")
 ## The slip at the top (telescope_theme): the purse on the left, the share owned on the right (caption,
-## figure, the odds under 1 %, the bar of bodies ours with their count, then the rest of stage_rows beside
-## it, each an icon and a short figure). No stage stamp: the board itself shows which it is (user 2026-12-20).
+## figure, the odds under 1 %, the bar of bodies ours with their count). No stage stamp: the board itself shows which it is (user 2026-12-20).
 @onready var _owned: Control = %Owned
 @onready var _owned_label: Label = %OwnedLabel
 @onready var _owned_odds: Label = %OwnedOdds
 @onready var _owned_bar: ProgressBar = %OwnedBar
 @onready var _bodies: Label = %Bodies
-@onready var _terms: Array[Node] = [$Owned/Rows/Columns/Centre/BarRow/Term1, $Owned/Rows/Columns/Centre/BarRow/Term2,
-		$Owned/Rows/Columns/Centre/BarRow/Term3]
 ## The telescope's icon set (assets/sprites/icons/scope/ plus the shared ones), white: a modulate inks
 ## them. Every figure on the slip and the hover card stands by one, so it reads at a glance.
 const ICONS := {
@@ -323,14 +320,7 @@ func _process(delta: float) -> void:
 	_owned_label.text = owned_figure(owned)
 	_owned_odds.text = owned_odds(owned)
 	_owned_odds.visible = _owned_odds.text != ""
-	var stage := stage_rows()
-	_bodies.text = stage[0][1]
-	for k in _terms.size():
-		var term := _terms[k] as Control
-		term.visible = k + 1 < stage.size()
-		if term.visible:
-			_set_row(term, stage[k + 1][0], stage[k + 1][1], "")
-			(term.get_node(^"Key") as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
+	_bodies.text = stage_text()
 	var purse := purse_text(SaveManager.save)
 	for k in _purse.size():
 		_purse[k].text = purse[k]
@@ -596,8 +586,6 @@ func _refocus_to(swap: Callable, delay := 0.0) -> void:
 		_refocus.parallel().tween_callback(_tick.play).set_delay(OPEN_TIME * i / TICKS)
 
 
-const NBSP := "\u00a0"
-
 
 ## The slip's figure: the share owned with every leading zero (Num.percent).
 static func owned_figure(percent: float) -> String:
@@ -609,25 +597,10 @@ static func owned_odds(percent: float) -> String:
 	return "= " + Num.share(percent) if percent > 0.0 and percent < 1.0 else ""
 
 
-## The slip's state ("9/13 BODIES"): the bodies ours (no stage stamp, no speck scale); then, each an icon
-## and a short figure beside the bar: the works council forming and its countdown while a walkout is
-## announced (the place and the seconds on one line: NBSP), the grievances the seal waits for, and the
-## HEAD OFFICE's charge.
+## The slip's state ("9/13 BODIES"): the bodies ours, nothing else. A council forming shows on its own body
+## (the unrest ring and the tapping hand), not here (user 2026-12-22).
 func stage_text() -> String:
-	return " · ".join(stage_rows().map(func(row: Array) -> String: return row[1]))
-
-
-## stage_text's parts as [icon (ICONS key), text].
-func stage_rows() -> Array:
-	var bodies := tr("%d/%d BODIES") % [survey.owner.count(Survey.OURS), survey.size()]
-	var rows: Array = [[&"bodies", bodies]]
-	if survey.walk_at >= 0.0 and survey.walk_from >= 0:
-		var at := tr(survey.title_of(survey.walk_from)).replace(" ", NBSP)
-		var left := (tr("%d S") % ceili(survey.walk_at - survey.time)).replace(" ", NBSP)
-		rows.append([&"picket", at + NBSP + "·" + NBSP + left])
-	# The HEAD OFFICE's charge is not here: the station shows it (motes, leaves peeling back), and a bare
-	# "42%" by a dial icon read as nothing (user 2026-12-20).
-	return rows
+	return tr("%d/%d BODIES") % [survey.owner.count(Survey.OURS), survey.size()]
 
 
 ## Plays sound `what` (the node of that name under `Sounds`, on SfxSpace) while the view shows,

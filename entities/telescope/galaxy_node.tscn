@@ -17,10 +17,13 @@ render_priority = 2
 shader = ExtResource("3_rim")
 
 [sub_resource type="PlaneMesh" id="Quad"]
-size = Vector2(2.6, 2.6)
+size = Vector2(3.3, 3.3)
+
+[sub_resource type="SphereShape3D" id="Click"]
+radius = 1.6
 
 [node name="GalaxyNode" instance=ExtResource("1_planet")]
-spin = 0.08
+spin = 0.0
 material = SubResource("Spiral")
 rim = SubResource("Rim")
 orbit_ring = false
@@ -41,6 +44,9 @@ cast_shadow = 0
 mesh = SubResource("Quad")
 
 [node name="State" parent="Body/Globe" index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("Quad")
 material_override = SubResource("SpiralState")
+
+[node name="Shape" parent="Body/Globe" index="2"]
+shape = SubResource("Click")

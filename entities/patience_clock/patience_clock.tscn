@@ -67,7 +67,7 @@ mesh = SubResource("QuadMesh_dial")
 material_override = SubResource("ShaderMaterial_dial")
 
 [node name="Readout" type="Label3D" parent="Tilt"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.027, 0.0022)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.019, 0.0022)
 pixel_size = 0.00048
 modulate = Color(0.08, 0.09, 0.09, 1)
 outline_size = 0

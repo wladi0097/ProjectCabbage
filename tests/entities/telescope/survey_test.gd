@@ -535,7 +535,7 @@ func test_the_board_survives_a_reload() -> void:
 	assert_float(again.drones[1]).is_equal(s.drones[1])  # What the conversion left of the intern.
 
 
-func test_the_seal_needs_three_quarters_of_the_nodes_and_the_sun() -> void:
+func test_the_solar_system_seals_at_ten_of_its_thirteen_bodies_with_the_sun_among_them() -> void:
 	var s := survey()
 	for i in range(1, 10):
 		s.owner[i] = Survey.OURS
@@ -776,9 +776,35 @@ func test_only_the_two_core_accounts_lead_to_central_filing_and_only_from_norma_
 					or title == "CENTRAL FENNELING").override_failure_message(title).is_true()
 
 
-func test_the_galaxy_seal_leaves_nine_nodes_to_skip() -> void:
-	var s := GalaxyBoard.on(Survey.new())
-	assert_int(s.size() - s.seal_needs()).is_equal(9)
+func test_the_galaxy_ends_only_once_all_thirty_eight_bodies_are_ours() -> void:
+	var s := Survey.new()
+	s.load_from(_galaxy_start())
+	s.load_board(galaxy_planets())
+	s.step(0.0)
+	assert_int(s.seal_needs()).is_equal(38)
+	own(s, range(1, 38))
+	s.owner[1] = Survey.GREY
+	assert_bool(s.can_seal()).is_false()  # 37 of 38, CENTRAL FENNELING among them.
+	own(s, [1])
+	assert_bool(s.can_seal()).is_true()
+
+
+func test_the_universe_ends_only_once_all_seventy_three_clusters_are_ours() -> void:
+	var s := universe([])
+	assert_int(s.seal_needs()).is_equal(73)
+	own(s, range(1, 73))
+	s.owner[RING_0] = Survey.GREY  # A small one: every holding is signed off.
+	assert_bool(s.can_seal()).is_false()
+	own(s, [RING_0])
+	assert_bool(s.can_seal()).is_true()
+
+
+## A save past the launch whose survey opens GALAXY at its first step.
+func _galaxy_start() -> SaveGame:
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	save.survey_tier = 1
+	return save
 
 
 func test_every_galaxy_lane_runs_both_ways() -> void:
@@ -1491,6 +1517,39 @@ func test_a_sealed_old_galaxy_save_stays_sealed_on_the_new_board() -> void:
 	s.load_from(old.save)
 	s.load_board(galaxy_planets())
 	assert_bool(s.sealed).is_true()
+	assert_float(old.save.universe_owned / (100.0 * GalaxyBoard.TOTAL / 1e30)).is_equal_approx(1.0, 1e-9)  # The galaxy, no more.
+
+
+func test_the_share_of_the_universe_goes_on_from_the_merged_stage_at_every_turn() -> void:
+	var universe_scene := auto_free(load("res://entities/telescope/universe.tscn").instantiate()) as Universe
+	var save := SaveGame.new()
+	save.rocket_launched = true
+	var s := Survey.new()
+	s.load_from(save)
+	s.load_board(universe_scene.board(0))
+	s.tier_sealed.connect(func(tier: int) -> void: s.advance(universe_scene.board(tier + 1)))
+	s.step(0.0)
+	for worth: float in [SystemBoard.TOTAL, GalaxyBoard.TOTAL]:
+		own(s, range(1, s.size()), 10.0)
+		s.step(0.0)  # Seals and turns.
+		s.step(0.0)
+		assert_int(s.owner.count(Survey.OURS)).is_equal(1)
+		assert_float(save.universe_owned / (100.0 * worth / 1e30)).is_equal_approx(1.0, 1e-6)
+	assert_int(s.tier).is_equal(2)
+	assert_int(s.size()).is_equal(73)
+	assert_float(save.universe_owned).is_less(1e-9)  # 1 of 73.
+
+
+func test_a_healed_save_counts_its_share_again_from_what_it_owns() -> void:
+	var s := universe([])
+	s.write(s.save)
+	s.save.universe_owned = 100.0  # Counted whole at the turn, until migration 23.
+	s.save.migration = 22
+	UpgradeDesk.migrate(s.save)
+	var again := UniverseBoard.on(Survey.new())
+	again.load_from(s.save)
+	again.step(0.0)
+	assert_float(s.save.universe_owned / (100.0 * GalaxyBoard.TOTAL / 1e30)).is_equal_approx(1.0, 1e-6)
 
 
 func test_a_save_whose_board_fits_is_left_alone() -> void:
@@ -1512,33 +1571,31 @@ func test_a_save_whose_board_fits_is_left_alone() -> void:
 	assert_float(again.drones[1]).is_equal(5.0)
 
 
-func test_a_tier_files_when_three_quarters_of_its_nodes_are_ours() -> void:
+func test_a_strike_at_the_last_body_holds_the_galaxy_and_ending_it_closes_the_stage() -> void:
 	var s := galaxy()
-	own(s, range(1, 11))
-	assert_bool(s.can_seal()).is_false()  # 11 of 16, CENTRAL FENNELING grey.
-	own(s, [LaneBoard.BOSS])
-	assert_bool(s.can_seal()).is_true()  # 12 of 16 with the boss.
-	s.owner[10] = Survey.GREY
-	assert_bool(s.can_seal()).is_false()
+	own(s, range(1, LaneBoard.TITLE.size()))
+	s.owner[12] = Survey.STRIKING
+	s.since[12] = 0.0
+	s.resist[12] = Survey.RESTORE
+	s.drones[12] = 5.0
+	s.step(0.1)
+	assert_bool(s.sealed).is_false()  # Every other body is ours, the boss too.
+	s._restore(12)
+	s.step(0.1)
+	assert_bool(s.sealed).is_true()
 
 
-func test_the_seal_waits_only_for_grievances_older_than_a_minute() -> void:
+func test_a_hostile_body_holds_the_galaxy_however_short_the_grievance() -> void:
 	var s := galaxy()
-	own(s, range(1, 12))
-	own(s, [LaneBoard.BOSS])
-	s.time = 100.0
+	own(s, range(1, LaneBoard.TITLE.size()))
 	s.owner[12] = Survey.UNAFFILIATED
-	s.since[12] = s.time - 59.0
-	assert_bool(s.can_seal()).is_true()
-	s.since[12] = s.time - 61.0
-	assert_int(s.old_grievances()).is_equal(1)
+	s.since[12] = s.time
 	assert_bool(s.can_seal()).is_false()
 
 
 func test_the_merger_sets_converted_to_the_tier_total() -> void:
 	var s := galaxy()
-	own(s, range(1, 12))
-	own(s, [LaneBoard.BOSS])
+	own(s, range(1, LaneBoard.TITLE.size()))
 	s.step(0.1)
 	assert_bool(s.sealed).is_true()
 	assert_float(s.converted() / LaneBoard.TOTAL).is_equal_approx(1.0, 1e-12)
@@ -1579,8 +1636,7 @@ func test_a_sealed_tier_turns_to_the_next_board_through_its_signal() -> void:
 
 func test_a_sealed_board_files_only_once_across_a_reload() -> void:
 	var s := galaxy()
-	own(s, range(1, 12))
-	own(s, [LaneBoard.BOSS])
+	own(s, range(1, LaneBoard.TITLE.size()))
 	s.step(0.1)
 	var again := watched(LaneBoard.on(Survey.new()))
 	again.load_from(s.save)

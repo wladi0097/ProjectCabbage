@@ -11,25 +11,52 @@
 
 [sub_resource type="FontVariation" id="hint_italic"]
 base_font = ExtResource("8_nunito")
+variation_opentype = {
+2003265652: 450
+}
 variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
 
 [sub_resource type="StyleBoxFlat" id="wish_normal"]
 bg_color = Color(0.4, 0.6, 0.1, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="wish_hover"]
 bg_color = Color(0.47, 0.69, 0.14, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="wish_pressed"]
 bg_color = Color(0.33, 0.5, 0.08, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="done_normal"]
 bg_color = Color(0.13, 0.15, 0.14, 0.9)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="done_hover"]
 bg_color = Color(0.24, 0.27, 0.25, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="done_pressed"]
 bg_color = Color(0.08, 0.09, 0.09, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="more_normal"]
 bg_color = Color(0.13, 0.15, 0.14, 0.06)
@@ -38,6 +65,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.13, 0.15, 0.14, 0.9)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="more_hover"]
 bg_color = Color(0.13, 0.15, 0.14, 0.16)
@@ -46,6 +77,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxFlat" id="more_pressed"]
 bg_color = Color(0.13, 0.15, 0.14, 0.26)
@@ -54,6 +89,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.13, 0.15, 0.14, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [sub_resource type="StyleBoxEmpty" id="no_focus"]
 
@@ -149,7 +188,7 @@ offset_left = 460.0
 offset_top = 374.0
 offset_right = 610.0
 offset_bottom = 396.0
-theme_override_colors/font_color = Color(0.48, 0.5, 0.47, 1)
+theme_override_colors/font_color = Color(0.13, 0.15, 0.14, 0.75)
 theme_override_fonts/font = SubResource("hint_italic")
 theme_override_font_sizes/font_size = 13
 text = "(exit game)"

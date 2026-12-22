@@ -55,18 +55,6 @@ func test_every_saved_field_survives_a_write_and_a_read_back() -> void:
 			assert_that(loaded.get(field)).override_failure_message(field).is_equal(changed[field])
 
 
-func test_a_save_keeps_bad_cabbages_discontinued_after_a_reload() -> void:
-	var save := SaveGame.new()
-	save.rotten_unlocked = true
-	save.stamped.append(UpgradeDesk.NO_ROT_CARD)
-	assert_int(ResourceSaver.save(save, ROUND_TRIP_PATH)).is_equal(OK)
-
-	var loaded := SafeResourceLoader.load(ROUND_TRIP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-	UpgradeDesk.migrate(loaded)
-
-	assert_bool(preload("res://worlds/components/cabbage_feeder.gd").rotten_comes(loaded)).is_false()
-
-
 func test_a_save_from_the_old_squeeze_cycle_still_loads_and_its_squeeze_is_on_for_good() -> void:
 	var text := '[gd_resource type="Resource" script_class="SaveGame" format=3]
 
@@ -505,7 +493,7 @@ func test_every_farm_of_the_world_can_be_owned_and_the_last_card_is_reachable_un
 	# The rocket's parts run beside the nuclear tree (and may be finished after it under full limits).
 	var chain := order.filter(func(id: Variant) -> bool:
 		return not str(id) in UpgradeDesk.Events.DRY_LEFT and not str(id) in UpgradeDesk.ROCKET_PARTS)
-	assert_str(chain[-1]).is_equal("degenerate_matter")  # Chapter 4's nuclear tree follows stars under the same limits; its last join comes last.
+	assert_str(chain[-1]).is_equal("pressure_vessel")  # Chapter 4's nuclear tree follows stars under the same limits; its last card comes last.
 	for part: String in UpgradeDesk.ROCKET_PARTS:
 		assert_bool(order.has(part)).override_failure_message(part).is_true()  # The rocket is reachable too.
 	chain = chain.slice(0, chain.find("stars") + 1)

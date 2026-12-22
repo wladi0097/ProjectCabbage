@@ -124,9 +124,11 @@ const NOTCH_PITCH_MAX := 1.15
 @export var hub_at := Vector2(0.5, 0.5)
 ## Each node not yet bought carries its price as a tag on its right (price_tag; the SURVEY sheet).
 @export var show_prices := false
-## The NEW tags (and their edge markers) drawn this many times their size: a host seen from afar (the
+## The NEW tags (and their edge markers) and the hint drawn this many times their size: a host seen from afar (the
 ## depot sheet, the farm TV) keeps them readable on screen.
 @export var tag_scale := 1.0
+## The tree prints its own hint in its bottom right corner; off for a host that prints hint() itself.
+@export var draws_hint := true
 ## The faintest a price tag is drawn (a greyed node's own ink can go to 0.16).
 const TAG_ALPHA := 0.5
 ## A nuclear node's halo (is_nuclear): a soft green rim round its circle, NUCLEAR_RINGS rings each
@@ -514,6 +516,8 @@ func _states(save: SaveGame) -> Dictionary:
 
 ## How open node `id` of tree `tree` is in `save`: 0 out of reach, 1 locked, 2 open (bought counts).
 static func state_of(tree: Variant, id: String, save: SaveGame) -> int:
+	if tree.is_bought(id, save):
+		return 2  # Bought stays open, its line solid, even if a card or farm it needed is gone from the save.
 	if not tree.is_reachable(id, save):
 		return 0
 	return 1 if tree.locked_by(id, save) != "" else 2
@@ -1124,8 +1128,8 @@ func _draw_top() -> void:
 	var wheel := _wheel()
 	var r: float = wheel[2]
 	var area := Rect2(Vector2.ZERO, size)
-	var hint := tr("DRAG TO MOVE   |   WHEEL TO ZOOM") if _pan.is_equal_approx(pan_home) and is_equal_approx(_zoom, zoom_home) else tr("DOUBLE-CLICK TO RECENTRE")
-	_top.draw_string(font, area.end - Vector2(area.size.x, 12.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, area.size.x - 14.0, 15, Color(ink, light * 0.55))
+	if draws_hint:
+		_top.draw_string(font, area.end - Vector2(area.size.x, 12.0), tr(hint()), HORIZONTAL_ALIGNMENT_RIGHT, area.size.x - 14.0, roundi(15.0 * tag_scale), Color(ink, light * 0.55))
 	# A refused hold shakes its ring and the popup sideways a few beats, dying out (shake_offset).
 	var shake := Vector2(shake_offset(SHAKE_TIME - _shake), 0.0) if _shake > 0.0 else Vector2.ZERO
 	if _holding != "" and _denied > 0.0:
@@ -1198,6 +1202,12 @@ func _draw_top() -> void:
 		_draw_plate(_top, box, Color(glow, glow.a * light), Color.TRANSPARENT, 0.0)
 		_draw_category(heading[0], heading[3], theme_members(rules, _hovered_theme), box.get_center(), box.size.x / 2.0,
 				save, light, area)
+
+
+## What the mouse does here now (untranslated): how to move the view, or how to get it back once moved.
+func hint() -> String:
+	var at_home := _pan.is_equal_approx(pan_home) and is_equal_approx(_zoom, zoom_home)
+	return "DRAG TO MOVE   |   WHEEL TO ZOOM" if at_home else "DOUBLE-CLICK TO RECENTRE"
 
 
 ## A NEW tag's box for type size `font_size`: the word and a little air round it.

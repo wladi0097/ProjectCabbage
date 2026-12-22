@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/meshes/War/maquette_farmhouse.res" id="1_mesh"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/War/maquette_farmhouse_rubble.res" id="2_rubble"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/Props/cabbage_a.res" id="3_cabbage"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/War/war_cabbage_tiny.res" id="3_cabbage"]
 [ext_resource type="Material" path="res://assets/materials/cabbage.tres" id="4_cabbage_mat"]
 
 [sub_resource type="MultiMesh" id="CrateCabbages"]

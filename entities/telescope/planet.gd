@@ -71,6 +71,7 @@ func _ready() -> void:
 	_needs.offset.y = _count.offset.y
 	_row_y = _count.offset.y
 	_tag_gap = _tag.offset.y - _count.offset.y
+	_name_y = _name.offset.y
 	_needs.font_size = mini(_count.font_size, maxi(_needs.font_size, roundi(_count.font_size * 0.8)))  # Never bigger than the count.
 	_done.pixel_size = _name.pixel_size
 	_done.font_size = _name.font_size
@@ -85,6 +86,10 @@ func _ready() -> void:
 		torus.ring_segments = 3
 		_ring.mesh = torus
 	_mesh.material_override = material
+	if look >= 0:
+		for layer: MeshInstance3D in [_mesh, _state]:
+			layer.set_instance_shader_parameter(&"look", float(look))
+			layer.set_instance_shader_parameter(&"body_seed", float(index))
 	_name.text = title
 
 
@@ -97,6 +102,8 @@ func _process(delta: float) -> void:
 		pin_alert(camera)
 	if _count.visible or _needs.visible or _tag.visible or _coming_count.visible:
 		lift_row(camera)
+	if not orbit_ring and (_name.visible or _done.visible):
+		drop_name(camera)
 
 
 func centre() -> Vector3:
@@ -209,6 +216,21 @@ func lift_row(camera: Camera3D) -> void:
 	_tag.offset.y = y + _tag_gap
 	_place_coming()
 	_row_key = []  # Lay the row out again at the new height.
+
+
+## The name's height as the scene has it (label units, below the body).
+var _name_y := -34.0
+
+
+## Drops the name and the done tick just clear of the ring's foot on `camera`'s screen, as lift_row lifts the
+## count over its top (lane boards: their rings differ in size, and a name across its own ring did not read).
+func drop_name(camera: Camera3D) -> void:
+	if camera == null or camera.is_position_behind(centre()):
+		return
+	var y := -row_height(-_name_y, ring_units(camera, _name), _name.font_size)
+	if absf(y - _name.offset.y) >= 1.0:
+		_name.offset.y = y
+		_done.offset.y = y
 
 
 ## The count tag's text width (font units) as show_count last set it (-1: not yet), and each row
@@ -429,6 +451,9 @@ func is_highlighted() -> bool:
 @export var r0 := 0.0
 ## Neighbour indexes on the same tier; empty on SYSTEM (all neighbours).
 @export var lanes: Array[int] = []
+## Which galaxy (GALAXY: a kind of galaxy_shape) or cluster form (UNIVERSE: GalaxyCluster.FORMS) it is, the same
+## on every run; no two neighbours share one (tools/survey_layout.py). -1: a globe, nothing to choose.
+@export var look := -1
 ## Draws the faint orbit ring round the parent (false on GALAXY: its nodes stand still, lanes join them).
 @export var orbit_ring := true
 ## True once the Survey sets the angle: the orbit stops turning itself (the globe still spins).
@@ -452,10 +477,9 @@ var _shown_progress := NAN
 
 func _find_swarms() -> Array[GeometryInstance3D]:
 	var out: Array[GeometryInstance3D] = []
-	for path: NodePath in [^"Body/Globe/Galaxies", ^"Body/Globe/Bulges"]:
-		var swarm := get_node_or_null(path) as GeometryInstance3D
-		if swarm != null:
-			out.append(swarm)
+	var swarm := get_node_or_null(^"Body/Globe/Galaxies") as GeometryInstance3D
+	if swarm != null:
+		out.append(swarm)
 	return out
 
 
@@ -476,6 +500,9 @@ func show_state(side: int, progress: float) -> void:
 	_state.set_instance_shader_parameter(&"owner", side)
 	_state.set_instance_shader_parameter(&"progress", progress)
 	_state.visible = side != 0 or progress > 0.0
+	if look >= 0:  # The galaxy itself: its grey stops where the state shell's colour starts.
+		_mesh.set_instance_shader_parameter(&"owner", side)
+		_mesh.set_instance_shader_parameter(&"progress", progress)
 	# On strike (Survey.STRIKING, 3): the gauge shows how far the police have ended it, from empty.
 	_progress.visible = (side == 0 and progress > 0.0 and progress < 1.0) or side == 3
 	_state_ring.visible = not _progress.visible
@@ -485,7 +512,7 @@ func show_state(side: int, progress: float) -> void:
 	if _progress.visible:
 		_progress.set_instance_shader_parameter(&"progress", progress)
 		_progress.scale = Vector3.ONE * radius() * PROGRESS_RING
-	# A UNIVERSE cluster's galaxies and their bulges take the same tint (universe_node, GalaxyCluster).
+	# A UNIVERSE cluster's galaxies take the same tint (universe_node, GalaxyCluster).
 	for swarm in _swarms:
 		swarm.set_instance_shader_parameter(&"owner", side)
 		swarm.set_instance_shader_parameter(&"progress", progress)

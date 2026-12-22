@@ -24,13 +24,14 @@ def G(x, y, z):
     return Vector((x, -z, y))
 
 
-def hull(bm, pts, mat, bevel=0.0007):
+def hull(bm, pts, mat, bevel=0.0007, segs=2):
     t = bmesh.new()
     for p in pts:
         t.verts.new(G(*p))
     bmesh.ops.convex_hull(t, input=t.verts)
     bmesh.ops.dissolve_limit(t, angle_limit=0.02, verts=t.verts, edges=t.edges)
-    bmesh.ops.bevel(t, geom=list(t.edges), offset=bevel, segments=2, affect="EDGES", profile=0.5)
+    if bevel > 0:
+        bmesh.ops.bevel(t, geom=list(t.edges), offset=bevel, segments=segs, affect="EDGES", profile=0.5)
     merge(bm, t, I, mat)
 
 
@@ -53,7 +54,7 @@ cog = bmesh.new()
 prof = [(0.0035, -0.0045), (0.0085, -0.0045), (0.0085, -0.002), (0.0115, -0.002), (0.0115, -HALF),
         (R_ROOT + 0.0005, -HALF), (R_ROOT + 0.0005, HALF), (0.0115, HALF), (0.0115, 0.002),
         (0.0085, 0.002), (0.0085, 0.0055), (0.0052, 0.0055), (0.0052, 0.002), (0.0035, 0.002)]
-merge(cog, lathed([(r, -z) for r, z in prof] + [(0.0035, 0.0045)], 40), I, GM)
+merge(cog, lathed([(r, -z) for r, z in prof] + [(0.0035, 0.0045)], 28), I, GM)
 for k in range(TEETH):                                        # chunky trapezoid teeth
     a = k * math.tau / TEETH
     c, s = math.cos(a), math.sin(a)
@@ -62,7 +63,7 @@ for k in range(TEETH):                                        # chunky trapezoid
         for side in (-1, 1):
             for z in (-HALF, HALF):
                 pts.append((c * r - s * w * side, s * r + c * w * side, z))
-    hull(cog, pts, GM, 0.0008)
+    hull(cog, pts, GM, 0.0008, 1)
 for k in range(12):                                           # knurl ridges round the hub
     a = k * math.tau / 12
     c, s = math.cos(a), math.sin(a)
@@ -71,7 +72,7 @@ for k in range(12):                                           # knurl ridges rou
         for side in (-1, 1):
             for z in (0.0022, 0.0052):
                 pts.append((c * r - s * 0.0007 * side, s * r + c * 0.0007 * side, z))
-    hull(cog, pts, GM, 0.0002)
+    hull(cog, pts, GM, 0.0)
 
 # --- Mount (switch frame) -------------------------------------------------------------------------
 mount = bmesh.new()
@@ -89,6 +90,12 @@ objs = []
 steel = material("ramp_steel", (1, 1, 1), 1.0, 0.4); textured(steel, "ramp_steel", 2.0, (0.6, 0.64, 0.68))
 for name, bm, origin in (("Cog", cog, (0, 0, 0)), ("Mount", mount, (0, 0, 0))):
     ob = finish(name, bm, [paint, metal, steel], origin)
+    if name == "Cog":                                         # the teeth's one-segment chamfers shade round:
+        bm = bmesh.new(); bm.from_mesh(ob.data)               # flat 45 degree facets flashed as it turned
+        for e in bm.edges:
+            if math.radians(35) < e.calc_face_angle(0) < math.radians(60):
+                e.smooth = True
+        bm.to_mesh(ob.data); bm.free()
     colourise(ob)
     objs.append(ob)
 

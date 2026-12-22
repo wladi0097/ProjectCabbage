@@ -7,10 +7,16 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/end_slam.wav" id="5_thud"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/projector_widen.wav" id="6_swell"]
 
+[sub_resource type="FontVariation" id="NunitoRegular"]
+base_font = ExtResource("4_nunito")
+variation_opentype = {
+2003265652: 400
+}
+
 [sub_resource type="Theme" id="CreditsTheme"]
 Label/colors/font_color = Color(1, 1, 1, 1)
 Label/font_sizes/font_size = 24
-Label/fonts/font = ExtResource("4_nunito")
+Label/fonts/font = SubResource("NunitoRegular")
 CreditHeading/base_type = &"Label"
 CreditHeading/colors/font_color = Color(1, 1, 1, 0.55)
 CreditHeading/font_sizes/font_size = 20

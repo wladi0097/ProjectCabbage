@@ -61,6 +61,8 @@ const WAIT_LEFT := -0.158
 const WAIT_GAP := 0.008
 const WAIT_HEIGHT := 0.068
 const WAIT_SIZE := 84
+## A wait line is printed bold (its outline); a `note` is a price like the others (the farm's fee) and is not.
+const WAIT_OUTLINE := 8
 ## A survey count line (SurveyGate.line) starts at WAIT_LEFT with its box (ticked once met) and the
 ## icon of what it counts (Look/WaitBox, Look/WaitIcon), each WAIT_ICON high; its text starts
 ## WAIT_ICON_ROOM further right.
@@ -524,6 +526,7 @@ func show_share_wait(line: String, gate := {}, note := "") -> void:
 		_share_wait.width = box.x / PIXEL
 		_share_wait.font_size = fit_size(shown, WAIT_SIZE, box)
 	_share_wait.text = shown
+	_share_wait.outline_size = 0 if shown == note else WAIT_OUTLINE
 	_share_wait.visible = shown != ""
 	_wait_box.visible = counted
 	_wait_icon.visible = counted

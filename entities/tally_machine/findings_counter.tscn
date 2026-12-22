@@ -52,12 +52,12 @@ tooltip = "Findings (¶): research points from the research lab. Cards priced in
 [node name="PlateLine" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.766191, 0.642612, 0, -0.642612, 0.766191, -0.302, 0.176008, 0.0425927)
 cast_shadow = 0
-pixel_size = 0.000117
+pixel_size = 0.0008
 modulate = Color(0.094, 0.075, 0.047, 1)
 shaded = true
 text = "DEPT. OF QUALITY"
 font = ExtResource("4_font")
-font_size = 56
+font_size = 11
 outline_size = 0
 script = ExtResource("fit_3d")
 box = 0.088
@@ -85,13 +85,13 @@ gi_mode = 0
 
 [node name="Limit" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.22, 0.2341, -0.045)
-pixel_size = 0.00042
+pixel_size = 0.00075
 modulate = Color(0.84, 0.82, 0.72, 1)
 shaded = false
 auto_translate_mode = 2
 text = "MAX"
 font = ExtResource("4_font")
-font_size = 64
+font_size = 40
 outline_size = 0
 script = ExtResource("fit_3d")
 box = 0.165
@@ -99,14 +99,16 @@ box = 0.165
 [node name="Full" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.22, 0.2341, -0.045)
 visible = false
-pixel_size = 0.00042
-modulate = Color(1, 0.24, 0.16, 1)
+pixel_size = 0.00075
+modulate = Color(1, 0.42, 0.32, 1)
 shaded = false
 auto_translate_mode = 2
 text = "FULL"
 font = ExtResource("4_font")
-font_size = 64
+font_size = 40
 outline_size = 0
+script = ExtResource("fit_3d")
+box = 0.165
 
 [node name="Refuse" type="AudioStreamPlayer3D" parent="."]
 stream = SubResource("Rand_refuse")

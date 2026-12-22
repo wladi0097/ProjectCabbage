@@ -162,17 +162,15 @@ func hover(planet: Planet) -> void:
 ## 0, 0, 21).
 const EXTENDED_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
 		Vector3(0, 43.35, 64.35))
-## GALAXY's home: the same pitch, aimed at ORION SPUR in the middle of the board (three rings of nodes
-## round it, CENTRAL FENNELING at the far, core-side edge), the HEAD OFFICE's scaffold moored off the
-## board in the lower-left foreground.
-const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(0, 52, 82))
-## UNIVERSE's home: the same pitch, 1.4 times closer than a full frame of the board would sit, aimed
-## 18.2 units in front of LOCAL GROUP so the near and far holdings share the frame and the far ones stay
-## clear of the slip (the HEAD OFFICE on LOCAL GROUP sits a little above the middle). The doubled board
-## (tools/make_universe_board.py) is drawn 1.3 times wider, so is this home: the outer belt pans in.
-const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.7071, -0.7071), Vector3(0, 0.7071, 0.7071)),
-		Vector3(0, 61.723, 79.923))
+## GALAXY's home: steeper (60 degrees) so the great spiral the board lies in reads as one and near and far
+## bodies keep their size order; CENTRAL FENNELING in its core at the middle, ORION SPUR between two arms.
+## tools/survey_layout.py lays both lane boards out in these two views, as they look at 1920 x 1080.
+const GALAXY_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.5, -0.8660254), Vector3(0, 0.8660254, 0.5)),
+		Vector3(0, 63.6529, 36.75))
+## UNIVERSE's home: GALAXY's pitch, the whole board in the frame, LOCAL GROUP (and the HEAD OFFICE on it) a
+## little below the middle, clear of the slip.
+const UNIVERSE_HOME := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0.5, -0.8660254), Vector3(0, 0.8660254, 0.5)),
+		Vector3(0, 75.6040, 41.5))
 ## THE HEAD OFFICE flies in from this far above its place (scene units, local) over FLY_SECONDS once
 ## commissioned; the leaves open after it lands.
 const FLY_FROM := Vector3(0.0, 60.0, -40.0)
@@ -361,7 +359,8 @@ func sync(survey: Survey) -> void:
 		# Converted (home aside): the done tick. UNIVERSE: only the tagged ones (37 ticks would be a blot).
 		planet.show_done(survey.owner[i] == Survey.OURS and i > 0 and (survey.tier < 2 or tagged_in_universe(planet)))
 		var ours := survey.owner[i] == Survey.OURS
-		var tag := "" if survey.rival(i) else Planet.count_text(ours, survey.drones[i], survey.hire_cap(i) if ours else 0.0)
+		var tag := "" if survey.rival(i) else Planet.count_text(ours, survey.drones[i],
+				survey.hire_cap(i) if ours and survey.hiring_state(i) != Planet.HIRE_FULL else 0.0)  # Full: "126 FULL", never "126 / 126 FULL".
 		var needs := survey.needs(i)
 		var mark := &"intern" if needs >= 0.0 else &""
 		if needs >= 0.0:  # Grey: interns spent / interns it takes, the ring's own story.
@@ -689,7 +688,7 @@ static func police_specks(survey: Survey, bodies: Array[Planet] = []) -> Array[S
 	return out
 
 
-const POLICE_RING := 1.8
+const POLICE_RING := 2.0
 
 
 static func picket_specks(survey: Survey, bodies: Array[Planet] = [], busy := {}) -> Array[SurveyFleets.Speck]:

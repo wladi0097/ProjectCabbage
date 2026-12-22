@@ -182,10 +182,9 @@ static func is_rotten(unlocked: bool, roll: float, rotten := 0) -> bool:
 	return unlocked and rotten < MAX_ROTTEN and roll < 1.0 / ROTTEN_EVERY
 
 
-## Whether rotten units come down the chute at all: once they are in (save.rotten_unlocked) and
-## until the desk card BAD CABBAGES ARE DISCONTINUED (UpgradeDesk.NO_ROT_CARD) is stamped.
+## Whether rotten units come down the chute at all: once they are in (save.rotten_unlocked).
 static func rotten_comes(save: SaveGame) -> bool:
-	return save.rotten_unlocked and not save.stamped.has(UpgradeDesk.NO_ROT_CARD)
+	return save.rotten_unlocked
 
 
 ## Whether the next (fresh) unit is a research unit: the card is `stamped`, `roll` is 0..1.

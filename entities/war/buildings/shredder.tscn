@@ -3,7 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/meshes/War/maquette_shredder_base.res" id="1_base"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/War/maquette_shredder_turret.res" id="2_turret"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/War/maquette_shredder_rubble.res" id="3_rubble"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/Props/cabbage_a.res" id="4_cabbage"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/War/war_cabbage_tiny.res" id="4_cabbage"]
 [ext_resource type="Material" path="res://assets/materials/cabbage.tres" id="5_cabbage_mat"]
 
 [sub_resource type="MultiMesh" id="BinStrips"]

@@ -576,6 +576,8 @@ func test_the_assessed_resistance_lights_one_pip_per_band() -> void:
 	assert_str((deed.get_node("Page/Form/Resistance/Estimate") as Label).text).contains("6 field associates")
 	for k in 5:
 		assert_bool((deed.get_node("Page/Form/Resistance/Pips/Pip%d/Fill" % k) as Control).visible).is_equal(k < 3)
+	deed.print_resistance({band = 0, band_name = "ROUTINE", associates = 1})
+	assert_str((deed.get_node("Page/Form/Resistance/Estimate") as Label).text).contains("1 field associate.")
 	deed.print_resistance({band = 5, band_name = "CATASTROPHIC", associates = -1})  # More than the cap allows.
 	assert_str((deed.get_node("Page/Form/Resistance/Estimate") as Label).text).contains("exceeds current headcount")
 	deed.print_resistance({})
@@ -634,3 +636,23 @@ func test_only_the_last_wars_declaration_wears_the_oxblood_border_and_stamps_hea
 	deed.print_site({site_name = "THE SUPERVISED PLOT", briefing = "x", final = false})
 	assert_bool(deed.heavy).is_false()
 	assert_bool((deed.get_node("Page/Form/FinalFrame") as Control).visible).is_false()
+
+
+func test_every_form_line_and_a_camps_recovery_terms_print_whole_in_every_language() -> void:
+	var deed := _deed()
+	var line := deed.get_node("Page/Form/FormLine") as FitLabel
+	var briefing := deed.get_node("Page/Form/Briefing") as FitLabel
+	for locale: String in GameLocales.all():
+		TranslationServer.set_locale(locale)
+		for what: StringName in FarmDeed.FORMS:
+			var shown := tr(FarmDeed.FORMS[what].form)
+			assert_bool(Num.fits(line.get_theme_font(&"font"), shown, line.size_for(shown), line.size.x)) \
+					.override_failure_message("%s: %s" % [locale, shown]).is_true()
+		var terms := tr(BanditCamp.BRIEFING) + " " + tr("On recovery: %s, %s Findings, %s cabbages.") % ["$888.8M", "888.8M", "888.8K"]
+		# Two lines, or three at its smallest size: all of them inside its box.
+		var font := briefing.get_theme_font(&"font")
+		var px := briefing.size_for(terms)
+		var rows := roundi(font.get_multiline_string_size(terms, HORIZONTAL_ALIGNMENT_LEFT, briefing.size.x, px).y / font.get_height(px))
+		assert_int(rows).override_failure_message("%s: %s" % [locale, terms]).is_less_equal(briefing.max_lines_visible)
+		var high := rows * font.get_height(px) + (rows - 1) * briefing.get_theme_constant(&"line_spacing")
+		assert_float(high).override_failure_message("%s: %s" % [locale, terms]).is_less_equal(briefing.size.y)

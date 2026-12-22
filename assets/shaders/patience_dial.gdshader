@@ -27,8 +27,8 @@ void fragment() {
 	col = mix(col, mix(wedge, lit, active), in_wedge);
 	// Twelve ticks round the rim, the quarters longer.
 	float tick = abs(fract(a * 12.0 + 0.5) - 0.5) / 12.0 * 6.2831853 * r;  // arc distance to the nearest tick
-	float quarter = step(abs(fract(a * 4.0 + 0.5) - 0.5), 0.01);
-	float tick_mask = (1.0 - smoothstep(0.035, 0.05, tick)) * step(mix(0.76, 0.62, quarter), r) * (1.0 - step(0.93, r));
+	float quarter = step(abs(fract(a * 4.0 + 0.5) - 0.5), 0.1);
+	float tick_mask = (1.0 - smoothstep(0.035, 0.05, tick)) * step(mix(0.76, 0.68, quarter), r) * (1.0 - step(0.93, r));
 	col = mix(col, mix(ink, card, in_wedge), tick_mask);  // pale ticks on the swept band
 	// A dark rim line inside the bezel.
 	col = mix(col, ink, smoothstep(0.93, 0.95, r));

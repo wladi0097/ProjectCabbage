@@ -436,3 +436,13 @@ func test_the_ledger_lands_and_shuts_with_a_heavy_binder_thud_and_turns_real_pag
 		assert_str(thud.get_stream(i).resource_path).contains("ledger_thud")
 	for i in page.streams_count:
 		assert_str(page.get_stream(i).resource_path).contains("ledger_page")
+
+
+func test_a_long_requisition_title_is_printed_smaller_and_ends_before_its_price() -> void:
+	var font := Ledger.FONT
+	var room := Ledger.title_room(font, 480.0, "$1.5K", "coins", 17)
+	assert_float(Ledger.title_line(font, "PRICE SLATE", room, 17).get_line_width()).is_equal(font.get_string_size("PRICE SLATE", HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
+	for title: String in ["AUTHORISE A SEASONAL WORKFORCE", "W".repeat(30), "ONE WORD AFTER ANOTHER ".repeat(6)]:
+		assert_float(Ledger.title_line(font, title, room, 17).get_line_width()).override_failure_message(title).is_less_equal(room)
+	# A price with its icon leaves the title less room than a bare one.
+	assert_float(Ledger.title_room(font, 480.0, "150", "stock", 17)).is_less(Ledger.title_room(font, 480.0, "150", "coins", 17))

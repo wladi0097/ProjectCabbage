@@ -1193,3 +1193,19 @@ func test_a_rotten_cabbage_spawned_after_condense_shows_its_number() -> void:
 	add_child(auto_free(cabbage))
 	assert_int(cabbage.units).is_equal(1)
 	assert_bool(cabbage.get_node("Number").visible).is_true()
+
+
+func test_no_leaf_of_a_cabbage_is_turned_inside_out() -> void:
+	# A face wound against its neighbour runs their shared edge the same way: culled, it leaves a slit in the leaf.
+	for mesh: Mesh in CabbageScript.MESHES:
+		var arrays := mesh.surface_get_arrays(0)
+		var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var edges := {}
+		var twice := 0
+		for i in index.size():
+			var from := at[index[i]].snappedf(0.00001)
+			var to := at[index[i - 2 if i % 3 == 2 else i + 1]].snappedf(0.00001)
+			twice += int(edges.has([from, to]))
+			edges[[from, to]] = true
+		assert_int(twice).is_equal(0)

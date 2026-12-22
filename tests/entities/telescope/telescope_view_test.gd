@@ -549,7 +549,6 @@ func test_the_slip_shows_its_bodies_and_no_stage_stamp() -> void:
 	assert_object(view.get_node_or_null("%Tier")).is_null()
 	assert_object(view.get_node_or_null("%Stage")).is_null()
 	assert_str((view.get_node("%Bodies") as Label).text).is_equal("1/13 BODIES")
-	assert_bool((view.get_node("Owned/Rows/Columns/Centre/BarRow/Term1") as Control).visible).is_false()  # Nothing else yet.
 	assert_float((view.get_node("%Owned") as Control).custom_minimum_size.x).is_less_equal(800.0)  # Narrower than the old three columns.
 
 
@@ -857,23 +856,20 @@ func _galaxy_view() -> TelescopeView:
 	return view
 
 
-func test_a_works_council_forming_shows_on_the_slip_with_its_countdown() -> void:
+func test_a_works_council_forming_does_not_show_on_the_slip() -> void:
 	var view := _galaxy_view()
-	view.survey.owner[25] = Survey.OURS
-	view.survey.walk_from = 25
+	var calm := view.stage_text()
+	view.survey.walk_from = 0
 	view.survey.walk_at = view.survey.time + 6.5
-	assert_array(view.stage_rows()[1]).is_equal([&"picket", "PEA-SEUS" + TelescopeView.NBSP + "A" + TelescopeView.NBSP + "·"
-			+ TelescopeView.NBSP + "7" + TelescopeView.NBSP + "S"])  # The picket sign, the place and its countdown, never wrapped apart.
-	view.survey.walk_at = -1.0
-	assert_int(view.stage_rows().size()).is_equal(1)
+	assert_str(view.stage_text()).is_equal(calm)  # The body's own ring and hand say it.
 
 
 func test_grievances_no_longer_show_on_the_slip() -> void:
 	var view := _galaxy_view()
 	view.survey.owner[2] = Survey.UNAFFILIATED
 	view.survey.since[2] = view.survey.time
-	view.survey.time += Survey.GRIEVANCE_OLD + 1.0
-	assert_int(view.stage_rows().size()).is_equal(1)
+	view.survey.time += 61.0
+	assert_str(view.stage_text()).is_equal(tr("%d/%d BODIES") % [1, 38])
 
 
 # ---------------------------------------------------------------- UNIVERSE (slice 3)
@@ -948,7 +944,6 @@ func test_without_the_stalk_the_universe_shows_no_commissioned_station_and_refus
 	assert_bool(universe.station.visible).is_false()  # Never seen before it is commissioned.
 	assert_bool(loaded.survey.queue_directive(1)).is_false()
 	assert_str(loaded.survey.refused).is_equal(Survey.NOT_BUILT)
-	assert_bool(loaded.stage_rows().any(func(r: Array) -> bool: return r[0] == &"chance")).is_false()
 
 
 func test_a_holdings_slip_shows_its_shots_taken_of_those_it_needs() -> void:

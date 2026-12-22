@@ -421,7 +421,7 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# The space stage runs beside the nuclear hour, which only scales the economy: each part needs the one
 	# before it, the first the stars card (it brings the telescope), two also a card of the hour
 	# (nuclear_research) so they arrive every few minutes from the telescope on, and the rocket is complete about halfway through the hour,
-	# long before DEGENERATE MATTER. First in chapter 4's queue (user 2026-12-20: the rocket starts first;
+	# long before PRESSURE VESSEL. First in chapter 4's queue (user 2026-12-20: the rocket starts first;
 	# parts 3 to 6 follow NUCLEAR RESEARCH below): one part is open at a time and always holds a tray slot. Parts 3 to 6 each unlock the next tier of the
 	# three limits (CAPITAL, DECAY ARCHIVE, LEAD LINING: `lock` on Projector.NODES), so the nuclear steps
 	# snowball until a limit binds and the next part lifts it. Coins and cabbages from stock (user 2026-11-28: the rocket is built from the
@@ -437,8 +437,8 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# PRINT LARGER NUMBERS and CRITICAL MASS (the money reaction) beside the rocket's first part; NUCLEAR RESEARCH waits for both (past it the numbers outgrow the old drums and purse), and CRITICAL MASS comes
 	# before NUCLEAR RESEARCH (user 2026-11-28), which branches (REACTOR | ISOTOPE SEED; HALF-LIFE ACCOUNTING and LEAD-LINED STORAGE between it and
 	# REACTOR were dropped 2026-12-20, user: their projector rows open with NUCLEAR RESEARCH), branches
-	# again (CASCADE -> PRESSURE VESSEL | NUCLEAR FAMILY) and joins at DEGENERATE MATTER, so two or three
-	# forms are on offer at once. Paid in coins and Findings like the war phase's cards. Prices paced in
+	# into CASCADE -> PRESSURE VESSEL, the hour's last card (DEGENERATE MATTER POLICY is part of it since
+	# 2026-12-22, user). Paid in coins and Findings like the war phase's cards. Prices paced in
 	# tools/pace.py (`python tools/pace.py ch4`). ----
 	# Every mechanical number display turns into a green digital readout (entities/tally_machine/ and
 	# the other counters read save.stamped), and the purse holds NUMBERS_RAISE times as much (apply).
@@ -486,11 +486,7 @@ You can call off a war with a RETREAT button: 30% of the staff placed come home,
 	# The compaction cards (user 2026-11-19): the chute cannot move cabbages faster, so money comes
 	# from what each one holds. Each opens CONDENSE steps past XII and NUCLEAR rows that pay for them.
 	{id = "pressure_vessel", kind = "office", price = 50000000, also = {findings = 9000000, stock = 1000000}, title = "PRESSURE VESSEL PROTOCOL", needs = ["enrichment_cascade"],
-		body = "Cabbages hold 128, 192 and then 256 each: CONDENSE XIII to XV open on the projector, with denser research and golden cabbages and CRITICAL PRICING."},
-	# The tree's last join and the nuclear hour's last card for now (the CABBAGE STAR PROGRAMME end
-	# card was dropped 2026-11-20: chapter 4 goes on from the telescope).
-	{id = "degenerate_matter", kind = "office", price = 150000000, also = {findings = 3000000, stock = 1400000}, title = "DEGENERATE MATTER POLICY", needs = ["pressure_vessel"],
-		body = "Cabbages hold 384 each (CONDENSE XVI on the projector), and golden cabbages sell for more (ISOMER PREMIUM)."},
+		body = "Cabbages hold 128, 192, 256 and then 384 each: CONDENSE XIII to XVI open on the projector, with denser research and golden cabbages, CRITICAL PRICING and better prices for golden ones."},
 	# ---- Chapter 4, part 2: THE SURVEY (research/chapter4-survey.md section 7). Unlocks only; the
 	# Survey (entities/telescope/) reads save.stamped for each card's rule. Every one is a `survey` card:
 	# at most one short of its count lies in the tray at a time, beside any stampable ones (next_cards). Each waits on a
@@ -573,13 +569,6 @@ Interns win clashes more easily. More upgrades on the SURVEY sheet."},
 	# Priced in tools/pace.py ch4.
 	{id = "civil_unrest", price = 30000000, also = {findings = 200000}, title = "CIVIL UNREST", needs = ["nuclear_research"],
 		body = "Each rebel camp won back pays 5 minutes of earnings. The next comes 4 to 10 minutes later; the field line's screen says when one stands. More war research at the personnel depot."},
-	# Optional (no card needs it; one of GameEvents.DRY_LEFT): after the nuclear hour's last join, the
-	# chute sends no more rotten cabbages (CabbageFeeder.rotten_comes). Rotten ones already out stay
-	# until binned, sold or burst; the bin stays on the desk. Once it is stamped the cards that only
-	# deal with rotten ones (ROT_ONLY) are no longer dealt, and leave the tray (retired). About half a
-	# minute of income when DEGENERATE MATTER is stamped (~$1.1B/min, tools/pace.py ch4 at 79:51).
-	{id = "no_bad_cabbages", kind = "office", price = 300000000, title = "BAD CABBAGES ARE DISCONTINUED", needs = ["degenerate_matter"],
-		body = "No more rotten (grey) cabbages come down the chute, so no more fines for them."},
 	# The annexed grid (Projector.GRID_CARD; decision 2026-11-17): the conquered countries' power
 	# is rerouted to the compactor. The projector's
 	# CONDENSE chain stops at IV (6 to a cabbage), and at 20 farms this one takes a plain condensed
@@ -1011,7 +1000,7 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 	for pass_no in 3:  # The finale's papers, then the other timed cards, then the rest.
 		var events_first := pass_no < 2
 		for card: Dictionary in CARDS:
-			if timed(card) != events_first or out.size() >= count or stamped.has(card.id) or retired(card.id, stamped):
+			if timed(card) != events_first or out.size() >= count or stamped.has(card.id):
 				continue
 			if demo and needs_farm(card):
 				continue
@@ -1033,12 +1022,6 @@ static func next_cards(stamped: PackedStringArray, count: int, save: SaveGame = 
 ## on, never dealt in the demo (next_cards).
 static func needs_farm(card: Dictionary) -> bool:
 	return card.get("needs", []).any(func(need: String) -> bool: return need == SaveGame.DESK_CARD or needs_farm(card_data(need)))
-
-
-## Whether card `id` is no longer dealt: it only deals with rotten cabbages (ROT_ONLY) and
-## NO_ROT_CARD is `stamped`, so none come any more.
-static func retired(id: String, stamped: PackedStringArray) -> bool:
-	return id in ROT_ONLY and stamped.has(NO_ROT_CARD)
 
 
 ## A card that waits for something in the save besides other cards: a GameEvents `event` (only one
@@ -1083,10 +1066,6 @@ const WAR_CARD := "war_mode"
 const BRIBE_CARD := "bribery"
 const PLANT_PERMIT := "estate_permit"
 const ARMY_UNITS: Array[String] = ["field_associate", "restructuring_charge", "senior_asset", "pult_crew", "courier"]
-## Stamped, no more rotten cabbages come down the chute (CabbageFeeder.rotten_comes).
-const NO_ROT_CARD := "no_bad_cabbages"
-## The cards that only deal with rotten cabbages: not dealt once NO_ROT_CARD is stamped (retired).
-const ROT_ONLY := ["spoilage_memo", "rotten_shield"]
 
 
 ## Whether sealed survey tier `tier` may turn to the next (TelescopeView files it): SYSTEM only once
@@ -1358,6 +1337,10 @@ static func migrate(save: SaveGame) -> void:
 		refund_commendations(save)
 	if save.migration < 22:  # NUCLEAR FAMILY is folded into ISOTOPE-ENRICHED SEED.
 		refund_nuclear_family(save)
+	if save.migration < 23:  # DEGENERATE MATTER is folded into PRESSURE VESSEL, rotten cabbages stay, the share is recounted.
+		refund_degenerate_matter(save)
+		refund_no_bad_cabbages(save)
+		recount_universe(save)
 	save.migration = SaveGame.MIGRATION
 	save.sale_price = mini(save.sale_price, PriceSlate.max_price(save.marketing))
 
@@ -1440,6 +1423,55 @@ static func refund_nuclear_family(save: SaveGame) -> void:
 	save.stock = clamp_stock(save.stock + RETIRED_FAMILY_PRICE.stock, save.storage_cap)
 	if not save.stamped.has("isotope_seed"):
 		save.stamped.append("isotope_seed")  # Cannot happen (the family needed the seed); the workers must not vanish.
+
+
+## DEGENERATE MATTER POLICY (CONDENSE XVI, ISOMER PREMIUM, INSTITUTIONAL MEMORY) is part of PRESSURE VESSEL
+## PROTOCOL (2026-12-22, user), its prerequisite: a save that stamped it keeps every step bought behind it and
+## gets the card's price back once (migration 23; past the limits like the others). Offered, not bought: the
+## offer just goes.
+const RETIRED_DEGENERATE := "degenerate_matter"
+const RETIRED_DEGENERATE_PRICE := {coins = 150000000, findings = 3000000, stock = 1400000}
+
+
+static func refund_degenerate_matter(save: SaveGame) -> void:
+	if not save.stamped.has(RETIRED_DEGENERATE):
+		return
+	save.stamped.remove_at(save.stamped.find(RETIRED_DEGENERATE))
+	save.coins += RETIRED_DEGENERATE_PRICE.coins
+	save.findings += RETIRED_DEGENERATE_PRICE.findings
+	save.stock = clamp_stock(save.stock + RETIRED_DEGENERATE_PRICE.stock, save.storage_cap)
+
+
+## BAD CABBAGES ARE DISCONTINUED (no more rotten cabbages down the chute) is gone (2026-12-22, user): a save
+## that stamped it gets its coins back once (migration 23), and rotten cabbages come again.
+const RETIRED_NO_ROT := "no_bad_cabbages"
+const RETIRED_NO_ROT_PRICE := 300000000
+
+
+static func refund_no_bad_cabbages(save: SaveGame) -> void:
+	if save.stamped.has(RETIRED_NO_ROT):
+		save.stamped.remove_at(save.stamped.find(RETIRED_NO_ROT))
+		save.coins += RETIRED_NO_ROT_PRICE
+
+
+## A stage turn once counted the whole next board as ours, for good (Survey.advance, until 2026-12-22: 100% of
+## the universe at UNIVERSE's start): the share of a survey under way starts from 0 and the survey's next tick
+## writes what is really owned. Until 1% is truly reached (save.one_percent) its boss paper and memo, filed on
+## the false share, wait again (migration 23). What was bought early stays bought.
+const ONE_PERCENT_PAPER := "one_percent"
+const ONE_PERCENT_MEMO := "survey_one_percent"
+
+
+static func recount_universe(save: SaveGame) -> void:
+	if save.survey_owner.is_empty() or save.survey_done:
+		return
+	save.universe_owned = 0.0
+	if save.one_percent:
+		return
+	if save.reports.has(ONE_PERCENT_PAPER):
+		save.reports.remove_at(save.reports.find(ONE_PERCENT_PAPER))
+	if save.milestones.has(ONE_PERCENT_MEMO):
+		save.milestones.remove_at(save.milestones.find(ONE_PERCENT_MEMO))
 
 
 ## The lamps' old multipliers (×5 at the start, ×8 bought) and what they are now (×2.5, ×6).
@@ -1927,11 +1959,6 @@ func _show_share_waits(save: SaveGame) -> void:
 ## still on offer up to theirs. `animate` false lays them straight down (loading a save).
 func _deal(animate := true) -> void:
 	var dealt := 0
-	for i in range(_offered.size() - 1, -1, -1):  # A retired card on offer sinks out of the tray.
-		var old := _offered[i]
-		if retired(old.id, SaveManager.save.stamped) and old != _on_press and not old._held:
-			_offered.remove_at(i)
-			old.fly_to(Vector3(0, -10, 0), false).finished.connect(old.queue_free)
 	# Cards on offer stay; the free slots take the next open ones, the ones the farms allow first
 	# (deal_order; never more than OFFERED: an opened card earlier in the queue than one on offer waits
 	# for a slot).

@@ -336,9 +336,9 @@ def silo_base():
     hazard_band(bm, SR + 0.012, S1, S1 + 0.004, 24, 48, True)   # eaves rim printed with hazard wedges: read from above
     put(bm, cyl(SR - 0.003, 0.036, S1 + 0.004, ROOF_TOP, 32, S))
     put(bm, cyl(0.03, 0.03, ROOF_TOP - 0.002, SILO_TURRET_Z, 20, G, G))      # turret ring
-    x = SR + 0.006                                                           # a balsa ladder on the east side
+    x = SR + 0.006                                      # a balsa ladder on the east side, ending under the eaves rim
     for sy in (-1, 1):
-        stick(bm, (x, sy * 0.009, S0), (x, sy * 0.009, S1 + 0.012), 0.004, 2, B)
+        stick(bm, (x, sy * 0.009, S0), (x, sy * 0.009, S1), 0.004, 2, B)
     for k in range(7):
         z = S0 + 0.012 + k * 0.019
         stick(bm, (x, -0.009, z), (x, 0.009, z), 0.003, 1, B)

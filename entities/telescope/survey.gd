@@ -102,14 +102,15 @@ const AUTO_PERIOD := 1.0
 const RESERVE: Array[float] = [0.8, 0.6, 0.45, 0.3, 0.2, 0.1]
 ## With under one drone and nothing building for this long, one drone leaves home free.
 const FREE_DRONE := 10.0
-## A tier seals at this share of the board's nodes OURS (and the boss OURS), and files itself.
+## SYSTEM seals at this share of its bodies OURS (10 of 13, the Sun among them) and files itself; GALAXY and
+## UNIVERSE only once every body is ours (user 2026-12-22: the header's 38/38 is the truth; seal_needs).
 const FILE_SHARE := 0.75
 ## The sim turns orbits at this share of the authored orbit_speed.
 const ORBIT_SCALE := 0.25
-## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47, GALAXY: ORION SPUR's 44.8,
-## UNIVERSE: AUBERGINE CAPITAL's 64.1177 on the doubled board, drawn 1.3 times wider; GALAXY: PEA-SEUS K's 60.054).
+## Per tier: twice the largest top-level orbit distance (SYSTEM: Pluto's 47; the lane boards as
+## tools/survey_layout.py lays them out).
 ## SYSTEM flights are measured in it.
-const BOARD_WIDTH: Array[float] = [94.0, 120.108, 128.2354]
+const BOARD_WIDTH: Array[float] = [94.0, 128.8396, 149.7815]
 ## The largest normal UNIVERSE cluster's r0: nothing builds faster than it (a signed-off holding).
 const TOP_R0 := 1.34217728e52  # 1e17 · 20^27
 const UNIVERSE_TOTAL := 1.0e30
@@ -185,8 +186,8 @@ const GRIEVANCES := 2
 ## the drift bank waits until then, so the first one never comes with a backlog.
 const STRIKE_OWNED := 17
 ## One raid every RAID_EVERY s, the grievances taking turns (never two at once), with half the raider's
-## garrison; their drones fight at THEIRS each. A body won back goes GREY at RETAKE of its r0. The seal
-## waits for grievances older than GRIEVANCE_OLD s.
+## garrison; their drones fight at THEIRS each. A body won back goes GREY at RETAKE of its r0. A body on
+## strike or hostile is not ours, so it holds the seal (seal_needs).
 const RAID_EVERY := 40.0
 ## Rival attacks (a raid, a walkout) start at least this many seconds apart.
 const RAID_GAP := 20.0
@@ -195,7 +196,6 @@ const RAID_GAP := 20.0
 const RAID_WARN := 8.0
 const THEIRS := 1.75
 const RETAKE := 0.25
-const GRIEVANCE_OLD := 60.0
 ## Battles are numbered from here.
 const INCIDENT_FIRST := 4117
 const INCIDENT_NAMES: Array[String] = ["Q3 ALIGNMENT", "RESTRUCTURING", "TOWN HALL", "PERFORMANCE REVIEW",
@@ -823,35 +823,14 @@ func hops_from(source: int) -> PackedInt32Array:
 	return hops
 
 
-## The tier seals: at least 75% of the nodes OURS, the boss OURS (on UNIVERSE every holding signed off
-## instead) and no grievance older than a minute.
+## The tier seals: seal_needs nodes OURS, the boss (SYSTEM: the Sun) among them.
 func can_seal() -> bool:
-	if not started():
-		return false
-	return owner.count(OURS) >= seal_needs() and _boss_done() and old_grievances() == 0
+	return started() and owner.count(OURS) >= seal_needs() and owner[boss()] == OURS
 
 
-func _boss_done() -> bool:
-	if tier < 2:
-		return owner[boss()] == OURS
-	for i in size():
-		if is_holding(i) and owner[i] != OURS:
-			return false
-	return true
-
-
-## Open grievances (UNAFFILIATED bodies) held for over GRIEVANCE_OLD s: the seal waits for them
-## (the slip's OUTSTANDING GRIEVANCES).
-func old_grievances() -> int:
-	var n := 0
-	for i in owner.size():
-		n += int(owner[i] == UNAFFILIATED and time - since[i] > GRIEVANCE_OLD)
-	return n
-
-
-## How many nodes the seal needs OURS (75% of the board, rounded up).
+## How many nodes the seal needs OURS: 75% of SYSTEM, rounded up; every one of GALAXY and UNIVERSE.
 func seal_needs() -> int:
-	return ceili(FILE_SHARE * size() - 1e-9)
+	return ceili(FILE_SHARE * size() - 1e-9) if tier == 0 else size()
 
 
 ## Opens board `new_tier` fresh: home OURS with `carried` drones (the fleet carried over from the last
@@ -903,6 +882,7 @@ func advance(planets: Array = []) -> void:
 	if tier >= TIERS.size() - 1:
 		return
 	var carried := fleet_total()
+	owner = PackedByteArray()  # Not started until _start: the new board's size is no old save's (fit_board).
 	if not planets.is_empty():
 		load_board(planets)
 	_start(tier + 1, carried)

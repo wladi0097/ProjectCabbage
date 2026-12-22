@@ -2,10 +2,10 @@
 # and cabbage_mat once the card is stamped (entities/mini_drop/): the same desk (table_geo.py) with a
 # trench routed into the top from the mat's back edge to the desk's back edge, where the minis roll
 # out under a flush glass lid (mini_tube.blend) toward the window gap, and a square well for the
-# intake right of the mat, above the feeder ramp; the same mat with a notch where the trench comes out from under it.
+# intake right of the mat, above the feeder ramp. The mat (table.blend's, notched) comes from table_mat_notch.py.
 # Same origins, UVs and materials as table.blend.
 ASSET = "table_tube"
-EXIT_X, NOTCH_W, NOTCH_D = 0.48, 0.125, 0.07      # trench x (Godot), mat notch half width, depth into the mat
+EXIT_X = 0.48                                     # trench x (Godot); the mat's notch is in table_mat_notch.py
 TRENCH_Z1, TRENCH_DEPTH = -0.53, 0.2              # Godot z where the trench starts (under the mat notch), depth
 INTAKE_X, INTAKE_Z, WELL_HALF = 1.99, -0.07, 0.11  # Godot: right of the mat, above the feeder ramp
 import random
@@ -44,7 +44,7 @@ def holed_box(bm, lo, hi, bevel, mat):
         rects = out
     for x0, y0, x1, y1 in rects:
         if x1 - x0 > 0.002 and y1 - y0 > 0.002:
-            part_box(bm, (x0, y0, lo[2]), (x1, y1, hi[2]), bevel if min(x1 - x0, y1 - y0) > 3 * bevel else 0.0, mat)
+            part_box(bm, (x0, y0, lo[2]), (x1, y1, hi[2]), bevel if min(x1 - x0, y1 - y0) > 2 * bevel else 0.0, mat)  # the 14 mm steel band keeps its 5 mm rounding
 
 bm = bmesh.new()
 # Top: wide, dead-straight boards along X with hairline seams; a few long boards are butt-jointed.
@@ -210,56 +210,5 @@ for p in me.polygons:
             for li in p.loop_indices:
                 uv[li].uv = (uv[li].uv[0] + offs[k][0], uv[li].uv[1] + offs[k][1])
 
-# ---- cabbage mat: bound leather blotter, 1 cm thick, rounded corners, raised border ----
-MX0, MX1, MY0, MY1 = -0.45, 1.85, -1.10, 0.60      # Godot z -0.60..1.10
-MT, MR, MB = 0.010, 0.025, 0.06                   # thickness, corner radius, border width (= table_mat_pack.py)
-matm = material("table_mat", (1, 1, 1), 0.0, 0.7)
-textured(matm, "table_mat", 1.0)
-mb = bmesh.new()
-outline = [mb.verts.new((x, y, TOP)) for x, y in (
-    (MX1, MY0), (MX1, MY1),
-    (EXIT_X + NOTCH_W, MY1), (EXIT_X + NOTCH_W, MY1 - NOTCH_D), (EXIT_X - NOTCH_W, MY1 - NOTCH_D), (EXIT_X - NOTCH_W, MY1),   # back edge, right to left: the notch for the tube
-    (MX0, MY1), (MX0, MY0))]
-base = mb.faces.new(outline)
-ext = bmesh.ops.extrude_face_region(mb, geom=[base])
-top_verts = [v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)]
-bmesh.ops.translate(mb, verts=top_verts, vec=(0, 0, MT))
-bmesh.ops.recalc_face_normals(mb, faces=mb.faces)
-top_face = [f for f in mb.faces if f.normal.z > 0.9][0]
-# Border binding first, while the corners are still square: inset to the border width, then a short
-# slope down 2 mm into the field. (Insetting a rounded corner by more than its radius folds the arc
-# over itself: back-facing slivers at every corner, the "broken corners".)
-r1 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=MB - 0.006, depth=0, use_even_offset=True)
-# The texture's steel corner caps (table_mat_pack.py CAP: right triangles, 13 cm legs) reach past the
-# binding's inner corner. Cut that corner off the field so the step runs just outside the cap's long
-# edge and the whole cap lies flat (the step showed through the steel as a dark L).
-CAP = 0.13
-inner = [v for v in top_face.verts if abs(abs(v.co.x - (MX0 + MX1) / 2) - ((MX1 - MX0) / 2 - (MB - 0.006))) < 1e-5
-         and abs(abs(v.co.y - (MY0 + MY1) / 2) - ((MY1 - MY0) / 2 - (MB - 0.006))) < 1e-5]
-assert len(inner) == 4
-for v in inner:
-    cut = []
-    for e in [e for e in top_face.edges if v in e.verts]:
-        cut.append(bmesh.utils.edge_split(e, v, (CAP + 0.002 - 2 * (MB - 0.006)) / e.calc_length())[1])
-    bmesh.utils.face_split(top_face, cut[0], cut[1])
-    top_face = max((f for f in cut[0].link_faces if cut[1] in f.verts), key=lambda f: f.calc_area())
-r2 = bmesh.ops.inset_region(mb, faces=[top_face], thickness=0.006, depth=-0.002, use_even_offset=True)
-# Then round the four outer corners and soften the top rim.
-posts = [e for e in mb.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > MT / 2
-         and min(abs(e.verts[0].co.x - MX0), abs(e.verts[0].co.x - MX1)) < 1e-5
-         and min(abs(e.verts[0].co.y - MY0), abs(e.verts[0].co.y - MY1)) < 1e-5]
-bmesh.ops.bevel(mb, geom=posts, offset=MR, segments=6, profile=0.5, affect="EDGES")
-rim = [e for e in mb.edges if min(v.co.z for v in e.verts) > TOP + MT - 1e-5 and any(abs(f.normal.z) < 0.5 for f in e.link_faces)]
-bmesh.ops.bevel(mb, geom=rim, offset=0.004, segments=3, profile=0.5, affect="EDGES")
-bmesh.ops.triangulate(mb, faces=[f for f in mb.faces if len(f.verts) > 4], ngon_method="BEAUTY")  # no long fan slivers
-for e in mb.edges:   # crisp binding edge; also stops the big field n-gon from shading a diagonal
-    if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(10):
-        e.smooth = False
-mat_ob = finish("cabbage_mat_tube", mb, [matm], ((MX0 + MX1) / 2, (MY0 + MY1) / 2, TOP))
-muv = mat_ob.data.uv_layers["UVMap"].data
-for p in mat_ob.data.polygons:
-    for li in p.loop_indices:
-        co = mat_ob.location + mat_ob.data.vertices[mat_ob.data.loops[li].vertex_index].co
-        muv[li].uv = ((co.x - MX0) / (MX1 - MX0), (co.y - MY0) / (MY1 - MY0))
-# Then run table_mat_caps.py on the saved .blend (raised steel caps).
+# The mat is table.blend's own, with the notch cut in: run table_mat_notch.py on the saved .blend.
 FRAME = ((0.3, -0.6, 1.5), (0.1, 0.4, 0.7), 30, 1280, 960)

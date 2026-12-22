@@ -61,7 +61,7 @@ for k in range(10):
     cy = N - (k + 0.5) * ch          # v up
     d.text((cw / 2, cy), str(k), font=digits, fill=(226, 220, 198), anchor="mm")
 # Plate: brass with an engraved border and text.
-def plate(box, symbol, line, scale):
+def plate(box, symbol, line, scale, pitch=0):   # pitch: px between the symbol's letters, 0 as the font sets them
     x0, y0, x1, y1 = box
     border = round(10 * scale)
     d.rectangle(box, fill=(150, 124, 78)); dm.rectangle(box, fill=255)
@@ -70,14 +70,16 @@ def plate(box, symbol, line, scale):
     big = ImageFont.truetype("C:/Users/wladi/Desktop/ProjectCabbage/assets/fonts/Oswald.ttf", round(110 * scale))
     small = ImageFont.truetype("C:/Users/wladi/Desktop/ProjectCabbage/assets/fonts/Oswald.ttf", round(27 * scale))
     for font, text, y in ((big, symbol, 0.42), (small, line, 0.82)):
-        d.text(((x0 + x1) / 2, y0 + (y1 - y0) * y), text, font=font, fill=(24, 19, 12), anchor="mm")
-        dh.text(((x0 + x1) / 2, y0 + (y1 - y0) * y), text, font=font, fill=50, anchor="mm")
+        for i, part in enumerate(text if pitch else [text]):
+            x = (x0 + x1) / 2 + ((i - (len(text) - 1) / 2) * pitch if pitch else 0)
+            d.text((x, y0 + (y1 - y0) * y), part, font=font, fill=(24, 19, 12), anchor="mm")
+            dh.text((x, y0 + (y1 - y0) * y), part, font=font, fill=50, anchor="mm")
 
 
 # No words in the atlas: each plate's fine print (TALLY MODEL 9 · DEPT. OF REVENUE, DEPT. OF QUALITY,
 # DEPT. OF SUPPLY) and the gauge's ACCEPTANCE are translated Label3Ds in their scenes (2026-12-05).
 plate((N // 2, 0, N, int(0.2 * N)), "$$$", "", 1.0)
-plate((N // 4, 0, N // 2, int(0.1 * N)), "¶¶¶", "", 0.5)
+plate((N // 4, 0, N // 2, int(0.1 * N)), "¶¶¶", "", 0.5, 36)   # spaced: set tight, the three pilcrows ran into one smudge from the desk camera
 # The chute's stock plate: one cabbage head (assets/sprites/icons/cabbage_icon.svg, its veins left in
 # brass) in u [0.25, 0.5], v [CAB_V0, CAB_V1] (2026-11-17).
 CAB_BOX = (N // 4, 116, N // 2, 231)
@@ -119,6 +121,8 @@ for pct in range(0, 101, 10):
     major = pct % 50 == 0
     d.line((polar(pct, 222), polar(pct, 168 if major else 190)), fill=INKD, width=16 if major else 9)
 num = ImageFont.truetype("C:/Users/wladi/Desktop/ProjectCabbage/assets/fonts/Oswald.ttf", 70)
-for pct in (0, 50, 100):
-    d.text(polar(pct, 105), str(pct), font=num, fill=INKD, anchor="mm")
+# 0 and 100 stand below the needle's two stops, so a needle at rest on either never strikes its number out
+# (most of the game it rests on 100).
+for pct, at in ((0, (GX - 68, GY + 104)), (50, polar(50, 105)), (100, (GX + 68, GY + 104))):
+    d.text(at, str(pct), font=num, fill=INKD, anchor="mm")
 alb.save(OUT + "machine_dial/machine_dial_albedo.png")

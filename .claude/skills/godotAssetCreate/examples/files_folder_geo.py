@@ -23,7 +23,7 @@ TAB_X0, TAB_X1, TAB_Y = 0.01, 0.075, 0.026   # tab along the front edge, how far
 
 base = bmesh.new()
 part_box(base, (-W, -D, 0.0), (W, D, BOARD), 0.002, N)
-part_box(base, (TAB_X0, -D - TAB_Y, 0.0), (TAB_X1, -D + 0.01, BOARD), 0.004, N)          # the tab
+part_box(base, (TAB_X0, -D - TAB_Y, 0.0), (TAB_X1, -D + 0.01, BOARD), 0.0024, N)         # the tab (bevel under half its 6 mm, or it turns inside out)
 E_ = 0.016
 for lo, hi in [((-W - E_, -D - E_, 0.0), (W + E_, -D, BOARD + 0.008)),
                ((-W - E_, D, 0.0), (W + E_, D + E_, BOARD + 0.008)),
@@ -41,7 +41,7 @@ SHEETS = [  # (x0, y0, x1, y1, z0, turn) : each sheet a little offset, so edges 
 for x0, y0, x1, y1, z0, turn in SHEETS:
     sheet = boxed((x0, y0, z0), (x1, y1, z0 + 0.0035), 0.0008)
     merge(papers, sheet, Matrix.Rotation(turn, 4, "Z"), S)
-part_box(papers, (-W + 0.01, -D + 0.01, BOARD + 0.015), (W - 0.01, D - 0.01, STACK), 0.001, S)
+part_box(papers, (-W + 0.01, -D + 0.01, BOARD + 0.015), (W - 0.01, D - 0.01, STACK), 0.0004, S)
 # A typed line block on the top sheet, where the cover will show it opened.
 for i in range(4):
     y = -D + 0.03 + i * 0.016

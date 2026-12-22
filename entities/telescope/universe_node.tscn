@@ -7,19 +7,19 @@
 
 [sub_resource type="ShaderMaterial" id="Halo"]
 shader = ExtResource("3_halo")
-shader_parameter/strength = 0.16
+shader_parameter/strength = 0.1
 shader_parameter/falloff = 5.0
 
 [sub_resource type="ShaderMaterial" id="Heart"]
 render_priority = 1
 shader = ExtResource("3_halo")
 shader_parameter/state_layer = true
-shader_parameter/strength = 0.5
-shader_parameter/falloff = 6.0
+shader_parameter/strength = 0.09
+shader_parameter/falloff = 3.0
 
 [sub_resource type="SphereMesh" id="Ball"]
-radial_segments = 24
-rings = 12
+radial_segments = 48
+rings = 24
 
 [sub_resource type="ShaderMaterial" id="Disc"]
 render_priority = 2
@@ -36,22 +36,8 @@ transform_format = 1
 use_custom_data = true
 mesh = SubResource("DiscQuad")
 
-[sub_resource type="ShaderMaterial" id="BulgeInk"]
-render_priority = 3
-shader = ExtResource("3_halo")
-shader_parameter/grey = Color(0.9, 0.92, 0.91, 1)
-shader_parameter/strength = 0.95
-shader_parameter/falloff = 1.5
-
-[sub_resource type="SphereMesh" id="BulgeBall"]
-material = SubResource("BulgeInk")
-radial_segments = 12
-rings = 6
-
-[sub_resource type="MultiMesh" id="BulgeBalls"]
-resource_local_to_scene = true
-transform_format = 1
-mesh = SubResource("BulgeBall")
+[sub_resource type="SphereShape3D" id="Click"]
+radius = 1.6
 
 [node name="UniverseNode" instance=ExtResource("1_planet")]
 spin = 0.04
@@ -70,17 +56,15 @@ cast_shadow = 0
 mesh = SubResource("Ball")
 
 [node name="State" parent="Body/Globe" index="1"]
-transform = Transform3D(1.5, 0, 0, 0, 1.2, 0, 0, 0, 1.5, 0, 0, 0)
+transform = Transform3D(2, 0, 0, 0, 1.6, 0, 0, 0, 2, 0, 0, 0)
 mesh = SubResource("Ball")
 material_override = SubResource("Heart")
+
+[node name="Shape" parent="Body/Globe" index="2"]
+shape = SubResource("Click")
 
 [node name="Galaxies" type="MultiMeshInstance3D" parent="Body/Globe"]
 gi_mode = 0
 cast_shadow = 0
 multimesh = SubResource("GalaxyDiscs")
 script = ExtResource("4_layout")
-
-[node name="Bulges" type="MultiMeshInstance3D" parent="Body/Globe"]
-gi_mode = 0
-cast_shadow = 0
-multimesh = SubResource("BulgeBalls")

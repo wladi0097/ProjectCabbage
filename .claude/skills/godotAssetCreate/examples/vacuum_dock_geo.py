@@ -12,6 +12,14 @@ W, Y0, Y1, ZF, ZB = 0.064, -0.006, 0.03, 0.034, 0.05     # wedge half width, fro
 SLOPE = math.atan2(ZB - ZF, Y1 - Y0)
 
 
+def boxed(lo, hi, bevel):
+    """blender_lib's, with bevel segments by size on screen (the desk is about 500 px per metre) and a
+    bevel that never passes the box's middle (it would turn the box inside out)."""
+    part = bmesh.new()
+    box(part, lo, hi, min(bevel, 0.4 * min(abs(h - l) for l, h in zip(lo, hi))), 3 if bevel >= 0.008 else 2 if bevel >= 0.003 else 1)
+    return part
+
+
 def wedge(bm, mat):
     part = bmesh.new()
     vs = bmesh.ops.create_cube(part, size=1.0)["verts"]

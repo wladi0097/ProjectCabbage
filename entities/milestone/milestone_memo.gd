@@ -338,7 +338,18 @@ const RESTORE_FRAMES := 4
 const STEAM_LOGO := preload("res://assets/sprites/icons/steam_logo.svg")
 const BADGE := Rect2(CARD.x - 36.0, CARD.y - 36.0, 24.0, 24.0)
 ## A memo card's FILED date: right-aligned, its baseline ending here (top-right corner, card px).
-const DATE_AT := Vector2(CARD.x - 18.0, 20.0)
+const DATE_AT := Vector2(CARD.x - 18.0, 17.0)
+## A memo card's print: the baselines of its title, of how to file it and of its foot (the foot's second
+## line ends clear of the paper's edge, the title's accents clear of the date), and their sizes. A longer
+## title takes one line and the other two TEXT_LINES at most, each smaller if need be (files_size).
+const TITLE_Y := 45.0
+const HOW_Y := 72.0
+const FOOT_Y := 120.0
+const TITLE_SIZE := 24
+const HOW_SIZE := 17
+const FOOT_SIZE := 15
+const TEXT_LINES := 2
+const TEXT_MIN := 11
 ## A boss note's signature line (card px, bottom right) and the box the player's signature fits in,
 ## standing on the line.
 const SIGN_LINE := Rect2(REPORT_CARD.x - 300.0, REPORT_CARD.y - 28.0, 282.0, 0.0)
@@ -933,18 +944,19 @@ func _draw_paper() -> void:
 	if _memo.is_empty():
 		return
 	var w := SIZE.x
-	_paper.draw_rect(Rect2(Vector2(10, 10), SIZE), Color(0, 0, 0, 0.4))
-	_paper.draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER)
+	# The paper lies askew: feathered, or its edges and rules step.
+	_paper.draw_rect(Rect2(Vector2(10, 10), SIZE), Color(0, 0, 0, 0.4), true, -1.0, true)
+	_paper.draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER, true, -1.0, true)
 	_paper.draw_string(FONT, Vector2(28, 52), tr("MEMORANDUM"), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, INK)
 	_paper.draw_string(FONT, Vector2(28, 52), tr("INTERNAL  |  DO NOT REPLY"), HORIZONTAL_ALIGNMENT_RIGHT, w - 56, 14, Color(INK, 0.6))
-	_paper.draw_line(Vector2(28, 66), Vector2(w - 28, 66), INK, 2.0)
+	_paper.draw_line(Vector2(28, 66), Vector2(w - 28, 66), INK, 2.0, true)
 	var re := re_line(_memo)
 	_paper.draw_string(FONT, Vector2(28, 92), re, HORIZONTAL_ALIGNMENT_LEFT, w - 56, Num.fit_size(FONT, re, w - 56, RE_SIZE, RE_MIN), Color(INK, 0.8))
 	var line: String = tr("Effective immediately: ") + tr(_memo.bonus) if _memo.has("bonus") else tr(NO_BONUS)
 	var body := tr(_memo.note) + "\n" + line
 	var size := body_size(body, w - 56)
 	_paper.draw_multiline_string(FONT, Vector2(28, BODY_TOP + FONT.get_ascent(size)), body, HORIZONTAL_ALIGNMENT_LEFT, w - 56, size, -1, INK)
-	_paper.draw_line(Vector2(28, 196), Vector2(w - 28, 196), Color(INK, 0.3), 1.0)
+	_paper.draw_line(Vector2(28, 196), Vector2(w - 28, 196), Color(INK, 0.3), 1.0, true)
 	_paper.draw_string(FONT, Vector2(28, 222), tr("Retain for your records. Records are retained regardless."), HORIZONTAL_ALIGNMENT_LEFT, w - 56, 13, Color(INK, 0.55))
 
 
@@ -1013,12 +1025,25 @@ func _draw_card(card: Control, m: Dictionary) -> void:
 		card.draw_string(FONT, Vector2(x, DATE_AT.y), filed_here(Profile.filed_at(m.id)), HORIZONTAL_ALIGNMENT_RIGHT,
 				DATE_AT.x - x, 12, Color(ink, 0.55))
 	if secret:
-		card.draw_string(FONT, Vector2(x, 42), "?", HORIZONTAL_ALIGNMENT_LEFT, w, 24, ink)
+		card.draw_string(FONT, Vector2(x, TITLE_Y), "?", HORIZONTAL_ALIGNMENT_LEFT, w, 24, ink)
 		return
-	card.draw_string(FONT, Vector2(x, 42), tr(m.re), HORIZONTAL_ALIGNMENT_LEFT, w, 24, ink)
-	card.draw_multiline_string(BODY_FONT, Vector2(x, 72), tr(m.how), HORIZONTAL_ALIGNMENT_LEFT, w, 17, 2, Color(ink, 0.85))
+	var title := tr(m.re)
+	card.draw_string(FONT, Vector2(x, TITLE_Y), title, HORIZONTAL_ALIGNMENT_LEFT, w, files_size(FONT, title, w, TITLE_SIZE, 1), ink)
+	var how := tr(m.how)
+	card.draw_multiline_string(BODY_FONT, Vector2(x, HOW_Y), how, HORIZONTAL_ALIGNMENT_LEFT, w,
+			files_size(BODY_FONT, how, w, HOW_SIZE, TEXT_LINES), TEXT_LINES, Color(ink, 0.85))
 	var foot: String = tr("Effective: ") + tr(m.bonus) if m.has("bonus") else (tr(m.note) if filed else "")
-	card.draw_multiline_string(FONT, Vector2(x, 122), foot, HORIZONTAL_ALIGNMENT_LEFT, foot_w, 15, 2, Color(ink, 0.7))
+	card.draw_multiline_string(FONT, Vector2(x, FOOT_Y), foot, HORIZONTAL_ALIGNMENT_LEFT, foot_w,
+			files_size(FONT, foot, foot_w, FOOT_SIZE, TEXT_LINES), TEXT_LINES, Color(ink, 0.7))
+
+
+## The print size at which `text` in `font` takes at most `lines` lines of `width` px on a FILES card:
+## `most`, or smaller (not under TEXT_MIN), so no language is cut off.
+static func files_size(font: Font, text: String, width: float, most: int, lines: int) -> int:
+	var px := most
+	while px > TEXT_MIN and not Num.fits(font, text, px, width, width, lines):
+		px -= 1
+	return px
 
 
 ## A signed boss report `r` (id `id`) as a card in the FILES: when it was signed, its headline and its whole text.

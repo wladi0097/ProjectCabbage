@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_qweos")
 version = "0.1.0"
-migration = 16
+migration = 23
 created = 1794071459
 last_played = 1794130071
 play_seconds = 25919
@@ -139,7 +139,7 @@ hand_trip = 2
 projector_wide = true
 farm_seed_reserve = 20
 farm_seed_pack = 1
-farms_owned = PackedStringArray()
+farms_owned = PackedStringArray("K-1", "K-2", "K-3", "K-4", "K-5", "K-6", "K-7", "K-8", "veldmark-1", "veldmark-2", "ostrevia-1", "ostrevia-2", "sulvania-1", "sulvania-2", "sulvania-3", "grauland-1", "grauland-2", "lower_provinces-1", "lower_provinces-2", "morrow-1", "morrow-2", "nordhal-1", "nordhal-2", "endmark-1")
 haggle_offers = PackedInt32Array()
 map_sheet = "world"
 field_line_answered = true

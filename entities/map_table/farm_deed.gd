@@ -62,7 +62,7 @@ const FORMS := {
 	&"deed": {form = "FORM 3-D  DEED OF TRANSFER", head = "PURCHASE PRICE", note = SMALL_PRINT, seal = "ACQUIRED", strip = "NOT FOR SALE"},
 	&"war": {form = "FORM 9-W  DECLARATION OF WAR", head = "COST OF WAR", note = "The owner's signature is not required.", seal = "WAR", strip = "NOT FOR SALE"},
 	# A bandit camp (BanditCamp, laid on the world sheet): not a war, a recovery of company property.
-	&"camp": {form = "FORM 9-R  RECOVERY OPERATION", head = "COST OF OPERATION", note = "The occupants' signature is not required.", seal = "AUTHORISED", strip = "NOT FOR SALE"},
+	&"camp": {form = "FORM 9-C  RECOVERY OPERATION", head = "COST OF OPERATION", note = "The occupants' signature is not required.", seal = "AUTHORISED", strip = "NOT FOR SALE"},
 }
 ## The owner's five moods as stamped (FarmRegister.Mood, worst first), by what is offered: cabbages
 ## from stock, or coins in an envelope.
@@ -371,8 +371,12 @@ func print_resistance(rating: Dictionary) -> void:
 	for k in WarMap.BAND_NAMES.size():
 		($Page/Form/Resistance/Pips.get_node("Pip%d/Fill" % k) as Control).visible = k < int(rating.band)
 	var associates := int(rating.associates)
-	($Page/Form/Resistance/Estimate as Label).text = tr("Estimated staff required: %d field associates.") % associates \
-			if associates > 0 else tr("Estimated staff required: exceeds current headcount.")
+	var estimate := tr("Estimated staff required: exceeds current headcount.")
+	if associates == 1:
+		estimate = tr("Estimated staff required: 1 field associate.")
+	elif associates > 0:
+		estimate = tr("Estimated staff required: %d field associates.") % associates
+	($Page/Form/Resistance/Estimate as Label).text = estimate
 	reprint()
 
 

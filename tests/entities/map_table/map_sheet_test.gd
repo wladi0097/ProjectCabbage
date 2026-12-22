@@ -667,3 +667,23 @@ func test_no_lettering_or_click_spot_moves_with_a_rocking_ship() -> void:
 					var room := Rect2(Vector2(x, y) * scale, scale)
 					for spot in spots:
 						assert_bool(spot.intersects(room)).override_failure_message("%s at %s" % [id, room.position]).is_false()
+
+
+func test_the_map_art_is_as_big_as_its_page_and_compressed_for_the_graphics_card() -> void:
+	# 23 sheets of art, up to 13 of them loaded at once: 22.5 MB each uncompressed, 3.5 MB like this.
+	var page := (_sheet("world").get_node("Page") as SubViewport).size
+	var paths: Array[String] = ["world_map.svg", "war_map.svg", "depot_map.svg"]
+	for id: String in SHEETS.slice(2):
+		paths.append_array(["countries/%s.svg" % id, "world_owned/%s.svg" % id])
+	for path in paths:
+		var art: Texture2D = load("res://assets/sprites/maps/" + path)
+		assert_vector(art.get_size()).override_failure_message(path).is_equal(Vector2(page))
+		assert_int(art.get_image().get_format()).override_failure_message(path).is_equal(Image.FORMAT_BPTC_RGBA)
+
+
+func test_every_form_laid_on_the_map_table_is_printed_on_the_same_paper() -> void:
+	var deed: Node = auto_free(load("res://entities/map_table/farm_deed.tscn").instantiate())
+	var paper := (deed.get_node("Page/Form/Paper") as ColorRect).color
+	for form: String in ["negotiation_letter", "war_report", "war_slip", "war_debut_slip"]:
+		var other: Node = auto_free(load("res://entities/map_table/%s.tscn" % form).instantiate())
+		assert_that((other.get_node("Page/Form/Paper") as ColorRect).color).override_failure_message(form).is_equal(paper)

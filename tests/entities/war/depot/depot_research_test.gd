@@ -133,7 +133,7 @@ func test_a_step_bought_before_its_lock_stays_bought() -> void:
 
 
 func test_the_civil_unrest_programmes_later_steps_wait_for_the_rebel_camps_unrest_level() -> void:
-	var save := _before_card("degenerate_matter")
+	var save := _before_card("pressure_vessel")
 	save.coins = 100000000000
 	save.findings = 1000000000
 	save.tree_bought = PackedStringArray(["war_cap_1", "war_cap_2", "war_cap_3", "war_cap_4", "war_time_1", "war_time_2",
@@ -154,7 +154,7 @@ func test_the_civil_unrest_programmes_later_steps_wait_for_the_rebel_camps_unres
 
 
 func test_a_full_purse_archive_and_store_at_civil_unrest_buy_only_the_first_two_steps_of_each_research_chain() -> void:
-	var save := _before_card("degenerate_matter")
+	var save := _before_card("pressure_vessel")
 	save.findings = 1000000000
 	save.coins = 100000000000
 	save.stock = 100000000

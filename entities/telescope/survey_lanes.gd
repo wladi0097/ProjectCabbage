@@ -66,11 +66,13 @@ static func ribbons(points: PackedVector3Array, lanes: Array[Vector2i], width: f
 
 
 ## One zero-width strip per pair for the survey_lane_dots shader to widen and dot on screen: NORMAL is the
-## level side, UV.x the distance from points[pair.x] (scene units), UV.y -1 / +1 the edge (null with none).
+## level side, UV.x the distance from points[pair.x] (scene units), UV.y -1 / +1 the edge, UV2.x the lane's
+## length (null with none).
 static func strips(points: PackedVector3Array, lanes: Array[Vector2i]) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var lengths := PackedVector2Array()
 	for pair in lanes:
 		var a := points[pair.x]
 		var b := points[pair.y]
@@ -80,6 +82,7 @@ static func strips(points: PackedVector3Array, lanes: Array[Vector2i]) -> ArrayM
 		uvs.append_array([Vector2(0, -1), Vector2(length, -1), Vector2(length, 1), Vector2(0, -1), Vector2(length, 1), Vector2(0, 1)])
 		for k in 6:
 			normals.append(side)
+			lengths.append(Vector2(length, 0.0))
 	if verts.is_empty():
 		return null
 	var arrays := []
@@ -87,6 +90,7 @@ static func strips(points: PackedVector3Array, lanes: Array[Vector2i]) -> ArrayM
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = lengths
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return out

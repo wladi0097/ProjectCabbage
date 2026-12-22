@@ -5,7 +5,7 @@ render_mode unshaded, depth_draw_never, shadows_disabled;
 // Three uses in universe_node: the cluster's faint halo (Mesh, grey), its green heart once ours (State,
 // state_layer on: `owner`/`progress` from Planet.show_state), and each galaxy's bulge (Bulges MultiMesh).
 // GREY pale grey; OURS cabbage green; UNAFFILIATED pale rust-grey (#8C7F76). `progress` sweeps the green
-// round the vertical axis in world space, like survey_state.
+// round the vertical axis in world space, clockwise from the top like its gauge.
 
 uniform bool state_layer = false;
 instance uniform int owner = 0;
@@ -25,7 +25,7 @@ void vertex() {
 
 void fragment() {
 	float face = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), falloff);
-	bool green = owner == 1 || step(atan(around.x, -around.z) / TAU + 0.5, progress) > 0.5;
+	bool green = owner == 1 || step(fract(atan(around.x, -around.z) / TAU + 1.0), progress) > 0.5;
 	vec3 colour = grey;
 	float alpha = strength * face;
 	if (green) {

@@ -1180,3 +1180,20 @@ func test_a_memo_steps_left_of_a_war_result_paper_with_no_room_on_its_right() ->
 
 func test_with_no_war_result_paper_up_a_memo_rests_bottom_centre() -> void:
 	assert_vector(Memo.rest_at(Vector2(1920, 1080))).is_equal(Vector2(960, 1080 - Memo.SIZE.y / 2.0 - 40.0))
+
+
+func test_no_files_card_cuts_off_its_title_or_text_in_any_language() -> void:
+	var was := TranslationServer.get_locale()
+	var width := Memo.CARD.x - (Memo.CARD.y - 16.0 + 18.0) - 18.0
+	var foot_width := Memo.BADGE.position.x - 10.0 - (Memo.CARD.x - 18.0 - width)
+	for locale: String in preload("res://tests/game_locales.gd").all():
+		TranslationServer.set_locale(locale)
+		for m: Dictionary in Memo.files_memos():
+			var foot: String = tr("Effective: ") + tr(m.bonus) if m.has("bonus") else tr(m.note)
+			for print_line: Array in [[Memo.FONT, tr(m.re), width, Memo.TITLE_SIZE, 1], [Memo.BODY_FONT, tr(m.how), width, Memo.HOW_SIZE, Memo.TEXT_LINES],
+					[Memo.FONT, foot, foot_width, Memo.FOOT_SIZE, Memo.TEXT_LINES]]:
+				var px := Memo.files_size(print_line[0], print_line[1], print_line[2], print_line[3], print_line[4])
+				assert_bool(Num.fits(print_line[0], print_line[1], px, print_line[2], print_line[2], print_line[4])) \
+						.override_failure_message("%s %s cut off at %d px: %s" % [locale, m.id, px, print_line[1]]).is_true()
+	TranslationServer.set_locale(was)
+	assert_int(Memo.files_size(Memo.FONT, "SHORT", width, Memo.TITLE_SIZE, 1)).is_equal(Memo.TITLE_SIZE)

@@ -58,15 +58,47 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.31, 0.541, 0.169, 1)
 
+[sub_resource type="StyleBoxFlat" id="grabber"]
+bg_color = Color(0.698, 0.686, 0.627, 1)
+expand_margin_left = -10.0
+
+[sub_resource type="StyleBoxEmpty" id="scroll_track"]
+content_margin_left = 13.0
+content_margin_right = 3.0
+
+[sub_resource type="StyleBoxFlat" id="focus_box"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.31, 0.541, 0.169, 1)
+expand_margin_left = 6.0
+expand_margin_top = 4.0
+expand_margin_right = 0.0
+expand_margin_bottom = 4.0
+
 ; The settings screen and in-game menu keep the pressed look they had before the 2 px press-in
 ; (main_theme's prim_pressed / nav_pressed): only the pressed styles, the rest falls through to
 ; main_theme. Owner themes win per type, so every button type with its own pressed style in
 ; main_theme is repeated here, or it would pick up Button's.
+; Keyboard focus looks like the hover (main_theme shows none); a mouse click never shows it.
 [resource]
+Button/styles/focus = SubResource("prim_hover")
 Button/styles/pressed = SubResource("prim_hover")
+CheckBox/styles/focus = SubResource("focus_box")
 CheckBox/styles/pressed = SubResource("none")
+CheckButton/styles/focus = SubResource("focus_box")
 CheckButton/styles/pressed = SubResource("none")
+DangerButton/styles/focus = SubResource("prim_hover")
 DangerButton/styles/pressed = SubResource("prim_hover")
+NavButton/styles/focus = SubResource("nav_hover")
 NavButton/styles/pressed = SubResource("nav_hover")
+OptionButton/styles/focus = SubResource("field_hover")
 OptionButton/styles/pressed = SubResource("field_hover")
+PrimaryButton/styles/focus = SubResource("prim_hover")
 PrimaryButton/styles/pressed = SubResource("prim")
+VScrollBar/styles/grabber = SubResource("grabber")
+VScrollBar/styles/grabber_highlight = SubResource("grabber")
+VScrollBar/styles/grabber_pressed = SubResource("grabber")
+VScrollBar/styles/scroll = SubResource("scroll_track")

@@ -8,9 +8,12 @@ instance uniform float progress = 0.0;
 uniform vec3 fill : source_color = vec3(0.48, 0.75, 0.26);
 uniform vec3 track : source_color = vec3(0.62, 0.66, 0.65);
 uniform float track_alpha = 0.28;
-// The ring's inner and outer radius, as a share of the quad's half size.
+// The ring's inner and outer radius, as a share of the quad's half size; its band stays within thin..thick
+// screen pixels (at 1080p), so zoomed in it is a fine line round the galaxy, never a slab over it.
 uniform float inner = 0.84;
 uniform float outer = 1.0;
+uniform float thin = 3.5;
+uniform float thick = 8.0;
 
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
@@ -23,7 +26,9 @@ void fragment() {
 	vec2 c = UV * 2.0 - 1.0;
 	float r = length(c);
 	float aa = fwidth(r);
-	float band = smoothstep(inner - aa, inner, r) * (1.0 - smoothstep(outer - aa, outer, r));
+	float px = aa * VIEWPORT_SIZE.y / 1080.0;
+	float from = outer - clamp(outer - inner, thin * px, thick * px);
+	float band = smoothstep(from - aa, from, r) * (1.0 - smoothstep(outer - aa, outer, r));
 	float turn = fract(atan(c.x, -c.y) / TAU + 1.0);
 	float filled = step(turn, progress);
 	ALBEDO = mix(track, fill, filled);

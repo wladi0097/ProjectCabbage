@@ -61,7 +61,7 @@ part_box(bm, (SX - GW - 0.005, FRONT - 0.002, SZ - GH - 0.005), (SX + GW + 0.005
 part_box(bm, (XL + 0.03, FRONT - 0.012, Z0 + 0.012), (XR - 0.03, FRONT + 0.005, Z0 + 0.035), 0.005, H)
 # Right panel: a dark inset; on it the BACK button, a flat pale plate in a thin chrome rim, only
 # 5 mm proud of the panel (user 2026-11-08: the 2 cm plate with rivets was "way too 3d").
-part_box(bm, (PX - PW, FRONT - 0.008, Z0 + 0.07), (PX + PW, FRONT + 0.005, Z1 - 0.04), 0.012, K)
+part_box(bm, (PX - PW, FRONT - 0.008, Z0 + 0.07), (PX + PW, FRONT + 0.005, Z1 - 0.04), 0.004, K)   # bevel under half its 13 mm, or it turns inside out
 for z, hz in [(BZ, BHZ)] + [(c, CHZ) for c in CZ]:   # BACK and the two CH keys: same plate, same rim
     part_box(bm, (PX - BHX - 0.004, FRONT - 0.011, z - hz - 0.004), (PX + BHX + 0.004, FRONT - 0.006, z + hz + 0.004), 0.001, H)
     part_box(bm, (PX - BHX, BF, z - hz), (PX + BHX, FRONT - 0.007, z + hz), 0.001, P)

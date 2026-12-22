@@ -1153,6 +1153,11 @@ static func findings_text(findings: int) -> String:
 	return "¶%s" % Num.text(findings)
 
 
+## The status row's money, written as every price on the set: "$1.2K".
+static func money_text(money: int) -> String:
+	return "$%s" % Num.text(money)
+
+
 ## The free stretch of the status row (x from, x to), between the seeds and cabbages on the left and
 ## the ¶ figure and money on the right, three spaces kept from each; all printed in `face` at 32.
 ## UNIVERSE YIELD is shrunk into it.
@@ -1161,7 +1166,7 @@ static func yield_gap(save: SaveGame, face: Font, money: int, findings: int) -> 
 	var seeds := TranslationServer.translate("SEEDS %d") % save.farm_seeds
 	var left := 36.0 + face.get_string_size(seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + gap \
 			+ face.get_string_size(stock_text(save), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + gap
-	var right := SIZE.x - 36 - face.get_string_size("$ %s" % Num.text(money), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x - gap \
+	var right := SIZE.x - 36 - face.get_string_size(money_text(money), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x - gap \
 			- face.get_string_size(findings_text(findings), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x - gap
 	return Vector2(left, right)
 
@@ -1654,7 +1659,7 @@ func _draw() -> void:
 		draw_string(_font, Vector2(36, 52), seeds, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, DENIED_RED if blink else PHOSPHOR)
 		var after := 36.0 + _font.get_string_size(seeds + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 		draw_string(_font, Vector2(after, 52), stock_text(save), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PHOSPHOR)
-		var money := "$ %s" % Num.text(_money.value())
+		var money := money_text(_money.value())
 		draw_string(_font, Vector2(0, 52), money, HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 36, 32, PHOSPHOR)
 		var room := SIZE.x - 36 - _font.get_string_size(money + "   ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 		draw_string(_font, Vector2(0, 52), findings_text(_findings.value()), HORIZONTAL_ALIGNMENT_RIGHT, room, 32, PHOSPHOR)
@@ -1708,7 +1713,7 @@ func _draw_square(save: SaveGame, i: int) -> void:
 		_draw_hatch(r)
 		if next:
 			draw_rect(r, LINE.lerp(DIM, glow), false, 2.0)
-		var ink := DIM if next else LINE
+		var ink := plot_ink(save, i) if next else LINE  # Still dark while the signal is on its way.
 		draw_string(_font, Vector2(r.position.x, mid - 6), tr("CLEAR A PLOT") if next else tr("LOCKED"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18, ink)
 		var price := plot_price_of(i)
 		var price_ink := DENIED_RED.lerp(ink, 1.0 - _refuse_left / REFUSE_TIME) if i == _refused and _refuse_left > 0.0 else ink
@@ -1742,6 +1747,14 @@ func _draw_square(save: SaveGame, i: int) -> void:
 		var bar := Rect2(r.position + Vector2(10, r.size.y - 14), Vector2(r.size.x - 20, 6))
 		draw_rect(bar, LINE)
 		draw_rect(Rect2(bar.position, Vector2(floorf(bar.size.x * growing / ripe / 6.0) * 6.0, bar.size.y)), DIM)
+
+
+## Locked square `i`'s words: lit for the next one while its price is there, dim while it is short (as
+## the seed packs and CH2's nodes), faint for the ones after it.
+static func plot_ink(save: SaveGame, i: int) -> Color:
+	if i != save.farm_plots:
+		return LINE
+	return PHOSPHOR if save.coins >= plot_price_of(i) else DIM
 
 
 ## A locked square's diagonal hatching over `r`.
@@ -1961,7 +1974,7 @@ func _draw_yard(save: SaveGame, blink: bool) -> void:
 		draw_texture_rect(SEED_PILES[stage - 1], pile_rect(), false, tint)
 	draw_texture_rect(SEED_CRATE, crate, false, tint)
 	var label := Rect2(crate.position + Vector2(6, 4) * SEED_SCALE, Vector2(20, 5) * SEED_SCALE)
-	draw_string(_font, Vector2(label.position.x, label.get_center().y + 8), tr("SEEDS %d") % seeds_shown(save), HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 22, DENIED_RED if blink else CRATE_INK)
+	draw_string(_font, Vector2(label.position.x, label.get_center().y + 8), tr("SEEDS %d") % seeds_shown(save), HORIZONTAL_ALIGNMENT_CENTER, label.size.x, 22, CRATE_INK)  # Dark on the crate blinking red: red on red can't be read.
 
 
 ## Tractor `n`'s parking bay: painted lines on three sides, open toward the field, its number in the

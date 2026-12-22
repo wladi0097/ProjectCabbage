@@ -2538,7 +2538,7 @@ func _held(save: SaveGame) -> Dictionary:
 func test_from_the_lower_tank_on_each_rocket_part_lifts_the_store_the_purse_and_the_archive_one_tier() -> void:
 	for tier: Array in [["rocket_tank_lower", 200000000, 1500000, 1500000], ["rocket_tank_upper", 600000000, 2500000, 3000000],
 			["rocket_guidance", 1500000000, 4000000, 5500000], ["rocket_nose", 3000000000, 6500000, 7000000],
-			["degenerate_matter", 10000000000, 10000000, 10000000]]:
+			["pressure_vessel", 10000000000, 10000000, 10000000]]:
 		var save := _limits_reached([tier[0]] + _behind(tier[0]))
 		assert_dict(_held(save)).override_failure_message("without %s: %s" % [tier[0], _held(save)]) \
 				.is_equal({coins = tier[1], findings = tier[2], stock = tier[3]})
@@ -2602,11 +2602,11 @@ func test_from_the_launch_on_a_full_hundred_million_purse_buys_at_most_three_ste
 			assert_int(total).override_failure_message(str(run)).is_greater(100000000)
 
 
-func test_the_hundred_million_drawer_waits_for_degenerate_matter_civil_unrest_and_the_ten_million_one_and_costs_less_than_ten_million() -> void:
+func test_the_hundred_million_drawer_waits_for_the_pressure_vessel_civil_unrest_and_the_ten_million_one_and_costs_less_than_ten_million() -> void:
 	var save := _rich()
 	save.findings_limit = 10000000
 	save.tree_bought.append_array(_nuclear_chain("decay_archive_1").slice(0, 5))
-	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["degenerate_matter"]))).is_false()
+	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["pressure_vessel"]))).is_false()
 	# CIVIL UNREST's 20 depot nodes (¶34M) can't be hoarded for past ¶10M and bought at once.
 	assert_bool(Projector.is_shown("decay_archive_11", _stamped_but(["civil_unrest"]))).is_false()
 	var short := _rich()
@@ -2741,7 +2741,7 @@ func test_handled_with_tongs_takes_your_own_sales_and_research_from_eighty_and_s
 func test_the_enrichment_cascade_then_the_compaction_cards_condense_a_cabbage_from_32_to_384() -> void:
 	var chain := _nuclear_chain("condense_10")
 	assert_array(_levels(_rich(), chain, "condense")).is_equal([32, 48, 64, 96, 128, 192, 256, 384])
-	for pair: Array in [["condense_10", "enrichment_cascade"], ["condense_13", "pressure_vessel"], ["condense_16", "degenerate_matter"]]:
+	for pair: Array in [["condense_10", "enrichment_cascade"], ["condense_13", "pressure_vessel"], ["condense_16", "pressure_vessel"]]:
 		assert_array(Projector.node_data(pair[0]).needs).override_failure_message(pair[0]).is_equal([pair[1]])
 
 
@@ -2763,7 +2763,7 @@ func test_critical_pricing_and_the_isomer_premium_pay_off_the_denser_cabbages_in
 	for i in range(1, street.size()):
 		assert_float(street[i] / street[i - 1]).is_equal_approx(1.33, 0.001)
 	assert_array(_levels(save, _nuclear_chain("isomer_premium_1"), "golden_sale")).is_equal([50.0, 57.0, 65.0, 74.0, 85.0])
-	for pair: Array in [["critical_pricing_1", "pressure_vessel"], ["isomer_premium_1", "degenerate_matter"]]:
+	for pair: Array in [["critical_pricing_1", "pressure_vessel"], ["isomer_premium_1", "pressure_vessel"]]:
 		assert_bool(Projector.is_shown(pair[0], _stamped_but([pair[1]]))).override_failure_message(pair[0]).is_false()
 
 

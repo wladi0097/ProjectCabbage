@@ -2482,6 +2482,20 @@ func test_the_fields_channel_shows_the_findings_total_beside_the_money_and_follo
 	assert_int(screen._findings.value()).is_equal(5000)
 
 
+func test_the_status_rows_money_is_written_like_every_price_on_the_set() -> void:
+	assert_str(FarmScreen.money_text(2600)).is_equal("$" + Num.text(2600))
+
+
+func test_the_next_plot_lights_up_while_its_price_is_there_and_dims_while_it_is_short() -> void:
+	var save := _farm()
+	var next := save.farm_plots
+	save.coins = FarmScreen.plot_price_of(next)
+	assert_object(FarmScreen.plot_ink(save, next)).is_equal(FarmScreen.PHOSPHOR)
+	assert_object(FarmScreen.plot_ink(save, next + 1)).is_equal(FarmScreen.LINE)
+	save.coins -= 1
+	assert_object(FarmScreen.plot_ink(save, next)).is_equal(FarmScreen.DIM)
+
+
 func test_the_status_row_with_the_findings_total_fits_in_every_language() -> void:
 	var save := _farm()
 	save.stamped.append_array([FarmScreen.STATUS_CARD, FarmScreen.ALLOT_CARD])

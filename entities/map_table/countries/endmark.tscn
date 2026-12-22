@@ -91,10 +91,10 @@ vertical_alignment = 1
 
 [node name="L04" type="Label" parent="Page/Sheet"]
 layout_mode = 0
-offset_left = 870.0
-offset_top = 1169.0
-offset_right = 2270.0
-offset_bottom = 1289.0
+offset_left = 929.0
+offset_top = 1078.0
+offset_right = 2329.0
+offset_bottom = 1198.0
 rotation = 1.04720
 pivot_offset = Vector2(700, 60)
 theme_type_variation = &"FormLabel"

@@ -35,6 +35,12 @@ def slope_frame(lo, hi):
     return Matrix(((1, 0, 0, 0), (0, sd.y, n.y, p.y), (0, sd.z, n.z, p.z), (0, 0, 0, 1)))
 
 
+def lean_box(bm, lo, hi, bevel, mat, M=I, segs=1):
+    """part_box with fewer bevel segments, for bars and plates whose edge is under a pixel or two in game."""
+    part = bmesh.new(); box(part, lo, hi, bevel, segs)
+    merge(bm, part, M, mat)
+
+
 def ring(bm, r0, r1, z0, z1, mat, Mx=I, steps=32):
     spin(bm, [(r0, z0), (r1, z0), (r1, z1), (r0, z1), (r0, z0)], mat, Mx, steps)
 
@@ -77,22 +83,20 @@ FM = slope_frame(SLO, SHI)
 part_box(body, (-0.186 - XS, -0.05, -0.002), (0.186 + XS, 0.05, 0.003), 0.002, K, FM)       # bakelite panel
 LR, LAMPS = 0.0088, [(-0.168 - XS + 0.0275 * k, s) for s in (0.031, 0.0, -0.031) for k in range(8)]
 for x, s in LAMPS:
-    ring(body, LR + 0.0004, LR + 0.004, 0.003, 0.0075, N, FM @ at(x, s, 0), 16)
+    # A closed wedge: rim top and outer wall show, the third face leans in unseen behind the lens.
+    spin(body, [(LR + 0.004, 0.003), (LR + 0.004, 0.0075), (LR + 0.0004, 0.0075), (LR + 0.004, 0.003)], N, FM @ at(x, s, 0), 14)
 WX, WW, WS = 0.113, 0.058 + XS, 0.032                                                    # count window
 part_box(body, (WX - WW, -WS, 0.002), (WX + WW, WS, 0.005), 0.0, G, FM)
 for lo, hi in [((WX - WW - 0.008, -WS - 0.008, 0.002), (WX + WW + 0.008, -WS, 0.01)), ((WX - WW - 0.008, WS, 0.002), (WX + WW + 0.008, WS + 0.008, 0.01)),
                ((WX - WW - 0.008, -WS, 0.002), (WX - WW, WS, 0.01)), ((WX + WW, -WS, 0.002), (WX + WW + 0.008, WS, 0.01))]:
-    part_box(body, lo, hi, 0.003, H, FM)
+    lean_box(body, lo, hi, 0.003, H, FM, 2)
 HY, DZ, CUP = 0.064, TOP, 0.09
 for x in (-CUP, CUP):                                                               # cradle rings
     ring(body, 0.037, 0.045, DZ - 0.002, DZ + 0.01, H, at(x, HY, 0), 32)
     spin(body, [(0, DZ), (0.037, DZ), (0.037, DZ + 0.003), (0, DZ + 0.003)], F, at(x, HY, 0), 32)   # dark felt in the ring
 spin(body, [(0, DZ), (0.013, DZ), (0.013, DZ + 0.004), (0.008, DZ + 0.004), (0.008, DZ + 0.02), (0, DZ + 0.02)], H, at(0, HY, 0), 12)   # hook switch
-for x in (-0.17 - XS, 0.17 + XS):                                                        # rubber feet
-    for y in (-0.085, 0.085):
-        spin(body, [(0, 0), (0.016, 0), (0.018, 0.006), (0, 0.006)], K, at(x, y, -0.004), 16)
-part_box(body, (-0.203 - XS, 0.105, 0.05), (0.203 + XS, 0.116, 0.06), 0.003, H)               # chrome trim on the back
-part_box(body, (-0.203 - XS, -0.116, 0.027), (0.203 + XS, -0.109, 0.035), 0.003, H)            # and the front
+lean_box(body, (-0.203 - XS, 0.105, 0.05), (0.203 + XS, 0.116, 0.06), 0.003, H, I, 2)               # chrome trim on the back
+lean_box(body, (-0.203 - XS, -0.116, 0.027), (0.203 + XS, -0.109, 0.035), 0.003, H, I, 2)            # and the front
 # The cord: from a grommet on the deck's back-left corner in a C over the deck into the left cup.
 GROM = Vector((-0.178, HY + 0.026, DZ))
 ring(body, 0.004, 0.011, DZ - 0.001, DZ + 0.005, H, at(GROM.x, GROM.y, 0), 16)

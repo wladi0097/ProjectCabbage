@@ -114,6 +114,11 @@ border_width_left = 1
 border_width_right = 1
 border_color = Color(0.36, 0.42, 0.38, 1)
 
+[sub_resource type="StyleBoxFlat" id="CloseBox"]
+bg_color = Color(0.13, 0.15, 0.14, 0.9)
+
+[sub_resource type="StyleBoxEmpty" id="CloseFocus"]
+
 [sub_resource type="Theme" id="ListTheme"]
 VScrollBar/styles/grabber = SubResource("ScrollGrab")
 VScrollBar/styles/grabber_highlight = SubResource("ScrollGrabLit")
@@ -468,6 +473,30 @@ mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
+[node name="Close" type="Button" parent="Approved/Shade"]
+metadata/feel_quiet = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 64.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("CloseBox")
+theme_override_styles/hover = SubResource("CloseBox")
+theme_override_styles/pressed = SubResource("CloseBox")
+theme_override_styles/focus = SubResource("CloseFocus")
+theme_override_colors/font_color = Color(0.72, 0.73, 0.69, 1)
+theme_override_colors/font_hover_color = Color(0.9, 0.89, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.89, 0.84, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 24
+text = "X"
+
 [node name="Shortfall" type="CanvasLayer" parent="."]
 layer = 4
 
@@ -554,3 +583,5 @@ stream = SubResource("Rand_Return")
 volume_db = -10.0
 bus = &"SfxDesk"
 script = ExtResource("2_cue")
+
+[connection signal="pressed" from="Approved/Shade/Close" to="." method="_close_approved"]

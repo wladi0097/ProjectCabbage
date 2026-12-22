@@ -249,7 +249,7 @@ func test_a_static_stand_in_takes_the_objects_place_half_its_size_without_physic
 	assert_float(Vector2(box.get_center().x, box.get_center().z).distance_to(Vector2(1.0, -2.0))).is_less(0.01)
 	assert_float(box.position.y).is_equal_approx(0.3, 0.01)  # On the bottom of the object's box (0.5 - 0.2): not floating.
 	var width := box.size.x
-	assert_float(width).is_equal_approx(0.6 * convertible.replace_size, 0.06)  # Half the 0.6 m object.
+	assert_float(width).is_equal_approx(0.6 * convertible.replace_size, 0.001)  # Half the 0.6 m object, whichever cabbage model it got.
 	assert_bool(convertible.get_parent().visible).is_false()
 
 

@@ -11,6 +11,14 @@ SD = (FACE_HI - FACE_LO).normalized(); NF = Vector((0, -SD.z, SD.y)); PF = (FACE
 FACE_M = Matrix(((1, 0, 0, 0), (0, SD.y, NF.y, PF.y), (0, SD.z, NF.z, PF.z), (0, 0, 0, 1)))
 def face(x, s, n): return FACE_M @ Vector((x, s, n))
 
+
+def boxed(lo, hi, bevel):
+    """blender_lib's, with bevel segments by size on screen (the desk is about 500 px per metre) and a
+    bevel that never passes the box's middle (it would turn the box inside out)."""
+    part = bmesh.new()
+    box(part, lo, hi, min(bevel, 0.4 * min(abs(h - l) for l, h in zip(lo, hi))), 3 if bevel >= 0.008 else 2 if bevel >= 0.003 else 1)
+    return part
+
 GX0, GX1, GS0, GS1 = -0.358, -0.170, -0.147, -0.095    # bezel on the face (x, slope)
 SM = (GS0 + GS1) / 2
 LAMPS, PITCH = 5, 0.034
@@ -25,8 +33,8 @@ for lo, hi in [((GX0, GS0), (GX1, GS0 + RIM)), ((GX0, GS1 - RIM), (GX1, GS1)),  
     part_box(gauge, (lo[0], lo[1], 0), (hi[0], hi[1], BEZEL), 0.003, H, FACE_M)
 for x in LX:
     m = FACE_M @ at(x, SM, PLATE)
-    spin(gauge, [(0, 0), (SOCKET_R, 0), (SOCKET_R, 0.004), (SOCKET_R - 0.002, 0.006), (PLUG_R + 0.0005, 0.003), (0, 0.003)], H, m, 20)
-    spin(gauge, [(0, 0.002), (PLUG_R, 0.002), (PLUG_R, 0.0035), (0, 0.0035)], E, m, 20)   # blanking disc, painted like the console
+    spin(gauge, [(0, 0), (SOCKET_R, 0), (SOCKET_R, 0.004), (SOCKET_R - 0.002, 0.006), (PLUG_R + 0.0005, 0.003), (0, 0.003)], H, m, 14)
+    spin(gauge, [(0, 0.002), (PLUG_R, 0.002), (PLUG_R, 0.0035), (0, 0.0035)], E, m, 14)   # blanking disc, painted like the console
 ob = finish("Gauge", gauge, [paint, metal])
 colourise(ob)
 

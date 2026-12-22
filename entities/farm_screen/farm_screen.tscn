@@ -178,6 +178,9 @@ modulate_color = Color(1.18, 1.18, 1.15, 1)
 
 [sub_resource type="StyleBoxEmpty" id="NoFocus"]
 
+[sub_resource type="StyleBoxEmpty" id="PriceDrop"]
+content_margin_top = 8.0
+
 [sub_resource type="Theme" id="Terminal"]
 default_font = ExtResource("5_font")
 Button/colors/font_color = Color(0.88, 0.94, 0.89, 1)
@@ -353,6 +356,7 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.1, 0.11, 0.1, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("PriceDrop")
 text = "10×  $50"
 vertical_alignment = 1
 
@@ -387,5 +391,6 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.1, 0.11, 0.1, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("PriceDrop")
 text = "50×  $220"
 vertical_alignment = 1

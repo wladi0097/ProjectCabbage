@@ -40,7 +40,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/effects/schedule_sheet_back.wav" id="snd_schedule_sheet_back"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/universe_tab_icon.svg" id="18_universe"]
 [ext_resource type="Theme" path="res://entities/telescope/telescope_theme.tres" id="20_scope"]
-[ext_resource type="PackedScene" path="res://entities/telescope/card_row.tscn" id="21_row"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/planet_icon.svg" id="22_planet"]
 [ext_resource type="PackedScene" path="res://entities/telescope/send_card.tscn" id="23_send_card"]
 [ext_resource type="Texture2D" path="res://assets/sprites/icons/scope/cancel.svg" id="24_cancel"]
@@ -450,21 +449,6 @@ layout_mode = 2
 auto_translate_mode = 2
 theme_type_variation = &"ScopeFine"
 text = "1/13 BODIES"
-
-[node name="Term1" parent="View/Owned/Rows/Columns/Centre/BarRow" instance=ExtResource("21_row")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
-
-[node name="Term2" parent="View/Owned/Rows/Columns/Centre/BarRow" instance=ExtResource("21_row")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
-
-[node name="Term3" parent="View/Owned/Rows/Columns/Centre/BarRow" instance=ExtResource("21_row")]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
 
 [node name="SurveySheet" parent="View" instance=ExtResource("10_sheet")]
 unique_name_in_owner = true

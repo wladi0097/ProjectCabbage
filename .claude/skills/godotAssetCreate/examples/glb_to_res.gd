@@ -3,6 +3,7 @@ extends SceneTree
 # with the shared materials (by Blender material name) baked into its surfaces. A name not in MATS
 # (maquette_card, maquette_balsa, ...) is a war maquette material in assets/materials/maquette/.
 const MATS := {
+	"cabbage": "res://assets/materials/cabbage.tres",
 	"machine_paint": "res://assets/materials/machine_paint_matte.tres",
 	"machine_metal": "res://assets/materials/machine_metal.tres",
 	"ramp_steel": "res://assets/materials/ramp_steel.tres",
@@ -11,6 +12,8 @@ const MATS := {
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.is_empty():  # ARGS=<glb>,<dir>,<prefix> in the environment instead.
+		args = OS.get_environment("ARGS").split(",")
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(args[0], state) != OK:

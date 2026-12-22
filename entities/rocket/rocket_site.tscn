@@ -435,11 +435,11 @@ surface_material_override/0 = SubResource("Mat_lamp3")
 
 [node name="Stencil" type="Label3D" parent="Console"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.64, 0.352)
-pixel_size = 0.0016
+pixel_size = 0.00427
 modulate = Color(0.72, 0.72, 0.68, 1)
 outline_size = 0
 font = ExtResource("12_font")
-font_size = 64
+font_size = 24
 text = "LAUNCH"
 
 [node name="Shape" type="CollisionShape3D" parent="Console"]

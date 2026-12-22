@@ -46,6 +46,14 @@ glass.surface_render_method = "BLENDED"
 glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.25
 
 
+def boxed(lo, hi, bevel):
+    """blender_lib's, with bevel segments by size on screen (the desk is about 500 px per metre) and a
+    bevel that never passes the box's middle (it would turn the box inside out)."""
+    part = bmesh.new()
+    box(part, lo, hi, min(bevel, 0.4 * min(abs(h - l) for l, h in zip(lo, hi))), 3 if bevel >= 0.008 else 2 if bevel >= 0.003 else 1)
+    return part
+
+
 def prism(bm, pts, x0, x1, mat, bevel, segs):
     """Side profile (y, z) extruded along X, all edges bevelled."""
     part = bmesh.new()
@@ -98,8 +106,8 @@ for lo, hi in [((MOUTH[0], Y0 + 0.03, 0.02), (MOUTH[0] + 0.006, Y1 - 0.04, TOP -
                ((MOUTH[0], Y1 - 0.046, 0.02), (MOUTH[1], Y1 - 0.04, TOP - 0.01))]:
     part_box(body, lo, hi, 0.0, K)
 PORT = at((MOUTH[0] + MOUTH[1]) / 2, Y1 - 0.046, 0.13) @ Matrix.Rotation(math.pi / 2, 4, "X")   # facing the mouth
-spin(body, [(0, 0), (0.085, 0), (0.085, 0.012), (0.07, 0.016), (0.065, 0.006), (0, 0.006)], H, PORT, 32)
-spin(body, [(0, 0.004), (0.066, 0.004), (0.066, 0.008), (0, 0.008)], K, PORT, 32)
+spin(body, [(0, 0), (0.085, 0), (0.085, 0.012), (0.07, 0.016), (0.065, 0.006), (0, 0.006)], H, PORT, 24)
+spin(body, [(0, 0.004), (0.066, 0.004), (0.066, 0.008), (0, 0.008)], K, PORT, 24)
 # Mouth: black rubber gasket inside a chrome lip; on the right the lip faces the whole cheek, so the wall
 # reads as one chrome-edged pilaster under the mullion.
 for lo, hi, m in [((MOUTH[0] - 0.012, Y0 - 0.004, 0.014), (MOUTH[0] + 0.01, Y0 + 0.03, TOP - 0.012), K),
@@ -154,10 +162,7 @@ for x0, x1 in ((MOUTH[0] - 0.012, FX0 + 0.032), (FX1 - 0.032, MOUTH[1] + 0.012))
     rod(body, (x0, HY, HZ), (x1, HY, HZ), 0.0125, H, I, 14)
     part_box(body, (x0, HY, HZ - 0.008), (x1, Y0 - 0.002, HZ + 0.014), 0.002, H)
 
-needle = bmesh.new()                                                               # thick black pointer
-NEEDLE_M = FACE_M @ at(DIAL[0], DIAL[1], 0.008)
-part_box(needle, (-0.004, -0.012, 0.0), (0.004, DIAL_R - 0.01, 0.004), 0.0, K, NEEDLE_M)
-spin(needle, [(0, 0), (0.011, 0), (0.011, 0.007), (0, 0.007)], H, NEEDLE_M, 14)
+needle = bmesh.new()                               # bone only: the scene draws one needle per cabbage (Needles)
 
 head = bmesh.new()                                                                 # scan head riding the rails
 SCAN0 = MOUTH[0] + 0.03

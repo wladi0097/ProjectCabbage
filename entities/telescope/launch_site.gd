@@ -26,7 +26,7 @@ const SEED := 4417
 const SWELL := 0.32
 const FLATS: PackedVector3Array = [
 	Vector3(0.8, 0.5, 6.2), Vector3(-10.0, -3.0, 3.6), Vector3(-6.5, -1.8, 1.8),
-	Vector3(8.5, -5.0, 2.2), Vector3(-5.5, 7.5, 2.0), Vector3(-6.6, -8.6, 1.2),
+	Vector3(8.5, -5.0, 2.2), Vector3(-4.75, 7.5, 2.0), Vector3(-6.6, -8.6, 1.2),
 ]
 const TURF_FLAT_Z := -7.5
 ## The windsock's arm (to the hoop, m) and hoop radius, as built in tools/launch_props_geo.py.

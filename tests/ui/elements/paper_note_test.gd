@@ -121,3 +121,16 @@ func test_the_payment_line_fits_the_card_in_every_language_for_every_card() -> v
 	TranslationServer.set_locale(locale)
 	# A short bill keeps the full print.
 	assert_int(PaperNote.legend_size({coins = 1})).is_equal(PaperNote.LEGEND_SIZE)
+
+
+func test_the_papers_punched_holes_and_rulings_line_up_with_the_texture() -> void:
+	# The stub repeats after whole holes, and starts where the first piece of it ends.
+	assert_float(fmod(PaperNote.STUB_ON.size.y, PaperNote.HOLE)).is_equal(0.0)
+	assert_float(PaperNote.STUB_ON.position.y).is_equal(PaperNote.STUB.end.y)
+	# Every row the body takes in turn is on the texture, clear of the foot, with its ruled line where the text sits.
+	var texture := PaperNote.PAPER.get_image()
+	texture.decompress()
+	assert_float(PaperNote.ROW.position.y + PaperNote.ROW.size.y * PaperNote.ROWS).is_less_equal(PaperNote.FOOT.position.y)
+	for row in PaperNote.ROWS:
+		var line := int(PaperNote.ROW.position.y + PaperNote.ROW.size.y * row + PaperNote.RULE_AT)
+		assert_float(texture.get_pixel(400, line).v).override_failure_message("row %d" % row).is_greater(texture.get_pixel(400, line - 6).v)

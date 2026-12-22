@@ -14,6 +14,8 @@ const FINE_PRINT_FITS := 1.33
 ## The logo on this page: its height (px) and its colour (the logo is white: in ink on the paper).
 const LOGO_HEIGHT := 96.0
 const LOGO_INK := Color(0.13, 0.15, 0.14)
+## Between the rows of one wrapped line (px): closer than two credit lines, so it reads as one credit.
+const WRAP_SPACING := -4
 
 ## The page's columns (in the scene); the sections fill them in reading order and the page scrolls
 ## when they are taller than the screen.
@@ -146,6 +148,7 @@ func _line(text: String) -> Control:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_constant_override("line_spacing", WRAP_SPACING)
 	if is_fine_print(text):
 		label.theme_type_variation = &"NoteLabel"
 	else:

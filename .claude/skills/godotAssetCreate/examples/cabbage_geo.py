@@ -9,6 +9,7 @@ import random
 
 ASSET = "cabbage"
 INSET = 0.012                # UV inset inside each atlas cell (mip bleed)
+HEAD = 0.96                  # the head ball sits under the leaves' chords, or it pokes through them in flakes
 
 
 def cells(row):
@@ -28,6 +29,28 @@ def to_uv(rect, u, v):
 def tdir(t, w):
     """Transverse sphere coords: t along the leaf's centre line (meridian, may pass 90 deg), w across it."""
     return Vector((math.cos(w) * math.cos(t), math.sin(w), math.cos(w) * math.sin(t)))
+
+
+def cull_hidden(bm):
+    """Deletes faces no eye outside the cabbage can see: from nine points on each, every one of 400
+    directions on its front side hits another face."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromBMesh(bm)
+    dirs = []
+    for k in range(800):   # Fibonacci sphere
+        z = 1 - (2 * k + 1) / 800; r = math.sqrt(1 - z * z); a = k * math.pi * (3 - math.sqrt(5))
+        dirs.append(Vector((r * math.cos(a), r * math.sin(a), z)))
+
+    def seen(f):
+        c = f.calc_center_median(); vs = [v.co for v in f.verts]
+        spots = [c] + [c.lerp(v, 0.95) for v in vs] + [c.lerp((v + w) / 2, 0.95) for v, w in zip(vs, vs[1:] + vs[:1])]
+        for tri in ([0, 1, 2], [0, 2, 3])[:len(vs) - 2]:   # a bent quad draws as two triangles
+            n = (vs[tri[1]] - vs[tri[0]]).cross(vs[tri[2]] - vs[tri[0]]).normalized()
+            for s in spots:
+                if any(d.dot(n) > 0.02 and tree.ray_cast(s + n * 2e-4, d)[0] is None for d in dirs):
+                    return True
+        return False
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not seen(f)], context="FACES")
 
 
 class Builder:
@@ -55,16 +78,30 @@ class Builder:
              edge=0.0, ripple=0.0, lift=0.02, bulge=0.0):
         """One leaf on the head ellipsoid, scaled out by gap + flare*v^2.2 (+ margins rolled out by `edge`).
         thick > 0: closed thick leaf (front, back, rim). thick == 0: front + skirt into the head."""
-        rect = self.cells[kind]; rim = self.cells["rim"]
+        rect = self.cells[kind]; rim = self.cells["rim"]; before = set(self.bm.faces)
         tc = (t0 + t1) / 2
         R = Matrix.Rotation(phi0, 3, "Z") @ Matrix.Rotation(-tc, 3, "Y") @ Matrix.Rotation(roll, 3, "X") @ Matrix.Rotation(tc, 3, "Y")
 
-        def P(i, j, s_off):
-            u = -1 + 2 * i / cols; v = j / rows
+        def TW(u, v):
             wid = math.sin(math.pi * (0.18 + 0.64 * v)) ** 0.7          # narrow foot, widest ~ 1/2 up, round top
             top = t1 - (t1 - t0) * 0.30 * u * u
-            t = t0 + (top - t0) * v - curl * v ** 3
-            w = half_w * u * wid
+            return t0 + (top - t0) * v - curl * v ** 3, half_w * u * wid
+
+        def reach(v, h=1e-4):
+            """How far out (u) row v runs before the round top folds the leaf back over itself: the
+            outline is there, and past it the shell crossed itself (slits along the rims)."""
+            for k in range(1, 201):
+                u = k / 200
+                (ta, wa), (tb, wb) = TW(u - h, v), TW(u + h, v)
+                (tc_, wc), (td, wd) = TW(u, v - h), TW(u, v + h)
+                if (wb - wa) * (td - tc_) - (wd - wc) * (tb - ta) <= 0:
+                    return (k - 1) / 200
+            return 1.0
+        out_to = [reach(j / rows) for j in range(rows + 1)]
+
+        def P(i, j, s_off):
+            u = (-1 + 2 * i / cols) * out_to[j]; v = j / rows
+            t, w = TW(u, v)
             s = (1 + gap + flare * v ** 2.2 + edge * abs(u) ** 2.5 * v + bulge * (1 - u * u) * math.sin(math.pi * v)
                  + ripple * v ** 2 * math.cos(u * math.pi * 3.0) + lift * max(0.0, 1 - abs(u) * 4))
             return self.E(R @ tdir(t, w), s + s_off * (1 - 0.4 * v)), u, v
@@ -78,8 +115,7 @@ class Builder:
                 if thick > 0:
                     q, _, _ = P(i, j, -thick)
                 else:  # skirt foot just inside the head
-                    q = self.E((R @ tdir(t0 + ((t1 - (t1 - t0) * 0.30 * u * u) - t0) * v,
-                                         half_w * u * math.sin(math.pi * (0.18 + 0.64 * v)) ** 0.7)), 0.97)
+                    q = self.E(R @ tdir(*TW(u, v)), HEAD - 0.02)
                 B[i][j] = self.bm.verts.new(q); UVb[B[i][j]] = to_uv(rect, -u, v)
         for i in range(cols):
             for j in range(rows):
@@ -99,6 +135,13 @@ class Builder:
             t = k / len(loop)
             uvs = [to_uv(rim, -1 + 2 * t, 0.9), to_uv(rim, -1 + 2 * t, 0.9), to_uv(rim, -1 + 2 * t, 0.7), to_uv(rim, -1 + 2 * t, 0.7)]
             self.face([a, b, c, d], uvs, out)
+        # `want` guesses wrong where a margin rolls outward: wind the whole leaf one way, then turn it
+        # by its middle front face.
+        faces = [f for f in self.bm.faces if f not in before]
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        mid = next(f for f in F[cols // 2][rows // 2].link_faces if F[cols // 2 + 1][rows // 2 + 1] in f.verts)
+        if mid.normal.dot(mid.calc_center_median()) < 0:
+            bmesh.ops.reverse_faces(self.bm, faces=faces)
 
     def head(self, segs=14, rings=9):
         rect = self.cells["head"]; vs = {}
@@ -106,8 +149,8 @@ class Builder:
             th = -math.pi / 2 + math.pi * j / rings
             for i in range(segs):
                 ph = math.tau * i / segs
-                vs[i, j] = self.bm.verts.new(self.E(Vector((math.cos(th) * math.cos(ph), math.cos(th) * math.sin(ph), math.sin(th))), 1.0))
-        bot = self.bm.verts.new((0, 0, -self.C)); top = self.bm.verts.new((0, 0, self.C))
+                vs[i, j] = self.bm.verts.new(self.E(Vector((math.cos(th) * math.cos(ph), math.cos(th) * math.sin(ph), math.sin(th))), HEAD))
+        bot = self.bm.verts.new((0, 0, -self.C * HEAD)); top = self.bm.verts.new((0, 0, self.C * HEAD))
         uvj = lambda j: to_uv(rect, 0, j / rings)
         for i in range(segs):
             i2 = (i + 1) % segs
@@ -133,9 +176,14 @@ class Builder:
         lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)]); hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
         com = (lo + hi) / 2   # ponytail: bbox centre as centre of mass; close for a near-symmetric head
         bmesh.ops.translate(bm, verts=bm.verts, vec=-com)
+        for f in bm.faces:
+            f.smooth = True
+        bm.normal_update(); normals = {v: v.normal.copy() for v in bm.verts}
+        was = sum(len(f.verts) - 2 for f in bm.faces); cull_hidden(bm)
+        normals = [normals[v] for v in bm.verts]
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-        for p in me.polygons:
-            p.use_smooth = True
+        me.normals_split_custom_set_from_vertices(normals)   # as shaded before the cull
+        print("CULLED", name, was, "->", sum(len(p.vertices) - 2 for p in me.polygons), flush=True)
         me.materials.append(mat)
         ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
         print("SIZE", name, tuple(round(x, 3) for x in (hi - lo)), "TRIS", sum(len(p.vertices) - 2 for p in me.polygons), flush=True)

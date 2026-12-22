@@ -131,7 +131,7 @@ roughness = 0.85
 
 [sub_resource type="BoxMesh" id="WellMesh"]
 material = SubResource("Well")
-size = Vector3(0.05, 0.168, 0.002)
+size = Vector3(0.052, 0.168, 0.002)
 
 [sub_resource type="StyleBoxFlat" id="HintPaper"]
 content_margin_left = 10.0

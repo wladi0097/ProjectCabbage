@@ -358,36 +358,45 @@ func _draw_paper() -> void:
 	var r := report(_id)
 	var w := SIZE.x
 	var ink := Memo.INK
-	_paper.draw_rect(Rect2(Vector2(12, 12), SIZE), Color(0, 0, 0, 0.45))
-	_paper.draw_rect(Rect2(Vector2.ZERO, SIZE), Memo.PAPER)
-	_paper.draw_string(Memo.FONT, Vector2(30, 50), tr("OFFICE OF THE DIRECTOR"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, ink)
-	_paper.draw_line(Vector2(30, 64), Vector2(w - 30, 64), ink, 3.0)
-	_paper.draw_line(Vector2(30, 70), Vector2(w - 30, 70), ink, 1.0)
+	# The paper lies askew: feathered, or its edges and rules step.
+	_paper.draw_rect(Rect2(Vector2(12, 12), SIZE), Color(0, 0, 0, 0.45), true, -1.0, true)
+	_paper.draw_rect(Rect2(Vector2.ZERO, SIZE), Memo.PAPER, true, -1.0, true)
+	_print(Memo.FONT, Vector2(30, 50), tr("OFFICE OF THE DIRECTOR"), 30, ink)
+	_paper.draw_line(Vector2(30, 64), Vector2(w - 30, 64), ink, 3.0, true)
+	_paper.draw_line(Vector2(30, 70), Vector2(w - 30, 70), ink, 1.0, true)
 	# The fit runs shrink loops: once per report and language, not on every redraw (each pen move).
 	var key := _id + "|" + TranslationServer.get_locale()
 	if key != _fit_key:
 		_fit_key = key
 		_fit = layout(r)
 	var fit := _fit
-	_paper.draw_multiline_string(Memo.FONT, Vector2(30, TEXT_TOP + Memo.FONT.get_ascent(fit.re)), tr(r.re) + "!", HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.re, RE_LINES, ink)
-	_paper.draw_multiline_string(Memo.BODY_FONT, Vector2(30, fit.body_y + Memo.BODY_FONT.base_font.get_ascent(fit.body)), tr(r.body), HORIZONTAL_ALIGNMENT_LEFT, w - 60, fit.body, -1, Color(ink, 0.9))
+	_print(Memo.FONT, Vector2(30, TEXT_TOP + Memo.FONT.get_ascent(fit.re)), tr(r.re) + "!", fit.re, ink, w - 60, RE_LINES)
+	_print(Memo.BODY_FONT, Vector2(30, fit.body_y + Memo.BODY_FONT.base_font.get_ascent(fit.body)), tr(r.body), fit.body, Color(ink, 0.9), w - 60)
 	if not r.get("buttons", false):  # The buttons are Paper/Buttons and Paper/Transfer.
 		_draw_signature(ink)
 
 
+## Prints `text` on the paper at `at` (its first baseline), its glyphs drawn for the size they show at (ZOOM):
+## at the paper's own size they would be stretched and soft.
+func _print(font: Font, at: Vector2, text: String, print_size: int, ink: Color, width := -1.0, lines := -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	_paper.draw_multiline_string(font, at, text, align, width, print_size, lines, ink,
+			TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_WORD_BOUND,
+			TextServer.DIRECTION_AUTO, TextServer.ORIENTATION_HORIZONTAL, ZOOM)
+
+
 ## The signature field: a line to sign on, the ink, and OK once signed.
 func _draw_signature(ink: Color) -> void:
-	_paper.draw_rect(SIGN_BOX, Color(ink, 0.06))
-	_paper.draw_line(Vector2(SIGN_BOX.position.x + 10, SIGN_BOX.end.y - 14), Vector2(SIGN_BOX.end.x - 10, SIGN_BOX.end.y - 14), Color(ink, 0.5), 1.5)
-	_paper.draw_string(Memo.FONT, Vector2(SIGN_BOX.position.x + 10, SIGN_BOX.end.y - 2), tr("SIGNATURE OF EMPLOYEE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(ink, 0.55))
+	_paper.draw_rect(SIGN_BOX, Color(ink, 0.06), true, -1.0, true)
+	_paper.draw_line(Vector2(SIGN_BOX.position.x + 10, SIGN_BOX.end.y - 17), Vector2(SIGN_BOX.end.x - 10, SIGN_BOX.end.y - 17), Color(ink, 0.5), 1.5, true)
+	_print(Memo.FONT, Vector2(SIGN_BOX.position.x + 10, SIGN_BOX.end.y - 3), tr("SIGNATURE OF EMPLOYEE"), 11, Color(ink, 0.55))
 	if _strokes.is_empty():
-		_paper.draw_string(Memo.FONT, Vector2(SIGN_BOX.position.x + 14, SIGN_BOX.position.y + 32), tr("Sign here"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(ink, 0.35))
+		_print(Memo.FONT, Vector2(SIGN_BOX.position.x + 14, SIGN_BOX.position.y + 32), tr("Sign here"), 16, Color(ink, 0.35))
 	for stroke in _strokes:
 		if stroke.size() >= 2:
 			_paper.draw_polyline(stroke, INK, 2.5, true)
 	if _signed():
-		_paper.draw_rect(OK_BOX, Color(ink, 0.9))
-		_paper.draw_string(Memo.FONT, Vector2(OK_BOX.position.x, OK_BOX.position.y + 35), "OK", HORIZONTAL_ALIGNMENT_CENTER, OK_BOX.size.x, 28, Memo.PAPER)
+		_paper.draw_rect(OK_BOX, Color(ink, 0.9), true, -1.0, true)
+		_print(Memo.FONT, Vector2(OK_BOX.position.x, OK_BOX.position.y + 35), "OK", 28, Memo.PAPER, OK_BOX.size.x, 1, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _on_wish_pressed() -> void:

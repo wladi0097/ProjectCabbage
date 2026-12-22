@@ -15,6 +15,14 @@ LIP_IN, LIP_OUT, LIP_Y = 0.104, 0.134, 0.082         # top lip
 GLOW_Y0, GLOW_Y1, GLOW_D = 0.03, 0.062, 0.003        # glow band height and how far it stands proud
 
 
+def boxed(lo, hi, bevel):
+    """blender_lib's, with bevel segments by size on screen (the desk is about 500 px per metre) and a
+    bevel that never passes the box's middle (it would turn the box inside out)."""
+    part = bmesh.new()
+    box(part, lo, hi, min(bevel, 0.4 * min(abs(h - l) for l, h in zip(lo, hi))), 3 if bevel >= 0.008 else 2 if bevel >= 0.003 else 1)
+    return part
+
+
 def G(x, y, z):
     return Vector((x, -z, y))
 

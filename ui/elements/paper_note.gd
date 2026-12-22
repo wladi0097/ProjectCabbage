@@ -19,10 +19,17 @@ const FLAVOUR_INK := Color(0.68, 0.68, 0.64)
 ## from the row's top (the texture rules every 80 px), a blank strip of a row for the price, and the
 ## foot. The right edge leaves out the card's own price box.
 const HEAD := Rect2(0, 0, 870, 116)
-const ROW := Rect2(0, 384, 870, 80)
+const ROW := Rect2(0, 224, 870, 80)
+## The rulings the texture holds: the rows take them in turn, so the paper's grain never repeats line by line.
+const ROWS := 4
 const RULE_AT := 76.0
 const BLANK := Rect2(0, 386, 870, 70)
 const FOOT := Rect2(0, 600, 870, 40)
+## The punched stub at the left edge: its holes are HOLE apart, so it is laid down the whole sheet in one run
+## (STUB from the texture's top, then STUB_ON over and over) or they would bunch where two pieces meet.
+const HOLE := 28.0
+const STUB := Rect2(0, 0, 42, 125)
+const STUB_ON := Rect2(0, 125, 42, 17 * HOLE)
 ## Texture px to screen px.
 const SCALE := 0.92
 ## Where the writing starts and ends (texture px), inside the ruling.
@@ -173,16 +180,16 @@ func _draw() -> void:
 	for line in _body.get_line_count():
 		# The baseline sits just above the row's ruled line.
 		var baseline := y + (RULE_AT - 6.0) * SCALE
-		y = _piece(ROW, y)
+		y = _piece(Rect2(ROW.position + Vector2(0.0, ROW.size.y * (line % ROWS)), ROW.size), y)
 		_body.draw_line(get_canvas_item(), Vector2(x, baseline - _body.get_line_ascent(line)), line, line_ink(_body.get_line_range(line).x, _flavour_len))
 	var strip := y
 	y = _piece(BLANK, y)
 	if _bill.is_empty():
-		_piece(FOOT, y)
+		_draw_stub(_piece(FOOT, y))
 		return  # Nothing to pay (the reminder slip's NOTICE): no price box.
 	var legend_strip := y
 	y = _piece(BLANK, y)
-	_piece(FOOT, y)
+	_draw_stub(_piece(FOOT, y))
 	_draw_legend(Vector2(x, legend_strip + BLANK.size.y * SCALE * 0.5 + TITLE_FONT.get_ascent(LEGEND_SIZE) * 0.4))
 	# The price in a ruled box like the card's, right-aligned to the writing.
 	var text := Vector2(UpgradeCard.bill_row_width(_bill, PRICE_SIZE), TITLE_FONT.get_height(PRICE_SIZE))
@@ -216,6 +223,16 @@ func _draw_legend(at: Vector2) -> void:
 		var word := tr(item[2])
 		draw_string(TITLE_FONT, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size, ink)
 		at.x += TITLE_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, print_size).x + LEGEND_GAP
+
+
+## The punched stub down the left edge of a paper `high` px high, over the pieces.
+func _draw_stub(high: float) -> void:
+	var y := _piece(STUB, 0.0)
+	while y < high:
+		var left := minf(STUB_ON.size.y, (high - y) / SCALE)
+		y = _piece(Rect2(STUB_ON.position, Vector2(STUB_ON.size.x, left)), y)
+		if left < STUB_ON.size.y:
+			return
 
 
 ## Draws texture piece `region` across the paper's width at height `y`; returns where it ends.

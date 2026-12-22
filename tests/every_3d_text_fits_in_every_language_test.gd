@@ -38,8 +38,8 @@ static func _plates() -> Array[Dictionary]:
 			shown.append(sheet.tag_name())
 		return shown
 	return [
-		# The paper label on the binder's cover, 13 cm across.
-		{scene = "res://entities/ledger/ledger.tscn", label = "Binder/Label", texts = ["LEDGER"], box = 0.13},
+		# The paper label on the binder's cover, 12 cm inside its steel frame.
+		{scene = "res://entities/ledger/ledger.tscn", label = "Binder/Label", texts = ["LEDGER"], box = 0.11},
 		# The bare map table's index card, 50 cm.
 		{scene = "res://entities/map_table/map_table.tscn", label = "Filed/Tag", texts = [MapTable.ARCHIVE_TAG], box = 0.46},
 		# A roll's name tag, 66 cm, the lettering shrunk for long names (MapSheet.tag_size).
@@ -47,8 +47,8 @@ static func _plates() -> Array[Dictionary]:
 				size = func(shown: String) -> int: return MapSheet.tag_size(shown)},
 		# The RESURVEY button's plate beside its cap (as the desk buttons: 14.5 cm), two lines at most.
 		{scene = "res://entities/map_table/props/unrest_clock.tscn", label = "Resurvey/Stencil", texts = ["RESURVEY"], box = 0.145, lines = 2},
-		# The depot's roof.
-		{scene = "res://entities/war/depot/depot.tscn", label = "Stencil", texts = ["PERSONNEL\nDEPOT"], box = 0.15},
+		# The red plate on the depot's roof, 12 cm across.
+		{scene = "res://entities/war/depot/depot.tscn", label = "Stencil", texts = ["PERSONNEL\nDEPOT"], box = 0.104},
 		# The FILES folder's stamp, 19 cm across the folder.
 		{scene = "res://entities/milestone/milestone_memo.tscn", label = "Folder/Model/Armature/Skeleton3D/Stamp/Label", texts = ["FILES"], box = 0.18},
 		# The slate's board, 48 cm at the header's height.
@@ -58,6 +58,10 @@ static func _plates() -> Array[Dictionary]:
 		# The MAX / FULL plate under the tally and the findings counter (17.6 cm), with a long limit.
 		{scene = "res://entities/tally_machine/tally_machine.tscn", label = "Limit", texts = limits, box = 0.165},
 		{scene = "res://entities/tally_machine/findings_counter.tscn", label = "Limit", texts = limits, box = 0.165},
+		{scene = "res://entities/tally_machine/findings_counter.tscn", label = "Full", texts = limits, box = 0.165},
+		{scene = "res://entities/tally_machine/tally_machine.tscn", label = "Full", texts = limits, box = 0.165},
+		# The field line's rebel screen, 42 cm across.
+		{scene = "res://entities/field_line/field_line.tscn", label = "RebelScreen/Status", texts = [FieldLine.REBELS_TEXT, FieldLine.NO_REBELS_TEXT], box = 0.4},
 		# The inbox tray's brass plate and the press's, each about 14 cm.
 		{scene = "res://entities/upgrade_desk/upgrade_desk.tscn", label = "Tray/Plate", texts = ["REQUISITIONS"], box = 0.13},
 		{scene = "res://entities/upgrade_desk/upgrade_desk.tscn", label = "Press/Plate", texts = ["APPROVALS"], box = 0.13},

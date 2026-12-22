@@ -967,7 +967,7 @@ You can hold up to ¶600K instead of ¶400K."},
 		add = {findings_limit = 300000}, title = "RECORD OFFICE",
 		body = "The records now have records of their own.
 You can hold up to ¶900K instead of ¶600K."},
-	# ---- Chapter 4, part 0: NUCLEAR (desk cards print_numbers to nuclear_family; research/gameplan.md).
+	# ---- Chapter 4, part 0: NUCLEAR (desk cards print_numbers to pressure_vessel; research/gameplan.md).
 	# Prices paced in tools/pace.py (`python tools/pace.py ch4`). The gain and limit chains come in small
 	# steps (user 2026-11-19: more purchases, each a pleasant one), about half of a whole one. The limits and the chains that
 	# chapter 3 already has go on where those end (by hand, clear of every node and edge: CAPITAL and
@@ -1029,12 +1029,12 @@ You can hold up to ¶900K instead of ¶600K."},
 	{id = "decay_archive_9", parent = "decay_archive_7", at = Vector2(10.67, -0.26), icon = "crate", price = 1900000, currency = "findings", also = {stock = 30000},
 		lock = "rocket_nose", add = {findings_limit = 3500000}, title = "PERMANENT RECORD",
 		body = "The records will outlast the company. The company has noted this.\nYou can hold up to ¶10M instead of ¶6.5M."},
-	# The last drawer, ¶10M to ¶100M: only after DEGENERATE MATTER POLICY, when ¶/min (about 6.7M) fills
+	# The last drawer, ¶10M to ¶100M: only after PRESSURE VESSEL PROTOCOL, when ¶/min (about 6.7M) fills
 	# ¶10M in a minute and a half and the survey after it has little to spend Findings on, and after
 	# CIVIL UNREST, so nobody hoards past ¶10M for its 20 depot nodes (¶34M) and buys them all at once.
 	# Priced under the ¶10M before it (pace: tools/pace.py ch4, about 1.5 min of income from empty).
 	{id = "decay_archive_11", parent = "decay_archive_9", at = Vector2(11.84, -1.35), icon = "crate", price = 9000000, currency = "findings",
-		needs = ["degenerate_matter", "civil_unrest"], add = {findings_limit = 90000000}, title = "INSTITUTIONAL MEMORY",
+		needs = ["pressure_vessel", "civil_unrest"], add = {findings_limit = 90000000}, title = "INSTITUTIONAL MEMORY",
 		body = "You can hold up to ¶100M instead of ¶10M."},  # Chapter 4: no flavour line (user rule).
 	# LEAD LINING: save.storage_cap past PLANETARY RESERVE's 999.999 (NUCLEAR RESEARCH; the desk card LEAD-LINED STORAGE until 2026-12-20) to 10M in eight steps.
 	{id = "lead_lining_1", parent = "stock_999999", at = Vector2(3.66, -2.94), icon = "crate", price = 21000000, also = {stock = 5200},
@@ -1190,10 +1190,10 @@ You can hold up to ¶900K instead of ¶600K."},
 		body = "Your desk has been sealed. You are inside it.\nCabbages you sell yourself pay 8.1× your price, not\n5.4×, and those you flick into the research lab give\n8.1× the Findings, not 5.4×."},
 	# ---- Chapter 4 part 0, the compaction cards (user 2026-11-19: the chute cannot move cabbages
 	# faster, so money comes from compacting more). PRESSURE VESSEL PROTOCOL opens CONDENSE XIII to
-	# XV (a column down from CONDENSE XII, paid in coins: they are what the coins are for now), the
+	# XVI (a column down from CONDENSE XII, paid in coins: they are what the coins are for now), the
 	# research and golden ladders' next steps (on their rows; research stays far behind the plain
-	# ladder, 16 to its 384, so Findings never run away) and CRITICAL PRICING (after FISSION PRICING); DEGENERATE MATTER POLICY
-	# opens CONDENSE XVI and ISOMER PREMIUM (after DECAY PREMIUM: SALE, under GOLDEN).
+	# ladder, 16 to its 384, so Findings never run away) and CRITICAL PRICING (after FISSION PRICING) and
+	# ISOMER PREMIUM (after DECAY PREMIUM: SALE, under GOLDEN).
 	# Paced in tools/pace.py (`ch4`). ----
 	{id = "condense_13", parent = "condense_12", at = Vector2(4.45, 4.34), icon = "crate", price = 800000000,
 		needs = ["pressure_vessel"], add = {condense = 32}, title = "CONDENSE XIII",
@@ -1205,7 +1205,7 @@ You can hold up to ¶900K instead of ¶600K."},
 		add = {condense = 64}, title = "CONDENSE XV",
 		body = "The cabbage is now classified as a pressure vessel.\nA condensed cabbage holds 256 cabbages, not 192:\nit takes 256 from stock and counts as 256."},
 	{id = "condense_16", parent = "condense_15", at = Vector2(4.19, 5.29), icon = "crate", price = 4500000, currency = "findings",
-		needs = ["degenerate_matter"], add = {condense = 128}, title = "CONDENSE XVI",
+		needs = ["pressure_vessel"], add = {condense = 128}, title = "CONDENSE XVI",
 		body = "The leaves have stopped keeping their distance.\nA condensed cabbage holds 384 cabbages, not 256:\nit takes 384 from stock and counts as 384."},
 	{id = "condense_research_12", parent = "condense_research_8", at = Vector2(5.68, 4.19), icon = "pilcrow", price = 3600000,
 		currency = "findings", needs = ["pressure_vessel"], add = {research_condense = 4}, title = "PRESSURISED SAMPLES",
@@ -1226,7 +1226,7 @@ You can hold up to ¶900K instead of ¶600K."},
 		mul = {marketing = 1.3301}, title = "CRITICAL PRICING II",
 		body = "The street accepts prices 33% higher. Raise your price to collect it."},
 	{id = "isomer_premium_1", parent = "decay_sale_5", at = Vector2(6.62, 3.80), icon = "crate", price = 340000000,
-		needs = ["degenerate_matter"], add = {golden_sale = 7.0}, title = "ISOMER PREMIUM I",
+		needs = ["pressure_vessel"], add = {golden_sale = 7.0}, title = "ISOMER PREMIUM I",
 		body = "A golden cabbage sold pays 57× your price, not 50×."},
 	{id = "isomer_premium_2", parent = "isomer_premium_1", at = Vector2(6.62, 4.25), icon = "crate", price = 420000000,
 		add = {golden_sale = 8.0}, title = "ISOMER PREMIUM II",

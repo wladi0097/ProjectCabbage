@@ -1,6 +1,6 @@
 # War phase army figures: green plastic toy soldiers with a cabbage-head helmet on a moulded base.
 # Prepend blender_lib.py only; append army_tail.py (preview shots, save, GLB export).
-# Four static figures, one object each, one surface (army_plastic, vertex coloured): the body (base,
+# Three static figures, one object each, one surface (army_plastic, vertex coloured): the body (base,
 # figure and kit fused by a voxel remesh, so it reads as one moulded piece with soft edges and a
 # parting-line ridge) plus the cabbage parts (helmet, ammo) in a fresher green.
 # Blender -Y = Godot +Z = the figure's front; origin = base bottom centre. 1 unit = 1 m.
@@ -226,36 +226,6 @@ def fa_cab(bm):
     ammo(bm, (-0.011, RIFLE_Y - 0.003, 0.123), 0.0092)
 
 
-# ---------------------------------------------------------------- compliance officer: running with the charge
-CO = dict(hip=(0, 0.002, 0.072), chest=(0, -0.010, 0.102), head=(0, -0.019, 0.129), nose=(0, -1, -0.1),
-          r_shoulder=(-0.020, -0.008, 0.113), r_elbow=(-0.034, -0.014, 0.118), r_hand=(-0.027, -0.012, 0.136),
-          l_shoulder=(0.020, -0.008, 0.113), l_elbow=(0.027, -0.026, 0.097), l_hand=(0.020, -0.040, 0.110),
-          r_hip=(-0.010, 0.005, 0.068), r_knee=(-0.012, 0.022, 0.044), r_ankle=(-0.013, 0.038, 0.022), r_toe=(-0.013, 0.044, 0.009),
-          l_hip=(0.010, -0.002, 0.068), l_knee=(0.012, -0.024, 0.057), l_ankle=(0.013, -0.028, 0.030), l_toe=(0.013, -0.042, 0.027))
-
-
-def co_body(bm):
-    base(bm, 0.105, 0.12, 2, shape="oct")
-    man(bm, CO)
-    # the charge rides on the right shoulder, long side front to back, clipboard facing out (-X),
-    # so from above it is a block beside the helmet
-    c = V(-0.034, -0.008, 0.130); tilt = rz(-90) @ ry(-8) @ rx(-6)
-    cube(bm, c, (0.066, 0.026, 0.048), tilt, 0.003)                                     # briefcase
-    limb(bm, c + tilt.to_3x3() @ V(-0.010, 0, 0.026), c + tilt.to_3x3() @ V(0.010, 0, 0.026), 0.003, 0.003)  # handle
-    cube(bm, c + tilt.to_3x3() @ V(0.003, -0.014, 0.002), (0.046, 0.005, 0.052), tilt @ ry(-6), 0.0015)  # clipboard
-    cube(bm, c + tilt.to_3x3() @ V(0.003, -0.017, 0.026), (0.016, 0.005, 0.008), tilt, 0.0012)         # its clip
-    for xs in (-0.018, 0.019):                                                          # two straps round it
-        cube(bm, c + tilt.to_3x3() @ V(xs, -0.002, 0), (0.006, 0.036, 0.052), tilt, 0.0012)
-    ell(bm, c + tilt.to_3x3() @ V(0.0, -0.018, -0.008), (0.010, 0.005, 0.010), tilt)   # timer dial
-    for xs in (-0.008, 0.008):
-        ell(bm, c + tilt.to_3x3() @ V(xs, -0.018, 0.003), (0.0042, 0.004, 0.0042), tilt)  # its two bells
-    MUZZLES["compliance_officer"] = tuple(c + V(-0.02, 0, 0))
-
-
-def co_cab(bm):
-    helmet(bm, V(*CO["head"]) + V(0, 0.002, 0.006), 0.023, rx(-14))
-
-
 # ---------------------------------------------------------------- senior asset: big, riot shield, rubber stamp mace
 SS = 1.45
 SA = dict(hip=(0, 0.004, 0.073), chest=(0, 0.0, 0.106), head=(0, -0.004, 0.135), nose=(0, -1, 0),
@@ -422,7 +392,6 @@ def pc_accent(co):
 GAP = 0.24
 objs = [
     figure("FieldAssociate", fa_body, fa_cab, 0.0016, -0.004, -1.5 * GAP, accent=fa_accent),
-    figure("ComplianceOfficer", co_body, co_cab, 0.0016, 0.0, -0.5 * GAP),
     figure("SeniorAsset", scaled_fn(sa_body, SS), scaled_fn(sa_cab, SS), 0.0016 * SS, 0.0, 0.5 * GAP, 2600, 1100, sa_accent),
     figure("PultCrew", pc_body, pc_cab, 0.0016, FX, 1.5 * GAP, 2600, 1300, pc_accent),
 ]

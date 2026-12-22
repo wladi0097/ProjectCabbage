@@ -10,7 +10,15 @@ COLOURS.update({U: (0.08, 0.079, 0.076), L: (0.118, 0.116, 0.11), D: (0.022, 0.0
 SURFACE.update({U: 0, L: 0, D: 0, S: 0, T: 0, G: 0})
 
 
-def arc(bm, profile, a0, a1, mat, steps=14):
+def boxed(lo, hi, bevel):
+    """blender_lib's, with bevel segments by size on screen (the desk is about 500 px per metre) and a
+    bevel that never passes the box's middle (it would turn the box inside out)."""
+    part = bmesh.new()
+    box(part, lo, hi, min(bevel, 0.4 * min(abs(h - l) for l, h in zip(lo, hi))), 3 if bevel >= 0.008 else 2 if bevel >= 0.003 else 1)
+    return part
+
+
+def arc(bm, profile, a0, a1, mat, steps=10):
     """Solid partial lathe around Z: profile (r, z) closed polygon, angle 0 = front (+Y)."""
     part = bmesh.new()
     vs = [part.verts.new((r * math.sin(a0), r * math.cos(a0), z)) for r, z in profile]
@@ -21,10 +29,10 @@ def arc(bm, profile, a0, a1, mat, steps=14):
 
 
 bm = bmesh.new()
-spin(bm, [(0, 0.001), (0.047, 0.001), (0.0525, 0.006), (0.0525, 0.02), (0, 0.02)], D, I, 24)          # chassis
-spin(bm, [(0, 0.019), (0.0535, 0.019), (0.0545, 0.025), (0.051, 0.0292), (0.037, 0.0305), (0, 0.0305)], U, I, 32)  # shell
+spin(bm, [(0, 0.001), (0.047, 0.001), (0.0525, 0.006), (0.0525, 0.02), (0, 0.02)], D, I, 16)          # chassis
+spin(bm, [(0, 0.019), (0.0535, 0.019), (0.0545, 0.025), (0.051, 0.0292), (0.037, 0.0305), (0, 0.0305)], U, I, 28)  # shell
 spin(bm, [(0.0315, 0.0298), (0.0375, 0.0298), (0.0375, 0.0309), (0.0315, 0.0309), (0.0315, 0.0298)], D, I, 24)         # lid seam
-spin(bm, [(0, 0.029), (0.0325, 0.029), (0.0325, 0.0325), (0.026, 0.0345), (0.012, 0.0352), (0, 0.0353)], L, I, 32)  # lid
+spin(bm, [(0, 0.029), (0.0325, 0.029), (0.0325, 0.0325), (0.026, 0.0345), (0.012, 0.0352), (0, 0.0353)], L, I, 24)  # lid
 arc(bm, [(0.0515, 0.004), (0.057, 0.004), (0.0585, 0.007), (0.0585, 0.021), (0.057, 0.024), (0.0515, 0.024)],
     math.radians(-95), math.radians(95), D)                                                          # front bumper
 spin(bm, [(0, 0.0286), (0.0122, 0.0286), (0.0122, 0.0314), (0, 0.0314)], S, at(0, 0.043, 0), 16)     # lamp bezel

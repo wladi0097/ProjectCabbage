@@ -18,7 +18,7 @@ stream_0/stream = ExtResource("7_stamp")
 stream_1/stream = ExtResource("7_stamp_2")
 
 [sub_resource type="StyleBoxLine" id="Divide"]
-color = Color(0.13, 0.14, 0.14, 0.55)
+color = Color(0.13, 0.15, 0.14, 0.55)
 thickness = 2
 vertical = true
 

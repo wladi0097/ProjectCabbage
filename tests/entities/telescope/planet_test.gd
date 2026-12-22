@@ -63,12 +63,10 @@ func test_an_owned_universe_cluster_turns_its_galaxies_cabbage_green_and_an_unow
 	var cluster: Planet = auto_free(load("res://entities/telescope/universe_node.tscn").instantiate())
 	add_child(cluster)
 	var galaxies := cluster.get_node("Body/Globe/Galaxies") as GeometryInstance3D
-	var bulges := cluster.get_node("Body/Globe/Bulges") as GeometryInstance3D
 	cluster.show_state(0, 0.0)
 	assert_int(galaxies.get_instance_shader_parameter(&"owner")).is_equal(0)
 	cluster.show_state(1, 0.0)
 	assert_int(galaxies.get_instance_shader_parameter(&"owner")).is_equal(1)
-	assert_int(bulges.get_instance_shader_parameter(&"owner")).is_equal(1)
 	var disc := ((galaxies as MultiMeshInstance3D).multimesh.mesh as PrimitiveMesh).material as ShaderMaterial
 	var green: Color = disc.get_shader_parameter(&"ours")
 	assert_float(green.g).is_greater(green.r + 0.2)  # Cabbage green, not mint.

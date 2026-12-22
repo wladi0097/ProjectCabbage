@@ -11,6 +11,8 @@ for o in objs:
     x = o.location.x
     aim((x + 0.30, -0.36, 0.30), (x, 0, 0.07), 50); shoot("close_" + o.name)
     aim((x - 0.42, -0.06, 0.16), (x, 0, 0.07), 50); shoot("side_" + o.name)
+for o in objs:   # area-weighted normals: the big base triangles stay flat instead of shading like dents
+    o.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL").weight = 80
 if os.environ.get("ARMY_SAVE") == "1":
     for o in list(bpy.data.objects):
         if o.name.endswith("-noimp"):

@@ -4,7 +4,7 @@
 # Blender Z-up, front = -Y (Godot +Z). Origin: floor centre.
 # Slope frame: from (y -0.1, z 0.075) up to (y 0.1, z 0.135); centre P = (0, 0, 0.105).
 #   Button on the left, screen on the right (user's pick).
-#   CRT window centre (x 0.075, s 0), half size (0.085, 0.06), glass at n -0.004.
+#   CRT window centre (x 0.075, s 0), half size (0.085, 0.06), glass at n -0.006.
 #   Button centre (x -0.115, s 0), cap top at n 0.035, presses 0.012 along -n.
 # One skinned mesh: bones Body + Plunger. Surfaces: machine_paint, machine_metal.
 ASSET = "supply_console"
@@ -56,9 +56,8 @@ cut = boxed((CX - CW, -CH_, -0.03), (CX + CW, CH_, 0.05), 0.008)
 bmesh.ops.transform(cut, matrix=FRAME_M, verts=cut.verts)
 boolean(shell_ob, cut)
 absorb(body, shell_ob)
-# Slightly bulged CRT glass: a shallow box with a raised centre.
+# The CRT glass, flat: a raised centre's bevel caught the lamp as a stray bright line beside the price.
 part_box(body, (CX - CW, -CH_, -0.03), (CX + CW, CH_, -0.006), 0.0, G, FRAME_M)
-part_box(body, (CX - CW + 0.012, -CH_ + 0.012, -0.006), (CX + CW - 0.012, CH_ - 0.012, -0.004), 0.004, G, FRAME_M)
 B_ = 0.012                                                                              # chrome bezel
 for lo, hi in [((CX - CW - B_, -CH_ - B_, -0.004), (CX + CW + B_, -CH_, 0.006)), ((CX - CW - B_, CH_, -0.004), (CX + CW + B_, CH_ + B_, 0.006)),
                ((CX - CW - B_, -CH_, -0.004), (CX - CW, CH_, 0.006)), ((CX + CW, -CH_, -0.004), (CX + CW + B_, CH_, 0.006))]:
@@ -74,9 +73,6 @@ part_box(body, (-0.203, 0.111, 0.04), (0.203, 0.118, 0.05), 0.003, H)
 for k in range(6):
     x = -0.1 + k * 0.04
     part_box(body, (x - 0.012, 0.108, 0.075), (x + 0.012, 0.114, 0.12), 0.002, K)
-for x in (-0.17, 0.17):                                                                  # rubber feet
-    for y in (-0.085, 0.085):
-        spin(body, [(0, 0), (0.016, 0), (0.018, 0.006), (0, 0.006)], K, at(x, y, -0.004), 16)
 
 plunger = bmesh.new()
 spin(plunger, [(0, -0.01), (BR - 0.004, -0.01), (BR - 0.004, 0.02), (BR, 0.024), (BR - 0.002, 0.031), (BR - 0.01, 0.035), (0, 0.035)],

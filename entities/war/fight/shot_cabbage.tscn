@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/meshes/Props/cabbage_a.res" id="1_mesh"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/War/war_cabbage.res" id="1_mesh"]
 [ext_resource type="Material" path="res://assets/materials/cabbage.tres" id="2_mat"]
 
 [sub_resource type="PhysicsMaterial" id="Leafy"]
